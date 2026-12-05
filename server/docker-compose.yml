@@ -20,6 +20,20 @@ services:
     mem_limit: ${CDB_MEM_LIMIT:-4g}
     logging:
       options: { max-size: "10m", max-file: "3" }
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+
+  # Automatische Updates (Profil "autoupdate"): prüft alle 15 Minuten, ob es ein neueres Image gibt, und startet
+  # nur die Manaschmiede damit neu. Braucht CDB_IMAGE=…:latest. Gepflegter Nachfolger des eingestellten Watchtower.
+  autoupdate:
+    image: nickfedor/watchtower
+    restart: unless-stopped
+    profiles: ["autoupdate"]
+    command: --label-enable --interval 900 --cleanup
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
   caddy:
     image: caddy:2

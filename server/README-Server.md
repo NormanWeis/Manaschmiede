@@ -120,8 +120,20 @@ nimmt der Server die beiden Dateien aus dem Datenordner (Volume), sonst bleibt d
 In der Oberfläche steht überall „Preise: Cardmarket“ mit dem Datum der Preisliste, wie Cardmarket es verlangt.
 Admins sehen oben den Stand und die nächste automatische Prüfung und können „Jetzt aktualisieren“ klicken.
 
-Neue Programmversionen holt der Server nicht von selbst. Nach einer neuen Version führst du
-`docker compose pull && docker compose up -d` aus (bei `CDB_IMAGE=…:latest` genügt das immer).
+### Neue Versionen automatisch einspielen
+
+Ohne weitere Einstellung holt der Server neue Programmversionen nicht von selbst. Automatisch geht es so:
+
+1. In `.env` `CDB_IMAGE=ghcr.io/normanweis/manaschmiede:latest` eintragen (oder die Zeile entfernen und
+   `latest` als Standard nutzen).
+2. `COMPOSE_PROFILES` um `autoupdate` ergänzen, z. B. `COMPOSE_PROFILES=https,autoupdate`.
+3. Einmal `docker compose pull && docker compose up -d` ausführen.
+
+Danach prüft der Dienst `autoupdate` alle 15 Minuten, ob auf GitHub ein neueres Image liegt, lädt es und startet
+nur den Manaschmiede-Container damit neu (die Daten im Volume bleiben). Eine neue Version ist so spätestens
+etwa 15 Minuten nach dem Bau online; während des Neustarts ist die Seite einige Sekunden nicht erreichbar.
+Der Dienst braucht Zugriff auf Docker (`/var/run/docker.sock`) und rührt dank Kennzeichnung nur die Manaschmiede an.
+Ohne `autoupdate`: nach einer neuen Version `docker compose pull && docker compose up -d` ausführen.
 
 ## Einstellungen (.env)
 | Variable | Bedeutung | Standard |
