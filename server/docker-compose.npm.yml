@@ -1,0 +1,52 @@
+# Manaschmiede hinter einem vorhandenen Reverse Proxy (z. B. Nginx Proxy Manager).
+# Alles steckt im Image (Python, Java, Forge, Programm); Kartendaten lädt es beim ersten Start selbst ins Volume.
+#
+# Start:   docker compose -f docker-compose.npm.yml up -d
+# Update:  docker compose -f docker-compose.npm.yml pull && docker compose -f docker-compose.npm.yml up -d
+#          (oder automatisch mit COMPOSE_PROFILES=autoupdate in der .env)
+#
+# Im Nginx Proxy Manager: Proxy Host → Forward Hostname/IP = IP des Docker-Hosts, Forward Port = CDB_HOST_PORT (Standard 8085),
+# Scheme http, „Block Common Exploits“ an, SSL-Zertifikat über NPM. Liegt NPM im selben Docker-Netz, geht auch
+# Forward Hostname = manaschmiede, Port 8000 (siehe unten „networks“).
+services:
+  app:
+    image: ${CDB_IMAGE:-ghcr.io/normanweis/manaschmiede:latest}
+    container_name: manaschmiede
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      # Nur lokal erreichbar; nach außen geht es über den Reverse Proxy. Host-Port frei wählbar (8000 ist oft belegt).
+      - "${CDB_BIND:-127.0.0.1}:${CDB_HOST_PORT:-8085}:8000"
+    volumes:
+      - cdb_data:/data
+    mem_limit: ${CDB_MEM_LIMIT:-4g}
+    logging:
+      options: { max-size: "10m", max-file: "3" }
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+    # NPM im selben Docker-Netz? Dann die drei Zeilen unten und „networks“ am Ende aktivieren
+    # (Netzname mit „docker network ls“ nachsehen) und die „ports“ oben ganz weglassen.
+    # networks:
+    #   - npm
+
+  # Automatische Updates (COMPOSE_PROFILES=autoupdate): prüft alle 15 Minuten auf ein neueres Image
+  # und startet nur die Manaschmiede neu. Läuft schon ein Watchtower auf dem Server, ist das hier nicht nötig.
+  autoupdate:
+    image: nickfedor/watchtower
+    restart: unless-stopped
+    profiles: ["autoupdate"]
+    command: --label-enable --interval 900 --cleanup
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  cdb_data:
+
+# networks:
+#   npm:
+#     external: true
+#     name: nginx-proxy-manager_default

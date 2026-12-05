@@ -72,6 +72,25 @@ Wer selbst bauen will statt das fertige Image zu nehmen, startet mit `docker com
 du vorher deinen Forge-Installer (`forge-installer-2.0.16.jar`) oder deine Forge-Installation in den Ordner `forge`.
 Sonst lädt der Bau Forge von GitHub (Version über `--build-arg FORGE_VERSION=…`, Standard: neueste).
 
+## Variante 3: hinter einem vorhandenen Reverse Proxy (z. B. Nginx Proxy Manager)
+
+Alles steckt im Image: Python, Java, Forge und das Programm. Es braucht kein Caddy und keinen Tunnel. Die Kartendaten lädt der Container beim ersten Start selbst (dauert einige Minuten).
+
+```bash
+git clone https://github.com/NormanWeis/Manaschmiede.git && cd Manaschmiede/server
+cp .env.example .env    # CDB_ADMIN_USER/CDB_ADMIN_PASSWORD setzen; COMPOSE_PROFILES leer lassen oder =autoupdate
+docker compose -f docker-compose.npm.yml up -d
+```
+
+- **Port:** Der Container lauscht intern auf 8000. Nach außen ist er nur auf `127.0.0.1:8085` erreichbar. Einen anderen Host-Port stellt `CDB_HOST_PORT=…` in der `.env` ein. Liegt NPM in einem eigenen Container, muss er den Host erreichen: dann `CDB_BIND=0.0.0.0` setzen (Port in der Firewall nicht nach außen freigeben) oder NPM und Manaschmiede in dasselbe Docker-Netz legen (Hinweise in der Datei).
+- **Nginx Proxy Manager → Proxy Host:** Domain eintragen, Scheme `http`, Forward Hostname/IP = IP des Docker-Hosts (bzw. `manaschmiede` im gemeinsamen Netz), Forward Port = `8085` (bzw. `8000` im gemeinsamen Netz), „Block Common Exploits“ an. Unter SSL ein Let's-Encrypt-Zertifikat anfordern und „Force SSL“ einschalten.
+- **Advanced (Custom Nginx Configuration)** für Uploads (Sammlungen, Fotos) und den Online-Tisch:
+  ```
+  client_max_body_size 20m;
+  proxy_read_timeout 120s;
+  ```
+- **Neue Versionen:** `docker compose -f docker-compose.npm.yml pull && docker compose -f docker-compose.npm.yml up -d`. Automatisch geht es mit `COMPOSE_PROFILES=autoupdate` in der `.env` (prüft alle 15 Minuten). Läuft auf dem Server schon ein Watchtower, reicht das Label am Container.
+
 ## Image aus einer Datei laden (ohne Internetzugriff auf ghcr.io)
 Mit den Dateien `manaschmiede-NN-docker-image.tar.gz.teil0/1`:
 ```
