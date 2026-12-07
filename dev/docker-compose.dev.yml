@@ -1,0 +1,38 @@
+# Manaschmiede – Testumgebung (Dev) auf dem eigenen PC mit Docker Desktop.
+# Folgt dem Etikett :dev: neue Testversionen kommen innerhalb von 5 Minuten von selbst.
+# Der Server (Prod) folgt :latest und bekommt eine Version erst nach der Freigabe.
+# Start: „Manaschmiede-Dev starten.bat“ (oder: docker compose -f docker-compose.dev.yml up -d)
+# Aufruf: http://localhost:8100 – am Handy im Heimnetz: http://<IP dieses PCs>:8100
+name: manaschmiede-dev
+services:
+  app:
+    image: ghcr.io/normanweis/manaschmiede:dev
+    container_name: manaschmiede-dev
+    restart: unless-stopped
+    ports:
+      - "8100:8000"      # 8000 bleibt frei für die normale Manaschmiede (Commander-DB starten.bat)
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      CDB_MAX_DUELS: "1"
+    volumes:
+      - dev_data:/data   # eigene Testdaten, getrennt vom Server
+    mem_limit: ${CDB_MEM_LIMIT:-4g}
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+      - com.centurylinklabs.watchtower.scope=manaschmiede-dev
+
+  # Holt neue :dev-Versionen alle 5 Minuten; fasst nur die Testumgebung an (scope).
+  autoupdate:
+    image: nickfedor/watchtower
+    container_name: manaschmiede-dev-update
+    restart: unless-stopped
+    command: --label-enable --scope manaschmiede-dev --interval 300 --cleanup
+    labels:
+      - com.centurylinklabs.watchtower.scope=manaschmiede-dev
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  dev_data:
