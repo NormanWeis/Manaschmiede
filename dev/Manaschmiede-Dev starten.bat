@@ -8,7 +8,7 @@ if errorlevel 1 (
   exit /b 1
 )
 if not exist .env (
-  copy .env.dev.example .env >nul
+  copy env-dev-vorlage.txt .env >nul
   echo Beim ersten Start: Bitte in der Datei .env ein eigenes Admin-Passwort eintragen, speichern und Notepad schliessen.
   notepad .env
 )
