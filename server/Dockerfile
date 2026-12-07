@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Manaschmiede (Commander-Deckbau-Datenbank) – Server-Image (Weboberfläche, Android-/Windows-App-Zugang, Forge-Duelle)
 # Basis Ubuntu 24.04 – identisch mit dem fertig gelieferten Image manaschmiede:NN
 FROM ubuntu:24.04
@@ -13,7 +14,7 @@ RUN (userdel -r ubuntu 2>/dev/null || true) && useradd --create-home --uid 1000 
 ARG FORGE_VERSION=latest
 COPY fetch_forge.py /opt/cdb/fetch_forge.py
 COPY forge/ /tmp/forge-local/
-RUN python3 /opt/cdb/fetch_forge.py /tmp/forge-local /opt/forge "$FORGE_VERSION" \
+RUN --mount=type=secret,id=gh_token python3 /opt/cdb/fetch_forge.py /tmp/forge-local /opt/forge "$FORGE_VERSION" \
  && rm -rf /tmp/forge-local \
  && cd /opt/forge && rm -rf *editor*.jar forge-gui-mobile-*.jar Uninstaller *.exe res/adventure res/music \
  && chown -R cdb:cdb /opt/forge

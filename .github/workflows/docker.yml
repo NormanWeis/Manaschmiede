@@ -49,4 +49,6 @@ jobs:
           context: server
           push: true
           build-args: FORGE_VERSION=${{ steps.n.outputs.forge }}
+          secrets: |
+            gh_token=${{ secrets.GITHUB_TOKEN }}
           tags: ${{ steps.n.outputs.tags }}

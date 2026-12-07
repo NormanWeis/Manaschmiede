@@ -26,7 +26,13 @@ def run_installer(jar, dest):
 
 
 def get(url, accept="application/octet-stream"):
-    req = urllib.request.Request(url, headers={"User-Agent": "commander-db-docker", "Accept": accept})
+    hdr = {"User-Agent": "commander-db-docker", "Accept": accept}
+    tok = os.environ.get("GH_TOKEN", "").strip()
+    if not tok and os.path.isfile("/run/secrets/gh_token"):
+        tok = open("/run/secrets/gh_token").read().strip()
+    if tok and url.startswith("https://api.github.com/"):
+        hdr["Authorization"] = "Bearer " + tok  # angemeldet: höhere Grenze für Anfragen
+    req = urllib.request.Request(url, headers=hdr)
     with urllib.request.urlopen(req, timeout=600) as r:
         return r.read()
 
