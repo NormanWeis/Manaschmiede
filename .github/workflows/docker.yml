@@ -1,5 +1,5 @@
 # Baut das Docker-Image der Manaschmiede und legt es in der GitHub Container Registry (ghcr.io) ab.
-# Start: Actions -> "Docker-Image bauen" -> Run workflow (oder automatisch bei einem Tag wie v67)
+# Start: Actions -> "Docker-Image bauen" -> Run workflow (oder automatisch bei einem Tag wie v68)
 # Etiketten: immer :NN und :dev (Testumgebung). :latest (Server) nur nach Freigabe – Workflow „Version freigeben“
 # oder hier „latest“ auf „ja“ setzen.
 name: Docker-Image bauen
@@ -8,7 +8,7 @@ on:
     inputs:
       version:
         description: "Versionsnummer für das Image-Tag"
-        default: "67"
+        default: "68"
       forge:
         description: "Forge-Version (z. B. 2.0.16 oder latest)"
         default: "2.0.16"
