@@ -27,6 +27,9 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 75: Online-Tisch – Übungspartie gegen den Computer: der Gastgeber holt einen Computer-Gegner mit einem Precon
+  an den Tisch; er spielt Länder und bleibende Karten, wirkt seinen Commander, nutzt einfache Entfernung, greift an,
+  blockt und beantwortet Fragen. Effekte aus Kartentexten führt er nicht aus.
 Version 74: Deckbau – Statistikleiste über der Kartenliste (Kartenzahl, Länder, Ramp, Kartenvorteil, Entfernung,
   Ø Manawert, Preis, Game Changer; aktualisiert sich bei jeder Änderung), „➕ Deck auffüllen“ aus der Wunschliste,
   Filter nach Manawert und Kartentyp im Tauschen-Fenster. Online-Tisch: Ausspielen aus Bibliothek, Friedhof oder Exil
@@ -178,7 +181,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "74"
+APP_VERSION = "75"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -6288,7 +6291,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 74)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 75)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -6738,6 +6741,7 @@ body.otopen{overflow:hidden}
 #ot .otph.past{opacity:.45}#ot .otph.cur{background:var(--ac);color:#111;border-color:var(--ac);opacity:1;font-weight:800}
 #ot .otph:disabled{cursor:default;filter:none}
 #ot.otsmall .otphases{flex-wrap:nowrap;overflow-x:auto}#ot.otsmall .otph{flex-shrink:0}#ot.otsmall .otph:not(.cur) .otphl{display:none}#ot.otsmall #otphnext{flex-shrink:0;white-space:nowrap;min-height:34px}
+.otbotbox{margin-top:10px;padding-top:8px;border-top:1px dashed #8886}.otbotbox h4{margin:4px 0}
 </style>
 <style id=mobcss>
 /* ---------- Handyansicht (body.mob): wird per Geräteerkennung oder von Hand gesetzt ---------- */
@@ -6903,7 +6907,7 @@ body.mob:not(.mtg) #mobmore.open{background:#fff;border-top-color:#bbb}
 <li><b>Preisquellen und Budget-Tausch:</b> Euro-Preise kommen direkt aus der öffentlichen <b>Cardmarket-Preisliste</b>, die jeden Tag neu geladen wird. Als Preis einer Karte gilt der Trendpreis ihrer <b>günstigsten Druckversion</b>, also etwa der Betrag, den du für eine spielbare Kopie bezahlst. Ein Klick auf den Preis in der Kartensuche zeigt dazu Tiefstpreis, Durchschnitt über 1, 7 und 30 Tage, Foil-Preis und Zahl der Drucke; 🛒 öffnet die günstigste Druckversion auf Cardmarket. Ist die Preisliste einmal nicht erreichbar, gelten die zuletzt geladenen Cardmarket-Preise, ganz ohne Preisliste die Euro-Preise von Scryfall. Dollar-Preise (TCGplayer) liefert Scryfall. In der Deckansicht sucht „💸 Budget-Tausch“ für teure Karten (ab einstellbarem Preis, ohne eigene Karten) Ersatz mit gleicher Aufgabe für höchstens 30 % des Preises; ein Klick tauscht die Karte.</li></ul>
 
 <h3 id=h-onlinetisch>Online-Tisch: jeder spielt am eigenen Gerät</h3>
-<ul><li><b>Eröffnen:</b> Im Tab „🎲 Spieltisch“ unter „🌐 Online-Tisch“ Namen eintragen, Zahl der Plätze und Startleben wählen, „Tisch eröffnen“ tippen. Es erscheinen ein fünfstelliger Code, ein QR-Code und ein Einladungslink (z. B. per Signal verschicken).</li><li><b>Beitreten:</b> Code und Namen eintragen und „Beitreten“ tippen, den QR-Code scannen oder den Link öffnen. Auf dem Server braucht jeder Mitspieler ein eigenes Konto.</li><li><b>Deck wählen:</b> ein gespeichertes Deck, einen Precon oder eine eingefügte Liste. Dann „Ich bin bereit“. Der Gastgeber startet die Partie; das Los bestimmt, wer anfängt. Jeder entscheidet über seine Starthand (der erste Mulligan ist frei).</li><li><b>Spielen:</b> Eine Karte antippen öffnet große Knöpfe für alles, was mit ihr geht (ausspielen, tappen, Marken, Friedhof, Exil, Bibliothek, allen zeigen). Lange drücken zeigt sie groß. Oben stehen die Mitspieler mit Leben und ihren Karten, ein Feld antippen zeigt alles von ihnen. Unten: Leben (−1/+1, antippen für Gift und Commander-Schaden), Bibliothek, Friedhof, Exil, die Hand und die Knöpfe „Ziehen“ und „Zug beenden“. Beim Zugwechsel wird auf Wunsch automatisch enttappt und eine Karte gezogen.</li><li><b>Verdeckt bleibt verdeckt:</b> Deine Hand und Bibliothek sieht niemand außer dir. Der Server mischt. Ansehen und Durchsuchen der Bibliothek steht nur im Protokoll.</li><li><b>Angreifen:</b> „⚔ Angreifen“ (unten oder bei einer Kreatur) wählt Ziel und Kreaturen; Stärke und Wachsamkeit stehen aus dem Kartentext schon drin. Der Angegriffene bekommt eine große Meldung, hakt geblockte Kreaturen an und tippt „Schaden nehmen“. Commander-Schaden wird dabei mitgezählt. Schaden aus Effekten sagt „💥 Schaden zufügen …“ an; der Getroffene übernimmt ihn oder lehnt ab. Die Meldung bleibt stehen, bis er antwortet („Später“ legt sie kurz beiseite).</li><li><b>Ziel wählen:</b> Eine Karte eines Mitspielers antippen (in seinem Feld) → „🎯 Als Ziel wählen“: Zerstören, Ins Exil (auch „kommt zum Endsegment zurück“), Auf die Hand, Unter die Bibliothek, Tappen, Marken oder ein freier Text. Der Besitzer sieht eine große Meldung und tippt „Ausführen“ oder „Nicht wirken lassen“. Bis dahin ist die Karte gelb markiert.</li><li><b>Blocken:</b> In der Angriffsmeldung wählt der Verteidiger je Angreifer, welche Kreatur blockt, und tippt „🛡 Blocker ansagen“. Danach kann jeder noch reagieren; der Angreifer verrechnet dann den Kampfschaden (Stärke anpassbar). Der Tisch zeigt beiden die Zweikämpfe; gestorbene Kreaturen legt jeder mit einem Tipp weg, einen Commander wahlweise in die Kommandozone oder den Friedhof. Ohne Blocker nimmt der Verteidiger den Schaden sofort, auf Wunsch mit angepasstem Betrag. Neue Kreaturen sind beim Angriff nicht vorausgewählt (Einsatzverzögerung).</li><li><b>Manapool und Bibliothek:</b> „💧 Mana“ führt den Manapool (W U B R G C); er leert sich zum Zugende, und die Kostenhilfe verwendet ihn zuerst. In der Bibliothek gibt es „🔮 Hellsicht (Scry)“, „Überwachen (Surveil)“ und „Oberste Karte allen zeigen“. Steht Hellsicht oder Überwachen im Kartentext, schlägt der Tisch es nach dem Ausspielen vor.</li><li><b>Reagieren:</b> Nach jedem Zauber fragt der Tisch die anderen „Will jemand reagieren?“ („Weiter“ oder „✋ Antwort“). Der Gastgeber kann das im Warteraum ausschalten. Der Zug lässt sich erst beenden, wenn alle geantwortet haben; „☰ Mehr“ bietet notfalls „Zug beenden, ohne auf Antworten zu warten“.</li><li><b>Versorgungsphase:</b> Liegt eine Karte mit „zu Beginn deines Versorgungssegments“ auf deinem Feld (z. B. Herald’s Horn), zieht der Tisch nicht sofort, sondern erinnert dich daran; danach ziehst du mit einem Tipp.</li><li><b>Phasen:</b> Die Leiste über dem Spielfeld zeigt allen, in welcher Phase der Zug gerade ist: 🌅 Versorgung, 🃏 Ziehen, ① Hauptphase 1, ⚔ Kampf, ② Hauptphase 2, 🌙 Ende. Wer am Zug ist, schaltet mit „Weiter“ oder einem Tipp auf eine spätere Phase vor; Ziehen und Angreifen stellen die Phase von selbst um. Im „Ende“ kehren Karten aus dem Exil zurück, die „zum Endsegment“ wiederkommen.</li><li><b>Stapel:</b> Was du wirkst, liegt zuerst groß mit Kartentext in der Tischmitte. Erst wenn alle „Weiter“ getippt haben, wird die Karte aufgelöst: Bleibende aufs Spielfeld, Spontanzauber und Hexereien in den Friedhof. Wer mit „✋ Antwort“ reagiert und selbst etwas wirkt, legt es obendrauf; aufgelöst wird immer von oben nach unten. Wird ein Zauber durch einen Gegenzauber gestoppt, tippt sein Besitzer „✗ Neutralisiert“. Den Zug beendest du erst, wenn der Stapel leer ist.</li><li><b>Spielbar und Angreifen:</b> Karten auf der Hand, die du jetzt mit deinem freien Mana bezahlen kannst, leuchten grün (nur mit eingeschalteter Kostenhilfe). „⚔ Angreifen“ startet die Auswahl: Tippe die angreifenden Kreaturen auf deinem Feld an und dann „Angriff ansagen“; „Stärke prüfen …“ öffnet das bisherige Fenster.</li><li><b>Am Handy:</b> Auf kleinen Bildschirmen zeigt der Tisch eine kompakte Ansicht: die Hand als Leiste mit Kartennamen („Karten groß“ schaltet auf Bilder um), „Zug beenden“ vorn in der unteren Leiste. Ein Tipp auf eine Karte zeigt ihren Text groß; das Bild gibt es über „🔍 Groß ansehen“.</li><li><b>Kostenhilfe:</b> Beim Ausspielen plant der Tisch die Bezahlung: zuerst der Manapool, farbige Kosten mit passenden Quellen, Allgemeines zuerst mit farblosen Quellen wie Sol Ring (zählt 2). Er zeigt vorher, womit bezahlt wird; reicht es nicht, nennt er das fehlende Mana und bietet „Trotzdem …“ an. Es ist nur eine Hilfe; ausschalten unter „👁 Ansicht“. Spontanzauber und Hexereien gehen nach dem Wirken in den Friedhof. Leben lässt sich auch als Zahl abziehen, und „diesen Zug −N“ zeigt den Schaden im laufenden Zug.</li><li><b>Gut lesbar:</b> „👁 Ansicht“ stellt die Schrift größer (bis 220 %), schaltet hohen Kontrast ein, ersetzt Kartenbilder durch große Textkacheln und kann die Ansagen der Mitspieler vorlesen. Neue Ansagen erscheinen außerdem groß oben im Bild.</li><li><b>Verbindung:</b> Bricht sie ab, verbindet sich das Gerät von selbst wieder. „✕“ schließt nur die Ansicht; über „Wieder öffnen“ geht es weiter. Der Tisch prüft nur wenige Regeln. Wer 0 Leben, 10 Giftmarken oder 21 Commander-Schaden hat oder aufgibt, scheidet aus; bleibt einer übrig, endet die Partie von selbst. Sonst beendet sie der Gastgeber (oder, wenn er ausgeschieden ist, ein anderer Spieler) und trägt den Sieger ein; das Ergebnis landet im Spielprotokoll. Offene Tische verfallen nach einem Tag.</li></ul>
+<ul><li><b>Eröffnen:</b> Im Tab „🎲 Spieltisch“ unter „🌐 Online-Tisch“ Namen eintragen, Zahl der Plätze und Startleben wählen, „Tisch eröffnen“ tippen. Es erscheinen ein fünfstelliger Code, ein QR-Code und ein Einladungslink (z. B. per Signal verschicken).</li><li><b>Beitreten:</b> Code und Namen eintragen und „Beitreten“ tippen, den QR-Code scannen oder den Link öffnen. Auf dem Server braucht jeder Mitspieler ein eigenes Konto.</li><li><b>Deck wählen:</b> ein gespeichertes Deck, einen Precon oder eine eingefügte Liste. Dann „Ich bin bereit“. Der Gastgeber startet die Partie; das Los bestimmt, wer anfängt. Jeder entscheidet über seine Starthand (der erste Mulligan ist frei).</li><li><b>Spielen:</b> Eine Karte antippen öffnet große Knöpfe für alles, was mit ihr geht (ausspielen, tappen, Marken, Friedhof, Exil, Bibliothek, allen zeigen). Lange drücken zeigt sie groß. Oben stehen die Mitspieler mit Leben und ihren Karten, ein Feld antippen zeigt alles von ihnen. Unten: Leben (−1/+1, antippen für Gift und Commander-Schaden), Bibliothek, Friedhof, Exil, die Hand und die Knöpfe „Ziehen“ und „Zug beenden“. Beim Zugwechsel wird auf Wunsch automatisch enttappt und eine Karte gezogen.</li><li><b>Verdeckt bleibt verdeckt:</b> Deine Hand und Bibliothek sieht niemand außer dir. Der Server mischt. Ansehen und Durchsuchen der Bibliothek steht nur im Protokoll.</li><li><b>Angreifen:</b> „⚔ Angreifen“ (unten oder bei einer Kreatur) wählt Ziel und Kreaturen; Stärke und Wachsamkeit stehen aus dem Kartentext schon drin. Der Angegriffene bekommt eine große Meldung, hakt geblockte Kreaturen an und tippt „Schaden nehmen“. Commander-Schaden wird dabei mitgezählt. Schaden aus Effekten sagt „💥 Schaden zufügen …“ an; der Getroffene übernimmt ihn oder lehnt ab. Die Meldung bleibt stehen, bis er antwortet („Später“ legt sie kurz beiseite).</li><li><b>Ziel wählen:</b> Eine Karte eines Mitspielers antippen (in seinem Feld) → „🎯 Als Ziel wählen“: Zerstören, Ins Exil (auch „kommt zum Endsegment zurück“), Auf die Hand, Unter die Bibliothek, Tappen, Marken oder ein freier Text. Der Besitzer sieht eine große Meldung und tippt „Ausführen“ oder „Nicht wirken lassen“. Bis dahin ist die Karte gelb markiert.</li><li><b>Blocken:</b> In der Angriffsmeldung wählt der Verteidiger je Angreifer, welche Kreatur blockt, und tippt „🛡 Blocker ansagen“. Danach kann jeder noch reagieren; der Angreifer verrechnet dann den Kampfschaden (Stärke anpassbar). Der Tisch zeigt beiden die Zweikämpfe; gestorbene Kreaturen legt jeder mit einem Tipp weg, einen Commander wahlweise in die Kommandozone oder den Friedhof. Ohne Blocker nimmt der Verteidiger den Schaden sofort, auf Wunsch mit angepasstem Betrag. Neue Kreaturen sind beim Angriff nicht vorausgewählt (Einsatzverzögerung).</li><li><b>Manapool und Bibliothek:</b> „💧 Mana“ führt den Manapool (W U B R G C); er leert sich zum Zugende, und die Kostenhilfe verwendet ihn zuerst. In der Bibliothek gibt es „🔮 Hellsicht (Scry)“, „Überwachen (Surveil)“ und „Oberste Karte allen zeigen“. Steht Hellsicht oder Überwachen im Kartentext, schlägt der Tisch es nach dem Ausspielen vor.</li><li><b>Reagieren:</b> Nach jedem Zauber fragt der Tisch die anderen „Will jemand reagieren?“ („Weiter“ oder „✋ Antwort“). Der Gastgeber kann das im Warteraum ausschalten. Der Zug lässt sich erst beenden, wenn alle geantwortet haben; „☰ Mehr“ bietet notfalls „Zug beenden, ohne auf Antworten zu warten“.</li><li><b>Versorgungsphase:</b> Liegt eine Karte mit „zu Beginn deines Versorgungssegments“ auf deinem Feld (z. B. Herald’s Horn), zieht der Tisch nicht sofort, sondern erinnert dich daran; danach ziehst du mit einem Tipp.</li><li><b>🤖 Übungspartie gegen den Computer:</b> Im Warteraum unter „Einstellungen (Gastgeber)“ ein Precon wählen (oder leer lassen für ein zufälliges) und „Computer-Gegner hinzufügen“ tippen; mehrere Computer gehen auch. Der Computer behält eine Starthand mit 2 bis 5 Ländern, spielt jeden Zug ein Land, bezahlt mit seinen Ländern und Manasteinen die teuerste bleibende Karte (auch seinen Commander mit Steuer), nutzt einfache Entfernung („Zerstöre/Schicke ins Exil: Ziel-Kreatur“) gegen deine stärkste Kreatur, greift an, wenn kein Blocker seine Kreatur ohne Verlust aufhält, blockt, wo sein Blocker überlebt oder tauscht (bei tödlichem Schaden auch ohne Gewinn), räumt nach Zweikämpfen seine besiegten Kreaturen ab und sagt bei deinen Zaubern „Weiter“. Effekte aus Kartentexten (ETB, Ziehen, Spielsteine …) führt er nicht aus. Hängt er, beendet der Gastgeber seinen Zug mit „Zug beenden“.</li><li><b>Phasen:</b> Die Leiste über dem Spielfeld zeigt allen, in welcher Phase der Zug gerade ist: 🌅 Versorgung, 🃏 Ziehen, ① Hauptphase 1, ⚔ Kampf, ② Hauptphase 2, 🌙 Ende. Wer am Zug ist, schaltet mit „Weiter“ oder einem Tipp auf eine spätere Phase vor; Ziehen und Angreifen stellen die Phase von selbst um. Im „Ende“ kehren Karten aus dem Exil zurück, die „zum Endsegment“ wiederkommen.</li><li><b>Stapel:</b> Was du wirkst, liegt zuerst groß mit Kartentext in der Tischmitte. Erst wenn alle „Weiter“ getippt haben, wird die Karte aufgelöst: Bleibende aufs Spielfeld, Spontanzauber und Hexereien in den Friedhof. Wer mit „✋ Antwort“ reagiert und selbst etwas wirkt, legt es obendrauf; aufgelöst wird immer von oben nach unten. Wird ein Zauber durch einen Gegenzauber gestoppt, tippt sein Besitzer „✗ Neutralisiert“. Den Zug beendest du erst, wenn der Stapel leer ist.</li><li><b>Spielbar und Angreifen:</b> Karten auf der Hand, die du jetzt mit deinem freien Mana bezahlen kannst, leuchten grün (nur mit eingeschalteter Kostenhilfe). „⚔ Angreifen“ startet die Auswahl: Tippe die angreifenden Kreaturen auf deinem Feld an und dann „Angriff ansagen“; „Stärke prüfen …“ öffnet das bisherige Fenster.</li><li><b>Am Handy:</b> Auf kleinen Bildschirmen zeigt der Tisch eine kompakte Ansicht: die Hand als Leiste mit Kartennamen („Karten groß“ schaltet auf Bilder um), „Zug beenden“ vorn in der unteren Leiste. Ein Tipp auf eine Karte zeigt ihren Text groß; das Bild gibt es über „🔍 Groß ansehen“.</li><li><b>Kostenhilfe:</b> Beim Ausspielen plant der Tisch die Bezahlung: zuerst der Manapool, farbige Kosten mit passenden Quellen, Allgemeines zuerst mit farblosen Quellen wie Sol Ring (zählt 2). Er zeigt vorher, womit bezahlt wird; reicht es nicht, nennt er das fehlende Mana und bietet „Trotzdem …“ an. Es ist nur eine Hilfe; ausschalten unter „👁 Ansicht“. Spontanzauber und Hexereien gehen nach dem Wirken in den Friedhof. Leben lässt sich auch als Zahl abziehen, und „diesen Zug −N“ zeigt den Schaden im laufenden Zug.</li><li><b>Gut lesbar:</b> „👁 Ansicht“ stellt die Schrift größer (bis 220 %), schaltet hohen Kontrast ein, ersetzt Kartenbilder durch große Textkacheln und kann die Ansagen der Mitspieler vorlesen. Neue Ansagen erscheinen außerdem groß oben im Bild.</li><li><b>Verbindung:</b> Bricht sie ab, verbindet sich das Gerät von selbst wieder. „✕“ schließt nur die Ansicht; über „Wieder öffnen“ geht es weiter. Der Tisch prüft nur wenige Regeln. Wer 0 Leben, 10 Giftmarken oder 21 Commander-Schaden hat oder aufgibt, scheidet aus; bleibt einer übrig, endet die Partie von selbst. Sonst beendet sie der Gastgeber (oder, wenn er ausgeschieden ist, ein anderer Spieler) und trägt den Sieger ein; das Ergebnis landet im Spielprotokoll. Offene Tische verfallen nach einem Tag.</li></ul>
 <h3 id=h-spieltisch>Spieltisch: Lebenszähler und Spielprotokoll</h3>
 <ul><li><b>Partie starten:</b> Spielerzahl (2–6) und Startleben wählen, Namen eintragen und je Spieler ein gespeichertes Deck auswählen oder frei eintippen.</li>
 <li><b>Tischansicht (Standard):</b> ein großes Feld je Spieler, die obere Reihe steht auf dem Kopf für die gegenüber Sitzenden (🔄 schaltet das ab). <b>Links tippen = −1, rechts tippen = +1, gedrückt halten = ±10</b> (wiederholt, solange der Finger liegt); die Änderung wird kurz angezeigt. Ist zum Spieler ein Deck mit Commander gespeichert oder ein Commander-Name eingetragen, erscheint dessen Kartenbild als Hintergrund. ☠/⚔ öffnet Gift, Commander-Schaden je Gegner, Monarch, „am Zug“ und Aufgeben. In der Mitte: 🎲 Startspieler auslosen, Zugzähler, ⏭ nächster Spieler, ⛶ Vollbild, 📋 Tabellenansicht.</li>
@@ -7312,7 +7316,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='74';
+const PAGE_VERSION='75';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -10033,7 +10037,7 @@ function otLobby(m,v){const w=$('div');w.className='otlobby';m.append(w);const m
  top.append(qr,info);w.append(top);setTimeout(()=>{const q=E('otqr');if(q&&typeof roomQR=='function')roomQR(q,otLink(v.code))},0);
  w.append($('h3','Plätze ('+v.seats.length+' von '+v.max+')'));
  v.seats.forEach((s,i)=>{const r=$('div');r.className='otseat'+(i==v.me?' me':'');
-  r.append($('b',s.name+(i==v.me?' (du)':'')+(i==0?' · Gastgeber':'')));
+  r.append($('b',(s.bot?'🤖 ':'')+s.name+(i==v.me?' (du)':'')+(i==0?' · Gastgeber':'')));if(s.bot)r.append(Object.assign($('span','Computer-Gegner'),{className:'hint'}));
   r.append(s.deck?Object.assign($('span','Deck: '+s.deck.name+(s.deck.commander?' ('+s.deck.commander+')':'')),{className:'otdeckname'}):Object.assign($('span','wählt noch ein Deck'),{className:'hint'}));
   r.append(Object.assign($('span',s.ready?'✓ bereit':'… noch nicht bereit'),{className:s.ready?'ok':'hint'}));
   if(!s.online)r.append(Object.assign($('span','(nicht verbunden)'),{className:'warn'}));
@@ -10062,6 +10066,12 @@ function otLobby(m,v){const w=$('div');w.className='otlobby';m.append(w);const m
   const l2=$('label');l2.append(au,' Bei Zugbeginn automatisch enttappen und eine Karte ziehen');
   const l3=$('label');l3.append(rc,' Nach jedem Zauber fragen: „Will jemand reagieren?“');
   h.append($('label','Startleben: '),lf,' ',mx,$('br'),l2,$('br'),l3);
+  const bb=$('div');bb.className='otbotbox';bb.append($('h4','🤖 Übungspartie gegen den Computer'));
+  P(bb,'Der Computer übernimmt einen Platz mit einem Precon: Er spielt Länder und bleibende Karten, wirkt seinen Commander, greift an, blockt und beantwortet Fragen. Kartentexte und Effekte führt er nicht aus; das bleibt Handarbeit.','hint');
+  const bsp=$('span');bsp.className='ac';const bpi=$('input');bpi.id='otbotpre';bpi.placeholder='Precon für den Computer (leer = zufällig)';bpi.size=30;bsp.append(bpi);let bpid='';
+  if(typeof ac=='function')ac(bpi,{get:async q=>{const l=await J('/api/precons?q='+encodeURIComponent(q));return (Array.isArray(l)?l:[]).slice(0,12).map(x=>({t:x.name+(x.commander?' ('+x.commander+')':''),v:x.id}))},pick:(id,it)=>{bpid=id;bpi.value=it?it.t:''}});
+  bpi.oninput=()=>{bpid=''};
+  bb.append(bsp,' ',otB('🤖 Computer-Gegner hinzufügen',()=>otAct('addbot',{id:bpid}),'primary','otaddbot'));h.append(bb);
   const all=v.seats.length>=2&&v.seats.every(s=>s.deck);const notready=v.seats.filter(s=>!s.ready).map(s=>s.name);
   h.append(Object.assign($('p',all?(notready.length?'Noch nicht bereit: '+notready.join(', ')+'. Du kannst trotzdem starten.':'Alle sind bereit.'):'Gestartet wird, sobald mindestens zwei Spieler ein Deck gewählt haben.'),{className:'hint'}));
   h.append(otB('▶ Partie starten',()=>otAct('start'),'primary big','otstart'))}
@@ -10121,7 +10131,7 @@ function otBoard(o,m,v){const me=v.me!=null?v.seats[v.me]:null;
  if(OTC.atk&&v.status=='play')o.append(otAtkBar(v,me));else o.append(bar)}
 function otOpp(v,s,j){const b=$('button');b.type='button';b.className='otopp'+(v.active==j&&v.status=='play'?' act':'')+(s.conceded?' out':'');b.id='otopp'+j;
  b.onclick=()=>{OTC.sheet={kind:'opp',seat:j};otRender()};
- const hd=$('div');hd.className='otopph';hd.append($('b',s.name),Object.assign($('span',String(s.life)),{className:'otlife'}));b.append(hd);
+ const hd=$('div');hd.className='otopph';hd.append($('b',(s.bot?'🤖 ':'')+s.name),Object.assign($('span',String(s.life)),{className:'otlife'}));b.append(hd);
  const tags=[];if(v.active==j&&v.status=='play')tags.push('am Zug');if(s.conceded)tags.push('aufgegeben');if(!s.online)tags.push('nicht verbunden');if(s.poison)tags.push('☠ '+s.poison);
  if(v.me!=null){const cd=(s.cdmg||{})[v.me];if(cd)tags.push('von dir ⚔ '+cd)}if(s.dmg_turn)tags.push('diesen Zug −'+s.dmg_turn);{const pl=Object.entries(s.pool||{}).filter(([k,n])=>n);if(pl.length)tags.push('Pool '+pl.map(([k,n])=>n+k).join(' '))}
  if(tags.length){const t=$('div');t.className='otoppt';tags.forEach((x,k)=>{if(k)t.append(' · ');t.append($('span',x))});b.append(t)}
@@ -10615,7 +10625,7 @@ def ot_view(g, client, full=False):
         z = s["z"]
         pub = {"name": s["name"], "deck": s["deck"], "ready": s["ready"], "life": s["life"], "poison": s["poison"],
                "cdmg": s["cdmg"], "kept": s["kept"], "bottom": s["bottom"], "mulls": s["mulls"], "conceded": s["conceded"],
-               "online": time.time() - s.get("seen", 0) < 45, "n": {k: len(z[k]) for k in OT_ZONES}, "dmg_turn": s.get("dmg_turn", 0), "pool": s.get("pool") or {}}
+               "online": bool(s.get("bot")) or time.time() - s.get("seen", 0) < 45, "bot": bool(s.get("bot")), "n": {k: len(z[k]) for k in OT_ZONES}, "dmg_turn": s.get("dmg_turn", 0), "pool": s.get("pool") or {}}
         for k in ("bf", "gy", "ex", "cz"):
             pub[k] = [ot_public_card(g["cards"][c], me) for c in z[k]]
         pub["hand"] = [dict(g["cards"][c]) for c in z["hand"]] if i == me else []
@@ -10792,7 +10802,7 @@ def ot_lose(s, n):
 
 def ot_prompt(g, **kw):
     g["pid"] = g.get("pid", 0) + 1
-    p = {"id": g["pid"], "ver": g["ver"] + 1, "state": "open", **kw}
+    p = {"id": g["pid"], "ver": g["ver"] + 1, "state": "open", "btn": g.get("tn", 0), **kw}
     g.setdefault("prompts", []).append(p)
     del g["prompts"][:-40]
     return p
@@ -11014,6 +11024,41 @@ def ot_act(code, client, op, a, uid, con_factory):
                 g["react"] = bool(a.get("react"))
             g["max"] = max(len(g["seats"]), 2, min(6, int(a.get("max") or g["max"])))
             ot_touch(g)
+        elif op == "addbot":
+            if not host or g["status"] != "lobby":
+                return {"error": "Nur der Gastgeber kann vor dem Start einen Computer-Gegner dazuholen."}
+            if len(g["seats"]) >= g["max"]:
+                if g["max"] >= 6:
+                    return {"error": "Der Tisch ist voll."}
+                g["max"] += 1
+            OT_LOCK.release()
+            try:
+                con = con_factory()
+                con.row_factory = sqlite3.Row
+                pid = int(a.get("id") or 0)
+                if not pid and has_precons(con):
+                    row = con.execute("SELECT id FROM precons ORDER BY random() LIMIT 1").fetchone()
+                    pid = row["id"] if row else 0
+                deck, err = ot_load_deck(con, "precon", {"id": [str(pid)]}, uid) if pid else (None, "Precons sind noch nicht geladen.")
+                con.close()
+            finally:
+                OT_LOCK.acquire()
+            if err:
+                return {"error": err}
+            g = ot_find(code)
+            if not g or g["status"] != "lobby" or len(g["seats"]) >= 6:
+                return {"error": "Der Tisch hat sich inzwischen geändert. Bitte erneut versuchen."}
+            k = ot_join_seat(g, "b0" + secrets.token_hex(10), str(a.get("name") or "Computer"), uid)
+            b = g["seats"][k]
+            b.update(bot=True, ready=True, deckdata=deck,
+                     deck={"name": deck["name"], "commander": deck["commander"], "ci": deck["ci"], "n": len(deck["cards"]) + len(deck["cmds"]), "missing": []})
+            g["max"] = max(g["max"], len(g["seats"]))
+            ot_touch(g, f"{b['name']} (Computer) setzt sich mit dem Deck {deck['name']} an den Tisch.")
+            OT_LOCK.release()  # Kartentexte für die Entscheidungen vorab laden
+            try:
+                ot_botx(g, [c["name"] for c in deck["cards"] + deck["cmds"]])
+            finally:
+                OT_LOCK.acquire()
         elif op == "kick":
             k = int(a.get("seat", -1))
             if not host or g["status"] != "lobby" or not (0 < k < len(g["seats"])):
@@ -11538,6 +11583,8 @@ def ot_act(code, client, op, a, uid, con_factory):
             return {"error": "Unbekannte Aktion."}
         if "save" not in extra:
             ot_check_end(g, extra)
+        if "save" not in extra and g["status"] in ("mull", "play"):
+            ot_bot_run(g, code)
         out = ot_view(g, client)
         if "peek" in extra:
             out["peek"] = extra["peek"]
@@ -11582,6 +11629,317 @@ def ot_api(path, p, uid, uname):
         except (ValueError, TypeError):
             return {"error": "Ungültige Eingabe."}
     return {"error": "Unbekannte Anfrage."}
+
+
+# ---------------------------------------------------------------- Übungsgegner: der Computer spielt einen Platz am Tisch
+# Einfache Regeln statt einer echten KI: Land spielen, die teuerste bezahlbare bleibende Karte wirken (auch den Commander),
+# einfache Entfernung („Destroy/Exile target creature“) auf die stärkste gegnerische Kreatur, angreifen, wenn es sich lohnt,
+# sinnvoll blocken, auf Fragen antworten. Kartentexte und Effekte führt der Computer nicht aus.
+OT_BASIC = {"Plains": "W", "Island": "U", "Swamp": "B", "Mountain": "R", "Forest": "G"}
+
+
+def ot_botx(g, names):
+    """Typ, Text, Stärke/Widerstand der Karten (für die Entscheidungen des Computers), einmal je Tisch geladen."""
+    bx = g.setdefault("botx", {})
+    need = [n for n in dict.fromkeys(names) if n and n not in bx]
+    if need:
+        try:
+            r = card_texts({"names": [json.dumps(need)]}).get("cards", {})
+        except Exception:
+            r = {}
+        for n in need:
+            bx[n] = r.get(n) or {"type": "", "text": "", "mana": "", "pt": "", "loy": ""}
+    return bx
+
+
+def ot_bot_pt(g, c):
+    x = ot_botx(g, [c["n"]])[c["n"]]
+    pt = x.get("pt") or ""
+    if not pt:
+        m = re.search(r"\b(\d+)/(\d+)\b", c["n"])
+        pt = m.group(0) if m else ""
+    m = re.fullmatch(r"\s*([+-]?\d+|\*)\s*/\s*([+-]?\d+|\*)\s*", pt)
+    if not m:  # ohne bekannte Werte: grob nach den Manakosten schätzen
+        if "Creature" not in c["t"]:
+            return 0, 0
+        k = max(1, len(re.findall(r"\{", c["m"])) - 1)
+        return k, k
+    p, t = (int(v) if v != "*" else 1 for v in m.groups())
+    k = max(0, c.get("cnt", 0))  # Marken auf Kreaturen zählen als +1/+1
+    return max(0, p + k), max(0, t + k)
+
+
+def ot_bot_has(g, c, word):
+    return bool(re.search(r"(^|\n|, )" + word + r"\b", ot_botx(g, [c["n"]])[c["n"]].get("text", ""), re.I))
+
+
+def ot_bot_mana(g, c):
+    """Was eine Karte auf dem Spielfeld an Mana erzeugt: [(Menge, Farben)]."""
+    if c["tok"] and re.search(r"Treasure|Schatz", c["n"] + " " + c["t"]):
+        return [(1, "WUBRG")]
+    out = []
+    for line in ot_botx(g, [c["n"]])[c["n"]].get("text", "").split("\n"):
+        k = line.find("{T}: Add ")
+        if k < 0 or "Spend this mana only" in line:
+            continue
+        rest = line[k + 9:].split(".")[0]
+        if "any color" in rest:
+            out.append((2 if "two mana" in rest else 3 if "three mana" in rest else 1, "WUBRG"))
+            continue
+        sym = re.findall(r"\{([WUBRGC])\}", rest)
+        if sym:
+            cols = "".join(dict.fromkeys(sym))
+            out.append((1, cols) if " or " in rest else (len(sym), cols))
+    if not out and otland_type(c["t"]):
+        out = [(1, v) for k, v in OT_BASIC.items() if k in c["t"]]
+    return out
+
+
+def ot_bot_pay(g, j, cost, extra=0, skip=None):
+    """Bezahlung planen: farbige Kosten mit den passenden Quellen (wenige Farben zuerst), dann Allgemeines. -> Karten-IDs oder None."""
+    pips = re.findall(r"\{([^}]+)\}", cost or "")
+    gen, col = extra, []
+    for p in pips:
+        if p.isdigit():
+            gen += int(p)
+        elif p in ("X", "Y", "Z"):
+            continue
+        else:
+            col.append("".join(x for x in p if x in "WUBRGC") or "C")
+    src = []
+    for cid in g["seats"][j]["z"]["bf"]:
+        c = g["cards"][cid]
+        if c["tap"] or c["fd"] or cid == skip:
+            continue
+        opts = ot_bot_mana(g, c)
+        if opts:
+            n, cols = max(opts, key=lambda o: (o[0], len(o[1])))
+            src.append({"id": cid, "n": n, "cols": cols, "land": otland_type(c["t"])})
+    used, ids, spare = set(), [], 0
+    for need in sorted(col, key=lambda q: sum(1 for s in src if any(x in s["cols"] for x in q))):
+        cand = [s for s in src if s["id"] not in used and any(x in s["cols"] for x in need)]
+        if not cand:
+            return None
+        s = min(cand, key=lambda s: (len(s["cols"]), not s["land"], s["n"]))
+        used.add(s["id"]); ids.append(s["id"]); spare += s["n"] - 1
+    gen -= min(gen, spare)
+    while gen > 0:
+        cand = [s for s in src if s["id"] not in used]
+        if not cand:
+            return None
+        s = min(cand, key=lambda s: (s["cols"] != "C", -s["n"], len(s["cols"]), not s["land"]))
+        used.add(s["id"]); ids.append(s["id"]); gen -= s["n"]
+    return ids
+
+
+def ot_bot_creatures(g, j, untapped=True):
+    return [g["cards"][cid] for cid in g["seats"][j]["z"]["bf"]
+            if "Creature" in g["cards"][cid]["t"] and not g["cards"][cid]["fd"] and not (untapped and g["cards"][cid]["tap"])]
+
+
+def ot_bot_cleanup(g, j):
+    """Nach dem Kampf: eigene Kreaturen, die einen Zweikampf verloren haben, in den Friedhof (Commander in die Kommandozone)."""
+    for p_ in g.get("prompts", []):
+        if p_["kind"] != "attack" or p_["state"] != "done" or not p_.get("fights") or j in p_.setdefault("botdone", []):
+            continue
+        for f_ in p_["fights"]:
+            a_, b_ = g["cards"].get(f_["a"]), g["cards"].get(f_["b"])
+            if not a_ or not b_:
+                continue
+            for mine, other, power in ((a_, b_, None), (b_, a_, f_["ap"])):
+                if mine["o"] != j:
+                    continue
+                c, zn = ot_card_of(g, j, mine["id"], ("bf",))
+                if not c:
+                    continue
+                dmg = power if power is not None else ot_bot_pt(g, other)[0]
+                if dmg >= max(1, ot_bot_pt(g, c)[1]) or (dmg and ot_bot_has(g, other, "Deathtouch")):
+                    return ("move", {"id": c["id"], "to": "cz" if c["cmd"] else "gy"})
+        p_["botdone"].append(j)
+    return None
+
+
+def ot_bot_next(g, j):
+    """Nächster Schritt des Computers auf Platz j -> (Aktion, Daten) oder None (wartet)."""
+    s = g["seats"][j]
+    if s["conceded"] or g["status"] not in ("mull", "play"):
+        return None
+    z = s["z"]
+    if g["status"] == "mull":
+        if s["kept"]:
+            return None
+        if s["bottom"]:
+            worst = max(z["hand"], key=lambda cid: (not otland_type(g["cards"][cid]["t"]), len(re.findall(r"\{", g["cards"][cid]["m"]))))
+            return ("bottom", {"id": worst})
+        lands = sum(1 for cid in z["hand"] if otland_type(g["cards"][cid]["t"]))
+        return ("keep", {}) if 2 <= lands <= 5 or s["mulls"] >= 2 else ("mull", {})
+    # Fragen der anderen beantworten
+    for p_ in g.get("prompts", []):
+        if p_["state"] != "open":
+            continue
+        if p_["kind"] == "react" and p_["from"] != j and not p_["answers"].get(str(j)):
+            return ("reply", {"pid": p_["id"], "r": "pass"})
+        if p_.get("to") == j and p_["kind"] in ("target", "damage"):
+            return ("answer", {"pid": p_["id"]})
+        if p_.get("to") == j and p_["kind"] == "attack":
+            return ("answer", {"pid": p_["id"], "blocks": ot_bot_blocks(g, j, p_)})
+    mv = ot_bot_cleanup(g, j)
+    if mv:
+        return mv
+    if g["active"] != j:
+        return None
+    # eigener Zug
+    for p_ in g.get("prompts", []):
+        if p_.get("from") != j:
+            continue
+        if p_["kind"] == "attack" and p_["state"] == "blocked":
+            return ("combat", {"pid": p_["id"]})
+        if p_["state"] == "open" and p_.get("btn") == g.get("tn", 0):
+            return None  # wartet auf eine Antwort (Fragen aus früheren Zügen halten den Computer nicht auf)
+    if g.get("stack"):
+        return None
+    tn = g.get("tn", 0)
+    if (g.get("upkeep") or {}).get("seat") == j or g.get("phase") in ("upkeep", "draw"):
+        if not g["auto"] and s.get("bot_untap") != tn:
+            s["bot_untap"] = tn
+            return ("untapall", {})
+        return ("draw", {})
+    todo = s.get("bot_todo")
+    if todo:  # Entfernung ist aufgelöst: jetzt das Ziel wählen
+        s["bot_todo"] = None
+        tc = g["cards"].get(todo["target"])
+        if tc and todo["spell"] not in g.get("stack", []) and any(tc["id"] in x["z"]["bf"] for x in g["seats"]):
+            return ("target", {"id": tc["id"], "act": todo["act"], "src": todo["name"]})
+    if s.get("bot_land") != tn:
+        lands = [g["cards"][cid] for cid in z["hand"] if otland_type(g["cards"][cid]["t"])]
+        s["bot_land"] = tn
+        if lands:
+            best = max(lands, key=lambda c: len(set("".join(cols for _, cols in ot_bot_mana(g, c)))) or 1)
+            return ("play", {"id": best["id"]})
+    opp = [k for k, x in enumerate(g["seats"]) if k != j and not x["conceded"]]
+    cast = ot_bot_cast(g, j, opp)
+    if cast:
+        return cast
+    if s.get("bot_atk") != tn and g.get("phase") in ("main1", "combat", None) and opp:
+        s["bot_atk"] = tn
+        atk = ot_bot_attack(g, j, opp)
+        if atk:
+            return atk
+    if len(z["hand"]) > 7:  # Handkartenlimit im Endsegment
+        worst = max(z["hand"], key=lambda cid: (not otland_type(g["cards"][cid]["t"]), len(re.findall(r"\{", g["cards"][cid]["m"]))))
+        return ("move", {"id": worst, "to": "gy"})
+    return ("pass", {})
+
+
+def ot_bot_cast(g, j, opp):
+    s, z = g["seats"][j], g["seats"][j]["z"]
+    best = None
+    for zn in ("cz", "hand"):
+        for cid in z[zn]:
+            c = g["cards"][cid]
+            if otland_type(c["t"]) or not c["m"] or "{X}" in c["m"]:
+                continue
+            x = ot_botx(g, [c["n"]])[c["n"]]
+            target, act_ = None, None
+            if otspell_type(c["t"]):
+                m = re.match(r"(Destroy|Exile) target (creature|nonland permanent|permanent)( an opponent controls| you don't control)?\.", x.get("text", ""), re.I)
+                if not m:
+                    continue
+                foes = [y for k in opp for y in ot_bot_creatures(g, k, untapped=False)]
+                if not foes:
+                    continue
+                target = max(foes, key=lambda y: sum(ot_bot_pt(g, y)) + (5 if y["cmd"] else 0))
+                act_ = "destroy" if m.group(1).lower() == "destroy" else "exile"
+            tax = 2 * c["casts"] if zn == "cz" else 0
+            pay = ot_bot_pay(g, j, c["m"], tax, skip=cid)
+            if pay is None:
+                continue
+            val = len(re.findall(r"\{", c["m"])) + tax + (3 if target else 0) + (2 if c["cmd"] else 0)
+            if not best or val > best[0]:
+                best = (val, c, pay, target, act_)
+    if not best:
+        return None
+    _, c, pay, target, act_ = best
+    if target:
+        s["bot_todo"] = {"spell": c["id"], "target": target["id"], "act": act_, "name": c["n"]}
+    return ("play", {"id": c["id"], "pay": pay})
+
+
+def ot_bot_attack(g, j, opp):
+    t = min(opp, key=lambda k: g["seats"][k]["life"])
+    blockers = [(ot_bot_pt(g, b), ot_bot_has(g, b, "Flying") or ot_bot_has(g, b, "Reach")) for b in ot_bot_creatures(g, t)]
+    tn, atk = g.get("tn", 0), []
+    for c in ot_bot_creatures(g, j):
+        if c.get("etb") == tn and not ot_bot_has(g, c, "Haste"):
+            continue
+        if ot_bot_has(g, c, "Defender"):
+            continue
+        p, tg = ot_bot_pt(g, c)
+        if p <= 0:
+            continue
+        fly = ot_bot_has(g, c, "Flying")
+        danger = [b for b in blockers if (not fly or b[1]) and b[0][0] >= tg and b[0][1] > p]
+        if not danger:
+            atk.append({"id": c["id"], "p": p, "vig": ot_bot_has(g, c, "Vigilance")})
+    return ("attack", {"target": t, "atk": atk}) if atk else None
+
+
+def ot_bot_blocks(g, j, p_):
+    """Blocker wählen: blocken, wo der Blocker überlebt oder tauscht; bei tödlichem Schaden auch opfern."""
+    free = sorted(ot_bot_creatures(g, j), key=lambda b: sum(ot_bot_pt(g, b)))
+    life, pairs = g["seats"][j]["life"], {}
+    atk = sorted(p_["atk"], key=lambda x: -x["p"])
+    for x in atk:
+        ac = g["cards"].get(x["id"])
+        if not ac:
+            continue
+        ap, at = x["p"], ot_bot_pt(g, ac)[1]
+        fly = ot_bot_has(g, ac, "Flying")
+        ok = [b for b in free if not fly or ot_bot_has(g, b, "Flying") or ot_bot_has(g, b, "Reach")]
+        good = [b for b in ok if ot_bot_pt(g, b)[1] > ap] or [b for b in ok if ot_bot_pt(g, b)[0] >= at and not b["cmd"]]
+        if good:
+            b = good[0]
+            pairs[x["id"]] = b["id"]; free.remove(b)
+    rest = sum(x["p"] for x in atk if x["id"] not in pairs)
+    for x in atk:  # tödlich? dann auch ohne Gewinn blocken
+        if rest < life or x["id"] in pairs:
+            continue
+        ac = g["cards"].get(x["id"])
+        fly = ac and ot_bot_has(g, ac, "Flying")
+        ok = [b for b in free if not fly or ot_bot_has(g, b, "Flying") or ot_bot_has(g, b, "Reach")]
+        if ok:
+            pairs[x["id"]] = ok[0]["id"]; free.remove(ok[0]); rest -= x["p"]
+    return pairs
+
+
+def ot_bot_run(g, code):
+    """Nach jeder Aktion: die Computer-Plätze handeln, bis sie auf einen Menschen warten."""
+    if g.get("_botrun") or not any(x.get("bot") for x in g["seats"]):
+        return
+    g["_botrun"] = True
+    try:
+        for _ in range(150):
+            step = None
+            for j, x in enumerate(g["seats"]):
+                if x.get("bot"):
+                    step = ot_bot_next(g, j)
+                    if step:
+                        break
+            if not step:
+                break
+            x["seen"] = time.time()
+            r = ot_act(code, x["client"], step[0], step[1], x["uid"], None)
+            if isinstance(r, dict) and r.get("error"):
+                if step[0] == "pass" and r.get("wait"):
+                    break
+                x.setdefault("boterr", []).append(step[0] + ": " + r["error"])
+                del x["boterr"][:-5]
+                if step[0] == "pass":
+                    break
+                if len(x["boterr"]) >= 5 and all(e == x["boterr"][-1] for e in x["boterr"]):
+                    break
+    finally:
+        g["_botrun"] = False
 
 
 # ---------------------------------------------------------------- Decks senden (Postfach zwischen Benutzern)
