@@ -8,6 +8,7 @@ Es wird nichts aus dem Internet geladen und nichts an Dev oder dem Live-Server v
 ```
 python tests/alle.py              # alle Tests, Rückgabewert 0 = alles ok
 python tests/test_tisch.py        # Online-Tisch: Stapel, Phasen, Computer-Gegner, Massenentfernung
+python tests/test_sieg.py         # Sieg-Animation: entscheidende Kreatur, Commander bei Aufgabe, ohne Wertung
 python tests/test_deckbau.py      # Ersatzsuche mit Filtern, „Deck auffüllen“ aus der Wunschliste
 ```
 

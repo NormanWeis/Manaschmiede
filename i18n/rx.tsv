@@ -331,3 +331,7 @@
 ^(.+): Massenentfernung\.$	$1: mass removal.
 ^(.+) räumt ab \((\d+)\): (.+); bleibt liegen: (.+)\.$	$1 clears away ($2): $3; stays: $4.
 ^(.+) räumt ab \((\d+)\): (.+)\.$	$1 clears away ($2): $3.
+^(.+) gewinnt die Partie!$	$1 wins the game!
+^Entscheidender Schlag: (.+) von (.+) trifft (.+)\.$	Decisive blow: $1 of $2 hits $3.
+^Commander: (.+)$	Commander: $1
+^Partie entschieden in Runde (\d+)$	Game decided in round $1
