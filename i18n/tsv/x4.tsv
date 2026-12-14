@@ -1,0 +1,400 @@
+B:<b>Stapel:</b> Was du wirkst, liegt zuerst groß mit Kartentext in der Tischmitte. Erst wenn alle „Weiter“ getippt haben, wird die Karte aufgelöst: Bleibende aufs Spielfeld, Spontanzauber und Hexereien in den Friedhof. Wer mit „✋ Antwort“ reagiert und selbst etwas wirkt, legt es obendrauf; aufgelöst wird immer von oben nach unten. Wird ein Zauber durch einen Gegenzauber gestoppt, tippt sein Besitzer „✗ Neutralisiert“. Den Zug beendest du erst, wenn der Stapel leer ist.	<b>Stack:</b> Whatever you cast first lies in the middle of the table, large and with its card text. Only when everyone has tapped “Continue” does the card resolve: permanents go to the battlefield, instants and sorceries to the graveyard. Whoever responds with “✋ Respond” and casts something puts it on top; the stack always resolves from top to bottom. If a spell is stopped by a counterspell, its owner taps “✗ Countered”. You can end your turn only when the stack is empty.
+B:<b>Phasen:</b> Die Leiste über dem Spielfeld zeigt allen, in welcher Phase der Zug gerade ist: 🌅 Versorgung, 🃏 Ziehen, ① Hauptphase 1, ⚔ Kampf, ② Hauptphase 2, 🌙 Ende. Wer am Zug ist, schaltet mit „Weiter“ oder einem Tipp auf eine spätere Phase vor; Ziehen und Angreifen stellen die Phase von selbst um. Im „Ende“ kehren Karten aus dem Exil zurück, die „zum Endsegment“ wiederkommen.	<b>Phases:</b> The bar above the battlefield shows everyone which phase the turn is in: 🌅 Upkeep, 🃏 Draw, ① Main phase 1, ⚔ Combat, ② Main phase 2, 🌙 End. The player whose turn it is moves forward with “Next” or by tapping a later phase; drawing and attacking switch the phase by themselves. In “End”, cards return from exile that come back “at the beginning of the next end step”.
+B:<b>📊 Statistikleiste:</b> Über der Kartenliste stehen Kartenzahl, Länder, Ramp, Kartenvorteil, Entfernung und Massenentfernung (mit Richtwert), Ø Manawert, Preis und Game Changer. Grün heißt erreicht, gelb fehlt noch. Die Leiste bleibt beim Scrollen sichtbar und rechnet bei jeder Änderung neu. Fehlen Karten, füllt „➕ Deck auffüllen“ mit passenden Karten aus deiner Wunschliste auf (Farbidentität, Commander-legal, nicht doppelt); den Rest auf Wunsch mit Standardländern.	<b>📊 Stats bar:</b> Above the card list you see the card count, lands, ramp, card draw, removal and board wipes (with a guideline), average mana value, price and Game Changers. Green means reached, yellow means still missing. The bar stays visible while scrolling and updates with every change. If cards are missing, “➕ Fill deck” adds matching cards from your wishlist (color identity, Commander-legal, no duplicates); optionally the rest with basic lands.
+B:<b>🤖 Übungspartie gegen den Computer:</b> Im Warteraum unter „Einstellungen (Gastgeber)“ ein Precon wählen (oder leer lassen für ein zufälliges) und „Computer-Gegner hinzufügen“ tippen; mehrere Computer gehen auch. Der Computer behält eine Starthand mit 2 bis 5 Ländern, spielt jeden Zug ein Land, bezahlt mit seinen Ländern und Manasteinen die teuerste bleibende Karte (auch seinen Commander mit Steuer), nutzt einfache Entfernung („Zerstöre/Schicke ins Exil: Ziel-Kreatur“) gegen deine stärkste Kreatur, greift an, wenn kein Blocker seine Kreatur ohne Verlust aufhält, blockt, wo sein Blocker überlebt oder tauscht (bei tödlichem Schaden auch ohne Gewinn), räumt nach Zweikämpfen seine besiegten Kreaturen ab und sagt bei deinen Zaubern „Weiter“. Effekte aus Kartentexten (ETB, Ziehen, Spielsteine …) führt er nicht aus. Hängt er, beendet der Gastgeber seinen Zug mit „Zug beenden“.	<b>🤖 Practice game against the computer:</b> In the waiting room under “Settings (host)” pick a precon (or leave it empty for a random one) and tap “Add computer opponent”; several computers work too. The computer keeps an opening hand with 2 to 5 lands, plays a land each turn, pays with its lands and mana rocks for the most expensive permanent (including its commander with tax), uses simple removal (“Destroy/Exile target creature”) on your strongest creature, attacks when no blocker can stop its creature without a loss, blocks where its blocker survives or trades (when the damage would be lethal, even without a gain), clears its defeated creatures after fights and says “Pass” to your spells. It does not carry out effects from card texts (ETB, drawing, tokens …). If it gets stuck, the host ends its turn with “End turn”.
+B:<b>🌋 Massenentfernung:</b> Für Wrath of God, Austere Command, Farewell und Co.: Menü „⋯“ → „🌋 Massenentfernung …“. Ankreuzen, was getroffen wird (mehrere Modi möglich), zerstören oder ins Exil, ausführen. Deine Karten gehen sofort, Mitspieler sehen eine Rückfrage mit allen betroffenen Karten und können Unzerstörbares abwählen; der Computer bestätigt selbst. Commander gehen in die Kommandozone. Löst sich so ein Zauber vom Stapel auf, öffnet sich das Fenster von selbst, bei eindeutigen Karten schon angekreuzt.	<b>🌋 Mass removal:</b> For Wrath of God, Austere Command, Farewell and the like: menu “⋯” → “🌋 Mass removal …”. Tick what is hit (several modes possible), destroy or exile, execute. Your cards go at once, other players get a question listing all affected cards and can leave out indestructible ones; the computer confirms by itself. Commanders go to the command zone. When such a spell resolves from the stack, the window opens by itself, already ticked for unambiguous cards.
+B:<b>Eröffnen:</b> Im Tab „🎲 Spieltisch“ unter „🌐 Online-Tisch“ Namen eintragen, Zahl der Plätze und Startleben wählen, „Tisch eröffnen“ tippen. Es erscheinen ein fünfstelliger Code, ein QR-Code und ein Einladungslink (z. B. per Signal verschicken).	<b>Open:</b> In the “🎲 Game table” tab under “🌐 Online table”, enter your name, choose the number of seats and the starting life, and tap “Open table”. A five-character code, a QR code and an invitation link appear (send it via Signal, for example).
+B:<b>Beitreten:</b> Code und Namen eintragen und „Beitreten“ tippen, den QR-Code scannen oder den Link öffnen. Auf dem Server braucht jeder Mitspieler ein eigenes Konto.	<b>Join:</b> Enter the code and your name and tap “Join”, scan the QR code or open the link. On the server, every player needs their own account.
+B:<b>Deck wählen:</b> ein gespeichertes Deck, einen Precon oder eine eingefügte Liste. Dann „Ich bin bereit“. Der Gastgeber startet die Partie; das Los bestimmt, wer anfängt. Jeder entscheidet über seine Starthand (der erste Mulligan ist frei).	<b>Choose a deck:</b> a saved deck, a precon or a pasted list. Then tap “I'm ready”. The host starts the game; the lot decides who goes first. Everyone decides on their opening hand (the first mulligan is free).
+B:<b>Spielen:</b> Eine Karte antippen öffnet große Knöpfe für alles, was mit ihr geht (ausspielen, tappen, Marken, Friedhof, Exil, Bibliothek, allen zeigen). Lange drücken zeigt sie groß. Oben stehen die Mitspieler mit Leben und ihren Karten, ein Feld antippen zeigt alles von ihnen. Unten: Leben (−1/+1, antippen für Gift und Commander-Schaden), Bibliothek, Friedhof, Exil, die Hand und die Knöpfe „Ziehen“ und „Zug beenden“. Beim Zugwechsel wird auf Wunsch automatisch enttappt und eine Karte gezogen.	<b>Play:</b> Tap a card to open large buttons for everything you can do with it (play, tap, counters, graveyard, exile, library, show everyone). Long-press shows it large. At the top are the other players with their life and their cards; tap an area to see everything of theirs. At the bottom: life (−1/+1, tap for poison and commander damage), library, graveyard, exile, your hand and the buttons “Draw” and “End turn”. When the turn passes, untapping and drawing a card can happen automatically.
+B:<b>Verdeckt bleibt verdeckt:</b> Deine Hand und Bibliothek sieht niemand außer dir. Der Server mischt. Ansehen und Durchsuchen der Bibliothek steht nur im Protokoll.	<b>Hidden stays hidden:</b> Nobody but you sees your hand and library. The server shuffles. Looking at or searching your library only appears in the log.
+B:<b>Gut lesbar:</b> „👁 Ansicht“ stellt die Schrift größer (bis 220 %), schaltet hohen Kontrast ein, ersetzt Kartenbilder durch große Textkacheln und kann die Ansagen der Mitspieler vorlesen. Neue Ansagen erscheinen außerdem groß oben im Bild.	<b>Easy to read:</b> “👁 View” makes the text larger (up to 220 %), turns on high contrast, replaces card images with large text tiles and can read the other players' announcements aloud. New announcements also appear large at the top of the screen.
+B:<b>Verbindung:</b> Bricht sie ab, verbindet sich das Gerät von selbst wieder. „✕“ schließt nur die Ansicht; über „Wieder öffnen“ geht es weiter. Der Tisch prüft keine Regeln. Der Gastgeber beendet die Partie und trägt den Sieger ein; das Ergebnis landet im Spielprotokoll. Offene Tische verfallen nach einem Tag.	<b>Connection:</b> If it drops, the device reconnects by itself. “✕” only closes the view; “Reopen” takes you back. The table does not check rules. The host ends the game and enters the winner; the result goes into the game log. Open tables expire after one day.
+B:Online-Tisch: jeder spielt am eigenen Gerät	Online table: everyone plays on their own device
+B:<b>🌐 Online-Tisch: jeder spielt am eigenen Gerät</b> <span class=hint>mit eigenem Deck, verdeckter Hand und gemeinsamem Spielfeld</span> <button type=button class=qh data-h=onlinetisch>?</button>	<b>🌐 Online table: everyone plays on their own device</b> <span class=hint>with your own deck, hidden hand and a shared battlefield</span> <button type=button class=qh data-h=onlinetisch>?</button>
+B:<b>Angreifen:</b> „⚔ Angreifen“ (unten oder bei einer Kreatur) wählt Ziel und Kreaturen; Stärke und Wachsamkeit stehen aus dem Kartentext schon drin. Der Angegriffene bekommt eine große Meldung, hakt geblockte Kreaturen an und tippt „Schaden nehmen“. Commander-Schaden wird dabei mitgezählt. Schaden aus Effekten sagt „💥 Schaden zufügen …“ an; der Getroffene übernimmt ihn oder lehnt ab. Die Meldung bleibt stehen, bis er antwortet („Später“ legt sie kurz beiseite).	<b>Attack:</b> “⚔ Attack” (at the bottom or on a creature) chooses the target and the creatures; power and vigilance are already filled in from the card text. The defending player gets a large notice, ticks blocked creatures and taps “Take damage”. Commander damage is counted along the way. Damage from effects is announced with “💥 Deal damage …”; the player hit takes it or declines. The notice stays until they answer (“Later” puts it aside briefly).
+B:<b>Reagieren:</b> Nach jedem Zauber fragt der Tisch die anderen „Will jemand reagieren?“ („Weiter“ oder „✋ Antwort“). Der Gastgeber kann das im Warteraum ausschalten.	<b>Respond:</b> After every spell the table asks the others “Does anyone want to respond?” (“Continue” or “✋ Respond”). The host can turn this off in the lobby.
+B:<b>Kostenhilfe:</b> Beim Ausspielen zählt der Tisch dein freies Mana und bietet „+ Mana tappen“ an; reicht es nicht, kommt ein Hinweis mit „Trotzdem ausspielen“. Es ist nur eine Hilfe, Farben prüft sie nicht; ausschalten unter „👁 Ansicht“. Leben lässt sich auch als Zahl abziehen, und „diesen Zug −N“ zeigt den Schaden im laufenden Zug.	<b>Cost help:</b> When you play a card, the table counts your untapped mana and offers “+ tap mana”; if it isn't enough, a note with “Play anyway” appears. It is only a help and does not check colors; switch it off under “👁 View”. Life can also be subtracted as a number, and “this turn −N” shows the damage taken in the current turn.
+B:<b>Ziel wählen:</b> Eine Karte eines Mitspielers antippen (in seinem Feld) → „🎯 Als Ziel wählen“: Zerstören, Ins Exil (auch „kommt zum Endsegment zurück“), Auf die Hand, Unter die Bibliothek, Tappen, Marken oder ein freier Text. Der Besitzer sieht eine große Meldung und tippt „Ausführen“ oder „Nicht wirken lassen“. Bis dahin ist die Karte gelb markiert.	<b>Choose a target:</b> Tap another player's card (in their area) → “🎯 Choose as target”: destroy, exile (also “returns at the end step”), to hand, bottom of the library, tap, counters or free text. The owner sees a large notice and taps “Carry out” or “Don't let it happen”. Until then the card is marked in yellow.
+B:<b>Blocken:</b> In der Angriffsmeldung wählt der Verteidiger je Angreifer, welche Kreatur blockt. Danach zeigt der Tisch beiden die Zweikämpfe; gestorbene Kreaturen legt jeder mit einem Tipp weg.	<b>Blocking:</b> In the attack notice, the defending player chooses for each attacker which creature blocks. Afterwards the table shows both players the fights; everyone removes their dead creatures with one tap.
+B:<b>Manapool und Bibliothek:</b> „💧 Mana“ führt den Manapool (W U B R G C); er leert sich zum Zugende, und die Kostenhilfe verwendet ihn zuerst. In der Bibliothek gibt es „🔮 Hellsicht (Scry)“, „Überwachen (Surveil)“ und „Oberste Karte allen zeigen“. Steht Hellsicht oder Überwachen im Kartentext, schlägt der Tisch es nach dem Ausspielen vor.	<b>Mana pool and library:</b> “💧 Mana” keeps your mana pool (W U B R G C); it empties at the end of the turn, and the cost help uses it first. In the library there are “🔮 Scry”, “Surveil” and “Show top card to everyone”. If scry or surveil is in a card's text, the table suggests it after you play the card.
+B:<b>Kostenhilfe:</b> Beim Ausspielen plant der Tisch die Bezahlung: zuerst der Manapool, farbige Kosten mit passenden Quellen, Allgemeines zuerst mit farblosen Quellen wie Sol Ring (zählt 2). Er zeigt vorher, womit bezahlt wird; reicht es nicht, nennt er das fehlende Mana und bietet „Trotzdem …“ an. Es ist nur eine Hilfe; ausschalten unter „👁 Ansicht“. Spontanzauber und Hexereien gehen nach dem Wirken in den Friedhof. Leben lässt sich auch als Zahl abziehen, und „diesen Zug −N“ zeigt den Schaden im laufenden Zug.	<b>Cost help:</b> When you play a card, the table plans the payment: first the mana pool, colored costs with matching sources, generic costs first with colorless sources like Sol Ring (counts as 2). It shows beforehand what will be used; if it isn't enough, it names the missing mana and offers “… anyway”. It is only a help; switch it off under “👁 View”. Instants and sorceries go to the graveyard after they are cast.
+B:<b>Blocken:</b> In der Angriffsmeldung wählt der Verteidiger je Angreifer, welche Kreatur blockt, und tippt „🛡 Blocker ansagen“. Danach kann jeder noch reagieren; der Angreifer verrechnet dann den Kampfschaden (Stärke anpassbar). Der Tisch zeigt beiden die Zweikämpfe; gestorbene Kreaturen legt jeder mit einem Tipp weg, einen Commander wahlweise in die Kommandozone oder den Friedhof. Ohne Blocker nimmt der Verteidiger den Schaden sofort, auf Wunsch mit angepasstem Betrag. Neue Kreaturen sind beim Angriff nicht vorausgewählt (Einsatzverzögerung).	<b>Blocking:</b> In the attack notice, the defending player chooses for each attacker which creature blocks and taps “🛡 Declare blockers”. Then everyone can still respond; the attacker then deals the combat damage (power can be adjusted). The table shows both players the fights; everyone removes their dead creatures with one tap, a commander either to the command zone or the graveyard. Without blockers the defending player takes the damage right away, with an adjusted amount if needed. New creatures are not preselected when attacking (summoning sickness).
+B:<b>Reagieren:</b> Nach jedem Zauber fragt der Tisch die anderen „Will jemand reagieren?“ („Weiter“ oder „✋ Antwort“). Der Gastgeber kann das im Warteraum ausschalten. Der Zug lässt sich erst beenden, wenn alle geantwortet haben; „☰ Mehr“ bietet notfalls „Zug beenden, ohne auf Antworten zu warten“.	<b>Responding:</b> After every spell the table asks the others “Does anyone want to respond?” (“Continue” or “✋ Respond”). The host can switch this off in the waiting room. The turn can only be ended once everyone has answered; if necessary, “☰ More” offers “End turn without waiting for answers”.
+B:<b>Versorgungsphase:</b> Liegt eine Karte mit „zu Beginn deines Versorgungssegments“ auf deinem Feld (z. B. Herald’s Horn), zieht der Tisch nicht sofort, sondern erinnert dich daran; danach ziehst du mit einem Tipp.	<b>Upkeep:</b> If a card with “at the beginning of your upkeep” is on your battlefield (e.g. Herald’s Horn), the table doesn't draw right away but reminds you of it; afterwards you draw with one tap.
+B:<b>Verbindung:</b> Bricht sie ab, verbindet sich das Gerät von selbst wieder. „✕“ schließt nur die Ansicht; über „Wieder öffnen“ geht es weiter. Der Tisch prüft nur wenige Regeln. Wer 0 Leben, 10 Giftmarken oder 21 Commander-Schaden hat oder aufgibt, scheidet aus; bleibt einer übrig, endet die Partie von selbst. Sonst beendet sie der Gastgeber (oder, wenn er ausgeschieden ist, ein anderer Spieler) und trägt den Sieger ein; das Ergebnis landet im Spielprotokoll. Offene Tische verfallen nach einem Tag.	<b>Connection:</b> If it drops, the device reconnects by itself. “✕” only closes the view; “Reopen” continues. The table checks only a few rules. Anyone with 0 life, 10 poison counters or 21 commander damage, or who concedes, is out; if only one player is left, the game ends by itself. Otherwise the host (or, if the host is out, another player) ends the game and records the winner; the result goes into the game log. Open tables expire after one day.
+B:<b>⇄ Tauschen:</b> zeigt passende Alternativen mit derselben Aufgabe (z. B. anderes Ramp). Über „Eigene Suche“ findest du jede andere Karte per Name (englisch oder deutsch); es gelten Farbidentität und Filter. Filter: keine Game Changer, Höchstpreis, Manawert (genau wie die alte Karte oder bis zu einem Wert) und Kartentyp. Optional wird die alte Karte als „nicht verfügbar“ gemerkt.	<b>⇄ Swap:</b> shows matching alternatives with the same job (e.g. other ramp). With “Your own search” you can find any other card by name (English or German); color identity and filters apply. Filters: no Game Changers, maximum price, mana value (same as the old card or up to a value) and card type. Optionally the old card is remembered as “not available”.
+B:<b>Am Handy:</b> Auf kleinen Bildschirmen zeigt der Tisch eine kompakte Ansicht: die Hand als Leiste mit Kartennamen („Karten groß“ schaltet auf Bilder um), „Zug beenden“ vorn in der unteren Leiste. Ein Tipp auf eine Karte zeigt ihren Text groß; das Bild gibt es über „🔍 Groß ansehen“.	<b>On a phone:</b> On small screens the table shows a compact view: your hand as a strip of card names (“Large cards” switches to pictures), “End turn” first in the bottom bar. Tapping a card shows its text in large print; the picture is available via “🔍 View large”.
+B:<b>Spielbar und Angreifen:</b> Karten auf der Hand, die du jetzt mit deinem freien Mana bezahlen kannst, leuchten grün (nur mit eingeschalteter Kostenhilfe). „⚔ Angreifen“ startet die Auswahl: Tippe die angreifenden Kreaturen auf deinem Feld an und dann „Angriff ansagen“; „Stärke prüfen …“ öffnet das bisherige Fenster.	<b>Playable and attacking:</b> Cards in your hand that you can pay for right now with your untapped mana glow green (only with the cost helper switched on). “⚔ Attack” starts the selection: tap the attacking creatures on your battlefield, then “Declare attack”; “Check power …” opens the previous window.
+Anzahl	Number
+Aufs Spielfeld	Onto the battlefield
+Marken	counters
+am Zug	their turn
+ohne Wertung	no result
+🔍 Groß ansehen	🔍 View large
+📚 Stapel – wird von oben nach unten aufgelöst	📚 Stack – resolves from top to bottom
+geht danach in den Friedhof	then goes to the graveyard
+kommt aufs Spielfeld	enters the battlefield
+▶ Auflösen	▶ Resolve
+✗ Neutralisiert	✗ Countered
+Sobald alle „Weiter“ getippt haben, löst sich die Karte von selbst auf. „Auflösen“ nur, wenn jemand nicht antwortet; „Neutralisiert“, wenn sie durch einen Gegenzauber gestoppt wurde.	As soon as everyone has tapped “Continue”, the card resolves by itself. Use “Resolve” only if someone doesn't answer; “Countered” if it was stopped by a counterspell.
+Aufgelöst wird immer die oberste Karte des Stapels.	Only the top card of the stack can resolve.
+Das entscheidet, wer die Karte gewirkt hat.	The player who cast the card decides this.
+Dein Zug:	Your turn:
+Versorgung	Upkeep
+Ziehen	Draw
+Die Phasen schaltet, wer am Zug ist.	The player whose turn it is advances the phases.
+Unbekannte Phase.	Unknown phase.
+Erst den Stapel auflösen, dann weiter zur nächsten Phase.	Resolve the stack first, then move on to the next phase.
+Phasen gehen nur vorwärts. Für den nächsten Zug „Zug beenden“.	Phases only move forward. For the next turn use “End turn”.
+Ø Manawert	Avg. mana value
+Game Changer	Game Changers
+➕ Deck auffüllen	➕ Fill deck
+Fehlende Karten aus der Wunschliste ergänzen	Add missing cards from your wishlist
+Richtwert: 35 bis 38 Länder	Guideline: 35 to 38 lands
+Richtwert für diese Gruppe	Guideline for this group
+ohne Länder und Commander	without lands and commander
+ohne Standardländer	without basic lands
+Bracket 3 erlaubt höchstens 3	Bracket 3 allows at most 3
+Lade Wunschliste …	Loading wishlist …
+Aus deiner Wunschliste passen diese Karten (Farbidentität, Commander-legal, noch nicht im Deck):	These cards from your wishlist fit (color identity, Commander-legal, not yet in the deck):
+Auf deiner Wunschliste passt gerade keine Karte in dieses Deck.	No card on your wishlist fits this deck right now.
+Nicht angezeigt:	Not shown:
+außerhalb der Farbidentität	outside the color identity
+schon im Deck	already in the deck
+nicht Commander-legal	not Commander-legal
+fehlen	missing
+Ausgewählte übernehmen	Add selected
+Rest mit Standardländern auffüllen	Fill the rest with basic lands
+Aus der Wunschliste	From the wishlist
+Manawert:	Mana value:
+Kartentyp:	Card type:
+Hexerei	Sorcery
+Artefakt	Artifact
+Verzauberung	Enchantment
+Computer-Gegner	Computer opponent
+🤖 Übungspartie gegen den Computer	🤖 Practice game against the computer
+Der Computer übernimmt einen Platz mit einem Precon: Er spielt Länder und bleibende Karten, wirkt seinen Commander, greift an, blockt und beantwortet Fragen. Kartentexte und Effekte führt er nicht aus; das bleibt Handarbeit.	The computer takes a seat with a precon: it plays lands and permanents, casts its commander, attacks, blocks and answers questions. It does not carry out card texts and effects; those stay manual.
+Precon für den Computer (leer = zufällig)	Precon for the computer (empty = random)
+🤖 Computer-Gegner hinzufügen	🤖 Add computer opponent
+Nur der Gastgeber kann vor dem Start einen Computer-Gegner dazuholen.	Only the host can add a computer opponent before the start.
+Der Tisch hat sich inzwischen geändert. Bitte erneut versuchen.	The table has changed in the meantime. Please try again.
+🌋 Massenentfernung …	🌋 Mass removal …
+🌋 Massenentfernung	🌋 Mass removal
+Für Wrath of God, Austere Command und Co.: Wähle, was getroffen wird (mehrere möglich, z. B. zwei Modi von Austere Command). Deine Karten gehen sofort, Mitspieler bestätigen; der Computer bestätigt selbst. Unzerstörbare Karten können Mitspieler beim Bestätigen ausnehmen.	For Wrath of God, Austere Command and the like: choose what is hit (several possible, e.g. two modes of Austere Command). Your cards go at once, other players confirm; the computer confirms by itself. Players can leave out indestructible cards when confirming.
+Was wird getroffen?	What is hit?
+Alle Kreaturen	All creatures
+Kreaturen mit Manawert 3 oder weniger	Creatures with mana value 3 or less
+Kreaturen mit Manawert 4 oder mehr	Creatures with mana value 4 or greater
+Alle Artefakte	All artifacts
+Alle Verzauberungen	All enchantments
+Alle Planeswalker	All planeswalkers
+Alle bleibenden Karten außer Ländern	All nonland permanents
+Wie?	How?
+zerstören (Friedhof)	destroy (graveyard)
+ins Exil	exile
+nur meine eigenen Karten	only my own cards
+z. B. Wrath of God	e.g. Wrath of God
+🌋 Ausführen	🌋 Execute
+Diese Karten gehen ins Exil:	These cards are exiled:
+Diese Karten werden zerstört:	These cards are destroyed:
+Häkchen weg = bleibt liegen (z. B. unzerstörbar). Commander gehen in die Kommandozone.	Unchecked = stays (e.g. indestructible). Commanders go to the command zone.
+Online-Tisch: jeder spielt am eigenen Gerät	Online table: everyone plays on their own device
+mit eigenem Deck, verdeckter Hand und gemeinsamem Spielfeld	with your own deck, hidden hand and a shared battlefield
+Einem Online-Tisch beitreten:	Join an online table:
+Neuen Online-Tisch eröffnen:	Open a new online table:
+Tisch eröffnen	Open table
+Dein Name	Your name
+verbinde …	connecting …
+Bitte den Code vom Gastgeber eingeben.	Please enter the code from the host.
+Bitte deinen Namen eintragen und „Beitreten“ tippen.	Please enter your name and tap “Join”.
+Jeder spielt am eigenen Handy, Tablet oder PC mit dem eigenen Deck. Du siehst nur deine eigene Hand, die Bibliotheken mischt der Server. Der Tisch prüft keine Regeln, ihr spielt wie am echten Tisch.	Everyone plays on their own phone, tablet or PC with their own deck. You only see your own hand, and the server shuffles the libraries. The table doesn't check rules; you play as you would at a real table.
+▶ Wieder öffnen	▶ Reopen
+💬 Protokoll	💬 Log
+Protokoll und Chat	Log and chat
+👁 Ansicht	👁 View
+Schriftgröße, Kontrast, Kartenbilder, Vorlesen	Text size, contrast, card images, read aloud
+Tisch schließen (du bleibst Mitspieler und kannst ihn wieder öffnen)	Close table (you stay a player and can reopen it)
+Antippen: Protokoll	Tap: log
+Du bist am Zug	Your turn
+Tisch-Code	Table code
+Mitspieler öffnen die Manaschmiede, gehen auf „🎲 Spieltisch“ → „Online-Tisch“ und geben den Code ein. Oder sie scannen den QR-Code.	Other players open Manaschmiede, go to “🎲 Game table” → “Online table” and enter the code. Or they scan the QR code.
+🔗 Einladungslink kopieren	🔗 Copy invitation link
+Link kopiert. Du kannst ihn z. B. per Signal schicken.	Link copied. You can send it via Signal, for example.
+wählt noch ein Deck	is still choosing a deck
+✓ bereit	✓ ready
+… noch nicht bereit	… not ready yet
+(nicht verbunden)	(not connected)
+nicht verbunden	not connected
+Platz freigeben	Free seat
+Du sitzt nicht an diesem Tisch.	You are not seated at this table.
+Gespeichertes Deck:	Saved deck:
+– auswählen –	– select –
+Nehmen	Take
+(keine gespeicherten Decks)	(no saved decks)
+Name oder Commander tippen	Type a name or commander
+Deckliste einfügen	Paste a deck list
+Diese Liste nehmen	Use this list
+✓ Ich bin bereit	✓ I'm ready
+Doch nicht bereit	Not ready after all
+Dein Name am Tisch:	Your name at the table:
+Einstellungen (Gastgeber)	Settings (host)
+Bei Zugbeginn automatisch enttappen und eine Karte ziehen	At the start of a turn, untap and draw a card automatically
+Alle sind bereit.	Everyone is ready.
+Gestartet wird, sobald mindestens zwei Spieler ein Deck gewählt haben.	The game can start as soon as at least two players have chosen a deck.
+Der Gastgeber startet die Partie, sobald alle bereit sind.	The host starts the game as soon as everyone is ready.
+Tisch schließen	Close table
+✓ Du hast behalten. Warte auf die anderen …	✓ You kept. Waiting for the others …
+✓ Behalten	✓ Keep
+Der erste Mulligan ist frei: neue 7 Karten, nichts zurücklegen.	The first mulligan is free: 7 new cards, nothing to put back.
+Mitspieler	Other players
+Partie beendet (ohne Wertung)	Game over (no result)
+Das Ergebnis steht im Spielprotokoll. Der Tisch bleibt noch einen Tag zum Nachsehen offen.	The result is in the game log. The table stays open for one more day to look things up.
+Dein Spielfeld	Your battlefield
+Noch keine Karten. Tippe eine Karte in deiner Hand an und wähle „Ausspielen“.	No cards yet. Tap a card in your hand and choose “Play”.
+Leben, Gift und Commander-Schaden	Life, poison and commander damage
+Leben minus 1	Life minus 1
+Leben plus 1	Life plus 1
+Deine Hand	Your hand
+Keine Karten auf der Hand.	No cards in hand.
+Eine Karte ziehen	Draw a card
+⏭ Zug beenden	⏭ End turn
+☰ Mehr	☰ More
+Ort:	Zone:
+Verdeckt ausspielen	Play face down
+Abwerfen (→ Friedhof)	Discard (→ graveyard)
+→ Exil	→ exile
+→ Friedhof	→ graveyard
+→ Hand	→ hand
+Oben auf die Bibliothek	On top of the library
+Unter die Bibliothek	On the bottom of the library
+Ganz oben hinlegen	Put on top
+👁 Allen zeigen	👁 Show everyone
+Aufdecken	Turn face up
+Verdeckt umdrehen	Turn face down
+Darstellung	Display
+A− kleiner	A− smaller
+A+ größer	A+ larger
+Hoher Kontrast (schwarz/weiß/gelb)	High contrast (black/white/yellow)
+✓ Hoher Kontrast (schwarz/weiß/gelb)	✓ High contrast (black/white/yellow)
+Kartenbilder zeigen	Show card images
+✓ Kartenbilder zeigen	✓ Show card images
+🔊 Ansagen vorlesen	🔊 Read announcements aloud
+✓ 🔊 Ansagen vorlesen	✓ 🔊 Read announcements aloud
+Ansagen der Mitspieler werden jetzt vorgelesen.	Announcements from other players will now be read aloud.
+Ohne Kartenbilder erscheinen die Karten als große Textkacheln mit Name, Kosten und Typ. Eine Karte lange drücken (oder Rechtsklick) zeigt sie groß.	Without card images, cards appear as large text tiles with name, cost and type. Long-press a card (or right-click) to see it large.
+Nachricht an alle	Message to everyone
+Senden	Send
+Zieht das Leben automatisch mit ab.	Subtracts the life automatically.
+🃏 1 Karte ziehen	🃏 Draw 1 card
+Anzahl:	Number:
+ziehen	draw
+oberste ansehen	look at the top cards
+oberste in den Friedhof	put the top cards into the graveyard
+Beim Ansehen und Durchsuchen sehen nur du die Karten. Die Mitspieler lesen im Protokoll, dass du es tust.	When you look at or search your library, only you see the cards. The other players read in the log that you are doing it.
+Oberste Karten (links die oberste)	Top cards (leftmost is the top one)
+Karte antippen, dann wählen, wohin sie soll. Nur du siehst diese Karten.	Tap a card, then choose where it goes. Only you see these cards.
+keine Karten	no cards
+Fertig und mischen	Done and shuffle
+Fertig	Done
+leer	empty
+Eins tappen	Tap one
+z. B. 1/1 Soldat	e.g. 1/1 Soldier
+Tokens aus deinem Deck	Tokens from your deck
+Keine Tokens erkannt.	No tokens found.
+↺ Alle meine Karten enttappen	↺ Untap all my cards
+🔀 Bibliothek mischen	🔀 Shuffle library
+Zufall	Random
+🎲 W6	🎲 d6
+🎲 W20	🎲 d20
+🪙 Münze	🪙 Coin
+🏳 Aufgeben	🏳 Concede
+Bedienung: Karte antippen zeigt große Knöpfe für alle Aktionen. Lange drücken zeigt die Karte groß. Ein Mitspielerfeld antippen zeigt alle seine Karten.	How to use: tap a card to get large buttons for all actions. Long-press shows the card large. Tap another player's area to see all of their cards.
+Wirklich aufgeben?	Really concede?
+Ja, aufgeben	Yes, concede
+Nein	No
+Partie beenden: Wer hat gewonnen?	End game: who won?
+Das Ergebnis landet bei allen angemeldeten Mitspielern im Spielprotokoll.	The result goes into the game log of every signed-in player.
+Steuer	tax
+Stück	copies
+Die Partie ist beendet. Ohne Wertung.	The game is over. No result recorded.
+Tisch nicht gefunden. Entweder ist der Code falsch oder die Partie ist abgelaufen.	Table not found. Either the code is wrong or the game has expired.
+Tisch nicht gefunden. Bitte den Code prüfen.	Table not found. Please check the code.
+Ungültige Geräte-Kennung. Bitte die Seite neu laden.	Invalid device ID. Please reload the page.
+Die Partie läuft schon. Beitreten geht nur vor dem Start.	The game has already started. You can only join before it starts.
+Der Tisch ist voll.	The table is full.
+Precons sind noch nicht geladen.	Precons are not loaded yet.
+In der Liste wurden keine Karten erkannt.	No cards were recognized in the list.
+Das Deck lässt sich nur vor dem Start wechseln.	The deck can only be changed before the start.
+Die Partie läuft schon.	The game is already running.
+Bitte zuerst ein Deck wählen.	Please choose a deck first.
+Nur der Gastgeber kann das vor dem Start ändern.	Only the host can change this before the start.
+Nur der Gastgeber kann vor dem Start Plätze freigeben.	Only the host can free seats before the start.
+Nur der Gastgeber kann die Partie starten.	Only the host can start the game.
+Es braucht mindestens zwei Spieler.	At least two players are needed.
+Gerade gibt es keine Starthand zu entscheiden.	There is no opening hand to decide right now.
+Bitte erst die Karten unter die Bibliothek legen.	Please put the cards on the bottom of the library first.
+Diese Karte geht gerade nicht.	That card can't be used right now.
+Die Partie läuft gerade nicht.	The game is not running right now.
+Diese Karte ist gerade nicht verfügbar.	That card is not available right now.
+In die Kommandozone darf nur der Commander.	Only the commander can go to the command zone.
+Nur Karten auf dem Spielfeld lassen sich tappen.	Only cards on the battlefield can be tapped.
+Marken gibt es nur auf dem Spielfeld.	Counters only exist on the battlefield.
+Nur Karten auf dem Spielfeld lassen sich umdrehen.	Only cards on the battlefield can be turned over.
+Nur Karten auf dem Spielfeld lassen sich kopieren.	Only cards on the battlefield can be copied.
+Ungültiger Gegner.	Invalid opponent.
+Nur wer am Zug ist, kann den Zug beenden.	Only the active player can end the turn.
+Nur der Gastgeber kann die Partie beenden.	Only the host can end the game.
+Ungültige Eingabe.	Invalid input.
+Unbekannte Anfrage.	Unknown request.
+Kostenhilfe beim Ausspielen	Cost help when playing
+✓ Kostenhilfe beim Ausspielen	✓ Cost help when playing
+Die Kostenhilfe zählt beim Ausspielen dein freies Mana und tappt es auf Wunsch. Sie ist nur ein Hinweis: Spielen kannst du immer. Farben prüft sie nicht. Der Schalter gilt nur auf diesem Gerät.	When you play a card, the cost help counts your untapped mana and taps it if you like. It is only a hint: you can always play. It does not check colors. The switch only applies to this device.
+Betrag	Amount
+abziehen	subtract
+dazu	add
+z. B. 12	e.g. 12
+Schaden	Damage
+💥 Schaden zufügen …	💥 Deal damage …
+💥 Schaden zufügen	💥 Deal damage
+⚔ Angreifen	⚔ Attack
+Wen greifst du an?	Whom are you attacking?
+Mit welchen Kreaturen?	With which creatures?
+Stärke	Power
+Wachsamkeit	Vigilance
+Keine ungetappte Kreatur auf dem Spielfeld.	No untapped creature on the battlefield.
+⚔ Angriff ansagen	⚔ Declare attack
+Bitte mindestens eine Kreatur auswählen.	Please select at least one creature.
+Stärke und Wachsamkeit stehen schon aus dem Kartentext drin (mit Marken). Ändere sie, wenn Effekte etwas anderes ergeben. Mit Wachsamkeit bleibt die Kreatur ungetappt. Der Angegriffene bekommt eine große Meldung und blockt oder nimmt den Schaden.	Power and vigilance are already filled in from the card text (including counters). Change them if effects say otherwise. With vigilance the creature stays untapped. The defending player gets a large notice and blocks or takes the damage.
+An wen?	To whom?
+Wie viel?	How much?
+Wodurch? (freiwillig)	From what? (optional)
+z. B. Scourge of Valkas	e.g. Scourge of Valkas
+Schaden ansagen	Announce damage
+Der Mitspieler bekommt eine große Meldung und übernimmt den Schaden mit einem Tipp. Er kann auch ablehnen, z. B. wegen eines Schutzeffekts.	The other player gets a large notice and takes the damage with one tap. They can also decline, e.g. because of a protection effect.
+geblockt	blocked
+Geblockte Kreaturen machen dir keinen Schaden. Den Kampf zwischen Kreaturen regelt ihr wie gewohnt.	Blocked creatures deal no damage to you. Combat between creatures works as usual.
+Später	Later
+⚠ Offene Meldung	⚠ Open notice
+Weiter	Continue
+✋ Antwort	✋ Respond
+Nach jedem Zauber fragen: „Will jemand reagieren?“	After every spell, ask: “Does anyone want to respond?”
+Verdeckt ins Exil	Exile face down
+Trotzdem ausspielen	Play anyway
+Trotzdem wirken	Cast anyway
+Trotzdem aufs Spielfeld	Put onto the battlefield anyway
+Ausspielen (selbst bezahlen)	Play (pay yourself)
+Wirken (selbst bezahlen)	Cast (pay yourself)
+Aufs Spielfeld (selbst bezahlen)	Onto the battlefield (pay yourself)
+Bitte einen Mitspieler als Ziel wählen.	Please choose another player as the target.
+Bitte mindestens eine ungetappte Kreatur wählen.	Please choose at least one untapped creature.
+Diese Meldung gilt nicht für dich.	This notice is not for you.
+Diese Frage gilt nicht für dich.	This question is not for you.
+Nur Karten auf dem Spielfeld oder im Exil lassen sich umdrehen.	Only cards on the battlefield or in exile can be turned over.
+Manapool	Mana pool
+💧 Manapool	💧 Mana pool
+Mana, das du gerade hast (z. B. von Lotus Cobra, Mana Geyser oder einem Ritual). Die Kostenhilfe verwendet es zuerst. Zum Zugende leert sich der Pool.	Mana you currently have (e.g. from Lotus Cobra, Mana Geyser or a ritual). The cost help uses it first. The pool empties at the end of the turn.
+Ausspielen + bezahlen	Play + pay
+Wirken + bezahlen	Cast + pay
+Aufs Spielfeld + bezahlen	Onto the battlefield + pay
+Hinweis: Es fehlt Mana:	Note: mana missing:
+Ins Exil, kommt zum Endsegment zurück	Exile, returns at the end step
+🔮 Hellsicht (Scry)	🔮 Scry
+Überwachen (Surveil)	Surveil
+👁 Oberste Karte allen zeigen	👁 Show top card to everyone
+Ja, ausführen	Yes, do it
+oben	top
+✓ oben	✓ top
+unten	bottom
+✓ unten	✓ bottom
+✓ Friedhof	✓ graveyard
+Für jede Karte wählen: oben lassen oder unter die Bibliothek. Die Reihenfolge oben ist links → rechts (links liegt zuoberst). Nur du siehst die Karten.	For each card choose: keep on top or put on the bottom. The order on top is left → right (leftmost ends up on top). Only you see the cards.
+Für jede Karte wählen: oben lassen oder in den Friedhof. Die Reihenfolge oben ist links → rechts (links liegt zuoberst). Nur du siehst die Karten.	For each card choose: keep on top or put into the graveyard. The order on top is left → right (leftmost ends up on top). Only you see the cards.
+Wirklich ziehen?	Really draw?
+Im Spiel zu zweit zieht der Startspieler in seinem ersten Zug keine Karte (Regel 103.8a). Ziehst du gerade durch einen Karteneffekt, ist das natürlich in Ordnung.	In a two-player game, the starting player skips the draw on their first turn (rule 103.8a). If you are drawing because of a card effect, that's fine of course.
+Trotzdem ziehen	Draw anyway
+Nicht ziehen	Don't draw
+🎯 Als Ziel wählen	🎯 Choose as target
+Womit? z. B. Balance of Terror	With what? e.g. Balance of Terror
+Zerstören	Destroy
+Ins Exil	Exile
+Auf die Hand	To hand
+Anderer Effekt, z. B. Kontrolle übernehmen	Other effect, e.g. gain control
+Anderes ansagen	Announce other
+Der Besitzer bekommt eine Meldung und führt die Wirkung mit einem Tipp aus, oder lässt sie nicht wirken (z. B. wegen Fluchsicherheit). Bis dahin ist die Karte gelb markiert.	The owner gets a notice and carries out the effect with one tap, or doesn't let it happen (e.g. because of hexproof). Until then the card is marked in yellow.
+← Zurück	← Back
+zerstören	destroy
+ins Exil schicken	exile
+auf deine Hand zurückschicken	return to your hand
+unter deine Bibliothek legen	put on the bottom of your library
+oben auf deine Bibliothek legen	put on top of your library
+tappen	tap
+enttappen	untap
+eine Marke darauf legen	put a counter on it
+eine Marke entfernen	remove a counter
+als Ziel wählen	choose as target
+(kommt zum Endsegment zurück)	(returns at the end step)
+Ausführen	Carry out
+Nicht wirken lassen	Don't let it happen
+Commander stattdessen in die Kommandozone	Put the commander into the command zone instead
+⚔ Zweikämpfe	⚔ Combat
+Vergleicht Stärke und Widerstand wie gewohnt. Jeder legt nur seine eigenen Kreaturen weg; ein Commander geht dabei in die Kommandozone.	Compare power and toughness as usual. Everyone removes only their own creatures; a commander goes to the command zone.
+nicht geblockt	not blocked
+geblockt (ohne Zuordnung)	blocked (without assignment)
+Geblockte Kreaturen machen dir keinen Schaden. Danach zeigt der Tisch beiden die Zweikämpfe, und ihr legt gestorbene Kreaturen mit einem Tipp in den Friedhof.	Blocked creatures deal no damage to you. Afterwards the table shows both of you the fights, and you put dead creatures into the graveyard with one tap.
+Stärke hängt vom Spiel ab („*“), bitte selbst eintragen.	Power depends on the game (“*”), please enter it yourself.
+Deckliste neu laden	Reload deck list
+Ganzes Protokoll	Whole log
+Nur neueste	Latest only
+Bitte eine Karte eines Mitspielers wählen. Eigene Karten bewegst du direkt.	Please choose another player's card. You move your own cards directly.
+Diese Karte lässt sich nicht als Ziel wählen.	This card can't be chosen as a target.
+Unbekannte Manafarbe.	Unknown mana color.
+Die obersten Karten haben sich inzwischen geändert. Bitte erneut ansehen.	The top cards have changed in the meantime. Please look again.
+Die Bibliothek ist leer.	The library is empty.
+Schaden anpassen (z. B. durch neue Marken):	Adjust damage (e.g. for new counters):
+Neu im Spiel: darf diesen Zug noch nicht angreifen (außer mit Eile).	New to the battlefield: can't attack this turn yet (unless it has haste).
+Ohne Blocker nimmst du den Schaden sofort. Mit Blockern sagst du sie an; danach kann noch jeder reagieren, und der Angreifer verrechnet den Kampfschaden. Dann zeigt der Tisch beiden die Zweikämpfe.	Without blockers you take the damage right away. With blockers you declare them; then everyone can still respond, and the attacker deals the combat damage. Then the table shows both players the fights.
+🛡 Blocker ansagen	🛡 Declare blockers
+Hat sich die Stärke geändert (Marken, Pump-Zauber), trag sie hier ein.	If the power has changed (counters, pump spells), enter it here.
+⚔ Blocker stehen fest	⚔ Blockers declared
+⚔ Kampfschaden verrechnen	⚔ Deal combat damage
+Vergleicht Stärke und Widerstand. Jeder legt nur seine eigenen gestorbenen Kreaturen weg, auch Tokens. Bei einem Commander entscheidest du: Kommandozone oder Friedhof.	Compare power and toughness. Everyone removes only their own dead creatures, tokens too. For a commander you decide: command zone or graveyard.
+🌅 Versorgungsphase	🌅 Upkeep
+Diese Karten tun etwas zu Beginn deines Zuges, noch vor dem Ziehen:	These cards do something at the beginning of your turn, before you draw:
+🃏 Erledigt – jetzt Karte ziehen	🃏 Done – draw a card now
+Eins enttappen (alle getappt)	Untap one (all tapped)
+⏭ Zug beenden, ohne auf Antworten zu warten	⏭ End turn without waiting for answers
+Kopie als Token für dich (z. B. Cursed Mirror)	Copy as a token for you (e.g. Cursed Mirror)
+Nur offene Karten auf dem Spielfeld lassen sich kopieren.	Only face-up cards on the battlefield can be copied.
+Dieser Kampf ist schon verrechnet.	This combat has already been dealt.
+Den Kampfschaden verrechnet der Angreifer.	The attacking player deals the combat damage.
+Eigene Suche:	Your own search:
+Kartenname, englisch oder deutsch	Card name, English or German
+Zurück zu den Vorschlägen	Back to the suggestions
+Keine passende Karte gefunden.	No matching card found.
+Keine passenden Alternativen gefunden. Vielleicht die Filter lockern oder oben selbst suchen?	No matching alternatives found. Maybe loosen the filters or search yourself above?
+Keine Karte mit diesem Namen gefunden.	No card with this name found.
+schon im Deck oder ausgeschlossen	already in the deck or excluded
+im Commander-Format nicht legal	not legal in Commander
+durch die Filter oben	because of the filters above
+Vorschläge	Suggestions
+Karten groß	Large cards
+Nur Namen	Names only
+Jetzt bezahlbar	Payable now
+Nur ungetappte Kreaturen können angreifen.	Only untapped creatures can attack.
+⚔ Tippe deine Angreifer an	⚔ Tap your attackers
+noch keine	none yet
+Ziel:	Target:
+Bitte mindestens eine Kreatur antippen.	Please tap at least one creature.
+Stärke prüfen …	Check power …
+📲 Als App installieren (ohne Adresszeile)	📲 Install as an app (no address bar)
+📲 Manaschmiede als App	📲 Manaschmiede as an app
+Als App startet die Manaschmiede vom Startbildschirm, ohne Adresszeile, mit mehr Platz für Tisch und Karten. Updates kommen weiter automatisch.	As an app, Manaschmiede starts from the home screen without an address bar, leaving more room for the table and cards. Updates keep arriving automatically.
+Hinweis: Über diese Adresse (ohne https) lässt der Browser keine Installation zu. Öffne die Manaschmiede dafür über die Server-Adresse mit https.	Note: the browser does not allow installing from this address (without https). Open Manaschmiede via the server address with https for that.
+In Safari unten (iPad: oben) auf das Teilen-Symbol tippen (Quadrat mit Pfeil nach oben).	In Safari, tap the share icon at the bottom (iPad: at the top) – the square with an arrow pointing up.
+„Zum Home-Bildschirm“ wählen.	Choose “Add to Home Screen”.
+„Hinzufügen“ tippen. Die Manaschmiede liegt jetzt als Symbol auf dem Home-Bildschirm.	Tap “Add”. Manaschmiede is now an icon on your home screen.
+Im Browser-Menü oben rechts (⋮) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.	In the browser menu at the top right (⋮), choose “Install app” or “Add to Home screen”.
+„Installieren“ bestätigen. Die Manaschmiede liegt jetzt als Symbol auf dem Startbildschirm.	Confirm “Install”. Manaschmiede is now an icon on your home screen.
+In Chrome oder Edge rechts in der Adresszeile auf das Installieren-Symbol klicken (Bildschirm mit Pfeil) oder im Menü „App installieren“ wählen.	In Chrome or Edge, click the install icon at the right of the address bar (a screen with an arrow) or choose “Install app” in the menu.
+„Installieren“ bestätigen.	Confirm “Install”.

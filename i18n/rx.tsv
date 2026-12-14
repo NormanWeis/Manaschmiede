@@ -1,3 +1,191 @@
+^(.+): Versorgung\.$	$1: Upkeep.
+^Weiter: Versorgung ▸$	Next: Upkeep ▸
+^(.+): Ziehen\.$	$1: Draw.
+^Weiter: Ziehen ▸$	Next: Draw ▸
+^(.+): Hauptphase 1\.$	$1: Main phase 1.
+^Weiter: Hauptphase 1 ▸$	Next: Main phase 1 ▸
+^(.+): Kampf\.$	$1: Combat.
+^Weiter: Kampf ▸$	Next: Combat ▸
+^(.+): Hauptphase 2\.$	$1: Main phase 2.
+^Weiter: Hauptphase 2 ▸$	Next: Main phase 2 ▸
+^(.+): Ende\.$	$1: End.
+^Weiter: Ende ▸$	Next: End ▸
+^(.+) \(jetzt\)$	$1 (now)
+^(.+) von (.+) wird aufgelöst und kommt aufs Spielfeld\.$	$1 of $2 resolves and enters the battlefield.
+^(.+) von (.+) wird aufgelöst und geht in den Friedhof\.$	$1 of $2 resolves and goes to the graveyard.
+^(.+) von (.+) wurde neutralisiert \(Friedhof\)\.$	$1 of $2 was countered (graveyard).
+^(.+) von (.+) wurde neutralisiert \(Kommandozone\)\.$	$1 of $2 was countered (command zone).
+^Auf dem Stapel liegt jetzt (.+)\. Will jemand reagieren\?$	Now on the stack: $1. Does anyone want to respond?
+^Auf dem Stapel liegt noch (.+)\. Erst auflösen, dann den Zug beenden\.$	$1 is still on the stack. Resolve it first, then end the turn.
+^Oben: (.+)$	Top: $1
+^Darunter: (.+)$	Below: $1
+^von (.+)$	by $1
+^(.+) ist neu im Spiel und darf ohne Eile noch nicht angreifen\.$	$1 is new to the battlefield and can't attack yet without haste.
+^(\d+) ausgewählt$	$1 selected
+^⚔ Angriff ansagen \((\d+)\)$	⚔ Declare attack ($1)
+^Treffer: Suche „(.+)“\.$	Results: search “$1”.
+^Zum Thema „(.+)“ wurden keine passenden Karten gefunden\. Bekannte Themen: Superfriends \(Planeswalker\), Tokens, Marken, Opfern, Lebensgewinn, Mahlen, Zauber, Voltron, Verzauberungen, Stompy, Kreaturtypen wie Drachen oder Elfen, oder ein Stichwort aus dem Regeltext\.$	No matching cards were found for the theme “$1”. Known themes: Superfriends (planeswalkers), tokens, counters, sacrifice, lifegain, mill, spells, Voltron, enchantments, stompy, creature types such as Dragons or Elves, or a keyword from the rules text.
+^Zum Thema „(.+)“ gab es nur (\d+) passende Karten\.$	There were only $2 matching cards for the theme “$1”.
+^Thema: (.+)$	Theme: $1
+^Kampfschaden: (.+) nimmt (\d+) Schaden, Leben (-?\d+)\. Zweikämpfe: (.+)\. Commander-Schaden von (.+): (\d+)\.$	Combat damage: $1 takes $2 damage, life $3. Fights: $4. Commander damage from $5: $6.
+^Kampfschaden: (.+) nimmt (\d+) Schaden, Leben (-?\d+)\. Zweikämpfe: (.+)\.$	Combat damage: $1 takes $2 damage, life $3. Fights: $4.
+^Kampfschaden: (.+) nimmt (\d+) Schaden, Leben (-?\d+)\. Commander-Schaden von (.+): (\d+)\.$	Combat damage: $1 takes $2 damage, life $3. Commander damage from $4: $5.
+^Kampfschaden: (.+) nimmt (\d+) Schaden, Leben (-?\d+)\.$	Combat damage: $1 takes $2 damage, life $3.
+^(.+) blockt nicht und nimmt (\d+) Schaden, Leben (-?\d+)\. Commander-Schaden von (.+): (\d+)\.$	$1 does not block and takes $2 damage, life $3. Commander damage from $4: $5.
+^(.+) blockt nicht und nimmt (\d+) Schaden, Leben (-?\d+)\.$	$1 does not block and takes $2 damage, life $3.
+^(.+) blockt (.+)\. Wer noch reagieren will, tut es jetzt; danach verrechnet (.+) den Kampfschaden\.$	$1 blocks $2. Anyone who wants to respond does it now; then $3 deals the combat damage.
+^(.+) scheidet aus \(0 Leben\)\. (.+) ist am Zug\.$	$1 is out (0 life). It's $2's turn.
+^(.+) scheidet aus \(0 Leben\)\.$	$1 is out (0 life).
+^(.+) scheidet aus \(10 Giftmarken\)\. (.+) ist am Zug\.$	$1 is out (10 poison counters). It's $2's turn.
+^(.+) scheidet aus \(10 Giftmarken\)\.$	$1 is out (10 poison counters).
+^(.+) scheidet aus \(21 Commander-Schaden\)\. (.+) ist am Zug\.$	$1 is out (21 commander damage). It's $2's turn.
+^(.+) scheidet aus \(21 Commander-Schaden\)\.$	$1 is out (21 commander damage).
+^(.+) beendet den Zug\. Runde (\d+): (.+) ist am Zug\. Enttappt\. Versorgungsphase: (.+) – erst ausführen, dann ziehen\.$	$1 ends the turn. Round $2: $3's turn. Untapped. Upkeep: $4 – handle it first, then draw.
+^Bitte erst die Antwort abwarten: (.+)\.$	Please wait for the answer first: $1.
+^Bisher (\d+) Mulligans?\. Der erste war frei: Beim Behalten legst du nichts zurück\.$	So far $1 mulligan. The first one was free: when you keep, you put nothing back.
+^Bisher (\d+) Mulligans?\. Beim Behalten legst du 1 Karte unter die Bibliothek\.$	So far $1 mulligans. When you keep, you put 1 card on the bottom of the library.
+^Bisher (\d+) Mulligans?\. Beim Behalten legst du (\d+) Karten unter die Bibliothek\.$	So far $1 mulligans. When you keep, you put $2 cards on the bottom of the library.
+^(.+) behält und legt 1 Karte unter die Bibliothek\.$	$1 keeps and puts 1 card on the bottom of the library.
+^(.+) behält und legt (\d+) Karten unter die Bibliothek\.$	$1 keeps and puts $2 cards on the bottom of the library.
+^Eins tappen \((\d+) ungetappt\)$	Tap one ($1 untapped)
+^Ungeblockter Schaden: (\d+)$	Unblocked damage: $1
+^(.+) – geblockt von (.+)$	$1 – blocked by $2
+^(.+) – geblockt$	$1 – blocked
+^(.+) – nicht geblockt$	$1 – not blocked
+^(.+) hat geblockt\. Jetzt kann jeder noch reagieren \(z\. B\. Spontanzauber\)\. Danach verrechnest du den Kampfschaden\.$	$1 has blocked. Everyone can still respond now (e.g. instants). Then you deal the combat damage.
+^(.+) gestorben\?$	$1 died?
+^(.+) wirkt den Commander (.+) \(Steuer \+(\d+)\) \(bezahlt mit (.+)\)\.$	$1 casts the commander $2 (tax +$3) (paid with $4).
+^(.+) wirkt den Commander (.+) \(bezahlt mit (.+)\)\.$	$1 casts the commander $2 (paid with $3).
+^(.+) wirkt den Commander (.+) \(Steuer \+(\d+)\)\.$	$1 casts the commander $2 (tax +$3).
+^(.+) wirkt den Commander (.+)\.$	$1 casts the commander $2.
+^(.+) wirkt (.+) aus dem Friedhof \(bezahlt mit (.+)\)\.$	$1 casts $2 from the graveyard (paid with $3).
+^(.+) wirkt (.+) aus dem Exil \(bezahlt mit (.+)\)\.$	$1 casts $2 from exile (paid with $3).
+^(.+) wirkt (.+) \(bezahlt mit (.+)\)\.$	$1 casts $2 (paid with $3).
+^(.+) wirkt (.+) aus dem Friedhof\.$	$1 casts $2 from the graveyard.
+^(.+) wirkt (.+) aus dem Exil\.$	$1 casts $2 from exile.
+^(.+) wirkt (.+) aus der Bibliothek\.$	$1 casts $2 from the library.
+^(.+): Manapool ([+-]?\d+) (\w) \(jetzt leer\)\.$	$1: mana pool $2 $3 (now empty).
+^(.+): Manapool ([+-]?\d+) (\w) \(jetzt (.+)\)\.$	$1: mana pool $2 $3 (now $4).
+^(.+): Manapool geleert\.$	$1: mana pool emptied.
+^(.+) schickt (.+) ins Exil; die Karte kommt zum nächsten Endsegment zurück\.$	$1 exiles $2; it returns at the next end step.
+^Endsegment: (.+) kehrt aufs Spielfeld zurück\. Auslöser beim Betreten bitte selbst beachten\.$	End step: $1 returns to the battlefield. Please handle enter triggers yourself.
+^(.+) zielt auf (.+) von (.+) mit (.+): zerstören\.$	$1 targets $2 of $3 with $4: destroy.
+^(.+) zielt auf (.+) von (.+): zerstören\.$	$1 targets $2 of $3: destroy.
+^(.+) zielt auf (.+) von (.+) mit (.+): ins Exil schicken\.$	$1 targets $2 of $3 with $4: exile.
+^(.+) zielt auf (.+) von (.+): ins Exil schicken\.$	$1 targets $2 of $3: exile.
+^(.+) zielt auf (.+) von (.+) mit (.+): auf die Hand zurückschicken\.$	$1 targets $2 of $3 with $4: return to hand.
+^(.+) zielt auf (.+) von (.+): auf die Hand zurückschicken\.$	$1 targets $2 of $3: return to hand.
+^(.+) zielt auf (.+) von (.+) mit (.+): unter die Bibliothek legen\.$	$1 targets $2 of $3 with $4: put on the bottom of the library.
+^(.+) zielt auf (.+) von (.+): unter die Bibliothek legen\.$	$1 targets $2 of $3: put on the bottom of the library.
+^(.+) zielt auf (.+) von (.+) mit (.+): oben auf die Bibliothek legen\.$	$1 targets $2 of $3 with $4: put on top of the library.
+^(.+) zielt auf (.+) von (.+): oben auf die Bibliothek legen\.$	$1 targets $2 of $3: put on top of the library.
+^(.+) zielt auf (.+) von (.+) mit (.+): tappen\.$	$1 targets $2 of $3 with $4: tap.
+^(.+) zielt auf (.+) von (.+): tappen\.$	$1 targets $2 of $3: tap.
+^(.+) zielt auf (.+) von (.+) mit (.+): enttappen\.$	$1 targets $2 of $3 with $4: untap.
+^(.+) zielt auf (.+) von (.+): enttappen\.$	$1 targets $2 of $3: untap.
+^(.+) zielt auf (.+) von (.+) mit (.+): eine Marke darauf legen\.$	$1 targets $2 of $3 with $4: put a counter on it.
+^(.+) zielt auf (.+) von (.+): eine Marke darauf legen\.$	$1 targets $2 of $3: put a counter on it.
+^(.+) zielt auf (.+) von (.+) mit (.+): eine Marke entfernen\.$	$1 targets $2 of $3 with $4: remove a counter.
+^(.+) zielt auf (.+) von (.+): eine Marke entfernen\.$	$1 targets $2 of $3: remove a counter.
+^(.+) zielt auf (.+) von (.+) mit (.+): als Ziel wählen\.$	$1 targets $2 of $3 with $4: choose as target.
+^(.+) zielt auf (.+) von (.+): als Ziel wählen\.$	$1 targets $2 of $3: choose as target.
+^(.+) zielt auf (.+) von (.+) mit (.+): (.+)\.$	$1 targets $2 of $3 with $4: $5.
+^(.+) zielt auf (.+) von (.+): (.+)\.$	$1 targets $2 of $3: $4.
+^(.+) von (.+) → Friedhof \(durch (.+)\)\.$	$1 of $2 → graveyard (by $3).
+^(.+) von (.+) → Friedhof\.$	$1 of $2 → graveyard.
+^(.+) von (.+) → Friedhof \(Commander\) \(durch (.+)\)\.$	$1 of $2 → graveyard (commander) (by $3).
+^(.+) von (.+) → Friedhof \(Commander\)\.$	$1 of $2 → graveyard (commander).
+^(.+) von (.+) → Exil \(durch (.+)\)\.$	$1 of $2 → exile (by $3).
+^(.+) von (.+) → Exil\.$	$1 of $2 → exile.
+^(.+) von (.+) → Exil \(Commander\) \(durch (.+)\)\.$	$1 of $2 → exile (commander) (by $3).
+^(.+) von (.+) → Exil \(Commander\)\.$	$1 of $2 → exile (commander).
+^(.+) von (.+) → Hand \(durch (.+)\)\.$	$1 of $2 → hand (by $3).
+^(.+) von (.+) → Hand\.$	$1 of $2 → hand.
+^(.+) von (.+) → Hand \(Commander\) \(durch (.+)\)\.$	$1 of $2 → hand (commander) (by $3).
+^(.+) von (.+) → Hand \(Commander\)\.$	$1 of $2 → hand (commander).
+^(.+) von (.+) → Bibliothek \(durch (.+)\)\.$	$1 of $2 → library (by $3).
+^(.+) von (.+) → Bibliothek\.$	$1 of $2 → library.
+^(.+) von (.+) → Bibliothek \(Commander\) \(durch (.+)\)\.$	$1 of $2 → library (commander) (by $3).
+^(.+) von (.+) → Bibliothek \(Commander\)\.$	$1 of $2 → library (commander).
+^(.+) von (.+) → Kommandozone \(durch (.+)\)\.$	$1 of $2 → command zone (by $3).
+^(.+) von (.+) → Kommandozone\.$	$1 of $2 → command zone.
+^(.+) von (.+) → Kommandozone \(Commander\) \(durch (.+)\)\.$	$1 of $2 → command zone (commander) (by $3).
+^(.+) von (.+) → Kommandozone \(Commander\)\.$	$1 of $2 → command zone (commander).
+^(.+) von (.+) wird getappt \(durch (.+)\)\.$	$1 of $2 is tapped (by $3).
+^(.+) von (.+) wird getappt\.$	$1 of $2 is tapped.
+^(.+) von (.+) wird enttappt \(durch (.+)\)\.$	$1 of $2 is untapped (by $3).
+^(.+) von (.+) wird enttappt\.$	$1 of $2 is untapped.
+^(.+) von (.+) hat jetzt (-?\d+) Marken? \(durch (.+)\)\.$	$1 of $2 now has $3 counter(s) (by $4).
+^(.+) von (.+) hat jetzt (-?\d+) Marken?\.$	$1 of $2 now has $3 counter(s).
+^(.+) führt aus: (.+) auf (.+) \(durch (.+)\)\.$	$1 carries out: $2 on $3 (by $4).
+^(.+) führt aus: (.+) auf (.+)\.$	$1 carries out: $2 on $3.
+^(.+) lässt das Ziel von (.+) nicht wirken\.$	$1 doesn\'t let the target effect of $2 happen.
+^(.+): Das Ziel (.+) ist nicht mehr da\.$	$1: the target $2 is gone.
+^(.+): Hellsicht (\d+) – (\d+) oben, (\d+) unten\.$	$1: scry $2 – $3 on top, $4 on the bottom.
+^(.+): Hellsicht (\d+) – (\d+) oben\.$	$1: scry $2 – $3 on top.
+^(.+): Hellsicht (\d+) – (\d+) unten\.$	$1: scry $2 – $3 on the bottom.
+^(.+): Überwachen (\d+) – (\d+) oben, (\d+) in den Friedhof \((.+)\)\.$	$1: surveil $2 – $3 on top, $4 into the graveyard ($5).
+^(.+): Überwachen (\d+) – (\d+) oben\.$	$1: surveil $2 – $3 on top.
+^(.+): Überwachen (\d+) – (\d+) in den Friedhof \((.+)\)\.$	$1: surveil $2 – $3 into the graveyard ($4).
+^(.+): Hellsicht (\d+)\.$	$1: scry $2.
+^(.+): Überwachen (\d+)\.$	$1: surveil $2.
+^(.+) zeigt allen die oberste Karte der Bibliothek: (.+)\.$	$1 shows everyone the top card of the library: $2.
+^(.+) sieht sich die oberste Karte der Bibliothek an\.$	$1 looks at the top card of the library.
+^(.+) legt die oberste Karte der Bibliothek in den Friedhof\.$	$1 puts the top card of the library into the graveyard.
+^Bezahlt mit: (.+) · Rest in den Manapool: (.+)$	Paid with: $1 · rest into the mana pool: $2
+^Bezahlt mit: (.+)$	Paid with: $1
+^(\d+) (\w) \(Pool\)$	$1 $2 (pool)
+^(\d+) Weiß$	$1 white
+^(\d+) Blau$	$1 blue
+^(\d+) Schwarz$	$1 black
+^(\d+) Rot$	$1 red
+^(\d+) Grün$	$1 green
+^(\d+) Farblos$	$1 colorless
+^(\d+) allgemein$	$1 generic
+^Weiß \(W\)$	White (W)
+^Blau \(U\)$	Blue (U)
+^Schwarz \(B\)$	Black (B)
+^Rot \(R\)$	Red (R)
+^Grün \(G\)$	Green (G)
+^Farblos \(C\)$	Colorless (C)
+^Hellsicht (\d+)\?$	Scry $1?
+^Überwachen (\d+)\?$	Surveil $1?
+^Hellsicht (\d+)$	Scry $1
+^Überwachen (\d+)$	Surveil $1
+^(.+) sagt: Hellsicht \(Scry\) (\d+)\. Jetzt ausführen\?$	$1 says: scry $2. Do it now?
+^(.+) sagt: Überwachen \(Surveil\) (\d+)\. Jetzt ausführen\?$	$1 says: surveil $2. Do it now?
+^🎯 (.+) zielt auf deine Karte$	🎯 $1 targets your card
+^(.+) ist gestorben → Friedhof$	$1 died → graveyard
+^schon weggelegt: (\d+)$	already removed: $1
+^geblockt von (.+)$	blocked by $1
+^Bitte die Stärke von (.+) eintragen\.$	Please enter the power of $1.
+^(.+) spielt (.+) aus dem Friedhof \(bezahlt mit (.+)\)\.$	$1 plays $2 from the graveyard (paid with $3).
+^(.+) spielt (.+) aus dem Exil \(bezahlt mit (.+)\)\.$	$1 plays $2 from exile (paid with $3).
+^(.+) spielt (.+) aus der Bibliothek \(bezahlt mit (.+)\)\.$	$1 plays $2 from the library (paid with $3).
+^(.+) spielt (.+) \(bezahlt mit (.+)\)\.$	$1 plays $2 (paid with $3).
+^Ausspielen \+ (\d+) Mana tappen$	Play + tap $1 mana
+^Wirken \+ (\d+) Mana tappen$	Cast + tap $1 mana
+^Aufs Spielfeld \+ (\d+) Mana tappen$	Onto the battlefield + tap $1 mana
+^Hinweis: Nur (\d+) Mana frei, die Karte kostet (\d+)\.$	Note: only $1 mana available, the card costs $2.
+^diesen Zug −(\d+)$	this turn −$1
+^Warte auf Antwort von (.+)$	Waiting for an answer from $1
+^⚔ (.+) greift dich an$	⚔ $1 attacks you
+^Schaden an dich: (\d+)$	Damage to you: $1
+^Schaden nehmen \((\d+)\)$	Take damage ($1)
+^(.+) \((\d+)\) · Commander$	$1 ($2) · commander
+^💥 (.+): (\d+) Schaden an dich$	💥 $1: $2 damage to you
+^Durch: (.+)$	From: $1
+^(.+) wirkt (.+)\. Willst du reagieren\?$	$1 casts $2. Do you want to respond?
+^(.+) greift (.+) an: (.+)\. Zusammen (\d+) Schaden\.$	$1 attacks $2: $3. $4 damage in total.
+^(.+): (\d+) Schaden an (.+) durch (.+)\.$	$1: $2 damage to $3 from $4.
+^(.+): (\d+) Schaden an (.+)\.$	$1: $2 damage to $3.
+^(.+) übernimmt den Schaden von (.+) nicht\.$	$1 does not take the damage from $2.
+^(.+) blockt (.+) und nimmt (\d+) Schaden, Leben (-?\d+)\. Commander-Schaden von (.+): (\d+)\.$	$1 blocks $2 and takes $3 damage, life $4. Commander damage from $5: $6.
+^(.+) blockt (.+) und nimmt (\d+) Schaden, Leben (-?\d+)\.$	$1 blocks $2 and takes $3 damage, life $4.
+^(.+) nimmt (\d+) Schaden, Leben (-?\d+)\. Commander-Schaden von (.+): (\d+)\.$	$1 takes $2 damage, life $3. Commander damage from $4: $5.
+^(.+) nimmt (\d+) Schaden, Leben (-?\d+)\.$	$1 takes $2 damage, life $3.
+^(.+) will auf (.+) antworten!$	$1 wants to respond to $2!
+^(.+) legt eine Karte verdeckt ins Exil\.$	$1 exiles a card face down.
 ^Mulligan: Tippe (\d+) Handkarten? an, die unter die Bibliothek sollen\.$	Mulligan: tap $1 hand card(s) to put on the bottom of the library.
 ^Bei (.+) ansehen\. Anmeldung und Kauf laufen direkt beim Händler\.$	View at $1. Login and purchase happen directly with the seller.
 ^„(.+)“ durch „(.+)“ ersetzen$	Replace “$1” with “$2”
@@ -12,3 +200,134 @@
 ^Druckdaten für (\d+) Einträge nachladen$	Load printing data for $1 entries
 ^Dauerscan läuft, (\d+) Karte\(n\) erfasst\. Nächste Karte in den Rahmen legen\.$	Continuous scan running, $1 card(s) captured. Place the next card in the frame.
 ^Mulligan: Tippe (\d+) Handkarten? an, die unter die Bibliothek sollen\.$	Mulligan: tap $1 hand card(s) to put on the bottom of the library.
+^Online-Tisch (\w{4,8})$	Online table $1
+^Warteraum · Tisch (\w+)$	Lobby · table $1
+^Starthand · Tisch (\w+)$	Opening hand · table $1
+^Partie beendet · Tisch (\w+)$	Game over · table $1
+^Runde (\d+) · Du bist am Zug$	Round $1 · Your turn
+^Runde (\d+) · (.+) ist am Zug$	Round $1 · $2's turn
+^Dein letzter Online-Tisch: (\w+)$	Your last online table: $1
+^Verbinde mit Tisch (\w+) …$	Connecting to table $1 …
+^⚠ (.+) Ich versuche es weiter\.$	⚠ $1 Retrying.
+^Kopieren nicht möglich: (.+)$	Copying not possible: $1
+^Plätze \((\d+) von (\d+)\)$	Seats ($1 of $2)
+^(\d) Plätze$	$1 seats
+^(.+) \(du\) · Gastgeber$	$1 (you) · host
+^(.+) \(du\)$	$1 (you)
+^(.+) · Gastgeber$	$1 · host
+^✓ (.+) mit (.+) · (\d+) Karten$	✓ $1 with $2 · $3 cards
+^✓ (.+) · (\d+) Karten$	✓ $1 · $2 cards
+^Noch nicht bereit: (.+)\. Du kannst trotzdem starten\.$	Not ready yet: $1. You can start anyway.
+^Noch ohne Deck: (.+)\.$	Still without a deck: $1.
+^(.+) fängt an \(ausgelost\)\.$	$1 goes first (drawn by lot).
+^Tippe 1 Karte an, die unter die Bibliothek soll\.$	Tap 1 card to put on the bottom of the library.
+^Tippe (\d+) Karten an, die unter die Bibliothek sollen\.$	Tap $1 cards to put on the bottom of the library.
+^Bisher (\d+) Mulligans?\. Beim Behalten legst du (\d+) Karte\(n\) unter die Bibliothek\.$	So far $1 mulligan(s). When you keep, you put $2 card(s) on the bottom of the library.
+^(.+): ✓ hat behalten(.*)$	$1: ✓ kept$2
+^(.+): legt Karten zurück(.*)$	$1: putting cards back$2
+^(.+): überlegt noch(.*)$	$1: still deciding$2
+^🏆 Sieg: (.+)$	🏆 Winner: $1
+^Länder: (\d+) \((\d+) ungetappt\)$	Lands: $1 ($2 untapped)
+^Länder (\d+) \((\d+) frei\)$	Lands $1 ($2 untapped)
+^Warte auf (.+)$	Waiting for $1
+^von dir ⚔ (\d+)$	from you ⚔ $1
+^👑 (.+) \(Steuer \+(\d+)\)$	👑 $1 (tax +$2)
+^\+(\d+) weitere$	+$1 more
+^Deine Hand \((\d+)\)$	Your hand ($1)
+^(.+), Leben (-?\d+)\. Antippen für alle Karten\.$	$1, life $2. Tap to see all cards.
+^Bibliothek: (\d+) Karten$	Library: $1 cards
+^Friedhof: (\d+) Karten$	Graveyard: $1 cards
+^Exil: (\d+) Karten$	Exile: $1 cards
+^(-?\d+) Marken?$	$1 counter(s)
+^Wirken \(Steuer \+(\d+)\)$	Cast (tax +$1)
+^Schriftgröße: (\d+) %$	Text size: $1 %
+^Leben: (-?\d+)$	Life: $1
+^Gift: (\d+)$	Poison: $1
+^Commander-Schaden von dir: (\d+)$	Commander damage from you: $1
+^Commander-Schaden von (.+): (\d+) \(verloren\)$	Commander damage from $1: $2 (lost)
+^Commander-Schaden von (.+): (\d+)$	Commander damage from $1: $2
+^Bibliothek durchsuchen \((\d+)\)$	Search library ($1)
+^Friedhof: (.+) \((\d+)\)$	Graveyard: $1 ($2)
+^Exil: (.+) \((\d+)\)$	Exile: $1 ($2)
+^Kommandozone \((\d+)\)$	Command zone ($1)
+^Spielfeld \((\d+)\)$	Battlefield ($1)
+^Friedhof \((\d+)\)$	Graveyard ($1)
+^Exil \((\d+)\)$	Exile ($1)
+^(.+) · Leben (-?\d+)(.*)$	$1 · life $2$3
+^Hand: (\d+) · Bibliothek: (\d+)(.*)$	Hand: $1 · Library: $2$3
+^Commander-Schaden, den du von (.+) bekommst, trägst du bei deinen Lebenspunkten \(❤\) ein\.$	Enter commander damage you take from $1 at your life total (❤).
+^⏭ Zug für (.+) beenden$	⏭ End turn for $1
+^Du zeigst: (.+)$	You show: $1
+^(.+) zeigt: (.+)$	$1 shows: $2
+^(.+) hat den Tisch eröffnet\.$	$1 opened the table.
+^(.+) ist dem Tisch beigetreten\.$	$1 joined the table.
+^(.+) wählt das Deck (.+) mit (.+)\.$	$1 picks the deck $2 with $3.
+^(.+) wählt das Deck (.+)\.$	$1 picks the deck $2.
+^(.+) ist doch noch nicht bereit\.$	$1 is not ready after all.
+^(.+) ist bereit\.$	$1 is ready.
+^(.+) heißt jetzt (.+)\.$	$1 is now called $2.
+^(.+) wurde vom Tisch genommen\.$	$1 was removed from the table.
+^(.+) hat den Tisch verlassen\.$	$1 left the table.
+^Die Partie beginnt\. Das Los hat entschieden: (.+) fängt an\. Jetzt entscheidet jeder über seine Starthand\.$	The game begins. The lot decided: $1 goes first. Now everyone decides on their opening hand.
+^(.+) nimmt einen Mulligan \(der erste ist frei\)\.$	$1 takes a mulligan (the first one is free).
+^(.+) nimmt einen Mulligan \((\d+)\.\)\.$	$1 takes a mulligan (no. $2).
+^(.+) behält und legt (\d+) Karte\(n\) unter die Bibliothek\.$	$1 keeps and puts $2 card(s) on the bottom of the library.
+^(.+) behält die Starthand\.$	$1 keeps the opening hand.
+^(.+) legt eine Karte unter die Bibliothek\. Fertig\.$	$1 puts a card on the bottom of the library. Done.
+^(.+) legt eine Karte unter die Bibliothek\.$	$1 puts a card on the bottom of the library.
+^(.+) legt eine Karte oben auf die Bibliothek\.$	$1 puts a card on top of the library.
+^Alle haben ihre Starthand\. Zug 1: (.+) beginnt\.$	Everyone has their opening hand. Turn 1: $1 starts.
+^(.+) zieht 1 Karte\.$	$1 draws 1 card.
+^(.+) zieht (\d+) Karten\.$	$1 draws $2 cards.
+^(.+) kann nicht ziehen: die Bibliothek ist leer\.$	$1 can't draw: the library is empty.
+^(.+) legt die obersten (\d+) Karten der Bibliothek in den Friedhof\.$	$1 puts the top $2 cards of the library into the graveyard.
+^(.+) mischt die Bibliothek\.$	$1 shuffles the library.
+^(.+) sieht sich die obersten (\d+) Karten der Bibliothek an\.$	$1 looks at the top $2 cards of the library.
+^(.+) durchsucht die Bibliothek\.$	$1 searches the library.
+^(.+) spielt eine Karte verdeckt\.$	$1 plays a card face down.
+^(.+) spielt (.+) aus der Bibliothek\.$	$1 plays $2 from the library.
+^(.+) spielt (.+) aus dem Friedhof\.$	$1 plays $2 from the graveyard.
+^(.+) spielt (.+) aus dem Exil\.$	$1 plays $2 from exile.
+^(.+) spielt (.+)\.$	$1 plays $2.
+^(.+) legt (.+) unter die Bibliothek\.$	$1 puts $2 on the bottom of the library.
+^(.+) legt (.+) oben auf die Bibliothek\.$	$1 puts $2 on top of the library.
+^(.+): eine Karte → Hand\.$	$1: a card → hand.
+^(.+): (.+) → Friedhof\.$	$1: $2 → graveyard.
+^(.+): (.+) → Exil\.$	$1: $2 → exile.
+^(.+): (.+) → Hand\.$	$1: $2 → hand.
+^(.+): (.+) → Kommandozone\.$	$1: $2 → command zone.
+^(.+) enttappt alle Karten\.$	$1 untaps all cards.
+^(.+) tappt eine verdeckte Karte\.$	$1 taps a face-down card.
+^(.+) enttappt eine verdeckte Karte\.$	$1 untaps a face-down card.
+^(.+) enttappt (.+)\.$	$1 untaps $2.
+^(.+) tappt (.+)\.$	$1 taps $2.
+^(.+): (.+) hat jetzt (-?\d+) Marken?\.$	$1: $2 now has $3 counter(s).
+^(.+) dreht eine Karte um \(verdeckt\)\.$	$1 turns a card face down.
+^(.+) dreht eine Karte auf: (.+)\.$	$1 turns a card face up: $2.
+^(.+) zeigt allen (.+)\.$	$1 shows everyone $2.
+^(.+) erzeugt (\d+) × Token (.+)\.$	$1 creates $2 × token $3.
+^(.+) erzeugt eine Kopie von (.+)\.$	$1 creates a copy of $2.
+^(.+): Leben (-?\d+) → (-?\d+)\.$	$1: life $2 → $3.
+^(.+): (\d+) Giftmarken\. Damit ist die Partie für (.+) verloren\.$	$1: $2 poison counters. $3 has lost the game.
+^(.+): (\d+) Giftmarken\.$	$1: $2 poison counters.
+^(.+): (\d+) Commander-Schaden von (.+), Leben (-?\d+)\. 21 erreicht, damit ist die Partie verloren\.$	$1: $2 commander damage from $3, life $4. 21 reached, the game is lost.
+^(.+): (\d+) Commander-Schaden von (.+), Leben (-?\d+)\.$	$1: $2 commander damage from $3, life $4.
+^(.+) beendet den Zug\. Runde (\d+): (.+) ist am Zug\. Enttappt und zieht eine Karte\.$	$1 ends the turn. Round $2: $3's turn. Untapped and drew a card.
+^(.+) beendet den Zug\. Runde (\d+): (.+) ist am Zug\. Enttappt, Bibliothek leer\.$	$1 ends the turn. Round $2: $3's turn. Untapped, library empty.
+^(.+) beendet den Zug\. Runde (\d+): (.+) ist am Zug\.$	$1 ends the turn. Round $2: $3's turn.
+^(.+) wirft eine Münze: Kopf\.$	$1 flips a coin: heads.
+^(.+) wirft eine Münze: Zahl\.$	$1 flips a coin: tails.
+^(.+) würfelt W(\d+): (\d+)\.$	$1 rolls a d$2: $3.
+^(.+) gibt auf\. (.+) ist am Zug\.$	$1 concedes. $2's turn.
+^(.+) gibt auf\.$	$1 concedes.
+^Die Partie ist beendet\. Sieg: (.+)\.$	The game is over. Winner: $1.
+^(.+) wirkt (.+)\.$	$1 casts $2.
+^Es fehlen (\d+) Karten\.$	$1 cards missing.
+^(\d+) Karten aus der Wunschliste übernommen\.$	$1 cards added from the wishlist.
+^genau (\d+)$	exactly $1
+^bis (\d+)$	up to $1
+^(.+) \(Computer\) setzt sich mit dem Deck (.+) an den Tisch\.$	$1 (computer) takes a seat with the deck $2.
+^(.+): Massenentfernung durch (.+)\.$	$1: mass removal by $2.
+^(.+): Massenentfernung\.$	$1: mass removal.
+^(.+) räumt ab \((\d+)\): (.+); bleibt liegen: (.+)\.$	$1 clears away ($2): $3; stays: $4.
+^(.+) räumt ab \((\d+)\): (.+)\.$	$1 clears away ($2): $3.

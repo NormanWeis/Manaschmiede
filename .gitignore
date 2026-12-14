@@ -11,3 +11,4 @@ android/local.properties
 # Forge-Installation nur lokal (siehe server/forge/LIESMICH.txt)
 server/forge/*
 !server/forge/LIESMICH.txt
+i18n/en.json
