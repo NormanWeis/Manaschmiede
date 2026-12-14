@@ -66,6 +66,9 @@ CARDS = [
     ("Test Shackles", "{1}{W}", "Enchantment — Aura", "Enchant creature\nEnchanted creature can't attack or block.", "W", ""),
     ("Test Insight", "{1}{U}", "Sorcery", "Draw two cards.", "U", ""),
     ("Test Ruin", "", "Land", "This land enters tapped.\nAt the beginning of your upkeep, you may gain 1 life.\n{T}: Add {W}.", "W", ""),
+    # für die Computer-Tests (Version 81): Reaktionen im Zug des Gegners
+    ("Test Negate", "{U}{U}", "Instant", "Counter target spell.", "U", ""),
+    ("Test Snipe", "{1}{B}", "Instant", "Destroy target attacking creature.", "B", ""),
 ]
 LOYALTY = {"Test Walker": "3"}
 COMMANDERS = [
@@ -88,7 +91,8 @@ DECKS = {
         "Test Elf": 5, "Test Brute": 5, "Test Herald": 4, "Test Arena": 2, "Test Merchant": 3, "Test Golem": 3, "Test Ring": 2,
         "Test Stone": 2, "Test Innkeeper": 4, "Test Seer": 3, "Test Beacon": 1, "Test Bear": 5, "Test Ogre": 5, "Test Drake": 4,
         "Test Terminate": 2, "Test Knight": 3, "Test Walker": 2, "Test Inversion // Test Skyruins": 1, "Test Blade": 2,
-        "Test Shackles": 1, "Test Insight": 2, "Test Aura": 2, "Test Exile": 1, "Test Wrath": 1, "Test Ruin": 1}),
+        "Test Shackles": 1, "Test Insight": 2, "Test Aura": 2, "Test Exile": 1, "Test Wrath": 1, "Test Ruin": 1,
+        "Test Negate": 1, "Test Snipe": 1}),
 }
 
 

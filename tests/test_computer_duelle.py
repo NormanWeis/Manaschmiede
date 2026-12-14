@@ -261,9 +261,13 @@ def check_bot(before, after):
     # Zugwechsel nachvollziehen: tn bei jedem Logeintrag
     tn = before["tn"]
     pend = STATE.setdefault("pend", [])
+    on_turn = before["seats"][before["active"]]["name"]  # wer gerade am Zug ist, aus dem Protokoll mitgelesen
     for ver, turn, text, who in new_log:
         if re.match(r".+ beendet den Zug\. Runde", text):
             tn += 1
+        mz = re.search(r"Runde \d+: (.+?) ist am Zug", text) or re.search(r"\. (.+?) ist am Zug\.", text)
+        if mz:
+            on_turn = mz.group(1)
         # eigene Auslöser des Computers: müssen ausgeführt („Karte: …“) oder gemeldet („Bitte selbst ausführen“) werden
         mu = re.search(r"Runde \d+: " + re.escape(nm) + r" ist am Zug\. Enttappt\. Versorgungsphase: (.+) – erst ausführen", text)
         if mu:
@@ -281,7 +285,8 @@ def check_bot(before, after):
         for item in list(pend):
             cn = item[0]
             if text.startswith(cn + ":") or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text \
-                    or f" mit {cn}:" in text or f"Massenentfernung durch {cn}." in text or text == f"{cn} von {nm} wurde neutralisiert (Friedhof).":
+                    or f" mit {cn}:" in text or f"Massenentfernung durch {cn}." in text or text == f"{cn} von {nm} wurde neutralisiert (Friedhof)." \
+                    or text.startswith(f"{nm}: {cn} neutralisiert "):
                 pend.remove(item)
         ma = who == B and re.match(re.escape(nm) + r" aktiviert (.+?): ([+−]?\d+)\. Loyalität (-?\d+)\.$", text)
         if ma:
@@ -304,6 +309,8 @@ def check_bot(before, after):
                 note("regel", f"{nm} rüstet während des Kampfes aus (nur in einer Hauptphase erlaubt).")
         if who == B and re.match(re.escape(nm) + r" greift .+ an:", text):
             STATE["bot_combat"] = tn
+            if on_turn != nm:
+                note("regel", f"{nm} greift im Zug eines Gegners an.")
         if who == B and text == f"{nm}: Hauptphase 2.":
             STATE["bot_combat"] = None
         if who != B or re.match(r".+ beendet den Zug\. Runde", text):
@@ -372,6 +379,8 @@ def check_bot(before, after):
             note("regel", f"{nm} wirkt {name} ({cost}{' + Steuer ' + str(tax) if tax else ''}) ohne ausreichendes Mana: bezahlt mit {paid or 'nichts'}.")
         # Zeitpunkt: nur im eigenen Zug in einer Hauptphase (außer Spontanzauber / Aufblitzen)
         if "Instant" not in typ and not re.search(r"\bFlash\b", info.get("text", "")):
+            if on_turn != nm:
+                note("regel", f"{nm} wirkt {name} im Zug eines Gegners (nur Spontanzauber oder Aufblitzen).")
             if after["phase"] == "combat" and _cast_after_attack(new_log, ver, nm):
                 note("regel", f"{nm} wirkt {name} während des Kampfes (nur in einer Hauptphase erlaubt).")
     # Angriffe des Computers
@@ -380,6 +389,11 @@ def check_bot(before, after):
             continue
         STATE["seen_atk"].add(p["id"])
         ptn = p.get("btn", tn_after)
+        if p.get("pw"):  # Angriff auf einen Planeswalker: muss ein Planeswalker des Angegriffenen auf dem Spielfeld sein
+            pc = all_before.get(p["pw"]) or all_after.get(p["pw"])
+            if not pc or pc["seat"] != p["to"] or "Planeswalker" not in front(T(pc), "type"):
+                note("regel", f"{nm} greift {p.get('pwn') or p['pw']} an, das kein Planeswalker von {after['seats'][p['to']]['name']} ist.")
+
         for x in p["atk"]:
             c = all_after.get(x["id"]) or all_before.get(x["id"])
             if not c:
@@ -523,7 +537,8 @@ def my_fights(v):
             # tote Kreaturen des Computers: macht er selbst – prüfen wir später
             STATE.setdefault("bot_should_die", []).extend(
                 [(x["id"], x["n"]) for x, o, pw in ((a_, b_, None), (b_, a_, f["ap"]))
-                 if x and o and x["seat"] == GAME["bot"] and (((pw if pw is not None else pt(o)[0]) >= max(1, pt(x)[1]))
+                 if x and o and x["seat"] == GAME["bot"] and "*" not in (T(x).get("pt") or "")  # „*/1+*“ hängt vom Spiel ab
+                 and (((pw if pw is not None else pt(o)[0]) >= max(1, pt(x)[1]))
                                                              or (kw(o, "Deathtouch") and (pw if pw is not None else pt(o)[0])))])
 
 
@@ -614,8 +629,8 @@ def my_turn(v):
                     continue
                 info = T(c)
                 typ = info.get("type", c["t"])
-                if "Instant" in typ or "Sorcery" in typ or "Aura" in typ or "Planeswalker" in typ:
-                    continue
+                if "Instant" in typ or "Sorcery" in typ or "Aura" in typ:
+                    continue  # Planeswalker wirkt die Testseite (ohne Fähigkeiten), damit der Computer sie angreifen kann
                 tax = 2 * c.get("casts", 0) if zn == "cz" else 0
                 pay = plan_pay(s["bf"], c["m"], tax, tn, skip=c["id"])
                 if pay is None:
@@ -647,7 +662,11 @@ def my_turn(v):
             if not danger:
                 atk.append({"id": c["id"], "p": p_, "vig": kw(c, "Vigilance")})
         if atk:
-            act("attack", target=B, atk=atk)
+            pws = [c for c in v["seats"][B]["bf"] if not c["fd"] and "Planeswalker" in front(T(c), "type") and 0 < c["cnt"] <= sum(x["p"] for x in atk)]
+            if pws:  # besiegbaren Planeswalker des Computers angreifen (prüft den Angriff auf Planeswalker, Version 81)
+                act("attack", target=B, pw=pws[0]["id"], atk=atk)
+            else:
+                act("attack", target=B, atk=atk)
             return True
     # Kampf verrechnen, wenn der Computer geblockt hat
     for p in v.get("prompts", []):

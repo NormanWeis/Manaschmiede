@@ -1,3 +1,15 @@
+^Kampfschaden: (.+) von (.+) verliert (\d+) Loyalität, jetzt (\d+)\. Zweikämpfe: (.+)\.$	Combat damage: $1 of $2 loses $3 loyalty, now $4. Fights: $5.
+^Kampfschaden: (.+) von (.+) verliert (\d+) Loyalität, jetzt (\d+)\.$	Combat damage: $1 of $2 loses $3 loyalty, now $4.
+^(.+) ist nicht mehr im Spiel; die Angreifer machen keinen Schaden\. Zweikämpfe: (.+)\.$	$1 is no longer on the battlefield; the attackers deal no damage. Fights: $2.
+^(.+) ist nicht mehr im Spiel; die Angreifer machen keinen Schaden\.$	$1 is no longer on the battlefield; the attackers deal no damage.
+^(.+) hat keine Loyalität mehr und kommt in die Kommandozone\.$	$1 has no loyalty left and goes to the command zone.
+^Nicht mehr im Spiel, kein Kampfschaden: (.+)\.$	No longer on the battlefield, no combat damage: $1.
+^(.+): (.+) neutralisiert (.+)\.$	$1: $2 counters $3.
+^(.+): Das Ziel ist nicht mehr auf dem Stapel\.$	$1: The target is no longer on the stack.
+^(.+) greift (.+) von (.+) an: (.+)\. Zusammen (\d+) Schaden\.$	$1 attacks $2 of $3: $4. $5 damage in total.
+^⚔ (.+) greift deinen Planeswalker (.+) an$	⚔ $1 attacks your planeswalker $2
+^Schaden an (.+): (\d+)$	Damage to $1: $2
+^Planeswalker (.+) \((.+), Loyalität (-?\d+)\)$	Planeswalker $1 ($2, loyalty $3)
 ^(.+) kommt mit 1 Loyalitätsmarke ins Spiel\.$	$1 enters with 1 loyalty counter.
 ^(.+) kommt mit (\d+) Loyalitätsmarken ins Spiel\.$	$1 enters with $2 loyalty counters.
 ^(.+) aktiviert (.+?): ([+−]?\d+)\. Loyalität (-?\d+)\.$	$1 activates $2: $3. Loyalty $4.

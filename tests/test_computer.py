@@ -46,14 +46,16 @@ def table():
         if g["seats"][0]["bottom"]:
             act(code, "bottom", id=g["seats"][0]["z"]["hand"][0])
     g["active"], g["phase"], g["prompts"], g["stack"] = 0, "main1", [], []
+    for x in g["seats"]:  # beginnt der Computer, hat er schon gehandelt (z. B. 2 Leben für ein Schockland)
+        x["life"] = 40
     return code, g
 
 
 def setup(g, seat, hand=(), bf=(), fresh=()):
     """Hand und Spielfeld eines Platzes neu belegen (Karten aus der Bibliothek). fresh = in diesem Zug ins Spiel gekommen."""
     z = g["seats"][seat]["z"]
-    for k in ("hand", "bf", "gy"):
-        for cid in list(z[k]):
+    for k in ("hand", "bf", "gy", "st", "ex"):
+        for cid in list(z.get(k, [])):
             c = g["cards"][cid]
             c.update(tap=False, cnt=0)
             z[k].remove(cid)
@@ -258,8 +260,15 @@ code, g = table()
 setup(g, 1, hand=["Test Exile"], bf=["Plains"])
 setup(g, 0, bf=["Test Ogre"])
 bot_turn(g, code)
+ck(card(g, 1, "Test Exile", "hand") is not None, "Entfernung als Spontanzauber bleibt gegen einen kleinen Gegner für Angreifer auf der Hand",
+   logs(g, 8))
+
+code, g = table()
+setup(g, 1, hand=["Test Exile"], bf=["Plains"])
+setup(g, 0, bf=["Test Brute"])
+bot_turn(g, code)
 L = logs(g, 40)
-ck(card(g, 0, "Test Ogre", "ex") is not None, "Test Exile schickt den Oger ins Exil", L[-8:])
+ck(card(g, 0, "Test Brute", "ex") is not None, "gegen eine große Bedrohung (Stärke 4) wirkt er sie im eigenen Zug", L[-8:])
 ck(any("Ausgleich laut Karte: Its controller gains life equal to its power" in t for t in L), "Ausgleich für den Gegner wird genannt")
 
 code, g = table()
@@ -325,6 +334,109 @@ ck(ogre["id"] in pairs, "Computer blockt, bevor ihn 21 Commander-Schaden besiege
 g["seats"][1]["cdmg"] = {"0": 0}
 pairs = M.ot_bot_blocks(g, 1, {"from": 0, "atk": [{"id": ogre["id"], "p": 3, "n": "Test Ogre", "cmd": True}]})
 ck(ogre["id"] not in pairs, "ohne Gefahr opfert er den Bären nicht", pairs)
+
+# ------------------------------------------------------------------ Version 81: Planeswalker angreifen
+def settle(g, code, n=12):
+    """Computer und Mensch abwechselnd handeln lassen, bis nichts mehr offen ist."""
+    for _ in range(n):
+        M.ot_bot_run(g, code)
+        drive(g, code)
+
+
+code, g = table()
+setup(g, 1, bf=["Test Walker"])
+setup(g, 0, bf=["Test Ogre"])
+walker, ogre = card(g, 1, "Test Walker"), card(g, 0, "Test Ogre")
+walker["cnt"] = 3
+life1 = g["seats"][1]["life"]
+r = act(code, "attack", target=1, pw=walker["id"], atk=[{"id": ogre["id"], "p": 3}])
+ck(not (r or {}).get("error"), "Mensch kann den Planeswalker des Computers angreifen", r)
+ck(any(t.startswith("Mensch greift Test Walker von Computer an: Test Ogre (3)") for t in logs(g, 5)), "Protokoll nennt den Planeswalker",
+   logs(g, 5))
+settle(g, code)
+ck(card(g, 1, "Test Walker", "gy") is not None and g["seats"][1]["life"] == life1, "3 Schaden besiegen den Planeswalker, Leben bleiben gleich",
+   logs(g, 6))
+ck("Kampfschaden: Test Walker von Computer verliert 3 Loyalität, jetzt 0." in logs(g, 10) and "Test Walker hat keine Loyalität mehr und kommt in den Friedhof." in logs(g, 10),
+   "Protokoll: Loyalität verloren, Planeswalker im Friedhof", logs(g, 6))
+r = act(code, "attack", target=1, pw=walker["id"], atk=[{"id": card(g, 0, "Test Ogre")["id"], "p": 3}])
+ck((r or {}).get("error"), "ein Planeswalker im Friedhof ist kein Angriffsziel", r)
+
+code, g = table()
+setup(g, 0, bf=["Test Walker"])
+setup(g, 1, bf=["Test Ogre", "Test Bear"])
+card(g, 0, "Test Walker")["cnt"] = 2
+life0 = g["seats"][0]["life"]
+bot_turn(g, code)
+settle(g, code)
+L = logs(g, 40)
+ck(card(g, 0, "Test Walker", "gy") is not None and any(t.startswith("Computer greift Test Walker von Mensch an: Test Ogre (3)") for t in L),
+   "Computer greift den besiegbaren Planeswalker mit dem Oger an", L[-10:])
+ck(g["seats"][0]["life"] == life0 - 2, "der Bär greift danach den Spieler an", (g["seats"][0]["life"], L[-6:]))
+
+code, g = table()
+setup(g, 1, bf=["Test Walker"])
+setup(g, 0, bf=["Test Ogre"])
+card(g, 1, "Test Walker")["cnt"] = 5
+setup(g, 1, bf=["Test Walker", "Test Knight"])
+card(g, 1, "Test Walker")["cnt"] = 5
+pairs = M.ot_bot_blocks(g, 1, {"from": 0, "pw": card(g, 1, "Test Walker")["id"],
+                                "atk": [{"id": card(g, 0, "Test Ogre")["id"], "p": 3, "n": "Test Ogre", "cmd": False}]})
+ck(isinstance(pairs, dict), "Blocken beim Angriff auf einen Planeswalker funktioniert", pairs)
+
+# ------------------------------------------------------------------ Version 81: Reaktionen im Zug des Gegners
+code, g = table()
+setup(g, 1, hand=["Test Negate"], bf=["Island", "Island"])
+setup(g, 0, hand=["Test Bear", "Test Walker"], bf=["Plains"] * 4 + ["Forest"] * 2)
+act(code, "play", id=card(g, 0, "Test Bear", "hand")["id"], pay=[])
+settle(g, code)
+ck(card(g, 0, "Test Bear") is not None and card(g, 1, "Test Negate", "hand") is not None, "billiger Zauber (Manawert 2) wird nicht neutralisiert",
+   logs(g, 6))
+act(code, "play", id=card(g, 0, "Test Walker", "hand")["id"], pay=[])
+settle(g, code)
+L = logs(g, 30)
+ck(card(g, 0, "Test Walker", "gy") is not None and "Computer: Test Negate neutralisiert Test Walker." in L,
+   "Computer neutralisiert den Planeswalker (Manawert 4) mit Test Negate", L[-8:])
+ck(card(g, 1, "Test Negate", "gy") is not None and sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tap"]) == 2,
+   "Test Negate ist bezahlt (2 Inseln getappt) und liegt im Friedhof")
+ck(not g.get("stack"), "der Stapel ist danach leer", g.get("stack"))
+
+code, g = table()
+setup(g, 1, hand=["Test Snipe"], bf=["Swamp", "Swamp"])
+setup(g, 0, bf=["Test Bear", "Test Brute"])
+life1 = g["seats"][1]["life"]
+act(code, "attack", target=1, atk=[{"id": card(g, 0, "Test Bear")["id"], "p": 2}])
+settle(g, code)
+ck(card(g, 1, "Test Snipe", "hand") is not None and g["seats"][1]["life"] == life1 - 2, "kleiner Angreifer: keine Entfernung, Schaden genommen",
+   logs(g, 6))
+life1 = g["seats"][1]["life"]
+act(code, "attack", target=1, atk=[{"id": card(g, 0, "Test Brute")["id"], "p": 4}])
+settle(g, code)
+L = logs(g, 30)
+ck(card(g, 0, "Test Brute", "gy") is not None and card(g, 1, "Test Snipe", "gy") is not None, "großer Angreifer wird vor dem Blocken zerstört",
+   L[-10:])
+ck(g["seats"][1]["life"] == life1, "der zerstörte Angreifer macht keinen Kampfschaden", (g["seats"][1]["life"], life1, L[-4:]))
+ck("Nicht mehr im Spiel, kein Kampfschaden: Test Brute." in L, "Protokoll nennt den entfernten Angreifer", L[-4:])
+
+code, g = table()
+setup(g, 1, hand=["Test Negate", "Test Herald"], bf=["Island", "Island", "Swamp", "Swamp", "Swamp"])
+setup(g, 0)
+bot_turn(g, code)
+isl = [g["cards"][x] for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["n"] == "Island"]
+ck(card(g, 1, "Test Herald") is not None and not any(x["tap"] for x in isl), "Herald mit den Sümpfen bezahlt, beide Inseln bleiben für Test Negate offen",
+   logs(g, 6))
+
+code, g = table()
+setup(g, 1, hand=["Test Negate", "Test Herald"], bf=["Island", "Island", "Swamp", "Swamp"])
+setup(g, 0)
+bot_turn(g, code)
+ck(card(g, 1, "Test Herald", "hand") is not None, "ohne genug Mana für beides hält er die Inseln für den Gegenzauber offen", logs(g, 6))
+
+code, g = table()
+setup(g, 1, hand=["Test Snipe", "Test Negate"], bf=["Swamp", "Swamp", "Island", "Island"])
+setup(g, 0, bf=["Test Brute"])
+bot_turn(g, code)
+ck(card(g, 1, "Test Snipe", "hand") is not None and card(g, 1, "Test Negate", "hand") is not None,
+   "„target attacking creature“ und Gegenzauber wirkt er nicht im eigenen Zug", logs(g, 8))
 
 # ------------------------------------------------------------------ unbekannte Muster werden nicht halb ausgeführt
 c_ = {"n": "Probe", "o": 1, "id": "x"}
