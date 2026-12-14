@@ -61,7 +61,7 @@ def is_land(c):
 
 
 def is_creature(c):
-    return "Creature" in c["t"]
+    return "Creature" in c["t"] or bool(c.get("fd"))  # verdeckt: 2/2-Kreatur (Regel 708.2a)
 
 
 def attached(c):
@@ -71,7 +71,7 @@ def attached(c):
 
 
 def kw(c, word):
-    if re.search(r"(^|\n|, )" + word + r"\b", T(c).get("text", ""), re.I):
+    if not c.get("fd") and re.search(r"(^|\n|, )" + word + r"\b", T(c).get("text", ""), re.I):
         return True
     return any(re.search(r"\b" + word + r"\b", m.group(1), re.I) for a in attached(c)
                for m in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature (?:gets [+-]\d+/[+-]\d+ and )?has ([^\n.]+)", T(a).get("text", "")))
@@ -86,6 +86,8 @@ def star(c, text):
     if not v or c.get("o") is None:
         return 1
     s = v["seats"][c["o"]]
+    if "equal to the number of face-down creatures on the battlefield" in text:  # Ixidron
+        return sum(1 for x in v["seats"] for y in x["bf"] if y["fd"])
     m = re.search(r"equal to the number of ([\w -]+?) you control", text)
     if m:
         what = m.group(1)
@@ -102,6 +104,8 @@ def star(c, text):
 
 
 def pt(c):
+    if c.get("fd"):
+        return 2 + max(0, c.get("cnt", 0)), 2 + max(0, c.get("cnt", 0))
     s = (T(c).get("pt") or "").split(" // ")[0]
     if not s:
         mn = re.search(r"\b(\d+)/(\d+)\b", c["n"])  # Token wie „Zombie 2/2“
@@ -319,8 +323,17 @@ def check_bot(before, after):
         if mt:  # Token kennt die Kartendatenbank nicht: Fähigkeiten aus dem Protokoll
             TX[mt.group(1)] = {"type": "Token Creature", "text": "\n".join((mt.group(2) or "").split(", ")), "pt": ""}
         md = re.match(r".+: " + re.escape(nm) + r" (?:zieht|legt) (\d+) Karten?(?: aus der Bibliothek in den Friedhof)?\.$", text)
-        if md:  # Extra-Karten durch ausgeführte Auslöser
+        if md and on_turn == nm:  # Extra-Karten durch ausgeführte Auslöser (im Zug des Gegners zählt der Zug des Computers nicht)
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(md.group(1))
+        mk = re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten \d+ Karten der Bibliothek an, nimmt (\d+) auf die Hand", text)
+        if mk and on_turn == nm:  # Teferi +1 u. Ä.: Karten aus der Bibliothek auf die Hand
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mk.group(1))
+        mu = re.match(r".+: " + re.escape(nm) + r" enttappt (.+)\.$", text)
+        if mu:  # Teferi −1: enttappte Länder dürfen wieder bezahlen
+            back = mu.group(1).split(", ")
+            for cid_, x_ in list(all_after.items()):
+                if x_["seat"] == B and x_["n"] in back:
+                    STATE.get("taplands", {}).pop(cid_, None)
         # Land gespielt?
         m = re.match(re.escape(nm) + r" spielt (.+?)( \(bezahlt mit (.+)\))?\.$", text)
         mc = re.match(re.escape(nm) + r" wirkt (den Commander )?(.+?)( \(Steuer \+(\d+)\))?( \(bezahlt mit (.+)\))?\.$", text)
@@ -463,6 +476,8 @@ def has_triggers(name):
     first = name.split(",")[0].strip()
     for line in TX.get(name, {}).get("text", "").split("\n"):
         line = re.sub(r"\s*\([^)]*\)", "", line).strip()
+        if re.search(r"\bis turned face up\b", line):
+            continue  # nur beim Aufdecken (Morph), nicht beim Betreten
         m = re.match(r"When(?:ever)? (.+?) enters(?: the battlefield)?(?: or [^,]+)?, (.+)$", line)
         if m and (re.fullmatch(r"this \w+", m.group(1)) or m.group(1) in (name, first, first.split()[0])):
             return True

@@ -194,8 +194,8 @@ setup(g, 1, hand=["Test Seer", "Test Beacon"], bf=["Island", "Island", "Island",
 setup(g, 0)
 bot_turn(g, code)
 L = logs(g, 80)
-ck(any(t.startswith("Computer: Bitte selbst ausführen – Test Seer: look at the top three cards") for t in L),
-   "unbekannter Auslöser beim Betreten wird zum Selbst-Ausführen gemeldet")
+ck("Test Seer: Computer sieht sich die obersten 3 Karten der Bibliothek an, nimmt 1 auf die Hand und legt 2 unter die Bibliothek." in L,
+   "„look at the top three … put one into your hand“ wird ausgeführt (Version 82)", L[-8:])
 ck(any(t.startswith("Computer: Bitte selbst ausführen – Test Beacon: Whenever another creature") for t in L),
    "dauerhafter Auslöser wird beim Betreten einmal gemeldet")
 
@@ -437,6 +437,101 @@ setup(g, 0, bf=["Test Brute"])
 bot_turn(g, code)
 ck(card(g, 1, "Test Snipe", "hand") is not None and card(g, 1, "Test Negate", "hand") is not None,
    "„target attacking creature“ und Gegenzauber wirkt er nicht im eigenen Zug", logs(g, 8))
+
+# ------------------------------------------------------------------ Version 82: Teferi, Morph, Ixidron, Dismiss, Pongify
+def bot_turn_tapped(g, code, names):
+    """Wie bot_turn, aber die genannten eigenen Karten sind schon getappt."""
+    g["tn"] = g.get("tn", 0) + 1
+    for x in g["seats"][1]["z"]["bf"]:
+        g["cards"][x]["tap"] = g["cards"][x]["n"] in names
+    g["active"], g["phase"] = 1, "main1"
+    M.ot_bot_run(g, code)
+    drive(g, code)
+
+
+code, g = table()
+setup(g, 1, bf=["Test Archmage", "Island", "Island"])
+setup(g, 0)
+arch = card(g, 1, "Test Archmage")
+arch["cnt"] = 5
+lib0, hand0 = len(g["seats"][1]["z"]["lib"]), len(g["seats"][1]["z"]["hand"])
+bot_turn(g, code)
+L = logs(g, 20)
+ck(arch["cnt"] == 6 and any(t.startswith("Computer aktiviert Test Archmage: +1.") for t in L), "Teferi +1 wird aktiviert", (arch["cnt"], L[-6:]))
+ck("Test Archmage: Computer sieht sich die obersten 2 Karten der Bibliothek an, nimmt 1 auf die Hand und legt 1 unter die Bibliothek." in L
+   and len(g["seats"][1]["z"]["hand"]) == hand0 + 1 and len(g["seats"][1]["z"]["lib"]) == lib0 - 1,
+   "Teferi +1 wird ausgeführt: eine Karte auf die Hand, eine unter die Bibliothek", L[-6:])
+ck(not any("Bitte selbst ausführen – Test Archmage" in t for t in L), "Teferi +1 wird nicht mehr nur gemeldet", L[-6:])
+
+code, g = table()
+setup(g, 1, hand=["Test Herald"], bf=["Test Archmage", "Swamp", "Swamp", "Swamp"])
+setup(g, 0)
+arch = card(g, 1, "Test Archmage")
+arch["cnt"] = 5
+bot_turn_tapped(g, code, ["Swamp"])
+L = logs(g, 20)
+ck(arch["cnt"] == 4 and any(t.startswith("Test Archmage: Computer enttappt Swamp, Swamp, Swamp") for t in L), "Teferi −1 enttappt die Sümpfe",
+   (arch["cnt"], L[-6:]))
+ck(card(g, 1, "Test Herald") is not None, "mit dem enttappten Mana wirkt er danach Test Herald", L[-6:])
+
+code, g = table()
+setup(g, 1, hand=["Test Morpher"], bf=["Island", "Island", "Island"])
+setup(g, 0)
+bot_turn(g, code)
+mo = card(g, 1, "Test Morpher")
+ck(mo is not None and mo["fd"] and any(t.startswith("Computer spielt eine Karte verdeckt (bezahlt mit") for t in logs(g, 8)),
+   "Morph-Kreatur wird verdeckt für {3} gewirkt", logs(g, 8))
+ck(M.ot_public_card(mo, 0)["n"] == "Verdeckte Karte" and M.ot_bot_pt(g, mo) == (2, 2), "verdeckt: für den Gegner unbekannt, 2/2")
+hand0 = len(g["seats"][1]["z"]["hand"])
+bot_turn(g, code)
+L = logs(g, 20)
+ck(not mo["fd"] and any(t.startswith("Computer deckt Test Morpher auf (Morph, bezahlt mit") for t in L), "Morph-Kreatur wird aufgedeckt", L[-8:])
+ck("Test Morpher: Computer zieht 2 Karten." in L and len(g["seats"][1]["z"]["hand"]) >= hand0 + 2, "Auslöser beim Aufdecken wird ausgeführt",
+   L[-8:])
+ck(M.ot_bot_triggers(g, mo) == ([], []), "„turned face up“ wird beim offenen Wirken nicht gemeldet", M.ot_bot_triggers(g, mo))
+
+code, g = table()
+setup(g, 1, hand=["Test Ixidron"], bf=["Island"] * 5)
+setup(g, 0, bf=["Test Knight", "Test Ogre"])
+bot_turn(g, code)
+ix = card(g, 1, "Test Ixidron")
+L = logs(g, 20)
+ck(ix is not None and card(g, 0, "Test Knight")["fd"] and card(g, 0, "Test Ogre")["fd"], "Ixidron dreht die gegnerischen Kreaturen um", L[-6:])
+ck("Test Ixidron: 2 Kreaturen werden verdeckt (2/2): Test Knight, Test Ogre." in L and M.ot_bot_pt(g, ix) == (2, 2),
+   "Ixidron meldet die verdeckten Kreaturen und ist 2/2", (M.ot_bot_pt(g, ix) if ix else None, L[-6:]))
+
+code, g = table()
+setup(g, 1, hand=["Test Ixidron"], bf=["Island"] * 5 + ["Test Knight"])
+setup(g, 0, bf=["Test Bear"])
+bot_turn(g, code)
+ck(card(g, 1, "Test Ixidron", "hand") is not None, "Ixidron bleibt auf der Hand, wenn er selbst mehr verlieren würde", logs(g, 6))
+
+code, g = table()
+setup(g, 1, bf=["Test Ixidron", "Island"])
+setup(g, 0)
+bot_turn(g, code)
+ck(card(g, 1, "Test Ixidron", "gy") is not None and "Test Ixidron hat Widerstand 0 und kommt in den Friedhof." in logs(g, 10),
+   "Ixidron ohne verdeckte Kreaturen ist 0/0 und kommt in den Friedhof (704.5f)", logs(g, 6))
+
+code, g = table()
+setup(g, 1, hand=["Test Dismiss"], bf=["Island"] * 4)
+setup(g, 0, hand=["Test Walker"], bf=["Plains"] * 4)
+hand1 = len(g["seats"][1]["z"]["hand"])
+act(code, "play", id=card(g, 0, "Test Walker", "hand")["id"], pay=[])
+settle(g, code)
+L = logs(g, 20)
+ck("Computer: Test Dismiss neutralisiert Test Walker." in L and "Test Dismiss: Computer zieht 1 Karte." in L,
+   "Gegenzauber mit „Draw a card.“: neutralisiert und zieht", L[-8:])
+ck(len(g["seats"][1]["z"]["hand"]) == hand1, "Hand: Dismiss weg, eine Karte gezogen", (len(g["seats"][1]["z"]["hand"]), hand1))
+
+code, g = table()
+setup(g, 1, hand=["Test Pongify"], bf=["Island"])
+setup(g, 0, bf=["Test Brute"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, "Test Brute")["id"], "p": 4}])
+settle(g, code)
+L = logs(g, 20)
+ck(card(g, 0, "Test Brute", "gy") is not None and card(g, 1, "Test Pongify", "gy") is not None, "Pongify zerstört den großen Angreifer", L[-8:])
+ck(any("Its controller creates a 3/3 green Ape creature token" in t for t in L), "der Affe für den Gegner wird mitgeteilt", L[-8:])
 
 # ------------------------------------------------------------------ unbekannte Muster werden nicht halb ausgeführt
 c_ = {"n": "Probe", "o": 1, "id": "x"}

@@ -69,8 +69,18 @@ CARDS = [
     # für die Computer-Tests (Version 81): Reaktionen im Zug des Gegners
     ("Test Negate", "{U}{U}", "Instant", "Counter target spell.", "U", ""),
     ("Test Snipe", "{1}{B}", "Instant", "Destroy target attacking creature.", "B", ""),
+    # für die Computer-Tests (Version 82): Teferi-Fähigkeiten, Morph, Ixidron, Gegenzauber mit Kartenziehen, Pongify
+    ("Test Archmage", "{4}{U}{U}", "Legendary Planeswalker — Teferi", "+1: Look at the top two cards of your library. Put one of them into "
+     "your hand and the other on the bottom of your library.\n−1: Untap up to four target permanents.\n−10: You get an emblem with "
+     "\"You may activate loyalty abilities of planeswalkers you control on any player's turn any time you could cast an instant.\"", "U", ""),
+    ("Test Morpher", "{2}{U}", "Creature — Illusion", "Morph {1}{U} (You may cast this card face down as a 2/2 creature for {3}. Turn it "
+     "face up any time for its morph cost.)\nWhen this creature is turned face up, draw two cards.", "U", "1/1"),
+    ("Test Ixidron", "{3}{U}{U}", "Creature — Illusion", "As this creature enters, turn all other nontoken creatures face down. (They're "
+     "2/2 creatures.)\nTest Ixidron's power and toughness are each equal to the number of face-down creatures on the battlefield.", "U", "*/*"),
+    ("Test Dismiss", "{2}{U}{U}", "Instant", "Counter target spell.\nDraw a card.", "U", ""),
+    ("Test Pongify", "{U}", "Instant", "Destroy target creature. It can't be regenerated. Its controller creates a 3/3 green Ape creature token.", "U", ""),
 ]
-LOYALTY = {"Test Walker": "3"}
+LOYALTY = {"Test Walker": "3", "Test Archmage": "5"}
 COMMANDERS = [
     ("Test Dragonlord", "{2}{W}{U}{B}{R}{G}", "Legendary Creature — Dragon", "Flying", "WUBRG", "6/6"),
     ("Test Warleader", "{2}{R}{W}", "Legendary Creature — Human Warrior", "Vigilance", "RW", "4/4"),
@@ -88,11 +98,11 @@ DECKS = {
         "Test Command": 2, "Test Aura": 1}),
     "Test Mechanics (Precon)": ("Test Dragonlord", {
         "Plains": 6, "Island": 5, "Swamp": 8, "Forest": 6, "Mountain": 5, "Test Moor": 2, "Test Checkland": 2, "Test Shockland": 2,
-        "Test Elf": 5, "Test Brute": 5, "Test Herald": 4, "Test Arena": 2, "Test Merchant": 3, "Test Golem": 3, "Test Ring": 2,
-        "Test Stone": 2, "Test Innkeeper": 4, "Test Seer": 3, "Test Beacon": 1, "Test Bear": 5, "Test Ogre": 5, "Test Drake": 4,
+        "Test Elf": 3, "Test Brute": 4, "Test Herald": 4, "Test Arena": 2, "Test Merchant": 3, "Test Golem": 3, "Test Ring": 2,
+        "Test Stone": 2, "Test Innkeeper": 4, "Test Seer": 3, "Test Beacon": 1, "Test Bear": 3, "Test Ogre": 5, "Test Drake": 4,
         "Test Terminate": 2, "Test Knight": 3, "Test Walker": 2, "Test Inversion // Test Skyruins": 1, "Test Blade": 2,
         "Test Shackles": 1, "Test Insight": 2, "Test Aura": 2, "Test Exile": 1, "Test Wrath": 1, "Test Ruin": 1,
-        "Test Negate": 1, "Test Snipe": 1}),
+        "Test Negate": 1, "Test Snipe": 1, "Test Archmage": 1, "Test Morpher": 1, "Test Ixidron": 1, "Test Dismiss": 1, "Test Pongify": 1}),
 }
 
 

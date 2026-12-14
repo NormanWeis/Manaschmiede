@@ -1,3 +1,15 @@
+^(.+): (.+) sieht sich die obersten (\d+) Karten der Bibliothek an, nimmt (\d+) auf die Hand und legt (\d+) unter die Bibliothek\.$	$1: $2 looks at the top $3 cards of their library, puts $4 into their hand and $5 on the bottom of their library.
+^(.+): (.+) enttappt (.+)\.$	$1: $2 untaps $3.
+^(.+) hat Widerstand 0 und kommt in den Friedhof\.$	$1 has toughness 0 and goes to the graveyard.
+^(.+) hat Widerstand 0 und kommt in die Kommandozone\.$	$1 has toughness 0 and goes to the command zone.
+^(.+) deckt (.+) auf \(Morph, bezahlt mit (.+)\)\.$	$1 turns $2 face up (morph, paid with $3).
+^(.+) deckt (.+) auf \(Megamorph, bezahlt mit (.+), \+1/\+1-Marke\)\.$	$1 turns $2 face up (megamorph, paid with $3, +1/+1 counter).
+^(.+) deckt (.+) auf \(Megamorph, \+1/\+1-Marke\)\.$	$1 turns $2 face up (megamorph, +1/+1 counter).
+^(.+) deckt (.+) auf \(Morph\)\.$	$1 turns $2 face up (morph).
+^(.+): 1 Kreatur wird verdeckt \(2/2\): (.+)\.$	$1: 1 creature is turned face down (2/2): $2.
+^(.+): (\d+) Kreaturen werden verdeckt \(2/2\): (.+)\.$	$1: $2 creatures are turned face down (2/2): $3.
+^(.+): 0 Kreaturen werden verdeckt \(2/2\)\.$	$1: no creatures are turned face down.
+^(.+) → Hand$	$1 → hand
 ^Kampfschaden: (.+) von (.+) verliert (\d+) Loyalität, jetzt (\d+)\. Zweikämpfe: (.+)\.$	Combat damage: $1 of $2 loses $3 loyalty, now $4. Fights: $5.
 ^Kampfschaden: (.+) von (.+) verliert (\d+) Loyalität, jetzt (\d+)\.$	Combat damage: $1 of $2 loses $3 loyalty, now $4.
 ^(.+) ist nicht mehr im Spiel; die Angreifer machen keinen Schaden\. Zweikämpfe: (.+)\.$	$1 is no longer on the battlefield; the attackers deal no damage. Fights: $2.
