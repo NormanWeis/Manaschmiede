@@ -121,6 +121,10 @@ act(code, "play", id=card(g, 0, "Test Checkland", "hand")["id"])
 ck(not card(g, 0, "Test Checkland")["tap"], "Checkland mit Plains: ungetappt")
 act(code, "play", id=card(g, 0, "Test Shockland", "hand")["id"])
 ck(not card(g, 0, "Test Shockland")["tap"] and any("Schockland" in t for t in logs(g)), "Schockland beim Menschen: ungetappt mit Hinweis")
+code, g = table()
+setup(g, 0, hand=["Test Ruin"])
+act(code, "play", id=card(g, 0, "Test Ruin", "hand")["id"])
+ck(card(g, 0, "Test Ruin")["tap"], "„you may“ in einer anderen Fähigkeit hebt „enters tapped“ nicht auf (Emeria)")
 
 # ------------------------------------------------------------------ Einsatzverzögerung beim Bezahlen
 code, g = table()
@@ -204,7 +208,123 @@ drive(g, code)
 L = logs(g, 60)
 ck(any(t == "Test Arena: Computer zieht 1 Karte." for t in L) and any(t.startswith("Test Arena: Computer verliert 1 Leben") for t in L),
    "Versorgungs-Auslöser: zieht und verliert Leben", L[-10:])
-ck(g["seats"][1]["life"] == life0 - 1, "Leben des Computers um 1 gesunken", g["seats"][1]["life"])
+ck(f"Test Arena: Computer verliert 1 Leben, Leben {life0 - 1}." in L, "Leben des Computers um 1 gesunken",
+   [t for t in L if t.startswith("Test Arena")])
+
+# ------------------------------------------------------------------ Version 80: Planeswalker
+code, g = table()
+setup(g, 0, hand=["Test Walker"], bf=["Plains", "Plains", "Plains", "Plains"])
+w = card(g, 0, "Test Walker", "hand")
+act(code, "play", id=w["id"], pay=[x for x in g["seats"][0]["z"]["bf"]])
+drive(g, code)
+ck(card(g, 0, "Test Walker") and card(g, 0, "Test Walker")["cnt"] == 3, "Planeswalker des Menschen kommt mit 3 Loyalitätsmarken",
+   card(g, 0, "Test Walker"))
+ck("Test Walker kommt mit 3 Loyalitätsmarken ins Spiel." in logs(g), "Protokoll nennt die Loyalität", logs(g)[-5:])
+
+code, g = table()
+setup(g, 1, bf=["Test Walker"])
+setup(g, 0)
+card(g, 1, "Test Walker")["cnt"] = 3
+bot_turn(g, code)
+L = logs(g, 60)
+ck(card(g, 1, "Test Walker")["cnt"] == 4 and any(t.startswith("Test Walker: Computer erzeugt 1 × Token Soldier 1/1") for t in L),
+   "ohne Ziel nutzt der Computer +1 und erzeugt den Soldaten", L[-8:])
+ck(sum(1 for t in L if t.startswith("Computer aktiviert Test Walker")) == 1, "nur eine Loyalitätsfähigkeit je Zug")
+
+code, g = table()
+setup(g, 1, bf=["Test Walker"])
+setup(g, 0, bf=["Test Ogre"])
+card(g, 1, "Test Walker")["cnt"] = 3
+bot_turn(g, code)
+ck(card(g, 1, "Test Walker")["cnt"] == 1 and card(g, 0, "Test Ogre", "gy") is not None, "mit Ziel nutzt er −2 und zerstört den Oger",
+   (card(g, 1, "Test Walker")["cnt"], logs(g, 12)))
+
+# ------------------------------------------------------------------ doppelseitige Karte „Hexerei // Land“
+code, g = table()
+setup(g, 1, hand=["Test Inversion // Test Skyruins", "Test Bear"], bf=["Forest"])
+setup(g, 0)
+bot_turn(g, code)
+ck(card(g, 1, "Test Inversion // Test Skyruins", "hand") is not None, "Hexerei // Land wird nicht als Landdrop gratis gewirkt", logs(g, 10))
+
+# ------------------------------------------------------------------ Spontanzauber und Hexereien
+code, g = table()
+setup(g, 1, hand=["Test Insight"], bf=["Island", "Island"])
+setup(g, 0)
+bot_turn(g, code)
+ck(card(g, 1, "Test Insight", "gy") is not None and "Test Insight: Computer zieht 2 Karten." in logs(g, 40), "Hexerei „Draw two cards“ wird gewirkt und ausgeführt",
+   logs(g, 10))
+
+code, g = table()
+setup(g, 1, hand=["Test Exile"], bf=["Plains"])
+setup(g, 0, bf=["Test Ogre"])
+bot_turn(g, code)
+L = logs(g, 40)
+ck(card(g, 0, "Test Ogre", "ex") is not None, "Test Exile schickt den Oger ins Exil", L[-8:])
+ck(any("Ausgleich laut Karte: Its controller gains life equal to its power" in t for t in L), "Ausgleich für den Gegner wird genannt")
+
+code, g = table()
+setup(g, 1, hand=["Test Wrath"], bf=["Plains"] * 4 + ["Test Knight"])
+setup(g, 0, bf=["Test Bear"])
+bot_turn(g, code)
+ck(card(g, 1, "Test Wrath", "hand") is not None, "keine Massenentfernung, wenn der Computer selbst mehr verliert")
+
+code, g = table()
+setup(g, 1, hand=["Test Wrath"], bf=["Plains"] * 4)
+setup(g, 0, bf=["Test Ogre", "Test Drake"])
+bot_turn(g, code)
+ck(card(g, 0, "Test Ogre") is None and card(g, 0, "Test Drake") is None, "Massenentfernung gegen ein starkes Feld", logs(g, 10))
+
+c_ = {"n": "Probe", "o": 1, "id": "x", "m": "", "cmd": False, "t": "Sorcery"}
+ck(not M.ot_bot_fx_ok(g, 1, c_, "Return target creature card from your graveyard to your hand."), "unbekannter Zauber bleibt auf der Hand")
+
+# ------------------------------------------------------------------ Auren und Ausrüstung
+code, g = table()
+setup(g, 1, hand=["Test Aura"], bf=["Plains", "Plains"])
+setup(g, 0)
+bot_turn(g, code)
+ck(card(g, 1, "Test Aura", "hand") is not None, "Aura ohne passendes Ziel wird nicht gewirkt")
+
+code, g = table()
+setup(g, 1, hand=["Test Aura"], bf=["Plains", "Plains", "Test Bear"])
+setup(g, 0)
+bot_turn(g, code)
+aura, bear = card(g, 1, "Test Aura"), card(g, 1, "Test Bear")
+ck(aura and aura.get("att") == bear["id"], "Aura verzaubert die eigene Kreatur", logs(g, 10))
+ck(M.ot_bot_pt(g, bear) == (4, 4), "+2/+2 der Aura wird eingerechnet", M.ot_bot_pt(g, bear))
+ck("Computer: Test Aura verzaubert Test Bear." in logs(g, 40), "Protokoll nennt das Ziel der Aura")
+M.ot_move(g, 1, bear, "bf", "gy")
+M.ot_bot_run(g, code)
+ck(card(g, 1, "Test Aura", "gy") is not None, "Aura ohne verzauberte Karte kommt in den Friedhof", logs(g, 5))
+
+code, g = table()
+setup(g, 1, hand=["Test Shackles"], bf=["Plains", "Plains"])
+setup(g, 0, bf=["Test Ogre"])
+bot_turn(g, code)
+sh = card(g, 1, "Test Shackles")
+ck(sh and sh.get("att") == card(g, 0, "Test Ogre")["id"], "schädliche Aura kommt auf die gegnerische Kreatur")
+ck(any("zielt auf Test Ogre von Mensch mit Test Shackles: Enchanted creature can't attack or block" in t for t in logs(g, 40)),
+   "der Besitzer wird über die Wirkung informiert", logs(g, 8))
+
+code, g = table()
+setup(g, 1, bf=["Test Blade", "Test Bear", "Swamp", "Swamp"])
+setup(g, 0)
+bot_turn(g, code)
+blade, bear = card(g, 1, "Test Blade"), card(g, 1, "Test Bear")
+ck(blade.get("att") == bear["id"] and "Computer rüstet Test Bear mit Test Blade aus (bezahlt mit 2× Swamp)." in logs(g, 40),
+   "Ausrüstung wird gegen Bezahlung angelegt", logs(g, 10))
+ck(M.ot_bot_pt(g, bear)[0] == 4 and M.ot_bot_has(g, bear, "First strike"), "Bonus und Erstschlag der Ausrüstung zählen")
+
+# ------------------------------------------------------------------ Commander-Schaden beim Blocken
+code, g = table()
+setup(g, 1, bf=["Test Bear"])
+setup(g, 0, bf=["Test Ogre"])
+ogre = card(g, 0, "Test Ogre")
+g["seats"][1]["cdmg"] = {"0": 18}
+pairs = M.ot_bot_blocks(g, 1, {"from": 0, "atk": [{"id": ogre["id"], "p": 3, "n": "Test Ogre", "cmd": True}]})
+ck(ogre["id"] in pairs, "Computer blockt, bevor ihn 21 Commander-Schaden besiegen", pairs)
+g["seats"][1]["cdmg"] = {"0": 0}
+pairs = M.ot_bot_blocks(g, 1, {"from": 0, "atk": [{"id": ogre["id"], "p": 3, "n": "Test Ogre", "cmd": True}]})
+ck(ogre["id"] not in pairs, "ohne Gefahr opfert er den Bären nicht", pairs)
 
 # ------------------------------------------------------------------ unbekannte Muster werden nicht halb ausgeführt
 c_ = {"n": "Probe", "o": 1, "id": "x"}

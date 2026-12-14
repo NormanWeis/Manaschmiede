@@ -1,3 +1,16 @@
+^(.+) kommt mit 1 Loyalitätsmarke ins Spiel\.$	$1 enters with 1 loyalty counter.
+^(.+) kommt mit (\d+) Loyalitätsmarken ins Spiel\.$	$1 enters with $2 loyalty counters.
+^(.+) aktiviert (.+?): ([+−]?\d+)\. Loyalität (-?\d+)\.$	$1 activates $2: $3. Loyalty $4.
+^(.+) hat keine Loyalität mehr und kommt in den Friedhof\.$	$1 has no loyalty left and goes to the graveyard.
+^(.+) hat kein Ziel mehr und kommt in den Friedhof\.$	$1 has no legal target anymore and goes to the graveyard.
+^(.+) hat keine verzauberte Karte mehr und kommt in den Friedhof\.$	$1 is no longer attached to anything and goes to the graveyard.
+^(.+): (.+) verzaubert (.+) von (.+)\.$	$1: $2 enchants $3 of $4.
+^(.+): (.+) verzaubert (.+)\.$	$1: $2 enchants $3.
+^(.+) rüstet (.+) mit (.+) aus \(bezahlt mit (.+)\)\.$	$1 equips $3 to $2 (paid with $4).
+^(.+) rüstet (.+) mit (.+) aus\.$	$1 equips $3 to $2.
+^(.+) zielt auf (.+) von (.+) mit (.+): zerstören \((\d+) Schaden, tödlich\)\.$	$1 targets $2 of $3 with $4: destroy ($5 damage, lethal).
+^(.+) zielt auf (.+) von (.+) mit (.+): zerstören; Ausgleich laut Karte: (.+)\.$	$1 targets $2 of $3 with $4: destroy; compensation per card: $5.
+^(.+) zielt auf (.+) von (.+) mit (.+): ins Exil schicken; Ausgleich laut Karte: (.+)\.$	$1 targets $2 of $3 with $4: exile; compensation per card: $5.
 ^(.+) kommt getappt ins Spiel\.$	$1 enters tapped.
 ^(.+): 2 Leben zahlen oder das Land tappen \(Schockland\)\.$	$1: pay 2 life or tap the land (shockland).
 ^(.+) zahlt 2 Leben für (.+), das Land kommt ungetappt ins Spiel\. Leben (-?\d+)\.$	$1 pays 2 life for $2, the land enters untapped. Life $3.

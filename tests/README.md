@@ -11,9 +11,13 @@ python tests/alle.py              # alle Tests, Rückgabewert 0 = alles ok
 python tests/test_tisch.py        # Online-Tisch: Stapel, Phasen, Computer-Gegner, Massenentfernung
 python tests/test_sieg.py         # Sieg-Animation: entscheidende Kreatur, Commander bei Aufgabe, ohne Wertung
 python tests/test_deckbau.py      # Ersatzsuche mit Filtern, „Deck auffüllen“ aus der Wunschliste
-python tests/test_computer.py     # Computer-Gegner: Tapländer, Einsatzverzögerung, Bedrohlich, „*“, Auslöser
+python tests/test_computer.py     # Computer-Gegner: Tapländer, Bedrohlich, „*“, Auslöser, Planeswalker, Zauber, Auren, Ausrüstung
 python tests/test_computer_duelle.py  # ganze Partien gegen den Computer mit Regelprüfung jeder seiner Aktionen
 ```
+
+`duelle_vielfalt.py` (nicht in `alle.py`, braucht die echte Datenbank) spielt 16 Partien mit Precons voller
+Planeswalker, Spontanzauber, Hexereien, Auren und Ausrüstungen und zählt je Kartentyp, was der Computer tut:
+`CDB_TEST_DB=/pfad/cards.db DUELLE_LOG=/ordner python tests/duelle_vielfalt.py`.
 
 `test_computer_duelle.py` spielt mit der Testdatenbank 3 Partien. Mit einer Kopie der echten Datenbank und
 `DUELLE=10` (Anzahl), `SEED=…` (Deckauswahl) und `DUELLE_LOG=/ordner` (Protokolle je Partie) werden es echte

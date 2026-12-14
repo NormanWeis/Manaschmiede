@@ -57,7 +57,17 @@ CARDS = [
     ("Test Seer", "{2}{U}", "Creature — Human Wizard", "When this creature enters, look at the top three cards of your library. Put one of "
      "them into your hand and the rest on the bottom of your library in any order.", "U", "1/3"),
     ("Test Beacon", "{2}{W}", "Enchantment", "Whenever another creature you control enters, you gain 1 life.", "W", ""),
+    # für die Computer-Tests (Version 80): Planeswalker, doppelseitige Karte, Ausrüstung, Auren, Hexerei
+    ("Test Walker", "{2}{W}{W}", "Legendary Planeswalker — Test", "+1: Create a 1/1 white Soldier creature token.\n"
+     "−2: Destroy target creature an opponent controls.\n−6: Look at the top ten cards of your library.", "W", ""),
+    ("Test Inversion // Test Skyruins", "{6}{W}{W}", "Sorcery // Land", "Destroy all nonland permanents.\n//\n"
+     "This land enters tapped.\n{T}: Add {W}.", "W", ""),
+    ("Test Blade", "{1}", "Artifact — Equipment", "Equipped creature gets +2/+0 and has first strike.\nEquip {2}", "", ""),
+    ("Test Shackles", "{1}{W}", "Enchantment — Aura", "Enchant creature\nEnchanted creature can't attack or block.", "W", ""),
+    ("Test Insight", "{1}{U}", "Sorcery", "Draw two cards.", "U", ""),
+    ("Test Ruin", "", "Land", "This land enters tapped.\nAt the beginning of your upkeep, you may gain 1 life.\n{T}: Add {W}.", "W", ""),
 ]
+LOYALTY = {"Test Walker": "3"}
 COMMANDERS = [
     ("Test Dragonlord", "{2}{W}{U}{B}{R}{G}", "Legendary Creature — Dragon", "Flying", "WUBRG", "6/6"),
     ("Test Warleader", "{2}{R}{W}", "Legendary Creature — Human Warrior", "Vigilance", "RW", "4/4"),
@@ -77,7 +87,8 @@ DECKS = {
         "Plains": 6, "Island": 5, "Swamp": 8, "Forest": 6, "Mountain": 5, "Test Moor": 2, "Test Checkland": 2, "Test Shockland": 2,
         "Test Elf": 5, "Test Brute": 5, "Test Herald": 4, "Test Arena": 2, "Test Merchant": 3, "Test Golem": 3, "Test Ring": 2,
         "Test Stone": 2, "Test Innkeeper": 4, "Test Seer": 3, "Test Beacon": 1, "Test Bear": 5, "Test Ogre": 5, "Test Drake": 4,
-        "Test Terminate": 2, "Test Knight": 3}),
+        "Test Terminate": 2, "Test Knight": 3, "Test Walker": 2, "Test Inversion // Test Skyruins": 1, "Test Blade": 2,
+        "Test Shackles": 1, "Test Insight": 2, "Test Aura": 2, "Test Exile": 1, "Test Wrath": 1, "Test Ruin": 1}),
 }
 
 
@@ -97,8 +108,8 @@ def main(path):
         con.execute("INSERT INTO cards VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (str(uuid.uuid5(uuid.NAMESPACE_DNS, n)), n, m, cmc, t, tx, ci, "", "common", 1000 + i,
                      1, 0, legend, 0.1 + i / 10, "", "", ""))
-        if pt:
-            con.execute("INSERT INTO card_stats VALUES(?,?,?)", (n, pt, ""))
+        if pt or n in LOYALTY:
+            con.execute("INSERT INTO card_stats VALUES(?,?,?)", (n, pt, LOYALTY.get(n, "")))
     con.executescript("""CREATE TABLE precons(id INTEGER PRIMARY KEY, name TEXT, set_name TEXT, release_date TEXT, commander TEXT, color_identity TEXT);
       CREATE TABLE precon_cards(precon_id INTEGER, name TEXT, qty INTEGER, is_commander INTEGER);
       CREATE INDEX idx_pc ON precon_cards(precon_id);""")

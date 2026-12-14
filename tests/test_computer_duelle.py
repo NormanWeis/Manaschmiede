@@ -64,8 +64,17 @@ def is_creature(c):
     return "Creature" in c["t"]
 
 
+def attached(c):
+    """Auren/Ausrüstungen auf dem Spielfeld, die an c hängen (Feld „att“ der Ansicht)."""
+    v = LAST.get("v")
+    return [x for s in (v["seats"] if v else []) for x in s["bf"] if x.get("att") == c.get("id") and not x["fd"]]
+
+
 def kw(c, word):
-    return bool(re.search(r"(^|\n|, )" + word + r"\b", T(c).get("text", ""), re.I))
+    if re.search(r"(^|\n|, )" + word + r"\b", T(c).get("text", ""), re.I):
+        return True
+    return any(re.search(r"\b" + word + r"\b", m.group(1), re.I) for a in attached(c)
+               for m in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature (?:gets [+-]\d+/[+-]\d+ and )?has ([^\n.]+)", T(a).get("text", "")))
 
 
 LAST = {}
@@ -93,7 +102,7 @@ def star(c, text):
 
 
 def pt(c):
-    s = T(c).get("pt") or ""
+    s = (T(c).get("pt") or "").split(" // ")[0]
     if not s:
         mn = re.search(r"\b(\d+)/(\d+)\b", c["n"])  # Token wie „Zombie 2/2“
         s = mn.group(0) if mn else ""
@@ -103,7 +112,11 @@ def pt(c):
     k_ = star(c, T(c).get("text", "")) if "*" in s else 0
     p, t = (int(v) if v != "*" else k_ for v in m.groups())
     k = max(0, c.get("cnt", 0))
-    return max(0, p + k), max(0, t + k)
+    bp = bt = 0
+    for a in attached(c):
+        for mb in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature gets ([+-]\d+)/([+-]\d+)", T(a).get("text", "").split("\n//\n")[0]):
+            bp, bt = bp + int(mb.group(1)), bt + int(mb.group(2))
+    return max(0, p + k + bp), max(0, t + k + bt)
 
 
 def mana_of(c):
@@ -134,7 +147,7 @@ def enters_tapped(c):
     m = re.search(r"enters( the battlefield)? tapped", t)
     if not m:
         return False
-    return not re.search(r"enters( the battlefield)? tapped unless|If you control two or more other lands|you may pay 2 life", t)
+    return not re.search(r"enters( the battlefield)? tapped unless|If you control two or more other lands|you may pay 2 life|you may reveal", t)
 
 
 def pips(cost):
@@ -262,10 +275,37 @@ def check_bot(before, after):
             (who == B and re.match(re.escape(nm) + r" spielt ([^(]+?)\.$", text))
         if mr and has_triggers(mr.group(1)):
             pend.append((mr.group(1), "Betreten"))
+        ms = who == B and re.match(re.escape(nm) + r" wirkt (?!den Commander)(.+?)(?: \(bezahlt mit .+\))?\.$", text)
+        if ms and re.search(r"Instant|Sorcery", front(TX.get(ms.group(1)) or (tx([ms.group(1)]) or TX[ms.group(1)]), "type")):
+            pend.append((ms.group(1), "Zauber"))
         for item in list(pend):
             cn = item[0]
-            if text.startswith(cn + ":") or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text:
+            if text.startswith(cn + ":") or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text \
+                    or f" mit {cn}:" in text or f"Massenentfernung durch {cn}." in text or text == f"{cn} von {nm} wurde neutralisiert (Friedhof).":
                 pend.remove(item)
+        ma = who == B and re.match(re.escape(nm) + r" aktiviert (.+?): ([+−]?\d+)\. Loyalität (-?\d+)\.$", text)
+        if ma:
+            k = STATE.setdefault("pw_used", {})
+            key = (ma.group(1), tn)
+            k[key] = k.get(key, 0) + 1
+            if k[key] > 1:
+                note("regel", f"{nm} aktiviert {ma.group(1)} mehr als einmal im selben Zug (Regel 606.3).")
+        me = who == B and re.match(re.escape(nm) + r" rüstet (.+?) mit (.+?) aus(?: \(bezahlt mit (.+)\))?\.$", text)
+        if me:
+            tx([me.group(2)])
+            mq = re.search(r"(?:^|\n)Equip (\{[^\n]*?\})(?:\s|$)", TX[me.group(2)].get("text", ""))
+            srcs = []
+            for pn in split_paid(me.group(3), before, after, B):
+                cand = [c for c in all_after.values() if c["seat"] == B and c["n"] == pn.replace("🗑 ", "")]
+                srcs.append((1, "WUBRG") if pn.startswith("🗑 ") or not cand else max(mana_of(cand[0]) or [(0, "")], key=lambda o: (o[0], len(o[1]))))
+            if not mq or not can_pay(mq.group(1), 0, srcs):
+                note("regel", f"{nm} rüstet mit {me.group(2)} aus, ohne die Ausrüsten-Kosten zu bezahlen ({me.group(3) or 'nichts'}).")
+            if STATE.get("bot_combat") == tn:
+                note("regel", f"{nm} rüstet während des Kampfes aus (nur in einer Hauptphase erlaubt).")
+        if who == B and re.match(re.escape(nm) + r" greift .+ an:", text):
+            STATE["bot_combat"] = tn
+        if who == B and text == f"{nm}: Hauptphase 2.":
+            STATE["bot_combat"] = None
         if who != B or re.match(r".+ beendet den Zug\. Runde", text):
             continue
         mt = re.match(r".+: " + re.escape(nm) + r" erzeugt \d+ × Token (.+?)(?: \((.+)\))?\.$", text)
@@ -286,7 +326,7 @@ def check_bot(before, after):
             continue
         tx([name])
         info = TX.get(name, {})
-        typ = info.get("type", "")
+        typ = front(info, "type")  # doppelseitige Karten: die Vorderseite zählt (Hexerei // Land ist kein Land)
         if "Land" in typ and "Creature" not in typ:
             k = STATE.setdefault("lands", {})
             k[tn] = k.get(tn, 0) + 1
@@ -380,6 +420,29 @@ def check_bot(before, after):
                 note("regel", f"{nm} blockt {a_['n']} (Bedrohlich) mit nur einer Kreatur.")
 
 
+def front(info, key):
+    v = (info or {}).get(key, "") or ""
+    return v.split(" // ")[0].split("\n//\n")[0]
+
+
+def check_bot_board(v):
+    """Nach dem Zug des Computers: Planeswalker mit Loyalität, Auren hängen an etwas (Regeln 306.5b, 704.5i, 704.5m)."""
+    B = GAME["bot"]
+    s = v["seats"][B]
+    on_bf = {c["id"] for x in v["seats"] for c in x["bf"]}
+    for c in s["bf"]:
+        if c["fd"] or c.get("tok"):
+            continue
+        typ = front(T(c), "type")
+        if "Planeswalker" in typ and c["cnt"] <= 0:
+            note("regel", f"Planeswalker {c['n']} des Computers liegt mit {c['cnt']} Loyalität auf dem Spielfeld.")
+        if "Aura" in typ:
+            att = c.get("att")
+            ok = att and (att in on_bf or (str(att).startswith("p") and not v["seats"][int(att[1:])]["conceded"]))
+            if not ok:
+                note("regel", f"Aura {c['n']} des Computers liegt ohne verzauberte Karte auf dem Spielfeld.")
+
+
 def has_triggers(name):
     """Hat die Karte einen eigenen Auslöser beim Betreten oder einen anderen Auslöser (wie der Server sie erkennt)?"""
     tx([name])
@@ -433,6 +496,7 @@ def check_turn_start(v):
     if s["n"]["lib"] == 0 and lib == 0:
         note("regel", f"{s['name']} müsste aus leerer Bibliothek ziehen und damit verlieren (704.5b), spielt aber weiter.")
     STATE["bot_lib"] = None
+    check_bot_board(v)
     for cn, kind in STATE.get("pend") or []:
         note("regel", f"Auslöser von {cn} ({kind}) wurde vom Computer weder ausgeführt noch gemeldet.")
     STATE["pend"] = []
