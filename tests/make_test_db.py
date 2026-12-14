@@ -79,6 +79,13 @@ CARDS = [
      "2/2 creatures.)\nTest Ixidron's power and toughness are each equal to the number of face-down creatures on the battlefield.", "U", "*/*"),
     ("Test Dismiss", "{2}{U}{U}", "Instant", "Counter target spell.\nDraw a card.", "U", ""),
     ("Test Pongify", "{U}", "Instant", "Destroy target creature. It can't be regenerated. Its controller creates a 3/3 green Ape creature token.", "U", ""),
+    ("Test Pyromancer", "{1}{R}", "Creature — Human Shaman", "Whenever you cast an instant or sorcery spell, create a 1/1 red Elemental creature token.", "R", "2/1"),
+    ("Test Scour", "{U}", "Sorcery", "Target player mills five cards.", "U", ""),
+    ("Test Crab", "{U}", "Creature — Crab", "Landfall — Whenever a land you control enters, target player mills three cards.", "U", "0/3"),
+    ("Test Anthem", "{1}{W}{W}", "Enchantment", "Creatures you control get +1/+1.", "W", ""),
+    ("Test Voice", "{1}{G}{W}", "Legendary Creature — Dryad", "Whenever another creature you control enters, you gain life equal to that creature's toughness.", "GW", "1/3"),
+    ("Test Corrosion", "{2}{U}{B}", "Enchantment", "Whenever you draw a card, each opponent mills two cards.", "UB", ""),
+    ("Test Twice", "{1}{U}", "Instant", "Draw a card.\nFlashback {2}{U} (You may cast this card from your graveyard for its flashback cost. Then exile it.)", "U", ""),
 ]
 LOYALTY = {"Test Walker": "3", "Test Archmage": "5"}
 COMMANDERS = [
@@ -97,12 +104,13 @@ DECKS = {
         "Test Ogre": 10, "Test Wall": 4, "Test Knight": 10, "Test Bolt": 6, "Test Exile": 4, "Test Wrath": 2,
         "Test Command": 2, "Test Aura": 1}),
     "Test Mechanics (Precon)": ("Test Dragonlord", {
-        "Plains": 6, "Island": 5, "Swamp": 8, "Forest": 6, "Mountain": 5, "Test Moor": 2, "Test Checkland": 2, "Test Shockland": 2,
-        "Test Elf": 3, "Test Brute": 4, "Test Herald": 4, "Test Arena": 2, "Test Merchant": 3, "Test Golem": 3, "Test Ring": 2,
-        "Test Stone": 2, "Test Innkeeper": 4, "Test Seer": 3, "Test Beacon": 1, "Test Bear": 3, "Test Ogre": 5, "Test Drake": 4,
+        "Plains": 6, "Island": 5, "Swamp": 5, "Forest": 6, "Mountain": 5, "Test Moor": 2, "Test Checkland": 2, "Test Shockland": 2,
+        "Test Elf": 3, "Test Brute": 4, "Test Herald": 4, "Test Arena": 2, "Test Merchant": 2, "Test Golem": 2, "Test Ring": 2,
+        "Test Stone": 2, "Test Innkeeper": 2, "Test Seer": 3, "Test Beacon": 1, "Test Bear": 3, "Test Ogre": 3, "Test Drake": 2,
         "Test Terminate": 2, "Test Knight": 3, "Test Walker": 2, "Test Inversion // Test Skyruins": 1, "Test Blade": 2,
         "Test Shackles": 1, "Test Insight": 2, "Test Aura": 2, "Test Exile": 1, "Test Wrath": 1, "Test Ruin": 1,
-        "Test Negate": 1, "Test Snipe": 1, "Test Archmage": 1, "Test Morpher": 1, "Test Ixidron": 1, "Test Dismiss": 1, "Test Pongify": 1}),
+        "Test Negate": 1, "Test Snipe": 1, "Test Archmage": 1, "Test Morpher": 1, "Test Ixidron": 1, "Test Dismiss": 1, "Test Pongify": 1,
+        "Test Pyromancer": 1, "Test Scour": 1, "Test Crab": 1, "Test Anthem": 1, "Test Voice": 1, "Test Corrosion": 1, "Test Twice": 1, "Test Bolt": 1}),
 }
 
 

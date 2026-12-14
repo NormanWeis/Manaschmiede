@@ -1,3 +1,8 @@
+^(.+): (.+) legt 1 Karte aus der Bibliothek in den Friedhof \(noch (\d+)\)\.$	$1: $2 mills 1 card ($3 left).
+^(.+): (.+) legt (\d+) Karten aus der Bibliothek in den Friedhof \(noch (\d+)\)\.$	$1: $2 mills $3 cards ($4 left).
+^(.+): (.+) legt 0 Karten aus der Bibliothek in den Friedhof \(noch 0\)\.$	$1: $2 has no cards left to mill.
+^(.+) scheidet aus \(leere Bibliothek\)\. (.+) ist am Zug\.$	$1 is out (drew from an empty library). It's $2's turn.
+^(.+) scheidet aus \(leere Bibliothek\)\.$	$1 is out (drew from an empty library).
 ^(.+): (.+) sieht sich die obersten (\d+) Karten der Bibliothek an, nimmt (\d+) auf die Hand und legt (\d+) unter die Bibliothek\.$	$1: $2 looks at the top $3 cards of their library, puts $4 into their hand and $5 on the bottom of their library.
 ^(.+): (.+) enttappt (.+)\.$	$1: $2 untaps $3.
 ^(.+) hat Widerstand 0 und kommt in den Friedhof\.$	$1 has toughness 0 and goes to the graveyard.

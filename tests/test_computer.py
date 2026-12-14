@@ -196,8 +196,11 @@ bot_turn(g, code)
 L = logs(g, 80)
 ck("Test Seer: Computer sieht sich die obersten 3 Karten der Bibliothek an, nimmt 1 auf die Hand und legt 2 unter die Bibliothek." in L,
    "„look at the top three … put one into your hand“ wird ausgeführt (Version 82)", L[-8:])
-ck(any(t.startswith("Computer: Bitte selbst ausführen – Test Beacon: Whenever another creature") for t in L),
-   "dauerhafter Auslöser wird beim Betreten einmal gemeldet")
+ck(not any(t.startswith("Computer: Bitte selbst ausführen – Test Beacon") for t in L),
+   "„Whenever another creature you control enters“ wird ausgeführt statt gemeldet (Version 83)", L[-8:])
+be, se = card(g, 1, "Test Beacon"), card(g, 1, "Test Seer")
+ck((any(t.startswith("Test Beacon: Computer gewinnt 1 Leben") for t in L)) == bool(be and se and be.get("seq", 0) < se.get("seq", 0)),
+   "Test Beacon löst nur für Kreaturen aus, die nach ihm ins Spiel kamen", L[-8:])
 
 code, g = table()
 setup(g, 1, bf=["Test Arena"])
@@ -532,6 +535,96 @@ settle(g, code)
 L = logs(g, 20)
 ck(card(g, 0, "Test Brute", "gy") is not None and card(g, 1, "Test Pongify", "gy") is not None, "Pongify zerstört den großen Angreifer", L[-8:])
 ck(any("Its controller creates a 3/3 green Ape creature token" in t for t in L), "der Affe für den Gegner wird mitgeteilt", L[-8:])
+
+# ------------------------------------------------------------------ Version 83: Spellslinger, Mill, Tokens/Anthems, leere Bibliothek
+code, g = table()
+setup(g, 1, hand=["Test Insight"], bf=["Test Pyromancer", "Island", "Island"])
+setup(g, 0)
+bot_turn(g, code)
+L = logs(g, 20)
+ck(any(t.startswith("Test Pyromancer: Computer erzeugt 1 × Token Elemental 1/1") for t in L) and card(g, 1, "Test Insight", "gy") is not None,
+   "Auslöser beim Wirken eines Spontanzaubers/einer Hexerei erzeugt den Token", L[-8:])
+ck(not any("Bitte selbst ausführen – Test Pyromancer" in t for t in L), "Pyromancer-Auslöser wird nicht mehr nur gemeldet", L[-8:])
+ck(M.ot_bot_triggers(g, card(g, 1, "Test Pyromancer")) == ([], []), "Auslöser beim Wirken wird beim Betreten nicht gemeldet")
+
+code, g = table()
+setup(g, 1, hand=["Test Scour"], bf=["Island"])
+setup(g, 0)
+lib0 = len(g["seats"][0]["z"]["lib"])
+bot_turn(g, code)
+ck(len(g["seats"][0]["z"]["lib"]) in (lib0 - 5, lib0 - 6) and any(t.startswith("Test Scour: Mensch legt 5 Karten aus der Bibliothek in den Friedhof") for t in logs(g, 10)),
+   "Mill-Hexerei trifft die Bibliothek des Gegners", logs(g, 8))
+
+code, g = table()
+setup(g, 1, hand=["Island"], bf=["Test Crab"])
+setup(g, 0)
+lib0 = len(g["seats"][0]["z"]["lib"])
+bot_turn(g, code)
+ck(len(g["seats"][0]["z"]["lib"]) in (lib0 - 3, lib0 - 4) and any(t.startswith("Test Crab: Mensch legt 3 Karten") for t in logs(g, 10)),
+   "Landfall: Land gespielt, Gegner legt 3 Karten in den Friedhof", logs(g, 8))
+
+code, g = table()
+setup(g, 1, bf=["Test Corrosion", "Island"])
+setup(g, 0)
+lib0 = len(g["seats"][0]["z"]["lib"])
+g["tn"] = g.get("tn", 0) + 1
+g["active"], g["phase"] = 1, "draw"
+M.ot_bot_run(g, code)
+drive(g, code)
+ck(len(g["seats"][0]["z"]["lib"]) in (lib0 - 2, lib0 - 3) and any(t.startswith("Test Corrosion: Mensch legt 2 Karten") for t in logs(g, 12)),
+   "„Whenever you draw a card“: Gegner legt 2 Karten in den Friedhof", logs(g, 8))
+
+code, g = table()
+g["seats"][0]["z"]["gy"] += g["seats"][0]["z"]["lib"]
+g["seats"][0]["z"]["lib"] = []
+r = act(code, "draw")
+ck(g["status"] == "done" and g["winner"] == 1 and any("Mensch scheidet aus (leere Bibliothek)." in t for t in logs(g, 6)),
+   "Ziehen aus leerer Bibliothek: der Spieler verliert (704.5b)", logs(g, 6))
+
+code, g = table()
+setup(g, 1, bf=["Test Anthem", "Test Bear"])
+ck(M.ot_bot_pt(g, card(g, 1, "Test Bear")) == (3, 3), "„Creatures you control get +1/+1“ wird eingerechnet", M.ot_bot_pt(g, card(g, 1, "Test Bear")))
+setup(g, 0, bf=["Test Bear"])
+ck(M.ot_bot_pt(g, card(g, 0, "Test Bear")) == (2, 2), "Anthem gilt nicht für Kreaturen des Gegners")
+
+code, g = table()
+setup(g, 1, hand=["Test Knight"], bf=["Test Voice"] + ["Plains"] * 5)
+setup(g, 0)
+life0 = g["seats"][1]["life"]
+bot_turn(g, code)
+kn = card(g, 1, "Test Knight")
+L = logs(g, 20)
+ck(kn is not None and g["seats"][1]["life"] == life0 + M.ot_bot_pt(g, kn)[1] and any(t.startswith("Test Voice: Computer gewinnt") for t in L),
+   "Trostani-Auslöser: Leben in Höhe des Widerstands der neuen Kreatur", (g["seats"][1]["life"], life0, L[-6:]))
+
+code, g = table()
+setup(g, 1, hand=["Test Twice"], bf=["Island", "Island"])
+c_ = card(g, 1, "Test Twice", "hand")
+ck(M.ot_bot_fx_plan(g, 1, c_, "Draw a card.\nFlashback {2}{U}") is not None, "Rückblende-Zeile verhindert das Wirken nicht mehr")
+setup(g, 1, bf=["Test Archmage"])
+c_ = card(g, 1, "Test Archmage")
+ck(M.ot_bot_fx_plan(g, 1, c_, "Put a +1/+1 counter on up to one target creature") is not None, "Ajani +1: Marke auf eigene Kreatur")
+
+code, g = table()
+setup(g, 1, hand=["Test Bolt"], bf=["Mountain"])
+setup(g, 0, bf=["Test Brute"])
+life0 = g["seats"][0]["life"]
+bot_turn(g, code)
+ck(card(g, 0, "Test Brute", "gy") is not None and g["seats"][0]["life"] == life0,
+   "„any target“: Brennschaden tötet die gefährliche Kreatur statt den Spieler zu treffen", logs(g, 8))
+
+code, g = table()
+setup(g, 1, hand=["Test Bolt"], bf=["Mountain"])
+setup(g, 0, bf=["Test Bear"])
+life0 = g["seats"][0]["life"]
+bot_turn(g, code)
+ck(card(g, 0, "Test Bear") is not None and g["seats"][0]["life"] == life0 - 3, "kleine Kreatur: Brennschaden geht an den Spieler", logs(g, 8))
+
+code, g = table()
+setup(g, 0, bf=["Plains"], hand=["Test Insight"])
+setup(g, 1, bf=["Test Study"] if False else [])
+deck_ok = M.ot_spell_fits(card(g, 0, "Test Insight", "hand"), "instant or sorcery") and not M.ot_spell_fits(card(g, 0, "Test Insight", "hand"), "creature")
+ck(deck_ok, "Zauberart für Auslöser beim Wirken wird erkannt")
 
 # ------------------------------------------------------------------ unbekannte Muster werden nicht halb ausgeführt
 c_ = {"n": "Probe", "o": 1, "id": "x"}

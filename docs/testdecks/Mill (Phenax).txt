@@ -1,0 +1,73 @@
+// Testdeck Mill (Dimir) – Computer-Gegner Version 82/83
+// Strategie: Bibliothek des Gegners in den Friedhof legen, bis er nicht mehr ziehen kann (Regel 704.5b);
+// dazu Entfernung, Gegenzauber, Kartenziehen.
+// Commander
+1 Phenax, God of Deception
+// Kreaturen
+1 Hedron Crab
+1 Ruin Crab
+1 Persistent Petitioners
+1 Bruvac the Grandiloquent
+1 Ambassador Laquatus
+1 Baleful Strix
+1 Sea Gate Oracle
+1 Mulldrifter
+1 Hostage Taker
+1 Nighthawk Scavenger
+1 Fblthp, the Lost
+1 Merfolk Looter
+1 Phyrexian Rager
+1 Ravenous Chupacabra
+// Spontanzauber
+1 Thought Scour
+1 Didn't Say Please
+1 Counterspell
+1 Arcane Denial
+1 Doom Blade
+1 Go for the Throat
+1 Hero's Downfall
+1 Dream Twist
+1 Brainstorm
+1 Into the Roil
+1 Fact or Fiction
+// Hexereien
+1 Glimpse the Unthinkable
+1 Maddening Cacophony
+1 Mind Funeral
+1 Mind Sculpt
+1 Tome Scour
+1 Thought Collapse
+1 Night's Whisper
+1 Sign in Blood
+1 Read the Bones
+1 Divination
+1 Visions of Beyond
+1 Sleep of the Dead
+// Artefakte
+1 Sol Ring
+1 Arcane Signet
+1 Dimir Signet
+1 Talisman of Dominance
+1 Mind Stone
+1 Altar of Dementia
+1 Mesmeric Orb
+1 Jace's Erasure
+// Verzauberungen
+1 Sphinx's Tutelage
+1 Fraying Sanity
+1 Psychic Corrosion
+1 Drowned Secrets
+1 Phyrexian Arena
+1 Memory Erosion
+// Länder
+1 Command Tower
+1 Watery Grave
+1 Drowned Catacomb
+1 Darkwater Catacombs
+1 Dimir Aqueduct
+1 Dismal Backwater
+1 Choked Estuary
+1 Sunken Hollow
+1 Exotic Orchard
+21 Island
+18 Swamp

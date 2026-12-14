@@ -100,6 +100,10 @@ def star(c, text):
     m = re.search(r"equal to the number of (creature )?cards in your graveyard", text)
     if m:
         return sum(1 for x in s["gy"] if not m.group(1) or "Creature" in x["t"])
+    if "number of card types among cards in your opponents' graveyards" in text:
+        return len({w for k, x in enumerate(v["seats"]) if k != c["o"] for y in x["gy"]
+                    for w in ("Artifact", "Battle", "Creature", "Enchantment", "Instant", "Kindred", "Land", "Planeswalker", "Sorcery")
+                    if w in y["t"].split(" // ")[0]})
     return 1
 
 
@@ -110,17 +114,48 @@ def pt(c):
     if not s:
         mn = re.search(r"\b(\d+)/(\d+)\b", c["n"])  # Token wie „Zombie 2/2“
         s = mn.group(0) if mn else ""
-    m = re.fullmatch(r"\s*([+-]?\d+|\*)\s*/\s*([+-]?\d+|\*)\s*", s)
+    m = re.fullmatch(r"\s*((?:\d+\+)?\*|[+-]?\d+)\s*/\s*((?:\d+\+)?\*|[+-]?\d+)\s*", s)
     if not m:
         return (0, 0) if not is_creature(c) else (1, 1)
     k_ = star(c, T(c).get("text", "")) if "*" in s else 0
-    p, t = (int(v) if v != "*" else k_ for v in m.groups())
+    p, t = (int(v) if "*" not in v else k_ + (int(v[:-2]) if v.endswith("+*") else 0) for v in m.groups())
     k = max(0, c.get("cnt", 0))
     bp = bt = 0
     for a in attached(c):
         for mb in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature gets ([+-]\d+)/([+-]\d+)", T(a).get("text", "").split("\n//\n")[0]):
             bp, bt = bp + int(mb.group(1)), bt + int(mb.group(2))
-    return max(0, p + k + bp), max(0, t + k + bt)
+    ap, at = anthem(c)
+    return max(0, p + k + bp + ap), max(0, t + k + bt + at)
+
+
+ANTHEM = re.compile(r"(?:^|\n)(Other )?((?:(?:White|Blue|Black|Red|Green) )?)(creature tokens|creatures|[A-Z][a-z]+s) you control get \+(\d+)/\+(\d+)(?=[ .])")
+
+
+def anthem(c):
+    """Boni wie „Creatures you control get +1/+1“ von anderen Karten desselben Spielers (Regel 613.4c), unabhängig nachgebaut."""
+    v = LAST.get("v")
+    if not v or c.get("seat") is None and c.get("o") is None:
+        return 0, 0
+    o = c.get("seat") if c.get("seat") is not None else c.get("o")
+    col = (TX.get(c["n"], {}).get("col") or "WUBRG") if c.get("tok") else "".join(x for x in "WUBRG" if x in (c.get("m") or "").split(" // ")[0])
+    bp = bt = 0
+    for a in v["seats"][o]["bf"]:
+        if a["fd"]:
+            continue
+        txt = T(a).get("text", "").split("\n//\n")[0]
+        for m in ANTHEM.finditer(txt):
+            line = txt[m.start():].lstrip("\n").split("\n")[0]
+            if re.search(r"until end of turn|as long as|during your turn|for each|\bif\b", line) or (m.group(1) and a["id"] == c["id"]):
+                continue
+            cw = m.group(2).strip()
+            if cw and {"White": "W", "Blue": "U", "Black": "B", "Red": "R", "Green": "G"}[cw] not in col:
+                continue
+            if m.group(3) == "creature tokens" and not c.get("tok"):
+                continue
+            if m.group(3) not in ("creatures", "creature tokens") and m.group(3)[:-1] not in c["t"]:
+                continue
+            bp, bt = bp + int(m.group(4)), bt + int(m.group(5))
+    return bp, bt
 
 
 def mana_of(c):
@@ -478,6 +513,9 @@ def has_triggers(name):
         line = re.sub(r"\s*\([^)]*\)", "", line).strip()
         if re.search(r"\bis turned face up\b", line):
             continue  # nur beim Aufdecken (Morph), nicht beim Betreten
+        if re.match(r"(?:Landfall — )?Whenever (you|a player|an opponent) casts? |Whenever you draw a card, |(?:Landfall — )?Whenever a land (you control enters|enters)"
+                    r"|Whenever (another|a) (nontoken )?creature (you control enters|enters(?: the battlefield)? under your control)", line):
+            continue  # Ereignis-Auslöser: ab Version 83 beim Ereignis ausgeführt (oder wie bisher gemeldet)
         m = re.match(r"When(?:ever)? (.+?) enters(?: the battlefield)?(?: or [^,]+)?, (.+)$", line)
         if m and (re.fullmatch(r"this \w+", m.group(1)) or m.group(1) in (name, first, first.split()[0])):
             return True
