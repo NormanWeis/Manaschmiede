@@ -16,7 +16,8 @@ names = {c["name"] for c in r["cards"]}
 ck({"Test Giant", "Test Bolt"} <= names, "Suche findet Karten", sorted(names))
 r = alt(q="Test", type="Creature")
 CREATURES = {"Test Goblin", "Test Drake", "Test Wall", "Test Knight", "Test Bear", "Test Giant", "Test Shade",
-             "Test Dragon", "Test Sorcerer", "Test Dragonlord", "Test Warleader"}
+             "Test Dragon", "Test Sorcerer", "Test Dragonlord", "Test Warleader",
+             "Test Elf", "Test Brute", "Test Herald", "Test Merchant", "Test Golem", "Test Innkeeper", "Test Seer"}
 ck(r["cards"] and all(c["name"] in CREATURES for c in r["cards"]), "Typfilter Kreatur", [c["name"] for c in r["cards"]])
 r = alt(q="Test", mv="le:2")
 ck(r["cards"] and all(c["cmc"] <= 2 for c in r["cards"]), "Manawert bis 2", [(c["name"], c["cmc"]) for c in r["cards"]])

@@ -40,6 +40,23 @@ CARDS = [
     ("Test Aura", "{1}{W}", "Enchantment — Aura", "Enchant creature. Enchanted creature gets +2/+2.", "W", ""),
     ("Test Study", "{2}{U}", "Enchantment", "Whenever an opponent casts a spell, you may draw a card.", "U", ""),
     ("Test Sorcerer", "{X}{R}", "Creature — Human Wizard", "Test Sorcerer enters with X +1/+1 counters.", "R", "0/0"),
+    # für die Computer-Tests (Version 79): Tapländer, Einsatzverzögerung, Bedrohlich, Auslöser, */*
+    ("Test Moor", "", "Land", "This land enters tapped.\n{T}: Add {B}.", "B", ""),
+    ("Test Checkland", "", "Land", "This land enters tapped unless you control a Plains or an Island.\n{T}: Add {W} or {U}.", "WU", ""),
+    ("Test Shockland", "", "Land — Swamp Forest", "({T}: Add {B} or {G}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.", "BG", ""),
+    ("Test Elf", "{G}", "Creature — Elf Druid", "{T}: Add {G}.", "G", "1/1"),
+    ("Test Brute", "{2}{R}", "Creature — Ogre Warrior", "Menace", "R", "4/2"),
+    ("Test Herald", "{2}{B}", "Creature — Zombie", "When this creature enters, create two 2/2 black Zombie creature tokens.", "B", "1/1"),
+    ("Test Arena", "{1}{B}{B}", "Enchantment", "At the beginning of your upkeep, you draw a card and you lose 1 life.", "B", ""),
+    ("Test Merchant", "{3}{B}{B}", "Creature — Zombie Knight", "When this creature enters, each opponent loses X life, where X is your "
+     "devotion to black. You gain life equal to the life lost this way. (Each {B} in the mana costs of permanents you control counts toward "
+     "your devotion to black.)", "B", "2/4"),
+    ("Test Golem", "{3}", "Artifact Creature — Golem", "Test Golem's power and toughness are each equal to the number of artifacts you control.", "", "*/*"),
+    ("Test Innkeeper", "{1}{G}", "Creature — Halfling Citizen", "When this creature enters, create a Treasure token. (It's an artifact with "
+     "\"{T}, Sacrifice this token: Add one mana of any color.\")", "G", "3/2"),
+    ("Test Seer", "{2}{U}", "Creature — Human Wizard", "When this creature enters, look at the top three cards of your library. Put one of "
+     "them into your hand and the rest on the bottom of your library in any order.", "U", "1/3"),
+    ("Test Beacon", "{2}{W}", "Enchantment", "Whenever another creature you control enters, you gain 1 life.", "W", ""),
 ]
 COMMANDERS = [
     ("Test Dragonlord", "{2}{W}{U}{B}{R}{G}", "Legendary Creature — Dragon", "Flying", "WUBRG", "6/6"),
@@ -56,6 +73,11 @@ DECKS = {
         "Plains": 18, "Mountain": 17, "Test Ring": 1, "Test Stone": 3, "Test Boots": 1, "Test Goblin": 10,
         "Test Ogre": 10, "Test Wall": 4, "Test Knight": 10, "Test Bolt": 6, "Test Exile": 4, "Test Wrath": 2,
         "Test Command": 2, "Test Aura": 1}),
+    "Test Mechanics (Precon)": ("Test Dragonlord", {
+        "Plains": 6, "Island": 5, "Swamp": 8, "Forest": 6, "Mountain": 5, "Test Moor": 2, "Test Checkland": 2, "Test Shockland": 2,
+        "Test Elf": 5, "Test Brute": 5, "Test Herald": 4, "Test Arena": 2, "Test Merchant": 3, "Test Golem": 3, "Test Ring": 2,
+        "Test Stone": 2, "Test Innkeeper": 4, "Test Seer": 3, "Test Beacon": 1, "Test Bear": 5, "Test Ogre": 5, "Test Drake": 4,
+        "Test Terminate": 2, "Test Knight": 3}),
 }
 
 

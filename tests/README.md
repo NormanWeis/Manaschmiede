@@ -2,7 +2,8 @@
 
 Server-Tests ohne Browser. Sie starten das Programm (`server/commander_db.py`) als eigenen Testserver auf einem
 freien Port, mit einer kleinen erfundenen Kartendatenbank (`make_test_db.py`: Standardländer, Doppelländer,
-Manasteine, Kreaturen mit Stärke/Widerstand, Entfernung, Massenentfernung, zwei Precons zu je 100 Karten).
+Manasteine, Kreaturen mit Stärke/Widerstand, Entfernung, Massenentfernung, Tapländer, Auslöser, drei Precons zu je
+100 Karten).
 Es wird nichts aus dem Internet geladen und nichts an Dev oder dem Live-Server verändert.
 
 ```
@@ -10,7 +11,13 @@ python tests/alle.py              # alle Tests, Rückgabewert 0 = alles ok
 python tests/test_tisch.py        # Online-Tisch: Stapel, Phasen, Computer-Gegner, Massenentfernung
 python tests/test_sieg.py         # Sieg-Animation: entscheidende Kreatur, Commander bei Aufgabe, ohne Wertung
 python tests/test_deckbau.py      # Ersatzsuche mit Filtern, „Deck auffüllen“ aus der Wunschliste
+python tests/test_computer.py     # Computer-Gegner: Tapländer, Einsatzverzögerung, Bedrohlich, „*“, Auslöser
+python tests/test_computer_duelle.py  # ganze Partien gegen den Computer mit Regelprüfung jeder seiner Aktionen
 ```
+
+`test_computer_duelle.py` spielt mit der Testdatenbank 3 Partien. Mit einer Kopie der echten Datenbank und
+`DUELLE=10` (Anzahl), `SEED=…` (Deckauswahl) und `DUELLE_LOG=/ordner` (Protokolle je Partie) werden es echte
+Simulationsduelle mit allen Precons; Regelverstöße lassen den Test fehlschlagen, Hinweise werden nur ausgegeben.
 
 Optionen über Umgebungsvariablen:
 

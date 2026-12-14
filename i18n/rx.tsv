@@ -1,3 +1,21 @@
+^(.+) kommt getappt ins Spiel\.$	$1 enters tapped.
+^(.+): 2 Leben zahlen oder das Land tappen \(Schockland\)\.$	$1: pay 2 life or tap the land (shockland).
+^(.+) zahlt 2 Leben für (.+), das Land kommt ungetappt ins Spiel\. Leben (-?\d+)\.$	$1 pays 2 life for $2, the land enters untapped. Life $3.
+^(.+): Bitte selbst ausführen – (.+?): (.+)$	$1: please resolve yourself – $2: $3
+^(.+): (.+) zieht 1 Karte\.$	$1: $2 draws 1 card.
+^(.+): (.+) zieht (\d+) Karten\.$	$1: $2 draws $3 cards.
+^(.+): (.+) wirft (.+) ab\.$	$1: $2 discards $3.
+^(.+): (.+) gewinnt (\d+) Leben, Leben (-?\d+)\.$	$1: $2 gains $3 life, life $4.
+^(.+): (.+) verliert (\d+) Leben, Leben (-?\d+)\.$	$1: $2 loses $3 life, life $4.
+^(.+): (\d+) Schaden an (.+), Leben (-?\d+)\.$	$1: $2 damage to $3, life $4.
+^(.+): (.+) erzeugt (\d+) × Token (.+)\.$	$1: $2 creates $3 × token $4.
+^(.+): (.+) bekommt 1 \+1/\+1-Marke\.$	$1: $2 gets 1 +1/+1 counter.
+^(.+): (.+) bekommt (\d+) \+1/\+1-Marken\.$	$1: $2 gets $3 +1/+1 counters.
+^(.+): kein passendes Ziel\.$	$1: no suitable target.
+^(.+): (.+) nimmt (.+) zurück auf die Hand\.$	$1: $2 returns $3 to hand.
+^(.+): (.+) legt 1 Karte aus der Bibliothek in den Friedhof\.$	$1: $2 mills 1 card.
+^(.+): (.+) legt (\d+) Karten aus der Bibliothek in den Friedhof\.$	$1: $2 mills $3 cards.
+^(.+): (.+) hellsieht (\d+) und lässt die Karten? oben\.$	$1: $2 scries $3 and keeps the cards on top.
 ^(.+): Versorgung\.$	$1: Upkeep.
 ^Weiter: Versorgung ▸$	Next: Upkeep ▸
 ^(.+): Ziehen\.$	$1: Draw.
