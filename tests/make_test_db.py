@@ -109,6 +109,7 @@ CARDS = [
      "Test Blasphemy deals 13 damage to each creature.", "R", ""),
     ("Test Plague Wind", "{4}{B}", "Sorcery", "Destroy all creatures you don't control. They can't be regenerated.", "B", ""),
     ("Test Shrivel", "{1}{B}", "Sorcery", "All creatures get -1/-1 until end of turn.", "B", ""),
+    ("Test Filterland", "", "Land", "{1}, {T}: Add {W}{U}.", "WU", ""),
 ]
 LOYALTY = {"Test Walker": "3", "Test Archmage": "5"}
 COMMANDERS = [

@@ -182,7 +182,10 @@ def mana_of(c):
             continue
         sym = re.findall(r"\{([WUBRGC])\}", rest)
         if sym:
-            out.append((1, "".join(dict.fromkeys(sym))) if " or " in rest else (len(sym), "".join(dict.fromkeys(sym))))
+            n = 1 if " or " in rest else len(sym)
+            n -= sum(int(x) if x.isdigit() else 1 for x in re.findall(r"\{([0-9]+|[WUBRGC])\}", line[:k]))  # Filterland
+            if n > 0:
+                out.append((n, "".join(dict.fromkeys(sym))))
     if not out and is_land(c):
         out = [(1, v) for k, v in BASIC.items() if k in c["t"]]
     return out
@@ -223,17 +226,25 @@ def can_pay(cost, extra, sources):
     """sources: Liste (Menge, Farben). Reicht das für die Kosten?"""
     gen, col = pips(cost)
     gen += extra
-    cap = [[n, cols] for n, cols in sources]
-    for need in sorted(col, key=lambda q: sum(1 for s in cap if any(x in s[1] for x in q.strip("*")))):
-        cand = [s for s in cap if s[0] > 0 and any(x in s[1] for x in need.strip("*"))]
-        if not cand:
-            if need.endswith("*"):
-                gen += 2
-                continue
-            return False
-        s = min(cand, key=lambda s: len(s[1]))
-        s[0] -= 1
-    return sum(s[0] for s in cap) >= gen
+    cap = [n for n, cols in sources]
+    cols_ = [cols for n, cols in sources]
+    need = sorted(col, key=lambda q: sum(1 for c in cols_ if any(x in c for x in q.strip("*"))))
+
+    def fit(k, gen_):  # vollständige Suche: farbige Kosten den Quellen zuordnen (die gierige Wahl übersah Lösungen)
+        if k == len(need):
+            return sum(cap) >= gen_
+        q = need[k]
+        tried = set()
+        for i, c in enumerate(cols_):
+            if cap[i] > 0 and c not in tried and any(x in c for x in q.strip("*")):
+                tried.add(c)
+                cap[i] -= 1
+                ok = fit(k + 1, gen_)
+                cap[i] += 1
+                if ok:
+                    return True
+        return q.endswith("*") and fit(k + 1, gen_ + 2)
+    return fit(0, gen)
 
 
 def plan_pay(bf, cost, extra, tn, skip=None):
@@ -293,6 +304,31 @@ def cards_by_id(v):
 
 
 STATE = {}
+# Mehrspieler (Version 87): jeder Computer-Platz hat seinen eigenen Prüf-Zustand; diese Schlüssel gehören dem Tester
+SHARED = {"my", "my_tn", "fights_done", "bot_should_die", "dead_warned"}
+BST = {}
+
+
+def _swap_out(b):
+    BST[b] = {k: v for k, v in STATE.items() if k not in SHARED}
+
+
+def _swap_in(b):
+    for k in [k for k in STATE if k not in SHARED]:
+        del STATE[k]
+    STATE.update(BST.get(b, {}))
+    GAME["bot"] = b
+
+
+def per_bot(fn):
+    """fn für jeden Computer-Platz mit dessen Prüf-Zustand aufrufen; danach ist wieder der erste Computer eingestellt."""
+    bots = GAME.get("bots") or [GAME["bot"]]
+    _swap_out(GAME["bot"])
+    for b in bots:
+        _swap_in(b)
+        fn()
+        _swap_out(b)
+    _swap_in(bots[0])
 
 
 def check_bot(before, after):
@@ -331,7 +367,7 @@ def check_bot(before, after):
         for item in list(pend):
             cn = item[0]
             if text.startswith(cn + ":") or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text \
-                    or f" mit {cn}:" in text or f"Massenentfernung durch {cn}." in text or text == f"{cn} von {nm} wurde neutralisiert (Friedhof)." \
+                    or f" mit {cn}:" in text or f"Massenentfernung durch {cn}." in text or f"Massenentfernung durch {cn} (" in text or text == f"{cn} von {nm} wurde neutralisiert (Friedhof)." \
                     or text.startswith(f"{nm}: {cn} neutralisiert "):
                 pend.remove(item)
         ma = who == B and re.match(re.escape(nm) + r" aktiviert (.+?): ([+−]?\d+)\. Loyalität (-?\d+)\.$", text)
@@ -359,6 +395,10 @@ def check_bot(before, after):
                 note("regel", f"{nm} greift im Zug eines Gegners an.")
         if who == B and text == f"{nm}: Hauptphase 2.":
             STATE["bot_combat"] = None
+        mo = who != B and who in (GAME.get("bots") or []) and \
+            re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? aus der Bibliothek in den Friedhof( \(noch \d+\))?\.$", text)
+        if mo and on_turn != "Tester":  # Mehrspieler: ein anderer Computer fräst diesen Computer
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mo.group(1))
         if who != B or re.match(r".+ beendet den Zug\. Runde", text):
             continue
         mt = re.match(r".+: " + re.escape(nm) + r" erzeugt \d+ × Token (.+?)(?: \((.+)\))?\.$", text)
@@ -420,12 +460,12 @@ def check_bot(before, after):
         for pn in names:
             cand = [c for c in list(bb.values()) + [x for x in all_after.values() if x["seat"] == B] if c["n"] == pn.replace("🗑 ", "")]
             c = cand[0] if cand else {"n": pn, "t": "", "id": "?"}
-            if pn.startswith("🗑 "):
-                sources.append((1, "WUBRG"))
+            if pn.startswith("🗑 ") or (not cand and after["seats"][B].get("conceded")):
+                sources.append((1, "WUBRG"))  # Schatz, oder: Computer schied danach aus, seine Karten verließen das Spiel
                 continue
             ms = mana_of(c)
             if not ms:
-                bad.append(pn)
+                bad.append(pn if cand else pn + " (nicht gefunden)")
                 continue
             sources.append(max(ms, key=lambda o: (o[0], len(o[1]))))
             # Einsatzverzögerung der Manaquelle
@@ -438,11 +478,18 @@ def check_bot(before, after):
                 seen_tap.add(pn)
                 note("regel", f"{nm} bezahlt {name} mit {pn}, das in diesem Zug getappt ins Spiel kam.")
         if bad:
-            note("regel", f"{nm} bezahlt {name} mit Karten ohne Manafähigkeit: {', '.join(bad)}.")
+            note("regel", f"{nm} bezahlt {name} mit Karten ohne Manafähigkeit: {', '.join(bad)}.",
+                 {"B": B, "wo": [(x["n"], x["seat"], x["zone"], bool(x.get("t"))) for x in list(all_after.values()) + list(all_before.values())
+                                 if x["n"] in [b.replace(" (nicht gefunden)", "") for b in bad]][:12],
+                  "seats": [(s["name"], s.get("conceded"), len(s.get("bf") or [])) for s in after["seats"]]})
         if not cost and not paid:
             continue
         less = 0  # Kostensenkung (Mizzix, Baral …), unabhängig nachgerechnet (Version 84)
-        for a in bb.values():
+        red_src = dict(bb)  # auch Senker, die erst im selben Prüfschritt ins Spiel kamen (Foundry Inspector vor dem Artefakt)
+        for x_ in after["seats"][B]["bf"]:
+            if x_["id"] not in red_src and any(l[2].startswith(f"{x_['n']} von {nm} wird aufgelöst") and l[0] < ver for l in new_log):
+                red_src[x_["id"]] = x_
+        for a in red_src.values():
             if a["fd"] or a["n"] == name:
                 continue
             for ln in T(a).get("text", "").split("\n//\n")[0].split("\n"):
@@ -480,7 +527,8 @@ def check_bot(before, after):
             c = all_after.get(x["id"]) or all_before.get(x["id"])
             if not c:
                 continue
-            if c.get("etb") == ptn and not kw(c, "Haste"):
+            recast = any(l[0] > p.get("ver", 0) and l[2].startswith(f"{c['n']} von {nm} wird aufgelöst") for l in new_log)
+            if c.get("etb") == ptn and not kw(c, "Haste") and not recast:  # nach dem Angriff gestorben und neu gewirkt
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl die Kreatur erst in diesem Zug ins Spiel kam.")
             if kw(c, "Defender"):
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl sie Verteidiger hat.")
@@ -502,13 +550,16 @@ def check_bot(before, after):
             b_ = all_before.get(b_id) or all_after.get(b_id)
             if not a_ or not b_:
                 continue
+            if (all_before.get(a_id) or {}).get("fd"):  # verdeckt angegriffen (2/2 ohne Fähigkeiten), erst danach aufgedeckt
+                a_ = dict(a_, fd=True, n=a_["n"], t="Creature", text="", kw=[])
             used[b_id] = used.get(b_id, 0) + 1
             if used[b_id] > 1:
                 note("regel", f"{nm} blockt mit {b_['n']} mehrere Angreifer.")
             if not is_creature(b_):
                 note("regel", f"{nm} blockt mit {b_['n']}, das keine Kreatur ist.")
             bt = all_before.get(b_id)
-            if bt and bt.get("tap"):
+            untapped_since = any(re.search(r"Runde \d+: " + re.escape(nm) + r" ist am Zug\. Enttappt", l[2]) for l in new_log)
+            if bt and bt.get("tap") and not untapped_since:  # Mehrspieler: dazwischen kann sein eigener Zug (Enttappen) liegen
                 note("regel", f"{nm} blockt mit der getappten Kreatur {b_['n']}.")
             if kw(a_, "Flying") and not (kw(b_, "Flying") or kw(b_, "Reach")):
                 note("regel", f"{nm} blockt den Flieger {a_['n']} mit {b_['n']} (ohne Fliegen/Reichweite).")
@@ -567,7 +618,19 @@ def _active_tn(before, after, tn):
 
 
 def _cast_after_attack(log, ver, nm):
-    return any(l[0] < ver and re.match(re.escape(nm) + r" greift .+ an:", l[2]) for l in log)
+    """Hat der Computer in diesem Zug schon angegriffen und ist noch nicht in Hauptphase 2? (nur Einträge seit dem
+    letzten Zugwechsel vor ver zählen – im Mehrspieler liegen mehrere Züge zwischen zwei Prüfungen)"""
+    atk = False
+    for l in log:
+        if l[0] >= ver:
+            break
+        if re.search(r"beendet den Zug\. Runde|ist am Zug\.", l[2]):
+            atk = False
+        elif re.match(re.escape(nm) + r" greift .+ an:", l[2]):
+            atk = True
+        elif l[2] == f"{nm}: Hauptphase 2.":
+            atk = False
+    return atk
 
 
 def split_paid(paid, before, after, B):
@@ -628,7 +691,7 @@ def my_fights(v):
             # tote Kreaturen des Computers: macht er selbst – prüfen wir später
             STATE.setdefault("bot_should_die", []).extend(
                 [(x["id"], x["n"]) for x, o, pw in ((a_, b_, None), (b_, a_, f["ap"]))
-                 if x and o and x["seat"] == GAME["bot"] and "*" not in (T(x).get("pt") or "")  # „*/1+*“ hängt vom Spiel ab
+                 if x and o and x["seat"] in (GAME.get("bots") or [GAME["bot"]]) and "*" not in (T(x).get("pt") or "")  # „*/1+*“ hängt vom Spiel ab
                  and (((pw if pw is not None else pt(o)[0]) >= max(1, pt(x)[1]))
                                                              or (kw(o, "Deathtouch") and (pw if pw is not None else pt(o)[0])))])
     return moved
@@ -638,12 +701,14 @@ def check_bot_dead(v):
     lst = STATE.get("bot_should_die") or []
     keep = []
     allc = cards_by_id(v)
-    nm = v["seats"][GAME["bot"]]["name"]
-    moved = {re.match(re.escape(nm) + r": (.+) → ", l[2]).group(1) for l in v["log"][-60:]
-             if l[3] == GAME["bot"] and re.match(re.escape(nm) + r": (.+) → ", l[2])}
+    moved = set()
+    for b in GAME.get("bots") or [GAME["bot"]]:
+        nm = v["seats"][b]["name"]
+        moved |= {(b, re.match(re.escape(nm) + r": (.+) → ", l[2]).group(1)) for l in v["log"][-60:]
+                  if l[3] == b and re.match(re.escape(nm) + r": (.+) → ", l[2])}
     for cid, n in lst:
         c = allc.get(cid)
-        if c and c["zone"] == "bf" and n not in moved:
+        if c and c["zone"] == "bf" and (c["seat"], n) not in moved:
             keep.append((cid, n))
     for cid, n in keep:
         k = STATE.setdefault("dead_warned", set())
@@ -736,7 +801,10 @@ def my_turn(v):
     # Angreifen
     if st.get("atk") != tn and v["phase"] in ("main1", "combat"):
         st["atk"] = tn
-        B = GAME["bot"]
+        alive = [b for b in GAME.get("bots") or [GAME["bot"]] if not v["seats"][b]["conceded"]]
+        if not alive:
+            return False
+        B = rnd.choice(alive)  # Mehrspieler: einen zufälligen Computer angreifen, der noch im Spiel ist
         blockers = [c for c in v["seats"][B]["bf"] if is_creature(c) and not c["tap"] and not c["fd"]]
         atk = []
         for c in s["bf"]:
@@ -772,8 +840,10 @@ def my_turn(v):
         worst = max(s["hand"], key=lambda c: (not is_land(c), mv(c["m"])))
         act("move", id=worst["id"], to="gy")
         return True
-    STATE["bot_lib"] = v["seats"][GAME["bot"]]["n"]["lib"]
-    STATE["bot_extra"] = 0  # Extra-Karten zählen ab hier für den nächsten Zug des Computers (nicht aus seinem ersten Zug übernehmen)
+    def mark():  # Extra-Karten zählen ab hier für den nächsten Zug des Computers (nicht aus seinem ersten Zug übernehmen)
+        STATE["bot_lib"] = None if v["seats"][GAME["bot"]]["conceded"] else v["seats"][GAME["bot"]]["n"]["lib"]
+        STATE["bot_extra"] = 0
+    per_bot(mark)
     r = act("pass")
     if r.get("error"):
         answer_prompts(view())
@@ -784,20 +854,24 @@ def my_turn(v):
 
 # ------------------------------------------------------------------ Partie
 def boterr():
-    """Vom Server abgelehnte Aktionen des Computers (die Ansicht zeigt die letzten fünf)."""
-    return view()["seats"][GAME["bot"]].get("boterr") or []
+    """Vom Server abgelehnte Aktionen der Computer (die Ansicht zeigt je Platz die letzten fünf)."""
+    v = view()
+    return [e for b in GAME.get("bots") or [GAME["bot"]] for e in (v["seats"][b].get("boterr") or [])]
 
 
-def play_game(nr, my_deck, bot_deck):
+def play_game(nr, my_deck, bot_deck, more=()):
+    """Eine Partie: Tester gegen den Computer mit bot_deck; more = Decks weiterer Computer-Gegner (Mehrspieler)."""
     global CODE
-    STATE.clear()
+    STATE.clear(); BST.clear()
     GAME.clear(); GAME.update(nr=nr, round=0)
-    CODE = P("/api/ot_create", client=ME, name="Tester", seats=2, life0=40)["code"]
+    CODE = P("/api/ot_create", client=ME, name="Tester", seats=2 + len(more), life0=40)["code"]
     act("deck", kind="precon", id=my_deck["id"])
     act("ready")
-    r = act("addbot", id=bot_deck["id"])
+    for d_ in (bot_deck,) + tuple(more):
+        act("addbot", id=d_["id"])
     v = view()
-    GAME["bot"] = next(j for j, s in enumerate(v["seats"]) if s["bot"])
+    GAME["bots"] = [j for j, s in enumerate(v["seats"]) if s["bot"]]
+    GAME["bot"] = GAME["bots"][0]
     tx([c for s in (my_deck, bot_deck) for c in []])
     act("start")
     v = view()
@@ -821,7 +895,7 @@ def play_game(nr, my_deck, bot_deck):
             break
         if v["active"] == v["me"] and STATE.get("my_tn") != v["tn"]:
             if STATE.get("my_tn") is not None:
-                check_turn_start(v)
+                per_bot(lambda: None if v["seats"][GAME["bot"]]["conceded"] else check_turn_start(v))
             STATE["my_tn"] = v["tn"]
         tx([c["n"] for s in v["seats"] for k in ("bf", "hand", "cz") for c in s.get(k, [])])
         before = v
@@ -852,7 +926,7 @@ def play_game(nr, my_deck, bot_deck):
                 P("/api/ot_act", code=CODE, client=ME, op="dice", args=json.dumps({"sides": 2}))
         after = view()
         LAST["v"] = after
-        check_bot(before, after)
+        per_bot(lambda: check_bot(before, after))
         check_bot_dead(after)
         v = after
     v = view()
@@ -860,8 +934,11 @@ def play_game(nr, my_deck, bot_deck):
     errs = boterr()
     if errs:
         note("fehler", "Der Computer hat abgelehnte Aktionen versucht.", errs)
+    w_ = v.get("winner")
     res = {"nr": nr, "me": my_deck["name"], "bot": bot_deck["name"], "status": v["status"],
-           "winner": ("Tester" if v.get("winner") == v["me"] else "Computer" if v.get("winner") == GAME["bot"] else "keiner"),
+           "winner": ("Tester" if w_ == v["me"] else "Computer" if w_ == GAME["bot"] else
+                      f"Computer {GAME['bots'].index(w_) + 1}" if w_ in GAME["bots"] else "keiner"),
+           "bots": [d_["name"] for d_ in (bot_deck,) + tuple(more)], "lives": [s["life"] for s in v["seats"]],
            "rounds": v["turn"], "life": [s_me["life"], s_bot["life"]], "finale": v.get("finale"),
            "secs": round(time.time() - t0, 1),
            "bot_bf": len(s_bot["bf"]), "my_bf": len(s_me["bf"]), "lib": [s_me["n"]["lib"], s_bot["n"]["lib"]]}

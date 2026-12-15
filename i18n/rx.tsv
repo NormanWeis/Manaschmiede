@@ -1,3 +1,5 @@
+^Die Karten von (.+) verlassen das Spiel \((\d+)\): (.+) …\.$	The cards of $1 leave the game ($2): $3 ….
+^Die Karten von (.+) verlassen das Spiel \((\d+)\): (.+)\.$	The cards of $1 leave the game ($2): $3.
 ^(.+) wählt (.+) als Angriffsziel: größte Bedrohung\.$	$1 picks $2 as the attack target: biggest threat.
 ^(.+) wählt (.+) als Angriffsziel: Angriff ist wohl tödlich\.$	$1 picks $2 as the attack target: the attack is likely lethal.
 ^(.+): Massenentfernung durch (.+) \(nur bei den Gegnern\)\.$	$1: mass removal by $2 (opponents only).

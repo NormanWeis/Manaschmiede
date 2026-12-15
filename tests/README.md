@@ -19,6 +19,10 @@ python tests/test_computer_duelle.py  # ganze Partien gegen den Computer mit Reg
 Planeswalker, Spontanzauber, Hexereien, Auren und Ausrüstungen und zählt je Kartentyp, was der Computer tut:
 `CDB_TEST_DB=/pfad/cards.db DUELLE_LOG=/ordner python tests/duelle_vielfalt.py`.
 
+`duelle_mehrspieler.py` (nicht in `alle.py`, braucht die echte Datenbank) spielt Partien mit 3–6 Plätzen: Tester und
+2–5 Computer, jede Aktion jedes Computers wird mit denselben Regeln geprüft wie im 1:1-Duell. Zählt außerdem, wen die
+Computer angreifen und warum. `CDB_TEST_DB=/pfad/cards.db DUELLE=8 SPIELER=4 DUELLE_LOG=/ordner python tests/duelle_mehrspieler.py`
+
 `test_computer_duelle.py` spielt mit der Testdatenbank 3 Partien. Mit einer Kopie der echten Datenbank und
 `DUELLE=10` (Anzahl), `SEED=…` (Deckauswahl) und `DUELLE_LOG=/ordner` (Protokolle je Partie) werden es echte
 Simulationsduelle mit allen Precons; Regelverstöße lassen den Test fehlschlagen, Hinweise werden nur ausgegeben.

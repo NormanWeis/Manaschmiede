@@ -869,4 +869,32 @@ t0, t2 = M.ot_bot_threat(g, 1, 0), M.ot_bot_threat(g, 1, 2)
 g["seats"][1]["hitby"] = {"0": 6}
 ck(M.ot_bot_threat(g, 1, 0) > t2 and t0 == t2, "wer den Computer angegriffen hat, gilt als gefährlicher", (t0, t2, M.ot_bot_threat(g, 1, 0)))
 
+# ------------------------------------------------------------------ Version 87: Mehrspieler
+code, g = table3()
+setup(g, 2, bf=["Test Bear", "Test Ogre", "Plains"])
+setup(g, 1, bf=["Test Knight"])
+g["seats"][2]["life"] = 0
+act(code, "dice", sides=2)
+L = logs(g, 20)
+ck(g["status"] == "play" and g["seats"][2]["conceded"] and not g["seats"][2]["z"]["bf"]
+   and any(t.startswith("Die Karten von Computer 2 verlassen das Spiel (3)") for t in L),
+   "Ausgeschiedener Spieler: seine Karten verlassen das Spiel, die Partie geht weiter (800.4a)", L[-4:])
+ck(card(g, 1, "Test Knight") is not None, "die Karten der anderen bleiben liegen")
+
+code, g = table3()
+setup(g, 1, bf=["Test Ogre"])
+setup(g, 2, bf=["Test Ogre"])
+tok = M.ot_newcard(g, 2, {"name": "Spirit 1/1", "type": "Token Creature — Spirit"}, tok=True, etb=0)
+g["seats"][2]["z"]["bf"].append(tok)
+pr = M.ot_prompt(g, kind="attack", **{"from": 2}, to=1, atk=[{"id": tok, "n": "Spirit 1/1", "p": 3, "cmd": False}], total=3, pw=None, pwn=None)
+pr.update(state="done", pairs={tok: card(g, 1, "Test Ogre")["id"]}, blocked=[tok],
+          fights=[{"a": tok, "an": "Spirit 1/1", "ap": 3, "b": card(g, 1, "Test Ogre")["id"], "bn": "Test Ogre", "bp": 3, "bdt": False, "adt": False}])
+M.ot_move(g, 2, g["cards"][tok], "bf", "gy")  # das Token stirbt zuerst und verschwindet
+step = M.ot_bot_cleanup(g, 1)
+ck(step == ("move", {"id": card(g, 1, "Test Ogre")["id"], "to": "gy"}),
+   "Kampf zweier Computer: der Blocker stirbt auch, wenn das Token schon verschwunden ist", step)
+
+fl = extra(g, 1, "Test Filterland", "Land", "", zone="bf")
+ck(M.ot_bot_mana(g, fl) == [(1, "WU")], "Filterland {1}, {T}: Add {W}{U} bringt netto nur 1 Mana", M.ot_bot_mana(g, fl))
+
 sys.exit(1 if ck.done() else 0)
