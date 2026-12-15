@@ -200,6 +200,16 @@ def main(path):
         con.execute("INSERT INTO precon_cards VALUES(?,?,?,?)", (pid, cmd, 1, 1))
         for n, q in cards.items():
             con.execute("INSERT INTO precon_cards VALUES(?,?,?,?)", (pid, n, q, 0))
+    # Ausschnitt aus Regel 702 (Schlüsselwort-Fähigkeiten) für die Fähigkeiten-Auswahl in „Neu hier“
+    con.execute("CREATE TABLE IF NOT EXISTS rules(idx INTEGER PRIMARY KEY, num TEXT, text TEXT)")
+    con.executemany("INSERT INTO rules(num, text) VALUES(?,?)", [
+        ("702", "Keyword Abilities"), ("702.1", "General"), ("702.1a", "Most abilities describe exactly what they do."),
+        ("702.9", "Flying"), ("702.9a", "Flying is an evasion ability."),
+        ("702.25", "Flanking"), ("702.25a", "Flanking is a triggered ability that triggers during the declare blockers step."),
+        ("702.25b", "If a creature has multiple instances of flanking, each triggers separately."),
+        ("702.196", "Beam me up")])
+    con.execute("UPDATE cards SET keywords = 'Flying' WHERE oracle_text LIKE 'Flying%'")
+    con.execute("UPDATE cards SET keywords = 'Flanking' WHERE name = 'Test Knight'")
     con.execute("INSERT OR REPLACE INTO meta VALUES('imported', '2026-01-01T00:00:00')")
     con.commit()
     con.close()

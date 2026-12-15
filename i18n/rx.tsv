@@ -1,3 +1,7 @@
+^([0-9]+) Fähigkeiten aus den offiziellen Regeln · 🕰 = ältere oder seltene Fähigkeit$	$1 abilities from the official rules · 🕰 = older or rare ability
+^Auf ([0-9]+) Karten, zum Beispiel:$	On $1 cards, for example:
+^Auf ([0-9]+) Karten\.$	On $1 cards.
+^Regel (702\.[0-9]+)$	Rule $1
 ^Getappte Länder: ([0-9]+)$	Tapped lands: $1
 ^(.+) deckt (.+) auf \(Megamorph (\{.+?\}), bezahlt mit (.+), \+1/\+1-Marke\)\.$	$1 turns $2 face up (megamorph $3, paid with $4, +1/+1 counter).
 ^(.+) deckt (.+) auf \(Megamorph (\{.+?\}), \+1/\+1-Marke\)\.$	$1 turns $2 face up (megamorph $3, +1/+1 counter).
