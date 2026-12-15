@@ -86,6 +86,20 @@ CARDS = [
     ("Test Voice", "{1}{G}{W}", "Legendary Creature — Dryad", "Whenever another creature you control enters, you gain life equal to that creature's toughness.", "GW", "1/3"),
     ("Test Corrosion", "{2}{U}{B}", "Enchantment", "Whenever you draw a card, each opponent mills two cards.", "UB", ""),
     ("Test Twice", "{1}{U}", "Instant", "Draw a card.\nFlashback {2}{U} (You may cast this card from your graveyard for its flashback cost. Then exile it.)", "U", ""),
+    ("Test Captain", "{W}{W}", "Creature — Human Soldier", "First strike\nWhenever this creature deals combat damage to a player, create a 1/1 white Soldier creature token.", "W", "2/2"),
+    ("Test Rally", "{2}{G}", "Enchantment", "Whenever a creature you control attacks, put a +1/+1 counter on it.", "G", ""),
+    ("Test Raider", "{2}{B}", "Creature — Human Rogue", "Whenever you attack, each opponent loses 1 life.", "B", "1/1"),
+    ("Test Banner", "{3}{W}", "Enchantment", "At the beginning of combat on your turn, create a 1/1 white Soldier creature token.", "W", ""),
+    ("Test Archive", "{2}{U}", "Artifact", "At the beginning of your end step, draw a card.", "U", ""),
+    ("Test Mizzix", "{2}{U}", "Legendary Creature — Goblin Wizard", "Whenever you cast an instant or sorcery spell with mana value greater "
+     "than the number of experience counters you have, you get an experience counter.\nInstant and sorcery spells you cast cost {1} less "
+     "to cast for each experience counter you have.", "U", "1/1"),
+    ("Test Emmara", "{G}{W}", "Legendary Creature — Elf Cleric", "Whenever this creature becomes tapped, create a 1/1 white Soldier creature "
+     "token with lifelink.", "GW", "0/3"),
+    ("Test Ascension", "{2}{G}", "Enchantment", "Whenever a creature you control attacks, you may put a quest counter on this enchantment.\n"
+     "As long as this enchantment has seven or more quest counters on it, creatures you control get +5/+5.", "G", ""),
+    ("Test Ranger", "{3}{G}", "Creature — Human Knight", "Whenever another creature you control enters, put a +1/+1 counter on that "
+     "creature and a +1/+1 counter on this creature.", "G", "2/2"),
 ]
 LOYALTY = {"Test Walker": "3", "Test Archmage": "5"}
 COMMANDERS = [
@@ -104,13 +118,15 @@ DECKS = {
         "Test Ogre": 10, "Test Wall": 4, "Test Knight": 10, "Test Bolt": 6, "Test Exile": 4, "Test Wrath": 2,
         "Test Command": 2, "Test Aura": 1}),
     "Test Mechanics (Precon)": ("Test Dragonlord", {
-        "Plains": 6, "Island": 5, "Swamp": 5, "Forest": 6, "Mountain": 5, "Test Moor": 2, "Test Checkland": 2, "Test Shockland": 2,
-        "Test Elf": 3, "Test Brute": 4, "Test Herald": 4, "Test Arena": 2, "Test Merchant": 2, "Test Golem": 2, "Test Ring": 2,
-        "Test Stone": 2, "Test Innkeeper": 2, "Test Seer": 3, "Test Beacon": 1, "Test Bear": 3, "Test Ogre": 3, "Test Drake": 2,
-        "Test Terminate": 2, "Test Knight": 3, "Test Walker": 2, "Test Inversion // Test Skyruins": 1, "Test Blade": 2,
+        "Plains": 6, "Island": 5, "Swamp": 5, "Forest": 2, "Mountain": 2, "Test Moor": 2, "Test Checkland": 2, "Test Shockland": 2,
+        "Test Elf": 3, "Test Brute": 4, "Test Herald": 3, "Test Arena": 2, "Test Merchant": 2, "Test Golem": 2, "Test Ring": 2,
+        "Test Stone": 2, "Test Innkeeper": 2, "Test Seer": 2, "Test Beacon": 1, "Test Bear": 3, "Test Ogre": 2, "Test Drake": 2,
+        "Test Terminate": 2, "Test Knight": 2, "Test Walker": 2, "Test Inversion // Test Skyruins": 1, "Test Blade": 2,
         "Test Shackles": 1, "Test Insight": 2, "Test Aura": 2, "Test Exile": 1, "Test Wrath": 1, "Test Ruin": 1,
         "Test Negate": 1, "Test Snipe": 1, "Test Archmage": 1, "Test Morpher": 1, "Test Ixidron": 1, "Test Dismiss": 1, "Test Pongify": 1,
-        "Test Pyromancer": 1, "Test Scour": 1, "Test Crab": 1, "Test Anthem": 1, "Test Voice": 1, "Test Corrosion": 1, "Test Twice": 1, "Test Bolt": 1}),
+        "Test Pyromancer": 1, "Test Scour": 1, "Test Crab": 1, "Test Anthem": 1, "Test Voice": 1, "Test Corrosion": 1, "Test Twice": 1, "Test Bolt": 1,
+        "Test Captain": 1, "Test Rally": 1, "Test Raider": 1, "Test Banner": 1, "Test Archive": 1,
+        "Test Mizzix": 1, "Test Emmara": 1, "Test Ascension": 1, "Test Ranger": 1}),
 }
 
 

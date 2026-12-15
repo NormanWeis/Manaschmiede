@@ -155,7 +155,14 @@ def anthem(c):
             if m.group(3) not in ("creatures", "creature tokens") and m.group(3)[:-1] not in c["t"]:
                 continue
             bp, bt = bp + int(m.group(4)), bt + int(m.group(5))
+        for m in re.finditer(r"(?:^|\n)As long as [^,\n]+ has (\w+) or more \w+ counters on it, creatures you control get \+(\d+)/\+(\d+)\.", txt):
+            need = int(m.group(1)) if m.group(1).isdigit() else NUMW.get(m.group(1), 99)
+            if a.get("cnt", 0) >= need:  # Beastmaster Ascension (Version 84)
+                bp, bt = bp + int(m.group(2)), bt + int(m.group(3))
     return bp, bt
+
+
+NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 
 
 def mana_of(c):
@@ -355,14 +362,24 @@ def check_bot(before, after):
         if who != B or re.match(r".+ beendet den Zug\. Runde", text):
             continue
         mt = re.match(r".+: " + re.escape(nm) + r" erzeugt \d+ × Token (.+?)(?: \((.+)\))?\.$", text)
-        if mt:  # Token kennt die Kartendatenbank nicht: Fähigkeiten aus dem Protokoll
-            TX[mt.group(1)] = {"type": "Token Creature", "text": "\n".join((mt.group(2) or "").split(", ")), "pt": ""}
+        if mt:  # Token kennt die Kartendatenbank nicht: Fähigkeiten aus dem Protokoll, Farbe aus dem Text der erzeugenden Karte
+            src_ = text.split(":")[0]
+            tx([src_])
+            sub_ = mt.group(1).rsplit(" ", 1)[0].lower()
+            mcol = re.search(r"((?:(?:white|blue|black|red|green|colorless)(?:,? and |, | ))+)" + re.escape(sub_) + r" (?:artifact )?creature token",
+                             (TX.get(src_) or {}).get("text", "").lower())
+            col_ = "".join({"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}[w]
+                           for w in re.findall(r"white|blue|black|red|green", mcol.group(1))) if mcol else None
+            TX[mt.group(1)] = {"type": "Token Creature", "text": "\n".join((mt.group(2) or "").split(", ")), "pt": "", "col": col_}
         md = re.match(r".+: " + re.escape(nm) + r" (?:zieht|legt) (\d+) Karten?(?: aus der Bibliothek in den Friedhof)?\.$", text)
         if md and on_turn == nm:  # Extra-Karten durch ausgeführte Auslöser (im Zug des Gegners zählt der Zug des Computers nicht)
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(md.group(1))
         mk = re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten \d+ Karten der Bibliothek an, nimmt (\d+) auf die Hand", text)
         if mk and on_turn == nm:  # Teferi +1 u. Ä.: Karten aus der Bibliothek auf die Hand
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mk.group(1))
+        mx = re.match(r".+: " + re.escape(nm) + r" bekommt eine Erfahrungsmarke \(jetzt (\d+)\)\.$", text)
+        if mx:
+            STATE["exp"] = int(mx.group(1))
         mu = re.match(r".+: " + re.escape(nm) + r" enttappt (.+)\.$", text)
         if mu:  # Teferi −1: enttappte Länder dürfen wieder bezahlen
             back = mu.group(1).split(", ")
@@ -399,7 +416,7 @@ def check_bot(before, after):
             pass
         # Bezahlung prüfen
         names = split_paid(paid, before, after, B)
-        sources, bad = [], []
+        sources, bad, seen_tap = [], [], set()
         for pn in names:
             cand = [c for c in list(bb.values()) + [x for x in all_after.values() if x["seat"] == B] if c["n"] == pn.replace("🗑 ", "")]
             c = cand[0] if cand else {"n": pn, "t": "", "id": "?"}
@@ -415,15 +432,24 @@ def check_bot(before, after):
             copies = [x for x in all_after.values() if x["seat"] == B and x["n"] == pn and x["zone"] == "bf"]
             if copies and all(is_creature(x) and x.get("etb") == tn and not kw(x, "Haste") for x in copies):
                 note("regel", f"{nm} bezahlt {name} mit {pn}, obwohl die Kreatur erst in diesem Zug ins Spiel kam (Einsatzverzögerung).")
-            # getappt ins Spiel gekommenes Land
-            for x in copies:
-                if STATE.get("taplands", {}).get(x["id"]) == tn and is_land(x):
-                    note("regel", f"{nm} bezahlt {name} mit {pn}, das in diesem Zug getappt ins Spiel kam.")
+            # getappt ins Spiel gekommenes Land: nur ein Verstoß, wenn mehr Kopien bezahlt haben als ältere Kopien da sind
+            fresh = [x for x in copies if STATE.get("taplands", {}).get(x["id"]) == tn and is_land(x)]
+            if fresh and names.count(pn) > len(copies) - len(fresh) and pn not in seen_tap:
+                seen_tap.add(pn)
+                note("regel", f"{nm} bezahlt {name} mit {pn}, das in diesem Zug getappt ins Spiel kam.")
         if bad:
             note("regel", f"{nm} bezahlt {name} mit Karten ohne Manafähigkeit: {', '.join(bad)}.")
         if not cost and not paid:
             continue
-        if not can_pay(cost, tax, sources):
+        less = 0  # Kostensenkung (Mizzix, Baral …), unabhängig nachgerechnet (Version 84)
+        for a in bb.values():
+            if a["fd"] or a["n"] == name:
+                continue
+            for ln in T(a).get("text", "").split("\n//\n")[0].split("\n"):
+                ml = re.match(r"([A-Z][a-z]+(?: and [a-z]+)?) spells you cast cost \{(\d+)\} less to cast( for each experience counter you have)?\.$", ln.strip())
+                if ml and any(k.capitalize() in typ for k in ml.group(1).lower().split(" and ")):
+                    less += int(ml.group(2)) * (STATE.get("exp", 0) if ml.group(3) else 1)
+        if not can_pay(cost, tax - less, sources):
             note("regel", f"{nm} wirkt {name} ({cost}{' + Steuer ' + str(tax) if tax else ''}) ohne ausreichendes Mana: bezahlt mit {paid or 'nichts'}.")
         # Zeitpunkt: nur im eigenen Zug in einer Hauptphase (außer Spontanzauber / Aufblitzen)
         if "Instant" not in typ and not re.search(r"\bFlash\b", info.get("text", "")):
@@ -516,6 +542,9 @@ def has_triggers(name):
         if re.match(r"(?:Landfall — )?Whenever (you|a player|an opponent) casts? |Whenever you draw a card, |(?:Landfall — )?Whenever a land (you control enters|enters)"
                     r"|Whenever (another|a) (nontoken )?creature (you control enters|enters(?: the battlefield)? under your control)", line):
             continue  # Ereignis-Auslöser: ab Version 83 beim Ereignis ausgeführt (oder wie bisher gemeldet)
+        if re.match(r"Whenever (.+?) attacks, |Whenever you attack, |Whenever (.+?) deals? combat damage to a player, |Whenever (.+?) becomes tapped, "
+                    r"|At the beginning of combat on your turn, |At the beginning of your end step, ", line):
+            continue  # Kampf- und Endsegment-Auslöser: ab Version 84 beim Ereignis ausgeführt (oder wie bisher gemeldet)
         m = re.match(r"When(?:ever)? (.+?) enters(?: the battlefield)?(?: or [^,]+)?, (.+)$", line)
         if m and (re.fullmatch(r"this \w+", m.group(1)) or m.group(1) in (name, first, first.split()[0])):
             return True
@@ -572,7 +601,7 @@ def check_turn_start(v):
 # ------------------------------------------------------------------ meine Seite
 def my_fights(v):
     """Meine Kreaturen, die einen Zweikampf verloren haben, in den Friedhof (Commander in die Kommandozone)."""
-    me = v["me"]
+    me, moved = v["me"], 0
     done = STATE.setdefault("fights_done", set())
     allc = cards_by_id(v)
     for p in v.get("prompts", []):
@@ -587,12 +616,14 @@ def my_fights(v):
                 dmg = power if power is not None else pt(other)[0]
                 if dmg >= max(1, pt(mine)[1]) or (dmg and kw(other, "Deathtouch")):
                     act("move", id=mine["id"], to="cz" if mine["cmd"] else "gy")
+                    moved += 1
             # tote Kreaturen des Computers: macht er selbst – prüfen wir später
             STATE.setdefault("bot_should_die", []).extend(
                 [(x["id"], x["n"]) for x, o, pw in ((a_, b_, None), (b_, a_, f["ap"]))
                  if x and o and x["seat"] == GAME["bot"] and "*" not in (T(x).get("pt") or "")  # „*/1+*“ hängt vom Spiel ab
                  and (((pw if pw is not None else pt(o)[0]) >= max(1, pt(x)[1]))
                                                              or (kw(o, "Deathtouch") and (pw if pw is not None else pt(o)[0])))])
+    return moved
 
 
 def check_bot_dead(v):
@@ -734,6 +765,7 @@ def my_turn(v):
         act("move", id=worst["id"], to="gy")
         return True
     STATE["bot_lib"] = v["seats"][GAME["bot"]]["n"]["lib"]
+    STATE["bot_extra"] = 0  # Extra-Karten zählen ab hier für den nächsten Zug des Computers (nicht aus seinem ersten Zug übernehmen)
     r = act("pass")
     if r.get("error"):
         answer_prompts(view())
@@ -786,7 +818,9 @@ def play_game(nr, my_deck, bot_deck):
         tx([c["n"] for s in v["seats"] for k in ("bf", "hand", "cz") for c in s.get(k, [])])
         before = v
         LAST["v"] = v
-        my_fights(v)
+        if my_fights(v):
+            v = view()  # tote eigene Kreaturen sind jetzt im Friedhof: mit dem neuen Stand weiterplanen
+            before = LAST["v"] = v
         if answer_prompts(v):
             pass
         elif v["active"] == v["me"]:

@@ -1,3 +1,8 @@
+^(.+): bekommt 1 (.+)-Marke, jetzt (\d+)\.$	$1: gets 1 $2 counter, now $3.
+^(.+): bekommt (\d+) (.+)-Marken, jetzt (\d+)\.$	$1: gets $2 $3 counters, now $4.
+^(.+): (.+) bekommt eine Erfahrungsmarke \(jetzt (\d+)\)\.$	$1: $2 gets an experience counter (now $3).
+^(.+): Beginn des Kampfes\.$	$1: beginning of combat.
+^(.+): Nach den Auslösern greifen die Kreaturen mit zusammen (\d+) Schaden an\.$	$1: after the triggers, the attacking creatures deal $2 damage in total.
 ^(.+): (.+) legt 1 Karte aus der Bibliothek in den Friedhof \(noch (\d+)\)\.$	$1: $2 mills 1 card ($3 left).
 ^(.+): (.+) legt (\d+) Karten aus der Bibliothek in den Friedhof \(noch (\d+)\)\.$	$1: $2 mills $3 cards ($4 left).
 ^(.+): (.+) legt 0 Karten aus der Bibliothek in den Friedhof \(noch 0\)\.$	$1: $2 has no cards left to mill.

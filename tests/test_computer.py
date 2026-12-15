@@ -489,7 +489,7 @@ hand0 = len(g["seats"][1]["z"]["hand"])
 bot_turn(g, code)
 L = logs(g, 20)
 ck(not mo["fd"] and any(t.startswith("Computer deckt Test Morpher auf (Morph, bezahlt mit") for t in L), "Morph-Kreatur wird aufgedeckt", L[-8:])
-ck("Test Morpher: Computer zieht 2 Karten." in L and len(g["seats"][1]["z"]["hand"]) >= hand0 + 2, "Auslöser beim Aufdecken wird ausgeführt",
+ck("Test Morpher: Computer zieht 2 Karten." in L and len(g["seats"][1]["z"]["hand"]) + sum(t.startswith("Computer spielt") for t in L) >= hand0 + 2, "Auslöser beim Aufdecken wird ausgeführt",
    L[-8:])
 ck(M.ot_bot_triggers(g, mo) == ([], []), "„turned face up“ wird beim offenen Wirken nicht gemeldet", M.ot_bot_triggers(g, mo))
 
@@ -625,6 +625,93 @@ setup(g, 0, bf=["Plains"], hand=["Test Insight"])
 setup(g, 1, bf=["Test Study"] if False else [])
 deck_ok = M.ot_spell_fits(card(g, 0, "Test Insight", "hand"), "instant or sorcery") and not M.ot_spell_fits(card(g, 0, "Test Insight", "hand"), "creature")
 ck(deck_ok, "Zauberart für Auslöser beim Wirken wird erkannt")
+
+# ------------------------------------------------------------------ Version 84: Auslöser bei Angriff, Kampfschaden, Kampfbeginn, Endsegment
+code, g = table()
+setup(g, 1, bf=["Test Captain"])
+setup(g, 0)
+bot_turn(g, code)
+L = logs(g, 30)
+ck(any(t.startswith("Test Captain: Computer erzeugt 1 × Token Soldier 1/1") for t in L) and card(g, 1, "Soldier 1/1") is not None,
+   "Kampfschaden an einem Spieler: Precinct-Captain-Auslöser erzeugt den Token", L[-10:])
+ck(M.ot_bot_triggers(g, card(g, 1, "Test Captain")) == ([], []), "Kampfschaden-Auslöser wird beim Betreten nicht gemeldet")
+
+code, g = table()
+setup(g, 1, bf=["Test Rally", "Test Bear"])
+setup(g, 0)
+life0 = g["seats"][0]["life"]
+bot_turn(g, code)
+L = logs(g, 30)
+ck(card(g, 1, "Test Bear")["cnt"] == 1 and g["seats"][0]["life"] == life0 - 3 and any(t.startswith("Test Rally: Test Bear bekommt 1 +1/+1-Marke") for t in L),
+   "„Whenever a creature you control attacks“: Marke auf den Angreifer, zählt im Kampfschaden", (g["seats"][0]["life"], life0, L[-10:]))
+
+code, g = table()
+setup(g, 1, bf=["Test Raider"])
+setup(g, 0)
+life0 = g["seats"][0]["life"]
+bot_turn(g, code)
+L = logs(g, 30)
+ck(g["seats"][0]["life"] == life0 - 2 and any(t.startswith("Test Raider: Mensch verliert 1 Leben") for t in L),
+   "„Whenever you attack“: Gegner verliert 1 Leben, dazu 1 Kampfschaden", (g["seats"][0]["life"], life0, L[-10:]))
+
+code, g = table()
+setup(g, 1, bf=["Test Banner"])
+setup(g, 0)
+bot_turn(g, code)
+L = logs(g, 30)
+ck(any("Beginn des Kampfes" in t for t in L) and any(t.startswith("Test Banner: Computer erzeugt 1 × Token Soldier 1/1") for t in L),
+   "Kampfbeginn-Auslöser erzeugt den Token", L[-10:])
+ck(M.ot_bot_triggers(g, card(g, 1, "Test Banner")) == ([], []), "Kampfbeginn-Auslöser wird beim Betreten nicht gemeldet")
+
+code, g = table()
+setup(g, 1, bf=["Test Archive"])
+setup(g, 0)
+hand0 = len(g["seats"][1]["z"]["hand"])
+bot_turn(g, code)
+L = logs(g, 30)
+ck(any(t.startswith("Test Archive: Computer zieht 1 Karte") for t in L) and g["active"] == 0,
+   "Endsegment-Auslöser: Computer zieht eine Karte und beendet dann den Zug", L[-10:])
+i_end = max(k for k, t in enumerate(L) if t.startswith("Test Archive"))
+ck(not any("wirkt" in t for t in L[i_end:]), "nach dem Endsegment wirkt der Computer nichts mehr", L[i_end:])
+
+code, g = table()
+setup(g, 1, hand=["Test Insight", "Test Bear"], bf=["Test Mizzix", "Island"])
+setup(g, 0)
+g["seats"][1]["exp"] = 1
+ins, bear = card(g, 1, "Test Insight", "hand"), card(g, 1, "Test Bear", "hand")
+ck(M.ot_cost_less(g, 1, ins) == 1 and M.ot_cost_less(g, 1, bear) == 0, "Mizzix: Spontanzauber/Hexereien kosten 1 weniger je Erfahrungsmarke")
+bot_turn(g, code)
+L = logs(g, 30)
+ck(card(g, 1, "Test Insight", "gy") is not None and g["seats"][1]["exp"] == 2
+   and any("Computer bekommt eine Erfahrungsmarke (jetzt 2)" in t for t in L),
+   "Test Insight ({1}{U}) mit einem Island gewirkt (1 weniger), danach Erfahrungsmarke", L[-10:])
+ck(M.ot_bot_triggers(g, card(g, 1, "Test Mizzix")) == ([], []), "Erfahrungs-Auslöser wird beim Betreten nicht gemeldet")
+
+code, g = table()
+setup(g, 1, bf=["Test Emmara", "Test Ascension"])
+setup(g, 0)
+bot_turn(g, code)
+L = logs(g, 30)
+ck(any(t.startswith("Test Emmara: Computer erzeugt 1 × Token Soldier 1/1 (Lifelink)") for t in L),
+   "„Whenever this creature becomes tapped“: Angriff tappt Emmara, Token mit Lebensverknüpfung", L[-10:])
+asc = card(g, 1, "Test Ascension")
+ck(asc["cnt"] == 1 and any(t.startswith("Test Ascension: bekommt 1 Quest-Marke") for t in L), "Beastmaster: Quest-Marke beim Angriff", L[-10:])
+asc["cnt"] = 7
+ck(M.ot_bot_pt(g, card(g, 1, "Test Emmara")) == (5, 8), "Beastmaster ab 7 Quest-Marken: +5/+5", M.ot_bot_pt(g, card(g, 1, "Test Emmara")))
+
+code, g = table()
+setup(g, 1, hand=["Test Bear"], bf=["Test Ranger", "Forest", "Forest"])
+setup(g, 0)
+bot_turn(g, code)
+ck(card(g, 1, "Test Bear")["cnt"] == 1 and card(g, 1, "Test Ranger")["cnt"] == 1, "Juniper Order Ranger: Marke auf neue Kreatur und auf sich selbst",
+   logs(g, 10))
+
+code, g = table()
+setup(g, 1, hand=["Test Walker"], bf=["Test Walker"] + ["Plains"] * 4)
+setup(g, 0)
+bot_turn(g, code)
+ck(card(g, 1, "Test Walker", "hand") is not None and sum(g["cards"][x]["n"] == "Test Walker" for x in g["seats"][1]["z"]["bf"]) == 1,
+   "Legendenregel: kein zweiter gleichnamiger legendärer Planeswalker", logs(g, 10))
 
 # ------------------------------------------------------------------ unbekannte Muster werden nicht halb ausgeführt
 c_ = {"n": "Probe", "o": 1, "id": "x"}
