@@ -424,3 +424,4 @@
 ^Entscheidender Schlag: (.+) von (.+) trifft (.+)\.$	Decisive blow: $1 of $2 hits $3.
 ^Commander: (.+)$	Commander: $1
 ^Partie entschieden in Runde (\d+)$	Game decided in round $1
+^(.+) manifestiert die oberste Karte der Bibliothek \(verdeckt, 2/2\)\.$	$1 manifests the top card of their library (face down, 2/2).
