@@ -1,3 +1,32 @@
+^(.+) deckt (.+) auf \(Megamorph (\{.+?\}), bezahlt mit (.+), \+1/\+1-Marke\)\.$	$1 turns $2 face up (megamorph $3, paid with $4, +1/+1 counter).
+^(.+) deckt (.+) auf \(Megamorph (\{.+?\}), \+1/\+1-Marke\)\.$	$1 turns $2 face up (megamorph $3, +1/+1 counter).
+^(.+) deckt (.+) auf \((Morph|Disguise|Megamorph) (\{.+?\}), bezahlt mit (.+)\)\.$	$1 turns $2 face up ($3 $4, paid with $5).
+^(.+) deckt (.+) auf \((Morph|Disguise|Megamorph) (\{.+?\})\)\.$	$1 turns $2 face up ($3 $4).
+^(.+) deckt (.+) auf \(Manakosten (\{.+?\}), bezahlt mit (.+)\)\.$	$1 turns $2 face up (mana cost $3, paid with $4).
+^(.+) deckt (.+) auf \(Manakosten (\{.+?\})\)\.$	$1 turns $2 face up (mana cost $3).
+^(.+): Auslöser beim Aufdecken – bitte selbst ausführen – (.+?): (.+)$	$1: face-up trigger – please resolve yourself – $2: $3
+^(.+) verhüllt die oberste Karte der Bibliothek \(Cloak: verdeckt, 2/2, Ward \{2\}\)\.$	$1 cloaks the top card of their library (face down, 2/2, ward {2}).
+^(.+): (.+) verhüllt die oberste Karte der Bibliothek \(Cloak: 2/2, Ward \{2\}\)\.$	$1: $2 cloaks the top card of their library (2/2, ward {2}).
+^(.+): (.+) manifestiert die oberste Karte der Bibliothek \(2/2\)\.$	$1: $2 manifests the top card of their library (2/2).
+^Verdeckt ausspielen \((\w+), 2/2 für \{3\}\)$	Play face down ($1, 2/2 for {3})
+^Verdeckt ausspielen \((\w+), 2/2 für \{3\}\) \+ bezahlen$	Play face down ($1, 2/2 for {3}) + pay
+^Verdeckt ausspielen \((\w+), 2/2 für \{3\}\) \(selbst bezahlen\)$	Play face down ($1, 2/2 for {3}) (pay yourself)
+^Aufdecken für Manakosten (.+?) \+ bezahlen$	Turn face up for mana cost $1 + pay
+^Aufdecken für Manakosten (.+?) \(selbst bezahlen\)$	Turn face up for mana cost $1 (pay yourself)
+^Aufdecken für Manakosten (.+)$	Turn face up for mana cost $1
+^Aufdecken für (Morph|Megamorph|Disguise) (.+?) \+ bezahlen$	Turn face up for $1 $2 + pay
+^Aufdecken für (Morph|Megamorph|Disguise) (.+?) \(selbst bezahlen\)$	Turn face up for $1 $2 (pay yourself)
+^Aufdecken für (Morph|Megamorph|Disguise) (.+)$	Turn face up for $1 $2
+^Aufdecken \((\w+): (.+) zurück auf die Hand\)$	Turn face up ($1: return $2 to hand)
+^Hinweis: Für „(.+)“ fehlt Mana\.$	Note: not enough mana for “$1”.
+^(Morph|Megamorph|Disguise): später aufdecken für (.+) zurück auf die Hand\.$	$1: later turn face up by returning $2 to hand.
+^(Morph|Megamorph|Disguise): später aufdecken für (.+)\.$	$1: later turn face up for $2.
+^Beim Aufdecken: (.+)$	When turned face up: $1
+^Verdeckt mit Ward \{2\} \((Cloak|Disguise)\): Zauber und Fähigkeiten der Gegner, die sie als Ziel haben, werden neutralisiert, wenn nicht \{2\} bezahlt wird\.$	Face down with ward {2} ($1): opponents' spells and abilities that target it are countered unless {2} is paid.
+^Game Changer: (Fast Mana|Tutor|Combo)$	Game Changer: $1
+^(.+) \(Störung\)$	$1 (disruption)
+^(.+) \(Ressourcen\)$	$1 (resources)
+^(.+) · Ward \{2\}: neutralisiert, wenn nicht \{2\} bezahlt wird$	$1 · ward {2}: countered unless {2} is paid
 ^Die Karten von (.+) verlassen das Spiel \((\d+)\): (.+) …\.$	The cards of $1 leave the game ($2): $3 ….
 ^Die Karten von (.+) verlassen das Spiel \((\d+)\): (.+)\.$	The cards of $1 leave the game ($2): $3.
 ^(.+) wählt (.+) als Angriffsziel: größte Bedrohung\.$	$1 picks $2 as the attack target: biggest threat.

@@ -488,10 +488,37 @@ ck(M.ot_public_card(mo, 0)["n"] == "Verdeckte Karte" and M.ot_bot_pt(g, mo) == (
 hand0 = len(g["seats"][1]["z"]["hand"])
 bot_turn(g, code)
 L = logs(g, 20)
-ck(not mo["fd"] and any(t.startswith("Computer deckt Test Morpher auf (Morph, bezahlt mit") for t in L), "Morph-Kreatur wird aufgedeckt", L[-8:])
+ck(not mo["fd"] and any(t.startswith("Computer deckt Test Morpher auf (Morph {1}{U}, bezahlt mit") for t in L), "Morph-Kreatur wird aufgedeckt", L[-8:])
 ck("Test Morpher: Computer zieht 2 Karten." in L and len(g["seats"][1]["z"]["hand"]) + sum(t.startswith("Computer spielt") for t in L) >= hand0 + 2, "Auslöser beim Aufdecken wird ausgeführt",
    L[-8:])
 ck(M.ot_bot_triggers(g, mo) == ([], []), "„turned face up“ wird beim offenen Wirken nicht gemeldet", M.ot_bot_triggers(g, mo))
+
+# Version 90: Disguise (verdeckt mit Ward {2}) und Cloak (als Effekt)
+code, g = table()
+for nm_, t_, m_ in (("Test Masker", "Creature — Human Rogue", "{3}{B}"), ("Test Shroud", "Sorcery", "{2}{U}")):
+    x = next(g["cards"][cid] for cid in g["seats"][1]["z"]["lib"] if g["cards"][cid]["n"] == "Test Bear")
+    x.update(n=nm_, t=t_, m=m_)  # Karte der Bibliothek umbenennen (nicht im Testdeck)
+setup(g, 1, hand=["Test Masker"], bf=["Swamp", "Swamp", "Swamp"])
+setup(g, 0)
+bot_turn(g, code)
+dm = card(g, 1, "Test Masker")
+ck(dm is not None and dm["fd"] and dm.get("fdk") == "disguise" and M.ot_public_card(dm, 0).get("w2"),
+   "Disguise-Kreatur wird verdeckt mit Ward {2} gewirkt", logs(g, 8))
+life0 = g["seats"][0]["life"]
+bot_turn(g, code)
+ck(not dm["fd"] and "Test Masker: Mensch verliert 2 Leben, Leben " + str(life0 - 2) + "." in logs(g, 10), "Disguise wird aufgedeckt, Auslöser: Gegner verliert 2 Leben", logs(g, 10))
+code, g = table()
+x = next(g["cards"][cid] for cid in g["seats"][1]["z"]["lib"] if g["cards"][cid]["n"] == "Test Bear")
+x.update(n="Test Shroud", t="Sorcery", m="{2}{U}")
+setup(g, 1, bf=["Island"])
+plan = M.ot_bot_fx_plan(g, 1, x, "Cloak the top card of your library.")
+ck(plan is not None, "Computer kennt „Cloak the top card of your library“")
+bf0 = len(g["seats"][1]["z"]["bf"])
+with M.OT_LOCK:
+    for st in plan or []:
+        st()
+top = g["cards"][g["seats"][1]["z"]["bf"][-1]]
+ck(len(g["seats"][1]["z"]["bf"]) == bf0 + 1 and top["fd"] and top.get("fdk") == "cloak", "Cloak: oberste Karte verdeckt mit Ward {2}", top)
 
 code, g = table()
 setup(g, 1, hand=["Test Ixidron"], bf=["Island"] * 5)

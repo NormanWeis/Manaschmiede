@@ -12,6 +12,8 @@ python tests/test_tisch.py        # Online-Tisch: Stapel, Phasen, Computer-Gegne
 python tests/test_sieg.py         # Sieg-Animation: entscheidende Kreatur, Commander bei Aufgabe, ohne Wertung, Gift (Infect/Toxic), Mill, Lebensverlust, Sieg durch Kartentext
 python tests/test_deckbau.py      # Ersatzsuche mit Filtern, „Deck auffüllen“ aus der Wunschliste, Ramp-Gruppe
 python tests/test_manifest.py     # verdeckte Karten mit 3 Spielern: Manifest, Manifest Dread, verdeckt angreifen/blocken, nichts verrät den Namen
+python tests/test_morph.py        # Morph, Megamorph, Disguise, Cloak mit 3 Spielern: verdeckt für {3}, Aufdecken, Ward {2}, Auslöser
+python tests/test_brackets.py     # Brackets nach dem Update vom 14.12.2026, Game-Changer-Kategorien, Bannliste, Suchfilter „Status“
 python tests/test_computer.py     # Computer-Gegner: Tapländer, Bedrohlich, „*“, Auslöser, Planeswalker (auch angreifen), Zauber, Auren, Ausrüstung, Reaktionen, Morph, Ixidron, Auslöser beim Wirken, Mill, Landfall, Anthems, leere Bibliothek, Kampf-/Endsegment-Auslöser, Kostensenkung, Tapp-Auslöser bei jedem Tappen, Bedrohung und Angriffsziel im Mehrspieler, Zielwahl, Massenentfernung (Schaden, -N/-N, nur Gegner)
 python tests/test_computer_duelle.py  # ganze Partien gegen den Computer mit Regelprüfung jeder seiner Aktionen
 ```

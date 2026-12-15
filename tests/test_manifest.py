@@ -3,7 +3,7 @@ mit verdeckten 2/2 – mit drei Spielern, damit geprüft wird, was jeder einzeln
 
 Aufruf: python tests/test_manifest.py   (startet einen eigenen Testserver, siehe ot_lib.py)
 """
-import os, sys
+import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ot_lib import start_server, P, act, view, precon, client_id, Check
 
@@ -35,6 +35,11 @@ def log_text(vw):
     return " ".join(str(x) for x in vw.get("log", []))
 
 
+def leaks(name, text):
+    """Steht der Kartenname als ganzer Name im Text? („Test Dragon“ steckt auch in „Test Dragons (Precon)“.)"""
+    return name not in ("Plains", "Island", "Swamp", "Mountain", "Forest") and re.search(re.escape(name) + r"(?!\w)", text) is not None
+
+
 def answer_reacts():
     for k, c in enumerate(CL):
         for p in view(code, c)["prompts"]:
@@ -54,7 +59,7 @@ for k in others:
     ov = view(code, CL[k])
     oc = card_in(ov, me, top["id"])
     ck(oc and oc["n"] == "Verdeckte Karte" and not oc["i"] and not oc["t"], f"Spieler {k} sieht nur „Verdeckte Karte“", oc)
-    ck(top["n"] not in log_text(ov) or top["n"] in ("Plains", "Island", "Swamp", "Mountain", "Forest"),
+    ck(not leaks(top["n"], log_text(ov)),
        f"Protokoll verrät den Namen nicht (Spieler {k})")
 ck("manifestiert die oberste Karte" in log_text(own), "Protokollzeile Manifest")
 
@@ -100,7 +105,7 @@ ck(not r.get("error"), "Angriff mit dem verdeckten Land (2/2)", r.get("error"))
 tv = view(code, CL[tgt])
 pa = next((p for p in tv["prompts"] if p["kind"] == "attack" and p["state"] == "open" and p["to"] == tgt), None)
 ck(pa and pa["atk"][0]["n"] == "Verdeckte Karte" and pa["total"] == 2, "Verteidiger sieht „Verdeckte Karte (2)“", pa)
-ck(land["n"] not in log_text(tv) or land["n"] in ("Plains", "Island", "Swamp", "Mountain", "Forest"),
+ck(not leaks(land["n"], log_text(tv)),
    "Angriffsprotokoll verrät das Land nicht")
 life0 = tv["seats"][tgt]["life"]
 if pa:
@@ -108,7 +113,7 @@ if pa:
     ck(not r.get("error"), "Blocken mit eigenem verdeckten 2/2", r.get("error"))
 answer_reacts()
 blog = log_text(view(code, CL[others[1]]))
-ck(blk["n"] not in blog or blk["n"] in ("Plains", "Island", "Swamp", "Mountain", "Forest"),
+ck(not leaks(blk["n"], blog),
    "Block-Protokoll verrät den verdeckten Blocker nicht")
 if pa:
     r = act(code, P1, "combat", pid=pa["id"])
@@ -119,7 +124,7 @@ pf = next((p for p in end["prompts"] if p.get("id") == (pa or {}).get("id")), No
 f0 = (pf or {}).get("fights") or [{}]
 ck(f0[0].get("bn") == "Verdeckte Karte" and f0[0].get("an") == "Verdeckte Karte" and f0[0].get("bp") == 2 and f0[0].get("ap") == 2,
    "Zweikampf: beide verdeckt, 2 gegen 2, Namen geheim", f0)
-ck(blk["n"] not in log_text(end) or blk["n"] in ("Plains", "Island", "Swamp", "Mountain", "Forest"),
+ck(not leaks(blk["n"], log_text(end)),
    "Kampfprotokoll verrät den verdeckten Blocker nicht")
 
 # 5. Aufdecken und wieder umdrehen auf dem Spielfeld

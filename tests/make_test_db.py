@@ -113,7 +113,30 @@ CARDS = [
     ("Test Path", "{W}", "Instant", "Exile target creature. Its controller may search their library for a basic land card, "
      "put that card onto the battlefield tapped, then shuffle.", "W", ""),
     ("Test Ritual", "{R}", "Instant", "Add {R}{R}{R}.", "R", ""),
+    # Version 90: verdeckte Karten (Disguise, Cloak, Manifest für Manakosten), Extra-Züge, Massen-Landzerstörung
+    ("Test Masker", "{3}{B}", "Creature — Human Rogue", "Disguise {1}{B} (You may cast this card face down for {3} as a 2/2 creature "
+     "with ward {2}. Turn it face up any time for its disguise cost.)\nWhen this creature is turned face up, each opponent loses 2 life.", "B", "3/3"),
+    ("Test Behemoth", "{1}{G}{G}{G}", "Creature — Beast", "Megamorph {G}{G}\nWhen this creature is turned face up, target creature gets +2/+2.", "G", "4/4"),
+    ("Test Hulk", "{2}{G}", "Creature — Beast", "Trample", "G", "5/5"),
+    ("Test Shroud", "{2}{U}", "Sorcery", "Cloak the top card of your library.", "U", ""),
+    ("Test Time Walk", "{1}{U}", "Sorcery", "Take an extra turn after this one.", "U", ""),
+    ("Test Timestretch", "{8}{U}{U}", "Sorcery", "Target player takes two extra turns after this one.", "U", ""),
+    ("Test Armageddon", "{3}{W}", "Sorcery", "Destroy all lands.", "W", ""),
+    ("Test Forbidden", "{1}{B}", "Sorcery", "Draw three cards.", "B", ""),
 ]
+# Echte Namen nur als Platzhalter für die Game-Changer-Liste vom 14.12.2026 (Text erfunden, nicht in Decks).
+REAL_GC = [
+    ("Mana Vault", "{1}", "Artifact", "{T}: Add {C}{C}{C}.", "", ""),
+    ("Chrome Mox", "{0}", "Artifact", "{T}: Add {C}.", "", ""),
+    ("Mox Diamond", "{0}", "Artifact", "{T}: Add {C}.", "", ""),
+    ("Grim Monolith", "{2}", "Artifact", "{T}: Add {C}{C}{C}.", "", ""),
+    ("Demonic Tutor", "{1}{B}", "Sorcery", "Search your library for a card, put that card into your hand, then shuffle.", "B", ""),
+    ("Vampiric Tutor", "{B}", "Instant", "Search your library for a card, then shuffle and put that card on top.", "B", ""),
+    ("Mana Drain", "{U}{U}", "Instant", "Counter target spell.", "U", ""),
+    ("Griselbrand", "{4}{B}{B}{B}{B}", "Legendary Creature — Demon", "Flying, lifelink", "B", "7/7"),
+    ("Biorhythm", "{6}{G}{G}", "Sorcery", "Each player's life total becomes the number of creatures they control.", "G", ""),
+]
+BANNED = ["Test Forbidden", "Griselbrand"]  # Griselbrand ist seit 14.12.2026 wieder erlaubt (die Manaschmiede entfernt ihn)
 LOYALTY = {"Test Walker": "3", "Test Archmage": "5"}
 COMMANDERS = [
     ("Test Dragonlord", "{2}{W}{U}{B}{R}{G}", "Legendary Creature — Dragon", "Flying", "WUBRG", "6/6"),
@@ -126,6 +149,9 @@ DECKS = {
         "Test Ogre": 6, "Test Drake": 5, "Test Wall": 2, "Test Knight": 4, "Test Bear": 5, "Test Giant": 3,
         "Test Shade": 3, "Test Dragon": 4, "Test Bolt": 2, "Test Terminate": 2, "Test Exile": 2, "Test Wrath": 1,
         "Test Command": 1, "Test Growth": 2, "Test Aura": 1, "Test Study": 1}),
+    "Test Faces (Precon)": ("Test Dragonlord", {
+        "Island": 10, "Swamp": 10, "Forest": 10, "Test Ring": 1, "Test Stone": 2, "Test Morpher": 6, "Test Masker": 6, "Test Behemoth": 4,
+        "Test Hulk": 6, "Test Shroud": 4, "Test Bear": 6}),
     "Test Warriors (Precon)": ("Test Warleader", {
         "Plains": 18, "Mountain": 17, "Test Ring": 1, "Test Stone": 3, "Test Boots": 1, "Test Goblin": 10,
         "Test Ogre": 10, "Test Wall": 4, "Test Knight": 10, "Test Bolt": 6, "Test Exile": 4, "Test Wrath": 2,
@@ -153,19 +179,21 @@ def main(path):
     con = sqlite3.connect(path)
     con.executescript(schema)
     con.execute("CREATE TABLE IF NOT EXISTS card_stats(name TEXT PRIMARY KEY, pt TEXT, loyalty TEXT)")
-    for i, (n, m, t, tx, ci, pt) in enumerate(CARDS + COMMANDERS):
+    for i, (n, m, t, tx, ci, pt) in enumerate(CARDS + COMMANDERS + REAL_GC):
         legend = int("Legendary" in t and "Creature" in t)
         cmc = sum(int(p) if p.isdigit() else 0 if p == "X" else 1 for p in m.replace("}", "").split("{")[1:])
         con.execute("INSERT INTO cards VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (str(uuid.uuid5(uuid.NAMESPACE_DNS, n)), n, m, cmc, t, tx, ci, "", "common", 1000 + i,
-                     1, 0, legend, 0.1 + i / 10, "", "", ""))
+                     int(n not in BANNED), int(n in ("Biorhythm",) or (n, m, t, tx, ci, pt) in REAL_GC[:7]), legend, 0.1 + i / 10, "", "", ""))
         if pt or n in LOYALTY:
             con.execute("INSERT INTO card_stats VALUES(?,?,?)", (n, pt, LOYALTY.get(n, "")))
+    con.execute("CREATE TABLE card_banned(name TEXT PRIMARY KEY)")
+    con.executemany("INSERT INTO card_banned VALUES(?)", [(n,) for n in BANNED])
     con.executescript("""CREATE TABLE precons(id INTEGER PRIMARY KEY, name TEXT, set_name TEXT, release_date TEXT, commander TEXT, color_identity TEXT);
       CREATE TABLE precon_cards(precon_id INTEGER, name TEXT, qty INTEGER, is_commander INTEGER);
       CREATE INDEX idx_pc ON precon_cards(precon_id);""")
     for pid, (name, (cmd, cards)) in enumerate(DECKS.items(), 1):
-        basic = next(b for b in ("Mountain", "Plains") if b in cards)
+        basic = next(b for b in ("Mountain", "Plains", "Island") if b in cards)
         cards[basic] += 99 - sum(cards.values())  # auf 99 Karten plus Commander auffüllen
         ci = next(c[4] for c in COMMANDERS if c[0] == cmd)
         con.execute("INSERT INTO precons VALUES(?,?,?,?,?,?)", (pid, name, "Testset", "2026-01-01", cmd, ci))
