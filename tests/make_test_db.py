@@ -110,6 +110,9 @@ CARDS = [
     ("Test Plague Wind", "{4}{B}", "Sorcery", "Destroy all creatures you don't control. They can't be regenerated.", "B", ""),
     ("Test Shrivel", "{1}{B}", "Sorcery", "All creatures get -1/-1 until end of turn.", "B", ""),
     ("Test Filterland", "", "Land", "{1}, {T}: Add {W}{U}.", "WU", ""),
+    ("Test Path", "{W}", "Instant", "Exile target creature. Its controller may search their library for a basic land card, "
+     "put that card onto the battlefield tapped, then shuffle.", "W", ""),
+    ("Test Ritual", "{R}", "Instant", "Add {R}{R}{R}.", "R", ""),
 ]
 LOYALTY = {"Test Walker": "3", "Test Archmage": "5"}
 COMMANDERS = [

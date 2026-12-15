@@ -40,4 +40,13 @@ for n in wish:
     P("/api/wish_set", name=n, remove=1)
 ck(not P("/api/wish_fill", ci="WUBRG", deck="")["cards"], "Wunschliste wieder leer")
 
+# Deckbau-Assistent: Ramp-Gruppe ohne Path to Exile (Land für den Gegner) und ohne Rituale
+r = P("/api/build", commander="Test Warleader")
+grp = {}
+for g_ in r.get("groups") or []:
+    for c in g_["cards"]:
+        grp[c["name"]] = g_["name"]
+ck(grp.get("Test Path") != "Ramp" and grp.get("Test Ritual") != "Ramp" and grp.get("Test Ring") == "Ramp",
+   "Ramp nur mit eigenem Mana (kein Path to Exile, kein Ritual)", {k: v for k, v in grp.items() if k in ("Test Path", "Test Ritual", "Test Ring")})
+
 sys.exit(1 if ck.done() else 0)
