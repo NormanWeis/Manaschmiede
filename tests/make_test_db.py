@@ -103,6 +103,12 @@ CARDS = [
     # Version 85: Gift im Kampf (nur in der Datenbank, in keinem Deck – Tests erzeugen sie als Token gleichen Namens)
     ("Test Plaguebearer", "{1}{B}", "Creature — Phyrexian Zombie", "Infect", "B", "3/3"),
     ("Test Viper", "{1}{G}", "Creature — Snake", "Toxic 2", "G", "1/1"),
+    # Version 86: Massenentfernung durch Schaden, -N/-N, nur beim Gegner, mit eigener Kostensenkung (nur in der Datenbank)
+    ("Test Pyroclasm", "{1}{R}", "Sorcery", "Test Pyroclasm deals 2 damage to each creature.", "R", ""),
+    ("Test Blasphemy", "{8}{R}", "Sorcery", "This spell costs {1} less to cast for each creature on the battlefield.\n"
+     "Test Blasphemy deals 13 damage to each creature.", "R", ""),
+    ("Test Plague Wind", "{4}{B}", "Sorcery", "Destroy all creatures you don't control. They can't be regenerated.", "B", ""),
+    ("Test Shrivel", "{1}{B}", "Sorcery", "All creatures get -1/-1 until end of turn.", "B", ""),
 ]
 LOYALTY = {"Test Walker": "3", "Test Archmage": "5"}
 COMMANDERS = [

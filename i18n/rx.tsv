@@ -1,3 +1,10 @@
+^(.+) wählt (.+) als Angriffsziel: größte Bedrohung\.$	$1 picks $2 as the attack target: biggest threat.
+^(.+) wählt (.+) als Angriffsziel: Angriff ist wohl tödlich\.$	$1 picks $2 as the attack target: the attack is likely lethal.
+^(.+): Massenentfernung durch (.+) \(nur bei den Gegnern\)\.$	$1: mass removal by $2 (opponents only).
+^(.+): Massenentfernung \(nur bei den Gegnern\)\.$	$1: mass removal (opponents only).
+^Kreaturen mit Widerstandskraft (\d+) oder weniger$	Creatures with toughness $1 or less
+^Kreaturen mit Manawert (\d+) oder weniger$	Creatures with mana value $1 or less
+^Kreaturen mit Manawert (\d+) oder mehr$	Creatures with mana value $1 or greater
 ^(.+) bekommt 1 Giftmarke, jetzt (\d+)\.$	$1 gets 1 poison counter, now $2.
 ^(.+) bekommt (\d+) Giftmarken, jetzt (\d+)\.$	$1 gets $2 poison counters, now $3.
 ^Infect/Wither \((.+)\): Schaden an Kreaturen als −1/−1-Marken, bitte selbst setzen\.$	Infect/wither ($1): damage to creatures is dealt as −1/−1 counters, please add them yourself.

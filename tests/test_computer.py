@@ -735,4 +735,138 @@ ck(M.ot_bot_fx_plan(g, 1, c_, "draw a card, then shuffle your hand into your lib
 ck(M.ot_bot_fx_plan(g, 1, c_, "you draw a card and you lose 1 life") is not None, "zusammengesetzter Satz wird erkannt")
 ck(M.ot_bot_fx_plan(g, 1, c_, "you draw a card and lose 1 life.") is not None, "„and lose“ ohne zweites „you“ (Phyrexian Arena)")
 
+# ------------------------------------------------------------------ Version 86: Bedrohung, Zielwahl, Massenentfernung
+def extra(g, seat, name, typ, mana, zone="hand"):
+    """Karte aus der Testdatenbank, die in keinem Deck steckt, in eine Zone legen."""
+    cid = M.ot_newcard(g, seat, {"name": name, "type": typ, "mana": mana}, etb=g.get("tn", 0) - 1)
+    g["seats"][seat]["z"][zone].append(cid)
+    return g["cards"][cid]
+
+
+P = M.ot_bot_wipe_parse
+ck(P("Destroy all creatures. They can't be regenerated.") == (["creature"], "destroy", False), "Wrath erkannt", P("Destroy all creatures."))
+ck(P("Destroy all creatures you don't control.") == (["creature"], "destroy", True), "nur beim Gegner (Plague Wind)")
+ck(P("Exile all creatures with mana value 3 or less.") == (["mvle3"], "exile", False), "Manawert-Grenze")
+ck(P("Blasphemous Act deals 13 damage to each creature.") == (["t13"], "destroy", False), "Schaden an jeder Kreatur")
+ck(P("All creatures get -2/-2 until end of turn.") == (["t2"], "destroy", False), "-N/-N für alle Kreaturen")
+ck(P("Destroy target creature.") is None, "Einzelentfernung ist keine Massenentfernung")
+
+code, g = table()
+setup(g, 1, bf=["Mountain"] * 2 + ["Test Knight"])
+extra(g, 1, "Test Pyroclasm", "Sorcery", "{1}{R}")
+setup(g, 0, bf=["Test Bear"] * 3)
+bot_turn(g, code)
+ck(card(g, 0, "Test Bear") is None and card(g, 1, "Test Knight") is not None,
+   "Pyroclasm: 2 Schaden räumt die Bären ab, der eigene 3/4-Ritter bleibt", logs(g, 12))
+
+code, g = table()
+setup(g, 1, bf=["Mountain"] * 2 + ["Test Bear"] * 2)
+extra(g, 1, "Test Pyroclasm", "Sorcery", "{1}{R}")
+setup(g, 0, bf=["Test Knight"])
+bot_turn(g, code)
+ck(card(g, 1, "Test Pyroclasm", "hand") is not None, "Pyroclasm bleibt auf der Hand, wenn nur eigene Kreaturen sterben", logs(g, 8))
+
+code, g = table()
+setup(g, 1, bf=["Mountain"] + ["Plains"] * 4)
+extra(g, 1, "Test Blasphemy", "Sorcery", "{8}{R}")
+setup(g, 0, bf=["Test Ogre", "Test Drake", "Test Knight", "Test Bear"])
+bot_turn(g, code)
+ck(card(g, 1, "Test Blasphemy", "gy") is not None and not any("Creature" in g["cards"][x]["t"] for x in g["seats"][0]["z"]["bf"]),
+   "Blasphemous Act: kostet 4 weniger (4 Kreaturen) und wird mit 5 Mana gewirkt", logs(g, 12))
+
+code, g = table()
+setup(g, 1, bf=["Swamp"] * 5 + ["Test Bear"])
+extra(g, 1, "Test Plague Wind", "Sorcery", "{4}{B}")
+setup(g, 0, bf=["Test Ogre", "Test Bear"])
+bot_turn(g, code)
+L = logs(g, 12)
+ck(card(g, 0, "Test Ogre") is None and card(g, 1, "Test Bear") is not None and any("(nur bei den Gegnern)" in t for t in L),
+   "Plague Wind trifft nur die Kreaturen der Gegner", L)
+
+code, g = table()
+setup(g, 1, bf=["Swamp"] * 2 + ["Test Elf"])
+extra(g, 1, "Test Shrivel", "Sorcery", "{1}{B}")
+setup(g, 0, bf=["Test Elf"] * 3)
+extra(g, 0, "Test Viper", "Creature — Snake", "{1}{G}", "bf")
+bot_turn(g, code)
+ck(card(g, 1, "Test Shrivel", "gy") is not None and card(g, 0, "Test Viper") is None, "-1/-1 bis Ende des Zuges tötet die 1/1-Kreaturen",
+   logs(g, 12))
+
+for life, want in ((40, False), (8, True)):
+    code, g = table()
+    setup(g, 1, hand=["Test Wrath"], bf=["Plains"] * 4 + ["Test Knight"])
+    setup(g, 0, bf=["Test Ogre", "Test Bear"])
+    g["seats"][1]["life"] = life
+    bot_turn(g, code)
+    ck((card(g, 1, "Test Wrath", "hand") is None) == want,
+       f"Wrath bei {life} Leben: {'gewirkt (in Gefahr)' if want else 'nicht gewirkt (nicht in Gefahr, verliert selbst viel)'}", logs(g, 8))
+
+code, g = table()
+setup(g, 1, hand=["Test Terminate"], bf=["Swamp", "Mountain"])
+setup(g, 0, bf=["Test Knight"])
+pb = extra(g, 0, "Test Plaguebearer", "Creature — Phyrexian Zombie", "{1}{B}", "bf")
+ck(M.ot_bot_card_threat(g, pb) > M.ot_bot_card_threat(g, card(g, 0, "Test Knight")), "Infect-Kreatur gilt als gefährlicher als ein 3/4-Ritter",
+   (M.ot_bot_card_threat(g, pb), M.ot_bot_card_threat(g, card(g, 0, "Test Knight"))))
+g["seats"][1]["bot_atk"] = g.get("tn", 0) + 1  # Entfernung als Spontanzauber nach dem eigenen Angriff
+bot_turn(g, code)
+ck(card(g, 0, "Test Plaguebearer") is None and card(g, 0, "Test Knight") is not None, "Entfernung trifft die gefährlichste Karte (Infect)",
+   logs(g, 10))
+
+
+def table3():
+    """Mensch (Platz 0), Computer (Platz 1) und ein zweiter Computer (Platz 2); Partie läuft."""
+    code = M.ot_create(HUMAN, "Mensch", 3, 40, 0)["code"]
+    act(code, "deck", kind="precon", id=MECH)
+    act(code, "ready")
+    act(code, "addbot", id=MECH)
+    act(code, "addbot", id=MECH)
+    act(code, "start")
+    g = M.OT[code]
+    while g["status"] == "mull":
+        act(code, "keep")
+        if g["seats"][0]["bottom"]:
+            act(code, "bottom", id=g["seats"][0]["z"]["hand"][0])
+    g["active"], g["phase"], g["prompts"], g["stack"] = 0, "main1", [], []
+    for x in g["seats"]:
+        x["life"] = 40
+    return code, g
+
+
+def atk_target(g):
+    return next((p["to"] for p in g["prompts"] if p["kind"] == "attack" and p["from"] == 1), None)
+
+
+code, g = table3()
+setup(g, 1, bf=["Test Ogre"])
+setup(g, 0, bf=["Test Brute", "Test Brute", "Test Knight", "Test Drake"] + ["Plains"] * 5)
+setup(g, 2)
+for x in g["seats"][0]["z"]["bf"]:
+    g["cards"][x]["tap"] = True  # Angriff gefahrlos gegen beide
+g["seats"][0]["life"], g["seats"][2]["life"] = 40, 30
+g["tn"] = g.get("tn", 0) + 1
+g["active"], g["phase"] = 1, "main1"
+M.ot_bot_run(g, code)
+ck(atk_target(g) == 0 and any("als Angriffsziel: größte Bedrohung." in t for t in logs(g, 20)),
+   "Mehrspieler: Angriff auf den gefährlichsten Gegner, nicht auf den mit den wenigsten Leben", (atk_target(g), logs(g, 10)))
+
+code, g = table3()
+setup(g, 1, bf=["Test Ogre"])
+setup(g, 0, bf=["Test Brute", "Test Brute", "Test Knight", "Test Drake"])
+setup(g, 2)
+for x in g["seats"][0]["z"]["bf"]:
+    g["cards"][x]["tap"] = True
+g["seats"][2]["life"] = 3
+g["tn"] = g.get("tn", 0) + 1
+g["active"], g["phase"] = 1, "main1"
+M.ot_bot_run(g, code)
+ck(atk_target(g) == 2 and any("Angriff ist wohl tödlich." in t for t in logs(g, 20)), "tödlicher Angriff geht vor Bedrohung",
+   (atk_target(g), logs(g, 10)))
+
+code, g = table3()
+setup(g, 0, bf=["Test Bear"])
+setup(g, 2, bf=["Test Bear"])
+t0, t2 = M.ot_bot_threat(g, 1, 0), M.ot_bot_threat(g, 1, 2)
+g["seats"][1]["hitby"] = {"0": 6}
+ck(M.ot_bot_threat(g, 1, 0) > t2 and t0 == t2, "wer den Computer angegriffen hat, gilt als gefährlicher", (t0, t2, M.ot_bot_threat(g, 1, 0)))
+
 sys.exit(1 if ck.done() else 0)

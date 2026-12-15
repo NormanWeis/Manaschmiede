@@ -11,7 +11,7 @@ python tests/alle.py              # alle Tests, Rückgabewert 0 = alles ok
 python tests/test_tisch.py        # Online-Tisch: Stapel, Phasen, Computer-Gegner, Massenentfernung
 python tests/test_sieg.py         # Sieg-Animation: entscheidende Kreatur, Commander bei Aufgabe, ohne Wertung, Gift (Infect/Toxic), Mill, Lebensverlust, Sieg durch Kartentext
 python tests/test_deckbau.py      # Ersatzsuche mit Filtern, „Deck auffüllen“ aus der Wunschliste
-python tests/test_computer.py     # Computer-Gegner: Tapländer, Bedrohlich, „*“, Auslöser, Planeswalker (auch angreifen), Zauber, Auren, Ausrüstung, Reaktionen, Morph, Ixidron, Auslöser beim Wirken, Mill, Landfall, Anthems, leere Bibliothek, Kampf-/Endsegment-Auslöser, Kostensenkung, Tapp-Auslöser bei jedem Tappen
+python tests/test_computer.py     # Computer-Gegner: Tapländer, Bedrohlich, „*“, Auslöser, Planeswalker (auch angreifen), Zauber, Auren, Ausrüstung, Reaktionen, Morph, Ixidron, Auslöser beim Wirken, Mill, Landfall, Anthems, leere Bibliothek, Kampf-/Endsegment-Auslöser, Kostensenkung, Tapp-Auslöser bei jedem Tappen, Bedrohung und Angriffsziel im Mehrspieler, Zielwahl, Massenentfernung (Schaden, -N/-N, nur Gegner)
 python tests/test_computer_duelle.py  # ganze Partien gegen den Computer mit Regelprüfung jeder seiner Aktionen
 ```
 

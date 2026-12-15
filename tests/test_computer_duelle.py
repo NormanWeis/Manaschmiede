@@ -449,6 +449,14 @@ def check_bot(before, after):
                 ml = re.match(r"([A-Z][a-z]+(?: and [a-z]+)?) spells you cast cost \{(\d+)\} less to cast( for each experience counter you have)?\.$", ln.strip())
                 if ml and any(k.capitalize() in typ for k in ml.group(1).lower().split(" and ")):
                     less += int(ml.group(2)) * (STATE.get("exp", 0) if ml.group(3) else 1)
+        ms_ = re.search(r"This spell costs \{(\d+)\} less to cast for each creature on the battlefield\.", info.get("text", ""))
+        if ms_:  # eigene Kostensenkung (Blasphemous Act, Version 86): Kreaturen beim Wirken; vorher oder danach abgeräumt
+            cre = lambda x: x.get("fd") or "Creature" in (x.get("t") or "")
+            n_before = sum(1 for s_ in before["seats"] for x in s_["bf"] if cre(x))
+            old_ids = {x["id"] for s_ in before["seats"] for z_ in ("gy", "ex", "cz") for x in s_.get(z_, [])}
+            n_after = sum(1 for s_ in after["seats"] for x in s_["bf"] if cre(x)) + \
+                sum(1 for s_ in after["seats"] for z_ in ("gy", "ex", "cz") for x in s_.get(z_, []) if cre(x) and x["id"] not in old_ids)
+            less += int(ms_.group(1)) * max(n_before, n_after)
         if not can_pay(cost, tax - less, sources):
             note("regel", f"{nm} wirkt {name} ({cost}{' + Steuer ' + str(tax) if tax else ''}) ohne ausreichendes Mana: bezahlt mit {paid or 'nichts'}.")
         # Zeitpunkt: nur im eigenen Zug in einer Hauptphase (außer Spontanzauber / Aufblitzen)
