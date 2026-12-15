@@ -1,3 +1,4 @@
+^Getappte Länder: ([0-9]+)$	Tapped lands: $1
 ^(.+) deckt (.+) auf \(Megamorph (\{.+?\}), bezahlt mit (.+), \+1/\+1-Marke\)\.$	$1 turns $2 face up (megamorph $3, paid with $4, +1/+1 counter).
 ^(.+) deckt (.+) auf \(Megamorph (\{.+?\}), \+1/\+1-Marke\)\.$	$1 turns $2 face up (megamorph $3, +1/+1 counter).
 ^(.+) deckt (.+) auf \((Morph|Disguise|Megamorph) (\{.+?\}), bezahlt mit (.+)\)\.$	$1 turns $2 face up ($3 $4, paid with $5).
