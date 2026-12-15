@@ -1,3 +1,18 @@
+^(.+) bekommt 1 Giftmarke, jetzt (\d+)\.$	$1 gets 1 poison counter, now $2.
+^(.+) bekommt (\d+) Giftmarken, jetzt (\d+)\.$	$1 gets $2 poison counters, now $3.
+^Infect/Wither \((.+)\): Schaden an Kreaturen als −1/−1-Marken, bitte selbst setzen\.$	Infect/wither ($1): damage to creatures is dealt as −1/−1 counters, please add them yourself.
+^(.+) gewinnt die Partie durch den Text von (.+)\.$	$1 wins the game through the text of $2.
+^(.+) scheidet aus \(Sieg durch Kartentext\)\. (.+) ist am Zug\.$	$1 is out (win by card text). It's $2's turn.
+^(.+) scheidet aus \(Sieg durch Kartentext\)\.$	$1 is out (win by card text).
+^Entscheidendes Gift: (.+) von (.+)\.$	Decisive poison: $1 of $2.
+^Entscheidendes Gift: (.+)\.$	Decisive poison: $1.
+^Zuletzt in den Friedhof gelegt durch (.+) von (.+)\.$	Last milled by $1 of $2.
+^Zuletzt in den Friedhof gelegt durch (.+)\.$	Last milled by $1.
+^Entscheidender Lebensverlust: (.+) von (.+)\.$	Decisive life loss: $1 of $2.
+^Entscheidender Lebensverlust: (.+)\.$	Decisive life loss: $1.
+^(.+): (.+) gewinnt durch Kartentext\.$	$1: $2 wins by card text.
+^(.+) konnte keine Karte mehr ziehen\.$	$1 could not draw a card anymore.
+^(.+): Gewinnst du laut Kartentext die Partie \(z\. B\. Thassa’s Oracle, Laboratory Maniac\)\? Alle anderen scheiden dann aus\.$	$1: Does this card's text win you the game (e.g. Thassa’s Oracle, Laboratory Maniac)? All other players are then out.
 ^(.+): bekommt 1 (.+)-Marke, jetzt (\d+)\.$	$1: gets 1 $2 counter, now $3.
 ^(.+): bekommt (\d+) (.+)-Marken, jetzt (\d+)\.$	$1: gets $2 $3 counters, now $4.
 ^(.+): (.+) bekommt eine Erfahrungsmarke \(jetzt (\d+)\)\.$	$1: $2 gets an experience counter (now $3).

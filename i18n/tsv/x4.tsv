@@ -413,3 +413,5 @@ Der Computer übernimmt einen Platz mit einem Precon oder einem deiner gespeiche
 Oder eines deiner Decks:	Or one of your decks:
 🤖 Computer mit diesem Deck	🤖 Computer with this deck
 Der Computer übernimmt einen Platz mit einem Precon oder einem deiner gespeicherten Decks: Er spielt Länder und bleibende Karten, wirkt seinen Commander, greift an, blockt und beantwortet Fragen. Einfache Kartentexte (Karten ziehen, Token, Schaden, Entfernung, Mill, Planeswalker, Auslöser beim Wirken und im Kampf) führt er selbst aus; alles andere meldet er im Protokoll zum Selbst-Ausführen.	The computer takes a seat with a precon or one of your saved decks: it plays lands and permanents, casts its commander, attacks, blocks and answers questions. It carries out simple card texts itself (drawing cards, tokens, damage, removal, mill, planeswalkers, cast and combat triggers); everything else it posts in the log for you to carry out.
+🏆 Gewinnt durch Kartentext …	🏆 Wins by card text …
+Für Karten mit „You win the game“	For cards with “You win the game”

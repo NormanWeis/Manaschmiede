@@ -699,6 +699,21 @@ ck(asc["cnt"] == 1 and any(t.startswith("Test Ascension: bekommt 1 Quest-Marke")
 asc["cnt"] = 7
 ck(M.ot_bot_pt(g, card(g, 1, "Test Emmara")) == (5, 8), "Beastmaster ab 7 Quest-Marken: +5/+5", M.ot_bot_pt(g, card(g, 1, "Test Emmara")))
 
+# Version 85: „becomes tapped“ auch außerhalb des Angriffs (Normans Hinweis), nicht beim Enttappen
+code, g = table()
+setup(g, 1, bf=["Test Emmara"])
+setup(g, 0)
+g["active"] = 1
+bc, em = g["seats"][1]["client"], card(g, 1, "Test Emmara")
+n0 = len(g["seats"][1]["z"]["bf"])
+M.ot_act(code, bc, "tap", {"id": em["id"]}, 0, M.db)
+ck(len(g["seats"][1]["z"]["bf"]) == n0 + 1 and any(t.startswith("Test Emmara: Computer erzeugt 1 × Token Soldier") for t in logs(g, 10)),
+   "„becomes tapped“: Tappen durch einen Effekt (nicht im Angriff) löst aus", logs(g, 6))
+M.ot_act(code, bc, "tap", {"id": em["id"]}, 0, M.db)  # enttappen
+ck(len(g["seats"][1]["z"]["bf"]) == n0 + 1, "Enttappen löst nicht aus", logs(g, 4))
+bot_turn(g, code)
+ck(sum(t.startswith("Test Emmara: Computer erzeugt") for t in logs(g, 40)) == 2, "beim Angriff genau einmal ausgelöst", logs(g, 20))
+
 code, g = table()
 setup(g, 1, hand=["Test Bear"], bf=["Test Ranger", "Forest", "Forest"])
 setup(g, 0)

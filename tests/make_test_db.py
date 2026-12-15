@@ -100,6 +100,9 @@ CARDS = [
      "As long as this enchantment has seven or more quest counters on it, creatures you control get +5/+5.", "G", ""),
     ("Test Ranger", "{3}{G}", "Creature — Human Knight", "Whenever another creature you control enters, put a +1/+1 counter on that "
      "creature and a +1/+1 counter on this creature.", "G", "2/2"),
+    # Version 85: Gift im Kampf (nur in der Datenbank, in keinem Deck – Tests erzeugen sie als Token gleichen Namens)
+    ("Test Plaguebearer", "{1}{B}", "Creature — Phyrexian Zombie", "Infect", "B", "3/3"),
+    ("Test Viper", "{1}{G}", "Creature — Snake", "Toxic 2", "G", "1/1"),
 ]
 LOYALTY = {"Test Walker": "3", "Test Archmage": "5"}
 COMMANDERS = [

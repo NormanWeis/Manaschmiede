@@ -80,4 +80,79 @@ code = table()
 act(code, A, "end", winner=-1)
 ck(view(code, A).get("finale") is None, "ohne Wertung keine Sieg-Animation")
 
+# ---- Version 85: Siegarten
+
+
+def token(code, who, name):
+    act(code, who, "token", name=name, type="Creature")
+    return [c for c in view(code, who)["seats"][cl.index(who)]["bf"] if c["n"] == name][-1]
+
+
+def fight(code, att, dfd, me, cid, p):
+    r = act(code, att, "attack", target=1 - me, atk=[{"id": cid, "p": p}])
+    ck(not r.get("error"), "Angriff angenommen", r.get("error"))
+    for _ in range(6):
+        if not answer_all(code):
+            break
+
+
+# 4) Infect: Kampfschaden als Giftmarken, 10 Gift -> Sieg mit Gift-Animation und der Infect-Kreatur
+code = table()
+v = view(code, A); me = v["active"]; att, dfd = cl[me], cl[1 - me]
+pb = token(code, att, "Test Plaguebearer")
+act(code, dfd, "poison", d=8)
+fight(code, att, dfd, me, pb["id"], 3)
+v = view(code, A); f = v.get("finale") or {}
+ck(v["seats"][1 - me]["life"] == 40 and v["seats"][1 - me]["poison"] == 11, "Infect: kein Lebensverlust, 3 Giftmarken",
+   (v["seats"][1 - me]["life"], v["seats"][1 - me]["poison"]))
+ck(v["status"] == "done" and f.get("fx") == "poison" and f.get("n") == "Test Plaguebearer" and f.get("why") == "10 Giftmarken",
+   "Sieg durch Gift: Animation zeigt die Infect-Kreatur", f)
+
+# 5) Toxic 2: normaler Schaden plus 2 Giftmarken
+code = table()
+v = view(code, A); me = v["active"]; att, dfd = cl[me], cl[1 - me]
+vp = token(code, att, "Test Viper")
+fight(code, att, dfd, me, vp["id"], 1)
+v = view(code, A)
+ck(v["seats"][1 - me]["life"] == 39 and v["seats"][1 - me]["poison"] == 2, "Toxic 2: 1 Schaden und 2 Giftmarken",
+   (v["seats"][1 - me]["life"], v["seats"][1 - me]["poison"]))
+ck(any(x[2].endswith("bekommt 2 Giftmarken, jetzt 2.") for x in v["log"][-6:]), "Protokoll nennt die Giftmarken")
+
+# 6) Leere Bibliothek: Mill-Animation
+code = table()
+v = view(code, A); me = v["active"]; att, dfd = cl[me], cl[1 - me]
+for _ in range(5):
+    act(code, dfd, "mill", n=30)
+act(code, dfd, "draw", n=1)
+v = view(code, A); f = v.get("finale") or {}
+ck(v["status"] == "done" and v["winner"] == me and f.get("fx") == "mill" and f.get("why") == "leere Bibliothek" and f.get("n"),
+   "Sieg durch leere Bibliothek: Mill-Animation mit Quelle", f)
+
+# 7) Lebensverlust ohne Kampf: Lebens-Animation (Quelle ersatzweise der Commander des Spielers am Zug)
+code = table()
+v = view(code, A); me = v["active"]; att, dfd = cl[me], cl[1 - me]
+act(code, dfd, "life", d=-40)
+v = view(code, A); f = v.get("finale") or {}
+ck(v["status"] == "done" and f.get("fx") == "life" and f.get("kind") == "src" and f.get("by") == v["seats"][me]["name"],
+   "Sieg durch Lebensverlust ohne Kampf: Lebens-Animation", f)
+
+# 8) Sieg durch Kartentext
+code = table()
+v = view(code, A); me = v["active"]; att, dfd = cl[me], cl[1 - me]
+other = [x for x in act(code, dfd, "search")["peek"] if "Creature" in x["t"]][0]
+act(code, dfd, "move", id=other["id"], to="bf")
+r = act(code, att, "wincard", id=other["id"])
+ck(bool(r.get("error")), "fremde Karte wird abgelehnt", r.get("error"))
+oc = [x for x in act(code, att, "search")["peek"] if "Creature" in x["t"]][0]
+act(code, att, "move", id=oc["id"], to="bf")
+act(code, att, "wincard", id=oc["id"])
+v = view(code, A); f = v.get("finale") or {}
+ck(v["status"] == "done" and v["winner"] == me and f.get("fx") == "alt" and f.get("n") == oc["n"] and f.get("why") == "Sieg durch Kartentext",
+   "Sieg durch Kartentext: Animation zeigt diese Karte", f)
+
+# 9) Aufgabe: ruhige Variante
+code = table()
+act(code, B, "concede")
+ck((view(code, A).get("finale") or {}).get("fx") == "concede", "Aufgabe: Variante „concede“")
+
 sys.exit(1 if ck.done() else 0)
