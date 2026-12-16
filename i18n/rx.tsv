@@ -1,3 +1,7 @@
+^Größtes Risiko außerhalb der Reserved List: (.+) \(([\d.,]+) €\)\.$	Biggest risk outside the Reserved List: $1 ($2 €).
+^🔒 Reserved List – wird nie nachgedruckt \((\d+)\)$	🔒 Reserved List – never reprinted ($1)
+^⚠ Hohes Nachdruckrisiko \((\d+)\)$	⚠ High reprint risk ($1)
+^Normales Risiko \((\d+)\)$	Normal risk ($1)
 ^(.+): (.+) darf in diesem Zug (\d+) zusätzliches Land spielen\.$	$1: $2 may play $3 additional land this turn.
 ^(.+): (.+) darf in diesem Zug (\d+) zusätzliche Länder spielen\.$	$1: $2 may play $3 additional lands this turn.
 ^(.+): (.+) opfert (\d+) Kreaturen? eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices $3 creature(s) of their choice (rule 701.21a) – please do it yourself.

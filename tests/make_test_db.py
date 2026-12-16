@@ -263,6 +263,8 @@ def main(path):
                      int(n not in BANNED), int(n in ("Biorhythm",) or (n, m, t, tx, ci, pt) in REAL_GC[:7]), legend, 0.1 + i / 10, "", "", ""))
         if pt or n in LOYALTY:
             con.execute("INSERT INTO card_stats VALUES(?,?,?)", (n, pt, LOYALTY.get(n, "")))
+    con.execute("CREATE TABLE card_reserved(name TEXT PRIMARY KEY)")  # Reserved List (Nachdruckrisiko)
+    con.execute("INSERT INTO card_reserved VALUES('Mox Diamond')")
     con.execute("CREATE TABLE card_banned(name TEXT PRIMARY KEY)")
     con.executemany("INSERT INTO card_banned VALUES(?)", [(n,) for n in BANNED])
     con.executescript("""CREATE TABLE precons(id INTEGER PRIMARY KEY, name TEXT, set_name TEXT, release_date TEXT, commander TEXT, color_identity TEXT);

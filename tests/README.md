@@ -14,6 +14,7 @@ python tests/test_deckbau.py      # Ersatzsuche mit Filtern, „Deck auffüllen�
 python tests/test_manifest.py     # verdeckte Karten mit 3 Spielern: Manifest, Manifest Dread, verdeckt angreifen/blocken, nichts verrät den Namen
 python tests/test_morph.py        # Morph, Megamorph, Disguise, Cloak mit 3 Spielern: verdeckt für {3}, Aufdecken, Ward {2}, Auslöser
 python tests/test_brackets.py     # Brackets nach dem Update vom 14.12.2026, Game-Changer-Kategorien, Bannliste, Suchfilter „Status“
+python tests/test_preise.py       # Nachdruckrisiko im Preisbereich: Reserved List, hohes und normales Risiko
 python tests/test_tischbild.py    # Übersicht am Tisch: Stapelkarte zur Rückfrage, getappte Länder, neue Seitenteile ohne Backslash
 python tests/test_faehigkeiten.py # Fähigkeiten-Auswahl (Regel 702), Farbidentität in der Deckansicht, Arena-Export doppelseitiger Karten
 python tests/test_cmdschaden.py   # Commander-Schaden je Commander getrennt (Commander-Paare, Regel 903.10a)
