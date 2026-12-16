@@ -159,6 +159,15 @@ CARDS = [
     ("Test Wither", "{1}{B}", "Sorcery", "Target creature gets -3/-3 until end of turn.", "B", ""),
     ("Test Harvest", "{2}{G}", "Sorcery", "Draw a card for each creature you control.", "G", ""),
     ("Test Swarm", "{3}{G}", "Sorcery", "Create X 1/1 green Insect creature tokens, where X is the number of lands you control.", "G", ""),
+    ("Test Raise", "{B}", "Sorcery", "Return target creature card from your graveyard to your hand.", "B", ""),
+    ("Test Zombify", "{3}{B}", "Sorcery", "Return target creature card from your graveyard to the battlefield.", "B", ""),
+    ("Test Ramp", "{1}{G}", "Sorcery", "Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.", "G", ""),
+    ("Test Cultivate", "{2}{G}", "Sorcery", "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.", "G", ""),
+    ("Test Unsummon", "{U}", "Sorcery", "Return target creature to its owner's hand.", "U", ""),
+    ("Test Edict", "{1}{B}", "Sorcery", "Each opponent sacrifices a creature.", "B", ""),
+    ("Test Surveil", "{1}{U}", "Sorcery", "Surveil 2. Draw a card.", "U", ""),
+    ("Test Bloom", "{1}{G}", "Sorcery", "Proliferate. Draw a card.", "G", ""),
+    ("Test Slay", "{1}{B}{B}", "Sorcery", "Destroy target creature or planeswalker. This spell can't be countered.", "B", ""),
 ]
 # Echte Namen nur als Platzhalter für die Game-Changer-Liste vom 14.12.2026 (Text erfunden, nicht in Decks).
 REAL_GC = [

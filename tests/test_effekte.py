@@ -123,7 +123,7 @@ ck(M.ot_fx_counting(g, 1, c0, "Create X 1/1 green Insect creature tokens, where 
 ck(M.ot_fx_modal(g, 1, c0, "Draw a card.") is None, "kein modaler Text")
 md = M.ot_fx_modal(g, 1, c0, "Choose three. You may choose the same mode more than once.\n• Draw a card.\n• Counter target spell.")
 ck(md and md[1] == [0, 0, 0], "derselbe Modus dreimal, wenn erlaubt (700.2d)", md)
-ck(M.ot_fx_modal(g, 1, c0, "Choose one —\n• Counter target spell.\n• Return target permanent to its owner's hand.") == ("", []),
+ck(M.ot_fx_modal(g, 1, c0, "Choose one —\n• Counter target spell.\n• Exile target player's graveyard.") == ("", []),
    "kein bekannter Modus: nicht wirken")
 
 # Charm: zerstört die Verzauberung des Gegners
@@ -209,6 +209,76 @@ new(g, 1, "Test Swarm", "hand")
 L = run(g, code)
 ck(sum(1 for x in Z(g, "bf") if "Insect" in g["cards"][x]["n"]) == 5, "Swarm: fünf Länder, fünf Insekten", L)
 
+# ---- Version 97: Friedhof, Bibliothek, Zurückschicken, Opfern, Surveil, Proliferate
+code, g = setup(["Swamp"])
+d = new(g, 1, "Test Dragon", "gy"); new(g, 1, "Test Bear", "gy")
+new(g, 1, "Test Raise", "hand")
+L = run(g, code)
+ck(len(Z(g, "hand")) == 1 and any("aus dem Friedhof auf die Hand" in l for l in L), "Raise: eine Kreatur zurück auf die Hand", L)
+code, g = setup(["Swamp"] * 4)
+d = new(g, 1, "Test Herald", "gy")
+new(g, 1, "Test Zombify", "hand")
+L = run(g, code)
+ck(d["id"] in Z(g, "bf") and sum(1 for x in Z(g, "bf") if "Zombie" in g["cards"][x]["n"] and x != d["id"]) == 2,
+   "Zombify: Herold kommt zurück, sein Auslöser beim Betreten erzeugt zwei Zombies", L)
+code, g = setup(["Swamp"] * 4)
+c = new(g, 1, "Test Zombify", "hand")
+run(g, code)
+ck(c["id"] in Z(g, "hand"), "Zombify ohne Kreatur im Friedhof bleibt auf der Hand")
+
+code, g = setup(["Forest"] * 2)
+new(g, 1, "Forest", "bf"); [new(g, 1, n, "lib") for n in ("Island", "Forest")]
+new(g, 1, "Test Ramp", "hand")
+L = run(g, code)
+ck(any("aus der Bibliothek getappt aufs Spielfeld" in l and "Forest" not in l for l in L), "Ramp: seltenere Grundlandart getappt aufs Spielfeld", L)
+ck(any("mischt die Bibliothek" in l for l in L), "danach gemischt", L)
+code, g = setup(["Forest"] * 3)
+[new(g, 1, n, "lib") for n in ("Island", "Plains")]
+new(g, 1, "Test Cultivate", "hand")
+L = run(g, code)
+ck(sum("aus der Bibliothek getappt aufs Spielfeld" in l for l in L) == 1 and sum("aus der Bibliothek auf die Hand" in l for l in L) == 1,
+   "Cultivate: eins aufs Spielfeld, eins auf die Hand", L)
+
+code, g = setup(["Island"])
+o = new(g, 0, "Test Dragon", "bf")
+new(g, 1, "Test Unsummon", "hand")
+L = run(g, code)
+ck(o["id"] in H(g, "hand"), "Unsummon: Drache zurück auf die Hand des Besitzers", L)
+
+code, g = setup(["Swamp"] * 2)
+new(g, 0, "Test Bear", "bf")
+new(g, 1, "Test Edict", "hand")
+L = run(g, code)
+ck(any("Mensch opfert eine Kreatur eigener Wahl (Regel 701.21a)" in l for l in L), "Edikt: der Mensch wählt selbst", L)
+code, g = setup([])
+w1, w2 = new(g, 0, "Test Dragon", "bf"), new(g, 0, "Test Bear", "bf")
+c = new(g, 1, "Test Edict", "gy")
+g["seats"][0]["bot"] = True
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, c, "Each opponent sacrifices a creature.")
+g["seats"][0]["bot"] = False
+ck(w2["id"] in H(g, "gy") and w1["id"] in H(g, "bf"), "Edikt gegen einen Computer: er opfert seine schwächste Kreatur")
+code, g = setup(["Swamp"] * 2)
+c = new(g, 1, "Test Edict", "hand")
+run(g, code)
+ck(c["id"] in Z(g, "hand"), "Edikt ohne gegnerische Kreatur bleibt auf der Hand")
+
+code, g = setup(["Island"] * 2)
+new(g, 1, "Test Surveil", "hand")
+L = run(g, code)
+ck(any("überwacht 2" in l for l in L), "Surveil ausgeführt", L)
+code, g = setup(["Forest"] * 2)
+b = new(g, 1, "Test Bear", "bf"); b["cnt"] = 1
+new(g, 1, "Test Bloom", "hand")
+L = run(g, code)
+ck(b["cnt"] == 2, "Proliferate: Bär bekommt eine weitere Marke", L)
+
+code, g = setup(["Swamp"] * 3)
+o = new(g, 0, "Test Dragon", "bf")
+new(g, 1, "Test Slay", "hand")
+L = run(g, code)
+ck(o["id"] in H(g, "gy"), "„creature or planeswalker“ und „can't be countered“ verstanden", L)
+
 # Seite: Anzeige „bis Zugende“ ohne Backslash, übersetzt
 import base64, json, re, zlib
 i = M.PAGE.index("if(c.eot){")
@@ -216,7 +286,12 @@ ck("\\" not in M.PAGE[i:i + 300], "Client-Anzeige ohne Backslash")
 src = open(os.path.join(ROOT, "server", "commander_db.py"), encoding="utf-8").read()
 EN = json.loads(zlib.decompress(base64.b64decode(re.search(r'I18N_Z = "([^"]*)"', src).group(1))))
 rx = [re.compile(p) for p, _ in EN["r"]]
-for t in ("Test Pump: Test Bear bekommt +3/+3 bis Zugende.", "+3/+3 bis Zugende", "Trample bis Zugende", "Computer wählt für Test Charm: Draw a card. (Regel 700.2a)."):
+for t in ("Test Raise: Computer nimmt Test Dragon aus dem Friedhof auf die Hand.", "Test Zombify: Computer holt Test Herald aus dem Friedhof aufs Spielfeld.",
+          "Test Ramp: Computer legt Island aus der Bibliothek getappt aufs Spielfeld.", "Test Cultivate: Computer nimmt Plains aus der Bibliothek auf die Hand.",
+          "Test Ramp: Computer mischt die Bibliothek.", "Test Edict: Mensch opfert eine Kreatur eigener Wahl (Regel 701.21a) – bitte selbst ausführen.",
+          "Test Edict: Computer opfert Test Bear.", "Test Surveil: Computer überwacht 2: 0 in den Friedhof, 2 bleiben oben.",
+          "Test Bloom: Computer vermehrt Marken: Test Bear.", "Test Ramp: kein Grundland in der Bibliothek.", "Test Edict: kein Gegner mit passender Karte.",
+          "Test Pump: Test Bear bekommt +3/+3 bis Zugende.", "+3/+3 bis Zugende", "Trample bis Zugende", "Computer wählt für Test Charm: Draw a card. (Regel 700.2a)."):
     ck(t in EN["t"] or any(r.match(t) for r in rx), "übersetzt: " + t)
 
 sys.exit(1 if ck.done() else 0)

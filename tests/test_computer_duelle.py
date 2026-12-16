@@ -71,6 +71,8 @@ def attached(c):
 
 
 def kw(c, word):
+    if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", [])):
+        return True
     if not c.get("fd") and re.search(r"(^|\n|, )" + word + r"\b", T(c).get("text", ""), re.I):
         return True
     return any(re.search(r"\b" + word + r"\b", m.group(1), re.I) for a in attached(c)
@@ -125,7 +127,8 @@ def pt(c):
         for mb in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature gets ([+-]\d+)/([+-]\d+)", T(a).get("text", "").split("\n//\n")[0]):
             bp, bt = bp + int(mb.group(1)), bt + int(mb.group(2))
     ap, at = anthem(c)
-    return max(0, p + k + bp + ap), max(0, t + k + bt + at)
+    e = c.get("eot") or {}  # bis Zugende (Version 96), steht auch im Protokoll („bekommt +2/+2 bis Zugende“)
+    return max(0, p + k + bp + ap + e.get("p", 0)), max(0, t + k + bt + at + e.get("t", 0))
 
 
 ANTHEM = re.compile(r"(?:^|\n)(Other )?((?:(?:White|Blue|Black|Red|Green) )?)(creature tokens|creatures|[A-Z][a-z]+s) you control get \+(\d+)/\+(\d+)(?=[ .])")
@@ -419,6 +422,12 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mk.group(1))
         if text == f"{nm} zieht eine Karte (Cycling)." and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
+        if re.match(r".+: " + re.escape(nm) + r" (?:legt .+ aus der Bibliothek (?:getappt )?aufs Spielfeld|nimmt .+ aus der Bibliothek auf die Hand)\.$", text) \
+                and on_turn == nm:  # Ländersuche (Rampant Growth, Cultivate, Solemn Simulacrum)
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
+        msv = re.match(r".+: " + re.escape(nm) + r" überwacht \d+: (\d+) in den Friedhof", text)
+        if msv and on_turn == nm:  # Surveil: Karten in den Friedhof
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(msv.group(1))
         akw = alt_note(new_log, li, B)
         mfe = re.match(re.escape(nm) + r" legt eine Karte verdeckt ins Exil(?: \(bezahlt mit (.+)\))?\.$", text)
         if mfe and akw == "Foretell":  # Regel 702.143a: im eigenen Zug {2} zahlen
