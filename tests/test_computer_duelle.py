@@ -429,6 +429,11 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Manifest/Cloak: oberste Karte verdeckt aufs Spielfeld
         if re.match(r".+: Cascade – " + re.escape(nm) + r" legt \d+ Karten? ins Exil und wirkt (?!nichts davon)", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Cascade: die gewirkte Karte fehlt in der Bibliothek (Regel 702.85a)
+        mim = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? aus der Bibliothek ins Exil: (.+) \(spielbar bis", text)
+        if mim:  # Karten aus dem Exil spielbar (impulse draw): fehlen in der Bibliothek, dürfen aus dem Exil gespielt werden
+            if on_turn == nm:
+                STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mim.group(1))
+            STATE.setdefault("imp", set()).update(x.strip() for x in mim.group(2).split(", "))
         mbs = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? von der Hand oben auf die Bibliothek\.$", text)
         if mbs and on_turn == nm:  # Brainstorm: Karten zurück auf die Bibliothek
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mbs.group(1))
@@ -481,6 +486,8 @@ def check_bot(before, after):
             ftext = front(info, "text")
             if akw and not re.search(r"(?m)^" + akw + r"\b", ftext):
                 note("regel", f"{nm} nutzt {akw} für {name}, die Karte hat das Schlüsselwort nicht.")
+            elif zone_ == "ex" and not akw and name in STATE.get("imp", set()):
+                STATE["imp"].discard(name)  # aus dem Exil spielbar gemacht (impulse draw)
             elif zone_ in ("gy", "ex") and akw not in ALT_ZONE.get(zone_, ()):
                 note("regel", f"{nm} wirkt {name} {mzn.group(2)} ohne passende Kostenregel ({akw or 'keine'}).")
             elif akw:

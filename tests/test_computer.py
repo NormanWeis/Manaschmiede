@@ -462,7 +462,9 @@ bot_turn(g, code)
 L = logs(g, 20)
 ck(arch["cnt"] == 6 and any(t.startswith("Computer aktiviert Test Archmage: +1.") for t in L), "Teferi +1 wird aktiviert", (arch["cnt"], L[-6:]))
 ck("Test Archmage: Computer sieht sich die obersten 2 Karten der Bibliothek an, nimmt 1 auf die Hand und legt 1 unter die Bibliothek." in L
-   and len(g["seats"][1]["z"]["hand"]) == hand0 + 1 and len(g["seats"][1]["z"]["lib"]) == lib0 - 1,
+   and len(g["seats"][1]["z"]["hand"]) + sum(1 for t in L[max(i for i, t in enumerate(L) if t.startswith("Computer aktiviert Test Archmage")):]
+                                                    if t.startswith("Computer spielt ") and "bezahlt" not in t) == hand0 + 1
+   and len(g["seats"][1]["z"]["lib"]) == lib0 - 1,  # ein gezogenes Land darf er danach noch spielen (Version 100)
    "Teferi +1 wird ausgeführt: eine Karte auf die Hand, eine unter die Bibliothek", L[-6:])
 ck(not any("Bitte selbst ausführen – Test Archmage" in t for t in L), "Teferi +1 wird nicht mehr nur gemeldet", L[-6:])
 

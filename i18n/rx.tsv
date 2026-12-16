@@ -1,3 +1,5 @@
+^(.+): (.+) legt (\d+) Karten? aus der Bibliothek ins Exil: (.+) \(spielbar bis zum Ende des nächsten eigenen Zuges\)\.$	$1: $2 exiles $3 card(s) from the library: $4 (playable until the end of their next turn).
+^(.+): (.+) legt (\d+) Karten? aus der Bibliothek ins Exil: (.+) \(spielbar bis Zugende\)\.$	$1: $2 exiles $3 card(s) from the library: $4 (playable until end of turn).
 ^Storm: (\d+) Kopien? von (.+) \(Regel 702\.40a\) – bitte selbst ausführen\.$	Storm: $1 cop(ies) of $2 (rule 702.40a) – please carry out yourself.
 ^Storm: (\d+) Kopien? von (.+) \(Regel 702\.40a\)\.$	Storm: $1 cop(ies) of $2 (rule 702.40a).
 ^Rebound: (.+) kommt beim Auflösen ins Exil und kann zu Beginn des nächsten eigenen Zuges ohne Manakosten gewirkt werden \(Regel 702\.88a\)\.$	Rebound: $1 is exiled as it resolves and may be cast without paying its mana cost at the beginning of its owner's next turn (rule 702.88a).

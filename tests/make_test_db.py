@@ -176,6 +176,8 @@ CARDS = [
     ("Test Blood", "{B}{B}", "Sorcery", "Target player draws two cards and loses 2 life.", "B", ""),
     ("Test Brainstorm", "{U}", "Sorcery", "Draw three cards, then put two cards from your hand on top of your library in any order.", "U", ""),
     ("Test Explore", "{1}{G}", "Sorcery", "You may put a land card from your hand onto the battlefield. Draw a card.", "G", ""),
+    ("Test Impulse", "{1}{R}", "Sorcery", "Exile the top two cards of your library. Until the end of your next turn, you may play those cards.", "R", ""),
+    ("Test Glimpse", "{R}", "Instant", "Exile the top card of your library. You may play that card this turn.", "R", ""),
     ("Test Grapeshot", "{1}{R}", "Sorcery", "Test Grapeshot deals 1 damage to any target.\nStorm (When you cast this spell, copy it for each spell cast before it this turn. You may choose new targets for the copies.)", "R", ""),
     ("Test Rebound", "{2}{U}", "Sorcery", "Draw two cards.\nRebound (If you cast this spell from your hand, exile it as it resolves. At the beginning of your next upkeep, you may cast this card from exile without paying its mana cost.)", "U", ""),
     ("Test Cascader", "{3}{G}", "Creature — Beast", "Cascade (When you cast this spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)", "G", "3/3"),

@@ -387,6 +387,55 @@ cc = [x for x in H(g, "hand") if g["cards"][x]["n"] == "Test Cascader"][0]
 r = act(code, "play", id=cc, pay=[x for x in H(g, "bf")])
 ck(any("Cascade (1×)" in l[2] and "Bitte selbst ausführen" in l[2] for l in g["log"][L0:]), "Cascade beim Menschen: nur Hinweis", r)
 
+# ---- Version 100: Karten aus dem Exil spielen
+ck(M.ot_imp_rewrite("Exile the top two cards of your library. Until the end of your next turn, you may play those cards.") == "Impulse two next.",
+   "Kurzform: bis zum Ende des nächsten Zuges")
+ck(M.ot_imp_rewrite("Exile the top card of your library. You may play that card this turn.") == "Impulse one eot.", "Kurzform: nur dieser Zug")
+ck(M.ot_imp_rewrite("Exile the top three cards of your library. You may play cards exiled this way until the end of your next turn.")
+   == "Impulse three next.", "Kurzform: „cards exiled this way“")
+code, g = setup(["Mountain"] * 4)
+g["seats"][1]["bot_land"] = None
+ogre = new(g, 1, "Test Ogre", "lib")
+mtn = new(g, 1, "Mountain", "lib")
+new(g, 1, "Test Impulse", "hand")
+L = run(g, code)
+ck(any("Test Impulse: Computer legt 2 Karten aus der Bibliothek ins Exil: Mountain, Test Ogre (spielbar bis zum Ende des nächsten eigenen Zuges)." in l
+       for l in L), "Impulse: zwei Karten ins Exil, mit Dauer im Protokoll", L)
+ck(mtn["id"] in Z(g, "bf") and any("Computer spielt Mountain aus dem Exil." in l for l in L), "Land aus dem Exil gespielt", L)
+ck(ogre["id"] in Z(g, "bf") and any(l.startswith("Computer spielt Test Ogre aus dem Exil") for l in L), "Kreatur aus dem Exil gewirkt", L)
+
+code, g = setup(["Mountain"])
+x = new(g, 1, "Test Ogre", "ex")
+x["imp"] = {"o": 1, "tn": g["tn"], "until": "eot"}
+ck(M.ot_imp_ok(g, 1, x), "spielbar im selben Zug")
+g["tn"] += 2
+ck(not M.ot_imp_ok(g, 1, x), "„this turn“: im nächsten Zug nicht mehr spielbar")
+ck(not M.ot_imp_ok(g, 0, x), "nur der Spieler der Wirkung darf die Karte spielen")
+
+code, g = setup(["Mountain"])
+x = new(g, 1, "Test Ogre", "ex")
+x["imp"] = {"o": 1, "tn": g["tn"], "until": "next"}
+run(g, code)  # Computer beendet seinen Zug (zu wenig Mana für Test Ogre)
+ck(g["active"] == 0 and not M.ot_imp_ok(g, 1, x), "im Zug des Gegners nicht spielbar")
+act(code, "pass")
+ck(x.get("imp", {}).get("final") is not None or x["id"] in Z(g, "bf"), "nächster eigener Zug ist als letzter vermerkt", x.get("imp"))
+for _ in range(4):
+    if g["active"] == 0 and g["tn"] > x.get("imp", {}).get("final", 99):
+        break
+    if g["active"] == 0:
+        act(code, "pass")
+    else:
+        M.ot_bot_run(g, code)
+ck(x["id"] in Z(g, "ex") and not M.ot_imp_ok(g, 1, x), "nach dem nächsten eigenen Zug nicht mehr spielbar", (g["tn"], x.get("imp")))
+
+code, g = setup(["Mountain"])
+g["seats"][1]["bot_land"] = None
+hl = new(g, 1, "Forest", "hand")
+xl = new(g, 1, "Mountain", "ex")
+xl["imp"] = {"o": 1, "tn": g["tn"], "until": "eot"}
+L = run(g, code)
+ck(xl["id"] in Z(g, "bf") and hl["id"] in Z(g, "hand"), "Land aus dem Exil (verfällt) vor dem Land auf der Hand", L)
+
 # Seite: Anzeige „bis Zugende“ ohne Backslash, übersetzt
 import base64, json, re, zlib
 i = M.PAGE.index("if(c.eot){")
@@ -394,7 +443,8 @@ ck("\\" not in M.PAGE[i:i + 300], "Client-Anzeige ohne Backslash")
 src = open(os.path.join(ROOT, "server", "commander_db.py"), encoding="utf-8").read()
 EN = json.loads(zlib.decompress(base64.b64decode(re.search(r'I18N_Z = "([^"]*)"', src).group(1))))
 rx = [re.compile(p) for p, _ in EN["r"]]
-for t in ("Storm: 2 Kopien von Test Grapeshot (Regel 702.40a).", "Storm: 1 Kopie von Test Grapeshot (Regel 702.40a) – bitte selbst ausführen.",
+for t in ("Test Impulse: Computer legt 2 Karten aus der Bibliothek ins Exil: Mountain, Test Ogre (spielbar bis zum Ende des nächsten eigenen Zuges).",
+          "Test Glimpse: Computer legt 1 Karte aus der Bibliothek ins Exil: Island (spielbar bis Zugende).", "Storm: 2 Kopien von Test Grapeshot (Regel 702.40a).", "Storm: 1 Kopie von Test Grapeshot (Regel 702.40a) – bitte selbst ausführen.",
           "Rebound: Test Rebound kommt beim Auflösen ins Exil und kann zu Beginn des nächsten eigenen Zuges ohne Manakosten gewirkt werden (Regel 702.88a).",
           "Computer wirkt Test Rebound aus dem Exil ohne Manakosten (Rebound, Regel 702.88a).", "Computer wirkt Test Rebound nicht (Rebound); die Karte bleibt im Exil.",
           "Test Cascader: Cascade – Computer legt 2 Karten ins Exil und wirkt Test Bear ohne Manakosten (Regel 702.85a).",
