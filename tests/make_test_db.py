@@ -217,6 +217,7 @@ LOYALTY = {"Test Walker": "3", "Test Archmage": "5"}
 COMMANDERS = [
     ("Test Dragonlord", "{2}{W}{U}{B}{R}{G}", "Legendary Creature — Dragon", "Flying", "WUBRG", "6/6"),
     ("Test Warleader", "{2}{R}{W}", "Legendary Creature — Human Warrior", "Vigilance", "RW", "4/4"),
+    ("Test Partner Mage", "{1}{U}{R}", "Legendary Creature — Human Wizard", "Partner (You can have two commanders if both have partner.)", "UR", "2/2"),
 ]
 DECKS = {
     "Test Dragons (Precon)": ("Test Dragonlord", {
@@ -288,6 +289,7 @@ def main(path):
         ("702.196", "Beam me up")])
     con.execute("UPDATE cards SET keywords = 'Flying' WHERE oracle_text LIKE 'Flying%'")
     con.execute("UPDATE cards SET keywords = 'Flanking' WHERE name = 'Test Knight'")
+    con.execute("UPDATE cards SET keywords = 'Partner' WHERE name = 'Test Partner Mage'")
     con.execute("INSERT OR REPLACE INTO meta VALUES('imported', '2026-01-01T00:00:00')")
     con.commit()
     con.close()

@@ -16,6 +16,7 @@ python tests/test_morph.py        # Morph, Megamorph, Disguise, Cloak mit 3 Spie
 python tests/test_brackets.py     # Brackets nach dem Update vom 14.12.2026, Game-Changer-Kategorien, Bannliste, Suchfilter „Status“
 python tests/test_preise.py       # Nachdruckrisiko im Preisbereich: Reserved List, hohes und normales Risiko
 python tests/test_playgroup.py    # Spielstatistik von Playgroup.gg mit Ersatzserver: Werte, Quellenlink, Zwischenspeicher, ohne Verbindung
+python tests/test_commanderfinder.py  # Commander-Finder: Farbmodi, Partner, Sammlung, Vergleich von bis zu vier Commandern
 python tests/test_tischbild.py    # Übersicht am Tisch: Stapelkarte zur Rückfrage, getappte Länder, neue Seitenteile ohne Backslash
 python tests/test_faehigkeiten.py # Fähigkeiten-Auswahl (Regel 702), Farbidentität in der Deckansicht, Arena-Export doppelseitiger Karten
 python tests/test_cmdschaden.py   # Commander-Schaden je Commander getrennt (Commander-Paare, Regel 903.10a)
