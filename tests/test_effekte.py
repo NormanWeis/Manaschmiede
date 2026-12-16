@@ -436,6 +436,56 @@ xl["imp"] = {"o": 1, "tn": g["tn"], "until": "eot"}
 L = run(g, code)
 ck(xl["id"] in Z(g, "bf") and hl["id"] in Z(g, "hand"), "Land aus dem Exil (verfällt) vor dem Land auf der Hand", L)
 
+# ---- Version 101: Kampf/Biss, Karten aussuchen, Mill für alle, „target player draws“
+code, g = setup(["Forest"])
+og = new(g, 1, "Test Ogre", "bf")
+br = new(g, 0, "Test Bear", "bf")
+new(g, 1, "Test Bite", "hand")
+L = run(g, code)
+ck(br["id"] in H(g, "gy") and og["id"] in Z(g, "bf") and any("Test Bite: Test Ogre (3) fügt Test Bear 3 Schaden zu." in l for l in L),
+   "Biss: eigene Kreatur tötet die gegnerische", L)
+code, g = setup(["Forest"] * 2)
+br = new(g, 1, "Test Bear", "bf")
+og = new(g, 0, "Test Ogre", "bf")
+fi = new(g, 1, "Test Fight", "hand")
+run(g, code)
+ck(fi["id"] in Z(g, "hand") and og["id"] in H(g, "bf"), "Kampf: 2/2 gegen 3/3 lohnt nicht, bleibt auf der Hand")
+code, g = setup(["Forest"] * 2)
+og = new(g, 1, "Test Ogre", "bf")
+br = new(g, 0, "Test Bear", "bf")
+new(g, 1, "Test Fight", "hand")
+L = run(g, code)
+ck(br["id"] in H(g, "gy") and og["id"] in Z(g, "bf") and any("Test Fight: Test Ogre (3) kämpft gegen Test Bear (Regel 701.14)." in l for l in L),
+   "Kampf: 3/3 gegen 2/2, die eigene überlebt", L)
+
+code, g = setup(["Forest"] * 2)
+for n in ("Island", "Island", "Test Ogre", "Forest"):
+    new(g, 1, n, "lib")
+ids = Z(g, "lib")[-4:]
+new(g, 1, "Test Dig", "hand")
+L = run(g, code)
+ck(any("Test Dig: Computer sieht sich die obersten 4 Karten der Bibliothek an, nimmt 1 auf die Hand und legt 3 unter die Bibliothek." in l for l in L)
+   and ids[2] in Z(g, "hand") and set(Z(g, "lib")[:3]) == {ids[0], ids[1], ids[3]}, "Karte aussuchen: Kreatur auf die Hand, Rest unter die Bibliothek", L)
+code, g = setup(["Island"] * 2)
+new(g, 1, "Test Ransack", "hand")
+gy0 = len(Z(g, "gy"))
+L = run(g, code)
+ck(any("Test Ransack: Computer sieht sich die obersten 3 Karten der Bibliothek an, nimmt 1 auf die Hand und legt 2 in den Friedhof." in l for l in L)
+   and len(Z(g, "gy")) == gy0 + 3, "Eine auf die Hand, der Rest in den Friedhof", L)
+code, g = setup(["Island"] * 3)
+new(g, 1, "Test Divination", "hand")
+h0 = len(Z(g, "hand"))
+L = run(g, code)
+ck(any("Test Divination: Computer zieht 2 Karten." in l for l in L), "„Target player draws“: der Computer zieht selbst", L)
+code, g = setup(["Island"] * 2)
+new(g, 1, "Test Tide", "hand")
+L = run(g, code)
+ck(any("Test Tide: Computer legt 3 Karten aus der Bibliothek in den Friedhof." in l for l in L)
+   and any(l.startswith("Test Tide: Mensch legt 3 Karten aus der Bibliothek in den Friedhof (noch") for l in L), "Mill für jeden Spieler", L)
+ck(M.ot_kind_ok("creature", "Creature — Bear") and M.ot_kind_ok("instant or sorcery", "Sorcery") and M.ot_kind_ok("Elf", "Creature — Elf Druid")
+   and not M.ot_kind_ok("land", "Creature — Bear") and M.ot_kind_ok("permanent", "Land") and not M.ot_kind_ok("nonland", "Basic Land — Forest"),
+   "Kartenarten beim Aussuchen")
+
 # Seite: Anzeige „bis Zugende“ ohne Backslash, übersetzt
 import base64, json, re, zlib
 i = M.PAGE.index("if(c.eot){")
@@ -443,7 +493,10 @@ ck("\\" not in M.PAGE[i:i + 300], "Client-Anzeige ohne Backslash")
 src = open(os.path.join(ROOT, "server", "commander_db.py"), encoding="utf-8").read()
 EN = json.loads(zlib.decompress(base64.b64decode(re.search(r'I18N_Z = "([^"]*)"', src).group(1))))
 rx = [re.compile(p) for p, _ in EN["r"]]
-for t in ("Test Impulse: Computer legt 2 Karten aus der Bibliothek ins Exil: Mountain, Test Ogre (spielbar bis zum Ende des nächsten eigenen Zuges).",
+for t in ("Test Bite: Test Ogre (3) fügt Test Bear 3 Schaden zu.", "Test Fight: Test Ogre (3) kämpft gegen Test Bear (Regel 701.14).",
+          "Test Fight: Test Bear bekommt 3 Schaden und kommt in den Friedhof.",
+          "Test Ransack: Computer sieht sich die obersten 3 Karten der Bibliothek an, nimmt 1 auf die Hand und legt 2 in den Friedhof.",
+          "Test Impulse: Computer legt 2 Karten aus der Bibliothek ins Exil: Mountain, Test Ogre (spielbar bis zum Ende des nächsten eigenen Zuges).",
           "Test Glimpse: Computer legt 1 Karte aus der Bibliothek ins Exil: Island (spielbar bis Zugende).", "Storm: 2 Kopien von Test Grapeshot (Regel 702.40a).", "Storm: 1 Kopie von Test Grapeshot (Regel 702.40a) – bitte selbst ausführen.",
           "Rebound: Test Rebound kommt beim Auflösen ins Exil und kann zu Beginn des nächsten eigenen Zuges ohne Manakosten gewirkt werden (Regel 702.88a).",
           "Computer wirkt Test Rebound aus dem Exil ohne Manakosten (Rebound, Regel 702.88a).", "Computer wirkt Test Rebound nicht (Rebound); die Karte bleibt im Exil.",

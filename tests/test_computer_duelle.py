@@ -418,6 +418,9 @@ def check_bot(before, after):
         if md and on_turn == nm:  # Extra-Karten durch ausgeführte Auslöser (im Zug des Gegners zählt der Zug des Computers nicht)
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(md.group(1))
         mk = re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten \d+ Karten der Bibliothek an, nimmt (\d+) auf die Hand", text)
+        mkg = re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten \d+ Karten der Bibliothek an, nimmt \d+ auf die Hand und legt (\d+) in den Friedhof", text)
+        if mkg and on_turn == nm:  # Rest in den Friedhof: fehlt ebenfalls in der Bibliothek
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mkg.group(1))
         if mk and on_turn == nm:  # Teferi +1 u. Ä.: Karten aus der Bibliothek auf die Hand
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mk.group(1))
         if text == f"{nm} zieht eine Karte (Cycling)." and on_turn == nm:

@@ -1,3 +1,7 @@
+^(.+): (.+) \((\d+)\) kämpft gegen (.+) \(Regel 701\.14\)\.$	$1: $2 ($3) fights $4 (rule 701.14).
+^(.+): (.+) \((\d+)\) fügt (.+) (\d+) Schaden zu\.$	$1: $2 ($3) deals $5 damage to $4.
+^(.+): (.+) bekommt (\d+) Schaden und kommt in den Friedhof\.$	$1: $2 is dealt $3 damage and goes to the graveyard.
+^(.+): (.+) sieht sich die obersten (\d+) Karten der Bibliothek an, nimmt (\d+) auf die Hand und legt (\d+) in den Friedhof\.$	$1: $2 looks at the top $3 cards of the library, puts $4 into hand and $5 into the graveyard.
 ^(.+): (.+) legt (\d+) Karten? aus der Bibliothek ins Exil: (.+) \(spielbar bis zum Ende des nächsten eigenen Zuges\)\.$	$1: $2 exiles $3 card(s) from the library: $4 (playable until the end of their next turn).
 ^(.+): (.+) legt (\d+) Karten? aus der Bibliothek ins Exil: (.+) \(spielbar bis Zugende\)\.$	$1: $2 exiles $3 card(s) from the library: $4 (playable until end of turn).
 ^Storm: (\d+) Kopien? von (.+) \(Regel 702\.40a\) – bitte selbst ausführen\.$	Storm: $1 cop(ies) of $2 (rule 702.40a) – please carry out yourself.
