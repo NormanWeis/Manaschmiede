@@ -196,7 +196,7 @@ def enters_tapped(c):
     m = re.search(r"enters( the battlefield)? tapped", t)
     if not m:
         return False
-    return not re.search(r"enters( the battlefield)? tapped unless|If you control two or more other lands|you may pay 2 life|you may reveal", t)
+    return not re.search(r"enters( the battlefield)? tapped unless|If you control two or more other lands|you may pay \d+ life|you may reveal", t)
 
 
 def pips(cost):
@@ -344,7 +344,7 @@ def check_bot(before, after):
     tn = before["tn"]
     pend = STATE.setdefault("pend", [])
     on_turn = before["seats"][before["active"]]["name"]  # wer gerade am Zug ist, aus dem Protokoll mitgelesen
-    for ver, turn, text, who in new_log:
+    for li, (ver, turn, text, who) in enumerate(new_log):
         if re.match(r".+ beendet den Zug\. Runde", text):
             tn += 1
         mz = re.search(r"Runde \d+: (.+?) ist am Zug", text) or re.search(r"\. (.+?) ist am Zug\.", text)
@@ -361,7 +361,7 @@ def check_bot(before, after):
             (who == B and re.match(re.escape(nm) + r" spielt ([^(]+?)\.$", text))
         if mr and has_triggers(mr.group(1)):
             pend.append((mr.group(1), "Betreten"))
-        ms = who == B and re.match(re.escape(nm) + r" wirkt (?!den Commander)(.+?)(?: \(bezahlt mit .+\))?\.$", text)
+        ms = who == B and re.match(re.escape(nm) + r" wirkt (?!den Commander)(.+?)(?: aus dem (?:Friedhof|Exil))?(?: \(bezahlt mit .+\))?\.$", text)
         if ms and re.search(r"Instant|Sorcery", front(TX.get(ms.group(1)) or (tx([ms.group(1)]) or TX[ms.group(1)]), "type")):
             pend.append((ms.group(1), "Zauber"))
         for item in list(pend):
@@ -417,6 +417,24 @@ def check_bot(before, after):
         mk = re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten \d+ Karten der Bibliothek an, nimmt (\d+) auf die Hand", text)
         if mk and on_turn == nm:  # Teferi +1 u. Ä.: Karten aus der Bibliothek auf die Hand
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mk.group(1))
+        if text == f"{nm} zieht eine Karte (Cycling)." and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
+        akw = alt_note(new_log, li, B)
+        mfe = re.match(re.escape(nm) + r" legt eine Karte verdeckt ins Exil(?: \(bezahlt mit (.+)\))?\.$", text)
+        if mfe and akw == "Foretell":  # Regel 702.143a: im eigenen Zug {2} zahlen
+            if on_turn != nm:
+                note("regel", f"{nm} nutzt Foretell im Zug eines Gegners.")
+            if not can_pay("{2}", 0, paid_sources(mfe.group(1), before, after, B)):
+                note("regel", f"{nm} legt eine Karte mit Foretell ins Exil, ohne {{2}} zu bezahlen ({mfe.group(1) or 'nichts'}).")
+            STATE.setdefault("foretold", []).append(tn)
+            continue
+        mcy = re.match(re.escape(nm) + r": (.+) → Friedhof(?: \(bezahlt mit (.+)\))?\.$", text)
+        if mcy and akw == "Cycling":  # Regel 702.29a
+            tx([mcy.group(1)])
+            k = kw_cost(TX.get(mcy.group(1), {}).get("text", ""), "Cycling")
+            if k is None or not can_pay(k, 0, paid_sources(mcy.group(2), before, after, B)):
+                note("regel", f"{nm} nutzt Cycling mit {mcy.group(1)} ohne Cycling-Kosten bzw. ohne genug Mana ({mcy.group(2) or 'nichts'}).")
+            continue
         mx = re.match(r".+: " + re.escape(nm) + r" bekommt eine Erfahrungsmarke \(jetzt (\d+)\)\.$", text)
         if mx:
             STATE["exp"] = int(mx.group(1))
@@ -436,8 +454,47 @@ def check_bot(before, after):
             name, paid, tax = mc.group(2), mc.group(6), int(mc.group(4) or 0)
         if not name:
             continue
+        mzn = re.fullmatch(r"(.+?) (aus dem Friedhof|aus dem Exil|aus der Bibliothek)", name)
+        zone_ = {"aus dem Friedhof": "gy", "aus dem Exil": "ex", "aus der Bibliothek": "lib"}[mzn.group(2)] if mzn else "hand"
+        if mzn:
+            name = mzn.group(1)
         tx([name])
         info = TX.get(name, {})
+        alt_less, alt_help = 0, ""
+        if ((mc and not mc.group(1)) or m) and not ("Land" in front(info, "type") and "Creature" not in front(info, "type")):
+            ftext = front(info, "text")
+            if akw and not re.search(r"(?m)^" + akw + r"\b", ftext):
+                note("regel", f"{nm} nutzt {akw} für {name}, die Karte hat das Schlüsselwort nicht.")
+            elif zone_ in ("gy", "ex") and akw not in ALT_ZONE.get(zone_, ()):
+                note("regel", f"{nm} wirkt {name} {mzn.group(2)} ohne passende Kostenregel ({akw or 'keine'}).")
+            elif akw:
+                base_ = (info.get("mana", "") or "").split(" // ")[0]
+                k = kw_cost(ftext, akw)
+                follow = [l[2] for l in new_log[li + 1:li + 5] if l[3] == B]
+                if akw in ("Flashback", "Escape", "Overload", "Foretell"):
+                    info = dict(info, mana=k or "")
+                elif akw in ("Kicker", "Buyback"):
+                    info = dict(info, mana=base_ + (k or ""))
+                if akw in ("Retrace", "Jump-start"):
+                    md_ = next((re.match(re.escape(nm) + r" wirft (.+) ab \(Zusatzkosten\)\.$", l) for l in follow if " ab (Zusatzkosten)." in l), None)
+                    if not md_:
+                        note("regel", f"{nm} wirkt {name} mit {akw}, ohne eine Karte abzuwerfen.")
+                    elif akw == "Retrace" and "Land" not in front(TX.get(md_.group(1)) or (tx([md_.group(1)]) or TX.get(md_.group(1), {})), "type"):
+                        note("regel", f"{nm} wirkt {name} mit Retrace und wirft {md_.group(1)} ab, keine Landkarte.")
+                if akw in ("Escape", "Delve"):
+                    me_ = next((re.search(r"legt (\d+) Karten? aus dem Friedhof ins Exil \(Zusatzkosten\)", l) for l in follow if "(Zusatzkosten)" in l and "ins Exil" in l), None)
+                    n_ = int(me_.group(1)) if me_ else 0
+                    if akw == "Delve":
+                        alt_less = n_
+                    else:
+                        mreq = re.search(r"(?m)^Escape—[^,\n]*, Exile (\w+) other cards from your graveyard", ftext)
+                        need_ = int(mreq.group(1)) if mreq and mreq.group(1).isdigit() else NUMW.get((mreq.group(1) if mreq else "").lower(), 99)
+                        if n_ < need_:
+                            note("regel", f"{nm} wirkt {name} mit Escape und legt nur {n_} statt {need_} Friedhofskarten ins Exil.")
+                if akw == "Foretell" and not any(t_ < tn for t_ in STATE.get("foretold", [])):
+                    note("regel", f"{nm} wirkt {name} mit Foretell im selben Zug, in dem die Karte ins Exil kam.")
+                if akw in ("Convoke", "Improvise"):
+                    alt_help = akw
         typ = front(info, "type")  # doppelseitige Karten: die Vorderseite zählt (Hexerei // Land ist kein Land)
         if "Land" in typ and "Creature" not in typ:
             k = STATE.setdefault("lands", {})
@@ -464,6 +521,9 @@ def check_bot(before, after):
                 sources.append((1, "WUBRG"))  # Schatz, oder: Computer schied danach aus, seine Karten verließen das Spiel
                 continue
             ms = mana_of(c)
+            if not ms and alt_help and cand and (is_creature(c) if alt_help == "Convoke" else "Artifact" in (c.get("t") or "")):
+                sources.append((1, "C"))  # Regeln 702.51a, 702.126a: getappte Kreatur bzw. getapptes Artefakt zahlt {1}
+                continue
             if not ms:
                 bad.append(pn if cand else pn + " (nicht gefunden)")
                 continue
@@ -494,7 +554,9 @@ def check_bot(before, after):
                 continue
             for ln in T(a).get("text", "").split("\n//\n")[0].split("\n"):
                 ml = re.match(r"([A-Z][a-z]+(?: and [a-z]+)?) spells you cast cost \{(\d+)\} less to cast( for each experience counter you have)?\.$", ln.strip())
-                if ml and any(k.capitalize() in typ for k in ml.group(1).lower().split(" and ")):
+                colw = {"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}
+                if ml and any(k.capitalize() in typ or (k in colw and colw[k] in (info.get("mana") or ""))
+                              for k in ml.group(1).lower().split(" and ")):  # auch Farb-Senker (Sapphire Medallion: „Blue spells“)
                     less += int(ml.group(2)) * (STATE.get("exp", 0) if ml.group(3) else 1)
         ms_ = re.search(r"This spell costs \{(\d+)\} less to cast for each creature on the battlefield\.", info.get("text", ""))
         if ms_:  # eigene Kostensenkung (Blasphemous Act, Version 86): Kreaturen beim Wirken; vorher oder danach abgeräumt
@@ -504,6 +566,8 @@ def check_bot(before, after):
             n_after = sum(1 for s_ in after["seats"] for x in s_["bf"] if cre(x)) + \
                 sum(1 for s_ in after["seats"] for z_ in ("gy", "ex", "cz") for x in s_.get(z_, []) if cre(x) and x["id"] not in old_ids)
             less += int(ms_.group(1)) * max(n_before, n_after)
+        cost = (info.get("mana", "") or "").split(" // ")[0]
+        less += alt_less
         if not can_pay(cost, tax - less, sources):
             note("regel", f"{nm} wirkt {name} ({cost}{' + Steuer ' + str(tax) if tax else ''}) ohne ausreichendes Mana: bezahlt mit {paid or 'nichts'}.")
         # Zeitpunkt: nur im eigenen Zug in einer Hauptphase (außer Spontanzauber / Aufblitzen)
@@ -567,6 +631,35 @@ def check_bot(before, after):
                 note("regel", f"{nm} blockt {a_['n']} (Bedrohlich) mit nur einer Kreatur.")
 
 
+ALT_ZONE = {"gy": ("Flashback", "Retrace", "Jump-start", "Escape"), "ex": ("Foretell",)}
+NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+
+
+def alt_note(log, li, B):
+    """Kostenregel, die der Tisch direkt nach einer Aktion des Computers ins Protokoll schreibt (z. B. „Flashback (Regel 702.34a): …“)."""
+    for l in log[li + 1:li + 6]:
+        m = re.match(r"([A-Z][a-z]+(?:-[a-z]+)?) \(Regel 702\.\d+[a-z]\): ", l[2])
+        if m and l[3] == B:
+            return m.group(1)
+        if l[3] == B and re.match(r".+ (?:wirkt|spielt|legt eine Karte verdeckt) ", l[2]):
+            return None
+    return None
+
+
+def kw_cost(text, kw):
+    m = re.search(r"(?m)^" + kw + r"(?: |—)((?:\{[^}]+\})*)", text or "")
+    return m.group(1) if m else None
+
+
+def paid_sources(paid, before, after, B):
+    out = []
+    for pn in split_paid(paid, before, after, B):
+        cand = [c for s_ in (before, after) for c in s_["seats"][B]["bf"] if c["n"] == pn.replace("🗑 ", "")]
+        ms = mana_of(cand[0]) if cand and not pn.startswith("🗑 ") else [(1, "WUBRG")]
+        out.append(max(ms or [(0, "")], key=lambda o: (o[0], len(o[1]))))
+    return out
+
+
 def front(info, key):
     v = (info or {}).get(key, "") or ""
     return v.split(" // ")[0].split("\n//\n")[0]
@@ -605,6 +698,8 @@ def has_triggers(name):
                     r"|At the beginning of combat on your turn, |At the beginning of your end step, ", line):
             continue  # Kampf- und Endsegment-Auslöser: ab Version 84 beim Ereignis ausgeführt (oder wie bisher gemeldet)
         m = re.match(r"When(?:ever)? (.+?) enters(?: the battlefield)?(?: or [^,]+)?, (.+)$", line)
+        if m and m.group(2).startswith("if it was kicked, "):
+            continue  # nur mit bezahltem Kicker (Regel 702.33d); ohne Kicker gibt es nichts auszuführen
         if m and (re.fullmatch(r"this \w+", m.group(1)) or m.group(1) in (name, first, first.split()[0])):
             return True
         if re.match(r"(Whenever|When|At the beginning of|At end of combat)\b", line) and \

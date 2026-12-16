@@ -19,6 +19,7 @@ python tests/test_faehigkeiten.py # Fähigkeiten-Auswahl (Regel 702), Farbidenti
 python tests/test_cmdschaden.py   # Commander-Schaden je Commander getrennt (Commander-Paare, Regel 903.10a)
 python tests/test_saga.py         # Sagas: Kapitelmarken, Kapitel im Protokoll, Opfern nach dem letzten Kapitel (Regel 714)
 python tests/test_menue.py        # Menüführung: 5 Gruppen, Unterpunkte, Einsteiger-/Profi-Ansicht, Übersetzungen; Commander-Bild am Tisch
+python tests/test_kosten.py       # Kostenregeln: Flashback, Jump-start, Retrace, Escape, Kicker, Buyback, Overload, Delve, Convoke, Foretell, Cycling
 python tests/test_kartenarten.py  # Räume (nur eine Tür bezahlen), Schlachten (keine Rückseiten-Auslöser), Schlüsselwort-Auslöser im Erinnerungstext, Kostenhilfe geteilter Karten
 python tests/test_computer.py     # Computer-Gegner: Tapländer, Bedrohlich, „*“, Auslöser, Planeswalker (auch angreifen), Zauber, Auren, Ausrüstung, Reaktionen, Morph, Ixidron, Auslöser beim Wirken, Mill, Landfall, Anthems, leere Bibliothek, Kampf-/Endsegment-Auslöser, Kostensenkung, Tapp-Auslöser bei jedem Tappen, Bedrohung und Angriffsziel im Mehrspieler, Zielwahl, Massenentfernung (Schaden, -N/-N, nur Gegner)
 python tests/test_computer_duelle.py  # ganze Partien gegen den Computer mit Regelprüfung jeder seiner Aktionen

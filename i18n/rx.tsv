@@ -1,3 +1,17 @@
+^(.+) wirft (.+) ab \(Zusatzkosten\)\.$	$1 discards $2 (additional cost).
+^(.+) legt 1 Karte aus dem Friedhof ins Exil \(Zusatzkosten\)\.$	$1 exiles 1 card from the graveyard (additional cost).
+^(.+) legt (\d+) Karten aus dem Friedhof ins Exil \(Zusatzkosten\)\.$	$1 exiles $2 cards from the graveyard (additional cost).
+^(.+) zieht eine Karte \(Cycling\)\.$	$1 draws a card (cycling).
+^(.+) von (.+) wird aufgelöst und geht ins Exil\.$	$1 of $2 resolves and goes to exile.
+^(.+) von (.+) wird aufgelöst und geht zurück auf die Hand\.$	$1 of $2 resolves and returns to the hand.
+^Diese Kosten kennt der Tisch nicht: (.+)$	The table does not know this cost: $1
+^(.+) hat kein ([A-Za-z-]+) \(Regel ([0-9.a-z]+)\)\.$	$1 has no $2 (rule $3).
+^([A-Za-z-]+): nur beim Wirken \(Regel ([0-9.a-z]+)\)\.$	$1: only when casting (rule $2).
+^([A-Za-z-]+): nur aus dem Friedhof \(Regel ([0-9.a-z]+)\)\.$	$1: only from the graveyard (rule $2).
+^([A-Za-z-]+): nur aus der Hand \(Regel ([0-9.a-z]+)\)\.$	$1: only from the hand (rule $2).
+^([A-Za-z-]+): nur aus dem Exil \(Regel ([0-9.a-z]+)\)\.$	$1: only from exile (rule $2).
+^([A-Za-z-]+): zusätzlich eine Landkarte von der Hand abwerfen \(Regel ([0-9.a-z]+)\)\.$	$1: also discard a land card from your hand (rule $2).
+^([A-Za-z-]+): zusätzlich eine Karte von der Hand abwerfen \(Regel ([0-9.a-z]+)\)\.$	$1: also discard a card from your hand (rule $2).
 ^Kostenhilfe für die erste Hälfte \((.+)\)\. Für die andere Hälfte oder beide Hälften \(Fuse\) „selbst bezahlen“ wählen\.$	Cost help for the first half ($1). For the other half or both halves (fuse), choose “pay yourself”.
 ^Kampfschaden: (.+) nimmt (\d+) Schaden, Leben (-?\d+)\. Zweikämpfe: (.+)\. Commander-Schaden von ([^:]+): (.+ \d+, .+ \d+)\.$	Combat damage: $1 takes $2 damage, life $3. Fights: $4. Commander damage from $5: $6.
 ^Kampfschaden: (.+) nimmt (\d+) Schaden, Leben (-?\d+)\. Commander-Schaden von ([^:]+): (.+ \d+, .+ \d+)\.$	Combat damage: $1 takes $2 damage, life $3. Commander damage from $4: $5.
@@ -115,8 +129,8 @@
 ^(.+) zielt auf (.+) von (.+) mit (.+): zerstören; Ausgleich laut Karte: (.+)\.$	$1 targets $2 of $3 with $4: destroy; compensation per card: $5.
 ^(.+) zielt auf (.+) von (.+) mit (.+): ins Exil schicken; Ausgleich laut Karte: (.+)\.$	$1 targets $2 of $3 with $4: exile; compensation per card: $5.
 ^(.+) kommt getappt ins Spiel\.$	$1 enters tapped.
-^(.+): 2 Leben zahlen oder das Land tappen \(Schockland\)\.$	$1: pay 2 life or tap the land (shockland).
-^(.+) zahlt 2 Leben für (.+), das Land kommt ungetappt ins Spiel\. Leben (-?\d+)\.$	$1 pays 2 life for $2, the land enters untapped. Life $3.
+^(.+): (\d+) Leben zahlen oder das Land tappen \(Schockland\)\.$	$1: pay $2 life or tap the land (shockland).
+^(.+) zahlt (\d+) Leben für (.+), das Land kommt ungetappt ins Spiel\. Leben (-?\d+)\.$	$1 pays $2 life for $3, the land enters untapped. Life $4.
 ^(.+): Bitte selbst ausführen – (.+?): (.+)$	$1: please resolve yourself – $2: $3
 ^(.+): (.+) zieht 1 Karte\.$	$1: $2 draws 1 card.
 ^(.+): (.+) zieht (\d+) Karten\.$	$1: $2 draws $3 cards.

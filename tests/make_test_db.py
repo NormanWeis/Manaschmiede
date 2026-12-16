@@ -134,6 +134,23 @@ CARDS = [
      "creature token, then attach this to it.)\nEquipped creature gets +1/+1.\nEquip {2}", "U", ""),
     ("Test Hatchling", "{1}{G}", "Creature — Sliver", "Replicate {1}{G} (When you cast this spell, copy it for each time you paid "
      "its replicate cost.)", "G", "1/1"),
+    # für die Kostenregeln (Version 95): alternative und zusätzliche Kosten
+    ("Test Rethink", "{1}{U}", "Instant", "Draw a card.\nFlashback {2}{U} (You may cast this card from your graveyard for its flashback cost. Then exile it.)", "U", ""),
+    ("Test Lifelore", "{2}{U}", "Sorcery", "Draw two cards.\nFlashback—{1}{U}, Pay 3 life. (You may cast this card from your graveyard for its flashback cost. Then exile it.)", "U", ""),
+    ("Test Idea", "{1}{U}", "Instant", "Draw a card.\nJump-start (You may cast this card from your graveyard by discarding a card in addition to paying its other costs. Then exile this card.)", "U", ""),
+    ("Test Grace", "{2}{U}", "Sorcery", "Target player draws a card.\nRetrace (You may cast this card from your graveyard by discarding a land card in addition to paying its other costs.)", "U", ""),
+    ("Test Blast", "{R}", "Sorcery", "Destroy target artifact you don't control.\nOverload {4}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")", "R", ""),
+    ("Test Cruise", "{7}{U}", "Sorcery", "Delve (Each card you exile from your graveyard while casting this spell pays for {1}.)\nDraw three cards.", "U", ""),
+    ("Test Multiverse", "{3}{U}", "Instant", "Scry 2, then draw two cards.\nForetell {1}{U} (During your turn, you may pay {2} and exile this card from your hand face down. Cast it on a later turn for its foretell cost.)", "U", ""),
+    ("Test Sanctifier", "{2}{W}", "Creature — Kor Cleric", "Kicker {W} (You may pay an additional {W} as you cast this spell.)\nWhen this creature enters, if it was kicked, destroy target artifact or enchantment.", "W", "2/2"),
+    ("Test Feast", "{3}{B}", "Sorcery", "Kicker {2} (You may pay an additional {2} as you cast this spell.)\nEach opponent loses 2 life. If this spell was kicked, each opponent loses 5 life instead.", "B", ""),
+    ("Test Echo", "{2}{U}", "Sorcery", "Buyback {3} (You may pay an additional {3} as you cast this spell. If you do, put this card into your hand as it resolves.)\nDraw a card.", "U", ""),
+    ("Test Meadow", "", "Land", "This land enters tapped.\n{T}: Add {W}.\nCycling {W} ({W}, Discard this card: Draw a card.)", "W", ""),
+    ("Test Convoker", "{4}{G}{G}", "Creature — Elemental", "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)", "G", "5/5"),
+    ("Test Escapee", "{1}{U}", "Sorcery", "Draw a card.\nEscape—{U}, Exile two other cards from your graveyard. (You may cast this card from your graveyard for its escape cost.)", "U", ""),
+    ("Test Army", "{5}{B}{B}{B}", "Sorcery", "Create thirteen tapped 2/2 black Zombie creature tokens.", "B", ""),
+    ("Test Grip", "{2}{G}", "Instant", "Split second\nDestroy target artifact or enchantment.", "G", ""),
+    ("Test Verse", "{W}{B}", "Sorcery", "Exile target monocolored permanent.", "WB", ""),
 ]
 # Echte Namen nur als Platzhalter für die Game-Changer-Liste vom 14.12.2026 (Text erfunden, nicht in Decks).
 REAL_GC = [
