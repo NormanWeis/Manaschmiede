@@ -1,3 +1,8 @@
+^(.+): (.+) opfert ein Artefakt oder eine Verzauberung eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices an artifact or enchantment of their choice (rule 701.21a) – please do it yourself.
+^(.+): (.+) opfert ein Artefakt oder eine Kreatur eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices an artifact or creature of their choice (rule 701.21a) – please do it yourself.
+^(.+): (.+) verliert (\d+) Leben \(Manawert von (.+)\), Leben (-?\d+)\.$	$1: $2 loses $3 life (mana value of $4), life $5.
+^(.+): (.+) zieht (\d+) Karten?, (.+) zieht (\d+)\.$	$1: $2 draws $3 cards, $4 draws $5.
+^(.+): kein passendes Land \((.+)\) in der Bibliothek\.$	$1: no matching land ($2) in the library.
 ^(.+): (.+) wählt den Kreaturentyp (.+)\.$	$1: $2 chooses the creature type $3.
 ^Größtes Risiko außerhalb der Reserved List: (.+) \(([\d.,]+) €\)\.$	Biggest risk outside the Reserved List: $1 ($2 €).
 ^🔒 Reserved List – wird nie nachgedruckt \((\d+)\)$	🔒 Reserved List – never reprinted ($1)

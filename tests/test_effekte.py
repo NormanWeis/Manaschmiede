@@ -486,6 +486,64 @@ ck(M.ot_kind_ok("creature", "Creature — Bear") and M.ot_kind_ok("instant or so
    and not M.ot_kind_ok("land", "Creature — Bear") and M.ot_kind_ok("permanent", "Land") and not M.ot_kind_ok("nonland", "Basic Land — Forest"),
    "Kartenarten beim Aussuchen")
 
+# ---- Version 108: Landsuche nach Landtyp, weitere Zielarten, Ausgleich, Zählung mit Stärke, gemeinsames Ziehen
+code, g = setup(["Forest"] * 2)
+sh = new(g, 1, "Test Shockland", "lib"); fo = new(g, 1, "Forest", "lib")
+new(g, 1, "Test Farseek", "hand")
+L = run(g, code)
+put = [g["cards"][x] for x in Z(g, "bf") if "Land" in g["cards"][x]["t"]][2:]
+ck(len(put) == 1 and put[0]["tap"] and any(w in put[0]["t"] for w in ("Plains", "Island", "Swamp", "Mountain")) and fo["id"] in Z(g, "lib"),
+   "Farseek: ein Land vom Typ Plains/Island/Swamp/Mountain getappt, kein Wald", L)
+code, g = setup(["Forest"] * 2)
+fs = new(g, 1, "Test Farseek", "hand")
+for x in list(Z(g, "lib")):
+    if "Land" in g["cards"][x]["t"] and any(w in g["cards"][x]["t"] for w in ("Plains", "Island", "Swamp", "Mountain")):
+        Z(g, "lib").remove(x); Z(g, "gy").append(x)
+run(g, code)
+ck(fs["id"] in Z(g, "hand"), "Farseek ohne passendes Land bleibt auf der Hand")
+code, g = setup(["Swamp"] * 2)
+gl = new(g, 0, "Test Golem", "bf"); og = new(g, 0, "Test Ogre", "bf")
+new(g, 1, "Test Throat", "hand")
+L = run(g, code)
+ck(og["id"] in H(g, "gy") and gl["id"] in H(g, "bf"), "Go for the Throat: Nicht-Artefakt-Kreatur zerstört", L)
+code, g = setup(["Swamp"] * 2)
+og = new(g, 0, "Test Ogre", "bf")
+new(g, 1, "Test Feed", "hand")
+L = run(g, code)
+ck(og["id"] in H(g, "gy") and g["seats"][1]["life"] == 37 and any("Test Feed: Computer verliert 3 Leben (Manawert von Test Ogre), Leben 37." in l for l in L),
+   "Feed the Swarm: Ziel zerstört, Lebensverlust nach Manawert", L)
+code, g = setup(["Plains", "Swamp"])
+og = new(g, 0, "Test Ogre", "bf")
+dp = new(g, 1, "Test Despark", "hand")
+run(g, code)
+ck(og["id"] in H(g, "bf") and dp["id"] in Z(g, "hand"), "Despark ohne Ziel mit Manawert 4 oder mehr bleibt auf der Hand")
+code, g = setup(["Island"] * 3)
+og = new(g, 0, "Test Ogre", "bf")
+new(g, 1, "Test Hybrid", "hand")
+L = run(g, code)
+ck(og["id"] in H(g, "gy") and any("Ausgleich laut Karte: That creature's controller creates a 3/3 green Frog Lizard creature token" in l for l in L),
+   "Rapid Hybridization: Ausgleich wird dem Gegner angesagt", L)
+code, g = setup(["Forest"] * 5)
+new(g, 1, "Test Ogre", "bf"); new(g, 1, "Test Bear", "bf")
+og = g["cards"][Z(g, "bf")[-2]]; og["cnt"] = 1  # 4/4 durch eine +1/+1-Marke
+h0 = len(Z(g, "hand"))
+new(g, 1, "Test Revelation", "hand")
+L = run(g, code)
+ck(any("Test Revelation: Computer zieht 2 Karten." in l for l in L) and g["seats"][1]["life"] == 44,
+   "Fähigkeitswort Ferocious übergangen; 4 Leben je Kreatur mit Stärke 4 oder mehr", L)
+code, g = setup(["Plains"] * 3)
+h0, z0 = len(H(g, "hand")), len(Z(g, "hand"))
+new(g, 1, "Test Rendezvous", "hand")
+L = run(g, code)
+ck(len(H(g, "hand")) == h0 + 4 and any("Test Rendezvous: Computer zieht 3 Karten, Mensch zieht 3." in l for l in L),
+   "Du und ein Gegner zieht je drei Karten (+1 beim Zugbeginn des Menschen)", L)
+code, g = setup(["Forest"] * 3)
+new(g, 0, "Test Golem", "bf")
+new(g, 1, "Test Gift Ritual", "hand")
+L = run(g, code)
+ck(any("opfert ein Artefakt oder eine Verzauberung eigener Wahl (Regel 701.21a) – bitte selbst ausführen." in l for l in L),
+   "Edikt „artifact or enchantment of their choice“", L)
+
 # ---- Version 107: Aufdecken und Graben, freiwillige Zusatzwege, „For each …, create“, Kreaturentyp wählen
 code, g = setup(["Forest"])
 lib = [new(g, 1, n, "lib") for n in ("Forest", "Test Bear", "Forest", "Test Bear")]
