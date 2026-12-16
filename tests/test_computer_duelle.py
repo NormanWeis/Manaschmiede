@@ -592,6 +592,8 @@ def check_bot(before, after):
             n_after = sum(1 for s_ in after["seats"] for x in s_["bf"] if cre(x)) + \
                 sum(1 for s_ in after["seats"] for z_ in ("gy", "ex", "cz") for x in s_.get(z_, []) if cre(x) and x["id"] not in old_ids)
             less += int(ms_.group(1)) * max(n_before, n_after)
+        if re.search(r"(?m)^Undaunted\b", info.get("text", "") or ""):  # {1} weniger je Gegner (Regel 702.125a)
+            less += sum(1 for k_, s_ in enumerate(before["seats"]) if k_ != B and not s_.get("conceded"))
         cost = (info.get("mana", "") or "").split(" // ")[0]
         less += alt_less
         if not can_pay(cost, tax - less, sources):

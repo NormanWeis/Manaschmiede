@@ -486,6 +486,33 @@ ck(M.ot_kind_ok("creature", "Creature — Bear") and M.ot_kind_ok("instant or so
    and not M.ot_kind_ok("land", "Creature — Bear") and M.ot_kind_ok("permanent", "Land") and not M.ot_kind_ok("nonland", "Basic Land — Forest"),
    "Kartenarten beim Aussuchen")
 
+# ---- Version 102: freiwillige Schlüsselwörter, Undaunted, Commander-Kopien, Spielsteine mit Eile
+code, g = setup(["Mountain"] * 4)
+new(g, 1, "Test Daunt", "hand")
+L = run(g, code)
+ck(g["seats"][0]["life"] == 37, "Undaunted: {1} weniger je Gegner, mit 4 Ländern gewirkt", L)
+code, g = setup(["Swamp"] * 2)
+new(g, 1, "Test Present", "hand")
+h1 = len(H(g, "hand"))
+L = run(g, code)
+ck(any("Test Present: Computer zieht 2 Karten." in l for l in L), "Gift: der Computer verspricht nichts, zieht 2 statt 3", L)
+code, g = setup(["Island"] * 2)
+k = new(g, 1, "Test Knight", "bf"); k["cmd"] = True; k["casts"] = 2
+new(g, 1, "Test Legacy", "hand")
+L = run(g, code)
+ck(any("Test Legacy: 2 Kopien, so oft wie der Commander aus der Kommandozone gewirkt wurde." in l for l in L)
+   and sum(1 for l in L if l == "Test Legacy: Computer zieht 1 Karte.") == 3, "Commander-Kopien: Original und zwei Kopien", L)
+code, g = setup(["Mountain"] * 3)
+new(g, 1, "Test Goblins", "hand")
+L = run(g, code)
+toks = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["tok"]]
+ck(len(toks) == 2 and all(not x.get("eot") for x in toks)  # Haste galt bis Zugende, beim Aufräumen entfernt
+   and any("Die neuen Spielsteine erhalten Haste bis Zugende." in l for l in L), "Spielsteine mit Eile bis Zugende", L)
+code, g = setup(["Island"] * 2)
+new(g, 1, "Test Show", "hand")
+L = run(g, code)
+ck(any("Test Show: Computer zieht 1 Karte." in l for l in L), "Demonstrate: freiwillig, der Computer wirkt ohne Kopie", L)
+
 # Seite: Anzeige „bis Zugende“ ohne Backslash, übersetzt
 import base64, json, re, zlib
 i = M.PAGE.index("if(c.eot){")
@@ -493,7 +520,9 @@ ck("\\" not in M.PAGE[i:i + 300], "Client-Anzeige ohne Backslash")
 src = open(os.path.join(ROOT, "server", "commander_db.py"), encoding="utf-8").read()
 EN = json.loads(zlib.decompress(base64.b64decode(re.search(r'I18N_Z = "([^"]*)"', src).group(1))))
 rx = [re.compile(p) for p, _ in EN["r"]]
-for t in ("Test Bite: Test Ogre (3) fügt Test Bear 3 Schaden zu.", "Test Fight: Test Ogre (3) kämpft gegen Test Bear (Regel 701.14).",
+for t in ("Test Legacy: 2 Kopien, so oft wie der Commander aus der Kommandozone gewirkt wurde.",
+          "Test Legacy: 1 Kopie, so oft wie der Commander aus der Kommandozone gewirkt wurde – bitte selbst ausführen.",
+          "Test Goblins: Die neuen Spielsteine erhalten Haste bis Zugende.", "Test Bite: Test Ogre (3) fügt Test Bear 3 Schaden zu.", "Test Fight: Test Ogre (3) kämpft gegen Test Bear (Regel 701.14).",
           "Test Fight: Test Bear bekommt 3 Schaden und kommt in den Friedhof.",
           "Test Ransack: Computer sieht sich die obersten 3 Karten der Bibliothek an, nimmt 1 auf die Hand und legt 2 in den Friedhof.",
           "Test Impulse: Computer legt 2 Karten aus der Bibliothek ins Exil: Mountain, Test Ogre (spielbar bis zum Ende des nächsten eigenen Zuges).",
