@@ -565,6 +565,15 @@ L = logs(g, 20)
 ck(card(g, 0, "Test Brute", "gy") is not None and card(g, 1, "Test Pongify", "gy") is not None, "Pongify zerstört den großen Angreifer", L[-8:])
 ck(any("Its controller creates a 3/3 green Ape creature token" in t for t in L), "der Affe für den Gegner wird mitgeteilt", L[-8:])
 
+code, g = table()  # Version 109: Condemn gegen den großen Angreifer
+setup(g, 1, hand=["Test Condemn"], bf=["Plains"])
+setup(g, 0, bf=["Test Brute"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, "Test Brute")["id"], "p": 4}])
+settle(g, code)
+L = logs(g, 20)
+ck(card(g, 0, "Test Brute", "bf") is None and card(g, 1, "Test Condemn", "gy") is not None
+   and any("Its controller gains life equal to its toughness" in t for t in L), "Condemn: Angreifer unter die Bibliothek, Ausgleich angesagt", L[-8:])
+
 # ------------------------------------------------------------------ Version 83: Spellslinger, Mill, Tokens/Anthems, leere Bibliothek
 code, g = table()
 setup(g, 1, hand=["Test Insight"], bf=["Test Pyromancer", "Island", "Island"])

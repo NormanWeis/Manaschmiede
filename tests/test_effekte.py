@@ -486,6 +486,46 @@ ck(M.ot_kind_ok("creature", "Creature — Bear") and M.ot_kind_ok("instant or so
    and not M.ot_kind_ok("land", "Creature — Bear") and M.ot_kind_ok("permanent", "Land") and not M.ot_kind_ok("nonland", "Basic Land — Forest"),
    "Kartenarten beim Aussuchen")
 
+# ---- Version 109: Chaos Warp, Ponder, je Gegner ein Ziel, Kreaturen außer Spielsteinen, Fuse, Auslöser-Absatz, sechs Ziele
+code, g = setup(["Mountain"] * 3)
+og = new(g, 0, "Test Ogre", "bf")
+new(g, 1, "Test Warp", "hand")
+L = run(g, code)
+ck(any("Test Ogre von Mensch mit Test Warp: in die Bibliothek mischen, dann oberste Karte aufdecken; eine bleibende Karte kommt ins Spiel." in l for l in L),
+   "Chaos Warp: Ziel gewählt, der Besitzer führt es selbst aus", L)
+code, g = setup(["Island"])
+top = [new(g, 1, "Test Bear", "lib") for _ in range(3)]
+new(g, 1, "Test Ponder", "hand")
+L = run(g, code)
+ck(any("Test Ponder: Computer sieht sich die obersten 3 Karten der Bibliothek an und lässt sie oben." in l for l in L)
+   and any("Test Ponder: Computer zieht 1 Karte." in l for l in L) and not any("mischt" in l for l in L), "Ponder: ansehen, nicht mischen, eine Karte ziehen", L)
+code, g = setup(["Swamp"] * 3 + ["Forest"] * 2)
+og = new(g, 0, "Test Ogre", "bf"); be = new(g, 0, "Test Bear", "bf")
+new(g, 1, "Test Judgment", "hand")
+L = run(g, code)
+ck(og["id"] in H(g, "gy") and be["id"] in H(g, "bf"), "Windgrace's Judgment: je Gegner das gefährlichste Ziel", L)
+code, g = setup(["Plains"] * 6)
+og = new(g, 0, "Test Ogre", "bf"); bb = new(g, 0, "Test Bear", "bf"); bc = new(g, 0, "Test Brute", "bf")
+tk = new(g, 1, "Test Bear", "bf"); tk["tok"] = True
+new(g, 1, "Test Reckoning", "hand")
+L = run(g, code)
+ck(og["id"] in H(g, "gy") and tk["id"] in Z(g, "bf"), "Hour of Reckoning: Spielsteine bleiben", L)
+code, g = setup(["Mountain"] * 2)
+new(g, 0, "Test Golem", "bf")
+w = new(g, 1, "Test Wear", "hand")
+L = run(g, code)
+ck(w["id"] not in Z(g, "hand") and any(l.startswith("Test Wear") or "Test Wear" in l for l in L), "Fuse-Zeile wird übergangen, eine Hälfte gewirkt", L)
+code, g = setup(["Mountain"] * 5)
+og = new(g, 0, "Test Ogre", "bf")
+new(g, 1, "Test Spit", "hand")
+L = run(g, code)
+ck(og["id"] in H(g, "gy"), "Auslöser-Absatz im Spontanzauber gehört nicht zur Wirkung", L)
+code, g = setup(["Swamp"] * 6)
+og = new(g, 0, "Test Ogre", "bf")
+hx = new(g, 1, "Test Hex", "hand")
+run(g, code)
+ck(hx["id"] in Z(g, "hand") and og["id"] in H(g, "bf"), "Sechs Ziele nötig (Regel 601.2c): mit einem Ziel nicht gewirkt")
+
 # ---- Version 108: Landsuche nach Landtyp, weitere Zielarten, Ausgleich, Zählung mit Stärke, gemeinsames Ziehen
 code, g = setup(["Forest"] * 2)
 sh = new(g, 1, "Test Shockland", "lib"); fo = new(g, 1, "Forest", "lib")
