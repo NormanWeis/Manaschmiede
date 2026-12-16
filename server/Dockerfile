@@ -4,8 +4,12 @@
 FROM ubuntu:24.04
 ENV TZ=Europe/Berlin DEBIAN_FRONTEND=noninteractive
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 LANG=C.UTF-8
-RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 openjdk-17-jre xvfb xauth bzip2 ca-certificates tzdata tini fonts-dejavu-core util-linux passwd \
+# Paketquellen sind beim Bauen auf GitHub manchmal kurz gestört: jeder Download bis zu 5-mal, das Ganze bis zu 3-mal
+RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries \
+ && for i in 1 2 3; do \
+      apt-get update && apt-get install -y --no-install-recommends python3 openjdk-17-jre xvfb xauth bzip2 ca-certificates tzdata tini fonts-dejavu-core util-linux passwd && break; \
+      [ "$i" = 3 ] && exit 1; echo "apt fehlgeschlagen, neuer Versuch in 20 s"; sleep 20; \
+    done \
  && rm -rf /var/lib/apt/lists/*
 # Ubuntu-Images bringen teils einen Benutzer „ubuntu“ mit UID 1000 mit – vorher entfernen
 RUN (userdel -r ubuntu 2>/dev/null || true) && useradd --create-home --uid 1000 cdb
