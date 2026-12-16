@@ -41,7 +41,8 @@ def log_has(txt):
     return any(txt in l[2] for l in view(code, A)["log"])
 
 
-sg = [x for x in act(code, cur, "search")["peek"] if x["n"] == "Test Saga"][0]
+pk = [x for x in act(code, cur, "search")["peek"] if x["n"] == "Test Saga"]
+sg = pk[0] if pk else [x for x in view(code, cur)["seats"][me]["hand"] if x["n"] == "Test Saga"][0]  # schon auf der Starthand
 act(code, cur, "move", id=sg["id"], to="bf")
 z, c = saga()
 ck(z == "bf" and c.get("lore") == 1, "Saga kommt mit einer Kapitelmarke ins Spiel", c)

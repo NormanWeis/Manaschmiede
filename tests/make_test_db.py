@@ -151,6 +151,14 @@ CARDS = [
     ("Test Army", "{5}{B}{B}{B}", "Sorcery", "Create thirteen tapped 2/2 black Zombie creature tokens.", "B", ""),
     ("Test Grip", "{2}{G}", "Instant", "Split second\nDestroy target artifact or enchantment.", "G", ""),
     ("Test Verse", "{W}{B}", "Sorcery", "Exile target monocolored permanent.", "WB", ""),
+    ("Test Charm", "{1}{G}", "Sorcery", "Choose one —\n• Destroy target artifact.\n• Destroy target enchantment.\n• Draw a card.", "G", ""),
+    ("Test Order", "{2}{W}{B}", "Sorcery", "Choose two —\n• You gain 4 life.\n• Draw a card.\n• Destroy target creature.\n• Counter target spell.", "WB", ""),
+    ("Test Will", "{2}{W}", "Sorcery", "Choose one. If you control a commander as you cast this spell, you may choose both instead.\n• Draw two cards.\n• You gain 5 life.", "W", ""),
+    ("Test Pump", "{G}", "Sorcery", "Target creature gets +3/+3 until end of turn.", "G", ""),
+    ("Test Overrun", "{2}{G}{G}", "Sorcery", "Creatures you control get +2/+2 and gain trample until end of turn.", "G", ""),
+    ("Test Wither", "{1}{B}", "Sorcery", "Target creature gets -3/-3 until end of turn.", "B", ""),
+    ("Test Harvest", "{2}{G}", "Sorcery", "Draw a card for each creature you control.", "G", ""),
+    ("Test Swarm", "{3}{G}", "Sorcery", "Create X 1/1 green Insect creature tokens, where X is the number of lands you control.", "G", ""),
 ]
 # Echte Namen nur als Platzhalter für die Game-Changer-Liste vom 14.12.2026 (Text erfunden, nicht in Decks).
 REAL_GC = [

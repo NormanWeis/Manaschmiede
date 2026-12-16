@@ -1,3 +1,9 @@
+^(.+) wählt für (.+): (.+) \(Regel 700\.2a\)\.$	$1 chooses for $2: $3 (rule 700.2a).
+^(.+) zielt auf (.+) von (.+) mit (.+): zerstören \(([+-]\d+)/([+-]\d+) bis Zugende, Widerstandskraft 0\)\.$	$1 targets $2 of $3 with $4: destroy ($5/$6 until end of turn, toughness 0).
+^(.+): (.+) bekommt ([+-]\d+)/([+-]\d+) bis Zugende\.$	$1: $2 gets $3/$4 until end of turn.
+^(.+): (.+) erhält (.+) bis Zugende\.$	$1: $2 gains $3 until end of turn.
+^([+-]\d+)/([+-]\d+) bis Zugende$	$1/$2 until end of turn
+^([A-Z][a-z]+(?: [a-z]+)?) bis Zugende$	$1 until end of turn
 ^(.+) wirft (.+) ab \(Zusatzkosten\)\.$	$1 discards $2 (additional cost).
 ^(.+) legt 1 Karte aus dem Friedhof ins Exil \(Zusatzkosten\)\.$	$1 exiles 1 card from the graveyard (additional cost).
 ^(.+) legt (\d+) Karten aus dem Friedhof ins Exil \(Zusatzkosten\)\.$	$1 exiles $2 cards from the graveyard (additional cost).
