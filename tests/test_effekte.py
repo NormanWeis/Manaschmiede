@@ -486,6 +486,39 @@ ck(M.ot_kind_ok("creature", "Creature — Bear") and M.ot_kind_ok("instant or so
    and not M.ot_kind_ok("land", "Creature — Bear") and M.ot_kind_ok("permanent", "Land") and not M.ot_kind_ok("nonland", "Basic Land — Forest"),
    "Kartenarten beim Aussuchen")
 
+# ---- Version 107: Aufdecken und Graben, freiwillige Zusatzwege, „For each …, create“, Kreaturentyp wählen
+code, g = setup(["Forest"])
+lib = [new(g, 1, n, "lib") for n in ("Forest", "Test Bear", "Forest", "Test Bear")]
+new(g, 1, "Test Mulch", "hand")
+L = run(g, code)
+ck(all(x["id"] in Z(g, "gy") for x in lib if x["n"] == "Test Bear") and all(x["id"] in Z(g, "hand") for x in lib if x["n"] == "Forest")
+   and any("Test Mulch: Computer sieht sich die obersten 4 Karten der Bibliothek an, nimmt 2 auf die Hand und legt 2 in den Friedhof." in l for l in L),
+   "Mulch: alle aufgedeckten Länder auf die Hand, der Rest in den Friedhof", L)
+code, g = setup(["Forest"])
+lib = [new(g, 1, n, "lib") for n in ("Test Bolt", "Test Bolt", "Test Bear", "Test Bolt", "Test Bolt")]
+new(g, 1, "Test Salvage", "hand")
+L = run(g, code)
+ck(lib[2]["id"] in Z(g, "hand") and sum(1 for x in lib if x["id"] in Z(g, "gy")) == 4,
+   "Grisly Salvage: eine Kreatur oder ein Land auf die Hand, der Rest in den Friedhof", L)
+code, g = setup(["Mountain"] * 3)
+st = new(g, 1, "Test Stage", "hand")
+L = run(g, code)
+ck(st["id"] not in Z(g, "hand") and any(l.startswith("Test Stage:") for l in L), "Spectacle wird übergangen, der Zauber normal gewirkt", L)
+code, g = setup(["Forest"] * 3)
+new(g, 1, "Test Bounty", "hand")
+L = run(g, code)
+ck(any("Test Bounty: Computer erzeugt 3 × Token Treasure." in l for l in L), "For each land you control, create a Treasure token: 3 Schätze", L)
+code, g = setup(["Island"])
+for _ in range(3):
+    new(g, 1, "Test Goblin", "bf")
+new(g, 1, "Test Melody", "hand")
+L = run(g, code)
+ck(any("Test Melody: Computer wählt den Kreaturentyp Goblin." in l for l in L) and any("Test Melody: Computer zieht 3 Karten." in l for l in L),
+   "Kreaturentyp wählen: häufigster eigener Typ, dann für jeden Goblin eine Karte", L)
+ck(M.ot_bot_fx_plan(g, 1, {"n": "X", "id": "0", "t": "Sorcery", "m": ""},
+                    "Choose a creature type. Creatures that aren't of the chosen type get -3/-3 until end of turn.") is None,
+   "Unbekannte Wirkung mit gewähltem Typ: weiter selbst ausführen")
+
 # ---- Version 103: mehrere Ziele, alle ziehen, symmetrisches Edikt, zusätzlicher Landzug
 code, g = setup(["Swamp"] * 3)
 b1, b2, og = new(g, 0, "Test Bear", "bf"), new(g, 0, "Test Bear", "bf"), new(g, 0, "Test Ogre", "bf")

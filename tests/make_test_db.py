@@ -181,6 +181,12 @@ CARDS = [
     ("Test Howl", "{1}{U}", "Sorcery", "Each player draws two cards.", "U", ""),
     ("Test Mutual", "{1}{B}", "Sorcery", "Each player sacrifices a creature of their choice.", "B", ""),
     ("Test Extra Land", "{G}", "Sorcery", "You may play an additional land this turn.\nDraw a card.", "G", ""),
+    # Version 107: Aufdecken und Graben, freiwillige Zusatzwege, „For each …, create“, Kreaturentyp wählen
+    ("Test Salvage", "{G}", "Sorcery", "Reveal the top five cards of your library. You may put a creature or land card from among them into your hand. Put the rest into your graveyard.", "G", ""),
+    ("Test Mulch", "{G}", "Sorcery", "Reveal the top four cards of your library. Put all land cards revealed this way into your hand and the rest into your graveyard.", "G", ""),
+    ("Test Stage", "{2}{R}", "Sorcery", "Spectacle {R}\nExile the top two cards of your library. Until the end of your next turn, you may play those cards.", "R", ""),
+    ("Test Bounty", "{G}", "Sorcery", "For each land you control, create a Treasure token.", "G", ""),
+    ("Test Melody", "{U}", "Sorcery", "Choose a creature type. Draw a card for each permanent you control of that type.", "U", ""),
     ("Test Daunt", "{4}{R}", "Sorcery", "Undaunted (This spell costs {1} less to cast for each opponent you have.)\nTest Daunt deals 3 damage to each opponent.", "R", ""),
     ("Test Present", "{1}{B}", "Sorcery", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nDraw two cards. If the gift was promised, instead draw three cards.", "B", ""),
     ("Test Legacy", "{1}{U}", "Sorcery", "When you cast this spell, copy it for each time you've cast your commander from the command zone this game. You may choose new targets for the copies.\nDraw a card.", "U", ""),

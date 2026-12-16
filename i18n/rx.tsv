@@ -1,3 +1,4 @@
+^(.+): (.+) wählt den Kreaturentyp (.+)\.$	$1: $2 chooses the creature type $3.
 ^Größtes Risiko außerhalb der Reserved List: (.+) \(([\d.,]+) €\)\.$	Biggest risk outside the Reserved List: $1 ($2 €).
 ^🔒 Reserved List – wird nie nachgedruckt \((\d+)\)$	🔒 Reserved List – never reprinted ($1)
 ^⚠ Hohes Nachdruckrisiko \((\d+)\)$	⚠ High reprint risk ($1)
