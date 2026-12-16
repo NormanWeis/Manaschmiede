@@ -1,3 +1,12 @@
+^Storm: (\d+) Kopien? von (.+) \(Regel 702\.40a\) – bitte selbst ausführen\.$	Storm: $1 cop(ies) of $2 (rule 702.40a) – please carry out yourself.
+^Storm: (\d+) Kopien? von (.+) \(Regel 702\.40a\)\.$	Storm: $1 cop(ies) of $2 (rule 702.40a).
+^Rebound: (.+) kommt beim Auflösen ins Exil und kann zu Beginn des nächsten eigenen Zuges ohne Manakosten gewirkt werden \(Regel 702\.88a\)\.$	Rebound: $1 is exiled as it resolves and may be cast without paying its mana cost at the beginning of its owner's next turn (rule 702.88a).
+^(.+) wirkt (.+) aus dem Exil ohne Manakosten \(Rebound, Regel 702\.88a\)\.$	$1 casts $2 from exile without paying its mana cost (rebound, rule 702.88a).
+^(.+) wirkt (.+) nicht \(Rebound\); die Karte bleibt im Exil\.$	$1 does not cast $2 (rebound); the card stays in exile.
+^(.+): Cascade – (.+) legt (\d+) Karten? ins Exil und wirkt (.+) ohne Manakosten \(Regel 702\.85a\)\.$	$1: Cascade – $2 exiles $3 card(s) and casts $4 without paying its mana cost (rule 702.85a).
+^(.+): Cascade – (.+) legt (\d+) Karten? ins Exil und wirkt nichts davon \(Regel 702\.85a\)\.$	$1: Cascade – $2 exiles $3 card(s) and casts none of them (rule 702.85a).
+^(.+): Cascade \((\d+)×\) – Karten von oben ins Exil, bis eine Nichtland-Karte mit kleinerem Manawert kommt; sie darf ohne Manakosten gewirkt werden, der Rest kommt in zufälliger Reihenfolge unter die Bibliothek \(Regel 702\.85a\)\. Bitte selbst ausführen\.$	$1: Cascade ($2×) – exile cards from the top until a nonland card with lower mana value; it may be cast without paying its mana cost, the rest go to the bottom in random order (rule 702.85a). Please carry out yourself.
+^(.+) \(Rebound\)$	$1 (rebound)
 ^(.+) opfert (.+) \(Zusatzkosten\)\.$	$1 sacrifices $2 (additional cost).
 ^(.+) zahlt (\d+) Leben \(Zusatzkosten\), Leben (-?\d+)\.$	$1 pays $2 life (additional cost), life $3.
 ^(.+) wirkt (.+) ohne Manakosten \(eigener Commander im Spiel\)\.$	$1 casts $2 without paying its mana cost (own commander on the battlefield).

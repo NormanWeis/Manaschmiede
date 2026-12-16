@@ -346,6 +346,47 @@ c = new(g, 1, "Test Stalk // Test Steps", "hand")
 L = run(g, code)
 ck(c["id"] in Z(g, "bf"), "Abenteuer: Kreatur (Vorderseite) kommt aufs Spielfeld", L)
 
+# ---- Version 99: Storm, Rebound, Cascade
+code, g = setup(["Mountain"] * 2)
+g["spells"] = {"tn": g["tn"], "n": 2}  # zwei Zauber vorher in diesem Zug
+new(g, 1, "Test Grapeshot", "hand")
+L = run(g, code)
+ck(any("Storm: 2 Kopien von Test Grapeshot (Regel 702.40a)." in l for l in L) and g["seats"][0]["life"] == 37,
+   "Storm: Original und zwei Kopien, je 1 Schaden", (g["seats"][0]["life"], L))
+ck(g["spells"]["n"] == 3, "Zauberzähler zählt den Storm-Zauber mit", g["spells"])
+code, g = setup(["Mountain"] * 2)
+new(g, 1, "Test Grapeshot", "hand")
+L = run(g, code)
+ck(not any("Storm:" in l for l in L) and g["seats"][0]["life"] == 39, "Storm ohne frühere Zauber: nur das Original", L)
+
+code, g = setup(["Island"] * 3)
+c = new(g, 1, "Test Rebound", "hand")
+L = run(g, code)
+ck(c["id"] in Z(g, "ex") and any("Rebound: Test Rebound kommt beim Auflösen ins Exil" in l for l in L), "Rebound: aus der Hand gewirkt, danach im Exil", L)
+h0 = len(Z(g, "hand"))
+for _ in range(6):
+    if g["active"] == 1 and g["tn"] > 5:
+        break
+    act(code, "pass")  # der Mensch beendet seinen Zug, der Computer spielt seinen eigenen von selbst
+L2 = [l[2] for l in g["log"]]
+ck(any("wirkt Test Rebound aus dem Exil ohne Manakosten (Rebound, Regel 702.88a)" in l for l in L2) and c["id"] in Z(g, "gy"),
+   "Rebound: im nächsten eigenen Zug ohne Manakosten gewirkt, danach im Friedhof", [l for l in L2 if "Rebound" in l or "Runde" in l][-6:])
+
+code, g = setup(["Forest"] * 4)
+bear = new(g, 1, "Test Bear", "lib")
+fo = new(g, 1, "Forest", "lib")
+new(g, 1, "Test Cascader", "hand")
+L = run(g, code)
+ck(any("Cascade – Computer legt 2 Karten ins Exil und wirkt Test Bear ohne Manakosten (Regel 702.85a)" in l for l in L)
+   and bear["id"] in Z(g, "bf") and Z(g, "lib")[0] == fo["id"], "Cascade: Land unter die Bibliothek, Test Bear ohne Manakosten", L)
+code, g = setup(["Forest"] * 4, seat_lands=0)
+new(g, 0, "Test Cascader", "hand")
+g["active"] = 0
+L0 = len(g["log"])
+cc = [x for x in H(g, "hand") if g["cards"][x]["n"] == "Test Cascader"][0]
+r = act(code, "play", id=cc, pay=[x for x in H(g, "bf")])
+ck(any("Cascade (1×)" in l[2] and "Bitte selbst ausführen" in l[2] for l in g["log"][L0:]), "Cascade beim Menschen: nur Hinweis", r)
+
 # Seite: Anzeige „bis Zugende“ ohne Backslash, übersetzt
 import base64, json, re, zlib
 i = M.PAGE.index("if(c.eot){")
@@ -353,7 +394,12 @@ ck("\\" not in M.PAGE[i:i + 300], "Client-Anzeige ohne Backslash")
 src = open(os.path.join(ROOT, "server", "commander_db.py"), encoding="utf-8").read()
 EN = json.loads(zlib.decompress(base64.b64decode(re.search(r'I18N_Z = "([^"]*)"', src).group(1))))
 rx = [re.compile(p) for p, _ in EN["r"]]
-for t in ("Computer opfert Test Bear (Zusatzkosten).", "Computer zahlt 3 Leben (Zusatzkosten), Leben 37.",
+for t in ("Storm: 2 Kopien von Test Grapeshot (Regel 702.40a).", "Storm: 1 Kopie von Test Grapeshot (Regel 702.40a) – bitte selbst ausführen.",
+          "Rebound: Test Rebound kommt beim Auflösen ins Exil und kann zu Beginn des nächsten eigenen Zuges ohne Manakosten gewirkt werden (Regel 702.88a).",
+          "Computer wirkt Test Rebound aus dem Exil ohne Manakosten (Rebound, Regel 702.88a).", "Computer wirkt Test Rebound nicht (Rebound); die Karte bleibt im Exil.",
+          "Test Cascader: Cascade – Computer legt 2 Karten ins Exil und wirkt Test Bear ohne Manakosten (Regel 702.85a).",
+          "Test Cascader: Cascade – Computer legt 5 Karten ins Exil und wirkt nichts davon (Regel 702.85a).",
+          "Computer opfert Test Bear (Zusatzkosten).", "Computer zahlt 3 Leben (Zusatzkosten), Leben 37.",
           "Computer wirkt Test Lieutenant ohne Manakosten (eigener Commander im Spiel).", "Test Blood: Computer zieht 2 Karten und verliert 2 Leben, Leben 38.",
           "Test Brainstorm: Computer legt 2 Karten von der Hand oben auf die Bibliothek.", "Test Explore: Computer legt Forest von der Hand aufs Spielfeld.",
           "Test Explore: Computer legt Forest von der Hand getappt aufs Spielfeld.", "Test Explore: keine Landkarte auf der Hand.",

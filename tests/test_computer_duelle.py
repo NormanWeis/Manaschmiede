@@ -427,6 +427,11 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
         if re.match(r".+: " + re.escape(nm) + r" (?:manifestiert|verhüllt) die oberste Karte der Bibliothek", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Manifest/Cloak: oberste Karte verdeckt aufs Spielfeld
+        if re.match(r".+: Cascade – " + re.escape(nm) + r" legt \d+ Karten? ins Exil und wirkt (?!nichts davon)", text) and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Cascade: die gewirkte Karte fehlt in der Bibliothek (Regel 702.85a)
+        mbs = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? von der Hand oben auf die Bibliothek\.$", text)
+        if mbs and on_turn == nm:  # Brainstorm: Karten zurück auf die Bibliothek
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mbs.group(1))
         msv = re.match(r".+: " + re.escape(nm) + r" überwacht \d+: (\d+) in den Friedhof", text)
         if msv and on_turn == nm:  # Surveil: Karten in den Friedhof
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(msv.group(1))
@@ -652,8 +657,8 @@ def alt_note(log, li, B):
         m = re.match(r"([A-Z][a-z]+(?:-[a-z]+)?) \(Regel 702\.\d+[a-z]\): ", l[2])
         if m and l[3] == B:
             return m.group(1)
-        if l[3] == B and re.match(r".+ (?:wirkt|spielt|legt eine Karte verdeckt) ", l[2]):
-            return None
+        if l[3] == B and (re.match(r".+ (?:wirkt|spielt|legt eine Karte verdeckt) ", l[2]) or " → " in l[2]):
+            return None  # eine neue Aktion: die Kostenregel gehört zu ihr, nicht zur vorigen
     return None
 
 
