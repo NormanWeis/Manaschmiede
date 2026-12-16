@@ -1,3 +1,6 @@
+^(.+): (.+) darf in diesem Zug (\d+) zusätzliches Land spielen\.$	$1: $2 may play $3 additional land this turn.
+^(.+): (.+) darf in diesem Zug (\d+) zusätzliche Länder spielen\.$	$1: $2 may play $3 additional lands this turn.
+^(.+): (.+) opfert (\d+) Kreaturen? eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices $3 creature(s) of their choice (rule 701.21a) – please do it yourself.
 ^(.+): (\d+) Kopien?, so oft wie der Commander aus der Kommandozone gewirkt wurde – bitte selbst ausführen\.$	$1: $2 cop(ies), once for each time the commander was cast from the command zone – please carry out yourself.
 ^(.+): (\d+) Kopien?, so oft wie der Commander aus der Kommandozone gewirkt wurde\.$	$1: $2 cop(ies), once for each time the commander was cast from the command zone.
 ^(.+): Die neuen Spielsteine erhalten Haste bis Zugende\.$	$1: The new tokens gain haste until end of turn.

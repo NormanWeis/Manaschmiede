@@ -350,6 +350,9 @@ def check_bot(before, after):
     for li, (ver, turn, text, who) in enumerate(new_log):
         if re.match(r".+ beendet den Zug\. Runde", text):
             tn += 1
+        mx = re.search(r": " + re.escape(nm) + r" darf in diesem Zug (\d+) zusätzliche", text)
+        if mx:  # zusätzlicher Landzug durch Kartentext (Version 103)
+            STATE.setdefault("xland", {})[tn] = STATE.setdefault("xland", {}).get(tn, 0) + int(mx.group(1))
         mz = re.search(r"Runde \d+: (.+?) ist am Zug", text) or re.search(r"\. (.+?) ist am Zug\.", text)
         if mz:
             on_turn = mz.group(1)
@@ -525,7 +528,7 @@ def check_bot(before, after):
         if "Land" in typ and "Creature" not in typ:
             k = STATE.setdefault("lands", {})
             k[tn] = k.get(tn, 0) + 1
-            if k[tn] > 1:
+            if k[tn] > 1 + STATE.get("xland", {}).get(tn, 0):
                 note("regel", f"{nm} spielt mehr als ein Land im selben Zug ({name}).")
             if tn != _active_tn(before, after, tn):
                 pass

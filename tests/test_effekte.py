@@ -419,13 +419,13 @@ run(g, code)  # Computer beendet seinen Zug (zu wenig Mana für Test Ogre)
 ck(g["active"] == 0 and not M.ot_imp_ok(g, 1, x), "im Zug des Gegners nicht spielbar")
 act(code, "pass")
 ck(x.get("imp", {}).get("final") is not None or x["id"] in Z(g, "bf"), "nächster eigener Zug ist als letzter vermerkt", x.get("imp"))
-for _ in range(4):
+for _ in range(10):  # der Computer kann auf Antworten warten (Stapel): run() beantwortet sie
     if g["active"] == 0 and g["tn"] > x.get("imp", {}).get("final", 99):
         break
     if g["active"] == 0:
         act(code, "pass")
     else:
-        M.ot_bot_run(g, code)
+        run(g, code)
 ck(x["id"] in Z(g, "ex") and not M.ot_imp_ok(g, 1, x), "nach dem nächsten eigenen Zug nicht mehr spielbar", (g["tn"], x.get("imp")))
 
 code, g = setup(["Mountain"])
@@ -486,6 +486,39 @@ ck(M.ot_kind_ok("creature", "Creature — Bear") and M.ot_kind_ok("instant or so
    and not M.ot_kind_ok("land", "Creature — Bear") and M.ot_kind_ok("permanent", "Land") and not M.ot_kind_ok("nonland", "Basic Land — Forest"),
    "Kartenarten beim Aussuchen")
 
+# ---- Version 103: mehrere Ziele, alle ziehen, symmetrisches Edikt, zusätzlicher Landzug
+code, g = setup(["Swamp"] * 3)
+b1, b2, og = new(g, 0, "Test Bear", "bf"), new(g, 0, "Test Bear", "bf"), new(g, 0, "Test Ogre", "bf")
+new(g, 1, "Test Twin Kill", "hand")
+L = run(g, code)
+ck(og["id"] in H(g, "gy") and sum(1 for x in (b1, b2) if x["id"] in H(g, "gy")) == 1, "Zwei Ziele: Oger und ein Bär zerstört", L)
+code, g = setup(["Island"] * 2)
+og = new(g, 0, "Test Ogre", "bf")
+new(g, 1, "Test Twin Bounce", "hand")
+L = run(g, code)
+ck(og["id"] in H(g, "hand"), "Bis zu zwei Ziele: ein einziges Ziel geht auch", L)
+code, g = setup(["Island"] * 2)
+h0, z0 = len(H(g, "hand")), len(Z(g, "hand"))
+new(g, 1, "Test Howl", "hand")
+L = run(g, code)
+ck(len(H(g, "hand")) == h0 + 3 and any("Test Howl: Computer zieht 2 Karten." in l for l in L)  # +1 beim eigenen Zugbeginn
+   and any("Test Howl: Mensch zieht 2 Karten." in l for l in L), "Jeder Spieler zieht zwei Karten", L)
+code, g = setup(["Swamp"] * 2)
+new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Bear", "bf")
+new(g, 1, "Test Mutual", "hand")
+L = run(g, code)
+ck(any("opfert 1 Kreatur eigener Wahl (Regel 701.21a) – bitte selbst ausführen." in l for l in L), "Symmetrisches Edikt: der Mensch opfert selbst", L)
+code, g = setup(["Swamp"] * 2)
+new(g, 1, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")
+mu = new(g, 1, "Test Mutual", "hand")
+run(g, code)
+ck(mu["id"] in Z(g, "hand"), "Symmetrisches Edikt lohnt nicht bei gleich vielen Kreaturen")
+code, g = setup(["Forest"])
+new(g, 1, "Test Extra Land", "hand"); f1 = new(g, 1, "Forest", "hand"); f2 = new(g, 1, "Forest", "hand")
+L = run(g, code)
+ck(sum(1 for x in Z(g, "bf") if M.otland_type(g["cards"][x]["t"])) == 2 and any("Test Extra Land: Computer darf in diesem Zug 1 zusätzliches Land spielen." in l for l in L),
+   "Zusätzlicher Landzug: genau ein weiteres Land", L)
+
 # ---- Version 102: freiwillige Schlüsselwörter, Undaunted, Commander-Kopien, Spielsteine mit Eile
 code, g = setup(["Mountain"] * 4)
 new(g, 1, "Test Daunt", "hand")
@@ -520,7 +553,10 @@ ck("\\" not in M.PAGE[i:i + 300], "Client-Anzeige ohne Backslash")
 src = open(os.path.join(ROOT, "server", "commander_db.py"), encoding="utf-8").read()
 EN = json.loads(zlib.decompress(base64.b64decode(re.search(r'I18N_Z = "([^"]*)"', src).group(1))))
 rx = [re.compile(p) for p, _ in EN["r"]]
-for t in ("Test Legacy: 2 Kopien, so oft wie der Commander aus der Kommandozone gewirkt wurde.",
+for t in ("Test Extra Land: Computer darf in diesem Zug 1 zusätzliches Land spielen.",
+          "Test Extra Land: Computer darf in diesem Zug 2 zusätzliche Länder spielen.",
+          "Test Mutual: Mensch opfert 2 Kreaturen eigener Wahl (Regel 701.21a) – bitte selbst ausführen.",
+          "Test Legacy: 2 Kopien, so oft wie der Commander aus der Kommandozone gewirkt wurde.",
           "Test Legacy: 1 Kopie, so oft wie der Commander aus der Kommandozone gewirkt wurde – bitte selbst ausführen.",
           "Test Goblins: Die neuen Spielsteine erhalten Haste bis Zugende.", "Test Bite: Test Ogre (3) fügt Test Bear 3 Schaden zu.", "Test Fight: Test Ogre (3) kämpft gegen Test Bear (Regel 701.14).",
           "Test Fight: Test Bear bekommt 3 Schaden und kommt in den Friedhof.",
