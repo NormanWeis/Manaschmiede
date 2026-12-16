@@ -279,6 +279,73 @@ new(g, 1, "Test Slay", "hand")
 L = run(g, code)
 ck(o["id"] in H(g, "gy"), "„creature or planeswalker“ und „can't be countered“ verstanden", L)
 
+# ---- Version 98: Zusatzkosten, freies Wirken, Bedingungen
+code, g = setup(["Swamp"] * 2)
+tk = new(g, 1, "Test Bear", "bf")
+new(g, 1, "Test Offering", "hand")
+L = run(g, code)
+ck(tk["id"] in Z(g, "gy") and any("opfert Test Bear (Zusatzkosten)" in l for l in L) and any("zieht 3 Karten" in l for l in L),
+   "Opfer als Zusatzkosten beim Wirken, dann drei Karten", L)
+code, g = setup(["Swamp"] * 2)
+c = new(g, 1, "Test Offering", "hand")
+run(g, code)
+ck(c["id"] in Z(g, "hand"), "ohne Kreatur zum Opfern bleibt die Karte auf der Hand")
+code, g = setup(["Mountain"] * 2)
+dd = new(g, 1, "Island", "hand")
+new(g, 1, "Test Tribute", "hand")
+L = run(g, code)
+ck(any("wirft Island ab (Zusatzkosten)" in l for l in L) and any("zieht 2 Karten" in l for l in L), "Abwerfen als Zusatzkosten", L)
+code, g = setup(["Swamp"] * 2)
+new(g, 1, "Test Toll", "hand")
+L = run(g, code)
+ck(g["seats"][1]["life"] == 37 and any("zahlt 3 Leben (Zusatzkosten)" in l for l in L), "„discard a card or pay 3 life“: bei 40 Leben zahlt er Leben", L)
+ck(M.ot_zus_check(g, 1, {"id": "x", "n": "Test Toll"}, {"life": 5}, "As an additional cost to cast this spell, discard a card or pay 3 life.\nDraw two cards.")
+   .get("error"), "Tisch lehnt falsche Lebenszahl ab")
+
+code, g = setup(["Island"])
+k = new(g, 1, "Test Knight", "bf"); k["cmd"] = True
+new(g, 1, "Test Lieutenant", "hand")
+L = run(g, code)
+ck(any("wirkt Test Lieutenant ohne Manakosten (eigener Commander im Spiel)" in l for l in L) and any("zieht 2 Karten" in l for l in L),
+   "Lieutenant: mit eigenem Commander ohne Manakosten", L)
+code, g = setup(["Island"])
+c = new(g, 1, "Test Lieutenant", "hand")
+run(g, code)
+ck(c["id"] in Z(g, "hand"), "ohne Commander: zu teuer, bleibt auf der Hand")
+ck(M.ot_zus_check(g, 1, c, {"free": True}, "If you control a commander, you may cast this spell without paying its mana cost.").get("error"),
+   "Tisch lehnt freies Wirken ohne Commander ab")
+
+code, g = setup(["Island"] * 3)
+c = new(g, 1, "Test Echoes", "gy")
+L = run(g, code)
+ck(any("Test Echoes: Computer zieht 2 Karten." in l for l in L) and c["id"] in Z(g, "ex"), "aus dem Friedhof gewirkt: zwei Karten statt einer", L)
+code, g = setup(["Island"] * 2)
+new(g, 1, "Test Echoes", "hand")
+L = run(g, code)
+ck(any("Test Echoes: Computer zieht 1 Karte." in l for l in L), "aus der Hand gewirkt: eine Karte", L)
+
+code, g = setup(["Swamp"] * 2)
+new(g, 1, "Test Blood", "hand")
+L = run(g, code)
+ck(g["seats"][1]["life"] == 38 and any("zieht 2 Karten und verliert 2 Leben" in l for l in L), "Sign in Blood", L)
+code, g = setup(["Island"])
+new(g, 1, "Test Brainstorm", "hand")
+L = run(g, code)
+ck(any("legt 2 Karten von der Hand oben auf die Bibliothek" in l for l in L), "Brainstorm: zwei Karten zurück", L)
+code, g = setup(["Forest"] * 2)
+g["seats"][1]["bot_land"] = None
+new(g, 1, "Forest", "hand")
+g["seats"][1]["bot_land"] = g["tn"]
+new(g, 1, "Test Explore", "hand")
+L = run(g, code)
+ck(any("legt Forest von der Hand aufs Spielfeld" in l for l in L), "Landkarte von der Hand aufs Spielfeld", L)
+
+# Abenteuerkarte: als Kreatur gewirkt kommt sie aufs Spielfeld, nicht in den Friedhof
+code, g = setup(["Forest"] * 3)
+c = new(g, 1, "Test Stalk // Test Steps", "hand")
+L = run(g, code)
+ck(c["id"] in Z(g, "bf"), "Abenteuer: Kreatur (Vorderseite) kommt aufs Spielfeld", L)
+
 # Seite: Anzeige „bis Zugende“ ohne Backslash, übersetzt
 import base64, json, re, zlib
 i = M.PAGE.index("if(c.eot){")
@@ -286,7 +353,11 @@ ck("\\" not in M.PAGE[i:i + 300], "Client-Anzeige ohne Backslash")
 src = open(os.path.join(ROOT, "server", "commander_db.py"), encoding="utf-8").read()
 EN = json.loads(zlib.decompress(base64.b64decode(re.search(r'I18N_Z = "([^"]*)"', src).group(1))))
 rx = [re.compile(p) for p, _ in EN["r"]]
-for t in ("Test Raise: Computer nimmt Test Dragon aus dem Friedhof auf die Hand.", "Test Zombify: Computer holt Test Herald aus dem Friedhof aufs Spielfeld.",
+for t in ("Computer opfert Test Bear (Zusatzkosten).", "Computer zahlt 3 Leben (Zusatzkosten), Leben 37.",
+          "Computer wirkt Test Lieutenant ohne Manakosten (eigener Commander im Spiel).", "Test Blood: Computer zieht 2 Karten und verliert 2 Leben, Leben 38.",
+          "Test Brainstorm: Computer legt 2 Karten von der Hand oben auf die Bibliothek.", "Test Explore: Computer legt Forest von der Hand aufs Spielfeld.",
+          "Test Explore: Computer legt Forest von der Hand getappt aufs Spielfeld.", "Test Explore: keine Landkarte auf der Hand.",
+          "Test Raise: Computer nimmt Test Dragon aus dem Friedhof auf die Hand.", "Test Zombify: Computer holt Test Herald aus dem Friedhof aufs Spielfeld.",
           "Test Ramp: Computer legt Island aus der Bibliothek getappt aufs Spielfeld.", "Test Cultivate: Computer nimmt Plains aus der Bibliothek auf die Hand.",
           "Test Ramp: Computer mischt die Bibliothek.", "Test Edict: Mensch opfert eine Kreatur eigener Wahl (Regel 701.21a) – bitte selbst ausführen.",
           "Test Edict: Computer opfert Test Bear.", "Test Surveil: Computer überwacht 2: 0 in den Friedhof, 2 bleiben oben.",

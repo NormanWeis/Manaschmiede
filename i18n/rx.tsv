@@ -1,3 +1,11 @@
+^(.+) opfert (.+) \(Zusatzkosten\)\.$	$1 sacrifices $2 (additional cost).
+^(.+) zahlt (\d+) Leben \(Zusatzkosten\), Leben (-?\d+)\.$	$1 pays $2 life (additional cost), life $3.
+^(.+) wirkt (.+) ohne Manakosten \(eigener Commander im Spiel\)\.$	$1 casts $2 without paying its mana cost (own commander on the battlefield).
+^(.+): (.+) zieht (\d+) Karten? und verliert (\d+) Leben, Leben (-?\d+)\.$	$1: $2 draws $3 card(s) and loses $4 life, life $5.
+^(.+): (.+) legt (\d+) Karten? von der Hand oben auf die Bibliothek\.$	$1: $2 puts $3 card(s) from hand on top of the library.
+^(.+): (.+) legt (.+) von der Hand getappt aufs Spielfeld\.$	$1: $2 puts $3 from hand onto the battlefield tapped.
+^(.+): (.+) legt (.+) von der Hand aufs Spielfeld\.$	$1: $2 puts $3 from hand onto the battlefield.
+^(.+): keine Landkarte auf der Hand\.$	$1: no land card in hand.
 ^(.+): (.+) nimmt (.+) aus dem Friedhof auf die Hand\.$	$1: $2 returns $3 from the graveyard to hand.
 ^(.+): (.+) holt (.+) aus dem Friedhof aufs Spielfeld\.$	$1: $2 returns $3 from the graveyard to the battlefield.
 ^(.+): (.+) legt (.+) aus der Bibliothek getappt aufs Spielfeld\.$	$1: $2 puts $3 from the library onto the battlefield tapped.

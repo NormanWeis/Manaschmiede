@@ -414,7 +414,7 @@ def check_bot(before, after):
             col_ = "".join({"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}[w]
                            for w in re.findall(r"white|blue|black|red|green", mcol.group(1))) if mcol else None
             TX[mt.group(1)] = {"type": "Token Creature", "text": "\n".join((mt.group(2) or "").split(", ")), "pt": "", "col": col_}
-        md = re.match(r".+: " + re.escape(nm) + r" (?:zieht|legt) (\d+) Karten?(?: aus der Bibliothek in den Friedhof)?\.$", text)
+        md = re.match(r".+: " + re.escape(nm) + r" (?:zieht|legt) (\d+) Karten?(?: aus der Bibliothek in den Friedhof| und verliert \d+ Leben, Leben -?\d+)?\.$", text)
         if md and on_turn == nm:  # Extra-Karten durch ausgeführte Auslöser (im Zug des Gegners zählt der Zug des Computers nicht)
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(md.group(1))
         mk = re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten \d+ Karten der Bibliothek an, nimmt (\d+) auf die Hand", text)
@@ -425,6 +425,8 @@ def check_bot(before, after):
         if re.match(r".+: " + re.escape(nm) + r" (?:legt .+ aus der Bibliothek (?:getappt )?aufs Spielfeld|nimmt .+ aus der Bibliothek auf die Hand)\.$", text) \
                 and on_turn == nm:  # Ländersuche (Rampant Growth, Cultivate, Solemn Simulacrum)
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
+        if re.match(r".+: " + re.escape(nm) + r" (?:manifestiert|verhüllt) die oberste Karte der Bibliothek", text) and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Manifest/Cloak: oberste Karte verdeckt aufs Spielfeld
         msv = re.match(r".+: " + re.escape(nm) + r" überwacht \d+: (\d+) in den Friedhof", text)
         if msv and on_turn == nm:  # Surveil: Karten in den Friedhof
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(msv.group(1))

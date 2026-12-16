@@ -168,6 +168,16 @@ CARDS = [
     ("Test Surveil", "{1}{U}", "Sorcery", "Surveil 2. Draw a card.", "U", ""),
     ("Test Bloom", "{1}{G}", "Sorcery", "Proliferate. Draw a card.", "G", ""),
     ("Test Slay", "{1}{B}{B}", "Sorcery", "Destroy target creature or planeswalker. This spell can't be countered.", "B", ""),
+    ("Test Offering", "{1}{B}", "Sorcery", "As an additional cost to cast this spell, sacrifice a creature.\nDraw three cards.", "B", ""),
+    ("Test Tribute", "{1}{R}", "Sorcery", "As an additional cost to cast this spell, discard a card.\nDraw two cards.", "R", ""),
+    ("Test Toll", "{1}{B}", "Sorcery", "As an additional cost to cast this spell, discard a card or pay 3 life.\nDraw two cards.", "B", ""),
+    ("Test Lieutenant", "{4}{U}{U}", "Sorcery", "If you control a commander, you may cast this spell without paying its mana cost.\nDraw two cards.", "U", ""),
+    ("Test Echoes", "{1}{U}", "Sorcery", "Draw a card. If this spell was cast from a graveyard, draw two cards instead.\nFlashback {2}{U}", "U", ""),
+    ("Test Blood", "{B}{B}", "Sorcery", "Target player draws two cards and loses 2 life.", "B", ""),
+    ("Test Brainstorm", "{U}", "Sorcery", "Draw three cards, then put two cards from your hand on top of your library in any order.", "U", ""),
+    ("Test Explore", "{1}{G}", "Sorcery", "You may put a land card from your hand onto the battlefield. Draw a card.", "G", ""),
+    ("Test Stalk // Test Steps", "{2}{G} // {G}", "Creature — Giant // Sorcery — Adventure",
+     "Trample\n//\nSearch your library for a basic land card, put it onto the battlefield, then shuffle.", "G", "4/4"),
 ]
 # Echte Namen nur als Platzhalter für die Game-Changer-Liste vom 14.12.2026 (Text erfunden, nicht in Decks).
 REAL_GC = [
