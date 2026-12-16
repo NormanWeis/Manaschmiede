@@ -1,3 +1,4 @@
+^Kostenhilfe für die erste Hälfte \((.+)\)\. Für die andere Hälfte oder beide Hälften \(Fuse\) „selbst bezahlen“ wählen\.$	Cost help for the first half ($1). For the other half or both halves (fuse), choose “pay yourself”.
 ^Kampfschaden: (.+) nimmt (\d+) Schaden, Leben (-?\d+)\. Zweikämpfe: (.+)\. Commander-Schaden von ([^:]+): (.+ \d+, .+ \d+)\.$	Combat damage: $1 takes $2 damage, life $3. Fights: $4. Commander damage from $5: $6.
 ^Kampfschaden: (.+) nimmt (\d+) Schaden, Leben (-?\d+)\. Commander-Schaden von ([^:]+): (.+ \d+, .+ \d+)\.$	Combat damage: $1 takes $2 damage, life $3. Commander damage from $4: $5.
 ^(.+) blockt nicht und nimmt (\d+) Schaden, Leben (-?\d+)\. Commander-Schaden von ([^:]+): (.+ \d+, .+ \d+)\.$	$1 does not block and takes $2 damage, life $3. Commander damage from $4: $5.

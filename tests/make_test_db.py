@@ -125,6 +125,15 @@ CARDS = [
     ("Test Forbidden", "{1}{B}", "Sorcery", "Draw three cards.", "B", ""),
     ("Test Saga", "{2}{W}", "Enchantment — Saga", "(As this Saga enters and after your draw step, add a lore counter. "
      "Sacrifice after III.)\nI — You gain 3 life.\nII, III — Draw a card.", "W", ""),
+    ("Test Pool // Test Locker", "{U} // {4}{U}", "Enchantment — Room // Enchantment — Room",
+     "When you unlock this door, draw a card.\n(You may cast either half.)\n//\nWhenever you attack, draw a card.", "U", ""),
+    ("Test Invasion // Test Reaper", "{B}{R}", "Battle — Siege // Creature — Zombie",
+     "(As a Siege enters, choose an opponent to protect it.)\nWhen this Siege enters, you gain 2 life.\n//\n"
+     "At the beginning of your end step, put a +1/+1 counter on this creature.", "BR", ""),
+    ("Test Hero Gear", "{1}{U}", "Artifact — Equipment", "Job select (When this Equipment enters, create a 1/1 colorless Hero "
+     "creature token, then attach this to it.)\nEquipped creature gets +1/+1.\nEquip {2}", "U", ""),
+    ("Test Hatchling", "{1}{G}", "Creature — Sliver", "Replicate {1}{G} (When you cast this spell, copy it for each time you paid "
+     "its replicate cost.)", "G", "1/1"),
 ]
 # Echte Namen nur als Platzhalter für die Game-Changer-Liste vom 14.12.2026 (Text erfunden, nicht in Decks).
 REAL_GC = [

@@ -451,7 +451,7 @@ def check_bot(before, after):
             if c and enters_tapped(c):
                 STATE.setdefault("taplands", {})[c["id"]] = tn
             continue
-        cost = info.get("mana", "")
+        cost = (info.get("mana", "") or "").split(" // ")[0]  # geteilte Karten, Räume: nur die gewirkte Hälfte (Regel 709.3)
         if mc and mc.group(1) and not tax:
             pass
         # Bezahlung prüfen

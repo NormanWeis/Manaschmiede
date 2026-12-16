@@ -1,0 +1,66 @@
+Start	Start
+Überblick	Overview
+Lernen	Learn
+Magic verstehen	Understand Magic
+Decks	Decks
+Deck finden und bauen	Find and build decks
+Karten	Cards
+Suchen und sammeln	Search and collect
+Spielen	Play
+Mit anderen spielen	Play with others
+🏠 Übersicht	🏠 Overview
+Was willst du tun?	What do you want to do?
+❓ Hilfe	❓ Help
+Anleitung zu allem	Guide to everything
+🌱 Neu hier?	🌱 New here?
+Magic in zehn Minuten	Magic in ten minutes
+✨ Fähigkeiten	✨ Abilities
+Begriffe nachschlagen	Look up terms
+📖 Regeln	📖 Rules
+Offizielle Regeln	Official rules
+🎁 Precons	🎁 Precons
+Fertige Decks zum Loslegen	Ready-made decks to get started
+🛠 Deck bauen	🛠 Build deck
+Schritt für Schritt	Step by step
+📂 Meine Decks	📂 My decks
+Gespeichert und importiert	Saved and imported
+🌍 Galerie	🌍 Gallery
+Decks anderer Spieler	Other players' decks
+🔎 Kartensuche	🔎 Card search
+Nach Name, Farbe, Typ	By name, color, type
+📦 Sammlung	📦 Collection
+Was du besitzt	What you own
+🛒 Einkauf	🛒 Shopping
+Einkaufsliste und Kaufassistent	Shopping list and buying assistant
+⭐ Wunschliste	⭐ Wishlist
+Preisalarm	Price alert
+🖨 Proxy-Druck	🖨 Proxy printing
+Testkarten drucken	Print test cards
+🌐 Online-Tisch	🌐 Online table
+Jeder spielt am eigenen Gerät	Everyone plays on their own device
+🎲 Lebenszähler	🎲 Life counter
+Ein Gerät für alle am Tisch	One device for everyone at the table
+⚔ Gegner und Duell	⚔ Opponent and duel
+Testpartien gegen den Computer	Test games against the computer
+🏆 Spielabend	🏆 Game night
+Turnier mit Rangliste	Tournament with ranking
+① Lernen	① Learn
+② Deck wählen	② Choose a deck
+③ Spielen	③ Play
+Dein Weg:	Your path:
+Mehr für Fortgeschrittene …	More for advanced players …
+⚡ Profi-Ansicht	⚡ Pro view
+🎓 Einsteiger-Ansicht	🎓 Beginner view
+Kompakt, alle Punkte sichtbar. Antippen für die geführte Einsteiger-Ansicht.	Compact, all items visible. Tap for the guided beginner view.
+Mit Erklärungen und Lernpfad. Antippen für die kompakte Profi-Ansicht.	With explanations and a learning path. Tap for the compact pro view.
+Kennst du Magic und Commander schon?	Do you already know Magic and Commander?
+🎓 Ich bin neu, führ mich	🎓 I'm new, guide me
+⚡ Ja, Profi-Ansicht	⚡ Yes, pro view
+Hauptmenü	Main menu
+Unterpunkte	Sub-items
+Commander des aktiven Spielers im Hintergrund	Active player's commander in the background
+✓ Commander des aktiven Spielers im Hintergrund	✓ Active player's commander in the background
+B:<b>Aufbau der Seite:</b> Die Seite beginnt mit der <b>Willkommen-Seite</b>: dort einen Commander eintippen und „Deck bauen“ drücken oder eine der Karten anklicken. Das Menü hat fünf Gruppen, darunter stehen ihre Unterpunkte: <b>Start</b> (Übersicht, Hilfe), <b>Lernen</b> (Neu hier?, Fähigkeiten nachschlagen, Regeln), <b>Decks</b> (Precons, Deck bauen mit Assistent und Deckansicht, Meine Decks mit Import, Galerie), <b>Karten</b> (Kartensuche, Sammlung, Einkauf, Wunschliste, Proxy-Druck) und <b>Spielen</b> (Online-Tisch mit Karten am Bildschirm, auch gegen den Computer, Lebenszähler, Gegner &amp; Duell mit Vergleich, Combos und Forge, Spielabend). Die Zurück-Taste des Browsers springt zur vorigen Seite.	<b>Page layout:</b> The page starts with the <b>welcome page</b>: type a commander there and press “Build deck”, or click one of the cards. The menu has five groups, with their sub-items below: <b>Start</b> (overview, help), <b>Learn</b> (New here?, look up abilities, rules), <b>Decks</b> (precons, build deck with assistant and deck view, my decks with import, gallery), <b>Cards</b> (card search, collection, shopping, wishlist, proxy printing) and <b>Play</b> (online table with cards on screen, also against the computer, life counter, opponent &amp; duel with comparison, combos and Forge, game night). The browser's back button returns to the previous page.
+B:<b>Einsteiger- oder Profi-Ansicht:</b> Beim ersten Besuch fragt die Seite, ob du Magic und Commander schon kennst. Die <b>Einsteiger-Ansicht</b> zeigt einen Lernpfad (① Lernen → ② Deck wählen → ③ Spielen), erklärt jeden Menüpunkt in einer Zeile und legt seltene Werkzeuge hinter „Mehr für Fortgeschrittene …“. Die <b>Profi-Ansicht</b> ist kompakt und zeigt alle Unterpunkte sofort; Alt+1 bis Alt+5 springen zu den Gruppen, „/“ öffnet die Kartensuche. Umschalten jederzeit mit dem Knopf am Ende der Unterpunkte.	<b>Beginner or pro view:</b> On your first visit the page asks whether you already know Magic and Commander. The <b>beginner view</b> shows a learning path (① Learn → ② Choose a deck → ③ Play), explains every menu item in one line and puts rarely used tools behind “More for advanced players …”. The <b>pro view</b> is compact and shows all sub-items at once; Alt+1 to Alt+5 jump to the groups, “/” opens the card search. Switch at any time with the button at the end of the sub-items.
+B:<b>Am Handy:</b> Die Manaschmiede erkennt Mobiltelefone und schaltet auf die Handyansicht um: Navigation als Leiste am unteren Rand (Start, Lernen, Decks, Karten, Spielen; die Unterpunkte stehen oben zum Wischen), kompakter Kopf mit 📱 Ansicht, 🎨 Optik und ❓ Hilfe, Felder über die volle Breite. Mit dem Ansichts-Knopf (📱/🖥 oben rechts) wechselst du zwischen „automatisch“, „immer Handy“ und „immer PC“, was auf Tablets hilft.	<b>On a phone:</b> Manaschmiede detects mobile phones and switches to the phone view: navigation as a bar at the bottom (Start, Learn, Decks, Cards, Play; the sub-items are at the top, swipe to see more), a compact header with 📱 view, 🎨 style and ❓ help, and full-width fields. The view button (📱/🖥 top right) switches between “automatic”, “always phone” and “always PC”, which helps on tablets.
+B:<b>Wer ist am Zug?</b> Hinter dem Spielfeld liegt groß und abgedunkelt das Bild des Commanders, der gerade am Zug ist (bei Commander-Paaren beide), oben steht sein Name. Beim Zugwechsel blendet es über. Bei hohem Kontrast oder ohne Kartenbilder bleibt der Hintergrund aus; abschalten unter „👁 Ansicht“.	<b>Whose turn is it?</b> Behind the battlefield the art of the commander whose turn it is appears large and dimmed (both for commander pairs), and its name is shown at the top. It fades over when the turn changes. With high contrast or without card images the background stays off; switch it off under “👁 View”.
