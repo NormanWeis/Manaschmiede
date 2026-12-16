@@ -1,3 +1,13 @@
+^Kampfschaden: (.+) nimmt (\d+) Schaden, Leben (-?\d+)\. Zweikämpfe: (.+)\. Commander-Schaden von ([^:]+): (.+ \d+, .+ \d+)\.$	Combat damage: $1 takes $2 damage, life $3. Fights: $4. Commander damage from $5: $6.
+^Kampfschaden: (.+) nimmt (\d+) Schaden, Leben (-?\d+)\. Commander-Schaden von ([^:]+): (.+ \d+, .+ \d+)\.$	Combat damage: $1 takes $2 damage, life $3. Commander damage from $4: $5.
+^(.+) blockt nicht und nimmt (\d+) Schaden, Leben (-?\d+)\. Commander-Schaden von ([^:]+): (.+ \d+, .+ \d+)\.$	$1 does not block and takes $2 damage, life $3. Commander damage from $4: $5.
+^(.+) – 21 zählen nur vom selben Commander\.$	$1 – 21 only counts from the same commander.
+^(.+) \((.+)\) bekommt eine Kapitelmarke, jetzt (\d+) von (\d+)\.$	$1 ($2) gets a lore counter, now $3 of $4.
+^(.+), Kapitel ([IVX]+):$	$1, chapter $2:
+^(.+), Kapitel ([IVX]+): (.+) – bitte selbst ausführen\.$	$1, chapter $2: $3 – please resolve yourself.
+^(.+) hat das letzte Kapitel erreicht und wird geopfert \(Regel 714\.4\)\.$	$1 has reached its final chapter and is sacrificed (rule 714.4).
+^(.+): letztes Kapitel erreicht; die Saga verwandelt sich laut Kartentext, bitte selbst ausführen\.$	$1: final chapter reached; the Saga transforms according to its text, please resolve yourself.
+^(.+): Read Ahead – der Tisch beginnt mit Kapitel I\. Wer ein späteres Kapitel wählt, führt nur dieses aus und legt die Saga nach dem letzten Kapitel selbst in den Friedhof\.$	$1: Read ahead – the table starts with chapter I. If you choose a later chapter, resolve only that one and put the Saga into the graveyard yourself after the final chapter.
 ^([0-9]+) Fähigkeiten aus den offiziellen Regeln · 🕰 = ältere oder seltene Fähigkeit$	$1 abilities from the official rules · 🕰 = older or rare ability
 ^Auf ([0-9]+) Karten, zum Beispiel:$	On $1 cards, for example:
 ^Auf ([0-9]+) Karten\.$	On $1 cards.

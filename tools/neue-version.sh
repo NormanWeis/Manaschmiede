@@ -26,7 +26,7 @@ sed -i "s/CommanderDB-Android\/$O\"/CommanderDB-Android\/$N\"/; s/return \"$O\";
 sed -i "s/bis \`commander_db_v$((O-1))\.py\`/bis \`commander_db_v$O.py\`/" archiv/README.md
 
 git add -A server windows archiv README.md .github android i18n docs tests tools CLAUDE.md
-git commit -q -m "$MSG" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+git commit -q -m "$MSG" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 git push -q origin HEAD
 echo "eingecheckt: $(git log --oneline -1)"
 

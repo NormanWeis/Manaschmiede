@@ -123,6 +123,8 @@ CARDS = [
     ("Test Timestretch", "{8}{U}{U}", "Sorcery", "Target player takes two extra turns after this one.", "U", ""),
     ("Test Armageddon", "{3}{W}", "Sorcery", "Destroy all lands.", "W", ""),
     ("Test Forbidden", "{1}{B}", "Sorcery", "Draw three cards.", "B", ""),
+    ("Test Saga", "{2}{W}", "Enchantment — Saga", "(As this Saga enters and after your draw step, add a lore counter. "
+     "Sacrifice after III.)\nI — You gain 3 life.\nII, III — Draw a card.", "W", ""),
 ]
 # Echte Namen nur als Platzhalter für die Game-Changer-Liste vom 14.12.2026 (Text erfunden, nicht in Decks).
 REAL_GC = [
