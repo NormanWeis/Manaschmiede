@@ -493,6 +493,49 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 122: Break Down, Damn, Desperate Ravings, Heal, Animist's Awakening, Commander's Insight, Call the Coppercoats, Benevolent Offering (Leben)
+code, g = setup(["Forest"] * 2)
+r0 = new(g, 0, "Test Ring", "bf")
+plan_run(g, S_("Test Break"), "Destroy target artifact or enchantment. Create a Junk token.")
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == r0["id"] and any(g["cards"][x]["n"] == "Junk" for x in Z(g, "bf")),
+   "Break Down: Artefakt als Ziel, Junk-Spielstein")
+code, g = setup(["Swamp"] * 2)
+new(g, 0, "Test Ogre", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Damn"), "Destroy target creature. A creature destroyed this way can't be regenerated.") is not None, "Damn: Regenerier-Satz übergangen")
+code, g = setup(["Mountain"] * 3)
+new(g, 1, "Test Bear", "hand"); new(g, 1, "Test Ogre", "hand")
+h0 = len(Z(g, "hand"))
+n0 = len(g["log"])
+plan_run(g, S_("Test Ravings"), "Draw two cards, then discard a card at random.")
+ck(len(Z(g, "hand")) == h0 + 1 and any("wirft zufällig" in l[2] for l in g["log"][n0:]), "Desperate Ravings: 2 ziehen, 1 zufällig abwerfen")
+code, g = setup(["Plains"] * 3)
+l0 = g["seats"][1]["life"]
+plan_run(g, S_("Test Heal"), "Target player gains 10 life.")
+ck(g["seats"][1]["life"] == l0 + 10, "Target player gains 10 life: Computer zielt auf sich")
+code, g = setup(["Forest"] * 3)
+lib = g["seats"][1]["z"]["lib"]
+lc = new(g, 1, "Forest", "lib"); bc = new(g, 1, "Test Bear", "lib")
+plan_run(g, S_("Test Awakening"), "Reveal the top 2 cards of your library. Put all land cards from among them onto the battlefield tapped and the rest on the bottom of your library in a random order.")
+ck(lc["id"] in Z(g, "bf") and lc["tap"] and lib[0] == bc["id"], "Animist's Awakening: Land getappt ins Spiel, Rest unter die Bibliothek")
+code, g = setup(["Island"] * 4)
+k1 = new(g, 1, "Test Knight", "bf"); k1["cmd"] = True; k1["casts"] = 2
+n0 = len(g["log"])
+plan_run(g, S_("Test Insight"), "Target player draws 3 cards plus an additional card for each time they've cast a commander from the command zone this game.")
+ck(any("Computer zieht 5 Karten" in l[2] for l in g["log"][n0:]), "Commander's Insight: 3 + 2 Commander-Wirkungen", [l[2] for l in g["log"][n0:]])
+code, g = setup(["Plains"] * 4)
+for _ in range(3):
+    new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Test Coppercoats"), "Strive — This spell costs {1}{W} more to cast for each target beyond the first." + chr(10)
+         + "Choose any number of target opponents. Create X 1/1 white Human Soldier creature tokens, where X is the number of creatures those opponents control.")
+ck(sum(1 for x in Z(g, "bf") if g["cards"][x]["n"].startswith("Human Soldier")) == 3, "Call the Coppercoats: 3 Soldaten für 3 gegnerische Kreaturen")
+code, g = setup(["Plains"] * 4)
+for _ in range(4):
+    new(g, 1, "Test Bear", "bf")
+new(g, 0, "Test Ogre", "bf")
+l1, l0 = g["seats"][1]["life"], g["seats"][0]["life"]
+plan_run(g, S_("Test Offering"), "Choose an opponent. You gain 2 life for each creature you control and that player gains 2 life for each creature they control.")
+ck(g["seats"][1]["life"] == l1 + 8 and g["seats"][0]["life"] == l0 + 2, "Benevolent Offering (Leben): 8 für den Computer, 2 für den Gegner")
+
 # ---- Version 121: Glimmer of Genius, Ancient Excavation, Artifact/Aura Mutation, All Is Dust, Sylvan/Benevolent Offering
 code, g = setup(["Island"] * 4)
 ck(M.ot_bot_fx_plan(g, 1, S_("Test Glimmer"), "Scry 2, then draw two cards. You get {E}{E}.") is not None, "Glimmer of Genius: Energie-Satz übergangen")

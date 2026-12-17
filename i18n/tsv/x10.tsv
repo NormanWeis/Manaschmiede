@@ -80,3 +80,45 @@ Alle Kreaturen außer Spielsteinen	All nontoken creatures
 alle Kreaturen außer Spielsteinen	all nontoken creatures
 alle Kreaturen außer Artefaktkreaturen	all nonartifact creatures
 Diese Karten kehren auf die Hand ihres Besitzers zurück:	These cards return to their owner's hand:
+🎯 Wünsche zum Deck (optional)	🎯 Deck wishes (optional)
+Freiwillig: Lege fest, worauf das Deck achten soll. Ohne Angaben baut der Assistent wie bisher.	Optional: tell the assistant what the deck should focus on. Without wishes it builds as before.
+Besondere Effekte, die du nutzen willst:	Special effects you want to use:
+★ = kommt im Text deines Commanders vor.	★ = appears in your commander's text.
+Grundausrichtung:	Overall focus:
+ausgewogen	balanced
+Eigene Stichwörter (deutsch oder englisch, mit Komma getrennt):	Your own keywords (German or English, separated by commas):
+z. B. Drachen, Schätze, Kampf	e.g. dragons, treasure, combat
+Mit diesen Wünschen vorschlagen	Suggest with these wishes
+Ohne Wünsche weiter	Continue without wishes
+Wünsche zurücksetzen	Reset wishes
+Betreten-Auslöser (ETB)	Enter triggers (ETB)
+Flackern (Exil und Rückkehr)	Flicker (exile and return)
+Wiederholen aus dem Friedhof	Recursion from the graveyard
+Opfern und Sterben (Aristokraten)	Sacrifice and death (aristocrats)
+Spielsteine erzeugen	Creating tokens
++1/+1-Marken und Vermehren	+1/+1 counters and proliferate
+Lebensgewinn	Lifegain
+Lebensverlust bei den Gegnern	Life loss for opponents
+Kopieren (Zauber und Kreaturen)	Copying (spells and creatures)
+Zusätzliche Kampfphasen	Extra combat phases
+Zusätzliche Züge	Extra turns
+Kampfschaden-Auslöser	Combat damage triggers
+Ausweichen (Flugfähigkeit, nicht blockbar)	Evasion (flying, unblockable)
+Schutz (Unzerstörbar, Fluchsicher)	Protection (indestructible, hexproof)
+Kontrolle übernehmen	Stealing (gain control)
+Neutralisieren	Counterspells
+Spontanzauber und Hexereien	Instants and sorceries
+Artefakte	Artifacts
+Verzauberungen	Enchantments
+Ausrüstungen und Auren (Voltron)	Equipment and auras (Voltron)
+Landfall und zusätzliche Länder	Landfall and extra lands
+Mahlen	Mill
+Friedhof als Ressource	Graveyard as a resource
+Hände tauschen (Wheels)	Wheels (new hands)
+Politik und Goad	Politics and goad
+Bremsen (Steuern und Verbote)	Stax (taxes and locks)
+mehr Ramp	more ramp
+mehr Kartenvorteil	more card draw
+mehr Interaktion	more interaction
+schneller (mehr Ramp, kaum Massenentfernung)	faster (more ramp, hardly any board wipes)
+B:<b>Wünsche zum Deck (optional):</b> Sobald ein Commander feststeht, erscheint der Kasten „🎯 Wünsche zum Deck“. Dort kannst du erkannte Schwerpunkte des Commanders abwählen, besondere Effekte ankreuzen (z. B. Flackern, Opfern, zusätzliche Kampfphasen; ★ = steht im Text deines Commanders), eine Grundausrichtung wählen (mehr Ramp, mehr Kartenvorteil, mehr Interaktion oder schneller) und eigene Stichwörter eintragen. Die gewünschten Effekte bekommen eine eigene Gruppe im Vorschlag. „Ohne Wünsche weiter“ baut wie bisher.	<b>Deck wishes (optional):</b> As soon as a commander is set, the box “🎯 Deck wishes” appears. There you can deselect focus areas detected from the commander, tick special effects (e.g. flicker, sacrifice, extra combat phases; ★ = in your commander's text), choose an overall focus (more ramp, more card draw, more interaction or faster) and enter your own keywords. The chosen effects get their own group in the suggestion. “Continue without wishes” builds as before.

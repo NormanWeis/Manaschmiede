@@ -1,3 +1,12 @@
+^(.+): (.+) wirft zufällig (.+) ab\.$	$1: $2 discards $3 at random.
+^(.+): (.+) deckt (\d+) Karten auf, bringt (\d+) Länder getappt ins Spiel(.*) und legt (\d+) unter die Bibliothek\.$	$1: $2 reveals $3 cards, puts $4 lands onto the battlefield tapped$5 and puts $6 on the bottom of the library.
+^(.+): (.+) erhält (\d+) Leben, Leben (-?\d+)\.$	$1: $2 gains $3 life, life $4.
+^Erkannte Schwerpunkte von (.+) \(Haken weg = nicht betonen\):$	Detected focus areas of $1 (untick = don't emphasise):
+^Deine Wünsche: (.+)\.$	Your wishes: $1.
+^Gewünschte Effekte \((.+)\)$	Wished effects ($1)
+^Eigene Stichwörter \((.+)\)$	Your keywords ($1)
+^Zu den gewünschten Effekten gab es nur (\d+) passende Karten in deinen Farben\.$	There were only $1 matching cards for the wished effects in your colours.
+^Zu den Stichwörtern „(.+)“ wurden keine passenden Karten gefunden\.$	No matching cards were found for the keywords “$1”.
 ^(.+) nimmt auf die Hand \((\d+)\): (.+); bleibt liegen: (.+)\.$	$1 returns to hand ($2): $3; stays: $4.
 ^(.+) nimmt auf die Hand \((\d+)\): (.+)\.$	$1 returns to hand ($2): $3.
 ^(.+) opfert \((\d+)\): (.+)\.$	$1 sacrifices ($2): $3.

@@ -49,4 +49,24 @@ for g_ in r.get("groups") or []:
 ck(grp.get("Test Path") != "Ramp" and grp.get("Test Ritual") != "Ramp" and grp.get("Test Ring") == "Ramp",
    "Ramp nur mit eigenem Mana (kein Path to Exile, kein Ritual)", {k: v for k, v in grp.items() if k in ("Test Path", "Test Ritual", "Test Ring")})
 
+
+# Rückfrage nach der Commanderwahl (Version 122): Wünsche zum Deck
+w = P("/api/build_wishes", commander="Test Warleader")
+keys = {x["key"] for x in w.get("effects") or []}
+ck(w.get("commander") == "Test Warleader" and "etb" in keys and "counterspells" not in keys,
+   "Wünsche: Effektliste passt zur Farbidentität (kein Neutralisieren ohne Blau)", sorted(keys))
+ck(not any(x["match"] for x in w["effects"] if x["key"] == "evasion"), "Schlüsselwortzeile des Commanders zählt nicht als Schwerpunkt")
+ck(P("/api/build_wishes", commander="xqzxqzxqzxqz").get("error"), "Wünsche: unbekannter Commander meldet Fehler")
+r = P("/api/build", commander="Test Warleader", fx="etb,tokens", focus="ramp", kw="Goblins")
+names_ = [g_["name"] for g_ in r.get("groups") or []]
+grp = {c["name"]: g_["name"] for g_ in r["groups"] for c in g_["cards"]}
+ck(any(n.startswith("Gewünschte Effekte") for n in names_), "Gruppe „Gewünschte Effekte“ im Vorschlag", names_)
+ck(grp.get("Test Goblins", "").startswith("Gewünschte Effekte"), "Spielstein-Karte landet bei den Wünschen", grp.get("Test Goblins"))
+ck(r["notes"] and r["notes"][0].startswith("Deine Wünsche:") and "mehr Ramp" in r["notes"][0], "Wünsche stehen in den Hinweisen", r["notes"][:1])
+tot = sum(c["qty"] for g_ in r["groups"] for c in g_["cards"])
+ck(tot == 100, "Deck mit Wünschen hat 100 Karten", tot)
+r0 = P("/api/build", commander="Test Warleader")
+ck(not any(g_["name"].startswith("Gewünschte") for g_ in r0["groups"]) and not r0["notes"][0].startswith("Deine Wünsche"),
+   "ohne Wünsche wie bisher")
+
 sys.exit(1 if ck.done() else 0)
