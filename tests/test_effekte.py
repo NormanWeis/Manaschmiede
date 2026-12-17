@@ -493,6 +493,53 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 119: Massen-Rückkehr auf die Hand, Crippling Fear, Replication Technique, Clone Legion, Wake the Past, Open the Vaults,
+#      Echoing Truth, One with the Machine, Circuitous Route
+code, g = setup(["Island"] * 5)
+b0 = new(g, 0, "Test Bear", "bf"); k0 = new(g, 0, "Test Knight", "bf"); k0["cmd"] = True
+plan_run(g, S_("Test Evacuation"), "Return all creatures to their owners' hands.")
+bw = g["seats"][1].get("bot_wipe") or {}
+ck(bw.get("act") == "hand" and bw.get("what") == ["creature"], "Evacuation: alle Kreaturen zurück auf die Hand", bw)
+with M.OT_LOCK:
+    M.ot_wipe_do(g, 0, [b0["id"], k0["id"]], "hand", "Test Evacuation", "Mensch")
+ck(b0["id"] in H(g, "hand") and k0["id"] in H(g, "hand"), "Rückkehr auf die Hand: auch der Commander geht auf die Hand (Regel 903.9a)")
+code, g = setup(["Swamp"] * 4)
+e1 = new(g, 1, "Test Elf", "bf"); new(g, 1, "Test Elf", "bf")
+b0 = new(g, 0, "Test Bear", "bf"); col = new(g, 0, "Test Colossus", "bf")
+plan_run(g, S_("Test Fear"), "Choose a creature type. Creatures that aren't of the chosen type get -3/-3 until end of turn.")
+w_ = (g["seats"][1].get("bot_wipe") or {}).get("what") or []
+ck(w_ and M.ot_wipe_hit(b0, w_, g) and not M.ot_wipe_hit(col, w_, g) and not M.ot_wipe_hit(e1, w_, g),
+   "Crippling Fear: eigene Elfen bleiben, 2/2 stirbt, 4/4 übersteht -3/-3", w_)
+code, g = setup(["Island"] * 4)
+r1 = new(g, 1, "Test Ring", "bf")
+plan_run(g, S_("Test Replication"), "Create a token that's a copy of target permanent you control.")
+ck(sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Test Ring") == 2, "Replication Technique: Kopie einer eigenen bleibenden Karte")
+code, g = setup(["Island"] * 6)
+new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf"); new(g, 1, "Test Elf", "bf")
+plan_run(g, S_("Test Legion"), "For each creature target player controls, create a token that's a copy of that creature.")
+cp = sorted(g["cards"][x]["n"] for x in Z(g, "bf") if g["cards"][x]["tok"])
+ck(cp == ["Test Bear", "Test Ogre"], "Clone Legion: Kopien der gegnerischen Kreaturen", cp)
+code, g = setup(["Island"] * 3)
+a1 = new(g, 1, "Test Ring", "gy"); a2 = new(g, 1, "Test Colossus", "gy")
+plan_run(g, S_("Test Wake"), "Return all artifact cards from your graveyard to the battlefield. They gain haste until end of turn.")
+ck(a1["id"] in Z(g, "bf") and a2["id"] in Z(g, "bf") and "Haste" in (a2.get("eot") or {}).get("kw", []), "Wake the Past: Artefakte zurück, Eile")
+code, g = setup(["Island"] * 3)
+new(g, 1, "Test Ring", "gy"); new(g, 1, "Test Colossus", "gy"); r0 = new(g, 0, "Test Ring", "gy")
+plan_run(g, S_("Test Vaults"), "Return all artifact and enchantment cards from all graveyards to the battlefield under their owners' control.")
+ck(r0["id"] in H(g, "bf") and sum(1 for x in Z(g, "bf") if "Artifact" in g["cards"][x]["t"]) == 2, "Open the Vaults: jeder bekommt seine Karten zurück")
+code, g = setup(["Island"] * 3)
+t1 = new(g, 0, "Test Ogre", "bf"); t2 = new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Test Echo"), "Return target nonland permanent and all other permanents with the same name as that permanent to their owners' hands.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("act") == "hand" and {td.get("target")} | set(td.get("rest") or []) == {t1["id"], t2["id"]}, "Echoing Truth: beide Oger zurück", td)
+code, g = setup(["Island"] * 3)
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Machine"), "Draw cards equal to the greatest mana value among artifacts you control.") is None,
+   "One with the Machine ohne Artefakte: nicht wirken")
+new(g, 1, "Test Colossus", "bf")
+n0 = len(g["log"])
+plan_run(g, S_("Test Machine"), "Draw cards equal to the greatest mana value among artifacts you control.")
+ck(any("Test Machine: Computer zieht 4 Karten." in l[2] for l in g["log"][n0:]), "One with the Machine: zieht 4 (Manawert des Koloss)")
+
 # ---- Version 118: Organic Extinction, Mutilate, Reckless Spite, Grave Upheaval, Find, Bestial Menace, Leadership Vacuum,
 #      Death by Dragons, Duneblast, Extract from Darkness
 code, g = setup(["Plains"] * 9)
@@ -999,7 +1046,7 @@ L = run(g, code)
 ck(any("Test Melody: Computer wählt den Kreaturentyp Goblin." in l for l in L) and any("Test Melody: Computer zieht 3 Karten." in l for l in L),
    "Kreaturentyp wählen: häufigster eigener Typ, dann für jeden Goblin eine Karte", L)
 ck(M.ot_bot_fx_plan(g, 1, {"n": "X", "id": "0", "t": "Sorcery", "m": ""},
-                    "Choose a creature type. Creatures that aren't of the chosen type get -3/-3 until end of turn.") is None,
+                    "Choose a creature type. Creatures that aren't of the chosen type gain flying until end of turn.") is None,
    "Unbekannte Wirkung mit gewähltem Typ: weiter selbst ausführen")
 
 # ---- Version 103: mehrere Ziele, alle ziehen, symmetrisches Edikt, zusätzlicher Landzug

@@ -1,3 +1,6 @@
+^Kreaturen außer ([A-Z][a-z]+) mit Widerstandskraft (\d+) oder weniger$	creatures that aren't $1 with toughness $2 or less
+^(.+): (.+) erzeugt Kopien der Kreaturen von (.+): (.+) \(Regel 707\.2\)\.$	$1: $2 creates copies of $3's creatures: $4 (rule 707.2).
+^(.+): (.+) holt (\d+) Artefakte? aus dem Friedhof ins Spiel: (.+)\.$	$1: $2 returns $3 artifact(s) from the graveyard to the battlefield: $4.
 ^(.+): (.+) von (.+) kehrt in die Kommandozone zurück\.$	$1: $2 of $3 returns to the command zone.
 ^(.+): (.+) wählt (.+) als Ziel\.$	$1: $2 chooses $3 as the target.
 ^(.+): (.+) verschont (.+)\.$	$1: $2 spares $3.
