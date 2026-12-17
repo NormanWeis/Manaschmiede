@@ -1,3 +1,9 @@
+^(.+): (.+) erhält einen Spielstein (.+) für (.+)\.$	$1: $2 gets a $3 token for $4.
+^(.+): (.+) erzeugt einen Spielstein (.+)\.$	$1: $2 creates a $3 token.
+^(.+): 1 überlebende Kreatur behalten je (\d+) -1/-1-Marken?\.$	$1: 1 surviving creature keeps $2 -1/-1 counter(s).
+^(.+): (\d+) überlebende Kreaturen behalten je (\d+) -1/-1-Marken?\.$	$1: $2 surviving creatures keep $3 -1/-1 counter(s) each.
+^(.+): (.+) kommt getappt aus dem Friedhof ins Spiel\.$	$1: $2 returns from the graveyard to the battlefield tapped.
+^(.+): nichts zu opfern oder kein Ziel mehr\.$	$1: nothing to sacrifice or no target left.
 ^(.+) wählt für (.+) X = (\d+) und zahlt (\d+) Leben \(Zusatzkosten\), Leben (-?\d+)\.$	$1 chooses X = $3 for $2 and pays $4 life (additional cost), life $5.
 ^(.+): (.+) verursacht (\d+) Schaden an jeder anderen Kreatur und jedem Gegner\.$	$1: $2 deals $3 damage to each other creature and each opponent.
 ^(.+): (.+) wirft die Hand ab\.$	$1: $2 discards their hand.

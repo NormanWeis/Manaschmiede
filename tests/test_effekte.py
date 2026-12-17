@@ -493,6 +493,44 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 116: Curse of the Swine, Dispatch, Phyrexian Rebirth, Victimize, Black Sun's Zenith
+code, g = setup(["Island"] * 4)
+b0 = new(g, 0, "Test Bear", "bf"); o0 = new(g, 0, "Test Ogre", "bf")
+plan_run(g, {"n": "Test Swine", "id": "0", "t": "Sorcery", "m": "{X}{U}", "xv": 2},
+         "Exile X target creatures. For each creature exiled this way, its controller creates a 2/2 green Boar creature token.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("act") == "exile" and {td.get("target")} | set(td.get("rest") or []) == {b0["id"], o0["id"]}
+   and sum(1 for x in H(g, "bf") if g["cards"][x]["n"] == "Boar 2/2") == 2, "Curse of the Swine: zwei Ziele, zwei Eber für den Gegner", td)
+DISP = "Tap target creature. Metalcraft — If you control three or more artifacts, exile that creature."
+code, g = setup(["Plains"])
+new(g, 0, "Test Ogre", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Dispatch"), DISP) is None, "Dispatch ohne Metalcraft: nicht wirken")
+for _ in range(3):
+    new(g, 1, "Test Ring", "bf")
+plan_run(g, S_("Test Dispatch"), DISP)
+ck((g["seats"][1].get("bot_todo") or {}).get("act") == "exile", "Dispatch mit drei Artefakten: verbannen")
+code, g = setup(["Swamp"] * 6)
+new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Ogre", "bf"); new(g, 1, "Test Elf", "bf")
+plan_run(g, S_("Test Rebirth"), "Destroy all creatures, then create an X/X colorless Phyrexian Horror artifact creature token, where X is the number of creatures destroyed this way.")
+hz = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"].startswith("Phyrexian Horror")]
+bw = g["seats"][1].get("bot_wipe") or {}
+ck(len(hz) == 1 and hz[0]["n"] == "Phyrexian Horror 3/3" and hz[0]["id"] in (bw.get("skip") or []), "Phyrexian Rebirth: 3/3-Horror, übersteht die eigene Massenentfernung", (hz and hz[0]["n"], bw))
+code, g = setup(["Swamp"] * 3)
+el = new(g, 1, "Test Elf", "bf"); og1 = new(g, 1, "Test Ogre", "gy"); og2 = new(g, 1, "Test Ogre", "gy")
+plan_run(g, S_("Test Victimize"), "Choose two target creature cards in your graveyard. Sacrifice a creature. If you do, return the chosen cards to the battlefield tapped.")
+ck(el["id"] in Z(g, "gy") and og1["id"] in Z(g, "bf") and og2["id"] in Z(g, "bf") and og1["tap"] and og2["tap"], "Victimize: Elf opfern, zwei Oger getappt zurück")
+code, g = setup(["Swamp"] * 3)
+new(g, 1, "Test Elf", "bf"); new(g, 1, "Test Ogre", "gy")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Victimize"), "Choose two target creature cards in your graveyard. Sacrifice a creature. If you do, return the chosen cards to the battlefield tapped.") is None,
+   "Victimize mit nur einer Kreaturenkarte im Friedhof: nicht wirken")
+code, g = setup(["Swamp"] * 5)
+b0 = new(g, 0, "Test Bear", "bf"); col = new(g, 0, "Test Colossus", "bf")
+plan_run(g, {"n": "Test Zenith", "id": "0", "t": "Sorcery", "m": "{X}{B}{B}", "xv": 2},
+         "Put X -1/-1 counters on each creature. Shuffle Test Zenith into its owner's library.")
+bw = g["seats"][1].get("bot_wipe") or {}
+ck(M.ot_wipe_hit(b0, bw.get("what") or [], g) and col.get("cnt") == -2 and col["id"] in (bw.get("skip") or []) and M.ot_bot_pt(g, col)[1] == 2,
+   "Black Sun's Zenith: 2/2 stirbt, 4/4 behält zwei -1/-1-Marken", (bw, col.get("cnt")))
+
 # ---- Version 115: Toxic Deluge, Culling Ritual, Chandra's Ignition, Kindred Dominance, Dread Summons, Cut a Deal, Fractured Identity, Windfall
 code, g = setup(["Swamp"] * 3)
 new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")
