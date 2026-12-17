@@ -205,6 +205,11 @@ CARDS = [
     ("Test Wear", "{1}{R}", "Sorcery", "Destroy target artifact.\nFuse", "R", ""),
     ("Test Spit", "{4}{R}", "Sorcery", "Test Spit deals 4 damage to target creature.\nWhenever a Dragon you control enters, you may pay {R}. If you do, return this card from your graveyard to your hand.", "R", ""),
     ("Test Hex", "{4}{B}{B}", "Sorcery", "Destroy six target creatures.", "B", ""),
+    # Version 110: Zauber mit X in den Kosten
+    ("Test Stroke", "{X}{U}", "Sorcery", "Target player draws X cards.", "U", ""),
+    ("Test Zenith", "{X}{W}{W}{W}", "Sorcery", "Create X 2/2 white Cat creature tokens. Shuffle Test Zenith into its owner's library.", "W", ""),
+    ("Test Pact", "{X}{B}{B}{B}", "Sorcery", "Target player draws X cards and loses X life.", "B", ""),
+    ("Test Coup", "{X}{W}{W}", "Sorcery", "Create X 1/1 white Soldier creature tokens. If X is 5 or more, destroy all other creatures.", "W", ""),
     ("Test Daunt", "{4}{R}", "Sorcery", "Undaunted (This spell costs {1} less to cast for each opponent you have.)\nTest Daunt deals 3 damage to each opponent.", "R", ""),
     ("Test Present", "{1}{B}", "Sorcery", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nDraw two cards. If the gift was promised, instead draw three cards.", "B", ""),
     ("Test Legacy", "{1}{U}", "Sorcery", "When you cast this spell, copy it for each time you've cast your commander from the command zone this game. You may choose new targets for the copies.\nDraw a card.", "U", ""),

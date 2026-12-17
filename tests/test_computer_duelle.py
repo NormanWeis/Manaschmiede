@@ -443,6 +443,8 @@ def check_bot(before, after):
         mbs = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? von der Hand oben auf die Bibliothek\.$", text)
         if mbs and on_turn == nm:  # Brainstorm: Karten zurück auf die Bibliothek
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mbs.group(1))
+        if re.match(r".+: " + re.escape(nm) + r" mischt .+ in die Bibliothek\.$", text) and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1  # White Sun's Zenith: die Karte selbst zurück in die Bibliothek
         msv = re.match(r".+: " + re.escape(nm) + r" überwacht \d+: (\d+) in den Friedhof", text)
         if msv and on_turn == nm:  # Surveil: Karten in den Friedhof
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(msv.group(1))
@@ -599,7 +601,21 @@ def check_bot(before, after):
             less += sum(1 for k_, s_ in enumerate(before["seats"]) if k_ != B and not s_.get("conceded"))
         cost = (info.get("mana", "") or "").split(" // ")[0]
         less += alt_less
-        if not can_pay(cost, tax - less, sources):
+        if "{X}" in cost:  # X-Zauber (Version 110): das angesagte X muss bezahlt sein (Regel 107.3a)
+            mxl = next((re.match(re.escape(nm) + r" wählt für " + re.escape(name) + r" X = (\d+) ", l[2]) for l in new_log
+                        if l[2].startswith(f"{nm} wählt für {name} X = ")), None)
+            if mxl:
+                cost = cost.replace("{X}", "{" + mxl.group(1) + "}")
+            else:
+                note("hinweis", f"{nm} wirkt {name} mit {{X}} ohne Ansage von X.")
+        nxt = new_log[li + 1][2] if li + 1 < len(new_log) else ""
+        if nxt == f"{nm} wirkt {name} ohne Manakosten (eigener Commander im Spiel)." and not paid:
+            if not re.search(r"If you control a commander, you may cast this spell without paying its mana cost", info.get("text", "") or ""):
+                note("regel", f"{nm} wirkt {name} ohne Manakosten, die Karte erlaubt das nicht.")
+            elif not any(x.get("cmd") for x in list(bb.values()) + after["seats"][B]["bf"]):
+                note("regel", f"{nm} wirkt {name} ohne Manakosten ohne eigenen Commander im Spiel.")
+            cost = ""  # Flawless Maneuver, Fierce Guardianship u. Ä. (Version 98)
+        if cost and not can_pay(cost, tax - less, sources):
             note("regel", f"{nm} wirkt {name} ({cost}{' + Steuer ' + str(tax) if tax else ''}) ohne ausreichendes Mana: bezahlt mit {paid or 'nichts'}.")
         # Zeitpunkt: nur im eigenen Zug in einer Hauptphase (außer Spontanzauber / Aufblitzen)
         if "Instant" not in typ and not re.search(r"\bFlash\b", info.get("text", "")):

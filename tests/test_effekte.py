@@ -486,6 +486,34 @@ ck(M.ot_kind_ok("creature", "Creature — Bear") and M.ot_kind_ok("instant or so
    and not M.ot_kind_ok("land", "Creature — Bear") and M.ot_kind_ok("permanent", "Land") and not M.ot_kind_ok("nonland", "Basic Land — Forest"),
    "Kartenarten beim Aussuchen")
 
+# ---- Version 110: Zauber mit X in den Kosten (Regel 107.3a, 601.2b)
+code, g = setup(["Island"] * 5)
+st = new(g, 1, "Test Stroke", "hand")
+L = run(g, code)
+ck(any("Computer wählt für Test Stroke X = 4 (Regel 107.3a)." in l for l in L) and any("Test Stroke: Computer zieht 4 Karten." in l for l in L)
+   and all(g["cards"][x]["tap"] for x in Z(g, "bf") if "Land" in g["cards"][x]["t"]), "Stroke of Genius: größtes bezahlbares X, alle Länder getappt", L)
+code, g = setup(["Plains"] * 5)
+zn = new(g, 1, "Test Zenith", "hand")
+L = run(g, code)
+ck(any("Test Zenith: Computer erzeugt 2 × Token" in l for l in L) and zn["id"] in Z(g, "lib"),
+   "White Sun's Zenith: X = 2 Katzen, Karte zurück in die Bibliothek", L)
+code, g = setup(["Swamp"] * 10)
+g["seats"][1]["life"] = 15
+new(g, 1, "Test Pact", "hand")
+L = run(g, code)
+ck(any("Computer wählt für Test Pact X = 5" in l for l in L) and g["seats"][1]["life"] == 10,
+   "Damnable Pact: X so, dass 10 Leben übrig bleiben", L)
+code, g = setup(["Swamp"] * 10)
+g["seats"][1]["life"] = 10
+pc = new(g, 1, "Test Pact", "hand")
+run(g, code)
+ck(pc["id"] in Z(g, "hand"), "Damnable Pact mit 10 Leben: nicht gewirkt")
+code, g = setup(["Plains"] * 4)
+new(g, 1, "Test Coup", "hand")
+L = run(g, code)
+ck(any("Test Coup: Computer erzeugt 2 × Token" in l for l in L) and not any("Massenentfernung" in l for l in L),
+   "Martial Coup mit X = 2: nur Spielsteine, keine Massenentfernung", L)
+
 # ---- Version 109: Chaos Warp, Ponder, je Gegner ein Ziel, Kreaturen außer Spielsteinen, Fuse, Auslöser-Absatz, sechs Ziele
 code, g = setup(["Mountain"] * 3)
 og = new(g, 0, "Test Ogre", "bf")

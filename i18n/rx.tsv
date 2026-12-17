@@ -1,3 +1,5 @@
+^(.+) wählt für (.+) X = (\d+) \(Regel 107\.3a\)\.$	$1 chooses X = $3 for $2 (rule 107.3a).
+^(.+): (.+) mischt (.+) in die Bibliothek\.$	$1: $2 shuffles $3 into the library.
 ^(.+) zielt auf (.+) von (.+) mit (.+): in die Bibliothek mischen, dann oberste Karte aufdecken; eine bleibende Karte kommt ins Spiel\.$	$1 targets $2 of $3 with $4: shuffle into the library, then reveal the top card; a permanent card enters the battlefield.
 ^(.+) zielt auf (.+) von (.+) mit (.+): in die Bibliothek mischen, dann zieht der Besitzer zwei Karten\.$	$1 targets $2 of $3 with $4: shuffle into the library, then the owner draws two cards.
 ^(.+): (.+) sieht sich die obersten (\d+) Karten der Bibliothek an und lässt sie oben\.$	$1: $2 looks at the top $3 cards of the library and leaves them on top.
