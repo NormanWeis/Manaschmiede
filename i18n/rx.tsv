@@ -1,3 +1,7 @@
+^(.+): (.+) von (.+) kehrt in die Kommandozone zurück\.$	$1: $2 of $3 returns to the command zone.
+^(.+): (.+) wählt (.+) als Ziel\.$	$1: $2 chooses $3 as the target.
+^(.+): (.+) verschont (.+)\.$	$1: $2 spares $3.
+^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel\.$	$1: $2 puts $3 from a graveyard onto the battlefield.
 ^(.+): (.+) darf bis zu (\d+) Karten ziehen – bitte selbst ausführen\.$	$1: $2 may draw up to $3 cards – please do it yourself.
 ^(.+): (.+) zieht (\d+) Karten? \(verzögerter Auslöser\)\.$	$1: $2 draws $3 card(s) (delayed trigger).
 ^(.+): (.+) kämpft gegen (.+) von (.+)\.$	$1: $2 fights $3 of $4.

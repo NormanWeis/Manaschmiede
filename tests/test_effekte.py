@@ -493,6 +493,73 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 118: Organic Extinction, Mutilate, Reckless Spite, Grave Upheaval, Find, Bestial Menace, Leadership Vacuum,
+#      Death by Dragons, Duneblast, Extract from Darkness
+code, g = setup(["Plains"] * 9)
+b0 = new(g, 0, "Test Bear", "bf"); col = new(g, 0, "Test Colossus", "bf"); new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Test Extinction"), "Destroy all nonartifact creatures.")
+bw = g["seats"][1].get("bot_wipe") or {}
+ck(bw.get("what") == ["creature_nonartifact"] and M.ot_wipe_hit(b0, bw["what"], g) and not M.ot_wipe_hit(col, bw["what"], g),
+   "Organic Extinction: Artefaktkreaturen bleiben", bw)
+code, g = setup(["Swamp"] * 3)
+new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Test Mutilate"), "All creatures get -1/-1 until end of turn for each Swamp you control.")
+ck((g["seats"][1].get("bot_wipe") or {}).get("what") == ["t3"], "Mutilate: -3/-3 bei drei Sümpfen", g["seats"][1].get("bot_wipe"))
+code, g = setup(["Swamp"] * 4)
+b0 = new(g, 0, "Test Bear", "bf"); o0 = new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Elf", "bf")
+g["cards"][b0["id"]]["m"] = "{1}{B}"
+plan_run(g, S_("Test Spite"), "Destroy two target nonblack creatures. You lose 5 life.")
+td = g["seats"][1].get("bot_todo") or {}
+ids = [td.get("target")] + list(td.get("rest") or [])
+ck(b0["id"] not in ids and o0["id"] in ids and len(ids) == 2 and g["seats"][1]["life"] == 35, "Reckless Spite: zwei nicht-schwarze Kreaturen, 5 Leben", (ids, g["seats"][1]["life"]))
+code, g = setup(["Swamp"] * 3)
+og = new(g, 1, "Test Ogre", "gy")
+plan_run(g, S_("Test Upheaval"), "Put target creature card from a graveyard onto the battlefield under your control. It gains haste.")
+ck(og["id"] in Z(g, "bf"), "Grave Upheaval: Kreatur aus dem Friedhof ins Spiel")
+code, g = setup(["Swamp"] * 5)
+for x in list(g["seats"][1]["z"]["gy"]) + list(g["seats"][0]["z"]["gy"]):
+    g["cards"][x]["t"] = "Instant"
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Beacon"), "Put target artifact or creature card from a graveyard onto the battlefield under your control.") is None,
+   "Beacon of Unrest ohne Ziel in irgendeinem Friedhof: nicht wirken (Regel 601.2c)")
+og0 = new(g, 0, "Test Ogre", "gy")
+plan_run(g, S_("Test Beacon"), "Put target artifact or creature card from a graveyard onto the battlefield under your control.")
+ck(og0["id"] in Z(g, "bf") and og0["o"] == 1, "Beacon of Unrest: Oger aus dem gegnerischen Friedhof unter eigene Kontrolle")
+with M.OT_LOCK:
+    M.ot_move(g, 1, og0, "bf", "gy")
+ck(og0["id"] in H(g, "gy") and og0["o"] == 0 and og0["id"] not in Z(g, "gy"), "Gestohlene Kreatur stirbt: sie kommt in den Friedhof ihres Besitzers (Regel 400.3)")
+code, g = setup(["Swamp"] * 3)
+o1 = new(g, 1, "Test Ogre", "gy"); b1 = new(g, 1, "Test Bear", "gy")
+plan_run(g, S_("Test Find"), "Return up to two target creature cards from your graveyard to your hand.")
+ck(o1["id"] in Z(g, "hand") and b1["id"] in Z(g, "hand"), "Find: zwei Kreaturenkarten auf die Hand")
+code, g = setup(["Forest"] * 5)
+plan_run(g, S_("Test Menace"), "Create a 1/1 green Snake creature token, a 2/2 green Wolf creature token, and a 3/3 green Elephant creature token.")
+ns = sorted(g["cards"][x]["n"] for x in Z(g, "bf") if g["cards"][x]["tok"])
+ck(ns == ["Elephant 3/3", "Snake 1/1", "Wolf 2/2"], "Bestial Menace: drei verschiedene Spielsteine", ns)
+code, g = setup(["Island"] * 3)
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Vacuum"), "Target player returns each commander they control from the battlefield to the command zone. Draw a card.") is None,
+   "Leadership Vacuum ohne gegnerischen Commander im Spiel: nicht wirken")
+k0 = new(g, 0, "Test Knight", "bf"); k0["cmd"] = True
+plan_run(g, S_("Test Vacuum"), "Target player returns each commander they control from the battlefield to the command zone. Draw a card.")
+ck(k0["id"] in H(g, "cz"), "Leadership Vacuum: gegnerischer Commander in die Kommandozone")
+code, g = setup(["Mountain"] * 6)
+plan_run(g, S_("Test Dragons"), "Each player other than target player creates a 5/5 red Dragon creature token with flying.")
+ck(sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Dragon 5/5") == 1 and not any(g["cards"][x]["n"] == "Dragon 5/5" for x in H(g, "bf")),
+   "Death by Dragons: Drache nur für den Computer")
+code, g = setup(["Plains"] * 7)
+o1 = new(g, 1, "Test Ogre", "bf"); e1 = new(g, 1, "Test Elf", "bf")
+for _ in range(3):
+    new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Test Duneblast"), "Choose up to one creature. Destroy the rest.")
+bw = g["seats"][1].get("bot_wipe") or {}
+ck(bw.get("what") == ["creature"] and bw.get("skip") == [o1["id"]], "Duneblast: der eigene Oger bleibt verschont", bw)
+code, g = setup(["Swamp"] * 3)
+og0 = new(g, 0, "Test Ogre", "gy")
+for x in list(g["seats"][0]["z"]["lib"]) + list(g["seats"][1]["z"]["lib"]):
+    pass
+plan_run(g, S_("Test Extract"), "Each player mills two cards. Then you put a creature card from a graveyard onto the battlefield under your control.")
+got = [g["cards"][x] for x in Z(g, "bf") if "Creature" in g["cards"][x]["t"]]
+ck(len(got) == 1 and got[0]["o"] == 1, "Extract from Darkness: eine Kreatur aus einem Friedhof unter eigene Kontrolle", [x["n"] for x in got])
+
 # ---- Version 117: Lavalanche, Pest Infestation, Ezuri's Predation
 code, g = setup(["Mountain"] * 5)
 b0 = new(g, 0, "Test Bear", "bf"); o0 = new(g, 0, "Test Ogre", "bf")
