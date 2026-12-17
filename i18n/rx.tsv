@@ -1,3 +1,6 @@
+^(.+): (.+) erzeugt einen Spielstein als Kopie von (.+) \(Regel 707\.2\)\.$	$1: $2 creates a token that's a copy of $3 (rule 707.2).
+^(.+): (.+) zieht (\d+) Karten? \(je zerstörte Kreatur\)\.$	$1: $2 draws $3 card(s) (one per destroyed creature).
+^Kreaturen ohne Flugfähigkeit mit Widerstandskraft (\d+) oder weniger$	Creatures without flying with toughness $1 or less
 ^(.+) von (.+) ist unzerstörbar und bleibt liegen \(Regel 702\.12b\)\.$	$1 of $2 is indestructible and stays (rule 702.12b).
 ^(.+) antwortet auf (.+) mit (.+)\.$	$1 responds to $2 with $3.
 ^(.+): (.+) nimmt (.+) auf die Hand zurück\.$	$1: $2 returns $3 to hand.

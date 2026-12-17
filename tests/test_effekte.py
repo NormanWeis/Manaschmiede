@@ -486,6 +486,57 @@ ck(M.ot_kind_ok("creature", "Creature — Bear") and M.ot_kind_ok("instant or so
    and not M.ot_kind_ok("land", "Creature — Bear") and M.ot_kind_ok("permanent", "Land") and not M.ot_kind_ok("nonland", "Basic Land — Forest"),
    "Kartenarten beim Aussuchen")
 
+# ---- Version 113: Earthquake, Decree of Pain, Decimate, Kopie-Spielstein, Inspiring Call
+def plan_run(g, c, txt):
+    with M.OT_LOCK:
+        st_ = M.ot_bot_fx_plan(g, 1, c, txt)
+        for f in st_ or []:
+            f()
+    return st_
+code, g = setup(["Mountain"] * 3)
+qb = new(g, 0, "Test Bear", "bf"); qo = new(g, 0, "Test Ogre", "bf")
+st_ = plan_run(g, {"n": "Test Quake", "id": "0", "t": "Sorcery", "m": "{X}{R}", "xv": 2},
+               "Test Quake deals X damage to each creature without flying and each player.")
+ck(st_ and g["seats"][1]["bot_wipe"]["what"] == ["f2"] and g["seats"][0]["life"] == 38 and g["seats"][1]["life"] == 38,
+   "Earthquake mit X = 2: Kreaturen ohne Flugfähigkeit, 2 Schaden an jedem Spieler", (g["seats"][1].get("bot_wipe"), g["seats"][0]["life"]))
+ck(M.ot_wipe_hit(qb, ["f2"], g) and not M.ot_wipe_hit(qo, ["f2"], g),
+   "Earthquake trifft Widerstandskraft 2, nicht 3")
+code, g = setup(["Swamp"] * 6)
+new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Colossus", "bf"); new(g, 1, "Test Elf", "bf")
+h1 = len(Z(g, "hand"))
+plan_run(g, {"n": "Test Decree", "id": "0", "t": "Sorcery", "m": "{6}{B}{B}"},
+         "Destroy all creatures. They can't be regenerated. Draw a card for each creature destroyed this way.")
+ck(len(Z(g, "hand")) == h1 + 2, "Decree of Pain: je zerstörte Kreatur eine Karte, Unzerstörbares zählt nicht", (len(Z(g, "hand")), h1))
+code, g = setup(["Mountain"] * 4)
+for n in ("Test Ring", "Test Bear", "Test Study", "Forest"):
+    new(g, 0, n, "bf")
+plan_run(g, {"n": "Test Decimate", "id": "0", "t": "Sorcery", "m": "{2}{R}{G}"},
+         "Destroy target artifact, target creature, target enchantment, and target land.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("act") == "destroy" and len(td.get("rest") or []) == 3, "Decimate: vier Ziele nacheinander", td)
+code, g = setup(["Mountain"] * 4)
+for n in ("Test Ring", "Test Bear", "Forest"):
+    new(g, 0, n, "bf")
+ck(M.ot_bot_fx_plan(g, 1, {"n": "Test Decimate", "id": "0", "t": "Sorcery", "m": ""},
+                    "Destroy target artifact, target creature, target enchantment, and target land.") is None,
+   "Decimate ohne gegnerische Verzauberung: nicht wirken")
+code, g = setup(["Island"] * 5)
+new(g, 1, "Test Bear", "bf"); new(g, 0, "Test Colossus", "bf")
+n0 = len(g["log"])
+plan_run(g, {"n": "Test Rite", "id": "0", "t": "Sorcery", "m": "{2}{U}{U}"}, "Create a token that's a copy of target creature.")
+L = [l[2] for l in g["log"][n0:]]
+ck(any("erzeugt einen Spielstein als Kopie von Test Colossus von Mensch (Regel 707.2)." in l for l in L)
+   and sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Test Colossus" and g["cards"][x]["tok"]) == 1,
+   "Rite of Replication: Kopie der stärksten Kreatur", L)
+code, g = setup(["Forest"] * 3)
+b1 = new(g, 1, "Test Bear", "bf"); b1["cnt"] = 1
+e1 = new(g, 1, "Test Elf", "bf")
+h1 = len(Z(g, "hand"))
+plan_run(g, {"n": "Test Call", "id": "0", "t": "Sorcery", "m": "{3}{G}"},
+         "Draw a card for each creature you control with a +1/+1 counter on it. Those creatures gain indestructible until end of turn.")
+ck(len(Z(g, "hand")) == h1 + 1 and "Indestructible" in (b1.get("eot") or {}).get("kw", []) and not e1.get("eot"),
+   "Inspiring Call: eine Karte, nur die Kreatur mit Marke wird unzerstörbar", (b1.get("eot"), e1.get("eot")))
+
 # ---- Version 112: Time Wipe, Addendum, Unzerstörbar
 code, g = setup(["Plains"] * 4)
 bb = new(g, 1, "Test Bear", "bf")
