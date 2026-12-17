@@ -1,3 +1,4 @@
+^Nicht-Artefakt-Kreaturen mit Widerstandskraft (\d+) oder weniger$	Nonartifact creatures with toughness $1 or less
 ^(.+): (.+) erhält Leben in Höhe der Widerstandskraft der geopferten Kreatur – bitte selbst ausführen\.$	$1: $2 gains life equal to the sacrificed creature's toughness – please apply it yourself.
 ^(.+) zielt auf (.+) von (.+) mit (.+): als zweite Karte von oben in die Bibliothek legen\.$	$1 targets $2 of $3 with $4: put second from the top of the library.
 ^(.+): (.+) bringt (\d+) Kreaturen aufs Spielfeld: (.+)\.$	$1: $2 puts $3 creatures onto the battlefield: $4.

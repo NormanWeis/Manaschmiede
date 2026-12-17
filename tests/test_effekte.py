@@ -493,6 +493,51 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 126: Maelstrom Pulse, Relic Crush, Whipflare, Electrolyze, Heroic Reinforcements, Kosten-Zusätze (Cobra Trap, Snuff Out, Rout)
+code, g = setup(["Swamp"] * 3)
+p1 = new(g, 0, "Test Ogre", "bf"); p2 = new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Test Pulse"), "Destroy target nonland permanent and all other permanents with the same name as that permanent.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("act") == "destroy" and {td.get("target")} | set(td.get("rest") or []) == {p1["id"], p2["id"]}, "Maelstrom Pulse: beide Oger zerstört", td)
+code, g = setup(["Swamp"] * 3)
+new(g, 0, "Test Ogre", "bf"); new(g, 1, "Test Ogre", "bf"); new(g, 1, "Test Ogre", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Pulse"), "Destroy target nonland permanent and all other permanents with the same name as that permanent.") is None,
+   "Maelstrom Pulse: nicht gewirkt, wenn mehr eigene gleichnamige Karten fallen")
+code, g = setup(["Plains"] * 3)
+r1 = new(g, 0, "Test Arena", "bf")
+plan_run(g, S_("Test Crush"), "Destroy target artifact or enchantment and up to one other target artifact or enchantment.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("target") == r1["id"] and td.get("act") == "destroy", "Relic Crush: ein Ziel (das zweite ist freiwillig)", td)
+code, g = setup(["Mountain"] * 3)
+wb = new(g, 0, "Test Bear", "bf"); wg = new(g, 0, "Test Golem", "bf"); new(g, 0, "Test Goblin", "bf")
+st_ = plan_run(g, S_("Test Whip"), "Test Whip deals 2 damage to each nonartifact creature.")
+ck(st_ and g["seats"][1]["bot_wipe"]["what"] == ["na2"] and M.ot_wipe_hit(wb, ["na2"], g) and not M.ot_wipe_hit(wg, ["na2"], g),
+   "Whipflare: Nicht-Artefakt-Kreaturen mit Widerstandskraft bis 2, Artefaktkreatur verschont", g["seats"][1].get("bot_wipe"))
+code, g = setup(["Mountain"] * 3)
+eb = new(g, 0, "Test Bear", "bf")
+for _ in range(2):
+    new(g, 1, "Test Bear", "lib")
+h0 = len(Z(g, "hand"))
+st_ = plan_run(g, S_("Test Electro"), "Test Electro deals 2 damage divided as you choose among one or two targets." + chr(10) + "Draw a card.")
+ck(st_ and len(Z(g, "hand")) == h0 + 1, "Electrolyze: 2 Schaden an ein Ziel, eine Karte gezogen", len(Z(g, "hand")) - h0)
+code, g = setup(["Plains"] * 3)
+new(g, 1, "Test Bear", "bf")
+plan_run(g, S_("Test Heroic"), "Create two 1/1 white Soldier creature tokens. Until end of turn, creatures you control get +1/+1 and gain haste.")
+toks = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x].get("tok")]
+ck(len(toks) == 2 and all("Haste" in (t.get("eot") or {}).get("kw", []) for t in toks), "Heroic Reinforcements: zwei Soldaten mit Eile", len(toks))
+code, g = setup(["Forest"] * 3)
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Cobra"), "If a noncreature permanent under your control was destroyed this turn by a spell or ability an opponent controlled, "
+                    "you may pay {G} rather than pay this spell's mana cost." + chr(10) + "Create four 1/1 green Snake creature tokens.") is not None,
+   "Cobra Trap: alternative Kosten übergangen, Schlangen bekannt")
+code, g = setup(["Swamp"] * 3)
+new(g, 0, "Test Ogre", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Snuff"), "If you control a Swamp, you may pay 4 life rather than pay this spell's mana cost." + chr(10)
+                    + "Destroy target nonblack creature. It can't be regenerated.") is not None, "Snuff Out: mit normalen Kosten als Entfernung")
+code, g = setup(["Plains"] * 3)
+new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Giant", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Rout"), "You may cast this spell as though it had flash if you pay {2} more to cast it." + chr(10)
+                    + "Destroy all creatures. They can't be regenerated.") is not None, "Rout: als Hexerei ohne Aufpreis")
+
 # ---- Version 125: Stitch Together, Far Wanderings (Threshold), Commit, Consuming Vapors
 ST = "Return target creature card from your graveyard to your hand." + chr(10) + "Threshold — Return that card from your graveyard to the battlefield instead if there are seven or more cards in your graveyard."
 code, g = setup(["Swamp"] * 3)
