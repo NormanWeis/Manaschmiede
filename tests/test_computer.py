@@ -557,6 +557,17 @@ ck("Computer: Test Dismiss neutralisiert Test Walker." in L and "Test Dismiss: C
 ck(len(g["seats"][1]["z"]["hand"]) == hand1, "Hand: Dismiss weg, eine Karte gezogen", (len(g["seats"][1]["z"]["hand"]), hand1))
 
 code, g = table()
+setup(g, 1, hand=["Test Dismiss"], bf=["Island"] * 2)
+card(g, 1, "Test Dismiss", "hand").update(n="Test Offer", m="{1}{U}")  # Test Offer steht nicht im Testdeck
+setup(g, 0, hand=["Test Walker"], bf=["Plains"] * 4)
+act(code, "play", id=card(g, 0, "Test Walker", "hand")["id"], pay=[])
+settle(g, code)
+L = logs(g, 20)
+ck("Computer: Test Offer neutralisiert Test Walker." in L and "Test Offer: Mensch erhält 2 × Token Treasure (Ausgleich laut Karte)." in L
+   and sum(1 for x in g["seats"][0]["z"]["bf"] if g["cards"][x]["n"] == "Treasure") == 2,
+   "Gegenzauber mit Ausgleich: neutralisiert, der Gegner erhält zwei Schätze", L[-8:])
+
+code, g = table()
 setup(g, 1, hand=["Test Pongify"], bf=["Island"])
 setup(g, 0, bf=["Test Brute"])
 act(code, "attack", target=1, atk=[{"id": card(g, 0, "Test Brute")["id"], "p": 4}])

@@ -1,3 +1,6 @@
+^(.+): (.+) wirft (\d+) Karten? eigener Wahl ab \(Regel 701\.9a\) – bitte selbst ausführen\.$	$1: $2 discards $3 card(s) of their choice (rule 701.9a) – please do it yourself.
+^(.+): kein Gegner hat Handkarten\.$	$1: no opponent has cards in hand.
+^(.+): (.+) erhält (\d+) × Token (.+) \(Ausgleich laut Karte\)\.$	$1: $2 gets $3 × token $4 (compensation per card).
 ^(.+) wählt für (.+) X = (\d+) \(Regel 107\.3a\)\.$	$1 chooses X = $3 for $2 (rule 107.3a).
 ^(.+): (.+) mischt (.+) in die Bibliothek\.$	$1: $2 shuffles $3 into the library.
 ^(.+) zielt auf (.+) von (.+) mit (.+): in die Bibliothek mischen, dann oberste Karte aufdecken; eine bleibende Karte kommt ins Spiel\.$	$1 targets $2 of $3 with $4: shuffle into the library, then reveal the top card; a permanent card enters the battlefield.

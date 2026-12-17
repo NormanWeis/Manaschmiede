@@ -210,6 +210,11 @@ CARDS = [
     ("Test Zenith", "{X}{W}{W}{W}", "Sorcery", "Create X 2/2 white Cat creature tokens. Shuffle Test Zenith into its owner's library.", "W", ""),
     ("Test Pact", "{X}{B}{B}{B}", "Sorcery", "Target player draws X cards and loses X life.", "B", ""),
     ("Test Coup", "{X}{W}{W}", "Sorcery", "Create X 1/1 white Soldier creature tokens. If X is 5 or more, destroy all other creatures.", "W", ""),
+    # Version 111: Gegner werfen ab, „this way“, Thirst for Knowledge, Gegenzauber mit Ausgleich
+    ("Test Syphon", "{3}{B}", "Sorcery", "Each other player discards a card. You draw a card for each card discarded this way.", "B", ""),
+    ("Test Flesh", "{4}{B}", "Sorcery", "Each other player sacrifices a creature of their choice. You create a 2/2 black Zombie creature token for each creature sacrificed this way.", "B", ""),
+    ("Test Thirst", "{2}{U}", "Sorcery", "Draw three cards. Then discard two cards unless you discard an artifact card.", "U", ""),
+    ("Test Offer", "{1}{U}", "Instant", "Counter target noncreature spell. Its controller creates two Treasure tokens.", "U", ""),
     ("Test Daunt", "{4}{R}", "Sorcery", "Undaunted (This spell costs {1} less to cast for each opponent you have.)\nTest Daunt deals 3 damage to each opponent.", "R", ""),
     ("Test Present", "{1}{B}", "Sorcery", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nDraw two cards. If the gift was promised, instead draw three cards.", "B", ""),
     ("Test Legacy", "{1}{U}", "Sorcery", "When you cast this spell, copy it for each time you've cast your commander from the command zone this game. You may choose new targets for the copies.\nDraw a card.", "U", ""),

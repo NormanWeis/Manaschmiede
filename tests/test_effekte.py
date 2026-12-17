@@ -486,6 +486,34 @@ ck(M.ot_kind_ok("creature", "Creature — Bear") and M.ot_kind_ok("instant or so
    and not M.ot_kind_ok("land", "Creature — Bear") and M.ot_kind_ok("permanent", "Land") and not M.ot_kind_ok("nonland", "Basic Land — Forest"),
    "Kartenarten beim Aussuchen")
 
+# ---- Version 111: Gegner werfen ab, Zählung „this way“, Thirst for Knowledge
+code, g = setup(["Swamp"] * 4)
+new(g, 1, "Test Syphon", "hand")
+h0 = len(H(g, "hand"))
+L = run(g, code)
+ck(any("eigener Wahl ab (Regel 701.9a)" in l for l in L) and any("Test Syphon: Computer zieht 1 Karte." in l for l in L) if h0 else True,
+   "Syphon Mind: Gegner wirft ab, Computer zieht je abgeworfene Karte", L)
+code, g = setup(["Swamp"] * 5)
+new(g, 0, "Test Bear", "bf")
+new(g, 1, "Test Flesh", "hand")
+L = run(g, code)
+ck(any("opfert eine Kreatur eigener Wahl" in l for l in L) and any("Test Flesh: Computer erzeugt 1 × Token Zombie 2/2." in l for l in L),
+   "Syphon Flesh: Edikt, ein Zombie je geopferte Kreatur", L)
+code, g = setup(["Swamp"] * 5)
+new(g, 1, "Test Flesh", "hand")
+L = run(g, code)
+ck(not any("Test Flesh" in l for l in L), "Syphon Flesh ohne gegnerische Kreaturen: nicht gewirkt", L)
+code, g = setup(["Island"] * 3)
+new(g, 1, "Test Thirst", "hand")
+rg = new(g, 1, "Test Ring", "hand")
+L = run(g, code)
+ck(any("Test Thirst: Computer zieht 3 Karten." in l for l in L) and rg["id"] in Z(g, "gy")
+   and sum(1 for l in L if l.startswith("Test Thirst: Computer wirft")) == 1, "Thirst for Knowledge: wirft nur das Artefakt ab", L)
+code, g = setup(["Island"] * 3)
+new(g, 1, "Test Thirst", "hand")
+L = run(g, code)
+ck(sum(1 for l in L if l.startswith("Test Thirst: Computer wirft")) == 2, "Thirst for Knowledge ohne Artefakt: zwei Karten abwerfen", L)
+
 # ---- Version 110: Zauber mit X in den Kosten (Regel 107.3a, 601.2b)
 code, g = setup(["Island"] * 5)
 st = new(g, 1, "Test Stroke", "hand")
