@@ -1,3 +1,6 @@
+^(.+) von (.+) ist unzerstörbar und bleibt liegen \(Regel 702\.12b\)\.$	$1 of $2 is indestructible and stays (rule 702.12b).
+^(.+) antwortet auf (.+) mit (.+)\.$	$1 responds to $2 with $3.
+^(.+): (.+) nimmt (.+) auf die Hand zurück\.$	$1: $2 returns $3 to hand.
 ^(.+): (.+) wirft (\d+) Karten? eigener Wahl ab \(Regel 701\.9a\) – bitte selbst ausführen\.$	$1: $2 discards $3 card(s) of their choice (rule 701.9a) – please do it yourself.
 ^(.+): kein Gegner hat Handkarten\.$	$1: no opponent has cards in hand.
 ^(.+): (.+) erhält (\d+) × Token (.+) \(Ausgleich laut Karte\)\.$	$1: $2 gets $3 × token $4 (compensation per card).

@@ -486,6 +486,38 @@ ck(M.ot_kind_ok("creature", "Creature — Bear") and M.ot_kind_ok("instant or so
    and not M.ot_kind_ok("land", "Creature — Bear") and M.ot_kind_ok("permanent", "Land") and not M.ot_kind_ok("nonland", "Basic Land — Forest"),
    "Kartenarten beim Aussuchen")
 
+# ---- Version 112: Time Wipe, Addendum, Unzerstörbar
+code, g = setup(["Plains"] * 4)
+bb = new(g, 1, "Test Bear", "bf")
+for n in ("Test Ogre", "Test Elf", "Test Bear"):
+    new(g, 0, n, "bf")
+new(g, 1, "Test Timewipe", "hand")
+L = run(g, code)
+ck(any("Test Timewipe: Computer nimmt Test Bear auf die Hand zurück." in l for l in L) and bb["id"] in Z(g, "hand"),
+   "Time Wipe: eigene Kreatur zuerst auf die Hand, dann Massenentfernung", L)
+code, g = setup(["Plains"] * 3)
+b1 = new(g, 1, "Test Bear", "bf")
+fx = {"n": "Test Formation", "id": "0", "t": "Sorcery", "m": "{2}{W}"}
+txt = "Creatures you control gain indestructible until end of turn. Addendum — If you cast this spell during your main phase, put a +1/+1 counter on each of those creatures and they gain vigilance until end of turn."
+with M.OT_LOCK:
+    for f in M.ot_bot_fx_plan(g, 1, fx, txt) or []:
+        f()
+ck(b1.get("cnt") == 1 and "Vigilance" in (b1.get("eot") or {}).get("kw", []) and "Indestructible" in b1["eot"]["kw"],
+   "Addendum in der eigenen Hauptphase: Marke und Wachsamkeit", b1)
+g["phase"] = "combat"
+b2 = new(g, 1, "Test Elf", "bf")
+with M.OT_LOCK:
+    for f in M.ot_bot_fx_plan(g, 1, fx, txt) or []:
+        f()
+ck(not b2.get("cnt"), "Addendum außerhalb der Hauptphase: keine Marke", b2)
+code, g = setup(["Plains"] * 4)
+col = new(g, 0, "Test Colossus", "bf")
+og = new(g, 0, "Test Ogre", "bf")
+new(g, 1, "Test Wrath", "hand")
+L = run(g, code)
+ck(any("Test Colossus von " in l and "ist unzerstörbar und bleibt liegen (Regel 702.12b)." in l for l in L) and col["id"] in H(g, "bf"),
+   "Massenentfernung des Computers: Unzerstörbares bleibt liegen", L)
+
 # ---- Version 111: Gegner werfen ab, Zählung „this way“, Thirst for Knowledge
 code, g = setup(["Swamp"] * 4)
 new(g, 1, "Test Syphon", "hand")
@@ -512,7 +544,9 @@ ck(any("Test Thirst: Computer zieht 3 Karten." in l for l in L) and rg["id"] in 
 code, g = setup(["Island"] * 3)
 new(g, 1, "Test Thirst", "hand")
 L = run(g, code)
-ck(sum(1 for l in L if l.startswith("Test Thirst: Computer wirft")) == 2, "Thirst for Knowledge ohne Artefakt: zwei Karten abwerfen", L)
+dz = [l[len("Test Thirst: Computer wirft "):-len(" ab.")] for l in L if l.startswith("Test Thirst: Computer wirft")]
+ck(len(dz) == 2 or (len(dz) == 1 and "Artifact" in INFO[dz[0]][1]),
+   "Thirst for Knowledge ohne Artefakt auf der Hand: zwei Karten abwerfen (oder ein gezogenes Artefakt)", L)
 
 # ---- Version 110: Zauber mit X in den Kosten (Regel 107.3a, 601.2b)
 code, g = setup(["Island"] * 5)

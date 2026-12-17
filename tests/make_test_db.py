@@ -215,6 +215,11 @@ CARDS = [
     ("Test Flesh", "{4}{B}", "Sorcery", "Each other player sacrifices a creature of their choice. You create a 2/2 black Zombie creature token for each creature sacrificed this way.", "B", ""),
     ("Test Thirst", "{2}{U}", "Sorcery", "Draw three cards. Then discard two cards unless you discard an artifact card.", "U", ""),
     ("Test Offer", "{1}{U}", "Instant", "Counter target noncreature spell. Its controller creates two Treasure tokens.", "U", ""),
+    # Version 112: Unzerstörbar, Schutz als Antwort, Time Wipe, Addendum
+    ("Test Maneuver", "{1}{W}", "Instant", "Creatures you control gain indestructible until end of turn.", "W", ""),
+    ("Test Timewipe", "{2}{W}{W}", "Sorcery", "Return a creature you control to its owner's hand, then destroy all creatures.", "W", ""),
+    ("Test Formation", "{2}{W}", "Sorcery", "Creatures you control gain indestructible until end of turn.\nAddendum — If you cast this spell during your main phase, put a +1/+1 counter on each of those creatures and they gain vigilance until end of turn.", "W", ""),
+    ("Test Colossus", "{4}", "Artifact Creature — Golem", "Indestructible", "", "4/4"),
     ("Test Daunt", "{4}{R}", "Sorcery", "Undaunted (This spell costs {1} less to cast for each opponent you have.)\nTest Daunt deals 3 damage to each opponent.", "R", ""),
     ("Test Present", "{1}{B}", "Sorcery", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nDraw two cards. If the gift was promised, instead draw three cards.", "B", ""),
     ("Test Legacy", "{1}{U}", "Sorcery", "When you cast this spell, copy it for each time you've cast your commander from the command zone this game. You may choose new targets for the copies.\nDraw a card.", "U", ""),

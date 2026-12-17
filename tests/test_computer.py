@@ -557,6 +557,19 @@ ck("Computer: Test Dismiss neutralisiert Test Walker." in L and "Test Dismiss: C
 ck(len(g["seats"][1]["z"]["hand"]) == hand1, "Hand: Dismiss weg, eine Karte gezogen", (len(g["seats"][1]["z"]["hand"]), hand1))
 
 code, g = table()
+setup(g, 1, hand=["Test Dismiss"], bf=["Plains"] * 2 + ["Test Knight", "Test Ogre"])
+card(g, 1, "Test Dismiss", "hand").update(n="Test Maneuver", m="{1}{W}")  # Test Maneuver steht nicht im Testdeck
+setup(g, 0, hand=["Test Wrath"], bf=["Plains"] * 4)
+act(code, "play", id=card(g, 0, "Test Wrath", "hand")["id"], pay=[])
+settle(g, code)
+act(code, "wipe", what=["creature"], src="Test Wrath")
+settle(g, code)
+L = logs(g, 30)
+ck("Computer antwortet auf Test Wrath mit Test Maneuver." in L and card(g, 1, "Test Knight") is not None and card(g, 1, "Test Ogre") is not None
+   and any("ist unzerstörbar und bleibt liegen (Regel 702.12b)." in l for l in L),
+   "Schutzzauber als Antwort auf die Massenentfernung des Gegners: Kreaturen bleiben liegen", L[-12:])
+
+code, g = table()
 setup(g, 1, hand=["Test Dismiss"], bf=["Island"] * 2)
 card(g, 1, "Test Dismiss", "hand").update(n="Test Offer", m="{1}{U}")  # Test Offer steht nicht im Testdeck
 setup(g, 0, hand=["Test Walker"], bf=["Plains"] * 4)
