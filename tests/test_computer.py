@@ -580,6 +580,21 @@ ck("Computer: Test Offer neutralisiert Test Walker." in L and "Test Offer: Mensc
    and sum(1 for x in g["seats"][0]["z"]["bf"] if g["cards"][x]["n"] == "Treasure") == 2,
    "Gegenzauber mit Ausgleich: neutralisiert, der Gegner erhält zwei Schätze", L[-8:])
 
+code, g = table()  # Version 117: Arcane Denial, verzögertes Ziehen in der Versorgungsphase des nächsten Zuges
+setup(g, 1, hand=["Test Dismiss"], bf=["Island"] * 2)
+card(g, 1, "Test Dismiss", "hand").update(n="Test Denial", m="{1}{U}")  # Test Denial steht nicht im Testdeck
+setup(g, 0, hand=["Test Walker"], bf=["Plains"] * 4)
+act(code, "play", id=card(g, 0, "Test Walker", "hand")["id"], pay=[])
+settle(g, code)
+L = logs(g, 20)
+ok1 = "Computer: Test Denial neutralisiert Test Walker." in L and len(g.get("delayed") or []) == 1
+h1 = len(g["seats"][1]["z"]["hand"])
+act(code, "pass")
+L = logs(g, 10)
+ck(ok1 and "Test Denial: Mensch darf bis zu 2 Karten ziehen – bitte selbst ausführen." in L
+   and "Test Denial: Computer zieht 1 Karte (verzögerter Auslöser)." in L and not g.get("delayed"),
+   "Arcane Denial: neutralisiert, im nächsten Zug zieht der Computer 1, der Mensch darf 2", L[-6:])
+
 code, g = table()
 setup(g, 1, hand=["Test Pongify"], bf=["Island"])
 setup(g, 0, bf=["Test Brute"])

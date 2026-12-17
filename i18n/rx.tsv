@@ -1,3 +1,7 @@
+^(.+): (.+) darf bis zu (\d+) Karten ziehen – bitte selbst ausführen\.$	$1: $2 may draw up to $3 cards – please do it yourself.
+^(.+): (.+) zieht (\d+) Karten? \(verzögerter Auslöser\)\.$	$1: $2 draws $3 card(s) (delayed trigger).
+^(.+): (.+) kämpft gegen (.+) von (.+)\.$	$1: $2 fights $3 of $4.
+^(.+): (.+) stirbt\.$	$1: $2 dies.
 ^(.+): (.+) erhält einen Spielstein (.+) für (.+)\.$	$1: $2 gets a $3 token for $4.
 ^(.+): (.+) erzeugt einen Spielstein (.+)\.$	$1: $2 creates a $3 token.
 ^(.+): 1 überlebende Kreatur behalten je (\d+) -1/-1-Marken?\.$	$1: 1 surviving creature keeps $2 -1/-1 counter(s).

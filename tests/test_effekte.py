@@ -493,6 +493,30 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 117: Lavalanche, Pest Infestation, Ezuri's Predation
+code, g = setup(["Mountain"] * 5)
+b0 = new(g, 0, "Test Bear", "bf"); o0 = new(g, 0, "Test Ogre", "bf")
+plan_run(g, {"n": "Test Lava", "id": "0", "t": "Sorcery", "m": "{X}{B}{R}{G}", "xv": 2},
+         "Test Lava deals X damage to target player or planeswalker and each creature that player or that planeswalker's controller controls.")
+bw = g["seats"][1].get("bot_wipe") or {}
+ck(g["seats"][0]["life"] == 38 and bw.get("only") == 0 and bw.get("what") == ["t2"] and M.ot_wipe_hit(b0, bw["what"], g) and not M.ot_wipe_hit(o0, bw["what"], g),
+   "Lavalanche: 2 Schaden am Gegner und an seinen Kreaturen", bw)
+code, g = setup(["Swamp"] * 4)
+r0 = new(g, 0, "Test Ring", "bf")
+plan_run(g, {"n": "Test Pests", "id": "0", "t": "Sorcery", "m": "{X}{B}{G}", "xv": 2},
+         'Destroy up to X target artifacts and/or enchantments. Create twice X 1/1 black and green Pest creature tokens with "When this token dies, you gain 1 life."')
+pe = [x for x in Z(g, "bf") if g["cards"][x]["n"] == "Pest 1/1"]
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == r0["id"] and len(pe) == 4
+   and "When this token dies, you gain 1 life." in M.ot_botx(g, ["Pest 1/1"])["Pest 1/1"].get("text", ""),
+   "Pest Infestation: Artefakt zerstören, vier Pests mit Lebensgewinn beim Sterben")
+code, g = setup(["Forest"] * 6)
+b0 = new(g, 0, "Test Bear", "bf"); col = new(g, 0, "Test Colossus", "bf")
+txt = M.ot_fx_counting(g, 1, S_("Test Predation"), "For each creature your opponents control, create a 4/4 green Phyrexian Beast creature token. Each of those tokens fights a different one of those creatures.")
+plan_run(g, S_("Test Predation"), txt)
+be = [x for x in Z(g, "bf") if g["cards"][x]["n"] == "Phyrexian Beast 4/4"]
+ck(b0["id"] in H(g, "gy") and col["id"] in H(g, "bf") and len(be) == 1,
+   "Ezuri's Predation: Bär stirbt, Koloss (unzerstörbar) bleibt, ein Biest überlebt", (len(be), col["id"] in H(g, "bf")))
+
 # ---- Version 116: Curse of the Swine, Dispatch, Phyrexian Rebirth, Victimize, Black Sun's Zenith
 code, g = setup(["Island"] * 4)
 b0 = new(g, 0, "Test Bear", "bf"); o0 = new(g, 0, "Test Ogre", "bf")
