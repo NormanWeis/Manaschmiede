@@ -492,6 +492,59 @@ def plan_run(g, c, txt):
         for f in st_ or []:
             f()
     return st_
+S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 115: Toxic Deluge, Culling Ritual, Chandra's Ignition, Kindred Dominance, Dread Summons, Cut a Deal, Fractured Identity, Windfall
+code, g = setup(["Swamp"] * 3)
+new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")
+new(g, 1, "Test Deluge", "hand")
+L = run(g, code)
+ck(any("Computer wählt für Test Deluge X = 3 und zahlt 3 Leben (Zusatzkosten), Leben 37." in l for l in L),
+   "Toxic Deluge: X = Widerstandskraft der stärksten gegnerischen Kreatur, Leben beim Wirken bezahlt", L)
+code, g = setup(["Swamp"] * 3)
+e0 = new(g, 0, "Test Elf", "bf"); r0 = new(g, 0, "Test Ring", "bf"); o0 = new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Test Culling"), "Destroy each nonland permanent with mana value 2 or less. Add {B} or {G} for each permanent destroyed this way.")
+w_ = (g["seats"][1].get("bot_wipe") or {}).get("what") or []
+ck(w_ == ["pmvle2"] and M.ot_wipe_hit(e0, w_, g) and M.ot_wipe_hit(r0, w_, g) and not M.ot_wipe_hit(o0, w_, g),
+   "Culling Ritual: bleibende Karten außer Ländern mit Manawert 2 oder weniger", w_)
+code, g = setup(["Mountain"] * 3)
+o1 = new(g, 1, "Test Ogre", "bf"); new(g, 1, "Test Elf", "bf"); new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Test Ignition"), "Target creature you control deals damage equal to its power to each other creature and each opponent.")
+bw = g["seats"][1].get("bot_wipe") or {}
+ck(g["seats"][0]["life"] == 37 and bw.get("what") == ["t3"] and bw.get("skip") == [o1["id"]],
+   "Chandra's Ignition: stärkste eigene Kreatur, Schaden an allen anderen und am Gegner", bw)
+code, g = setup(["Plains"] * 4)
+new(g, 1, "Test Elf", "bf"); new(g, 1, "Test Elf", "bf"); og0 = new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Test Dominance"), "Choose a creature type. Destroy all creatures that aren't of the chosen type.")
+w_ = (g["seats"][1].get("bot_wipe") or {}).get("what") or []
+ck(w_ and w_[0].startswith("nt_") and M.ot_wipe_hit(og0, w_, g), "Kindred Dominance: eigener Kreaturentyp bleibt", w_)
+code, g = setup(["Swamp"] * 5)
+cre0 = sum(1 for k in (0, 1) for x in g["seats"][k]["z"]["gy"] if "Creature" in g["cards"][x]["t"])
+n0 = len(g["log"])
+plan_run(g, {"n": "Test Summons", "id": "0", "t": "Sorcery", "m": "{X}{B}{B}", "xv": 3},
+         "Each player mills X cards. For each creature card put into a graveyard this way, you create a tapped 2/2 black Zombie creature token.")
+cre1 = sum(1 for k in (0, 1) for x in g["seats"][k]["z"]["gy"] if "Creature" in g["cards"][x]["t"])
+zt = sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Zombie 2/2")
+ck(zt == cre1 - cre0, "Dread Summons: ein Zombie je gemillter Kreaturenkarte", (zt, cre1 - cre0))
+code, g = setup(["Island"] * 4)
+h0, h1 = len(H(g, "hand")), len(Z(g, "hand"))
+plan_run(g, S_("Test Deal"), "Each opponent draws a card, then you draw a card for each opponent who drew a card this way.")
+ck(len(H(g, "hand")) == h0 + 1 and len(Z(g, "hand")) == h1 + 1, "Cut a Deal: Gegner zieht 1, Computer zieht 1 je Gegner")
+code, g = setup(["Island"] * 5)
+col = new(g, 0, "Test Colossus", "bf")
+plan_run(g, S_("Test Fracture"), "Exile target nonland permanent. Each player other than its controller creates a token that's a copy of it.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("target") == col["id"] and td.get("act") == "exile"
+   and sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Test Colossus" and g["cards"][x]["tok"]) == 1,
+   "Fractured Identity: Computer erhält die Kopie, das Original kommt ins Exil", td)
+code, g = setup(["Island"] * 5)
+for x in list(Z(g, "hand")):
+    M.ot_move(g, 1, g["cards"][x], "hand", "gy")
+while len(H(g, "hand")) < 5:
+    M.ot_draw(g, 0, 1)
+hn = len(H(g, "hand"))
+plan_run(g, S_("Test Windfall"), "Each player discards their hand, then draws cards equal to the greatest number of cards a player discarded this way.")
+ck(len(Z(g, "hand")) == hn and len(H(g, "hand")) == hn, "Windfall: beide ziehen so viele, wie die größte abgeworfene Hand", (len(Z(g, "hand")), hn))
+
 # ---- Version 114: Affinity, mehrere Arten, Fumigate, Deadly Tempest, Crackling Doom, Terrain, Compulsive Research, Storm Herd …
 code, g = setup(["Island"])
 new(g, 1, "Test Ring", "bf"); new(g, 1, "Test Ring", "bf")
@@ -499,7 +552,6 @@ new(g, 1, "Test Thoughtcast", "hand")
 L = run(g, code)
 ck(any("Computer wirkt Test Thoughtcast" in l for l in L) and any("Test Thoughtcast: Computer zieht 2 Karten." in l for l in L),
    "Affinity for artifacts: zwei Artefakte senken die Kosten um {2}", L)
-S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
 code, g = setup(["Plains"] * 6)
 plan_run(g, S_("Test Vengeance"), "Destroy all artifacts, creatures, and enchantments.")
 ck((g["seats"][1].get("bot_wipe") or {}).get("what") == ["artifact", "creature", "enchantment"], "Akroma's Vengeance: drei Arten", g["seats"][1].get("bot_wipe"))

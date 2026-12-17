@@ -1,3 +1,11 @@
+^(.+) wählt für (.+) X = (\d+) und zahlt (\d+) Leben \(Zusatzkosten\), Leben (-?\d+)\.$	$1 chooses X = $3 for $2 and pays $4 life (additional cost), life $5.
+^(.+): (.+) verursacht (\d+) Schaden an jeder anderen Kreatur und jedem Gegner\.$	$1: $2 deals $3 damage to each other creature and each opponent.
+^(.+): (.+) wirft die Hand ab\.$	$1: $2 discards their hand.
+^(.+): (.+) erhält einen Spielstein als Kopie von (.+) \(Regel 707\.2\)\.$	$1: $2 gets a token that's a copy of $3 (rule 707.2).
+^(.+): (.+) nutzt das zusätzliche Mana nicht \(es verfällt\)\.$	$1: $2 doesn't use the extra mana (it empties).
+^(.+): (.+) nimmt (.+) aus dem Friedhof auf die Hand\.$	$1: $2 returns $3 from the graveyard to hand.
+^(.+): (.+) gewinnt (\d+) Leben, Leben (-?\d+)\.$	$1: $2 gains $3 life, life $4.
+^(.+): (.+) verliert (\d+) Leben, Leben (-?\d+)\.$	$1: $2 loses $3 life, life $4.
 ^(.+): (.+) opfert (.+) \(größte Stärke, Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices $3 (greatest power, rule 701.21a) – please do it yourself.
 ^(.+): (.+) opfert eine Kreatur mit Stärke (\d+) eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a creature with power $3 of their choice (rule 701.21a) – please do it yourself.
 ^(.+): (.+) erzeugt einen Spielstein als Kopie von (.+) \(Regel 707\.2\)\.$	$1: $2 creates a token that's a copy of $3 (rule 707.2).
@@ -147,6 +155,8 @@
 ^(.+): Massenentfernung \(nur bei den Gegnern\)\.$	$1: mass removal (opponents only).
 ^Kreaturen mit Widerstandskraft (\d+) oder weniger$	Creatures with toughness $1 or less
 ^Kreaturen mit Manawert (\d+) oder weniger$	Creatures with mana value $1 or less
+^bleibende Karten außer Ländern mit Manawert (\d+) oder weniger$	nonland permanents with mana value $1 or less
+^Kreaturen außer ([A-Z][a-z]+)$	creatures that aren't $1
 ^Kreaturen mit Manawert (\d+) oder mehr$	Creatures with mana value $1 or greater
 ^(.+) bekommt 1 Giftmarke, jetzt (\d+)\.$	$1 gets 1 poison counter, now $2.
 ^(.+) bekommt (\d+) Giftmarken, jetzt (\d+)\.$	$1 gets $2 poison counters, now $3.

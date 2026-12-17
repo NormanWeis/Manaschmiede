@@ -222,6 +222,8 @@ CARDS = [
     ("Test Colossus", "{4}", "Artifact Creature — Golem", "Indestructible", "", "4/4"),
     # Version 114: Affinity
     ("Test Thoughtcast", "{4}{U}", "Sorcery", "Affinity for artifacts\nDraw two cards.", "U", ""),
+    # Version 115: Toxic Deluge
+    ("Test Deluge", "{2}{B}", "Sorcery", "As an additional cost to cast this spell, pay X life.\nAll creatures get -X/-X until end of turn.", "B", ""),
     ("Test Daunt", "{4}{R}", "Sorcery", "Undaunted (This spell costs {1} less to cast for each opponent you have.)\nTest Daunt deals 3 damage to each opponent.", "R", ""),
     ("Test Present", "{1}{B}", "Sorcery", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nDraw two cards. If the gift was promised, instead draw three cards.", "B", ""),
     ("Test Legacy", "{1}{U}", "Sorcery", "When you cast this spell, copy it for each time you've cast your commander from the command zone this game. You may choose new targets for the copies.\nDraw a card.", "U", ""),

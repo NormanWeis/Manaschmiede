@@ -587,6 +587,7 @@ def check_bot(before, after):
                 ml = re.match(r"([A-Z][a-z]+(?: and [a-z]+)?) spells you cast cost \{(\d+)\} less to cast( for each experience counter you have)?\.$", ln.strip())
                 colw = {"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}
                 if ml and any(k.capitalize() in typ or (k in colw and colw[k] in (info.get("mana") or ""))
+                              or (k == "noncreature" and "Creature" not in typ)  # Lyse Hext (Version 115)
                               for k in ml.group(1).lower().split(" and ")):  # auch Farb-Senker (Sapphire Medallion: „Blue spells“)
                     less += int(ml.group(2)) * (STATE.get("exp", 0) if ml.group(3) else 1)
         ms_ = re.search(r"This spell costs \{(\d+)\} less to cast for each creature on the battlefield\.", info.get("text", ""))
