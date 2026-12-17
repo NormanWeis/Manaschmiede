@@ -493,6 +493,35 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 124: Dispatch, Living Death, kostenlos aus der Hand wirken
+DISP = "Tap target creature." + chr(10) + "Metalcraft — If you control three or more artifacts, exile that creature."
+code, g = setup(["Plains"] * 2)
+new(g, 0, "Test Ogre", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Dispatch"), DISP) is None, "Dispatch: ohne Metalcraft nicht gewirkt")
+for _ in range(3):
+    new(g, 1, "Test Ring", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Dispatch"), DISP) is not None, "Dispatch: mit drei Artefakten als Exil-Entfernung")
+LD = "Each player exiles all creature cards from their graveyard, then sacrifices all creatures they control, then puts all cards they exiled this way onto the battlefield."
+code, g = setup(["Swamp"] * 3)
+gi = new(g, 1, "Test Giant", "gy"); gd = new(g, 1, "Test Dragon", "gy")
+be = new(g, 1, "Test Bear", "bf")
+og = new(g, 0, "Test Ogre", "bf"); hb = new(g, 0, "Test Bear", "gy")
+plan_run(g, S_("Test Living"), LD)
+ck(gi["id"] in Z(g, "bf") and gd["id"] in Z(g, "bf") and be["id"] in Z(g, "gy") and og["id"] in H(g, "gy") and hb["id"] in H(g, "bf"),
+   "Living Death: Friedhofskreaturen zurück, Kreaturen im Spiel geopfert (alle Spieler)")
+code, g = setup(["Swamp"] * 3)
+new(g, 1, "Test Bear", "gy")
+new(g, 1, "Test Giant", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Living"), LD) is None, "Living Death: ohne Gewinn nicht gewirkt")
+FC = "You may cast a spell with mana value 5 or less from your hand without paying its mana cost."
+code, g = setup(["Forest"] * 3)
+gx = new(g, 1, "Test Giant", "hand"); bx = new(g, 1, "Test Bear", "hand")
+plan_run(g, S_("Test Free"), FC)
+ck(bx["id"] in Z(g, "hand") and (gx["id"] in Z(g, "bf")) == (M.ot_mv(gx) <= 5), "Kostenlos wirken: teuerste passende Karte (Manawert bis 5)", M.ot_mv(gx))
+code, g = setup(["Forest"] * 3)
+new(g, 1, "Test Bear", "hand")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Free"), FC) is None, "Kostenlos wirken: nur kleine Karten auf der Hand, nicht gewirkt")
+
 # ---- Version 123: Threaten / Word of Seizing, Leadership Vacuum, Aether Snap, Prophetic Bolt
 code, g = setup(["Mountain"] * 3)
 og = new(g, 0, "Test Ogre", "bf"); og["tap"] = True

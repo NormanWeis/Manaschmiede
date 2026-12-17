@@ -1,3 +1,6 @@
+^(.+): (.+) bringt (\d+) Kreaturen aufs Spielfeld: (.+)\.$	$1: $2 puts $3 creatures onto the battlefield: $4.
+^(.+): (.+) wirkt (.+) ohne Manakosten aus der Hand\.$	$1: $2 casts $3 from hand without paying its mana cost.
+^(.+): (.+) wirkt nichts\.$	$1: $2 casts nothing.
 ^(.+): (.+) übernimmt bis Zugende (.+) von (.+) \(enttappt, Eile\)\.$	$1: $2 gains control of $3 from $4 until end of turn (untapped, haste).
 ^(.+) kehrt zu (.+) zurück\.$	$1 returns to $2.
 ^(.+): (.+) geht zurück in die Kommandozone von (.+)\.$	$1: $2 returns to $3's command zone.
