@@ -493,6 +493,41 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 123: Threaten / Word of Seizing, Leadership Vacuum, Aether Snap, Prophetic Bolt
+code, g = setup(["Mountain"] * 3)
+og = new(g, 0, "Test Ogre", "bf"); og["tap"] = True
+plan_run(g, S_("Test Seizing"), "Untap target permanent and gain control of it until end of turn. It gains haste until end of turn.")
+ck(og["id"] in Z(g, "bf") and not og["tap"] and og["o"] == 1 and og.get("own") == 0 and M.ot_bot_has(g, og, "Haste"),
+   "Word of Seizing: Ogre gehört bis Zugende dem Computer, enttappt, mit Eile")
+g["active"], g["phase"] = 0, "main2"
+act(code, "pass")
+ck(og["id"] in H(g, "bf") and og["o"] == 0 and og.get("own") is None, "Threaten: beim Aufräumen zurück zum Besitzer")
+code, g = setup(["Mountain"] * 3)
+g["phase"] = "main2"
+new(g, 0, "Test Ogre", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Threaten"), "Untap target creature and gain control of it until end of turn. It gains haste until end of turn.") is None,
+   "Threaten: nach dem Kampf nicht mehr gewirkt")
+code, g = setup(["Island"] * 3)
+kc = new(g, 0, "Test Knight", "bf"); kc["cmd"] = True
+plan_run(g, S_("Test Vacuum"), "Target player returns each commander they control from the battlefield to the command zone." + chr(10) + "Draw a card.")
+ck(kc["id"] in H(g, "cz"), "Leadership Vacuum: gegnerischer Commander in die Kommandozone")
+code, g = setup(["Island"] * 3)
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Vacuum"), "Target player returns each commander they control from the battlefield to the command zone.") is None,
+   "Leadership Vacuum: ohne gegnerischen Commander nicht gewirkt")
+code, g = setup(["Swamp"] * 3)
+for _ in range(4):
+    t_ = new(g, 0, "Test Bear", "bf"); t_["tok"] = True
+b1 = new(g, 1, "Test Bear", "bf"); b1["cnt"] = 2
+plan_run(g, S_("Test Snap"), "Remove all counters from all permanents and exile all tokens.")
+ck(not any(g["cards"].get(x, {}).get("tok") for x in H(g, "bf")) and len(H(g, "bf")) == 0 and b1["cnt"] == 0, "Aether Snap: Spielsteine weg, Marken entfernt")
+code, g = setup(["Mountain"] * 3)
+og = new(g, 0, "Test Ogre", "bf")
+for nm_ in ("Test Bear", "Test Elf", "Test Ogre", "Test Giant"):
+    new(g, 1, nm_, "lib")
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Prophetic"), "Test Prophetic deals 4 damage to any target. Look at the top four cards of your library. Put one of those cards into your hand and the rest on the bottom of your library in any order.")
+ck(len(Z(g, "hand")) == h0 + 1, "Prophetic Bolt: eine der vier Karten auf die Hand")
+
 # ---- Version 122: Break Down, Damn, Desperate Ravings, Heal, Animist's Awakening, Commander's Insight, Call the Coppercoats, Benevolent Offering (Leben)
 code, g = setup(["Forest"] * 2)
 r0 = new(g, 0, "Test Ring", "bf")

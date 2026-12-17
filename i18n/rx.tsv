@@ -1,3 +1,8 @@
+^(.+): (.+) übernimmt bis Zugende (.+) von (.+) \(enttappt, Eile\)\.$	$1: $2 gains control of $3 from $4 until end of turn (untapped, haste).
+^(.+) kehrt zu (.+) zurück\.$	$1 returns to $2.
+^(.+): (.+) geht zurück in die Kommandozone von (.+)\.$	$1: $2 returns to $3's command zone.
+^(.+): alle Marken entfernt, (\d+) Spielsteine ins Exil\.$	$1: all counters removed, $2 tokens exiled.
+^(.+): (.+) hat keine Loyalität mehr und kommt in den Friedhof\.$	$1: $2 has no loyalty left and goes to the graveyard.
 ^(.+): (.+) wirft zufällig (.+) ab\.$	$1: $2 discards $3 at random.
 ^(.+): (.+) deckt (\d+) Karten auf, bringt (\d+) Länder getappt ins Spiel(.*) und legt (\d+) unter die Bibliothek\.$	$1: $2 reveals $3 cards, puts $4 lands onto the battlefield tapped$5 and puts $6 on the bottom of the library.
 ^(.+): (.+) erhält (\d+) Leben, Leben (-?\d+)\.$	$1: $2 gains $3 life, life $4.
