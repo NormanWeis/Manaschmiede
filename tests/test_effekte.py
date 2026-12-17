@@ -493,6 +493,43 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 125: Stitch Together, Far Wanderings (Threshold), Commit, Consuming Vapors
+ST = "Return target creature card from your graveyard to your hand." + chr(10) + "Threshold — Return that card from your graveyard to the battlefield instead if there are seven or more cards in your graveyard."
+code, g = setup(["Swamp"] * 3)
+gi = new(g, 1, "Test Giant", "gy")
+plan_run(g, S_("Test Stitch"), ST)
+ck(gi["id"] in Z(g, "hand"), "Stitch Together: ohne Threshold auf die Hand")
+code, g = setup(["Swamp"] * 3)
+gi = new(g, 1, "Test Giant", "gy")
+for _ in range(6):
+    new(g, 1, "Test Bolt", "gy")
+plan_run(g, S_("Test Stitch"), ST)
+ck(gi["id"] in Z(g, "bf"), "Stitch Together: mit Threshold aufs Spielfeld")
+FW = ("Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle." + chr(10)
+      + "Threshold — If there are seven or more cards in your graveyard, instead search your library for up to three basic land cards, put them onto the battlefield tapped, then shuffle.")
+code, g = setup(["Forest"] * 2)
+for _ in range(4):
+    new(g, 1, "Forest", "lib")
+for _ in range(7):
+    new(g, 1, "Test Bolt", "gy")
+b0 = len(Z(g, "bf"))
+plan_run(g, S_("Test Wanderings"), FW)
+ck(len(Z(g, "bf")) == b0 + 3, "Far Wanderings: mit Threshold drei Standardländer", len(Z(g, "bf")) - b0)
+code, g = setup(["Island"] * 3)
+og = new(g, 0, "Test Ogre", "bf")
+for nm_ in ("Test Bear", "Test Elf"):
+    new(g, 0, nm_, "lib")
+plan_run(g, S_("Test Commit"), "Put target spell or nonland permanent into its owner's library second from the top.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("target") == og["id"] and td.get("act") == "second", "Commit: gegnerische bleibende Karte als Ziel (zweite von oben)", td)
+code, g = setup(["Swamp"] * 3)
+g["seats"][0]["bot"] = True
+new(g, 0, "Test Giant", "bf")
+l0 = g["seats"][1]["life"]
+plan_run(g, S_("Test Vapors"), "Target player sacrifices a creature of their choice. You gain life equal to that creature's toughness.")
+ck(g["seats"][1]["life"] > l0 and not [x for x in H(g, "bf") if "Creature" in g["cards"][x]["t"]],
+   "Consuming Vapors: Computer-Gegner opfert, Computer gewinnt Leben in Höhe der Widerstandskraft", g["seats"][1]["life"] - l0)
+
 # ---- Version 124: Dispatch, Living Death, kostenlos aus der Hand wirken
 DISP = "Tap target creature." + chr(10) + "Metalcraft — If you control three or more artifacts, exile that creature."
 code, g = setup(["Plains"] * 2)
