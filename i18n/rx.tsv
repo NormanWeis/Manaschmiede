@@ -600,3 +600,4 @@
 ^Commander: (.+)$	Commander: $1
 ^Partie entschieden in Runde (\d+)$	Game decided in round $1
 ^(.+) manifestiert die oberste Karte der Bibliothek \(verdeckt, 2/2\)\.$	$1 manifests the top card of their library (face down, 2/2).
+^(.+): (.+) wählt ([^:]+)\.$	$1: $2 chooses $3.

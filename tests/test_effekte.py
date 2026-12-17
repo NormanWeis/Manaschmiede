@@ -493,6 +493,37 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 121: Glimmer of Genius, Ancient Excavation, Artifact/Aura Mutation, All Is Dust, Sylvan/Benevolent Offering
+code, g = setup(["Island"] * 4)
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Glimmer"), "Scry 2, then draw two cards. You get {E}{E}.") is not None, "Glimmer of Genius: Energie-Satz übergangen")
+code, g = setup(["Swamp"] * 4)
+for _ in range(3):
+    new(g, 1, "Test Bear", "hand")
+n0 = len(g["log"])
+plan_run(g, S_("Test Excavation"), "Draw cards equal to the number of cards in your hand, then discard a card for each card drawn this way.")
+L = [l[2] for l in g["log"][n0:]]
+ck(any("Computer zieht 3 Karten" in l for l in L) and len(Z(g, "hand")) == 3, "Ancient Excavation: 3 ziehen, 3 abwerfen", L)
+code, g = setup(["Forest"] * 2)
+r0 = new(g, 0, "Test Colossus", "bf")
+plan_run(g, S_("Test Mutation"), "Destroy target artifact. It can't be regenerated. Create X 1/1 green Saproling creature tokens, where X is that artifact's mana value.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("target") == r0["id"] and sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Saproling 1/1") == 4,
+   "Artifact Mutation: Koloss als Ziel, 4 Saprolinge für den Computer", td)
+code, g = setup(["Forest"] * 2)
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Mutation"), "Destroy target enchantment. Create X 1/1 green Saproling creature tokens, where X is that enchantment's mana value.") is None,
+   "Aura Mutation ohne gegnerische Verzauberung: nicht wirken")
+code, g = setup(["Island"] * 7)
+c1 = new(g, 1, "Test Colossus", "bf")
+for nme in ("Test Ogre", "Test Bear", "Test Elf", "Test Study"):
+    new(g, 0, nme, "bf")
+plan_run(g, S_("Test Dust"), "Each player sacrifices all permanents they control that are one or more colors.")
+hn = [g["cards"][x]["n"] for x in H(g, "bf")]
+ck(c1["id"] in Z(g, "bf") and not hn and any("opfert (4)" in l[2] for l in g["log"]), "All Is Dust: farblose Karten bleiben, farbige werden geopfert", hn)
+code, g = setup(["Plains"] * 4)
+plan_run(g, S_("Test Offering"), "Choose an opponent. You and that player each create three 1/1 white Spirit creature tokens with flying.")
+ck(sum(1 for x in Z(g, "bf") if g["cards"][x]["n"].startswith("Spirit")) == 3 and sum(1 for x in H(g, "bf") if g["cards"][x]["n"].startswith("Spirit")) == 3,
+   "Benevolent Offering: Computer und Gegner bekommen je drei Spirits")
+
 # ---- Version 120: Shamanic Revelation, Decimate, Sevinne's Reclamation, Expressive Iteration, Tragic Arrogance, Lethal Scheme
 code, g = setup(["Forest"] * 5)
 new(g, 1, "Test Bear", "bf"); new(g, 1, "Test Elf", "bf")
