@@ -493,6 +493,52 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 120: Shamanic Revelation, Decimate, Sevinne's Reclamation, Expressive Iteration, Tragic Arrogance, Lethal Scheme
+code, g = setup(["Forest"] * 5)
+new(g, 1, "Test Bear", "bf"); new(g, 1, "Test Elf", "bf")
+nl = len(g["seats"][1]["z"]["lib"])
+ck(M.ot_bot_fx_ok(g, 1, S_("Test Shaman"), "Draw a card for each creature you control." + chr(10)
+                  + "Ferocious — You gain 4 life for each creature you control with power 4 or greater."),
+   "Shamanic Revelation ohne Kreatur mit Stärke 4: Karten ziehen lohnt trotzdem")
+code, g = setup(["Mountain"] * 4)
+r0 = new(g, 0, "Test Ring", "bf"); b0 = new(g, 0, "Test Bear", "bf"); s0 = new(g, 0, "Test Study", "bf"); new(g, 0, "Forest", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Decimate"), "Destroy target artifact, target creature, target enchantment, and target land.") is not None,
+   "Decimate: alle vier Ziele bei den Gegnern vorhanden")
+plan_run(g, S_("Test Decimate"), "Destroy target artifact, target creature, target enchantment, and target land.")
+td = g["seats"][1].get("bot_todo") or {}
+ids = {td.get("target")} | set(td.get("rest") or [])
+ck(len(ids) == 4 and {r0["id"], b0["id"], s0["id"]} <= ids, "Decimate: Artefakt, Kreatur, Verzauberung und Land als Ziele", td)
+code, g = setup(["Mountain"] * 4)
+new(g, 0, "Test Ring", "bf"); new(g, 0, "Test Bear", "bf"); new(g, 0, "Forest", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Decimate"), "Destroy target artifact, target creature, target enchantment, and target land.") is None,
+   "Decimate ohne gegnerische Verzauberung: nicht wirken (Regel 601.2c)")
+code, g = setup(["Plains"] * 3)
+o1 = new(g, 1, "Test Colossus", "gy"); b1 = new(g, 1, "Test Bear", "gy")
+plan_run(g, S_("Test Sevinne"), "Return target permanent card with mana value 3 or less from your graveyard to the battlefield. "
+         "If this spell was cast from a graveyard, you may copy this spell and may choose a new target for the copy.")
+ck(b1["id"] in Z(g, "bf") and o1["id"] in Z(g, "gy"), "Sevinne's Reclamation: nur Manawert 3 oder weniger (Bär, nicht Koloss)")
+code, g = setup(["Island"] * 3)
+l0 = len(g["seats"][1]["z"]["lib"]); h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Iteration"), "Look at the top three cards of your library. Put one of them into your hand, put one of them on the bottom of your "
+         "library, and exile one of them. You may play the exiled card this turn.")
+ck(len(Z(g, "hand")) == h0 + 1 and len(g["seats"][1]["z"]["lib"]) == l0 - 2 and len(Z(g, "ex")) == 1,
+   "Expressive Iteration: eine auf die Hand, eine unter die Bibliothek, eine ins Exil")
+code, g = setup(["Swamp"] * 6)
+new(g, 1, "Test Bear", "bf"); og1 = new(g, 1, "Test Ogre", "bf")
+for nme in ("Test Ogre", "Test Bear", "Test Elf", "Test Ring", "Test Colossus", "Test Study"):
+    new(g, 0, nme, "bf")
+plan_run(g, S_("Test Arrogance"), "For each player, you choose from among the permanents that player controls an artifact, a creature, an enchantment, "
+         "and a planeswalker. Then each player sacrifices all other nonland permanents they control.")
+hn = sorted(g["cards"][x]["n"] for x in H(g, "bf") if not M.otland_type(g["cards"][x]["t"]))
+zn = [g["cards"][x]["n"] for x in Z(g, "bf") if not M.otland_type(g["cards"][x]["t"])]
+ck(zn == ["Test Ogre"] and "Test Study" in hn and len(hn) <= 3 and "Test Ogre" not in hn,
+   "Tragic Arrogance: Computer behält seine beste Kreatur, Gegner behält die schwächsten", (zn, hn))
+ck(any("opfert (" in l[2] for l in g["log"]), "Tragic Arrogance: Protokoll „opfert“")
+code, g = setup(["Swamp"] * 3)
+b0 = new(g, 0, "Test Ogre", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Scheme"), "Destroy target creature or planeswalker. Each creature that convoked this spell connives.") is not None,
+   "Lethal Scheme: Einberufen-Satz wird übergangen")
+
 # ---- Version 119: Massen-Rückkehr auf die Hand, Crippling Fear, Replication Technique, Clone Legion, Wake the Past, Open the Vaults,
 #      Echoing Truth, One with the Machine, Circuitous Route
 code, g = setup(["Island"] * 5)
