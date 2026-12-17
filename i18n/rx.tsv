@@ -1,3 +1,5 @@
+^(.+): (.+) opfert (.+) \(größte Stärke, Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices $3 (greatest power, rule 701.21a) – please do it yourself.
+^(.+): (.+) opfert eine Kreatur mit Stärke (\d+) eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a creature with power $3 of their choice (rule 701.21a) – please do it yourself.
 ^(.+): (.+) erzeugt einen Spielstein als Kopie von (.+) \(Regel 707\.2\)\.$	$1: $2 creates a token that's a copy of $3 (rule 707.2).
 ^(.+): (.+) zieht (\d+) Karten? \(je zerstörte Kreatur\)\.$	$1: $2 draws $3 card(s) (one per destroyed creature).
 ^Kreaturen ohne Flugfähigkeit mit Widerstandskraft (\d+) oder weniger$	Creatures without flying with toughness $1 or less

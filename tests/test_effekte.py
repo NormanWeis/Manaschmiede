@@ -486,13 +486,76 @@ ck(M.ot_kind_ok("creature", "Creature — Bear") and M.ot_kind_ok("instant or so
    and not M.ot_kind_ok("land", "Creature — Bear") and M.ot_kind_ok("permanent", "Land") and not M.ot_kind_ok("nonland", "Basic Land — Forest"),
    "Kartenarten beim Aussuchen")
 
-# ---- Version 113: Earthquake, Decree of Pain, Decimate, Kopie-Spielstein, Inspiring Call
 def plan_run(g, c, txt):
     with M.OT_LOCK:
         st_ = M.ot_bot_fx_plan(g, 1, c, txt)
         for f in st_ or []:
             f()
     return st_
+# ---- Version 114: Affinity, mehrere Arten, Fumigate, Deadly Tempest, Crackling Doom, Terrain, Compulsive Research, Storm Herd …
+code, g = setup(["Island"])
+new(g, 1, "Test Ring", "bf"); new(g, 1, "Test Ring", "bf")
+new(g, 1, "Test Thoughtcast", "hand")
+L = run(g, code)
+ck(any("Computer wirkt Test Thoughtcast" in l for l in L) and any("Test Thoughtcast: Computer zieht 2 Karten." in l for l in L),
+   "Affinity for artifacts: zwei Artefakte senken die Kosten um {2}", L)
+S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+code, g = setup(["Plains"] * 6)
+plan_run(g, S_("Test Vengeance"), "Destroy all artifacts, creatures, and enchantments.")
+ck((g["seats"][1].get("bot_wipe") or {}).get("what") == ["artifact", "creature", "enchantment"], "Akroma's Vengeance: drei Arten", g["seats"][1].get("bot_wipe"))
+code, g = setup(["Plains"] * 4)
+new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Ogre", "bf"); new(g, 1, "Test Elf", "bf")
+plan_run(g, S_("Test Fumigate"), "Destroy all creatures. You gain 1 life for each creature destroyed this way.")
+ck(g["seats"][1]["life"] == 43 and g["seats"][0]["life"] == 40, "Fumigate: 1 Leben je zerstörte Kreatur", g["seats"][1]["life"])
+code, g = setup(["Swamp"] * 4)
+new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Ogre", "bf"); new(g, 1, "Test Elf", "bf")
+plan_run(g, S_("Test Tempest"), "Destroy all creatures. Each player loses life equal to the number of creatures they controlled that were destroyed this way.")
+ck(g["seats"][0]["life"] == 38 and g["seats"][1]["life"] == 39, "Deadly Tempest: jeder verliert je eigene zerstörte Kreatur", (g["seats"][0]["life"], g["seats"][1]["life"]))
+code, g = setup(["Mountain"] * 3)
+new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Ogre", "bf")
+n0 = len(g["log"])
+plan_run(g, S_("Test Doom"), "Test Doom deals 2 damage to each opponent. Each opponent sacrifices a creature with the greatest power among creatures that player controls.")
+L = [l[2] for l in g["log"][n0:]]
+ck(g["seats"][0]["life"] == 38 and any("opfert Test Ogre (größte Stärke, Regel 701.21a)" in l for l in L), "Crackling Doom: 2 Schaden, stärkste Kreatur opfern", L)
+code, g = setup(["Mountain"] * 3)
+for _ in range(3):
+    new(g, 0, "Forest", "bf")
+plan_run(g, S_("Test Terrain"), "Test Terrain deals damage to each opponent equal to the number of lands that player controls.")
+ck(g["seats"][0]["life"] == 37, "Treacherous Terrain: Schaden je Land", g["seats"][0]["life"])
+code, g = setup(["Island"] * 4)
+fo = new(g, 1, "Forest", "hand")
+n0 = len(g["log"])
+plan_run(g, S_("Test Research"), "Target player draws three cards. Then that player discards two cards unless they discard a land card.")
+L = [l[2] for l in g["log"][n0:]]
+dz = [l for l in L if l.startswith("Test Research: Computer wirft")]
+ck(any("Test Research: Computer zieht 3 Karten." in l for l in L) and len(dz) == 1 and "Land" in INFO[dz[0][len("Test Research: Computer wirft "):-4]][1],
+   "Compulsive Research: zieht 3, wirft nur ein Land ab", L)
+code, g = setup(["Plains"] * 5)
+g["seats"][1]["life"] = 7
+plan_run(g, S_("Test Herd"), "Create X 1/1 white Pegasus creature tokens with flying, where X is your life total.")
+ck(sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Pegasus 1/1") == 7, "Storm Herd: so viele Pegasi wie Lebenspunkte")
+code, g = setup(["Forest"] * 2)
+og = new(g, 1, "Test Ogre", "gy")
+n0 = len(g["log"])
+plan_run(g, S_("Test Grapple"), "Mill three cards, then you may return a creature or land card from your graveyard to your hand.")
+L = [l[2] for l in g["log"][n0:]]
+gr = [l[len("Test Grapple: Computer nimmt "):-len(" aus dem Friedhof auf die Hand.")] for l in L if l.startswith("Test Grapple: Computer nimmt ")]
+ck(len(gr) == 1 and any(k in INFO[gr[0]][1] for k in ("Creature", "Land")), "Grapple with the Past: Kreatur oder Land zurück auf die Hand", L)
+code, g = setup(["Swamp"])
+og = new(g, 1, "Test Ogre", "gy")
+plan_run(g, S_("Test Reanimate"), "Put target creature card from a graveyard onto the battlefield under your control. You lose life equal to that card's mana value.")
+ck(og["id"] in Z(g, "bf") and g["seats"][1]["life"] == 37, "Reanimate: Kreatur zurück, Lebensverlust in Höhe des Manawerts", g["seats"][1]["life"])
+code, g = setup(["Swamp"])
+g["seats"][1]["life"] = 12
+new(g, 1, "Test Ogre", "gy")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Reanimate"), "Put target creature card from a graveyard onto the battlefield under your control. You lose life equal to that card's mana value.") is None,
+   "Reanimate bei 12 Leben und Manawert 3: nicht wirken")
+code, g = setup(["Forest"] * 4)
+o1 = new(g, 1, "Test Ogre", "bf"); b1 = new(g, 1, "Test Bear", "bf")
+plan_run(g, S_("Test Stampede"), "Until end of turn, creatures you control gain trample and get +X/+X, where X is the greatest power among creatures you control.")
+ck((b1.get("eot") or {}).get("p") == 3 and "Trample" in b1["eot"]["kw"], "Overwhelming Stampede: +3/+3 und Trample nach größter Stärke", b1.get("eot"))
+
+# ---- Version 113: Earthquake, Decree of Pain, Decimate, Kopie-Spielstein, Inspiring Call
 code, g = setup(["Mountain"] * 3)
 qb = new(g, 0, "Test Bear", "bf"); qo = new(g, 0, "Test Ogre", "bf")
 st_ = plan_run(g, {"n": "Test Quake", "id": "0", "t": "Sorcery", "m": "{X}{R}", "xv": 2},
