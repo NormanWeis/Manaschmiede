@@ -405,6 +405,9 @@ def check_bot(before, after):
             re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? aus der Bibliothek in den Friedhof( \(noch \d+\))?\.$", text)
         if mo and on_turn != "Tester":  # Mehrspieler: ein anderer Computer fräst diesen Computer
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mo.group(1))
+        mgt = re.match(r".+: .+ erhält einen Spielstein (.+?)(?: \((.+)\))?\.$", text)
+        if mgt and mgt.group(1) not in TX:  # Death by Dragons: Spielstein für einen anderen Spieler, Fähigkeiten aus dem Protokoll
+            TX[mgt.group(1)] = {"type": "Token Creature", "text": "\n".join((mgt.group(2) or "").split(", ")), "pt": "", "col": None}
         if who != B or re.match(r".+ beendet den Zug\. Runde", text):
             continue
         mt = re.match(r".+: " + re.escape(nm) + r" erzeugt \d+ × Token (.+?)(?: \((.+)\))?\.$", text)
@@ -451,6 +454,9 @@ def check_bot(before, after):
             STATE.setdefault("imp", set()).update(x.strip() for x in mim.group(2).split(", "))
         if re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten drei Karten an, nimmt eine auf die Hand, legt eine oben und eine unter die Bibliothek\.$", text) \
                 and on_turn == nm:  # Telling Time: eine Karte auf die Hand
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
+        if re.match(r".+: " + re.escape(nm) + r" sucht (?:eine Karte|die Karte .+) aus der Bibliothek, nimmt sie auf die Hand und mischt\.$", text) \
+                and on_turn == nm:  # Tutor: eine Karte aus der Bibliothek auf die Hand
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
         mtb = re.match(re.escape(nm) + r" legt unter die Bibliothek \((\d+)\): (.+)\.$", text)
         if mtb and on_turn == nm:  # Terminus: eigene Kreaturen kommen unter die Bibliothek (der Commander in die Kommandozone)

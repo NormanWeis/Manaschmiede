@@ -493,6 +493,46 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 134: Famine, Extinguish All Hope, Eyeblight Massacre, Exorcise, Tutoren, Diabolic Vision
+code, g = setup(["Swamp"] * 2)
+new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Ogre", "bf")
+l0, l1 = g["seats"][0]["life"], g["seats"][1]["life"]
+st_ = plan_run(g, S_("Test Famine"), "Famine deals 3 damage to each creature and each player.")
+wp = g["seats"][1].get("bot_wipe") or {}
+ck(st_ and wp.get("what") == ["t3"] and g["seats"][0]["life"] == l0 - 3 and g["seats"][1]["life"] == l1 - 3, "Famine: 3 Schaden an jeder Kreatur und jedem Spieler", wp)
+wp_ = M.ot_bot_wipe_parse("Destroy all nonenchantment creatures.")
+code, g = setup(["Swamp"] * 2)
+b_ = new(g, 0, "Test Bear", "bf"); e_ = new(g, 0, "Test Bear", "bf"); e_["t"] = "Enchantment Creature — Bear"
+ck(wp_ and wp_[0] == ["creature_nonench"] and M.ot_wipe_hit(b_, wp_[0], g) and not M.ot_wipe_hit(e_, wp_[0], g), "Extinguish All Hope: Verzauberungskreaturen bleiben")
+wp_ = M.ot_bot_wipe_parse("Non-Elf creatures get -2/-2 until end of turn.")
+el = new(g, 0, "Test Elf", "bf")
+ck(wp_ and M.ot_wipe_hit(b_, wp_[0], g) and not M.ot_wipe_hit(el, wp_[0], g), "Eyeblight Massacre: Elfen bleiben, Bären sterben", wp_)
+code, g = setup(["Plains"] * 2)
+og = new(g, 0, "Test Ogre", "bf"); gi = new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Test Exorcise"), "Exile target artifact, enchantment, or creature with power 4 or greater.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("target") == gi["id"] and td.get("act") == "exile", "Exorcise: nur Kreaturen mit Stärke 4 oder mehr", td)
+code, g = setup(["Plains"] * 2)
+new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Test Exorcise"), "Exile target artifact, enchantment, or creature with power 4 or greater.")
+ck(not (g["seats"][1].get("bot_todo") or {}).get("target"), "Exorcise: Oger (Stärke 3) ist kein Ziel")
+code, g = setup(["Swamp"] * 3)
+g["seats"][1]["z"]["lib"].clear()
+for nm_ in ("Island", "Test Bear", "Test Ring", "Island"):
+    new(g, 1, nm_, "lib")
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Tutor"), "Search your library for an artifact card, reveal it, put it into your hand, then shuffle.")
+ck(len(Z(g, "hand")) == h0 + 1 and g["cards"][Z(g, "hand")[-1]]["n"] == "Test Ring" and any("sucht die Karte Test Ring" in l[2] for l in g["log"][-2:]),
+   "Fabricate: Artefakt auf die Hand, offen gezeigt")
+plan_run(g, S_("Test Tutor"), "Search your library for a card, put that card into your hand, then shuffle.")
+ck(len(Z(g, "hand")) == h0 + 2 and any("sucht eine Karte aus der Bibliothek" in l[2] for l in g["log"][-2:]), "Diabolic Tutor: verdeckt eine Karte auf die Hand")
+code, g = setup(["Island"] * 6)
+g["seats"][1]["z"]["lib"].clear()
+for nm_ in ("Island", "Island", "Test Giant", "Island", "Island", "Island"):
+    new(g, 1, nm_, "lib")
+plan_run(g, S_("Test Vision"), "Look at the top five cards of your library. Put one of them into your hand and the rest on top of your library in any order.")
+ck(g["cards"][Z(g, "hand")[-1]]["n"] == "Test Giant" and len(Z(g, "lib")) == 5, "Diabolic Vision: eine Karte auf die Hand, vier bleiben oben")
+
 # ---- Version 133: Terminus (alle Kreaturen unter die Bibliothek), eigene Massen-Wiederbelebung, Roiling Regrowth
 code, g = setup(["Plains"] * 2)
 gi = new(g, 0, "Test Giant", "bf"); dr = new(g, 0, "Test Dragon", "bf"); be = new(g, 1, "Test Bear", "bf")

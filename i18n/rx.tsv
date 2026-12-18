@@ -1,3 +1,7 @@
+^(.+): (.+) sucht eine Karte aus der Bibliothek, nimmt sie auf die Hand und mischt\.$	$1: $2 searches their library for a card, puts it into their hand and shuffles.
+^(.+): (.+) sucht die Karte (.+) aus der Bibliothek, nimmt sie auf die Hand und mischt\.$	$1: $2 searches their library for $3, puts it into their hand and shuffles.
+^(.+): (.+) findet keine passende Karte und mischt\.$	$1: $2 finds no matching card and shuffles.
+^(.+): (.+) sieht sich die obersten (\d+) Karten der Bibliothek an, nimmt 1 auf die Hand und legt (\d+) oben zurück\.$	$1: $2 looks at the top $3 cards of their library, puts 1 into their hand and the other $4 back on top.
 ^(.+) legt unter die Bibliothek \((\d+)\): (.+)\.$	$1 puts on the bottom of the library ($2): $3.
 ^(.+): (.+) holt (\d+) Kreaturen? aus dem eigenen Friedhof ins Spiel: (.+)\.$	$1: $2 returns $3 creature card(s) from their graveyard to the battlefield: $4.
 ^(.+): (.+) legt (.+) aus der Bibliothek in den Friedhof und mischt\.$	$1: $2 puts $3 from their library into their graveyard and shuffles.
