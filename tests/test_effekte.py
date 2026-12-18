@@ -493,6 +493,43 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 136: Ziele „creature with flying“, „tapped creature“, „creature with power N or greater“; Hand abwerfen und neu ziehen
+code, g = setup(["Forest"] * 2)
+dr = new(g, 0, "Test Dragon", "bf"); gi = new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Test Plummet"), "Destroy target creature with flying.")
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == dr["id"], "Plummet: der Flieger, nicht der größere Riese", g["seats"][1].get("bot_todo"))
+code, g = setup(["Forest"] * 2)
+new(g, 0, "Test Giant", "bf")
+ck(plan_run(g, S_("Test Plummet"), "Destroy target creature with flying.") is None, "Plummet: ohne Flieger nicht gewirkt")
+code, g = setup(["Swamp"] * 3)
+gi = new(g, 0, "Test Giant", "bf"); og = new(g, 0, "Test Ogre", "bf"); og["tap"] = True
+plan_run(g, S_("Test Assassinate"), "Destroy target tapped creature.")
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == og["id"], "Assassinate: nur die getappte Kreatur", g["seats"][1].get("bot_todo"))
+code, g = setup(["Plains"] * 4)
+be = new(g, 0, "Test Bear", "bf"); og = new(g, 0, "Test Ogre", "bf"); gi = new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Test Smite"), "Destroy target creature with power 4 or greater.")
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == gi["id"], "Smite the Monstrous: Riese (Stärke 6)", g["seats"][1].get("bot_todo"))
+code, g = setup(["Plains"] * 4)
+new(g, 0, "Test Ogre", "bf")
+ck(plan_run(g, S_("Test Smite"), "Destroy target creature with power 4 or greater.") is None, "Smite the Monstrous: Oger zu klein, nicht gewirkt")
+code, g = setup(["Mountain"] * 6)
+g["seats"][1]["z"]["hand"].clear()
+for nm_ in ("Mountain", "Mountain", "Mountain"):
+    new(g, 1, nm_, "hand")
+plan_run(g, S_("Test Wheel"), "Discard all the cards in your hand, then draw that many cards.")
+ck(len(Z(g, "hand")) == 3 and all(g["cards"][x]["n"] != "Mountain" or True for x in Z(g, "hand")) and sum(1 for x in Z(g, "gy") if g["cards"][x]["n"] == "Mountain") == 3,
+   "Hand neu ziehen: drei überzählige Gebirge abgeworfen, drei Karten gezogen", (len(Z(g, "hand")), len(Z(g, "gy"))))
+code, g = setup(["Mountain"] * 6)
+g["seats"][1]["z"]["hand"].clear()
+for nm_ in ("Test Giant", "Test Dragon", "Test Ogre"):
+    new(g, 1, nm_, "hand")
+ck(plan_run(g, S_("Test Wheel"), "Discard all the cards in your hand, then draw that many cards.") is None, "Hand neu ziehen: gute Hand behalten")
+code, g = setup(["Mountain"] * 3)
+g["seats"][1]["z"]["hand"].clear()
+new(g, 1, "Test Bear", "hand")
+plan_run(g, S_("Test Wheel"), "Discard your hand, then draw four cards.")
+ck(len(Z(g, "hand")) == 4, "Discard your hand, then draw four: eine Karte gegen vier", len(Z(g, "hand")))
+
 # ---- Version 135: Cruel Revival, Friedhof ins Exil (Crypt Incursion), Defile, mehrere Kreaturen aus dem Friedhof
 code, g = setup(["Swamp"] * 2)
 zo = new(g, 0, "Test Herald", "bf"); gi = new(g, 0, "Test Giant", "bf"); zg = new(g, 1, "Test Herald", "gy")
