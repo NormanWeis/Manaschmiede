@@ -613,6 +613,30 @@ L = logs(g, 20)
 ck(card(g, 0, "Test Brute", "bf") is None and card(g, 1, "Test Condemn", "gy") is not None
    and any("Its controller gains life equal to its toughness" in t for t in L), "Condemn: Angreifer unter die Bibliothek, Ausgleich angesagt", L[-8:])
 
+code, g = table()  # Version 139: Aetherize gegen einen großen Angriff
+setup(g, 1, hand=["Test Aetherize"], bf=["Island"] * 4)
+setup(g, 0, bf=["Test Brute", "Test Ogre", "Test Bear"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3), ("Test Bear", 2))])
+settle(g, code)
+L = logs(g, 20)
+ck(all(card(g, 0, n, "hand") is not None for n in ("Test Brute", "Test Ogre", "Test Bear")) and card(g, 1, "Test Aetherize", "gy") is not None
+   and g["seats"][1]["life"] == 40, "Aetherize: alle drei Angreifer zurück auf die Hand, kein Schaden", L[-8:])
+
+code, g = table()  # kleiner Angriff: Aetherize bleibt auf der Hand
+setup(g, 1, hand=["Test Aetherize"], bf=["Island"] * 4)
+setup(g, 0, bf=["Test Bear"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, "Test Bear")["id"], "p": 2}])
+settle(g, code)
+ck(card(g, 1, "Test Aetherize", "hand") is not None, "Aetherize: gegen einen Bären nicht verschwendet", logs(g, 8))
+
+code, g = table()  # Aetherspouts: Angreifer oben auf die Bibliothek
+setup(g, 1, hand=["Test Spouts"], bf=["Island"] * 5)
+setup(g, 0, bf=["Test Brute", "Test Ogre", "Test Bear"])
+lib0 = len(g["seats"][0]["z"]["lib"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3), ("Test Bear", 2))])
+settle(g, code)
+ck(len(g["seats"][0]["z"]["lib"]) == lib0 + 3 and card(g, 0, "Test Brute", "bf") is None, "Aetherspouts: drei Angreifer oben auf die Bibliothek", logs(g, 8))
+
 # ------------------------------------------------------------------ Version 83: Spellslinger, Mill, Tokens/Anthems, leere Bibliothek
 code, g = table()
 setup(g, 1, hand=["Test Insight"], bf=["Test Pyromancer", "Island", "Island"])

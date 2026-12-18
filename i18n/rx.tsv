@@ -1,3 +1,5 @@
+^(.+): Angreifer kehren auf die Hand ihrer Besitzer zurück \((\d+)\): (.+)\.$	$1: attacking creatures return to their owners' hands ($2): $3.
+^(.+): Angreifer kommen oben auf die Bibliothek ihrer Besitzer \((\d+)\): (.+)\.$	$1: attacking creatures go on top of their owners' libraries ($2): $3.
 ^(.+): (.+) wirft die Hand ab \((\d+) Karten?\) und zieht (\d+) Karten?\.$	$1: $2 discards their hand ($3 card(s)) and draws $4 card(s).
 ^(.+): (.+) schickt (\d+) Karten? aus dem Friedhof von (.+) ins Exil\.$	$1: $2 exiles $3 card(s) from $4's graveyard.
 ^(.+): (.+) holt (.+) aus dem Friedhof (auf die Hand|aufs Spielfeld)\.$	$1: $2 returns $3 from the graveyard ($4).
