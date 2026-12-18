@@ -1,3 +1,4 @@
+^(.+): (.+) sieht sich die obersten drei Karten an, nimmt eine auf die Hand, legt eine oben und eine unter die Bibliothek\.$	$1: $2 looks at the top three cards, puts one into their hand, one on top and one on the bottom of the library.
 ^Nicht-Artefakt-Kreaturen mit Widerstandskraft (\d+) oder weniger$	Nonartifact creatures with toughness $1 or less
 ^(.+): (.+) erhält Leben in Höhe der Widerstandskraft der geopferten Kreatur – bitte selbst ausführen\.$	$1: $2 gains life equal to the sacrificed creature's toughness – please apply it yourself.
 ^(.+) zielt auf (.+) von (.+) mit (.+): als zweite Karte von oben in die Bibliothek legen\.$	$1 targets $2 of $3 with $4: put second from the top of the library.

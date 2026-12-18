@@ -493,6 +493,45 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 127: Kirtar's Wrath (Threshold), Planar Outburst, Mutilate, Hour of Promise, Telling Time, Restore
+KW = ("Destroy all creatures. They can't be regenerated." + chr(10) + "Threshold — If there are seven or more cards in your graveyard, instead destroy all "
+      "creatures, then create two 1/1 white Spirit creature tokens with flying. Creatures destroyed this way can't be regenerated.")
+code, g = setup(["Plains"] * 4)
+new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Giant", "bf")
+st_ = plan_run(g, S_("Test Kirtar"), KW)
+ck(st_ and not [x for x in Z(g, "bf") if g["cards"][x].get("tok")], "Kirtar's Wrath: ohne Threshold keine Geister")
+code, g = setup(["Plains"] * 4)
+new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Giant", "bf")
+for _ in range(7):
+    new(g, 1, "Test Bolt", "gy")
+st_ = plan_run(g, S_("Test Kirtar"), KW)
+ck(st_ and len([x for x in Z(g, "bf") if g["cards"][x].get("tok")]) == 2, "Kirtar's Wrath: mit Threshold zwei Geister")
+code, g = setup(["Plains"] * 4)
+new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Giant", "bf")
+st_ = plan_run(g, S_("Test Outburst"), "Destroy all nonland creatures." + chr(10) + "Awaken 4—{5}{W}{W}{W}")
+ck(st_ and g["seats"][1]["bot_wipe"]["what"] == ["creature_nonland"], "Planar Outburst: alle Kreaturen außer Landkreaturen, Erwecken übergangen",
+   g["seats"][1].get("bot_wipe"))
+code, g = setup(["Swamp"] * 2)
+new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Goblin", "bf")
+st_ = plan_run(g, S_("Test Mutilate"), "All creatures get -1/-1 until end of turn for each Swamp you control.")
+ck(st_ and g["seats"][1]["bot_wipe"]["what"] == ["t2"], "Mutilate: -2/-2 bei zwei Sümpfen", g["seats"][1].get("bot_wipe"))
+code, g = setup(["Forest"] * 2)
+for _ in range(3):
+    new(g, 1, "Forest", "lib")
+b0 = len(Z(g, "bf"))
+plan_run(g, S_("Test Hour"), "Search your library for up to two land cards, put them onto the battlefield tapped, then shuffle. Then if you control three or more Deserts, create two 2/2 black Zombie creature tokens.")
+ck(len(Z(g, "bf")) == b0 + 2 and not [x for x in Z(g, "bf") if g["cards"][x].get("tok")], "Hour of Promise: zwei Länder, ohne Wüsten keine Zombies", len(Z(g, "bf")) - b0)
+code, g = setup(["Island"] * 2)
+for nm_ in ("Test Giant", "Test Bear", "Island"):
+    new(g, 1, nm_, "lib")
+h0 = len(Z(g, "hand")); l0 = len(Z(g, "lib"))
+plan_run(g, S_("Test Telling"), "Look at the top three cards of your library. Put one of those cards into your hand, one on top of your library, and one on the bottom of your library.")
+ck(len(Z(g, "hand")) == h0 + 1 and len(Z(g, "lib")) == l0 - 1, "Telling Time: eine Karte auf die Hand, zwei zurück in die Bibliothek")
+code, g = setup(["Island"] * 2)
+lm = new(g, 0, "Test Moor", "gy")
+plan_run(g, S_("Test Restore"), "Put target land card from a graveyard onto the battlefield under your control.")
+ck(lm["id"] in Z(g, "bf") and lm["o"] == 1 and lm.get("own") == 0, "Restore: gegnerisches Land aus dem Friedhof unter eigene Kontrolle")
+
 # ---- Version 126: Maelstrom Pulse, Relic Crush, Whipflare, Electrolyze, Heroic Reinforcements, Kosten-Zusätze (Cobra Trap, Snuff Out, Rout)
 code, g = setup(["Swamp"] * 3)
 p1 = new(g, 0, "Test Ogre", "bf"); p2 = new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")

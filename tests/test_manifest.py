@@ -31,8 +31,9 @@ def card_in(vw, seat, cid, zone="bf"):
     return next((x for x in vw["seats"][seat][zone] if x["id"] == cid), None)
 
 
-def log_text(vw):
-    return " ".join(str(x) for x in vw.get("log", []))
+def log_text(vw, after=0):
+    """Protokoll als Text; after: nur Einträge danach (eine gleichnamige Karte kann vorher offen gespielt worden sein)."""
+    return " ".join(str(x) for x in vw.get("log", []) if not after or x[0] > after)
 
 
 def leaks(name, text):
@@ -100,6 +101,7 @@ for _ in range(3):  # einmal um den Tisch, damit die Einsatzsperre vorbei ist
     answer_reacts()
 vv = view(code, A)
 ck(vv["active"] == me, "wieder am Zug", vv["active"])
+n_att = max((x[0] for x in vv.get("log", [])), default=0)
 r = act(code, P1, "attack", target=tgt, atk=[{"id": land["id"], "p": 2}])
 ck(not r.get("error"), "Angriff mit dem verdeckten Land (2/2)", r.get("error"))
 tv = view(code, CL[tgt])
@@ -112,7 +114,7 @@ if pa:
     r = act(code, CL[tgt], "answer", pid=pa["id"], blocks={land["id"]: blk["id"]})
     ck(not r.get("error"), "Blocken mit eigenem verdeckten 2/2", r.get("error"))
 answer_reacts()
-blog = log_text(view(code, CL[others[1]]))
+blog = log_text(view(code, CL[others[1]]), n_att)
 ck(not leaks(blk["n"], blog),
    "Block-Protokoll verrät den verdeckten Blocker nicht")
 if pa:
@@ -124,7 +126,7 @@ pf = next((p for p in end["prompts"] if p.get("id") == (pa or {}).get("id")), No
 f0 = (pf or {}).get("fights") or [{}]
 ck(f0[0].get("bn") == "Verdeckte Karte" and f0[0].get("an") == "Verdeckte Karte" and f0[0].get("bp") == 2 and f0[0].get("ap") == 2,
    "Zweikampf: beide verdeckt, 2 gegen 2, Namen geheim", f0)
-ck(not leaks(blk["n"], log_text(end)),
+ck(not leaks(blk["n"], log_text(end, n_att)),
    "Kampfprotokoll verrät den verdeckten Blocker nicht")
 
 # 5. Aufdecken und wieder umdrehen auf dem Spielfeld
