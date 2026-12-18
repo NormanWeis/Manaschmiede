@@ -493,6 +493,38 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 132: Broken Wings, Breath Weapon, Banishing Stroke (unter die Bibliothek), Entomb/Buried Alive
+code, g = setup(["Plains"] * 2)
+dr = new(g, 0, "Test Dragon", "bf"); new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Test Wings"), "Destroy target artifact, enchantment, or creature with flying.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("target") == dr["id"] and td.get("act") == "destroy", "Broken Wings: zielt auf die fliegende Kreatur, nicht auf den Bären", td)
+code, g = setup(["Plains"] * 2)
+new(g, 0, "Test Giant", "bf")
+ck(plan_run(g, S_("Test Wings"), "Destroy target artifact, enchantment, or creature with flying.") is None
+   or not (g["seats"][1].get("bot_todo") or {}).get("target"), "Broken Wings: Kreatur ohne Flugfähigkeit ist kein Ziel")
+code, g = setup(["Mountain"] * 2)
+b1 = new(g, 0, "Test Bear", "bf"); b2 = new(g, 0, "Test Bear", "bf"); d2 = new(g, 0, "Test Dragon", "bf")
+wp_ = M.ot_bot_wipe_parse("Breath Weapon deals 2 damage to each non-Dragon creature.")
+ck(wp_ and M.ot_wipe_hit(b1, wp_[0], g) and not M.ot_wipe_hit(d2, wp_[0], g), "Breath Weapon: Bären sterben, Drachen bleiben verschont", wp_)
+code, g = setup(["Plains"] * 2)
+gi = new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Test Stroke"), "Put target artifact, creature, or enchantment on the bottom of its owner's library.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("target") == gi["id"] and td.get("act") == "bottom", "Banishing Stroke: Ziel kommt unter die Bibliothek", td)
+code, g = setup(["Swamp"] * 2)
+ck(plan_run(g, S_("Test Entomb"), "Search your library for up to three creature cards, put them into your graveyard, then shuffle.") is None,
+   "Buried Alive: ohne Wiederbelebung auf der Hand nicht gewirkt")
+code, g = setup(["Swamp"] * 2)
+new(g, 1, "Test Zombify", "hand")
+g["seats"][1]["z"]["lib"].clear()
+for nm_ in ("Test Giant", "Test Bear", "Test Dragon", "Test Ogre", "Island", "Island"):
+    new(g, 1, nm_, "lib")
+plan_run(g, S_("Test Entomb"), "Search your library for up to three creature cards, put them into your graveyard, then shuffle.")
+gyn = sorted(g["cards"][x]["n"] for x in Z(g, "gy"))
+ck("Test Giant" in gyn and "Test Dragon" in gyn and "Test Bear" not in gyn and len([x for x in gyn if x.startswith("Test ") and x != "Test Entomb"]) == 3,
+   "Buried Alive: die drei stärksten Kreaturen in den Friedhof", gyn)
+
 # ---- Version 131: Blood Money, Ceaseless Conflict, Borrowing 100,000 Arrows, Biomantic Mastery, Wave of Reckoning, getappte Schätze
 code, g = setup(["Swamp"] * 2)
 for _ in range(3):
