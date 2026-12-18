@@ -426,6 +426,15 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mkg.group(1))
         if mk and on_turn == nm:  # Teferi +1 u. Ä.: Karten aus der Bibliothek auf die Hand
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mk.group(1))
+        mzz = re.match(r".+: " + re.escape(nm) + r" zieht (\d+) Karten?, .+ zieht \d+\.$", text)
+        if mzz and on_turn == nm:  # Unification III u. Ä.: beide ziehen
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mzz.group(1))
+        mff = re.match(r".+: " + re.escape(nm) + r" deckt die obersten (\d+) Karten auf: ", text)
+        if mff and on_turn == nm:  # Fact or Fiction: alle aufgedeckten Karten verlassen die Bibliothek (Hand oder Friedhof)
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mff.group(1))
+        if on_turn == nm and (re.match(r".+: " + re.escape(nm) + r" nimmt eine Karte auf die Hand und legt eine unter die Bibliothek\.$", text)
+                              or re.match(r".+: " + re.escape(nm) + r" schickt .+ ins Exil\.$", text)):  # Expressive Iteration: Hand und Exil
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
         if text == f"{nm} zieht eine Karte (Cycling)." and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
         if re.match(r".+: " + re.escape(nm) + r" (?:legt .+ aus der Bibliothek (?:getappt )?aufs Spielfeld|nimmt .+ aus der Bibliothek auf die Hand)\.$", text) \

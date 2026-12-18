@@ -493,6 +493,71 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 129: Fact or Fiction, Promise of Loyalty, Divine Reckoning, Populate, Delirium, Spielsteine nach Massenentfernung
+FOF = ("Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into "
+       "your graveyard.")
+code, g = setup(["Island"] * 2)
+for nm_ in ("Test Giant", "Test Bear", "Island", "Test Bolt", "Test Ogre"):
+    new(g, 1, nm_, "lib")
+h0, y0, l0 = len(Z(g, "hand")), len(Z(g, "gy")), len(Z(g, "lib"))
+st_ = plan_run(g, S_("Test FoF"), FOF)
+dh, dy = len(Z(g, "hand")) - h0, len(Z(g, "gy")) - y0
+ck(st_ and dh + dy == 5 and dh >= 1 and len(Z(g, "lib")) == l0 - 5 and any("teilt in zwei Stapel" in l[2] for l in g["log"][-2:]),
+   "Fact or Fiction: fünf Karten aufgeteilt, ein Stapel auf die Hand, der andere in den Friedhof", (dh, dy))
+VOW = ("Each player puts a vow counter on a creature they control and sacrifices the rest. Each of those creatures can't attack you or planeswalkers "
+       "you control for as long as it has a vow counter on it.")
+code, g = setup(["Plains"] * 2)
+gi = new(g, 0, "Test Giant", "bf"); new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")
+mb = new(g, 1, "Test Bear", "bf")
+st_ = plan_run(g, S_("Test Promise"), VOW)
+hc = [x for x in H(g, "bf") if "Creature" in g["cards"][x]["t"]]
+ck(st_ and len(hc) == 1 and mb["id"] in Z(g, "bf"), "Promise of Loyalty: jeder behält eine Kreatur, der Rest wird geopfert", [g["cards"][x]["n"] for x in hc])
+code, g = setup(["Plains"] * 2)
+new(g, 0, "Test Bear", "bf")
+for _ in range(3):
+    new(g, 1, "Test Giant", "bf")
+ck(plan_run(g, S_("Test Promise"), VOW) is None, "Promise of Loyalty: lohnt sich nicht, wenn der Computer mehr verliert")
+code, g = setup(["Plains"] * 2)
+gi = new(g, 0, "Test Giant", "bf"); new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")
+mb = new(g, 1, "Test Bear", "bf")
+plan_run(g, S_("Test Reckoning"), "Each player chooses a creature they control. Destroy the rest." + chr(10) + "Flashback {5}{W}{W}")
+wp = g["seats"][1].get("bot_wipe") or {}
+ck(wp.get("act") == "destroy" and {mb["id"]} <= set(wp.get("skip") or []) and len(wp.get("skip") or []) == 2,
+   "Divine Reckoning: Massenentfernung, je Spieler bleibt eine Kreatur verschont", wp)
+code, g = setup(["Plains"] * 2)
+plan_run(g, S_("Test Tokens"), "Create a 1/1 white Soldier creature token.")
+plan_run(g, S_("Test Rootborn"), "Populate. Creatures you control gain indestructible until end of turn.")
+tk = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x].get("tok")]
+ck(len(tk) == 2 and tk[0]["n"] == tk[1]["n"] and M.ot_bot_has(g, tk[1], "Indestructible"), "Populate: Kopie des Spielsteins, danach unzerstörbar",
+   [x["n"] for x in tk])
+ck(M.OT_PROTECT_RX.fullmatch("Populate. Creatures you control gain indestructible until end of turn."), "Rootborn Defenses gilt als Schutzzauber")
+code, g = setup(["Plains"] * 2)
+st_ = plan_run(g, S_("Test Populate"), "Populate.")
+ck(st_ and any("keinen Kreatur-Spielstein" in l[2] for l in g["log"][-2:]), "Populate ohne Spielstein: nur Hinweis")
+DS = ("Exile all creatures." + chr(10) + "Delirium — Create a 4/4 white Angel creature token with flying if there are four or more card types among "
+      "cards in your graveyard.")
+code, g = setup(["Plains"] * 4)
+new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Giant", "bf")
+for nm_ in ("Test Ogre", "Test Bolt", "Forest", "Test Blade"):
+    new(g, 1, nm_, "gy")
+plan_run(g, S_("Test Descend"), DS)
+ang = [x for x in Z(g, "bf") if g["cards"][x].get("tok")]
+wp = g["seats"][1].get("bot_wipe") or {}
+ck(len(ang) == 1 and wp.get("act") == "exile" and ang[0] not in (wp.get("pre") or []), "Descend upon the Sinful: mit Delirium ein Engel, den die Entfernung verschont", wp.get("pre"))
+code, g = setup(["Plains"] * 4)
+new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Giant", "bf")
+new(g, 1, "Test Ogre", "gy"); new(g, 1, "Test Bolt", "gy")
+plan_run(g, S_("Test Descend"), DS)
+ck(not [x for x in Z(g, "bf") if g["cards"][x].get("tok")], "Descend upon the Sinful: ohne Delirium kein Engel")
+code, g = setup(["Plains"] * 4)
+new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Giant", "bf")
+st_ = plan_run(g, S_("Test Kirtar"), "Destroy all creatures. Create two 1/1 white Spirit creature tokens with flying.")
+wp = dict(g["seats"][1].get("bot_wipe") or {})
+g["seats"][1]["bot_wipe"] = None
+act(code, "wipe", **wp)
+sp = [x for x in Z(g, "bf") if g["cards"][x].get("tok")]
+ck(len(sp) == 2 and not [x for x in H(g, "bf") if "Creature" in g["cards"][x]["t"]], "Massenentfernung trifft danach erzeugte Spielsteine nicht (Kirtar's Wrath)", len(sp))
+
 # ---- Version 128: Auren und Ausrüstung am Tisch anlegen (alle Spieler)
 code, g = setup(["Mountain"] * 2)
 bl = new(g, 0, "Test Blade", "bf"); og = new(g, 0, "Test Ogre", "bf")

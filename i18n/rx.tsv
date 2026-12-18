@@ -1,3 +1,8 @@
+^(.+): (.+) deckt die obersten (\d+) Karten auf: (.+)\. (.+) teilt in zwei Stapel \((.+)\); (.+) nimmt (.+) auf die Hand, der Rest kommt in den Friedhof\.$	$1: $2 reveals the top $3 cards: $4. $5 separates them into two piles ($6); $7 puts $8 into their hand and the rest into the graveyard.
+^(.+): Jeder behält eine Kreatur: (.+)\. Sie können (.+) nicht angreifen, solange die Schwurmarke liegt \(bitte am Tisch beachten\)\.$	$1: Each player keeps one creature: $2. They can't attack $3 while the vow counter remains (please observe at the table).
+^(.+): Jeder behält eine Kreatur: (.+)\.$	$1: Each player keeps one creature: $2.
+^(.+): (.+) hat keinen Kreatur-Spielstein zum Bevölkern\.$	$1: $2 has no creature token to populate.
+^(.+): (.+) bevölkert und erhält eine Kopie von (.+)\.$	$1: $2 populates and gets a copy of $3.
 ^Ausrüsten: (.+)$	Equip: $1
 ^Verzaubern: (.+)$	Enchant: $1
 ^Verzaubert: (.+)\. Tippe die Karte an, an die (.+) angelegt wird\.$	Enchant $1. Tap the card $2 is attached to.
