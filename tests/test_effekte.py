@@ -493,6 +493,31 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 128: Auren und Ausrüstung am Tisch anlegen (alle Spieler)
+code, g = setup(["Mountain"] * 2)
+bl = new(g, 0, "Test Blade", "bf"); og = new(g, 0, "Test Ogre", "bf")
+m1 = new(g, 0, "Mountain", "bf"); m2 = new(g, 0, "Mountain", "bf")
+bo = new(g, 1, "Test Bear", "bf")
+p0 = M.ot_bot_pt(g, og)[0]
+r = act(code, "attach", id=bl["id"], to=og["id"], pay=[m1["id"], m2["id"]])
+ck(not (r or {}).get("error") and bl.get("att") == og["id"] and any("(bezahlt mit 2× Mountain)" in l[2] for l in g["log"]),
+   "Ausrüsten: Test Blade an eigenen Oger, Ausrüstkosten bezahlt", (r or {}).get("error"))
+ck(M.ot_bot_pt(g, og)[0] == p0 + 2, "Ausgerüsteter Oger hat +2 Stärke", M.ot_bot_pt(g, og))
+ck(any("Mensch rüstet Test Ogre mit Test Blade aus" in l[2] for l in g["log"]), "Ausrüsten steht im Protokoll", g["log"][-1])
+r = act(code, "attach", id=bl["id"], to=bo["id"])
+ck((r or {}).get("error") and bl.get("att") == og["id"], "Ausrüstung nicht an fremde Kreatur", r)
+r = act(code, "attach", id=bl["id"], to="")
+ck(not (r or {}).get("error") and not bl.get("att"), "Ausrüstung lösen", r)
+sh = new(g, 0, "Test Shackles", "bf")
+r = act(code, "attach", id=sh["id"], to=bo["id"])
+ck(not (r or {}).get("error") and sh.get("att") == bo["id"] and any("verzaubert Test Bear von Computer" in l[2] for l in g["log"]),
+   "Aura an gegnerische Kreatur anlegen", r)
+r = act(code, "attach", id=og["id"], to=bo["id"])
+ck((r or {}).get("error"), "Nur Auren und Ausrüstungen lassen sich anlegen", r)
+act(code, "attach", id=bl["id"], to=og["id"])
+act(code, "move", id=og["id"], to="gy")
+ck(not bl.get("att"), "Kreatur verlässt das Spielfeld: Ausrüstung löst sich (Regel 704.5n)")
+
 # ---- Version 127: Kirtar's Wrath (Threshold), Planar Outburst, Mutilate, Hour of Promise, Telling Time, Restore
 KW = ("Destroy all creatures. They can't be regenerated." + chr(10) + "Threshold — If there are seven or more cards in your graveyard, instead destroy all "
       "creatures, then create two 1/1 white Spirit creature tokens with flying. Creatures destroyed this way can't be regenerated.")

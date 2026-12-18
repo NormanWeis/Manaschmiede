@@ -1,3 +1,10 @@
+^Ausrüsten: (.+)$	Equip: $1
+^Verzaubern: (.+)$	Enchant: $1
+^Verzaubert: (.+)\. Tippe die Karte an, an die (.+) angelegt wird\.$	Enchant $1. Tap the card $2 is attached to.
+^Ausrüstkosten (.+): bezahlt mit (.+)$	Equip cost $1: paid with $2
+^Hinweis: Für die Ausrüstkosten (.+) fehlt Mana\.$	Note: not enough mana for the equip cost $1.
+^(.+) löst (?!sich )([^,]+) von ([^,]+)\.$	$1 detaches $2 from $3.
+^(.+) löst (?!sich )([^,]+?)(?<! aus)(?<! auf)\.$	$1 detaches $2.
 ^(.+): (.+) sieht sich die obersten drei Karten an, nimmt eine auf die Hand, legt eine oben und eine unter die Bibliothek\.$	$1: $2 looks at the top three cards, puts one into their hand, one on top and one on the bottom of the library.
 ^Nicht-Artefakt-Kreaturen mit Widerstandskraft (\d+) oder weniger$	Nonartifact creatures with toughness $1 or less
 ^(.+): (.+) erhält Leben in Höhe der Widerstandskraft der geopferten Kreatur – bitte selbst ausführen\.$	$1: $2 gains life equal to the sacrificed creature's toughness – please apply it yourself.
