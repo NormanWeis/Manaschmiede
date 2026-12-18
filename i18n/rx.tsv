@@ -1,3 +1,5 @@
+^(.+): (.+) schickt (\d+) Karten? aus dem Friedhof von (.+) ins Exil\.$	$1: $2 exiles $3 card(s) from $4's graveyard.
+^(.+): (.+) holt (.+) aus dem Friedhof (auf die Hand|aufs Spielfeld)\.$	$1: $2 returns $3 from the graveyard ($4).
 ^(.+): (.+) sucht eine Karte aus der Bibliothek, nimmt sie auf die Hand und mischt\.$	$1: $2 searches their library for a card, puts it into their hand and shuffles.
 ^(.+): (.+) sucht die Karte (.+) aus der Bibliothek, nimmt sie auf die Hand und mischt\.$	$1: $2 searches their library for $3, puts it into their hand and shuffles.
 ^(.+): (.+) findet keine passende Karte und mischt\.$	$1: $2 finds no matching card and shuffles.

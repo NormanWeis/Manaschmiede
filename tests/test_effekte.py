@@ -493,6 +493,39 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 135: Cruel Revival, Friedhof ins Exil (Crypt Incursion), Defile, mehrere Kreaturen aus dem Friedhof
+code, g = setup(["Swamp"] * 2)
+zo = new(g, 0, "Test Herald", "bf"); gi = new(g, 0, "Test Giant", "bf"); zg = new(g, 1, "Test Herald", "gy")
+plan_run(g, S_("Test Revival"), "Destroy target non-Zombie creature. It can't be regenerated. Return up to one target Zombie card from your graveyard to your hand.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("target") == gi["id"] and zg["id"] in Z(g, "hand"), "Cruel Revival: Riese als Ziel (kein Zombie), Zombie aus dem Friedhof auf die Hand", td)
+code, g = setup(["Swamp"] * 2)
+new(g, 0, "Test Bear", "bf")
+ck(plan_run(g, S_("Test Revival"), "Destroy target non-Zombie creature. It can't be regenerated. Return up to one target Zombie card from your graveyard to your hand.") is not None,
+   "Cruel Revival: ohne Zombie im Friedhof trotzdem wirkbar (up to one)")
+code, g = setup(["Swamp"] * 2)
+for nm_ in ("Test Giant", "Test Dragon", "Test Ogre"):
+    new(g, 0, nm_, "gy")
+new(g, 0, "Island", "gy")
+l1 = g["seats"][1]["life"]
+plan_run(g, S_("Test Crypt"), "Exile all creature cards from target player's graveyard. You gain 3 life for each card exiled this way.")
+ck(len(H(g, "gy")) == 1 and len(H(g, "ex")) == 3 and g["seats"][1]["life"] == l1 + 9, "Crypt Incursion: drei Kreaturen ins Exil, 9 Leben", (len(H(g, "gy")), g["seats"][1]["life"] - l1))
+code, g = setup(["Swamp"] * 2)
+ck(plan_run(g, S_("Test Bog"), "Exile target player's graveyard.") is None, "Friedhof ins Exil: leerer gegnerischer Friedhof, nicht gewirkt")
+code, g = setup(["Swamp"] * 3)
+og = new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Test Defile"), "Target creature gets -1/-1 until end of turn for each Swamp you control.")
+ck(og["id"] in H(g, "gy") or any("-3/-3" in l[2] for l in g["log"][-3:]) or (g["seats"][1].get("bot_todo") or {}).get("target") == og["id"],
+   "Defile: -3/-3 bei drei Sümpfen tötet den Oger", [l[2] for l in g["log"][-3:]])
+code, g = setup(["Island"] * 2)
+ck(plan_run(g, S_("Test Defile"), "Target creature gets -1/-1 until end of turn for each Swamp you control.") is None, "Defile: ohne Sumpf nicht gewirkt")
+code, g = setup(["Swamp"] * 2)
+for nm_ in ("Test Bear", "Test Giant", "Test Dragon"):
+    new(g, 1, nm_, "gy")
+plan_run(g, S_("Test After"), "Return up to two target creature cards from your graveyard to the battlefield.")
+bfn = sorted(g["cards"][x]["n"] for x in Z(g, "bf") if "Creature" in g["cards"][x]["t"])
+ck(bfn == ["Test Dragon", "Test Giant"], "Ever After: die zwei stärksten Kreaturen aus dem Friedhof aufs Spielfeld", bfn)
+
 # ---- Version 134: Famine, Extinguish All Hope, Eyeblight Massacre, Exorcise, Tutoren, Diabolic Vision
 code, g = setup(["Swamp"] * 2)
 new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Ogre", "bf")
@@ -551,6 +584,7 @@ code, g = setup(["Swamp"] * 2)
 ck(plan_run(g, S_("Test Raise"), "Return all creature cards from your graveyard to the battlefield.") is None, "Massen-Wiederbelebung: leerer Friedhof, nicht gewirkt")
 code, g = setup(["Forest", "Forest", "Mountain"])
 g["cards"][Z(g, "bf")[2]]["tap"] = True
+g["seats"][1]["z"]["lib"].clear()
 for _ in range(3):
     new(g, 1, "Forest", "lib")
 n0 = len(Z(g, "bf"))
