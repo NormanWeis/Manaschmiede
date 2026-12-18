@@ -1,3 +1,6 @@
+^(.+): (.+) opfert eine Kreatur oder eine Verzauberung eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a creature or enchantment of their choice (rule 701.21a) – please do it yourself.
+^(.+): (.+) holt (\d+) Kreaturen? aus allen Friedhöfen ins Spiel: (.+)\.$	$1: $2 puts $3 creature card(s) from all graveyards onto the battlefield: $4.
+^(.+): (.+) kopiert (\d+) Spielsteine?\.$	$1: $2 copies $3 token(s).
 ^(.+): (.+) deckt die obersten (\d+) Karten auf: (.+)\. (.+) teilt in zwei Stapel \((.+)\); (.+) nimmt (.+) auf die Hand, der Rest kommt in den Friedhof\.$	$1: $2 reveals the top $3 cards: $4. $5 separates them into two piles ($6); $7 puts $8 into their hand and the rest into the graveyard.
 ^(.+): Jeder behält eine Kreatur: (.+)\. Sie können (.+) nicht angreifen, solange die Schwurmarke liegt \(bitte am Tisch beachten\)\.$	$1: Each player keeps one creature: $2. They can't attack $3 while the vow counter remains (please observe at the table).
 ^(.+): Jeder behält eine Kreatur: (.+)\.$	$1: Each player keeps one creature: $2.

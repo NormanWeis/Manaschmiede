@@ -493,6 +493,47 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 130: Mire in Misery, Necrotic Hex, Soul's Majesty, Rise of the Dark Realms, Second Harvest, Sever the Bloodline, bedingte Kostensenkung
+code, g = setup(["Swamp"] * 2)
+new(g, 0, "Test Anthem", "bf")
+st_ = plan_run(g, S_("Test Mire"), "Each opponent sacrifices a creature or enchantment of their choice.")
+ck(st_ and any("eine Kreatur oder eine Verzauberung eigener Wahl" in l[2] for l in g["log"][-2:]), "Mire in Misery: Gegner opfert Kreatur oder Verzauberung")
+code, g = setup(["Swamp"] * 2)
+for _ in range(4):
+    new(g, 0, "Test Bear", "bf")
+new(g, 1, "Test Bear", "bf")
+st_ = plan_run(g, S_("Test Hex"), "Each player sacrifices six creatures of their choice. You create six tapped 2/2 black Zombie creature tokens.")
+zb = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x].get("tok")]
+ck(st_ and len(zb) == 6 and all(x["tap"] for x in zb) and any("opfert 4 Kreaturen" in l[2] for l in g["log"]),
+   "Necrotic Hex: jeder opfert bis zu sechs Kreaturen, sechs getappte Zombies", len(zb))
+code, g = setup(["Island"] * 2)
+new(g, 1, "Test Giant", "bf")
+for _ in range(8):
+    new(g, 1, "Island", "lib")
+h0 = len(Z(g, "hand"))
+pw0 = max(M.ot_bot_pt(g, g["cards"][x])[0] for x in Z(g, "bf") if "Creature" in g["cards"][x]["t"])
+plan_run(g, S_("Test Majesty"), "Draw cards equal to the power of target creature you control.")
+ck(len(Z(g, "hand")) == h0 + pw0, "Soul's Majesty: zieht so viele Karten wie die stärkste eigene Kreatur", (len(Z(g, "hand")) - h0, pw0))
+code, g = setup(["Island"] * 2)
+ck(plan_run(g, S_("Test Majesty"), "Draw cards equal to the power of target creature you control.") is None, "Soul's Majesty: ohne eigene Kreatur nicht gewirkt")
+code, g = setup(["Swamp"] * 2)
+dg = new(g, 0, "Test Giant", "gy"); dg2 = new(g, 0, "Test Ogre", "gy"); db_ = new(g, 1, "Test Bear", "gy")
+plan_run(g, S_("Test Rise"), "Put all creature cards from all graveyards onto the battlefield under your control.")
+ck(all(x["id"] in Z(g, "bf") for x in (dg, dg2, db_)) and dg["o"] == 1 and dg.get("own") == 0, "Rise of the Dark Realms: alle Kreaturenkarten unter eigene Kontrolle")
+code, g = setup(["Forest"] * 2)
+plan_run(g, S_("Test Tokens"), "Create two 1/1 white Soldier creature tokens.")
+st_ = plan_run(g, S_("Test Harvest"), "For each token you control, create a token that's a copy of that permanent.")
+ck(st_ and len([x for x in Z(g, "bf") if g["cards"][x].get("tok")]) == 4, "Second Harvest: jeder Spielstein wird kopiert")
+code, g = setup(["Swamp"] * 2)
+o1 = new(g, 0, "Test Ogre", "bf"); o2 = new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Test Sever"), "Exile target creature and all other creatures with the same name as that creature." + chr(10) + "Flashback {5}{B}{B}")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("act") == "exile" and {td.get("target")} | set(td.get("rest") or []) == {o1["id"], o2["id"]}, "Sever the Bloodline: beide Oger ins Exil", td)
+code, g = setup(["Plains"] * 2)
+new(g, 0, "Test Ogre", "bf")
+st_ = plan_run(g, S_("Test Spear"), "This spell costs {2} less to cast if you gained life this turn." + chr(10) + "Destroy target nonland permanent.")
+ck(st_ is not None, "Mortality Spear: bedingte Kostensenkung übergangen, Zerstörung gelesen")
+
 # ---- Version 129: Fact or Fiction, Promise of Loyalty, Divine Reckoning, Populate, Delirium, Spielsteine nach Massenentfernung
 FOF = ("Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into "
        "your graveyard.")
