@@ -493,6 +493,45 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 140: Living Death, All Is Dust, Windfall
+LD = "Each player exiles all creature cards from their graveyard, then sacrifices all creatures they control, then puts all cards they exiled this way onto the battlefield."
+code, g = setup(["Swamp"] * 5)
+for nm_ in ("Test Giant", "Test Dragon", "Test Ogre"):
+    new(g, 1, nm_, "gy")
+new(g, 1, "Test Elf", "bf"); new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Knight", "gy")
+plan_run(g, S_("Test Living"), LD)
+bfn = sorted(g["cards"][x]["n"] for x in Z(g, "bf") if "Creature" in g["cards"][x]["t"])
+ck(bfn == ["Test Dragon", "Test Giant", "Test Ogre"] and any(g["cards"][x]["n"] == "Test Knight" for x in H(g, "bf"))
+   and any(g["cards"][x]["n"] == "Test Bear" for x in H(g, "gy")) and any(g["cards"][x]["n"] == "Test Elf" for x in Z(g, "gy")),
+   "Living Death: Friedhöfe tauschen mit dem Spielfeld", (bfn, [g["cards"][x]["n"] for x in H(g, "bf")]))
+code, g = setup(["Swamp"] * 5)
+new(g, 1, "Test Bear", "gy"); new(g, 1, "Test Giant", "bf")
+ck(plan_run(g, S_("Test Living"), LD) is None, "Living Death: eigenes Spielfeld besser als der Friedhof, nicht gewirkt")
+DU = "Each player sacrifices all permanents they control that are one or more colors."
+code, g = setup(["Island"] * 7)
+for nm_ in ("Test Giant", "Test Dragon", "Test Ogre", "Test Anthem"):
+    new(g, 0, nm_, "bf")
+new(g, 1, "Test Ring", "bf")
+plan_run(g, S_("Test Dust"), DU)
+ck(not any(g["cards"][x]["n"] in ("Test Giant", "Test Dragon", "Test Ogre", "Test Anthem") for x in H(g, "bf"))
+   and any(g["cards"][x]["n"] == "Test Ring" for x in Z(g, "bf")) and sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Island") == 7,
+   "All Is Dust: farbige Gegnerkarten weg, farbloser Ring und Länder bleiben", [g["cards"][x]["n"] for x in H(g, "bf")])
+code, g = setup(["Island"] * 7)
+new(g, 0, "Test Bear", "bf"); new(g, 1, "Test Giant", "bf"); new(g, 1, "Test Dragon", "bf")
+ck(plan_run(g, S_("Test Dust"), DU) is None, "All Is Dust: eigene farbige Karten wertvoller, nicht gewirkt")
+WF = "Each player discards their hand, then draws cards equal to the greatest number of cards a player discarded this way."
+code, g = setup(["Island"] * 3)
+g["seats"][1]["z"]["hand"].clear(); g["seats"][0]["z"]["hand"].clear()
+for _ in range(5):
+    new(g, 0, "Test Bear", "hand")
+plan_run(g, S_("Test Windfall"), WF)
+ck(len(Z(g, "hand")) == 5 and len(H(g, "hand")) == 5, "Windfall: beide ziehen 5", (len(Z(g, "hand")), len(H(g, "hand"))))
+code, g = setup(["Island"] * 3)
+g["seats"][0]["z"]["hand"].clear(); g["seats"][1]["z"]["hand"].clear()
+for _ in range(5):
+    new(g, 1, "Test Bear", "hand")
+ck(plan_run(g, S_("Test Windfall"), WF) is None, "Windfall: nicht mit großer eigener Hand gegen leere Gegnerhand")
+
 # ---- Version 138: Inspiring Call, Dispatch, Expertise-Zauber (freier Zauber ausgelassen)
 NL = String_nl = chr(10)
 code, g = setup(["Forest"] * 3)

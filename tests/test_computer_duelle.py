@@ -463,6 +463,9 @@ def check_bot(before, after):
             cmd_n = sum(1 for c in all_after.values() if c["seat"] == B and c["zone"] == "cz" and c["n"] in mtb.group(2))
             tok_n = sum(1 for pt_ in mtb.group(2).split(", ") if str((TX.get(pt_) or {}).get("type", "")).startswith("Token"))  # Spielsteine verschwinden
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - (int(mtb.group(1)) - cmd_n - tok_n)
+        mwf = re.match(r".+: " + re.escape(nm) + r" wirft die Hand ab(?: \(\d+ Karten?\))? und zieht (\d+) Karten?\.$", text)
+        if mwf and on_turn == nm:  # Windfall, Hand neu ziehen: gezogene Karten
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mwf.group(1))
         mbs = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? von der Hand oben auf die Bibliothek\.$", text)
         if mbs and on_turn == nm:  # Brainstorm: Karten zurück auf die Bibliothek
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mbs.group(1))

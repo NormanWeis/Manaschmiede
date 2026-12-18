@@ -1,3 +1,7 @@
+^(.+): (.+) schickt (\d+) Kreaturenkarten? aus dem Friedhof ins Exil\.$	$1: $2 exiles $3 creature card(s) from their graveyard.
+^(.+): (.+) bringt (\d+) Kreatur(?:en)? ins Spiel: (.+)\.$	$1: $2 puts $3 creature(s) onto the battlefield: $4.
+^(.+): Jeder Spieler opfert alle farbigen bleibenden Karten\.$	$1: each player sacrifices all colored permanents.
+^(.+): (.+) wirft die Hand ab und zieht (\d+) Karten?\.$	$1: $2 discards their hand and draws $3 card(s).
 ^(.+): Angreifer kehren auf die Hand ihrer Besitzer zurück \((\d+)\): (.+)\.$	$1: attacking creatures return to their owners' hands ($2): $3.
 ^(.+): Angreifer kommen oben auf die Bibliothek ihrer Besitzer \((\d+)\): (.+)\.$	$1: attacking creatures go on top of their owners' libraries ($2): $3.
 ^(.+): (.+) wirft die Hand ab \((\d+) Karten?\) und zieht (\d+) Karten?\.$	$1: $2 discards their hand ($3 card(s)) and draws $4 card(s).
