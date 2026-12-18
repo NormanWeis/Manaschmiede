@@ -493,6 +493,32 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 133: Terminus (alle Kreaturen unter die Bibliothek), eigene Massen-Wiederbelebung, Roiling Regrowth
+code, g = setup(["Plains"] * 2)
+gi = new(g, 0, "Test Giant", "bf"); dr = new(g, 0, "Test Dragon", "bf"); be = new(g, 1, "Test Bear", "bf")
+st_ = plan_run(g, S_("Test Terminus"), "Put all creatures on the bottom of their owners' libraries.")
+wp = dict(g["seats"][1].get("bot_wipe") or {})
+ck(st_ and wp.get("act") == "bottom", "Terminus: Massenentfernung unter die Bibliothek geplant", wp)
+g["seats"][1]["bot_wipe"] = None
+act(code, "wipe", **wp)
+ck(H(g, "lib")[:1] in ([gi["id"]], [dr["id"]]) and gi["id"] in H(g, "lib") and dr["id"] in H(g, "lib") and be["id"] in Z(g, "lib")
+   and not any("Creature" in g["cards"][x]["t"] for x in H(g, "bf") + Z(g, "bf")), "Terminus: alle Kreaturen liegen unter der Bibliothek ihres Besitzers")
+code, g = setup(["Swamp"] * 2)
+z1 = new(g, 1, "Test Giant", "gy"); z2 = new(g, 1, "Test Dragon", "gy"); fo = new(g, 0, "Test Ogre", "gy")
+st_ = plan_run(g, S_("Test Raise"), "Return all creature cards from your graveyard to the battlefield.")
+ck(st_ and z1["id"] in Z(g, "bf") and z2["id"] in Z(g, "bf") and fo["id"] in H(g, "gy"), "Massen-Wiederbelebung: nur der eigene Friedhof")
+code, g = setup(["Swamp"] * 2)
+ck(plan_run(g, S_("Test Raise"), "Return all creature cards from your graveyard to the battlefield.") is None, "Massen-Wiederbelebung: leerer Friedhof, nicht gewirkt")
+code, g = setup(["Forest", "Forest", "Mountain"])
+g["cards"][Z(g, "bf")[2]]["tap"] = True
+for _ in range(3):
+    new(g, 1, "Forest", "lib")
+n0 = len(Z(g, "bf"))
+st_ = plan_run(g, S_("Test Regrowth"), "Sacrifice a land. Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle.")
+lnd = [g["cards"][x] for x in Z(g, "bf")]
+ck(st_ and len(lnd) == n0 + 1 and not any(x["n"] == "Mountain" for x in lnd) and sum(1 for x in lnd if x["tap"]) == 2,
+   "Roiling Regrowth: getapptes Land geopfert, zwei Standardländer getappt geholt", [(x["n"], x["tap"]) for x in lnd])
+
 # ---- Version 132: Broken Wings, Breath Weapon, Banishing Stroke (unter die Bibliothek), Entomb/Buried Alive
 code, g = setup(["Plains"] * 2)
 dr = new(g, 0, "Test Dragon", "bf"); new(g, 0, "Test Bear", "bf")

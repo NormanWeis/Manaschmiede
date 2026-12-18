@@ -449,6 +449,14 @@ def check_bot(before, after):
             if on_turn == nm:
                 STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mim.group(1))
             STATE.setdefault("imp", set()).update(x.strip() for x in mim.group(2).split(", "))
+        if re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten drei Karten an, nimmt eine auf die Hand, legt eine oben und eine unter die Bibliothek\.$", text) \
+                and on_turn == nm:  # Telling Time: eine Karte auf die Hand
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
+        mtb = re.match(re.escape(nm) + r" legt unter die Bibliothek \((\d+)\): (.+)\.$", text)
+        if mtb and on_turn == nm:  # Terminus: eigene Kreaturen kommen unter die Bibliothek (der Commander in die Kommandozone)
+            cmd_n = sum(1 for c in all_after.values() if c["seat"] == B and c["zone"] == "cz" and c["n"] in mtb.group(2))
+            tok_n = sum(1 for pt_ in mtb.group(2).split(", ") if str((TX.get(pt_) or {}).get("type", "")).startswith("Token"))  # Spielsteine verschwinden
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) - (int(mtb.group(1)) - cmd_n - tok_n)
         mbs = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? von der Hand oben auf die Bibliothek\.$", text)
         if mbs and on_turn == nm:  # Brainstorm: Karten zurück auf die Bibliothek
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mbs.group(1))

@@ -1,3 +1,5 @@
+^(.+) legt unter die Bibliothek \((\d+)\): (.+)\.$	$1 puts on the bottom of the library ($2): $3.
+^(.+): (.+) holt (\d+) Kreaturen? aus dem eigenen Friedhof ins Spiel: (.+)\.$	$1: $2 returns $3 creature card(s) from their graveyard to the battlefield: $4.
 ^(.+): (.+) legt (.+) aus der Bibliothek in den Friedhof und mischt\.$	$1: $2 puts $3 from their library into their graveyard and shuffles.
 ^(.+): (.+) erzeugt (\d+) × Token (.+) \(getappt\)\.$	$1: $2 creates $3 × token $4 (tapped).
 ^(.+): Jede Kreatur fügt sich selbst Schaden in Höhe ihrer Stärke zu\.$	$1: Each creature deals damage to itself equal to its power.
