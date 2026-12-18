@@ -493,6 +493,35 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 138: Inspiring Call, Dispatch, Expertise-Zauber (freier Zauber ausgelassen)
+NL = String_nl = chr(10)
+code, g = setup(["Forest"] * 3)
+g["seats"][1]["z"]["lib"].clear()
+for _ in range(5):
+    new(g, 1, "Forest", "lib")
+b1 = new(g, 1, "Test Bear", "bf"); b1["cnt"] = 1
+b2 = new(g, 1, "Test Ogre", "bf"); b2["cnt"] = 2
+new(g, 1, "Test Elf", "bf")
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Inspiring"), "Draw a card for each creature you control with a +1/+1 counter on it. Those creatures gain indestructible until end of turn.")
+ck(len(Z(g, "hand")) == h0 + 2 and "Indestructible" in (b1.get("eot") or {}).get("kw", []), "Inspiring Call: zwei Karten, Marken-Kreaturen unzerstörbar",
+   (len(Z(g, "hand")) - h0, b1.get("eot")))
+code, g = setup(["Plains"] * 2)
+for _ in range(3):
+    new(g, 1, "Test Ring", "bf")
+gi = new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Test Dispatch"), "Tap target creature." + NL + "Metalcraft — If you control three or more artifacts, exile that creature.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("target") == gi["id"] and td.get("act") == "exile", "Dispatch mit Metalcraft: Riese ins Exil", td)
+code, g = setup(["Forest"] * 4)
+g["seats"][1]["z"]["lib"].clear()
+for _ in range(8):
+    new(g, 1, "Forest", "lib")
+new(g, 1, "Test Giant", "bf")
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Expertise"), "Draw cards equal to the greatest power among creatures you control." + NL + "You may cast a spell with mana value 5 or less from your hand without paying its mana cost.")
+ck(len(Z(g, "hand")) == h0 + 6, "Rishkar's Expertise: 6 Karten (Riese), freier Zauber ausgelassen", len(Z(g, "hand")) - h0)
+
 # ---- Version 137: Ziele nach Stärke/Widerstandskraft „N or greater/less“, „untapped creature“, Umschreibungen
 def tgt(g):
     return (g["seats"][1].get("bot_todo") or {}).get("target")
