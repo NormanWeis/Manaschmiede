@@ -493,6 +493,47 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 131: Blood Money, Ceaseless Conflict, Borrowing 100,000 Arrows, Biomantic Mastery, Wave of Reckoning, getappte Schätze
+code, g = setup(["Swamp"] * 2)
+for _ in range(3):
+    new(g, 0, "Test Giant", "bf")
+new(g, 1, "Test Bear", "bf")
+st_ = plan_run(g, S_("Test Money"), "Destroy all creatures. For each nontoken creature destroyed this way, you create a tapped Treasure token.")
+tr = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"] == "Treasure"]
+ck(st_ and len(tr) == 4 and all(x["tap"] for x in tr), "Blood Money: ein getappter Schatz je zerstörter Nicht-Spielstein-Kreatur", len(tr))
+code, g = setup(["Plains"] * 2)
+for _ in range(3):
+    new(g, 0, "Test Giant", "bf")
+new(g, 1, "Test Bear", "bf"); new(g, 1, "Test Bear", "bf")
+st_ = plan_run(g, S_("Test Conflict"), "Destroy all creatures. Then create a 3/2 red and white Spirit creature token for each nontoken creature you controlled that was destroyed this way.")
+sp = [x for x in Z(g, "bf") if g["cards"][x].get("tok")]
+ck(st_ and len(sp) == 2, "Ceaseless Conflict: ein 3/2-Geist je eigener zerstörter Kreatur", len(sp))
+code, g = setup(["Island"] * 2)
+for _ in range(3):
+    t_ = new(g, 0, "Test Bear", "bf"); t_["tap"] = True
+new(g, 0, "Test Bear", "bf")
+for _ in range(8):
+    new(g, 1, "Island", "lib")
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Arrows"), "Draw a card for each tapped creature target opponent controls.")
+ck(len(Z(g, "hand")) == h0 + 3, "Borrowing 100,000 Arrows: eine Karte je getappter Kreatur des Gegners", len(Z(g, "hand")) - h0)
+code, g = setup(["Island"] * 2)
+for _ in range(4):
+    new(g, 0, "Test Bear", "bf")
+new(g, 1, "Test Bear", "bf"); new(g, 1, "Test Bear", "bf")
+for _ in range(10):
+    new(g, 1, "Island", "lib")
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Biomantic"), "Draw a card for each creature target player controls, then draw a card for each creature another target player controls.")
+ck(len(Z(g, "hand")) == h0 + 6, "Biomantic Mastery: die zwei Spieler mit den meisten Kreaturen", len(Z(g, "hand")) - h0)
+code, g = setup(["Plains"] * 2)
+gi = new(g, 0, "Test Giant", "bf"); og = new(g, 0, "Test Ogre", "bf"); wl = new(g, 1, "Test Wall", "bf")
+st_ = plan_run(g, S_("Test Wave"), "Each creature deals damage to itself equal to its power.")
+ck(st_ and gi["id"] in H(g, "gy") and og["id"] in H(g, "gy") and wl["id"] in Z(g, "bf"), "Wave of Reckoning: Riese und Oger sterben, die Mauer bleibt")
+code, g = setup(["Plains"] * 2)
+new(g, 0, "Test Bear", "bf"); new(g, 1, "Test Giant", "bf")
+ck(plan_run(g, S_("Test Wave"), "Each creature deals damage to itself equal to its power.") is None, "Wave of Reckoning: nicht gewirkt, wenn es eigene Kreaturen härter trifft")
+
 # ---- Version 130: Mire in Misery, Necrotic Hex, Soul's Majesty, Rise of the Dark Realms, Second Harvest, Sever the Bloodline, bedingte Kostensenkung
 code, g = setup(["Swamp"] * 2)
 new(g, 0, "Test Anthem", "bf")

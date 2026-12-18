@@ -1,3 +1,5 @@
+^(.+): (.+) erzeugt (\d+) × Token (.+) \(getappt\)\.$	$1: $2 creates $3 × token $4 (tapped).
+^(.+): Jede Kreatur fügt sich selbst Schaden in Höhe ihrer Stärke zu\.$	$1: Each creature deals damage to itself equal to its power.
 ^(.+): (.+) opfert eine Kreatur oder eine Verzauberung eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a creature or enchantment of their choice (rule 701.21a) – please do it yourself.
 ^(.+): (.+) holt (\d+) Kreaturen? aus allen Friedhöfen ins Spiel: (.+)\.$	$1: $2 puts $3 creature card(s) from all graveyards onto the battlefield: $4.
 ^(.+): (.+) kopiert (\d+) Spielsteine?\.$	$1: $2 copies $3 token(s).
