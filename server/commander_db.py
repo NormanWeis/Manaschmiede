@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 137: Effektsprache Stufe 39 (Ziele nach Stärke oder Widerstandskraft „N or greater/less“, „untapped creature“, „creature that's attacking or blocking“, „creature an opponent controls with flying“).
 Version 136: Effektsprache Stufe 38 (Ziele „creature with flying“, „tapped creature“, „creature with power N or greater“; Hand abwerfen und neu ziehen).
 Version 135: Effektsprache Stufe 37 (Cruel Revival, Friedhof ins Exil wie Crypt Incursion und Bojuka Bog, Defile, mehrere Kreaturen aus dem Friedhof wie Ever After).
 Version 134: Effektsprache Stufe 36 (Famine, Extinguish All Hope, Eyeblight Massacre, Exorcise, Tutoren wie Diabolic Tutor und Fabricate, Diabolic Vision).
@@ -406,7 +407,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "136"
+APP_VERSION = "137"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7128,7 +7129,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 136)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 137)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8284,7 +8285,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='136';
+const PAGE_VERSION='137';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14587,6 +14588,21 @@ def ot_kind_ok(kind, typ):
     return any(re.search(r"\b" + re.escape(part.strip().title()) + r"\b", typ) for part in kind.split(" or "))
 
 
+def ot_bot_kind_pool(g, j, kind):
+    """Gegnerische Kreaturen für besondere Zielarten („creature with flying“, „(un)tapped creature“, „creature with power/toughness N or greater/less“);
+    None, wenn die Zielart keine davon ist."""
+    foes = ot_bot_foes(g, j, "creature")
+    if kind == "creature with flying":
+        return [y for y in foes if ot_bot_has(g, y, "Flying")]
+    if kind in ("tapped creature", "untapped creature"):
+        return [y for y in foes if bool(y.get("tap")) == (kind == "tapped creature")]
+    m = re.fullmatch(r"creature with (power|toughness) (\d+) or (greater|less)", kind)
+    if m:
+        k, n = (0 if m.group(1) == "power" else 1), int(m.group(2))
+        return [y for y in foes if (ot_bot_pt(g, y)[k] >= n if m.group(3) == "greater" else ot_bot_pt(g, y)[k] <= n)]
+    return None
+
+
 def ot_bot_fight_pick(g, j, fight):
     """Kampf (Regel 701.14) bzw. „deals damage equal to its power“: eigene Kreatur und gegnerisches Ziel, das dabei stirbt.
     -> (eigene, Ziel, eigene stirbt) oder None. Beim Kampf nur, wenn die eigene überlebt oder das Ziel deutlich gefährlicher ist."""
@@ -14759,7 +14775,9 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
         text = text.replace(m_.group(0), f"Target creature gets -{n_}/-{n_} until end of turn." if n_ else "Nothing to draw.")
     text = re.sub(r"(?i)\bExile all creature cards from target player's graveyard\. You gain 3 life for each card exiled this way\.", "Purge creatures gain 3.", text)  # Crypt Incursion
     text = re.sub(r"(?i)\bExile target player's graveyard\.", "Purge a graveyard.", text)
-    text = re.sub(r"(?i)\bDiscard your hand, then draw (\w+) cards\.", r"Rewheel \1.", text)  # Hand gegen neue Karten (Wheel für sich selbst)
+    text = re.sub(r"(?i)\bDiscard your hand, then draw (\w+) cards\.", r"Rewheel \1.", text)
+    text = re.sub(r"(?i)\b(Destroy|Exile) target creature that's attacking or blocking\.", r"\1 target attacking or blocking creature.", text)
+    text = re.sub(r"(?i)\b(Destroy|Exile) target creature (?:an opponent controls|you don't control) with flying\.", r"\1 target creature with flying.", text)  # Hand gegen neue Karten (Wheel für sich selbst)
     text = re.sub(r"(?i)\bDiscard all the cards in your hand, then draw that many cards\.", "Rewheel all.", text)  # Bojuka Bog, Tormod's Crypt …
     text = re.sub(r"(?i)\bSearch your library for an? (card|artifact card|creature card|enchantment card|instant card|sorcery card|instant or sorcery card)"
                   r"(, reveal it,|, reveal that card,)?,? (?:and )?put (?:that card|it) into your hand,? (?:and )?then shuffle\.",
@@ -15149,17 +15167,15 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
             steps.append(f); continue
         m = re.fullmatch(r"(destroy|exile|bottom) (?:up to one )?target (?:((?:non)?(?:white|blue|black|red|green)|monocolored|multicolored|colorless) )?"
                          r"(artifact, enchantment, or creature with flying|artifact, enchantment, or creature with power 4 or greater|non-[a-z]+ creature|"
-                         r"creature with flying|tapped creature|creature with power \d+ or greater|" + OT_KINDS_RX + r")"
+                         r"creature with flying|(?:un)?tapped creature|creature with (?:power|toughness) \d+ or (?:greater|less)|" + OT_KINDS_RX + r")"
                          r"(?: an opponent controls| you don't control| your opponents control)?"
                          r"(?: with mana value (\d+) or (greater|less))?", q)
         if m:
             rm = {"note": ""}
             def f(act_=m.group(1), kind=m.group(3), col=m.group(2), rm=rm, mv=m.group(4), mvd=m.group(5)):
                 aim = s.pop("bot_aim", None)
-                mp_ = re.fullmatch(r"creature with power (\d+) or greater", kind)
-                pool_ = [y for y in ot_bot_foes(g, j, "creature") if ot_bot_has(g, y, "Flying")] if kind == "creature with flying" else \
-                    [y for y in ot_bot_foes(g, j, "creature") if y.get("tap")] if kind == "tapped creature" else \
-                    [y for y in ot_bot_foes(g, j, "creature") if ot_bot_pt(g, y)[0] >= int(mp_.group(1))] if mp_ else \
+                pool0 = ot_bot_kind_pool(g, j, kind)
+                pool_ = pool0 if pool0 is not None else \
                     ([y for y in ot_bot_foes(g, j, "artifact or enchantment")] + [y for y in ot_bot_foes(g, j, "creature")
                          if (ot_bot_has(g, y, "Flying") if kind.endswith("with flying") else ot_bot_pt(g, y)[0] >= 4)
                          and not ({"Artifact", "Enchantment"} & set(ot_front(y["t"]).split()))]) if " creature with " in kind else \
@@ -15177,10 +15193,7 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                     s["bot_todo"] = {"spell": "", "target": tc["id"], "act": act_, "name": src, "note": rm["note"]}
                 else:
                     ot_touch(g, f"{src}: kein passendes Ziel.", j)
-            mp0 = re.fullmatch(r"creature with power (\d+) or greater", m.group(3))
-            if (m.group(3) == "creature with flying" and not any(ot_bot_has(g, y, "Flying") for y in ot_bot_foes(g, j, "creature"))) or \
-               (m.group(3) == "tapped creature" and not any(y.get("tap") for y in ot_bot_foes(g, j, "creature"))) or \
-               (mp0 and not any(ot_bot_pt(g, y)[0] >= int(mp0.group(1)) for y in ot_bot_foes(g, j, "creature"))):
+            if ot_bot_kind_pool(g, j, m.group(3)) == []:
                 return None  # ohne gültiges Ziel nicht wirken (Regel 601.2c)
             steps.append(f); continue
         if rm is not None and q in ("you lose life equal to that permanent's mana value", "you lose life equal to that creature's mana value"):

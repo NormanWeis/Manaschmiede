@@ -493,6 +493,33 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 137: Ziele nach Stärke/Widerstandskraft „N or greater/less“, „untapped creature“, Umschreibungen
+def tgt(g):
+    return (g["seats"][1].get("bot_todo") or {}).get("target")
+code, g = setup(["Plains"] * 3)
+wa = new(g, 0, "Test Wall", "bf"); be = new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Test Wall Bane"), "Destroy target creature with toughness 4 or greater.")
+ck(tgt(g) == wa["id"], "toughness 4 or greater: die Mauer 0/5", g["seats"][1].get("bot_todo"))
+code, g = setup(["Plains"] * 3)
+gi = new(g, 0, "Test Giant", "bf"); el = new(g, 0, "Test Elf", "bf"); be = new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Test Small"), "Exile target creature with power 2 or less.")
+ck(tgt(g) in (el["id"], be["id"]), "power 2 or less: kein Riese", g["seats"][1].get("bot_todo"))
+code, g = setup(["Plains"] * 3)
+new(g, 0, "Test Giant", "bf")
+ck(plan_run(g, S_("Test Small"), "Exile target creature with power 2 or less.") is None, "power 2 or less: nur ein Riese, nicht gewirkt")
+code, g = setup(["Swamp"] * 3)
+og = new(g, 0, "Test Ogre", "bf"); gi = new(g, 0, "Test Giant", "bf"); gi["tap"] = True
+plan_run(g, S_("Test Untapped"), "Destroy target untapped creature.")
+ck(tgt(g) == og["id"], "untapped creature: der ungetappte Oger", g["seats"][1].get("bot_todo"))
+code, g = setup(["Plains"] * 3)
+dr = new(g, 0, "Test Dragon", "bf"); gi = new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Test Sky"), "Destroy target creature an opponent controls with flying.")
+ck(tgt(g) == dr["id"], "creature an opponent controls with flying: der Drache", g["seats"][1].get("bot_todo"))
+code, g = setup(["Plains"] * 3)
+new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Test Smite"), "Destroy target creature that's attacking or blocking.")
+ck(not tgt(g), "attacking or blocking: ohne Angriff kein Ziel", g["seats"][1].get("bot_todo"))
+
 # ---- Version 136: Ziele „creature with flying“, „tapped creature“, „creature with power N or greater“; Hand abwerfen und neu ziehen
 code, g = setup(["Forest"] * 2)
 dr = new(g, 0, "Test Dragon", "bf"); gi = new(g, 0, "Test Giant", "bf")
