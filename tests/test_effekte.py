@@ -493,6 +493,36 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 146: Mass Mutiny, Occult Epiphany
+MM = "For each opponent, gain control of up to one target creature that player controls until end of turn. Untap those creatures. They gain haste until end of turn."
+code, g = setup(["Mountain"] * 4)
+og = new(g, 0, "Test Ogre", "bf"); og["tap"] = True
+bear = new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Test Mutiny"), MM)
+ck(og["id"] in Z(g, "bf") and not og["tap"] and og["o"] == 1 and M.ot_bot_has(g, og, "Haste") and bear["id"] in H(g, "bf"),
+   "Mass Mutiny: je Gegner die stärkste Kreatur (Ogre), enttappt, mit Eile", (og["o"], og["tap"]))
+g["active"], g["phase"] = 0, "main2"
+act(code, "pass")
+ck(og["id"] in H(g, "bf") and og["o"] == 0, "Mass Mutiny: beim Aufräumen zurück zum Besitzer")
+code, g = setup(["Mountain"] * 4)
+g["phase"] = "main2"
+new(g, 0, "Test Ogre", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Mutiny"), MM) is None, "Mass Mutiny: nach dem Kampf nicht gewirkt")
+OE = ("Draw 2 cards, then discard 2 cards. Create a 1/1 white Spirit creature token with flying for each card type among cards discarded this way.")
+code, g = setup(["Plains"] * 4)
+del Z(g, "hand")[:]
+for n_ in ("Test Ogre", "Test Bolt"):
+    new(g, 1, n_, "hand")
+del Z(g, "lib")[:]
+for _ in range(2):
+    new(g, 1, "Forest", "lib")
+plan_run(g, S_("Test Epiphany", "{X}{W}"), OE)
+sp = [g["cards"][x] for x in Z(g, "bf") if "Spirit" in g["cards"][x]["t"]]
+gy_ = [g["cards"][x] for x in Z(g, "gy")]
+typ_ = {w for c_ in gy_ for w in ("Artifact", "Creature", "Enchantment", "Instant", "Land", "Planeswalker", "Sorcery") if w in c_["t"]}
+ck(len(gy_) == 2 and typ_ == {"Creature", "Instant"} and len(sp) == 2 and M.ot_bot_has(g, sp[0], "Flying"),
+   "Occult Epiphany: so viele fliegende Spirits wie Kartentypen unter den abgeworfenen Karten", (len(sp), sorted(typ_), [c_["n"] for c_ in gy_]))
+
 # ---- Version 145: Painful Truths (Converge), Finale of Revelation (Selbst-Exil), Harvest Season
 PT = "Converge — You draw X cards and lose X life, where X is the number of colors of mana spent to cast this spell."
 code, g = setup(["Swamp", "Island", "Mountain", "Swamp"])

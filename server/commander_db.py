@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 146: Effektsprache Stufe 48 (Mass Mutiny: je Gegner eine Kreatur bis Zugende; Occult Epiphany: Spirits je Kartentyp der abgeworfenen Karten).
 Version 145: Effektsprache Stufe 47 (Painful Truths mit Converge, Finale of Revelation, Harvest Season); Psychosis Crawler geprüft – der Tisch rechnet richtig, das Prüfskript nutzt jetzt die beim Kampf festgehaltene Stärke.
 Version 144: Effektsprache Stufe 46 (Disaster Radius; doppelte Kartenmuster aufgeräumt, Leadership Vacuum wieder mit Rückgabe an den Besitzer).
 Version 143: Effektsprache Stufe 45 (Arachnogenesis, Oversimplify, Leadership Vacuum, Wake the Past; modale Zauber ohne lohnenden Modus werden nicht mehr gewirkt).
@@ -415,7 +416,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "145"
+APP_VERSION = "146"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7137,7 +7138,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 145)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 146)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8293,7 +8294,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='145';
+const PAGE_VERSION='146';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14781,6 +14782,10 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
     text = re.sub(r"(?i)\bTarget player gains (\d+) life\.", r"You gain \1 life.", text)  # Heal: der Computer zielt auf sich
     text = re.sub(r"(?i)\bUntap target (?:creature|permanent) and gain control of it until end of turn\. (?:It|That creature) gains haste until end of turn\.",
                   "Borrow a creature.", text)  # Threaten, Word of Seizing (der Computer nimmt eine Kreatur für seinen Angriff)
+    text = re.sub(r"(?i)\bFor each opponent, gain control of up to one target creature that player controls until end of turn\. Untap those creatures\. "
+                  r"They gain haste until end of turn\.", "Borrow a creature from each opponent.", text)  # Mass Mutiny
+    text = re.sub(r"(?i)\bCreate an? (\d+/\d+ [a-z ]+?creature) token with ([a-z ]+?) for each card type among cards discarded this way\.",
+                  r"Create typeway \1 tokens with \2.", text)  # Occult Epiphany: Anzahl erst nach dem Abwerfen bekannt
     text = re.sub(r"(?i)\bRemove all counters from all permanents and exile all tokens\.", "Snap tokens.", text)  # Aether Snap
     if re.search(r"(?i)\bTap target creature\.\s*(?:Metalcraft — )?If you control three or more artifacts, exile that creature\.", text):  # Dispatch
         arts = sum(1 for y in g["seats"][j]["z"]["bf"] if "Artifact" in ot_front(g["cards"][y]["t"]))
@@ -14987,7 +14992,7 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
         text = ot_fx_counting(g, j, c, text)
     if re.search(r"\b(if|unless|for each|choose|instead|until|where|otherwise|each player)\b", re.sub(r" until end of turn\b", "", text), re.I):
         return None
-    num = lambda w: -1 if w == "way" else xval if w == "x" and xval is not None else (int(w) if w.isdigit() else OT_NUM.get(w))
+    num = lambda w: -1 if w == "way" else -2 if w == "typeway" else xval if w == "x" and xval is not None else (int(w) if w.isdigit() else OT_NUM.get(w))
     steps, lost, rm, look, dig, made, way = [], {"n": 0}, None, 0, None, {"ids": None}, {"n": 0}
     if chosen:
         steps.append(lambda: ot_touch(g, f"{src}: {nm} wählt den Kreaturentyp {chosen}.", j))
@@ -15286,6 +15291,8 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                     w = max(z["hand"], key=lambda cid: (not otland_type(g["cards"][cid]["t"]), len(re.findall(r"\{", g["cards"][cid]["m"]))))
                     wc = g["cards"][w]
                     ot_move(g, j, wc, "hand", "gy")
+                    way.setdefault("types", set()).update(re.findall(r"\b(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Land|Planeswalker|Sorcery)\b",
+                                                                     ot_front(wc["t"])))
                     ot_touch(g, f"{src}: {nm} wirft {wc['n']} ab.", j)
             steps.append(f); continue
         m = re.fullmatch(r"(?:you )?(gain|lose) (\w+) life", q)
@@ -15334,7 +15341,7 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                    for k in re.split(r",? and |, ", m.group(8) or "") if k.strip()]
             col = "".join(OT_COLW[w] for w in re.findall(r"white|blue|black|red|green", m.group(5)))
             def f(n=num(m.group(1)), tap=bool(m.group(2)), p=m.group(3), t=m.group(4), sub=sub, art=bool(m.group(7)), kws=kws, col=col):
-                n = way["n"] if n < 0 else n
+                n = way["n"] if n == -1 else len(way.get("types", ())) if n == -2 else n  # -2: Kartentypen der abgeworfenen Karten (Occult Epiphany)
                 name = f"{sub} {p}/{t}"
                 typ = f"Token {'Artifact ' if art else ''}Creature — {sub}"
                 g.setdefault("botx", {})[name] = {"type": typ, "text": "\n".join(kws), "mana": "", "pt": f"{p}/{t}", "loy": "", "col": col}
@@ -16174,6 +16181,31 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                     ot_move(g, j, y, "lib", "lib", "bottom")
                 ot_touch(g, f"{src}: {nm} deckt {len(top)} Karten auf, bringt {len(lands)} Länder getappt ins Spiel"
                          + (f" ({', '.join(y['n'] for y in lands)})" if lands else "") + f" und legt {len(rest)} unter die Bibliothek.", j)
+            steps.append(f); continue
+        if q == "borrow a creature from each opponent":  # Mass Mutiny: je Gegner höchstens eine Kreatur, nur vor dem eigenen Angriff
+            if g["active"] != j or g["phase"] not in ("upkeep", "draw", "main1"):
+                return None
+            okb = lambda y: not ot_bot_has(g, y, "Hexproof") and not ot_bot_has(g, y, "Shroud")
+            if not any(okb(y) and ot_bot_pt(g, y)[0] >= 2 for y in ot_bot_foes(g, j, "creature")):
+                return None
+            def f():
+                took = 0
+                for k in opp:
+                    pool_ = [g["cards"][x] for x in g["seats"][k]["z"]["bf"] if "Creature" in ot_front(g["cards"][x]["t"]) and okb(g["cards"][x])]
+                    if not pool_:
+                        continue
+                    y = max(pool_, key=lambda y: (ot_bot_pt(g, y)[0], ot_bot_card_threat(g, y)))
+                    g["seats"][k]["z"]["bf"].remove(y["id"])
+                    z["bf"].append(y["id"])
+                    if y.get("own") is None:
+                        y["own"] = k
+                    y["o"], y["tap"], y["back"] = j, False, k
+                    e = y.setdefault("eot", {"p": 0, "t": 0, "kw": []})
+                    e["kw"] = list(dict.fromkeys(e["kw"] + ["Haste"]))
+                    took += 1
+                    ot_touch(g, f"{src}: {nm} übernimmt bis Zugende {y['n']} von {g['seats'][k]['name']} (enttappt, Eile).", j)
+                if not took:
+                    ot_touch(g, f"{src}: kein passendes Ziel.", j)
             steps.append(f); continue
         if q == "borrow a creature":  # Regel 613: Kontrolle bis Zugende, nur vor dem eigenen Angriff sinnvoll
             if g["active"] != j or g["phase"] not in ("upkeep", "draw", "main1"):
