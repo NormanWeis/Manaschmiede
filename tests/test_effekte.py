@@ -496,6 +496,35 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 159: Stufe 60 (Hunter's Prowess, Hunter's Insight, Biomass Mutation, Meteor Blast, Skyscribing)
+code, g = setup(["Forest"] * 3)
+ogr = new(g, 1, "Test Ogre", "bf"); new(g, 1, "Test Bear", "bf"); g["seats"][1].pop("bot_atk", None)
+plan_run(g, S_("Hunter's Prowess"), 'Until end of turn, target creature gets +3/+3 and gains trample and "Whenever this creature deals combat damage to a player, draw that many cards."')
+h0 = len(Z(g, "hand"))
+with M.OT_LOCK:
+    M.ot_damage_triggers(g, 1, 0, [{"id": ogr["id"], "p": 6}])
+ck(M.ot_bot_pt(g, ogr) == (6, 6) and M.ot_bot_has(g, ogr, "Trample") and len(Z(g, "hand")) == h0 + 6, "Hunter's Prowess: Oger 6/6 Trample, 6 Kampfschaden – 6 Karten")
+code, g = setup(["Forest"] * 3)
+drk = new(g, 1, "Test Drake", "bf"); ogr = new(g, 1, "Test Ogre", "bf"); g["seats"][1].pop("bot_atk", None)
+plan_run(g, S_("Hunter's Insight"), "Choose target creature you control. Whenever that creature deals combat damage to a player or planeswalker this turn, draw that many cards.")
+ck((drk.get("eot") or {}).get("hitdraw") and not (ogr.get("eot") or {}).get("hitdraw"), "Hunter's Insight: auf den fliegenden Drachen, der eher durchkommt")
+BIO = "Creatures you control have base power and toughness {0}/{0} until end of turn."
+code, g = setup(["Forest"] * 3)
+gob = new(g, 1, "Test Goblin", "bf"); bea = new(g, 1, "Test Bear", "bf"); g["seats"][1].pop("bot_atk", None)
+ck(plan_run(g, S_("Biomass"), BIO.format(2)) is None, "Biomass Mutation: X=2 bringt zu wenig")
+plan_run(g, S_("Biomass"), BIO.format(5))
+ck(M.ot_bot_pt(g, gob) == (5, 5) and M.ot_bot_pt(g, bea) == (5, 5), "Biomass Mutation: X=5, Goblin und Bär 5/5", (M.ot_bot_pt(g, gob), M.ot_bot_pt(g, bea)))
+code, g = setup(["Mountain"] * 3)
+bea = new(g, 0, "Test Bear", "bf"); kni = new(g, 0, "Test Knight", "bf"); new(g, 0, "Test Giant", "bf")
+ck(plan_run(g, S_("Meteor Blast"), "Meteor Blast deals 4 damage to each of 3 targets.") is None, "Meteor Blast: X=3 nicht, der Riese überlebt")
+plan_run(g, S_("Meteor Blast"), "Meteor Blast deals 4 damage to each of 2 targets.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck({td_.get("target")} | set(td_.get("rest") or []) == {bea["id"], kni["id"]} and "4 Schaden" in td_.get("note", ""), "Meteor Blast: X=2 trifft Bär und Ritter", td_)
+code, g = setup(["Island"] * 3)
+h0, z0 = len(H(g, "hand")), len(Z(g, "hand"))
+st_ = plan_run(g, S_("Skyscribing"), "Each player draws 2 cards.\nForecast — {2}{U}, Reveal this card from your hand: Each player draws a card.")
+ck(st_ and len(Z(g, "hand")) == z0 + 2 and len(H(g, "hand")) == h0 + 2, "Skyscribing: Vorhersage stört nicht, jeder zieht zwei")
+
 # ---- Version 158: Zählwerke des Zuges (Fists of Flame, Fresh Meat, Volcanic Torrent)
 code, g = setup(["Mountain"] * 2)
 ogr = new(g, 1, "Test Ogre", "bf"); g["seats"][1].pop("bot_atk", None)
@@ -616,6 +645,8 @@ ck(at_ and at_[1]["target"] == 0, "Goad im Mehrspieler: Oger greift nicht den Re
 code, g = setup(["Swamp"] * 6)
 gob = new(g, 1, "Test Goblin", "bf"); gia = new(g, 1, "Test Giant", "bf")
 bea = new(g, 0, "Test Bear", "bf"); ogr = new(g, 0, "Test Ogre", "bf")
+ck(M.ot_bot_fx_ok(g, 1, S_("Test Reign"), "Each player sacrifices a creature of their choice. Create an X/X black Demon creature token with flying, "
+   "where X is the total power of the creatures sacrificed this way."), "Reign of the Pit: lohnt auch bei gleich vielen Kreaturen (der Dämon gleicht aus)")
 plan_run(g, S_("Test Reign"), "Each player sacrifices a creature of their choice. Create an X/X black Demon creature token with flying, "
          "where X is the total power of the creatures sacrificed this way.")
 dem = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"].startswith("Demon")]

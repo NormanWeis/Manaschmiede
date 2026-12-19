@@ -1,3 +1,7 @@
+^(.+): (\d+) Kampfschaden – (.+) zieht (\d+) Karten?\.$	$1: $2 combat damage – $3 draws $4 card(s).
+^(.+): (.+) bekommt \+(\d+)/\+(\d+) und Trample bis Zugende; Kampfschaden an einem Spieler zieht so viele Karten\.$	$1: $2 gets +$3/+$4 and trample until end of turn; combat damage to a player draws that many cards.
+^(.+): (.+): Kampfschaden an einem Spieler zieht so viele Karten\.$	$1: $2: combat damage to a player draws that many cards.
+^(.+): Kreaturen von (.+) haben bis Zugende die Grundwerte (\d+)/(\d+)\.$	$1: $2's creatures have base power and toughness $3/$4 until end of turn.
 ^(.+): (.+) (?:gehen|geht) ins Exil und (?:kommen|kommt) zum nächsten Endsegment zurück \(mit \+1/\+1-Marke\)\.$	$1: $2 exiled, returning at the next end step (with a +1/+1 counter).
 ^(.+): (.+) (?:gehen|geht) ins Exil und (?:kommen|kommt) zum nächsten Endsegment zurück\.$	$1: $2 exiled, returning at the next end step.
 ^(.+): (\d+) Kreaturen? der Gegner (?:sind|ist) gereizt \(Goad\) und können nicht blocken bis zum nächsten Zug von (.+)\.$	$1: $2 opposing creature(s) goaded and unable to block until $3's next turn.
