@@ -569,6 +569,38 @@ ck("Computer antwortet auf Test Wrath mit Test Maneuver." in L and card(g, 1, "T
    and any("ist unzerstörbar und bleibt liegen (Regel 702.12b)." in l for l in L),
    "Schutzzauber als Antwort auf die Massenentfernung des Gegners: Kreaturen bleiben liegen", L[-12:])
 
+code, g = table()  # Version 165: Tamiyo's Safekeeping rettet die wertvollste Karte
+setup(g, 1, hand=["Test Dismiss"], bf=["Plains"] * 2 + ["Test Knight", "Test Ogre"])
+card(g, 1, "Test Dismiss", "hand").update(n="Test Safekeeping", m="{W}")
+setup(g, 0, hand=["Test Wrath"], bf=["Plains"] * 4)
+act(code, "play", id=card(g, 0, "Test Wrath", "hand")["id"], pay=[])
+settle(g, code)
+act(code, "wipe", what=["creature"], src="Test Wrath")
+settle(g, code)
+L = logs(g, 30)
+ck("Computer antwortet auf Test Wrath mit Test Safekeeping." in L and card(g, 1, "Test Knight") is not None and card(g, 1, "Test Ogre") is None,
+   "Safekeeping: der Ritter (Manawert 4) bleibt, der Oger geht", L[-12:])
+
+code, g = table()  # Version 165: Invisible Force Field schützt bis zu vier Karten
+setup(g, 1, hand=["Test Dismiss"], bf=["Plains"] * 2 + ["Test Knight", "Test Ogre"])
+card(g, 1, "Test Dismiss", "hand").update(n="Test Forcefield", m="{1}{W}")
+setup(g, 0, hand=["Test Wrath"], bf=["Plains"] * 4)
+act(code, "play", id=card(g, 0, "Test Wrath", "hand")["id"], pay=[])
+settle(g, code)
+act(code, "wipe", what=["creature"], src="Test Wrath")
+settle(g, code)
+L = logs(g, 30)
+ck("Computer antwortet auf Test Wrath mit Test Forcefield." in L and card(g, 1, "Test Knight") is not None and card(g, 1, "Test Ogre") is not None,
+   "Forcefield: Ritter und Oger bleiben liegen", L[-12:])
+
+code, g = table()  # ein Oger allein ist keinen Schutzzauber wert
+setup(g, 1, hand=["Test Dismiss"], bf=["Plains"] * 2 + ["Test Ogre"])
+card(g, 1, "Test Dismiss", "hand").update(n="Test Safekeeping", m="{W}")
+setup(g, 0, hand=["Test Wrath"], bf=["Plains"] * 4)
+act(code, "play", id=card(g, 0, "Test Wrath", "hand")["id"], pay=[])
+settle(g, code)
+ck(not any("mit Test Safekeeping" in l for l in logs(g, 30)), "Safekeeping: nicht für einen Oger (Manawert 3)")
+
 code, g = table()
 setup(g, 1, hand=["Test Dismiss"], bf=["Island"] * 2)
 card(g, 1, "Test Dismiss", "hand").update(n="Test Offer", m="{1}{U}")  # Test Offer steht nicht im Testdeck

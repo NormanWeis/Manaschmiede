@@ -223,6 +223,8 @@ CARDS = [
     ("Test Offer", "{1}{U}", "Instant", "Counter target noncreature spell. Its controller creates two Treasure tokens.", "U", ""),
     # Version 112: Unzerstörbar, Schutz als Antwort, Time Wipe, Addendum
     ("Test Maneuver", "{1}{W}", "Instant", "Creatures you control gain indestructible until end of turn.", "W", ""),
+    ("Test Safekeeping", "{G}", "Instant", "Target permanent you control gains hexproof and indestructible until end of turn. You gain 2 life.", "G", ""),
+    ("Test Forcefield", "{1}{W}", "Instant", "Up to four target permanents you control gain indestructible until end of turn.", "W", ""),
     ("Test Timewipe", "{2}{W}{W}", "Sorcery", "Return a creature you control to its owner's hand, then destroy all creatures.", "W", ""),
     ("Test Formation", "{2}{W}", "Sorcery", "Creatures you control gain indestructible until end of turn.\nAddendum — If you cast this spell during your main phase, put a +1/+1 counter on each of those creatures and they gain vigilance until end of turn.", "W", ""),
     ("Test Colossus", "{4}", "Artifact Creature — Golem", "Indestructible", "", "4/4"),

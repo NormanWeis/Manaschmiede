@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 165: Effektsprache Stufe 65: Schutzzauber als Antwort auf gegnerische Massenentfernung – Tamiyo's Safekeeping (eine wertvolle Karte), Invisible Force Field (bis zu vier Karten), Emergency Regeneration (Artefakte).
 Version 164: Effektsprache Stufe 64: Verwandlungen bis Zugende – Flatline, Turn to Frog, Snakeform, Polymorphist's Jest (Grundwerte, Verlust aller Fähigkeiten).
 Version 163: Effektsprache Stufe 63: Gift – Infectious Inquiry, Vraska's Fall, Feed the Infection, Phyresis Outbreak, Caress of Phyrexia.
 Version 162: Effektsprache Stufe 62: Kampfhilfen – „kann nicht blocken“ (Renegade Tactics, Daring Discovery), „kann nicht geblockt werden“ (Slip Through Space), Stärke verdoppeln (Unleash Fury), Schaden an getappter Kreatur bzw. Kreatur ohne Flugfähigkeit (Iron Verdict, Street Spasm).
@@ -434,7 +435,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "164"
+APP_VERSION = "165"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7156,7 +7157,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 164)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 165)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8312,7 +8313,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='164';
+const PAGE_VERSION='165';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14236,7 +14237,8 @@ PAGE = PAGE.replace("<!--KOSTEN-->", ot_kosten_html())
 # ---------------------------------------------------------------- Effektsprache (Stufe 2): Modus, Dauer, Zählung
 OT_EOT_KW = r"(?:flying|trample|haste|menace|vigilance|lifelink|deathtouch|first strike|double strike|indestructible|hexproof|reach)"
 OT_EOT_RX = re.compile(r"(up to one target creature|target creature(?: you control| an opponent controls| you don't control)?|"
-                       r"creatures you control with " + OT_EOT_KW + r"|(?:other )?creatures you control|each creature you control with a \+1/\+1 counter on it|each (?:other )?creature you control|permanents you control) "
+                       r"creatures you control with " + OT_EOT_KW + r"|(?:other )?creatures you control|each creature you control with a \+1/\+1 counter on it|each (?:other )?creature you control|permanents you control|"
+                       r"target permanent you control|up to \w+ target permanents you control|artifacts you control) "
                        r"(?:gets? ([+-]\d+)/([+-]\d+))?(?: and )?(?:gains? (" + OT_EOT_KW + r"(?:(?:,| and|, and) " + OT_EOT_KW + r")*))? until end of turn")
 
 
@@ -15693,7 +15695,17 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                     else:
                         ot_touch(g, f"{src}: kein passendes Ziel.", j)
                     return
-                if who.startswith(("target", "up to one target")):
+                mn_ = re.fullmatch(r"up to (\w+) target permanents you control", who)
+                if who == "target permanent you control" or mn_:  # Tamiyo's Safekeeping, Invisible Force Field (Version 165)
+                    k_ = (num(mn_.group(1)) or 1) if mn_ else 1
+                    pick_ = [g["cards"][x] for x in (s.pop("bot_prot", None) or []) if x in z["bf"]]
+                    if not pick_:
+                        pick_ = sorted([g["cards"][x] for x in z["bf"] if not otland_type(g["cards"][x]["t"])],
+                                       key=lambda x: (x["cmd"], ot_bot_card_threat(g, x)), reverse=True)
+                    tgt = pick_[:k_]
+                elif who == "artifacts you control":  # Emergency Regeneration
+                    tgt = [g["cards"][x] for x in z["bf"] if "Artifact" in ot_front(g["cards"][x]["t"])]
+                elif who.startswith(("target", "up to one target")):
                     pool = ot_bot_attackers(g, j) or [g["cards"][x] for x in z["bf"] if "Creature" in ot_front(g["cards"][x]["t"])]
                     tgt = [max(pool, key=lambda x: (ot_bot_pt(g, x)[0], x["cmd"]))] if pool else []
                 elif who == "permanents you control":  # Heroic Intervention: alle eigenen bleibenden Karten außer Ländern
@@ -19492,7 +19504,9 @@ def ot_give_tokens(g, k, spec, src, i):
 
 
 OT_PROTECT_RX = re.compile(r"(?:If you control a commander, you may cast this spell without paying its mana cost\.\s*)?(?:Populate\.\s*)?"
-                           r"(?:Creatures|Permanents) you control gain (?:hexproof and )?indestructible until end of turn\.")
+                           r"(?:(?:Creatures|Permanents|Artifacts) you control gain (?:hexproof and )?indestructible until end of turn\.|"
+                           r"Target permanent you control gains (?:hexproof and )?indestructible until end of turn\.(?:\s*You gain \d+ life\.)?|"
+                           r"Up to \w+ target permanents you control gain indestructible until end of turn\.)")  # Version 165: Tamiyo's Safekeeping, Invisible Force Field, Emergency Regeneration
 
 
 def ot_bot_protect(g, j, p_):
@@ -19510,10 +19524,27 @@ def ot_bot_protect(g, j, p_):
         return None
     mine = [g["cards"][x] for x in g["seats"][j]["z"]["bf"]
             if ot_wipe_hit(g["cards"][x], wp[0], g) and not ot_bot_has(g, g["cards"][x], "Indestructible")]
-    if len(mine) < 2 and not any(x["cmd"] for x in mine):
+    if not mine:
         return None
+    mine.sort(key=lambda x: (x["cmd"], ot_bot_card_threat(g, x)), reverse=True)
+    big_ = len(mine) >= 2 or any(x["cmd"] for x in mine)
     for c, text in ot_bot_instants(g, j):
         if not OT_PROTECT_RX.fullmatch(text):
+            continue
+        mu_ = re.search(r"(?i)\bUp to (\w+) target permanents you control", text)
+        if re.search(r"(?i)\bTarget permanent you control gains", text):  # Version 165: eine wertvolle Karte retten (Commander oder Manawert 4+)
+            if not (mine[0]["cmd"] or ot_mv(mine[0]) >= 4):
+                continue
+            g["seats"][j]["bot_prot"] = [mine[0]["id"]]
+        elif mu_:
+            if not big_:
+                continue
+            g["seats"][j]["bot_prot"] = [x["id"] for x in mine[:OT_NUM.get(mu_.group(1).lower(), 1)]]
+        elif re.search(r"(?i)\bArtifacts you control gain", text):
+            arts_ = [x for x in mine if "Artifact" in ot_front(x["t"])]
+            if len(arts_) < 2 and not any(x["cmd"] for x in arts_):
+                continue
+        elif not big_:
             continue
         args = {"id": c["id"]}
         if OT_FREE_RX.search(text) and ot_has_cmd(g, j):
