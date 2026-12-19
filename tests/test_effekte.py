@@ -496,6 +496,39 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 170: Stufe 70 (Whir of Invention, Ruination, Purify the Grave, Noxious Revival)
+WI = "Improvise\nSearch your library for an artifact card with mana value X or less, put it onto the battlefield, then shuffle."
+code, g = setup(["Island"] * 6)
+c_ = S_("Whir of Invention"); c_["m"] = "{X}{U}{U}{U}"; c_["xv"] = 3
+g["seats"][1]["z"]["lib"] = [x for x in Z(g, "lib") if "Artifact" not in g["cards"][x]["t"]]
+new(g, 1, "Test Ring", "lib")
+ck(plan_run(g, c_, M.ot_x_fill(c_, WI)) is None, "Whir of Invention: nicht für ein Artefakt mit Manawert 1")
+gl_ = new(g, 1, "Test Golem", "lib"); new(g, 1, "Test Crawler", "lib")
+plan_run(g, c_, M.ot_x_fill(c_, WI))
+ck(gl_["id"] in Z(g, "bf") and not any(g["cards"][x]["n"] == "Test Crawler" for x in Z(g, "bf")), "Whir of Invention: Golem (3) statt Crawler (5)")
+code, g = setup(["Mountain"] * 4)
+for _ in range(2):
+    new(g, 0, "Test Tower", "bf")
+ck(not M.ot_bot_fx_ok(g, 1, S_("Ruination"), "Destroy all nonbasic lands."), "Ruination: nicht gegen nur zwei Nichtstandardländer")
+for nm_ in ("Test Moor", "Test Fountain"):
+    new(g, 0, nm_, "bf")
+ck(M.ot_bot_fx_ok(g, 1, S_("Ruination"), "Destroy all nonbasic lands."), "Ruination: gegen vier Nichtstandardländer")
+plan_run(g, S_("Ruination"), "Destroy all nonbasic lands.")
+wp_ = g["seats"][1].get("bot_wipe") or {}
+ck(wp_.get("what") == ["nonbasic"] and not M.ot_wipe_hit(g["cards"][Z(g, "bf")[0]], ["nonbasic"], g), "Ruination: Nichtstandardländer, Grundländer bleiben", wp_.get("what"))
+code, g = setup(["Plains"])
+new(g, 0, "Test Bear", "gy")
+ck(plan_run(g, S_("Purify the Grave"), "Exile target card from a graveyard.\nFlashback {W}") is None, "Purify the Grave: nicht gegen einen Bären")
+tw_ = new(g, 0, "Test Lifelore", "gy")
+plan_run(g, S_("Purify the Grave"), "Exile target card from a graveyard.\nFlashback {W}")
+ck(tw_["id"] in g["seats"][0]["z"]["ex"], "Purify the Grave: Flashback-Karte des Gegners ins Exil")
+code, g = setup(["Forest"])
+new(g, 1, "Test Bear", "gy")
+ck(plan_run(g, S_("Noxious Revival"), "Put target card from a graveyard on top of its owner's library.") is None, "Noxious Revival: nicht für einen Bären")
+gi_ = new(g, 1, "Test Giant", "gy")
+plan_run(g, S_("Noxious Revival"), "Put target card from a graveyard on top of its owner's library.")
+ck(Z(g, "lib")[-1] == gi_["id"], "Noxious Revival: Riese oben auf die Bibliothek")
+
 # ---- Version 169: Stufe 69 (Länder aus Friedhof und Bibliothek, Run for Your Life)
 LL = "Return up to three target land cards from your graveyard to your hand.\nDredge 3"
 code, g = setup(["Forest"] * 2)

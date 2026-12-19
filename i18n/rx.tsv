@@ -1,3 +1,6 @@
+^(.+): (.+) schickt (.+) aus dem Friedhof von (.+) ins Exil\.$	$1: $2 exiles $3 from $4's graveyard.
+^(.+): (.+) legt (.+) aus dem Friedhof oben auf die Bibliothek\.$	$1: $2 puts $3 from the graveyard on top of the library.
+^(.+): kein passendes Artefakt in der Bibliothek\.$	$1: no matching artifact in the library.
 ^(.+): (.+) holt (.+) getappt aufs Spielfeld und erzeugt (\d+) Plant Warrior 4/2\.$	$1: $2 returns $3 to the battlefield tapped and creates $4 Plant Warrior 4/2.
 ^(.+): (.+) erhält Eile und kann nur von Kreaturen mit Eile geblockt werden\.$	$1: $2 gains haste and can't be blocked except by creatures with haste.
 ^ungetappte Kreaturen mit Widerstandskraft (\d+) oder weniger$	untapped creatures with toughness $1 or less
