@@ -918,7 +918,7 @@ def answer_prompts(v):
 
 def my_blocks(v, p):
     me = v["seats"][v["me"]]
-    free = [c for c in me["bf"] if is_creature(c) and not c["tap"] and not c["fd"]]
+    free = [c for c in me["bf"] if is_creature(c) and not c["tap"] and not c["fd"] and not c.get("noblk")]  # Taunt from the Rampart (Version 156)
     free.sort(key=lambda c: sum(pt(c)))
     life, pairs = me["life"], {}
     allc = cards_by_id(v)

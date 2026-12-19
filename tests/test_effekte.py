@@ -496,6 +496,52 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 156: Goad (Disrupt Decorum, Taunt from the Rampart, Spectacular Showdown)
+code, g = setup(["Mountain"] * 3)
+new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Ogre", "bf")
+ck(plan_run(g, S_("Disrupt Decorum"), "Goad all creatures you don't control.") is None, "Disrupt Decorum: im Zweikampf nicht gewirkt")
+code, g = setup(["Mountain"] * 3)
+bea = new(g, 0, "Test Bear", "bf"); ogr = new(g, 1, "Test Ogre", "bf")
+g["seats"][1].pop("bot_atk", None)  # noch nicht angegriffen
+st_ = plan_run(g, S_("Taunt"), "Goad all creatures your opponents control. Until your next turn, those creatures can't block.")
+ck(st_ and bea.get("goad") == [1] and bea.get("noblk") == [1], "Taunt from the Rampart: vor dem Angriff, Bär gereizt und kann nicht blocken", bea)
+M.ot_goad_expire(g, 1)
+ck(not bea.get("goad") and not bea.get("noblk"), "Goad endet zu Beginn des nächsten Zuges des Reizenden")
+code, g = setup(["Mountain"] * 3)
+bea = new(g, 1, "Test Bear", "bf"); bea["goad"] = [0]
+new(g, 0, "Test Giant", "bf")
+at_ = M.ot_bot_attack(g, 1, [0])
+ck(at_ and any(x["id"] == bea["id"] for x in at_[1]["atk"]), "Goad: gereizter Bär greift trotz Riese an (einziger Gegner ist der Reizende)", at_)
+wal = new(g, 1, "Test Wall", "bf"); wal["noblk"] = [0]
+pa_ = {"atk": [{"id": "x", "p": 3, "n": "X"}], "from": 0}
+ck(wal["id"] not in M.ot_bot_blocks(g, 1, {"atk": [{"id": g["seats"][0]["z"]["bf"][-1], "p": 6, "n": "Test Giant", "cmd": False}], "from": 0}).values(),
+   "Taunt: Kreatur, die nicht blocken kann, blockt nicht")
+code, g = setup(["Mountain"] * 3)
+ogr = new(g, 1, "Test Ogre", "bf")
+g["seats"][1].pop("bot_atk", None)
+plan_run(g, S_("Showdown"), "Put a double strike counter on target creature, then goad each creature that had a double strike counter put on it this way.")
+ck(M.ot_bot_has(g, ogr, "Double strike") and ogr.get("goad") == [1], "Spectacular Showdown: eigener Oger mit Doppelschlag-Marke, gereizt", ogr)
+M.ot_move(g, 1, ogr, "bf", "gy")
+ck(not ogr.get("goad"), "Goad endet beim Verlassen des Spielfelds")
+# Mehrspieler: gereizte Kreatur greift nicht den Reizenden an
+M.OT.clear()
+code = M.ot_create(HUMAN, "Mensch", 3, 40, 0)["code"]
+act(code, "deck", kind="precon", id=MECH); act(code, "ready"); act(code, "addbot", id=MECH); act(code, "addbot", id=MECH); act(code, "start")
+g = M.OT[code]
+while g["status"] == "mull":
+    act(code, "keep")
+    if g["seats"][0].get("bottom"):
+        act(code, "bottom", id=g["seats"][0]["z"]["hand"][0])
+for s_ in g["seats"]:
+    for k in ("hand", "bf", "gy", "ex", "st"):
+        for cid in list(s_["z"].get(k, [])):
+            s_["z"][k].remove(cid); s_["z"]["lib"].append(cid)
+g["prompts"], g["stack"], g["tn"], g["active"], g["phase"] = [], [], 5, 1, "main1"
+ogr = new(g, 1, "Test Ogre", "bf"); ogr["goad"] = [2]
+g["seats"][2]["life"] = 3
+at_ = M.ot_bot_attack(g, 1, [0, 2])
+ck(at_ and at_[1]["target"] == 0, "Goad im Mehrspieler: Oger greift nicht den Reizenden (3 Leben) an, sondern den anderen Gegner", at_)
+
 # ---- Version 155: Auffälligkeiten (Reign of the Pit, Opfer-Rückfrage, Silkguard, Merciful Mandate) und Stufe 56
 code, g = setup(["Swamp"] * 6)
 gob = new(g, 1, "Test Goblin", "bf"); gia = new(g, 1, "Test Giant", "bf")

@@ -1,3 +1,6 @@
+^(.+): (\d+) Kreaturen? der Gegner (?:sind|ist) gereizt \(Goad\) und können nicht blocken bis zum nächsten Zug von (.+)\.$	$1: $2 opposing creature(s) goaded and unable to block until $3's next turn.
+^(.+): (\d+) Kreaturen? der Gegner (?:sind|ist) gereizt \(Goad\) bis zum nächsten Zug von (.+)\.$	$1: $2 opposing creature(s) goaded until $3's next turn.
+^(.+): (.+) bekommt eine (.+)-Marke und ist gereizt \(Goad\)\.$	$1: $2 gets a $3 counter and is goaded.
 ^Wähle (\d+) Kreaturen?, die du opferst:$	Choose $1 creature(s) to sacrifice:
 ^Opfere (\d+) Kreatur(?:en)? deiner Wahl$	Sacrifice $1 creature(s) of your choice
 ^(.+): (.+) beendet die Kampfphase – kein Kampfschaden \((\d+) Angriffe?\)\.$	$1: $2 ends the combat phase – no combat damage ($3 attack(s)).
