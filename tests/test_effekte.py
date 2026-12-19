@@ -496,6 +496,72 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 149: Durchgang durch die offenen Spruchtexte
+NL = chr(10)
+def pr(lands, txt, prep=None, m="{2}", t="Sorcery"):
+    code, g = setup(lands)
+    if prep: prep(g)
+    c = {"n": "Test X", "id": "0", "t": t, "m": m}
+    return g, M.ot_bot_fx_plan(g, 1, c, M.ot_fx_counting(g, 1, c, txt))
+g, st = pr(["Mountain"] * 3, "Target creature gains double strike until end of turn." + NL +
+           "Ferocious — That creature also gains trample until end of turn if you control a creature with power 4 or greater.", lambda g: new(g, 1, "Test Dragon", "bf"), "{1}{R}", "Instant")
+ck(st is not None, "Temur Battle Rage wird gelesen")
+code, g = setup(["Swamp"] * 3)
+new(g, 0, "Test Ogre", "bf")
+for n_ in ("Test Bolt", "Test Ogre", "Forest", "Test Anthem"):
+    new(g, 1, n_, "gy")
+plan_run(g, {"n": "Test Heat", "id": "0", "t": "Instant", "m": "{R}"}, "Test Heat deals 2 damage to target creature or planeswalker." + NL +
+         "Delirium — Test Heat deals 6 damage instead if there are four or more card types among cards in your graveyard.")
+td = g["seats"][1].get("bot_todo") or {}
+ck("6 Schaden" in (td.get("note") or "") or card_gone(g, "Test Ogre") if "card_gone" in globals() else "6" in str(td), "Unholy Heat: Delirium mit 4 Kartentypen – 6 Schaden", td)
+code, g = setup(["Forest"] * 3)
+for n_ in ("Forest", "Forest", "Plains"):
+    new(g, 1, n_, "gy")
+l0 = len(Z(g, "bf"))
+plan_run(g, S_("Test Reclaim"), "Return all land cards from your graveyard to the battlefield tapped.")
+ck(len(Z(g, "bf")) == l0 + 3 and not Z(g, "gy"), "Splendid Reclamation: 3 Länder getappt zurück", len(Z(g, "bf")) - l0)
+code, g = setup(["Island"] * 3)
+for n_ in ("Test Ogre", "Test Bolt", "Forest", "Test Bear"):
+    new(g, 1, n_, "gy")
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Counsel"), "Return all cards from your graveyard to your hand. Exile Test Counsel. You have no maximum hand size for the rest of the game.")
+ck(len(Z(g, "hand")) == h0 + 4 and g["seats"][1].get("nomax"), "Praetor's Counsel: Friedhof auf die Hand, keine Handkartenhöchstzahl", len(Z(g, "hand")) - h0)
+code, g = setup(["Forest"] * 3)
+new(g, 0, "Test Ogre", "bf")
+g["seats"][1]["life"], g["seats"][0]["life"] = 30, 20
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Cache"), "You gain 2 life. Then if you have more life than an opponent, draw a card.")
+ck(len(Z(g, "hand")) == h0 + 1 and g["seats"][1]["life"] == 32, "Survival Cache: mehr Leben als ein Gegner – zieht eine Karte", len(Z(g, "hand")) - h0)
+code, g = setup(["Forest"] * 4)
+for n_ in ("Test Ogre", "Test Bear"):
+    new(g, 1, n_, "gy")
+plan_run(g, S_("Test Spawning"), "Create a 1/2 green Spider creature token with reach for each creature card in your graveyard.")
+sp = [g["cards"][x] for x in Z(g, "bf") if "Spider" in g["cards"][x]["t"]]
+ck(len(sp) == 2 and M.ot_bot_has(g, sp[0], "Reach"), "Spider Spawning: eine Spinne je Kreaturenkarte im Friedhof", len(sp))
+code, g = setup(["Forest"] * 4)
+for n_ in ("Test Ogre", "Test Bear"):
+    new(g, 1, n_, "bf")["tap"] = True
+plan_run(g, S_("Test Party"), "Create a tapped 4/4 green Rhino Warrior creature token for each tapped creature you control.")
+rh = [g["cards"][x] for x in Z(g, "bf") if "Rhino" in g["cards"][x]["t"]]
+ck(len(rh) == 2 and all(x["tap"] for x in rh), "Crash the Party: zwei getappte Nashörner", len(rh))
+code, g = setup(["Forest"] * 4)
+plan_run(g, S_("Test Tyranid"), "Create a number of 3/3 green Tyranid Warrior creature tokens with trample equal to the number of opponents you have.")
+ck(sum(1 for x in Z(g, "bf") if "Tyranid" in g["cards"][x]["t"]) == 1, "Tyranid Invasion: ein Spielstein je Gegner (1)")
+code, g = setup(["Plains"] * 3)
+for n_ in ("Test Ogre", "Test Bear"):
+    new(g, 1, n_, "bf")["tap"] = True
+plan_run(g, S_("Test Mandate"), "Untap all creatures you control. If it's a combat phase, you may end the combat phase.")
+ck(not any(g["cards"][x]["tap"] for x in Z(g, "bf") if "Creature" in g["cards"][x]["t"]), "Merciful Mandate: eigene Kreaturen enttappt")
+code, g = setup(["Swamp"] * 3)
+l1 = g["seats"][1]["life"]; h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Rain"), "Surveil 2, then draw two cards. Test Rain deals 2 damage to you.")
+ck(g["seats"][1]["life"] == l1 - 2 and len(Z(g, "hand")) == h0 + 2, "Notion Rain: 2 Karten, 2 Schaden an sich selbst", (l1 - g["seats"][1]["life"], len(Z(g, "hand")) - h0))
+code, g = setup(["Island"] * 3)
+for n_ in ("Test Ogre", "Test Bolt"):
+    new(g, 1, n_, "gy")
+plan_run(g, S_("Test Learn"), "Target player shuffles their graveyard into their library." + NL + "Draw a card.")
+ck(not Z(g, "gy"), "Learn from the Past: eigener Friedhof in die Bibliothek")
+
 # ---- Version 148: Olivia's Wrath, Wave Goodbye, Suffer the Past, Zombie Apocalypse
 OW = "Each non-Vampire creature gets -X/-X until end of turn, where X is the number of Vampires you control."
 def vamp(g):

@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setAllowFileAccess(false);
-        s.setUserAgentString(s.getUserAgentString() + " CommanderDB-Android/148");
+        s.setUserAgentString(s.getUserAgentString() + " CommanderDB-Android/149");
 
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);
@@ -380,7 +380,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String appVersion() {
-            return "148";
+            return "149";
         }
     }
 

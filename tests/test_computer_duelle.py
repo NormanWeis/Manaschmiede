@@ -834,7 +834,7 @@ def check_turn_start(v):
     """Beim Wechsel Computer -> ich: Handkartenlimit, gezogene Karten, Enttappen."""
     B = GAME["bot"]
     s = v["seats"][B]
-    if s["n"]["hand"] > 7:
+    if s["n"]["hand"] > 7 and not s.get("nomax"):  # „no maximum hand size“ (Praetor's Counsel)
         note("regel", f"{s['name']} beendet den Zug mit {s['n']['hand']} Handkarten (Limit 7).")
     lib, extra = STATE.get("bot_lib"), STATE.pop("bot_extra", 0)
     if lib is not None and lib - s["n"]["lib"] != 1 + extra and lib > 0:

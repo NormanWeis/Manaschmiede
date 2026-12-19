@@ -1,3 +1,9 @@
+^(.+): (.+) enttappt alle eigenen Kreaturen\.$	$1: $2 untaps all creatures they control.
+^(.+): (.+) holt (\d+) Länder getappt aus dem Friedhof ins Spiel\.$	$1: $2 returns $3 lands tapped from the graveyard to the battlefield.
+^(.+): (.+) nimmt (\d+) Karten aus dem Friedhof auf die Hand\.$	$1: $2 returns $3 cards from the graveyard to hand.
+^(.+): (.+) hat für den Rest der Partie keine Handkartenhöchstzahl\.$	$1: $2 has no maximum hand size for the rest of the game.
+^(.+): (.+) mischt den Friedhof in die Bibliothek\.$	$1: $2 shuffles their graveyard into their library.
+^(.+): (.+) legt (.+) getappt aufs Spielfeld\.$	$1: $2 puts $3 onto the battlefield tapped.
 ^(.+): (.+) schickt (\d+) Karten? aus dem Friedhof von (.+) ins Exil; (.+) verliert (\d+) Leben \(Leben (-?\d+)\), (.+) gewinnt (\d+) Leben \(Leben (-?\d+)\)\.$	$1: $2 exiles $3 card(s) from $4's graveyard; $5 loses $6 life (life $7), $8 gains $9 life (life $10).
 ^(.+): (.+) holt (\d+) Kreatur(?:en)? getappt aus dem Friedhof ins Spiel: (.+)\.$	$1: $2 returns $3 creature(s) tapped from the graveyard to the battlefield: $4.
 ^(.+): (.+) und (.+) erzeugen je 3 × Token Spirit 1/1 \(Flying\)\.$	$1: $2 and $3 each create 3 × token Spirit 1/1 (Flying).
