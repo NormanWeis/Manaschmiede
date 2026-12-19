@@ -637,6 +637,32 @@ act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p 
 settle(g, code)
 ck(len(g["seats"][0]["z"]["lib"]) == lib0 + 3 and card(g, 0, "Test Brute", "bf") is None, "Aetherspouts: drei Angreifer oben auf die Bibliothek", logs(g, 8))
 
+code, g = table()  # Version 142: Inkshield verhindert den Kampfschaden und erzeugt Inklings
+setup(g, 1, hand=["Test Inkshield"], bf=["Plains", "Plains", "Plains", "Swamp", "Swamp"])
+setup(g, 0, bf=["Test Brute", "Test Ogre"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3))])
+settle(g, code)
+L = logs(g, 25)
+ink = [x for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["n"] == "Inkling 2/1"]
+ck(g["seats"][1]["life"] == 40 and len(ink) == 7 and card(g, 1, "Test Inkshield", "gy") is not None,
+   "Inkshield: 7 Schaden verhindert, 7 Inklings", (g["seats"][1]["life"], len(ink), L[-8:]))
+
+code, g = table()  # Entrapment Maneuver: der Angreifer opfert eine Kreatur, Soldaten nach ihrer Widerstandskraft
+setup(g, 1, hand=["Test Entrap"], bf=["Plains"] * 4)
+setup(g, 0, bf=["Test Brute", "Test Ogre"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3))])
+settle(g, code)
+L = logs(g, 25)
+sold = [x for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["n"] == "Soldier 1/1"]
+ck(card(g, 1, "Test Entrap", "gy") is not None and (card(g, 0, "Test Brute", "bf") is None or card(g, 0, "Test Ogre", "bf") is None) and len(sold) >= 2,
+   "Entrapment Maneuver: ein Angreifer geopfert, Soldaten nach Widerstandskraft", (len(sold), L[-8:]))
+
+code, g = table()  # verwaister Stapeleintrag hängt den Zugwechsel nicht auf
+setup(g, 0, bf=["Plains"])
+g["stack"] = ["gibtesnicht"]
+M.ot_resolve(g, "gibtesnicht")
+ck(not g["stack"], "Stapel: verwaister Eintrag wird beim Auflösen entfernt", g["stack"])
+
 # ------------------------------------------------------------------ Version 83: Spellslinger, Mill, Tokens/Anthems, leere Bibliothek
 code, g = table()
 setup(g, 1, hand=["Test Insight"], bf=["Test Pyromancer", "Island", "Island"])

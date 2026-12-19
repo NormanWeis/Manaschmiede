@@ -1,3 +1,8 @@
+^(.+): (\d+) Kampfschaden verhindert \((.+)\)\.$	$1: $2 combat damage prevented ($3).
+^(.+): Kampfschaden an (.+) wird in diesem Zug verhindert\.$	$1: Combat damage to $2 is prevented this turn.
+^(.+): (.+) erzeugt (\d+) × Token Inkling 2/1 \(Flying\)\.$	$1: $2 creates $3 × Inkling 2/1 token (Flying).
+^(.+): (.+) erzeugt (\d+) × Token Soldier 1/1\.$	$1: $2 creates $3 × Soldier 1/1 token.
+^(.+): kein Angreifer mehr im Spiel\.$	$1: no attacker left on the battlefield.
 ^(.+): (.+) holt (.+) aus dem Friedhof unter eigener Kontrolle aufs Spielfeld \(zusätzlich schwarzer Zombie\)\.$	$1: $2 puts $3 from a graveyard onto the battlefield under their control (also a black Zombie).
 ^(.+): \1 geht ins Exil\.$	$1: $1 is exiled.
 ^(.+): (.+) bringt (\d+) Artefakt- und Verzauberungskarten? zurück ins Spiel: (.+)\.$	$1: $2 returns $3 artifact and enchantment card(s) to the battlefield: $4.

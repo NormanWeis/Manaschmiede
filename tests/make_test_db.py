@@ -201,6 +201,8 @@ CARDS = [
     ("Test Ponder", "{U}", "Sorcery", "Look at the top three cards of your library, then put them back in any order. You may shuffle.\nDraw a card.", "U", ""),
     ("Test Condemn", "{W}", "Instant", "Put target attacking creature on the bottom of its owner's library. Its controller gains life equal to its toughness.", "W", ""),
     ("Test Aetherize", "{3}{U}", "Instant", "Return all attacking creatures to their owner's hand.", "U", ""),
+    ("Test Inkshield", "{3}{W}{B}", "Instant", "Prevent all combat damage that would be dealt to you this turn. For each 1 damage prevented this way, create a 2/1 white and black Inkling creature token with flying.", "WB", ""),
+    ("Test Entrap", "{3}{W}", "Instant", "Target player sacrifices an attacking creature of their choice. You create X 1/1 white Soldier creature tokens, where X is that creature's toughness.", "W", ""),
     ("Test Spouts", "{3}{U}{U}", "Instant", "For each attacking creature, its owner puts it on their choice of the top or bottom of their library.", "U", ""),
     ("Test Judgment", "{3}{B}{G}", "Sorcery", "For any number of opponents, destroy target nonland permanent that player controls.", "BG", ""),
     ("Test Reckoning", "{4}{W}{W}", "Sorcery", "Destroy all nontoken creatures.", "W", ""),
@@ -282,15 +284,15 @@ DECKS = {
         "Test Command": 2, "Test Aura": 1}),
     "Test Mechanics (Precon)": ("Test Dragonlord", {
         "Plains": 6, "Island": 5, "Swamp": 5, "Forest": 2, "Mountain": 2, "Test Moor": 2, "Test Checkland": 2, "Test Shockland": 2,
-        "Test Elf": 3, "Test Brute": 4, "Test Herald": 3, "Test Arena": 2, "Test Merchant": 1, "Test Golem": 2, "Test Ring": 2,
+        "Test Elf": 3, "Test Brute": 4, "Test Herald": 3, "Test Arena": 1, "Test Merchant": 1, "Test Golem": 2, "Test Ring": 2,
         "Test Stone": 2, "Test Innkeeper": 1, "Test Seer": 1, "Test Beacon": 1, "Test Bear": 3, "Test Ogre": 2, "Test Drake": 2,
-        "Test Terminate": 2, "Test Knight": 2, "Test Walker": 2, "Test Inversion // Test Skyruins": 1, "Test Blade": 2,
+        "Test Terminate": 2, "Test Knight": 2, "Test Walker": 2, "Test Inversion // Test Skyruins": 1, "Test Blade": 1,
         "Test Shackles": 1, "Test Insight": 2, "Test Aura": 2, "Test Exile": 1, "Test Wrath": 1, "Test Ruin": 1,
         "Test Negate": 1, "Test Condemn": 1, "Test Snipe": 1, "Test Archmage": 1, "Test Morpher": 1, "Test Ixidron": 1, "Test Dismiss": 1, "Test Pongify": 1,
         "Test Pyromancer": 1, "Test Scour": 1, "Test Crab": 1, "Test Anthem": 1, "Test Voice": 1, "Test Corrosion": 1, "Test Twice": 1, "Test Bolt": 1,
         "Test Captain": 1, "Test Rally": 1, "Test Raider": 1, "Test Banner": 1, "Test Archive": 1,
         "Test Mizzix": 1, "Test Emmara": 1, "Test Ascension": 1, "Test Ranger": 1,
-        "Test Aetherize": 1, "Test Spouts": 1}),
+        "Test Aetherize": 1, "Test Spouts": 1, "Test Inkshield": 1, "Test Entrap": 1}),
 }
 
 
