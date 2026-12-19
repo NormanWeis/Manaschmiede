@@ -496,6 +496,43 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 162: Stufe 62 (Kampfhilfen: kann nicht blocken, kann nicht geblockt werden, Stärke verdoppeln, Schaden an getappter Kreatur)
+code, g = setup(["Mountain"] * 3)
+ogr = new(g, 1, "Test Ogre", "bf"); kn = new(g, 0, "Test Knight", "bf"); g["seats"][1].pop("bot_atk", None)
+ck(not M.ot_bot_safe_attackers(g, 1, 0), "Vorher: der Ritter hält den Oger auf")
+z0 = len(Z(g, "hand"))
+plan_run(g, S_("Renegade Tactics"), "Target creature can't block this turn.\nDraw a card.")
+ck((kn.get("eot") or {}).get("noblk") and [x["id"] for x in M.ot_bot_safe_attackers(g, 1, 0)] == [ogr["id"]] and len(Z(g, "hand")) == z0 + 1,
+   "Renegade Tactics: Ritter kann nicht blocken, Oger greift sicher an, eine Karte")
+ck(M.ot_bot_blocks(g, 0, {"atk": [{"id": ogr["id"], "p": 3}]}) == {} or kn["id"] not in str(M.ot_bot_blocks(g, 0, {"atk": [{"id": ogr["id"], "p": 3}]})), "Ritter blockt nicht")
+code, g = setup(["Mountain"] * 3)
+new(g, 1, "Test Ogre", "bf"); g["seats"][1].pop("bot_atk", None)
+ck(plan_run(g, S_("Renegade Tactics"), "Target creature can't block this turn.\nDraw a card.") is None, "Renegade Tactics: ohne gegnerische Blocker nicht")
+code, g = setup(["Island"] * 3)
+ogr = new(g, 1, "Test Ogre", "bf"); new(g, 0, "Test Knight", "bf"); g["seats"][1].pop("bot_atk", None)
+plan_run(g, S_("Slip Through Space"), "Devoid\nTarget creature can't be blocked this turn.\nDraw a card.")
+ck((ogr.get("eot") or {}).get("unbl") and M.ot_bot_noblock(g, ogr) and [x["id"] for x in M.ot_bot_safe_attackers(g, 1, 0)] == [ogr["id"]],
+   "Slip Through Space: Oger kann nicht geblockt werden und greift an")
+code, g = setup(["Mountain"] * 2)
+ogr = new(g, 1, "Test Ogre", "bf"); g["seats"][1].pop("bot_atk", None)
+plan_run(g, S_("Unleash Fury"), "Double the power of target creature until end of turn.")
+ck(M.ot_bot_pt(g, ogr) == (6, 3), "Unleash Fury: Oger 6/3", M.ot_bot_pt(g, ogr))
+code, g = setup(["Mountain"] * 2)
+new(g, 1, "Test Ogre", "bf"); new(g, 0, "Test Knight", "bf"); g["seats"][1].pop("bot_atk", None)
+ck(plan_run(g, S_("Unleash Fury"), "Double the power of target creature until end of turn.") is None, "Unleash Fury: nicht, wenn der Angreifer geblockt würde")
+code, g = setup(["Plains"] * 2)
+bea = new(g, 0, "Test Bear", "bf")
+ck(plan_run(g, S_("Iron Verdict"), "Iron Verdict deals 5 damage to target tapped creature.\nForetell {W}") is None, "Iron Verdict: ohne getappte Kreatur nicht")
+bea["tap"] = True
+plan_run(g, S_("Iron Verdict"), "Iron Verdict deals 5 damage to target tapped creature.\nForetell {W}")
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == bea["id"], "Iron Verdict: auf den getappten Bären")
+code, g = setup(["Mountain"] * 3)
+new(g, 0, "Test Drake", "bf")
+ck(plan_run(g, S_("Street Spasm"), "Street Spasm deals 3 damage to target creature without flying you don't control.") is None, "Street Spasm: nicht gegen Flieger")
+bea = new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Street Spasm"), "Street Spasm deals 3 damage to target creature without flying you don't control.")
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == bea["id"], "Street Spasm: auf den Bären, nicht den Drachen")
+
 # ---- Version 161: Stufe 61 (Schaden an Planeswalkern, Spoils of Blood, Golden Ratio)
 code, g = setup(["Mountain"] * 4)
 wk = new(g, 0, "Test Walker", "bf"); wk["cnt"] = 3

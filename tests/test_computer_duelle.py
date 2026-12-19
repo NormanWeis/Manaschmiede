@@ -919,7 +919,8 @@ def answer_prompts(v):
 
 def my_blocks(v, p):
     me = v["seats"][v["me"]]
-    free = [c for c in me["bf"] if is_creature(c) and not c["tap"] and not c["fd"] and not c.get("noblk")]  # Taunt from the Rampart (Version 156)
+    free = [c for c in me["bf"] if is_creature(c) and not c["tap"] and not c["fd"] and not c.get("noblk")
+            and not (c.get("eot") or {}).get("noblk")]  # Taunt from the Rampart (Version 156), Renegade Tactics (Version 162)
     free.sort(key=lambda c: sum(pt(c)))
     life, pairs = me["life"], {}
     allc = cards_by_id(v)
@@ -929,7 +930,7 @@ def my_blocks(v, p):
         if not a_:
             continue
         ok = [b for b in free if (not kw(a_, "Flying") or kw(b, "Flying") or kw(b, "Reach"))]
-        if kw(a_, "Menace"):
+        if kw(a_, "Menace") or (a_.get("eot") or {}).get("unbl"):  # Slip Through Space (Version 162)
             continue
         good = [b for b in ok if pt(b)[1] > x["p"] and not kw(a_, "Deathtouch")] or [b for b in ok if pt(b)[0] >= pt(a_)[1] and not b["cmd"]]
         if good:
