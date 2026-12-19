@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 160: Feinschliff: Reign of the Pit meldet das Wachsen des Dämons nur, wenn er wirklich wächst; Duell-Prüfung kennt das Kartenziehen von Hunter's Prowess.
 Version 159: Effektsprache Stufe 60: Hunter's Prowess und Hunter's Insight (Karten für Kampfschaden), Biomass Mutation, Meteor Blast, Skyscribing; Reign of the Pit lohnt auch bei gleich vielen Kreaturen.
 Version 158: Effektsprache Stufe 59: Zählwerke je Zug (gezogene Karten, gestorbene Kreaturen, gewirkte Zauber); Fists of Flame, Fresh Meat, Volcanic Torrent.
 Version 157: Effektsprache Stufe 58: Rückkehr zum nächsten Endsegment – getappt oder mit +1/+1-Marke; Disorder in the Court, Temporal Tribulation, Semester's End.
@@ -429,7 +430,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "159"
+APP_VERSION = "160"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7151,7 +7152,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 159)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 160)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8307,7 +8308,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='159';
+const PAGE_VERSION='160';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -12258,8 +12259,9 @@ def ot_demon_grow(g, key_, add):
     name = f"Demon {x}/{x}"
     g.setdefault("botx", {})[name] = {"type": "Token Creature — Demon", "text": "Flying", "mana": "", "pt": f"{x}/{x}", "loy": "", "col": "B"}
     if tok and tok["id"] in g["seats"][k]["z"]["bf"]:
-        tok["n"] = name
-        ot_touch(g, f"{dm_['src']}: Der Dämon wächst auf {x}/{x}.", k)
+        if add > 0:  # Version 160: nur melden, wenn er wirklich wächst
+            tok["n"] = name
+            ot_touch(g, f"{dm_['src']}: Der Dämon wächst auf {x}/{x}.", k)
     elif not dm_["tok"]:
         dm_["tok"] = ot_make_token(g, k, name, "Token Creature — Demon", f"{x}/{x}", "B", "Flying")[0]["id"]
         ot_touch(g, f"{dm_['src']}: {g['seats'][k]['name']} erzeugt Token {name} (Flying).", k)

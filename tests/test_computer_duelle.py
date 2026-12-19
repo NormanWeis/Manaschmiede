@@ -420,7 +420,8 @@ def check_bot(before, after):
             col_ = "".join({"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}[w]
                            for w in re.findall(r"white|blue|black|red|green", mcol.group(1))) if mcol else None
             TX[mt.group(1)] = {"type": "Token Creature", "text": "\n".join((mt.group(2) or "").split(", ")), "pt": "", "col": col_}
-        md = re.match(r".+: " + re.escape(nm) + r" (?:zieht|legt) (\d+) Karten?(?: aus der Bibliothek in den Friedhof| und verliert \d+ Leben, Leben -?\d+| \(verzögerter Auslöser\))?\.$", text)
+        md = re.match(r".+: " + re.escape(nm) + r" (?:zieht|legt) (\d+) Karten?(?: aus der Bibliothek in den Friedhof| und verliert \d+ Leben, Leben -?\d+| \(verzögerter Auslöser\))?\.$", text) \
+            or re.match(r".+: \d+ Kampfschaden – " + re.escape(nm) + r" zieht (\d+) Karten?\.$", text)  # Hunter's Prowess (Version 159)
         if md and on_turn == nm:  # Extra-Karten durch ausgeführte Auslöser (im Zug des Gegners zählt der Zug des Computers nicht)
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(md.group(1))
         mk = re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten \d+ Karten der Bibliothek an, nimmt (\d+) auf die Hand", text)
