@@ -861,7 +861,11 @@ def my_fights(v):
         done.add(p["id"])
         for f in p["fights"]:
             a_, b_ = allc.get(f["a"]), allc.get(f["b"])
-            for mine, other, power in ((a_, b_, None), (b_, a_, f["ap"])):
+            if b_ and f.get("bp") is not None and pt(b_)[0] != f["bp"]:  # Version 145: Stärke beim Kampf (Tisch) gegen jetzt (z. B. Psychosis Crawler)
+                STATE.setdefault("bp_diff", []).append((b_["n"], f["bp"], pt(b_)[0]))
+                if os.environ.get("DUELLE_BP"):
+                    print(f"  [bp] {b_['n']}: Stärke beim Kampf {f['bp']}, jetzt {pt(b_)[0]}", flush=True)
+            for mine, other, power in ((a_, b_, f.get("bp")), (b_, a_, f["ap"])):  # Stärke des Blockers so, wie der Tisch sie beim Kampf festhielt
                 if not mine or not other or mine["seat"] != me or mine["zone"] != "bf":
                     continue
                 dmg = power if power is not None else pt(other)[0]
@@ -870,7 +874,7 @@ def my_fights(v):
                     moved += 1
             # tote Kreaturen des Computers: macht er selbst – prüfen wir später
             STATE.setdefault("bot_should_die", []).extend(
-                [(x["id"], x["n"]) for x, o, pw in ((a_, b_, None), (b_, a_, f["ap"]))
+                [(x["id"], x["n"]) for x, o, pw in ((a_, b_, f.get("bp")), (b_, a_, f["ap"]))
                  if x and o and x["seat"] in (GAME.get("bots") or [GAME["bot"]]) and "*" not in (T(x).get("pt") or "")  # „*/1+*“ hängt vom Spiel ab
                  and (((pw if pw is not None else pt(o)[0]) >= max(1, pt(x)[1]))
                                                              or (kw(o, "Deathtouch") and (pw if pw is not None else pt(o)[0])))])

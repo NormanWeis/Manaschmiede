@@ -463,7 +463,7 @@ L = logs(g, 20)
 ck(arch["cnt"] == 6 and any(t.startswith("Computer aktiviert Test Archmage: +1.") for t in L), "Teferi +1 wird aktiviert", (arch["cnt"], L[-6:]))
 ck("Test Archmage: Computer sieht sich die obersten 2 Karten der Bibliothek an, nimmt 1 auf die Hand und legt 1 unter die Bibliothek." in L
    and len(g["seats"][1]["z"]["hand"]) + sum(1 for t in L[max(i for i, t in enumerate(L) if t.startswith("Computer aktiviert Test Archmage")):]
-                                                    if t.startswith("Computer spielt ") and "bezahlt" not in t) == hand0 + 1
+                                                    if t.startswith(("Computer spielt ", "Computer wirkt "))) == hand0 + 1  # auch gewirkte Karten verlassen die Hand
    and len(g["seats"][1]["z"]["lib"]) == lib0 - 1,  # ein gezogenes Land darf er danach noch spielen (Version 100)
    "Teferi +1 wird ausgeführt: eine Karte auf die Hand, eine unter die Bibliothek", L[-6:])
 ck(not any("Bitte selbst ausführen – Test Archmage" in t for t in L), "Teferi +1 wird nicht mehr nur gemeldet", L[-6:])
@@ -665,6 +665,36 @@ settle(g, code)
 L = logs(g, 25)
 spi = [x for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["n"] == "Spider 1/2"]
 ck(g["seats"][1]["life"] == 40 and len(spi) == 2, "Arachnogenesis: 2 Spinnen, kein Schaden", (g["seats"][1]["life"], len(spi), L[-8:]))
+
+code, g = table()  # Version 145: Psychosis Crawler – Stärke = Handkarten des Besitzers, auch als Blocker
+setup(g, 1, bf=["Test Ogre"])
+setup(g, 0, hand=["Plains", "Island", "Swamp", "Forest"])
+crid = M.ot_newcard(g, 0, {"name": "Test Crawler", "type": "Artifact Creature — Phyrexian Horror", "mana": "{5}"}, etb=0)
+g["seats"][0]["z"]["bf"].append(crid)
+cr = g["cards"][crid]
+ck(M.ot_bot_pt(g, cr) == (len(g["seats"][0]["z"]["hand"]),) * 2, "Crawler: Stärke/Widerstand = Handkarten des Besitzers", M.ot_bot_pt(g, cr))
+g["active"], g["phase"], g["tn"] = 1, "combat", g.get("tn", 0) + 1
+h0 = len(g["seats"][0]["z"]["hand"])
+og = card(g, 1, "Test Ogre")
+M.ot_act(code, g["seats"][1]["client"], "attack", {"target": 0, "atk": [{"id": og["id"], "p": 3}]}, 0, M.db)
+pa = next(p_ for p_ in g["prompts"] if p_["kind"] == "attack" and p_["state"] == "open")
+act(code, "answer", pid=pa["id"], blocks={og["id"]: crid})
+settle(g, code)
+f_ = (pa.get("fights") or [{}])[0]
+ck(f_.get("bp") == h0 and card(g, 1, "Test Ogre", "gy") is not None and crid in g["seats"][0]["z"]["bf"],
+   "Crawler blockt: festgehaltene Stärke = Handkarten, der 3/3-Angreifer stirbt, Crawler (4/4) überlebt", (f_, logs(g, 8)))
+ck(len(g["seats"][0]["z"]["hand"]) != h0, "Crawler: Handgröße ändert sich nach dem Kampf (darum zählt die beim Kampf festgehaltene Stärke)", len(g["seats"][0]["z"]["hand"]))
+
+code, g = table()  # Crawler beim Computer: „Whenever you draw a card, each opponent loses 1 life“
+setup(g, 1, hand=["Island", "Swamp"], bf=["Plains"])
+setup(g, 0)
+crid = M.ot_newcard(g, 1, {"name": "Test Crawler", "type": "Artifact Creature — Phyrexian Horror", "mana": "{5}"}, etb=0)
+g["seats"][1]["z"]["bf"].append(crid)
+l0 = g["seats"][0]["life"]
+g["tn"] = g.get("tn", 0) + 1
+g["active"], g["phase"] = 1, "upkeep"
+M.ot_bot_run(g, code)
+ck(g["seats"][0]["life"] == l0 - 1, "Crawler des Computers: Ziehen im Zug kostet den Gegner 1 Leben", (g["seats"][0]["life"], logs(g, 6)))
 
 code, g = table()  # verwaister Stapeleintrag hängt den Zugwechsel nicht auf
 setup(g, 0, bf=["Plains"])

@@ -51,6 +51,7 @@ CARDS = [
     ("Test Merchant", "{3}{B}{B}", "Creature — Zombie Knight", "When this creature enters, each opponent loses X life, where X is your "
      "devotion to black. You gain life equal to the life lost this way. (Each {B} in the mana costs of permanents you control counts toward "
      "your devotion to black.)", "B", "2/4"),
+    ("Test Crawler", "{5}", "Artifact Creature — Phyrexian Horror", "Test Crawler's power and toughness are each equal to the number of cards in your hand.\nWhenever you draw a card, each opponent loses 1 life.", "", "*/*"),
     ("Test Golem", "{3}", "Artifact Creature — Golem", "Test Golem's power and toughness are each equal to the number of artifacts you control.", "", "*/*"),
     ("Test Innkeeper", "{1}{G}", "Creature — Halfling Citizen", "When this creature enters, create a Treasure token. (It's an artifact with "
      "\"{T}, Sacrifice this token: Add one mana of any color.\")", "G", "3/2"),

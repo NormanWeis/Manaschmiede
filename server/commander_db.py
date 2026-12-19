@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 145: Effektsprache Stufe 47 (Painful Truths mit Converge, Finale of Revelation, Harvest Season); Psychosis Crawler geprüft – der Tisch rechnet richtig, das Prüfskript nutzt jetzt die beim Kampf festgehaltene Stärke.
 Version 144: Effektsprache Stufe 46 (Disaster Radius; doppelte Kartenmuster aufgeräumt, Leadership Vacuum wieder mit Rückgabe an den Besitzer).
 Version 143: Effektsprache Stufe 45 (Arachnogenesis, Oversimplify, Leadership Vacuum, Wake the Past; modale Zauber ohne lohnenden Modus werden nicht mehr gewirkt).
 Version 142: Effektsprache Stufe 44 (Inkshield, Entrapment Maneuver, Nebel-Schutz im Kampf; Stapel gegen verwaiste Einträge abgesichert).
@@ -414,7 +415,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "144"
+APP_VERSION = "145"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7136,7 +7137,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 144)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 145)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8292,7 +8293,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='144';
+const PAGE_VERSION='145';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -12871,9 +12872,11 @@ def ot_act(code, client, op, a, uid, con_factory):
                 shown = "eine Karte verdeckt"
             pos = "bottom" if a.get("pos") == "bottom" else "top"
             paid = []
+            psrc_ = []  # bezahlende Quellen: für Converge (Anzahl der Farben, Regel 702.122)
             for pid in (a.get("pay") or [])[:20] if dst == "bf" or alt.get("pay") else []:
                 pc, pz = ot_card_of(g, i, pid, ("bf",))
                 if pc and not pc["tap"] and pc["id"] != c["id"]:
+                    psrc_.append(pc)
                     if pc["tok"] and re.search(r"Treasure|Schatz", pc["n"] + " " + pc["t"]):
                         paid.append("🗑 " + pc["n"])
                         ot_move(g, i, pc, "bf", "gy")  # Schatz-Token: opfern, verschwindet
@@ -12882,6 +12885,8 @@ def ot_act(code, client, op, a, uid, con_factory):
                     paid.append(pc["n"])
             if src == "cz" and dst == "bf":
                 c["casts"] += 1
+            if op == "play" and psrc_:
+                c["conv"] = ot_conv(g, psrc_)
             spell = dst == "bf" and not a.get("fd") and otspell_type(ot_front(c["t"]))  # Abenteuer: die Kreatur (Vorderseite) ist eine bleibende Karte
             if spell:
                 dst = alt.get("dest") or "gy"  # Flashback/Jump-start: Exil, Buyback: Hand (Regeln 702.34a, 702.133a, 702.27a)
@@ -13743,6 +13748,29 @@ def ot_bot_has(g, c, word):
     return False
 
 
+def ot_conv(g, srcs, cap=5):
+    """Converge: höchstens so viele verschiedene Farben, wie die Quellen gemeinsam liefern können (je Quelle eine Farbe; Zuordnung per Matching)."""
+    opts = []
+    for x in srcs:
+        cols = set()
+        for k_, cs in ot_bot_mana(g, x):
+            cols |= {ch for ch in cs if ch in "WUBRG"}
+        opts.append(cols)
+    match = {}
+    def aug(i_, seen):
+        for col in opts[i_]:
+            if col in seen:
+                continue
+            seen.add(col)
+            if col not in match or aug(match[col], seen):
+                match[col] = i_
+                return True
+        return False
+    for i_ in range(len(opts)):
+        aug(i_, set())
+    return min(cap, len(match))
+
+
 def ot_bot_mana(g, c):
     """Was eine Karte auf dem Spielfeld an Mana erzeugt: [(Menge, Farben)]."""
     if c["tok"] and re.search(r"Treasure|Schatz", c["n"] + " " + c["t"]):
@@ -14139,6 +14167,13 @@ def ot_fx_count(g, j, what):
 
 def ot_fx_counting(g, j, c, text):
     """Zählungen in feste Zahlen umschreiben: „Draw a card for each creature you control“ -> „Draw 3 cards“."""
+    mcv = re.search(r"(?i)(?:Converge — )?You draw X cards and lose X life, where X is the number of colors of mana spent to cast this spell\.", text)
+    if mcv:  # Painful Truths: X = Farben beim Bezahlen; vor dem Bezahlen geschätzt aus den ungetappten eigenen Quellen
+        nv = c.get("conv")
+        if nv is None:
+            srcs_ = [g["cards"][y] for y in g["seats"][j]["z"]["bf"] if not g["cards"][y]["tap"] and ot_bot_mana(g, g["cards"][y])]
+            nv = ot_conv(g, srcs_, cap=max(1, ot_mv({"m": ot_front(c.get("m") or "")})))
+        text = text.replace(mcv.group(0), f"Draw {nv} cards. You lose {nv} life." if nv else "Converge nothing.")
     mdr = re.search(r"(?i)As an additional cost to cast this spell, reveal a creature card from your hand\.\s*(.+?) deals X damage to (each creature your opponents control), "
                     r"where X is the revealed card's mana value\.", text)
     if mdr:  # Disaster Radius: die Kreaturenkarte mit dem höchsten Manawert vorzeigen; ohne Kreaturenkarte bleibt der Text unlesbar (nicht wirkbar)
@@ -14175,6 +14210,10 @@ def ot_fx_counting(g, j, c, text):
         text = text[:m.start()] + re.sub(r"\bX\b", str(max(0, n)), m.group(1)) + text[m.end():]
     text = re.sub(r"(?i)\bdraw cards equal to the greatest power among creatures you control", f"draw {gp} cards", text)
     for m in list(re.finditer(r"([^.]*?),? where X is the number of ([^.]+)", text))[::-1]:
+        n = cnt(m.group(2))
+        if n is not None:
+            text = text[:m.start()] + re.sub(r"\bX\b", str(n), m.group(1)) + text[m.end():]
+    for m in list(re.finditer(r"([^.]*?), where X is the number of ([^.,]+)(?=,)", text))[::-1]:  # Harvest Season: Satz geht nach dem Komma weiter
         n = cnt(m.group(2))
         if n is not None:
             text = text[:m.start()] + re.sub(r"\bX\b", str(n), m.group(1)) + text[m.end():]
@@ -15107,6 +15146,12 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                     for k in seats_:
                         d_ = ot_draw(g, k, n)
                         ot_touch(g, f"{src}: {g['seats'][k]['name']} wirft die Hand ab und zieht {d_} Karte{'n' if d_ != 1 else ''}.", j)
+            steps.append(f); continue
+        if q == f"exile {src.lower()}" and re.search(r"\b(Instant|Sorcery)\b", ot_front(c.get("t") or "")):
+            def f():  # „Exile Finale of Revelation.“: der Zauber geht nach dem Auflösen ins Exil statt in den Friedhof
+                if c["id"] in z["gy"]:
+                    ot_move(g, j, c, "gy", "ex")
+                    ot_touch(g, f"{src}: {c['n']} geht ins Exil.", j)
             steps.append(f); continue
         if q in ("oversimplify all", "wake artifacts"):
             def tv(x):

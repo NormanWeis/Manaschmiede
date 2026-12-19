@@ -493,6 +493,39 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 145: Painful Truths (Converge), Finale of Revelation (Selbst-Exil), Harvest Season
+PT = "Converge — You draw X cards and lose X life, where X is the number of colors of mana spent to cast this spell."
+code, g = setup(["Swamp", "Island", "Mountain", "Swamp"])
+srcs = [g["cards"][x] for x in Z(g, "bf")]
+ck(M.ot_conv(g, srcs[:3]) == 3 and M.ot_conv(g, [srcs[0], srcs[3]]) == 1, "Converge: verschiedene Farben der bezahlenden Quellen", (M.ot_conv(g, srcs[:3]), M.ot_conv(g, [srcs[0], srcs[3]])))
+h0, l0 = len(Z(g, "hand")), g["seats"][1]["life"]
+pt_ = {"n": "Test Truths", "id": "0", "t": "Instant", "m": "{2}{B}", "conv": 2}
+plan_run(g, pt_, PT)
+ck(len(Z(g, "hand")) == h0 + 2 and g["seats"][1]["life"] == l0 - 2, "Painful Truths: X = bezahlte Farben (2): 2 Karten, 2 Leben", (len(Z(g, "hand")) - h0, l0 - g["seats"][1]["life"]))
+code, g = setup(["Swamp", "Island", "Mountain"])
+h0 = len(Z(g, "hand"))
+plan_run(g, {"n": "Test Truths", "id": "0", "t": "Instant", "m": "{2}{B}"}, PT)
+ck(len(Z(g, "hand")) == h0 + 3, "Painful Truths vor dem Bezahlen: Schätzung aus den ungetappten Quellen (3 Farben)", len(Z(g, "hand")) - h0)
+code, g = setup(["Island"] * 7)
+fin = new(g, 1, "Test Zombify", "gy")  # Stellvertreter für den aufgelösten Zauber
+fin["xv"], fin["m"], fin["t"] = 5, "{X}{U}{U}", "Sorcery"
+h0 = len(Z(g, "hand"))
+plan_run(g, fin, M.ot_x_fill(fin, "Draw X cards. If X is 10 or more, instead shuffle your graveyard into your library, draw X cards, untap up to five lands, "
+                                  "and you have no maximum hand size for the rest of the game.\nExile Test Zombify."))
+ck(len(Z(g, "hand")) == h0 + 5 and fin["id"] in Z(g, "ex"), "Finale of Revelation: X = 5 Karten, Zauber ins Exil", (len(Z(g, "hand")) - h0, fin["id"] in Z(g, "ex")))
+code, g = setup(["Forest"] * 4)
+for n_ in ("Test Bear", "Test Elf"):
+    new(g, 1, n_, "bf")["tap"] = True
+Z(g, "lib").extend(new(g, 1, "Forest", "hand")["id"] for _ in range(3))
+for x in list(Z(g, "hand")):
+    if g["cards"][x]["n"] == "Forest" and x in Z(g, "lib"):
+        Z(g, "hand").remove(x)
+l0 = sum(1 for x in Z(g, "bf") if "Land" in g["cards"][x]["t"])
+plan_run(g, {"n": "Test Harvest", "id": "0", "t": "Sorcery", "m": "{3}{G}"},
+         "Search your library for up to X basic land cards, where X is the number of tapped creatures you control, put those cards onto the battlefield tapped, then shuffle.")
+new_l = [g["cards"][x] for x in Z(g, "bf") if "Land" in g["cards"][x]["t"]]
+ck(len(new_l) == l0 + 2 and sum(1 for x in new_l if x["tap"]) >= 2, "Harvest Season: X = 2 getappte Kreaturen, 2 Standardländer getappt", (len(new_l) - l0))
+
 # ---- Version 144: Disaster Radius, Aufräumen doppelter Klauseln
 DR = ("As an additional cost to cast this spell, reveal a creature card from your hand. "
       "Test Radius deals X damage to each creature your opponents control, where X is the revealed card's mana value.")
