@@ -496,6 +496,31 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 154: Friedhof (Persist, Fated Return, Elven Farsight, Roots of Wisdom)
+code, g = setup(["Swamp"] * 3)
+dr = new(g, 1, "Test Dragon", "gy")
+plan_run(g, S_("Test Persist"), "Return target nonlegendary creature card from your graveyard to the battlefield with a -1/-1 counter on it.")
+ck(dr["id"] in Z(g, "bf") and dr.get("cnt") == -1 and M.ot_bot_pt(g, dr) == (4, 4), "Persist: Drache kommt mit einer -1/-1-Marke zurück", (dr.get("cnt"), M.ot_bot_pt(g, dr)))
+code, g = setup(["Swamp"] * 5)
+gi = new(g, 0, "Test Giant", "gy")
+lib0 = list(Z(g, "lib"))
+plan_run(g, S_("Test Fated"), "Put target creature card from a graveyard onto the battlefield under your control. It gains indestructible. If it's your turn, scry 2.")
+ck(gi["id"] in Z(g, "bf") and M.ot_bot_has(g, gi, "Indestructible"), "Fated Return: gegnerischer Riese kommt unter eigene Kontrolle, dauerhaft unzerstörbar")
+M.ot_move(g, 1, gi, "bf", "gy")
+ck(not gi.get("kwg"), "Fated Return: Unzerstörbarkeit endet beim Verlassen des Spielfelds")
+code, g = setup(["Forest"] * 2)
+g["seats"][1]["z"]["lib"] = []
+new(g, 1, "Forest", "lib"); new(g, 1, "Test Bear", "lib")
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Farsight"), "Scry 3, then you may reveal the top card of your library. If a creature card is revealed this way, draw a card.")
+ck(len(Z(g, "hand")) == h0 + 1, "Elven Farsight: Kreatur oben – eine Karte ziehen", len(Z(g, "hand")) - h0)
+code, g = setup(["Forest"] * 2)
+fo = new(g, 1, "Forest", "gy")
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Roots"), "Mill three cards, then return a land card or Elf card from your graveyard to your hand. If you can't, draw a card.")
+ck(len(Z(g, "hand")) == h0 + 1 and any(g["cards"][x]["n"] in ("Forest", "Test Elf") or "Land" in g["cards"][x]["t"] for x in Z(g, "hand")),
+   "Roots of Wisdom: Land aus dem Friedhof auf die Hand", len(Z(g, "hand")) - h0)
+
 # ---- Version 153: Opfern und Zählen (Parting Thoughts, Perilous Research, Chart a Course, Volcanic Vision)
 code, g = setup(["Swamp"] * 4)
 og = new(g, 0, "Test Ogre", "bf"); og["cnt"] = 2

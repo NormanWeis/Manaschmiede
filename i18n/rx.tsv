@@ -1,3 +1,7 @@
+^(.+): (.+) bekommt eine -1/-1-Marke\.$	$1: $2 gets a -1/-1 counter.
+^(.+): (.+) erhält (.+) \(dauerhaft\)\.$	$1: $2 gains $3 (permanently).
+^(.+): (.+) zeigt (.+) oben von der Bibliothek und zieht eine Karte\.$	$1: $2 reveals $3 from the top of the library and draws a card.
+^(.+): kein Land und keine Elfe im Friedhof – (.+) zieht eine Karte\.$	$1: no land or Elf in the graveyard – $2 draws a card.
 ^(.+): (.+) zieht (\d+) Karten? und verliert (\d+) Leben \(Marken auf (.+)\), Leben (-?\d+)\.$	$1: $2 draws $3 card(s) and loses $4 life (counters on $5), life $6.
 ^([A-Za-z ]+)-Marke$	$1 counter
 ^(.+): (.+) bekommt eine ([A-Za-z ]+)-Marke\.$	$1: $2 gets a $3 counter.
