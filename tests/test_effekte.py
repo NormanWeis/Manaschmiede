@@ -496,6 +496,34 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 153: Opfern und Zählen (Parting Thoughts, Perilous Research, Chart a Course, Volcanic Vision)
+code, g = setup(["Swamp"] * 4)
+og = new(g, 0, "Test Ogre", "bf"); og["cnt"] = 2
+h0, l1 = len(Z(g, "hand")), g["seats"][1]["life"]
+plan_run(g, S_("Test Thoughts"), "Destroy target creature. You draw X cards and you lose X life, where X is the number of counters on that creature.")
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == og["id"] and len(Z(g, "hand")) == h0 + 2 and g["seats"][1]["life"] == l1 - 2,
+   "Parting Thoughts: Oger mit 2 Marken zerstören, 2 Karten und 2 Leben", (len(Z(g, "hand")) - h0, l1 - g["seats"][1]["life"]))
+code, g = setup(["Island"] * 4)
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Research"), "Draw two cards, then sacrifice a permanent.") is None, "Perilous Research: mit 4 Ländern und ohne Spielstein nicht wirken")
+code, g = setup(["Island"] * 4)
+tk = M.ot_make_token(g, 1, "Clue", "Token Artifact — Clue", "", "")[0]
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Research"), "Draw two cards, then sacrifice a permanent.")
+ck(tk["id"] not in Z(g, "bf") and len(Z(g, "hand")) == h0 + 2 and len([x for x in Z(g, "bf") if "Island" in g["cards"][x]["n"]]) == 4,
+   "Perilous Research: opfert den Spielstein, nicht das Land")
+code, g = setup(["Island"] * 4)
+new(g, 1, "Test Bolt", "hand"); new(g, 1, "Test Goblin", "hand")
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Test Course"), "Draw two cards. Then discard a card unless you attacked this turn.")
+ck(len(Z(g, "hand")) == h0 + 1, "Chart a Course: ohne Angriff 2 ziehen, 1 abwerfen", len(Z(g, "hand")) - h0)
+code, g = setup(["Mountain"] * 6)
+new(g, 1, "Test Bolt", "gy"); wr = new(g, 1, "Test Wrath", "gy")
+gb = new(g, 0, "Test Goblin", "bf"); kn = new(g, 0, "Test Knight", "bf")
+plan_run(g, S_("Test Vision"), "Return target instant or sorcery card from your graveyard to your hand. Test Vision deals damage equal to that card's mana value to each creature your opponents control. Exile Test Vision.")
+wp = g["seats"][1].get("bot_wipe") or {}
+ck(wr["id"] in Z(g, "hand"), "Volcanic Vision: Hexerei mit dem höchsten Manawert (4) zurück auf die Hand")
+ck(M.ot_wipe_hit(gb, wp.get("what", []), g) and M.ot_wipe_hit(kn, wp.get("what", []), g), "Volcanic Vision: 4 Schaden trifft Goblin und Ritter", wp)
+
 # ---- Version 152: Marken (Ruinous Intrusion, Silkguard, Blood Curdle, Rally of Wings)
 code, g = setup(["Forest"] * 4)
 bear = new(g, 1, "Test Bear", "bf"); stdy = new(g, 0, "Test Study", "bf")
