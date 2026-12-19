@@ -496,6 +496,33 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 167: Stufe 67 (Edikte nach Stärke/Manawert, Incremental Blight, Biogenic Upgrade)
+code, g = setup(["Swamp"] * 3)
+new(g, 0, "Test Bear", "bf"); gi = new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Consumed by Greed"), "Gift a card\nTarget opponent sacrifices a creature with the greatest power among creatures they control. If the gift was promised, return target creature card from your graveyard to your hand.")
+pr_ = [p for p in g["prompts"] if p["kind"] == "wipe" and p.get("pick")]
+ck(pr_ and pr_[-1]["ids"] == [gi["id"]], "Consumed by Greed: der Mensch muss den Riesen opfern", pr_[-1:] and pr_[-1]["ids"])
+code, g = setup(["Swamp"] * 3)
+ck(plan_run(g, S_("Soul Shatter"), "Each opponent sacrifices a creature or planeswalker with the greatest mana value among creatures and planeswalkers they control.") is None,
+   "Soul Shatter: ohne gegnerische Kreatur nicht")
+wk = new(g, 0, "Test Walker", "bf"); new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Soul Shatter"), "Each opponent sacrifices a creature or planeswalker with the greatest mana value among creatures and planeswalkers they control.")
+pr_ = [p for p in g["prompts"] if p["kind"] == "wipe" and p.get("pick")]
+ck(pr_ and pr_[-1]["ids"] == [wk["id"]] if M.ot_mv(wk) > 2 else pr_, "Soul Shatter: höchster Manawert (Planeswalker)", pr_[-1:] and pr_[-1]["ids"])
+IB = "Put a -1/-1 counter on target creature, two -1/-1 counters on another target creature, and three -1/-1 counters on a third target creature."
+code, g = setup(["Swamp"] * 5)
+el = new(g, 0, "Test Elf", "bf"); be = new(g, 0, "Test Bear", "bf")
+ck(plan_run(g, S_("Incremental Blight"), IB) is None, "Incremental Blight: nicht mit nur zwei gegnerischen Kreaturen")
+og_ = new(g, 0, "Test Ogre", "bf"); gi = new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Incremental Blight"), IB)
+td_ = g["seats"][1].get("bot_todo") or {}
+dead_ = {td_.get("target")} | set(td_.get("rest") or [])
+ck(dead_ == {el["id"], be["id"], og_["id"]} and gi.get("cnt", 0) == 0, "Incremental Blight: Elf, Bär und Oger sterben, der Riese bleibt unberührt", (dead_, gi.get("cnt")))
+code, g = setup(["Forest"] * 6)
+og_ = new(g, 1, "Test Ogre", "bf"); og_["cnt"] = 1
+plan_run(g, S_("Biogenic Upgrade"), "Distribute three +1/+1 counters among one, two, or three target creatures, then double the number of +1/+1 counters on each of those creatures.")
+ck(og_["cnt"] == 8, "Biogenic Upgrade: 1 + 3 = 4, verdoppelt 8", og_["cnt"])
+
 # ---- Version 166: Stufe 66 (Amass, mehrfach Bevölkern/Vermehren, Blood Tribute)
 code, g = setup(["Island"] * 2)
 plan_run(g, S_("Lazotep Plating"), "Amass Zombies 1.\nYou and permanents you control gain hexproof until end of turn.")

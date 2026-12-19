@@ -1,3 +1,6 @@
+^(.+): (.+) bekommt 1 -1/-1-Marke\.$	$1: $2 gets a -1/-1 counter.
+^(.+): (.+) bekommt (\d+) -1/-1-Marken\.$	$1: $2 gets $3 -1/-1 counters.
+^(.+): (.+) bekommt 3 \+1/\+1-Marken, dann verdoppelt – jetzt (\d+)\.$	$1: $2 gets 3 +1/+1 counters, then doubled – now $3.
 ^(.+): (.+) sammelt ein Heer – (.+) bekommt 1 \+1/\+1-Marke, jetzt (\d+)\.$	$1: $2 amasses – $3 gets 1 +1/+1 counter, now $4.
 ^(.+): (.+) sammelt ein Heer – (.+) bekommt (\d+) \+1/\+1-Marken, jetzt (\d+)\.$	$1: $2 amasses – $3 gets $4 +1/+1 counters, now $5.
 ^(.+): (.+) hat kein Heer und bekommt keine Marken\.$	$1: $2 has no Army and gets no counters.
