@@ -1,3 +1,5 @@
+^ungetappte Kreaturen mit Widerstandskraft (\d+) oder weniger$	untapped creatures with toughness $1 or less
+^Kreaturen mit Widerstandskraft (\d+) oder weniger, die nicht in diesem Zug ins Spiel kamen$	creatures with toughness $1 or less that didn't enter this turn
 ^(.+): (.+) bekommt 1 -1/-1-Marke\.$	$1: $2 gets a -1/-1 counter.
 ^(.+): (.+) bekommt (\d+) -1/-1-Marken\.$	$1: $2 gets $3 -1/-1 counters.
 ^(.+): (.+) bekommt 3 \+1/\+1-Marken, dann verdoppelt – jetzt (\d+)\.$	$1: $2 gets 3 +1/+1 counters, then doubled – now $3.

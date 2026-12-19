@@ -496,6 +496,45 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 168: Stufe 68 (Massenschaden mit Bedingung, Spectral Deluge, Stolen by the Fae)
+code, g = setup(["Mountain"] * 7)
+og_ = new(g, 0, "Test Ogre", "bf"); og_["tap"] = True
+be_ = new(g, 0, "Test Bear", "bf"); kn_ = new(g, 0, "Test Knight", "bf")
+plan_run(g, S_("Calamity of Cinders"), "Convoke\nCalamity of Cinders deals 6 damage to each untapped creature.")
+wp_ = g["seats"][1].get("bot_wipe") or {}
+hit_ = [x for x in (og_, be_, kn_) if M.ot_wipe_hit(x, wp_.get("what") or [], g)]
+ck(wp_.get("what") == ["u6"] and hit_ == [be_, kn_], "Calamity of Cinders: nur ungetappte Kreaturen", (wp_.get("what"), [x["n"] for x in hit_]))
+code, g = setup(["Mountain"] * 8)
+gi_ = new(g, 0, "Test Giant", "bf"); ne_ = new(g, 0, "Test Ogre", "bf"); ne_["etb"] = g["tn"]
+c_ = S_("Let the Galaxy Burn"); c_["m"] = "{X}{5}{R}"; c_["xv"] = 5
+plan_run(g, c_, M.ot_x_fill(c_, "Cascade\nLet the Galaxy Burn deals X plus 2 damage to each creature that didn't enter this turn."))
+wp_ = g["seats"][1].get("bot_wipe") or {}
+ck(wp_.get("what") == ["o7"] and M.ot_wipe_hit(gi_, wp_["what"], g) and not M.ot_wipe_hit(ne_, wp_["what"], g),
+   "Let the Galaxy Burn: X + 2 = 7, neue Kreatur verschont", wp_.get("what"))
+SD = "Return each creature your opponents control with toughness X or less to its owner's hand, where X is the number of Islands you control.\nForetell {1}{U}{U}"
+code, g = setup(["Plains"] * 6)
+new(g, 0, "Test Bear", "bf")
+ck(plan_run(g, S_("Spectral Deluge"), SD) is None, "Spectral Deluge: ohne Insel nicht")
+code, g = setup(["Island"] * 6)
+be_ = new(g, 0, "Test Bear", "bf"); kn_ = new(g, 0, "Test Knight", "bf"); gi_ = new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Spectral Deluge"), SD)
+wp_ = g["seats"][1].get("bot_wipe") or {}
+ck(wp_.get("what") == ["t6"] and wp_.get("act") == "hand" and wp_.get("foes"), "Spectral Deluge: Widerstandskraft bis 6 der Gegner auf die Hand", wp_)
+SF = "Return target creature with mana value 3 to its owner's hand. You create 3 1/1 blue Faerie creature tokens with flying."
+code, g = setup(["Island"] * 5)
+new(g, 0, "Test Bear", "bf")
+ck(plan_run(g, S_("Stolen by the Fae"), SF) is None or M.ot_mv(new(g, 0, "Test Bear", "gy")) == 3, "Stolen by the Fae: ohne Ziel mit Manawert 3 nicht")
+code, g = setup(["Island"] * 5)
+t3_ = next((nm_ for nm_ in ("Test Ogre", "Test Knight", "Test Drake", "Test Bear") if M.ot_mv(new(g, 1, nm_, "gy")) == 3), None)
+if t3_:
+    tg_ = new(g, 0, t3_, "bf")
+    plan_run(g, S_("Stolen by the Fae"), SF)
+    td_ = g["seats"][1].get("bot_todo") or {}
+    fae_ = [x for x in Z(g, "bf") if "Faerie" in g["cards"][x]["t"]]
+    ck(td_.get("target") == tg_["id"] and td_.get("act") == "hand" and len(fae_) == 3, "Stolen by the Fae: Ziel mit Manawert 3, drei Feen", (td_, len(fae_)))
+else:
+    ck(False, "Stolen by the Fae: keine Testkarte mit Manawert 3")
+
 # ---- Version 167: Stufe 67 (Edikte nach Stärke/Manawert, Incremental Blight, Biogenic Upgrade)
 code, g = setup(["Swamp"] * 3)
 new(g, 0, "Test Bear", "bf"); gi = new(g, 0, "Test Giant", "bf")
