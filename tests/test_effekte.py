@@ -496,6 +496,57 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 148: Olivia's Wrath, Wave Goodbye, Suffer the Past, Zombie Apocalypse
+OW = "Each non-Vampire creature gets -X/-X until end of turn, where X is the number of Vampires you control."
+def vamp(g):
+    cid = M.ot_newcard(g, 1, {"name": "Test Vampire", "type": "Creature — Vampire", "mana": "{1}{B}"})
+    Z(g, "bf").append(cid)
+    return g["cards"][cid]
+code, g = setup(["Swamp"] * 5)
+for n_ in ("Test Ogre", "Test Knight", "Test Dragon"):
+    new(g, 0, n_, "bf")
+vs = [vamp(g) for _ in range(3)]
+cw = {"n": "Test Wrath2", "id": "0", "t": "Sorcery", "m": "{3}{B}"}
+plan_run(g, cw, M.ot_fx_counting(g, 1, cw, OW))
+wp = g["seats"][1].get("bot_wipe") or {}
+hit = [g["cards"][x]["n"] for k in (0, 1) for x in g["seats"][k]["z"]["bf"] if M.ot_wipe_hit(g["cards"][x], wp.get("what", []), g)]
+ck(sorted(hit) == ["Test Ogre"], "Olivia's Wrath: X = 3 Vampire, trifft nur Nicht-Vampire mit Widerstand bis 3", (wp, hit))
+code, g = setup(["Swamp"] * 5)
+for n_ in ("Test Knight", "Test Dragon"):
+    new(g, 0, n_, "bf")
+vamp(g)
+ck(not M.ot_bot_fx_ok(g, 1, {"n": "Test Wrath2", "id": "0", "t": "Sorcery", "m": "{3}{B}"}, OW),
+   "Olivia's Wrath: mit einem Vampir (-1/-1) und Gegnern mit Widerstand 4 und 5 nicht gewirkt")
+code, g = setup(["Swamp"] * 5)
+new(g, 0, "Test Ogre", "bf")
+cw = {"n": "Test Wrath2", "id": "0", "t": "Sorcery", "m": "{3}{B}"}
+ck(M.ot_bot_fx_plan(g, 1, cw, M.ot_fx_counting(g, 1, cw, OW)) is None, "Olivia's Wrath: ohne eigene Vampire nicht gewirkt")
+code, g = setup(["Island"] * 5)
+foes = [new(g, 0, n_, "bf") for n_ in ("Test Ogre", "Test Dragon", "Test Knight")]
+foes[2]["cnt"] = 1  # +1/+1-Marke: bleibt liegen
+mine = new(g, 1, "Test Bear", "bf"); mine["cnt"] = 2
+plan_run(g, S_("Test Goodbye", "{5}{U}{U}"), "Return each creature without a +1/+1 counter on it to its owner's hand.")
+wp = g["seats"][1].get("bot_wipe") or {}
+hit = sorted(g["cards"][x]["n"] for k in (0, 1) for x in g["seats"][k]["z"]["bf"] if M.ot_wipe_hit(g["cards"][x], wp.get("what", []), g))
+ck(wp.get("act") == "hand" and hit == ["Test Dragon", "Test Ogre"], "Wave Goodbye: nur Kreaturen ohne +1/+1-Marke auf die Hand", (wp, hit))
+M.ot_act(code, g["seats"][1]["client"], "wipe", {"what": wp.get("what"), "act": "hand", "src": "Test Goodbye"}, 0, M.db)
+ck(foes[2]["id"] in H(g, "bf") and mine["id"] in Z(g, "bf") and any(p_["kind"] == "wipe" and p_.get("to") == 0 for p_ in g["prompts"]),
+   "Wave Goodbye am Tisch: Rückfrage an den Gegner, Kreaturen mit Marke bleiben", [p_["kind"] for p_ in g["prompts"]])
+code, g = setup(["Swamp"] * 5)
+for n_ in ("Test Ogre", "Test Dragon", "Test Bear", "Test Knight"):
+    new(g, 0, n_, "gy")
+l0, l1 = g["seats"][0]["life"], g["seats"][1]["life"]
+cs = {"n": "Test Suffer", "id": "0", "t": "Instant", "m": "{X}{B}", "xv": 3}
+plan_run(g, cs, M.ot_x_fill(cs, "Exile X target cards from target player's graveyard. For each card exiled this way, that player loses 1 life and you gain 1 life."))
+ck(len(H(g, "gy")) == 1 and len(H(g, "ex")) == 3 and g["seats"][0]["life"] == l0 - 3 and g["seats"][1]["life"] == l1 + 3,
+   "Suffer the Past: X = 3 Karten aus dem gegnerischen Friedhof, 3 Leben Entzug", (len(H(g, "gy")), l0 - g["seats"][0]["life"]))
+code, g = setup(["Swamp"] * 6)
+zs = [new(g, 1, "Test Herald", "gy") for _ in range(3)]
+kn = new(g, 0, "Test Knight", "bf")
+plan_run(g, S_("Test Apocalypse", "{3}{B}{B}{B}"), "Return all Zombie creature cards from your graveyard to the battlefield tapped, then destroy all Humans.")
+ck(all(z_["id"] in Z(g, "bf") and z_["tap"] for z_ in zs) and kn["id"] in H(g, "gy"),
+   "Zombie Apocalypse: 3 Zombies getappt zurück, der Mensch (Test Knight) wird zerstört", ([z_["id"] in Z(g, "bf") for z_ in zs], kn["id"] in H(g, "gy")))
+
 # ---- Version 147: Benevolent Offering, Intellectual Offering
 NL = chr(10)
 code, g = setup(["Plains"] * 4)

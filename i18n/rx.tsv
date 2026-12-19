@@ -1,3 +1,5 @@
+^(.+): (.+) schickt (\d+) Karten? aus dem Friedhof von (.+) ins Exil; (.+) verliert (\d+) Leben \(Leben (-?\d+)\), (.+) gewinnt (\d+) Leben \(Leben (-?\d+)\)\.$	$1: $2 exiles $3 card(s) from $4's graveyard; $5 loses $6 life (life $7), $8 gains $9 life (life $10).
+^(.+): (.+) holt (\d+) Kreatur(?:en)? getappt aus dem Friedhof ins Spiel: (.+)\.$	$1: $2 returns $3 creature(s) tapped from the graveyard to the battlefield: $4.
 ^(.+): (.+) und (.+) erzeugen je 3 × Token Spirit 1/1 \(Flying\)\.$	$1: $2 and $3 each create 3 × token Spirit 1/1 (Flying).
 ^(.+): (.+) gewinnt (\d+) Leben \(Leben (-?\d+)\), (.+) gewinnt (\d+) Leben \(Leben (-?\d+)\)\.$	$1: $2 gains $3 life (life $4), $5 gains $6 life (life $7).
 ^(.+): (.+) zieht (\d+) Karten, (.+) zieht (\d+) Karten\.$	$1: $2 draws $3 cards, $4 draws $5 cards.
