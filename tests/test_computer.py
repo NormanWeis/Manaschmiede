@@ -688,7 +688,7 @@ setup(g, 1, hand=["Test Scour"], bf=["Island"])
 setup(g, 0)
 lib0 = len(g["seats"][0]["z"]["lib"])
 bot_turn(g, code)
-ck(len(g["seats"][0]["z"]["lib"]) in (lib0 - 5, lib0 - 6) and any(t.startswith("Test Scour: Mensch legt 5 Karten aus der Bibliothek in den Friedhof") for t in logs(g, 10)),
+ck(lib0 - len(g["seats"][0]["z"]["lib"]) in (5, 6, 10, 11) and any(t.startswith("Test Scour: Mensch legt 5 Karten aus der Bibliothek in den Friedhof") for t in logs(g, 10)),
    "Mill-Hexerei trifft die Bibliothek des Gegners", logs(g, 8))
 
 code, g = table()

@@ -493,6 +493,32 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 144: Disaster Radius, Aufräumen doppelter Klauseln
+DR = ("As an additional cost to cast this spell, reveal a creature card from your hand. "
+      "Test Radius deals X damage to each creature your opponents control, where X is the revealed card's mana value.")
+code, g = setup(["Mountain"] * 7)
+for n_ in ("Test Bear", "Test Elf", "Test Ogre"):
+    new(g, 0, n_, "bf")
+new(g, 1, "Test Dragon", "hand")
+st_ = plan_run(g, {"n": "Test Radius", "id": "0", "t": "Sorcery", "m": "{5}{R}{R}"}, DR)
+wp = g["seats"][1].get("bot_wipe") or {}
+ck(st_ and wp.get("what") and str(wp["what"][0]).endswith(str(M.ot_mv({"m": INFO["Test Dragon"][2]}))), "Disaster Radius: X = Manawert der vorgezeigten Kreaturenkarte", wp)
+code, g = setup(["Mountain"] * 7)
+for n_ in ("Test Bear", "Test Elf", "Test Ogre"):
+    new(g, 0, n_, "bf")
+ck(plan_run(g, {"n": "Test Radius", "id": "0", "t": "Sorcery", "m": "{5}{R}{R}"}, DR) is None, "Disaster Radius: keine Kreaturenkarte auf der Hand, nicht wirkbar")
+code, g = setup(["Swamp"] * 5)
+k = new(g, 0, "Test Knight", "bf"); k["cmd"] = True; k["o"] = 1; k["own"] = 0
+g["seats"][0]["z"]["bf"].remove(k["id"]); g["seats"][1]["z"]["bf"].append(k["id"])
+k2 = new(g, 0, "Test Giant", "bf"); k2["cmd"] = True
+plan_run(g, S_("Test Vacuum"), "Target player returns each commander they control from the battlefield to the command zone. Draw a card.")
+ck(k2["id"] in H(g, "cz"), "Leadership Vacuum (alte Klausel wieder aktiv): gegnerischer Commander zurück", H(g, "cz"))
+code, g = setup(["Swamp"] * 5)
+new(g, 0, "Test Dragon", "bf"); new(g, 0, "Test Anthem", "bf"); new(g, 1, "Test Ring", "bf")
+plan_run(g, S_("Test Dust", "{7}"), "Everyone sacrifices all permanents they control that are one or more colors.")
+ck(not any(g["cards"][x]["n"] in ("Test Dragon", "Test Anthem") for x in H(g, "bf")) and any(g["cards"][x]["n"] == "Test Ring" for x in Z(g, "bf")),
+   "All Is Dust: Variante „Everyone sacrifices“", [g["cards"][x]["n"] for x in H(g, "bf")])
+
 # ---- Version 143: Oversimplify, Leadership Vacuum, Wake the Past
 OS = ("Exile all creatures. Each player creates a 0/0 green and blue Fractal creature token and puts a number of +1/+1 counters on it equal to "
       "the total power of creatures they controlled that were exiled this way.")
