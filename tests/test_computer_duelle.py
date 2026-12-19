@@ -71,6 +71,8 @@ def attached(c):
 
 
 def kw(c, word):
+    if (c.get("eot") or {}).get("noab"):
+        return False  # Turn to Frog (Version 164)
     if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", [])):
         return True
     if not c.get("fd") and re.search(r"(^|\n|, )" + word + r"\b", T(c).get("text", ""), re.I):

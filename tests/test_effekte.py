@@ -496,6 +496,31 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 164: Stufe 64 (Verwandlungen)
+code, g = setup(["Island"] * 2)
+ogr = new(g, 1, "Test Ogre", "bf"); kn = new(g, 0, "Test Knight", "bf"); g["seats"][1].pop("bot_atk", None)
+z0 = len(Z(g, "hand"))
+plan_run(g, S_("Snakeform"), "Until end of turn, target creature loses all abilities and becomes a green Snake with base power and toughness 1/1.\nDraw a card.")
+ck(M.ot_bot_pt(g, kn) == (1, 1) and not M.ot_bot_has(g, kn, "Vigilance") and len(Z(g, "hand")) == z0 + 1
+   and [x["id"] for x in M.ot_bot_safe_attackers(g, 1, 0)] == [ogr["id"]], "Snakeform: Ritter wird 1/1 ohne Fähigkeiten, Oger greift sicher an")
+code, g = setup(["Island"] * 2)
+new(g, 1, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf"); g["seats"][1].pop("bot_atk", None)
+ck(plan_run(g, S_("Turn to Frog"), "Until end of turn, target creature loses all abilities and becomes a blue Frog with base power and toughness 1/1.") is None,
+   "Turn to Frog: nicht nötig, wenn der Oger ohnehin sicher angreift")
+code, g = setup(["Island"] * 2)
+dr = new(g, 0, "Test Dragon", "bf")
+ck(plan_run(g, S_("Turn to Frog"), "Until end of turn, target creature loses all abilities and becomes a blue Frog with base power and toughness 1/1.") is None,
+   "Turn to Frog: ohne eigene Angreifer nicht")
+code, g = setup(["Plains"] * 3)
+o1 = new(g, 1, "Test Ogre", "bf"); o2 = new(g, 1, "Test Ogre", "bf"); k1 = new(g, 0, "Test Knight", "bf"); k2 = new(g, 0, "Test Giant", "bf"); g["seats"][1].pop("bot_atk", None)
+plan_run(g, S_("Flatline"), "Creatures your opponents control have base power and toughness 0/1 until end of turn.")
+ck(M.ot_bot_pt(g, k1) == (0, 1) and M.ot_bot_pt(g, k2) == (0, 1) and M.ot_bot_pt(g, o1) == (3, 3) and len(M.ot_bot_safe_attackers(g, 1, 0)) == 2,
+   "Flatline: Ritter und Riese 0/1, beide Oger greifen sicher an")
+code, g = setup(["Island"] * 3)
+new(g, 1, "Test Ogre", "bf"); new(g, 1, "Test Ogre", "bf"); dr = new(g, 0, "Test Dragon", "bf"); kn = new(g, 0, "Test Knight", "bf"); g["seats"][1].pop("bot_atk", None)
+plan_run(g, S_("Polymorphist's Jest"), "Until end of turn, each creature target player controls loses all abilities and becomes a blue Frog with base power and toughness 1/1.")
+ck(M.ot_bot_pt(g, dr) == (1, 1) and not M.ot_bot_has(g, dr, "Flying") and M.ot_bot_pt(g, kn) == (1, 1), "Polymorphist's Jest: Drache und Ritter 1/1 ohne Fähigkeiten")
+
 # ---- Version 163: Stufe 63 (Gift)
 code, g = setup(["Swamp"] * 3)
 z0, l0 = len(Z(g, "hand")), g["seats"][1]["life"]

@@ -1,3 +1,5 @@
+^(.+): (.+) verliert bis Zugende alle Fähigkeiten und hat die Grundwerte (\d+)/(\d+)\.$	$1: $2 loses all abilities and has base power and toughness $3/$4 until end of turn.
+^(.+): Kreaturen von (.+) verlieren bis Zugende alle Fähigkeiten und haben die Grundwerte (\d+)/(\d+)\.$	$1: $2's creatures lose all abilities and have base power and toughness $3/$4 until end of turn.
 ^(.+): (.+) verliert (\d+) Leben \(mindestens (\d+) Giftmarken\), Leben (-?\d+)\.$	$1: $2 loses $3 life (at least $4 poison counters), life $5.
 ^(.+): (.+) zieht (\d+) Karten, verliert (\d+) Leben \(Leben (-?\d+)\) und bekommt (\d+) Giftmarken, jetzt (\d+)\.$	$1: $2 draws $3 cards, loses $4 life (life $5) and gets $6 poison counters, now $7.
 ^(.+): (.+) kann in diesem Zug nicht blocken\.$	$1: $2 can't block this turn.
