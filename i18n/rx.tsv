@@ -1,3 +1,7 @@
+^(.+): (.+) holt (.+) aus dem Friedhof unter eigener Kontrolle aufs Spielfeld \(zusätzlich schwarzer Zombie\)\.$	$1: $2 puts $3 from a graveyard onto the battlefield under their control (also a black Zombie).
+^(.+): \1 geht ins Exil\.$	$1: $1 is exiled.
+^(.+): (.+) bringt (\d+) Artefakt- und Verzauberungskarten? zurück ins Spiel: (.+)\.$	$1: $2 returns $3 artifact and enchantment card(s) to the battlefield: $4.
+^(.+): (.+) holt aus den gegnerischen Friedhöfen: (.+)\.$	$1: $2 takes from the opponents' graveyards: $3.
 ^(.+): (.+) schickt (\d+) Kreaturenkarten? aus dem Friedhof ins Exil\.$	$1: $2 exiles $3 creature card(s) from their graveyard.
 ^(.+): (.+) bringt (\d+) Kreatur(?:en)? ins Spiel: (.+)\.$	$1: $2 puts $3 creature(s) onto the battlefield: $4.
 ^(.+): Jeder Spieler opfert alle farbigen bleibenden Karten\.$	$1: each player sacrifices all colored permanents.

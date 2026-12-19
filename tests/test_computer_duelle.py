@@ -463,6 +463,9 @@ def check_bot(before, after):
             cmd_n = sum(1 for c in all_after.values() if c["seat"] == B and c["zone"] == "cz" and c["n"] in mtb.group(2))
             tok_n = sum(1 for pt_ in mtb.group(2).split(", ") if str((TX.get(pt_) or {}).get("type", "")).startswith("Token"))  # Spielsteine verschwinden
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - (int(mtb.group(1)) - cmd_n - tok_n)
+        maw = re.match(r".+: " + re.escape(nm) + r" deckt \d+ Karten auf, bringt (\d+) Länder getappt ins Spiel", text)
+        if maw and on_turn == nm:  # Animist's Awakening: Länder aus der Bibliothek, der Rest kommt darunter zurück
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(maw.group(1))
         mwf = re.match(r".+: " + re.escape(nm) + r" wirft die Hand ab(?: \(\d+ Karten?\))? und zieht (\d+) Karten?\.$", text)
         if mwf and on_turn == nm:  # Windfall, Hand neu ziehen: gezogene Karten
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mwf.group(1))

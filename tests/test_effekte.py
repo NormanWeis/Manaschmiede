@@ -493,6 +493,40 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 141: Necromantic Selection, Open the Vaults, Dredge the Mire
+NS = ("Destroy all creatures, then return a creature card put into a graveyard this way to the battlefield under your control. "
+      "It's a black Zombie in addition to its other colors and types. Exile Test Selection.")
+code, g = setup(["Swamp"] * 7)
+dr = new(g, 0, "Test Dragon", "bf"); new(g, 0, "Test Giant", "bf"); new(g, 1, "Test Elf", "bf")
+sel = new(g, 1, "Test Zombify", "gy")  # Stellvertreter für den aufgelösten Zauber im Friedhof
+plan_run(g, sel, NS)
+ck(dr["id"] in Z(g, "bf") or any(g["cards"][x]["n"] in ("Test Dragon", "Test Giant") for x in Z(g, "bf")), "Necromantic Selection: beste gegnerische Kreatur unter eigener Kontrolle",
+   [g["cards"][x]["n"] for x in Z(g, "bf")])
+ck(not any("Creature" in g["cards"][x]["t"] for x in H(g, "bf")) and sel["id"] in Z(g, "ex"), "Necromantic Selection: Gegner ohne Kreaturen, Zauber im Exil",
+   ([g["cards"][x]["n"] for x in H(g, "bf")], sel["id"] in Z(g, "ex")))
+code, g = setup(["Swamp"] * 7)
+new(g, 0, "Test Bear", "bf"); new(g, 1, "Test Giant", "bf")
+ck(plan_run(g, S_("Test Selection"), NS) is None, "Necromantic Selection: eigene Kreaturen wertvoller, nicht gewirkt")
+OV = "Return all artifact and enchantment cards from all graveyards to the battlefield under their owners' control."
+code, g = setup(["Island"] * 6)
+for nm_ in ("Test Ring", "Test Stone", "Test Anthem"):
+    new(g, 1, nm_, "gy")
+new(g, 0, "Test Ring", "gy")
+plan_run(g, S_("Test Vaults"), OV)
+ck(sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] in ("Test Ring", "Test Stone", "Test Anthem")) == 3
+   and any(g["cards"][x]["n"] == "Test Ring" for x in H(g, "bf")), "Open the Vaults: alle zurück unter Kontrolle ihrer Besitzer", [g["cards"][x]["n"] for x in Z(g, "bf")])
+code, g = setup(["Island"] * 6)
+new(g, 0, "Test Anthem", "gy"); new(g, 0, "Test Ring", "gy"); new(g, 1, "Test Ring", "gy")
+ck(plan_run(g, S_("Test Vaults"), OV) is None, "Open the Vaults: Gegner bekäme mehr, nicht gewirkt")
+DM = "Each opponent chooses a creature card in their graveyard. Put those cards onto the battlefield under your control."
+code, g = setup(["Swamp"] * 7)
+new(g, 0, "Test Giant", "gy"); new(g, 0, "Test Dragon", "gy")
+plan_run(g, S_("Test Mire"), DM)
+got = [g["cards"][x] for x in Z(g, "bf") if "Creature" in g["cards"][x]["t"]]
+ck(len(got) == 1 and got[0].get("own") == 0, "Dredge the Mire: eine Kreatur des Gegners unter eigener Kontrolle", [(x["n"], x.get("own")) for x in got])
+code, g = setup(["Swamp"] * 7)
+ck(plan_run(g, S_("Test Mire"), DM) is None, "Dredge the Mire: leerer gegnerischer Friedhof, nicht gewirkt")
+
 # ---- Version 140: Living Death, All Is Dust, Windfall
 LD = "Each player exiles all creature cards from their graveyard, then sacrifices all creatures they control, then puts all cards they exiled this way onto the battlefield."
 code, g = setup(["Swamp"] * 5)
