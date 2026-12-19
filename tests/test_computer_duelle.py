@@ -429,7 +429,7 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mkg.group(1))
         if mk and on_turn == nm:  # Teferi +1 u. Ä.: Karten aus der Bibliothek auf die Hand
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mk.group(1))
-        mzz = re.match(r".+: " + re.escape(nm) + r" zieht (\d+) Karten?, .+ zieht \d+\.$", text)
+        mzz = re.match(r".+: " + re.escape(nm) + r" zieht (\d+) Karten?, .+ zieht \d+(?: Karten?)?\.$", text)
         if mzz and on_turn == nm:  # Unification III u. Ä.: beide ziehen
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mzz.group(1))
         mff = re.match(r".+: " + re.escape(nm) + r" deckt die obersten (\d+) Karten auf: ", text)

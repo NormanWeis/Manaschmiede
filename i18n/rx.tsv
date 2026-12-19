@@ -1,3 +1,7 @@
+^(.+): (.+) und (.+) erzeugen je 3 × Token Spirit 1/1 \(Flying\)\.$	$1: $2 and $3 each create 3 × token Spirit 1/1 (Flying).
+^(.+): (.+) gewinnt (\d+) Leben \(Leben (-?\d+)\), (.+) gewinnt (\d+) Leben \(Leben (-?\d+)\)\.$	$1: $2 gains $3 life (life $4), $5 gains $6 life (life $7).
+^(.+): (.+) zieht (\d+) Karten, (.+) zieht (\d+) Karten\.$	$1: $2 draws $3 cards, $4 draws $5 cards.
+^(.+): (.+) und (.+) enttappen alle bleibenden Karten außer Ländern\.$	$1: $2 and $3 untap all nonland permanents.
 ^(.+): (.+) erzeugt (\d+) × Token Spider 1/2 \(Reach\)\.$	$1: $2 creates $3 × Spider 1/2 token (Reach).
 ^(.+): (.+) erzeugt Token Fractal mit (\d+) \+1/\+1-Marken\.$	$1: $2 creates a Fractal token with $3 +1/+1 counters.
 ^(.+): (.+) bringt (\d+) Artefakte? aus dem Friedhof zurück \(Eile bis Zugende\): (.+)\.$	$1: $2 returns $3 artifact(s) from the graveyard (haste until end of turn): $4.

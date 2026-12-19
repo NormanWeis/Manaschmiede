@@ -685,6 +685,22 @@ ck(f_.get("bp") == h0 and card(g, 1, "Test Ogre", "gy") is not None and crid in 
    "Crawler blockt: festgehaltene Stärke = Handkarten, der 3/3-Angreifer stirbt, Crawler (4/4) überlebt", (f_, logs(g, 8)))
 ck(len(g["seats"][0]["z"]["hand"]) != h0, "Crawler: Handgröße ändert sich nach dem Kampf (darum zählt die beim Kampf festgehaltene Stärke)", len(g["seats"][0]["z"]["hand"]))
 
+code, g = table()  # Version 147: dieselbe Kreatur betritt zweimal im selben Zug, beide Male lösen Betreten-Auslöser aus (Whitemane Lion)
+setup(g, 1, bf=["Plains"])
+setup(g, 0)
+g["active"], g["phase"] = 1, "main1"
+g["seats"][1]["bot_land"] = g["seats"][1]["bot_atk"] = g.get("tn", 0)
+hr = M.ot_newcard(g, 1, {"name": "Test Innkeeper", "type": "Creature — Halfling Citizen", "mana": "{1}{G}"}, etb=0)
+hc = g["cards"][hr]
+g["seats"][1]["z"]["hand"].append(hr)
+nx = []
+for _ in range(2):
+    M.ot_move(g, 1, hc, "hand", "bf")
+    nx.append(M.ot_bot_next(g, 1))
+    M.ot_move(g, 1, hc, "bf", "hand")
+ck(all(x_ and x_[0] == "botfx" and x_[1].get("kind") == "etb" and hr in x_[1].get("ids", []) for x_ in nx),
+   "Zweimal Betreten im selben Zug: der Computer führt den Auslöser beide Male aus", nx)
+
 code, g = table()  # Crawler beim Computer: „Whenever you draw a card, each opponent loses 1 life“
 setup(g, 1, hand=["Island", "Swamp"], bf=["Plains"])
 setup(g, 0)

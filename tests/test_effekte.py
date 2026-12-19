@@ -33,6 +33,9 @@ def act(code, op, **a):
 
 
 def table():
+    if len(M.OT) > 250:  # Version 147: alte Testtische schließen, der Server erlaubt höchstens 300 offene Tische
+        for k_ in list(M.OT)[:200]:
+            M.OT.pop(k_, None)
     code = M.ot_create(HUMAN, "Mensch", 2, 40, 0)["code"]
     act(code, "deck", kind="precon", id=MECH)
     act(code, "ready")
@@ -493,6 +496,35 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 147: Benevolent Offering, Intellectual Offering
+NL = chr(10)
+code, g = setup(["Plains"] * 4)
+new(g, 0, "Test Ogre", "bf")
+l1, l0 = g["seats"][1]["life"], g["seats"][0]["life"]
+plan_run(g, S_("Test Benevolent", "{3}{W}"), "Choose an opponent. You and that player each create three 1/1 white Spirit creature tokens with flying." + NL +
+         "Choose an opponent. You gain 2 life for each creature you control and that player gains 2 life for each creature they control.")
+spz = lambda k: [g["cards"][x] for x in g["seats"][k]["z"]["bf"] if "Spirit" in g["cards"][x]["t"]]
+ck(len(spz(1)) == 3 and len(spz(0)) == 3 and M.ot_bot_has(g, spz(0)[0], "Flying"), "Benevolent Offering: beide bekommen 3 fliegende Spirits", (len(spz(1)), len(spz(0))))
+ck(g["seats"][1]["life"] == l1 + 6 and g["seats"][0]["life"] == l0 + 8, "Benevolent Offering: je 2 Leben pro eigener Kreatur (3 bzw. 4)",
+   (g["seats"][1]["life"] - l1, g["seats"][0]["life"] - l0))
+code, g = setup(["Island"] * 5)
+og = new(g, 0, "Test Ogre", "bf"); og["tap"] = True
+mine = new(g, 1, "Test Bear", "bf"); mine["tap"] = True
+for x in Z(g, "bf"):
+    g["cards"][x]["tap"] = True
+h1, h0 = len(Z(g, "hand")), len(H(g, "hand"))
+plan_run(g, S_("Test Intellectual", "{4}{U}"), "Choose an opponent. You and that player each draw three cards." + NL +
+         "Choose an opponent. Untap all nonland permanents you control and all nonland permanents that player controls.")
+ck(len(Z(g, "hand")) == h1 + 3 and len(H(g, "hand")) == h0 + 3, "Intellectual Offering: beide ziehen 3 Karten", (len(Z(g, "hand")) - h1, len(H(g, "hand")) - h0))
+ck(not og["tap"] and not mine["tap"] and all(g["cards"][x]["tap"] for x in Z(g, "bf") if "Land" in g["cards"][x]["t"]),
+   "Intellectual Offering: Kreaturen beider Seiten enttappt, Länder bleiben getappt")
+
+code, g = setup(["Plains"] * 2)
+big = new(g, 1, "Test Dragon", "bf")
+lion = new(g, 1, "Test Bear", "bf")
+plan_run(g, lion, "Return a creature you control to its owner's hand.")
+ck(lion["id"] in Z(g, "hand") and big["id"] in Z(g, "bf"), "Whitemane Lion: nimmt sich selbst zurück, der Drache bleibt liegen")
+
 # ---- Version 146: Mass Mutiny, Occult Epiphany
 MM = "For each opponent, gain control of up to one target creature that player controls until end of turn. Untap those creatures. They gain haste until end of turn."
 code, g = setup(["Mountain"] * 4)
