@@ -496,6 +496,46 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 157: Rückkehr zum Endsegment (Disorder in the Court, Temporal Tribulation, Semester's End)
+code, g = setup(["Plains"] * 4)
+ogr = new(g, 1, "Test Ogre", "bf")
+bea = new(g, 0, "Test Bear", "bf"); kni = new(g, 0, "Test Knight", "bf")
+g["seats"][1].pop("bot_atk", None)
+plan_run(g, S_("Disorder"), "Exile 2 target creatures, then investigate 2 times. Return the exiled cards to the battlefield tapped under their owners' control "
+         "at the beginning of the next end step.")
+td_ = g["seats"][1].get("bot_todo") or {}
+clu = [x for x in Z(g, "bf") if g["cards"][x]["n"].startswith("Clue")]
+ck(td_.get("ret") and td_.get("rtap") and {td_.get("target")} | set(td_.get("rest") or []) == {bea["id"], kni["id"]} and len(clu) == 2,
+   "Disorder in the Court: beide Blocker bis zum Endsegment ins Exil, zwei Hinweise", td_)
+BOT = g["seats"][1]["client"]
+g["seats"][1]["bot_todo"] = None  # das Ziel hier selbst ansagen
+M.ot_act(code, BOT, "target", {"id": kni["id"], "act": "exile", "src": "Disorder", "ret": True, "rtap": True}, 0, M.db)
+pk_ = [p_ for p_ in g["prompts"] if p_["kind"] == "target" and p_["state"] == "open"][-1]
+act(code, "answer", pid=pk_["id"], act="do")
+ck(kni["id"] in H(g, "ex") and any(r_["id"] == kni["id"] and r_.get("tap") for r_ in g.get("returns", [])), "Disorder in the Court: Ritter im Exil, kehrt getappt zurück")
+with M.OT_LOCK:
+    M.ot_end_step(g)
+ck(kni["id"] in H(g, "bf") and kni["tap"], "Endsegment: Ritter getappt zurück")
+code, g = setup(["Swamp"] * 3)
+her = new(g, 1, "Test Herald", "bf"); sw = g["cards"][Z(g, "bf")[0]]; sw["tap"] = True
+g["seats"][1].pop("bot_atk", None)
+ck(plan_run(g, S_("Temporal"), "Exile two target permanents you control. Return those cards to the battlefield under their owner's control at the beginning of the next end step.") is None,
+   "Temporal Tribulation: nicht vor dem Angriff")
+g["phase"] = "main2"
+plan_run(g, S_("Temporal"), "Exile two target permanents you control. Return those cards to the battlefield under their owner's control at the beginning of the next end step.")
+ck(her["id"] in Z(g, "ex") and sw["id"] in Z(g, "ex"), "Temporal Tribulation: Herold und getapptes Land ins Exil")
+with M.OT_LOCK:
+    M.ot_end_step(g)
+ck(her["id"] in Z(g, "bf") and sw["id"] in Z(g, "bf") and not sw["tap"], "Temporal Tribulation: beide zurück, Land ungetappt")
+code, g = setup(["Plains"] * 3)
+bea = new(g, 1, "Test Bear", "bf"); ogr = new(g, 1, "Test Ogre", "bf"); g["phase"] = "main2"
+SEM = ("Exile any number of target creatures and/or planeswalkers you control. At the beginning of the next end step, return each of them to the battlefield under its "
+       "owner's control. Each of them enters with an additional +1/+1 counter on it if it's a creature and an additional loyalty counter on it if it's a planeswalker.")
+plan_run(g, S_("Semester"), SEM)
+with M.OT_LOCK:
+    M.ot_end_step(g)
+ck(bea["id"] in Z(g, "bf") and ogr["id"] in Z(g, "bf") and bea.get("cnt") == 1 and ogr.get("cnt") == 1, "Semester's End: beide zurück mit +1/+1-Marke")
+
 # ---- Version 156: Goad (Disrupt Decorum, Taunt from the Rampart, Spectacular Showdown)
 code, g = setup(["Mountain"] * 3)
 new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Ogre", "bf")

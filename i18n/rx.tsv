@@ -1,3 +1,5 @@
+^(.+): (.+) (?:gehen|geht) ins Exil und (?:kommen|kommt) zum nächsten Endsegment zurück \(mit \+1/\+1-Marke\)\.$	$1: $2 exiled, returning at the next end step (with a +1/+1 counter).
+^(.+): (.+) (?:gehen|geht) ins Exil und (?:kommen|kommt) zum nächsten Endsegment zurück\.$	$1: $2 exiled, returning at the next end step.
 ^(.+): (\d+) Kreaturen? der Gegner (?:sind|ist) gereizt \(Goad\) und können nicht blocken bis zum nächsten Zug von (.+)\.$	$1: $2 opposing creature(s) goaded and unable to block until $3's next turn.
 ^(.+): (\d+) Kreaturen? der Gegner (?:sind|ist) gereizt \(Goad\) bis zum nächsten Zug von (.+)\.$	$1: $2 opposing creature(s) goaded until $3's next turn.
 ^(.+): (.+) bekommt eine (.+)-Marke und ist gereizt \(Goad\)\.$	$1: $2 gets a $3 counter and is goaded.
