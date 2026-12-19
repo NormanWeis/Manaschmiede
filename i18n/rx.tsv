@@ -1,3 +1,7 @@
+^(.+): (.+) sammelt ein Heer – (.+) bekommt 1 \+1/\+1-Marke, jetzt (\d+)\.$	$1: $2 amasses – $3 gets 1 +1/+1 counter, now $4.
+^(.+): (.+) sammelt ein Heer – (.+) bekommt (\d+) \+1/\+1-Marken, jetzt (\d+)\.$	$1: $2 amasses – $3 gets $4 +1/+1 counters, now $5.
+^(.+): (.+) hat kein Heer und bekommt keine Marken\.$	$1: $2 has no Army and gets no counters.
+^(.+): (.+) verliert die Hälfte seiner Leben \((\d+)\), Leben (-?\d+)\.$	$1: $2 loses half their life ($3), life $4.
 ^(.+): (.+) verliert bis Zugende alle Fähigkeiten und hat die Grundwerte (\d+)/(\d+)\.$	$1: $2 loses all abilities and has base power and toughness $3/$4 until end of turn.
 ^(.+): Kreaturen von (.+) verlieren bis Zugende alle Fähigkeiten und haben die Grundwerte (\d+)/(\d+)\.$	$1: $2's creatures lose all abilities and have base power and toughness $3/$4 until end of turn.
 ^(.+): (.+) verliert (\d+) Leben \(mindestens (\d+) Giftmarken\), Leben (-?\d+)\.$	$1: $2 loses $3 life (at least $4 poison counters), life $5.

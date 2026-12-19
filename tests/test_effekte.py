@@ -496,6 +496,28 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 166: Stufe 66 (Amass, mehrfach Bevölkern/Vermehren, Blood Tribute)
+code, g = setup(["Island"] * 2)
+plan_run(g, S_("Lazotep Plating"), "Amass Zombies 1.\nYou and permanents you control gain hexproof until end of turn.")
+arm = [g["cards"][x] for x in Z(g, "bf") if "Army" in g["cards"][x]["t"]]
+ck(len(arm) == 1 and arm[0]["n"] == "Zombie Army" and M.ot_bot_pt(g, arm[0]) == (1, 1) and M.ot_bot_has(g, arm[0], "Hexproof"), "Lazotep Plating: Zombie-Heer 1/1 mit Hexproof")
+plan_run(g, S_("Commence the Endgame"), "This spell can't be countered.\nDraw two cards, then amass Zombies X, where X is the number of cards in your hand.")
+arm = [g["cards"][x] for x in Z(g, "bf") if "Army" in g["cards"][x]["t"]]
+ck(len(arm) == 1 and arm[0]["cnt"] == 1 + len(Z(g, "hand")), "Commence the Endgame: dasselbe Heer wächst um die Handkarten", (len(arm), arm[0]["cnt"], len(Z(g, "hand"))))
+code, g = setup(["Forest"] * 3)
+ck(plan_run(g, S_("Full Flowering"), "Populate 2 times.") is None, "Full Flowering: ohne Spielstein nicht")
+M.ot_make_token(g, 1, "Elf Warrior 1/1", "Token Creature — Elf Warrior", "1/1", "G")
+plan_run(g, S_("Full Flowering"), "Populate 2 times.")
+ck(sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Elf Warrior 1/1") == 3, "Full Flowering: zweimal bevölkert")
+code, g = setup(["Island"] * 3)
+og_ = new(g, 1, "Test Ogre", "bf"); og_["cnt"] = 1
+plan_run(g, S_("Expansion Algorithm"), "Proliferate 3 times.")
+ck(og_["cnt"] == 4, "Expansion Algorithm: dreimal vermehrt", og_["cnt"])
+code, g = setup(["Swamp"] * 6)
+g["seats"][0]["life"] = 31
+plan_run(g, S_("Blood Tribute"), "Kicker—Tap an untapped Vampire you control.\nTarget opponent loses half their life, rounded up. If this spell was kicked, you gain life equal to the life lost this way.")
+ck(g["seats"][0]["life"] == 15, "Blood Tribute: 31 -> 15 (Hälfte aufgerundet)", g["seats"][0]["life"])
+
 # ---- Version 164: Stufe 64 (Verwandlungen)
 code, g = setup(["Island"] * 2)
 ogr = new(g, 1, "Test Ogre", "bf"); kn = new(g, 0, "Test Knight", "bf"); g["seats"][1].pop("bot_atk", None)
@@ -833,7 +855,7 @@ code, g = setup(["Forest"] * 2)
 fo = new(g, 1, "Forest", "gy")
 h0 = len(Z(g, "hand"))
 plan_run(g, S_("Test Roots"), "Mill three cards, then return a land card or Elf card from your graveyard to your hand. If you can't, draw a card.")
-ck(len(Z(g, "hand")) == h0 + 1 and any(g["cards"][x]["n"] in ("Forest", "Test Elf") or "Land" in g["cards"][x]["t"] for x in Z(g, "hand")),
+ck(len(Z(g, "hand")) == h0 + 1 and any(g["cards"][x]["n"] in ("Forest", "Test Elf") or "Land" in g["cards"][x]["t"] or "Elf" in g["cards"][x]["t"] for x in Z(g, "hand")),
    "Roots of Wisdom: Land aus dem Friedhof auf die Hand", len(Z(g, "hand")) - h0)
 
 # ---- Version 153: Opfern und Zählen (Parting Thoughts, Perilous Research, Chart a Course, Volcanic Vision)
