@@ -496,6 +496,36 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 158: Zählwerke des Zuges (Fists of Flame, Fresh Meat, Volcanic Torrent)
+code, g = setup(["Mountain"] * 2)
+ogr = new(g, 1, "Test Ogre", "bf"); g["seats"][1].pop("bot_atk", None)
+with M.OT_LOCK:
+    M.ot_draw(g, 1, 2)
+plan_run(g, S_("Fists of Flame"), "Draw a card. Until end of turn, target creature gains trample and gets +1/+0 for each card you've drawn this turn.")
+ck((ogr.get("eot") or {}).get("p") == 3 and M.ot_bot_has(g, ogr, "Trample") and M.ot_turn_n(g, 1, "drawn_t") == 3,
+   "Fists of Flame: zwei gezogen + eine durch den Zauber = +3/+0 und Trampelschaden", ogr.get("eot"))
+code, g = setup(["Forest"] * 4)
+FM = "Create a 3/3 green Beast creature token for each creature put into your graveyard from the battlefield this turn."
+b1 = new(g, 1, "Test Bear", "bf"); b2 = new(g, 1, "Test Bear", "bf")
+M.ot_move(g, 1, b1, "bf", "gy")
+ck(plan_run(g, S_("Fresh Meat"), FM) is None, "Fresh Meat: eine gestorbene Kreatur ist zu wenig")
+M.ot_move(g, 1, b2, "bf", "gy")
+plan_run(g, S_("Fresh Meat"), FM)
+bst = [x for x in Z(g, "bf") if g["cards"][x]["n"].startswith("Beast")]
+ck(len(bst) == 2 and M.ot_turn_n(g, 1, "died_t") == 2, "Fresh Meat: zwei gestorbene Kreaturen, zwei Bestien", len(bst))
+code, g = setup(["Mountain"] * 4)
+bea = new(g, 0, "Test Bear", "bf"); ogr = new(g, 0, "Test Ogre", "bf")
+M.ot_turn_add(g, 1, "cast_t")
+plan_run(g, S_("Volcanic Torrent"), "Cascade\nVolcanic Torrent deals X damage to each creature and planeswalker your opponents control, where X is the number of spells you've cast this turn.")
+wp = g["seats"][1].get("bot_wipe") or {}
+ck(M.ot_wipe_hit(bea, wp.get("what", []), g) and not M.ot_wipe_hit(ogr, wp.get("what", []), g), "Volcanic Torrent: zweiter Zauber im Zug, 2 Schaden trifft den Bären", wp)
+code, g = setup(["Mountain"] * 2)
+new(g, 1, "Test Bolt", "hand")
+cid_ = Z(g, "hand")[-1]
+act(code, "phase", p="main1")
+M.ot_act(code, g["seats"][1]["client"], "play", {"id": cid_}, 0, M.db)
+ck(M.ot_turn_n(g, 1, "cast_t") >= 1, "Zählwerk: gewirkter Zauber zählt", g["seats"][1].get("cast_t"))
+
 # ---- Version 157: Rückkehr zum Endsegment (Disorder in the Court, Temporal Tribulation, Semester's End)
 code, g = setup(["Plains"] * 4)
 ogr = new(g, 1, "Test Ogre", "bf")

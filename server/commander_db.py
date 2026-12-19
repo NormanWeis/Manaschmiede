@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 158: Effektsprache Stufe 59: Zählwerke je Zug (gezogene Karten, gestorbene Kreaturen, gewirkte Zauber); Fists of Flame, Fresh Meat, Volcanic Torrent.
 Version 157: Effektsprache Stufe 58: Rückkehr zum nächsten Endsegment – getappt oder mit +1/+1-Marke; Disorder in the Court, Temporal Tribulation, Semester's End.
 Version 156: Effektsprache Stufe 57: Goad (Regel 701.15) – gereizte Kreaturen des Computers greifen an und meiden den Reizenden, Kreaturen mit „kann nicht blocken“ blocken nicht; Disrupt Decorum, Taunt from the Rampart, Spectacular Showdown.
 Version 155: Effektsprache Stufe 56: Opfern nach eigener Wahl per Rückfrage (Reign of the Pit mit wachsendem Dämon, Edikte), Silkguard vollständig, Merciful Mandate beendet einen Angriff gegen den Computer, Healing Technique, Pact of the Serpent; Duell-Prüfung zählt -1/-1-Marken.
@@ -427,7 +428,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "157"
+APP_VERSION = "158"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7149,7 +7150,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 157)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 158)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8305,7 +8306,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='157';
+const PAGE_VERSION='158';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -12070,6 +12071,17 @@ def ot_shuffle(lst):
     secrets.SystemRandom().shuffle(lst)
 
 
+def ot_turn_add(g, i, key, n=1):
+    """Zählwerk je Spieler und Zug (Version 158): gezogene Karten, gestorbene Kreaturen, gewirkte Zauber."""
+    x = g["seats"][i].get(key) or {}
+    g["seats"][i][key] = {"tn": g.get("tn", 0), "n": (x.get("n", 0) if x.get("tn") == g.get("tn", 0) else 0) + n}
+
+
+def ot_turn_n(g, i, key):
+    x = g["seats"][i].get(key) or {}
+    return x.get("n", 0) if x.get("tn") == g.get("tn", 0) else 0
+
+
 def ot_draw(g, i, n=1):
     z = g["seats"][i]["z"]
     k = 0
@@ -12080,6 +12092,8 @@ def ot_draw(g, i, n=1):
             break
         z["hand"].append(z["lib"].pop())
         k += 1
+    if k:
+        ot_turn_add(g, i, "drawn_t", k)
     if k and g.get("status") == "play" and g["seats"][i].get("bot") and not g.get("_drawfx"):
         ot_draw_triggers(g, i, k)
     return k
@@ -12264,6 +12278,8 @@ def ot_move(g, i, c, src, dst, pos="top"):
         c.pop("foretold", None)  # Foretell gilt nur, solange die Karte im Exil liegt
     if dst not in ("bf", "st"):
         c.pop("kicked", None)
+    if src == "bf" and dst == "gy" and ("Creature" in ot_front(c["t"]) or c.get("fd")):
+        ot_turn_add(g, i, "died_t")  # Fresh Meat (Version 158): Kreatur vom Spielfeld in den Friedhof
     if src == "bf" and dst != "bf":  # verlässt das Spielfeld: Auren/Ausrüstungen daran lösen sich (Regel 704.5m/n)
         c.pop("att", None)
         for x in g["cards"].values():
@@ -12933,6 +12949,9 @@ def ot_act(code, client, op, a, uid, con_factory):
             if op == "play" and psrc_:
                 c["conv"] = ot_conv(g, psrc_)
             spell = dst == "bf" and not a.get("fd") and otspell_type(ot_front(c["t"]))  # Abenteuer: die Kreatur (Vorderseite) ist eine bleibende Karte
+            if op == "play" and dst == "bf" and src != "bf" and not c["tok"] and not otland_type(ot_front(c["t"])):
+                ot_turn_add(g, i, "cast_t")  # gewirkter Zauber (Version 158, Volcanic Torrent)
+                c["ctn"] = g.get("tn", 0)
             if spell:
                 dst = alt.get("dest") or "gy"  # Flashback/Jump-start: Exil, Buyback: Hand (Regeln 702.34a, 702.133a, 702.27a)
                 if src == "hand" and dst == "gy" and op == "play" and re.search(r"(?m)^Rebound\b", ot_front(ot_botx(g, [c["n"]])[c["n"]].get("text", "") or "")):
@@ -14877,6 +14896,23 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
     hand_ = [y for y in z["hand"] if y != c.get("id")]
     gyty_ = {w for y in z["gy"] for w in re.findall(r"\b(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Land|Planeswalker|Sorcery)\b", ot_front(g["cards"][y]["t"]))}
     oppl_ = [g["seats"][k]["life"] for k in opp]
+    # ---- Version 158: Zählwerke des Zuges
+    mfi_ = re.search(r"(?i)\bDraw a card\. Until end of turn, target creature gains trample and gets \+1/\+0 for each card you've drawn this turn\.", text)
+    if mfi_:  # Fists of Flame: die Karte dieses Zaubers zählt mit
+        n_ = ot_turn_n(g, j, "drawn_t") + 1
+        text = text.replace(mfi_.group(0), f"Draw a card. Target creature gets +{n_}/+0 and gains trample until end of turn.")
+    mfm_ = re.search(r"(?i)\bCreate a 3/3 green Beast creature token for each creature put into your graveyard from the battlefield this turn\.", text)
+    if mfm_:  # Fresh Meat
+        n_ = ot_turn_n(g, j, "died_t")
+        if n_ < 2:
+            return None
+        text = text.replace(mfm_.group(0), f"Create {n_} 3/3 green Beast creature tokens.")
+    mvt_ = re.search(r"(?i)\b(.+?) deals X damage to each creature and planeswalker your opponents control, where X is the number of spells you've cast this turn\.", text)
+    if mvt_:  # Volcanic Torrent: dieser Zauber zählt mit (beim Planen ist er noch nicht gewirkt)
+        if any("Planeswalker" in ot_front(y["t"]) for y in ot_bot_foes(g, j, "planeswalker")):
+            return None  # Schaden an Planeswalkern führt der Tisch nicht aus
+        n_ = ot_turn_n(g, j, "cast_t") + (0 if c.get("ctn") == tn else 1)
+        text = text.replace(mvt_.group(0), f"{mvt_.group(1)} deals {n_} damage to each creature your opponents control.")
     # ---- Version 157: Rückkehr zum Endsegment
     text = re.sub(r"(?i)\bExile (\d+) target creatures?, then investigate \1 times?\. Return the exiled cards to the battlefield tapped under their owners' control "
                   r"at the beginning of the next end step\.", r"Disorder \1. Create \1 Clue tokens.", text)  # Disorder in the Court
