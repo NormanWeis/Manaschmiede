@@ -496,6 +496,44 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 169: Stufe 69 (Länder aus Friedhof und Bibliothek, Run for Your Life)
+LL = "Return up to three target land cards from your graveyard to your hand.\nDredge 3"
+code, g = setup(["Forest"] * 2)
+ck(plan_run(g, S_("Life from the Loam"), LL) is None, "Life from the Loam: ohne Land im Friedhof nicht")
+for _ in range(4):
+    new(g, 1, "Forest", "gy")
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Life from the Loam"), LL)
+ck(len(Z(g, "hand")) == h0 + 3 and sum(1 for x in Z(g, "gy") if g["cards"][x]["n"] == "Forest") == 1, "Life from the Loam: drei Länder auf die Hand", len(Z(g, "hand")) - h0)
+VR = "Return up to three target land cards from your graveyard to the battlefield tapped. Create that many 4/2 green Plant Warrior creature tokens with reach.\nFlashback {6}{G}{G}"
+code, g = setup(["Forest"] * 6)
+new(g, 1, "Forest", "gy")
+ck(plan_run(g, S_("Vengeful Regrowth"), VR) is None, "Vengeful Regrowth: mit nur einem Land nicht")
+new(g, 1, "Forest", "gy")
+b0 = len(Z(g, "bf"))
+plan_run(g, S_("Vengeful Regrowth"), VR)
+pl_ = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"] == "Plant Warrior 4/2"]
+ck(len(pl_) == 2 and len(Z(g, "bf")) == b0 + 4 and M.ot_bot_has(g, pl_[0], "Reach"), "Vengeful Regrowth: zwei Länder getappt, zwei Pflanzen mit Reichweite", len(pl_))
+TO = "Search your library for up to X basic land cards, where X is the greatest power among creatures you control. Put those cards onto the battlefield tapped, then shuffle."
+code, g = setup(["Forest"] * 5)
+ck(plan_run(g, S_("Traverse the Outlands"), M.ot_fx_counting(g, 1, S_("Traverse the Outlands"), TO)) is None, "Traverse the Outlands: ohne Kreatur nicht")
+new(g, 1, "Test Ogre", "bf")
+for _ in range(4):
+    new(g, 1, "Forest", "lib")
+b0 = len(Z(g, "bf"))
+plan_run(g, S_("Traverse the Outlands"), M.ot_fx_counting(g, 1, S_("Traverse the Outlands"), TO))
+ck(len(Z(g, "bf")) == b0 + 3, "Traverse the Outlands: Stärke 3 -> drei Länder", len(Z(g, "bf")) - b0)
+RL = "One or two target creatures each gain haste until end of turn. They can't be blocked this turn except by creatures with haste.\nEscape—{2}{U}{R}, Exile four other cards from your graveyard."
+code, g = setup(["Island", "Mountain"])
+g["seats"][1].pop("bot_atk", None)
+og_ = new(g, 1, "Test Ogre", "bf"); og_["etb"] = g["tn"]; wl_ = new(g, 0, "Test Wall", "bf")
+plan_run(g, S_("Run for Your Life"), RL)
+ck(M.ot_bot_has(g, og_, "Haste") and (og_.get("eot") or {}).get("unbl") and M.ot_bot_noblock(g, og_), "Run for Your Life: neuer Oger mit Eile, nicht blockbar", og_.get("eot"))
+code, g = setup(["Island", "Mountain"])
+g["seats"][1].pop("bot_atk", None)
+new(g, 1, "Test Goblin", "bf")["etb"] = g["tn"]
+ck(plan_run(g, S_("Run for Your Life"), RL) is None, "Run for Your Life: für einen 1/1 nicht")
+
 # ---- Version 168: Stufe 68 (Massenschaden mit Bedingung, Spectral Deluge, Stolen by the Fae)
 code, g = setup(["Mountain"] * 7)
 og_ = new(g, 0, "Test Ogre", "bf"); og_["tap"] = True
