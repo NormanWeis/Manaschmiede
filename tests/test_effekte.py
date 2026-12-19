@@ -496,6 +496,32 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 163: Stufe 63 (Gift)
+code, g = setup(["Swamp"] * 3)
+z0, l0 = len(Z(g, "hand")), g["seats"][1]["life"]
+plan_run(g, S_("Infectious Inquiry"), "You draw two cards and you lose 2 life. Each opponent gets a poison counter.")
+ck(len(Z(g, "hand")) == z0 + 2 and g["seats"][1]["life"] == l0 - 2 and g["seats"][0]["poison"] == 1, "Infectious Inquiry: zwei Karten, 2 Leben, eine Giftmarke")
+code, g = setup(["Swamp"] * 3)
+bea = new(g, 0, "Test Bear", "bf")
+st_ = plan_run(g, S_("Vraska's Fall"), "Each opponent sacrifices a creature or planeswalker of their choice and gets a poison counter.")
+ck(st_ and g["seats"][0]["poison"] == 1, "Vraska's Fall: Opfern und eine Giftmarke", g["seats"][0]["poison"])
+code, g = setup(["Swamp"] * 3)
+g["seats"][0]["poison"] = 3; l0 = g["seats"][0]["life"]
+plan_run(g, S_("Feed the Infection"), "You draw three cards and you lose 3 life.\nCorrupted — Each opponent who has three or more poison counters loses 3 life.")
+ck(g["seats"][0]["life"] == l0 - 3, "Feed the Infection: Gegner mit drei Giftmarken verliert 3 Leben")
+code, g = setup(["Swamp"] * 3)
+g["seats"][0]["poison"] = 1
+new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Knight", "bf")
+plan_run(g, S_("Phyresis Outbreak"), "Each opponent gets a poison counter. Then each creature your opponents control gets -1/-1 until end of turn for each poison counter its controller has.")
+wp_ = g["seats"][1].get("bot_wipe") or {}
+ck(g["seats"][0]["poison"] == 2 and wp_.get("what") == ["t2"] and wp_.get("only") == 0, "Phyresis Outbreak: zwei Giftmarken, -2/-2 für die Kreaturen des Gegners", wp_)
+CAR = "Target player draws three cards, loses 3 life, and gets three poison counters."
+code, g = setup(["Swamp"] * 4)
+ck(plan_run(g, S_("Caress of Phyrexia"), CAR) is None, "Caress of Phyrexia: nicht, wenn es den Gegner nicht besiegt")
+g["seats"][0]["poison"] = 7
+plan_run(g, S_("Caress of Phyrexia"), CAR)
+ck(g["seats"][0]["poison"] == 10, "Caress of Phyrexia: zehnte Giftmarke für den Gegner")
+
 # ---- Version 162: Stufe 62 (Kampfhilfen: kann nicht blocken, kann nicht geblockt werden, Stärke verdoppeln, Schaden an getappter Kreatur)
 code, g = setup(["Mountain"] * 3)
 ogr = new(g, 1, "Test Ogre", "bf"); kn = new(g, 0, "Test Knight", "bf"); g["seats"][1].pop("bot_atk", None)
