@@ -1,3 +1,4 @@
+^(.+): (.+) von (.+) verliert (\d+) Loyalität, jetzt (\d+)\.$	$1: $2 of $3 loses $4 loyalty, now $5.
 ^(.+): (\d+) Kampfschaden – (.+) zieht (\d+) Karten?\.$	$1: $2 combat damage – $3 draws $4 card(s).
 ^(.+): (.+) bekommt \+(\d+)/\+(\d+) und Trample bis Zugende; Kampfschaden an einem Spieler zieht so viele Karten\.$	$1: $2 gets +$3/+$4 and trample until end of turn; combat damage to a player draws that many cards.
 ^(.+): (.+): Kampfschaden an einem Spieler zieht so viele Karten\.$	$1: $2: combat damage to a player draws that many cards.

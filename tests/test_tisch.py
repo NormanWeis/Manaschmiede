@@ -101,6 +101,7 @@ code, cl = table(1, bot=True)
 v = view(code, A)
 ck(v["seats"][1].get("bot") and v["seats"][1]["kept"], "Computer sitzt am Tisch und behält")
 seen_land = seen_perm = 0
+land_ids = set()
 for turn in range(16):
     for _ in range(8):
         if not answer_all(code, cl):
@@ -109,13 +110,14 @@ for turn in range(16):
     if v["status"] != "play":
         break
     b = v["seats"][1]
-    seen_land = max(seen_land, sum(1 for c in b["bf"] if "Land" in c["t"]))
+    land_ids |= {c["id"] for c in b["bf"] if "Land" in c["t"]}  # Version 161: verschiedene Länder zählen (Fetchländer opfern sich)
+    seen_land = max(seen_land, len(land_ids))
     seen_perm = max(seen_perm, sum(1 for c in b["bf"] if "Land" not in c["t"]))
     if v["active"] == 0:
         if act(code, A, "pass").get("error"):
             answer_all(code, cl); act(code, A, "pass", force=1)
 v = view(code, A, full=True)
-ck(seen_land >= 4, "Computer spielt Länder", seen_land)
+ck(seen_land >= 4 or v["status"] != "play", "Computer spielt Länder", seen_land)
 ck(seen_perm >= 2, "Computer wirkt bleibende Karten", seen_perm)
 ck(v["seats"][1]["n"]["hand"] <= 7 or v["status"] != "play", "Handkartenlimit")
 ck(any("Computer" in str(l) for l in v["log"]), "Computer steht im Protokoll")

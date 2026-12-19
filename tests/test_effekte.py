@@ -496,6 +496,37 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 161: Stufe 61 (Schaden an Planeswalkern, Spoils of Blood, Golden Ratio)
+code, g = setup(["Mountain"] * 4)
+wk = new(g, 0, "Test Walker", "bf"); wk["cnt"] = 3
+ar = new(g, 0, "Test Archmage", "bf"); ar["cnt"] = 7
+new(g, 0, "Test Bear", "bf")
+st_ = plan_run(g, S_("Storm's Wrath"), "Storm's Wrath deals 4 damage to each creature and each planeswalker.")
+wp_ = g["seats"][1].get("bot_wipe") or {}
+ck(st_ and wk["id"] in H(g, "gy") and ar["cnt"] == 3 and wp_.get("what") == ["t4"], "Storm's Wrath: Walker stirbt, Archmage 7 -> 3, Kreaturen 4 Schaden", (wk["id"] in H(g, "gy"), ar["cnt"], wp_))
+code, g = setup(["Mountain"] * 4)
+own_ = new(g, 1, "Test Walker", "bf"); own_["cnt"] = 2
+ck(plan_run(g, S_("Storm's Wrath"), "Storm's Wrath deals 4 damage to each creature and each planeswalker.") is None, "Storm's Wrath: nicht, wenn nur der eigene Planeswalker stirbt")
+code, g = setup(["Mountain"] * 4)
+wk = new(g, 0, "Test Walker", "bf"); wk["cnt"] = 5
+own_ = new(g, 1, "Test Walker", "bf"); own_["cnt"] = 2
+g["seats"][1]["cast_t"] = {"tn": g["tn"], "n": 2}
+c_ = S_("Volcanic Torrent"); c_["ctn"] = g["tn"]
+plan_run(g, c_, "Cascade\nVolcanic Torrent deals X damage to each creature and planeswalker your opponents control, where X is the number of spells you've cast this turn.")
+ck(wk["cnt"] == 3 and own_["cnt"] == 2, "Volcanic Torrent: X = 2, nur gegnerische Planeswalker", (wk["cnt"], own_["cnt"]))
+SOB = "Create an X/X black Horror creature token, where X is the number of creatures that died this turn."
+code, g = setup(["Swamp"] * 5)
+g["seats"][0]["died_t"] = {"tn": g["tn"], "n": 1}
+ck(plan_run(g, S_("Spoils of Blood"), SOB) is None, "Spoils of Blood: bei einer gestorbenen Kreatur nicht")
+g["seats"][1]["died_t"] = {"tn": g["tn"], "n": 3}
+plan_run(g, S_("Spoils of Blood"), SOB)
+ck(any(g["cards"][x]["n"].startswith("Horror") and M.ot_bot_pt(g, g["cards"][x]) == (4, 4) for x in Z(g, "bf")), "Spoils of Blood: 4/4-Horror (eine plus drei)")
+code, g = setup(["Island"] * 3)
+new(g, 1, "Test Bear", "bf"); new(g, 1, "Test Ogre", "bf"); b2 = new(g, 1, "Test Bear", "bf"); b2["tap"] = True
+z0 = len(Z(g, "hand"))
+plan_run(g, S_("Golden Ratio"), "Draw a card for each different power among creatures you control.")
+ck(len(Z(g, "hand")) == z0 + 2, "Golden Ratio: zwei verschiedene Stärken, zwei Karten", len(Z(g, "hand")) - z0)
+
 # ---- Version 159: Stufe 60 (Hunter's Prowess, Hunter's Insight, Biomass Mutation, Meteor Blast, Skyscribing)
 code, g = setup(["Forest"] * 3)
 ogr = new(g, 1, "Test Ogre", "bf"); new(g, 1, "Test Bear", "bf"); g["seats"][1].pop("bot_atk", None)
