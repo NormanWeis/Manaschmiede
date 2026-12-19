@@ -1,3 +1,6 @@
+^([A-Za-z ]+)-Marke$	$1 counter
+^(.+): (.+) bekommt eine ([A-Za-z ]+)-Marke\.$	$1: $2 gets a $3 counter.
+^(.+): (.+) bekommt (\d+) \+1/\+1-Marken? \(Manawert von (.+)\)\.$	$1: $2 gets $3 +1/+1 counter(s) (mana value of $4).
 ^(.+) zielt auf (.+) von (.+) mit (.+): unter die obersten (\d+) Karten der Bibliothek legen\.$	$1 targets $2 of $3 with $4: put beneath the top $5 cards of the library.
 ^unter die obersten (\d+) Karten deiner Bibliothek legen$	put beneath the top $1 cards of your library
 ^(.+): (.+) geht zurück auf die Hand von (.+)\.$	$1: $2 returns to $3's hand.

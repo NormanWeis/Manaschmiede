@@ -496,6 +496,39 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 152: Marken (Ruinous Intrusion, Silkguard, Blood Curdle, Rally of Wings)
+code, g = setup(["Forest"] * 4)
+bear = new(g, 1, "Test Bear", "bf"); stdy = new(g, 0, "Test Study", "bf")
+plan_run(g, S_("Test Intrusion"), "Exile target artifact or enchantment. Put X +1/+1 counters on target creature you control, where X is the mana value of the permanent exiled this way.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("target") == stdy["id"] and td.get("act") == "exile" and bear.get("cnt") == 3, "Ruinous Intrusion: Verzauberung (Manawert 3) ins Exil, Bär bekommt 3 Marken", (td, bear.get("cnt")))
+code, g = setup(["Forest"] * 4)
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Intrusion"), "Exile target artifact or enchantment. Put X +1/+1 counters on target creature you control, where X is the mana value of the permanent exiled this way.") is None,
+   "Ruinous Intrusion: ohne gegnerisches Artefakt oder Verzauberung nicht wirken")
+code, g = setup(["Forest"] * 4)
+cs_ = [new(g, 1, n_, "bf") for n_ in ("Test Bear", "Test Ogre", "Test Goblin")]
+csg = {"n": "Test Silkguard", "id": "0", "t": "Instant", "m": "{X}{G}", "xv": 2}
+plan_run(g, csg, M.ot_x_fill(csg, "Put a +1/+1 counter on each of up to X target creatures you control." + chr(10) +
+                             "Auras, Equipment, and modified creatures you control gain hexproof until end of turn."))
+ck([x.get("cnt", 0) for x in cs_] == [1, 1, 0] and M.ot_bot_has(g, cs_[1], "Hexproof") and not M.ot_bot_has(g, cs_[2], "Hexproof"),
+   "Silkguard: X = 2 Marken auf die zwei stärksten, diese erhalten Hexproof", [x.get("cnt", 0) for x in cs_])
+code, g = setup(["Swamp"] * 3)
+og = new(g, 1, "Test Ogre", "bf"); dr = new(g, 0, "Test Dragon", "bf")
+plan_run(g, S_("Test Curdle"), "Destroy target creature. Put a menace counter on a creature you control.")
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == dr["id"] and M.ot_bot_has(g, og, "Menace"), "Blood Curdle: Drache zerstören, Oger bekommt eine Menace-Marke")
+M.ot_move(g, 1, og, "bf", "hand")
+ck(not og.get("kwc"), "Schlüsselwortmarke verfällt beim Verlassen des Spielfelds (Regel 122.2)")
+code, g = setup(["Plains"] * 3)
+dk = new(g, 1, "Test Drake", "bf"); br = new(g, 1, "Test Bear", "bf"); dk["tap"] = True
+plan_run(g, S_("Test Rally"), "Untap all creatures you control. Creatures you control with flying get +2/+2 until end of turn.")
+ck(not dk["tap"] and (dk.get("eot") or {}).get("p") == 2 and not (br.get("eot") or {}).get("p"), "Rally of Wings: enttappt, nur der Flieger bekommt +2/+2")
+code, g = setup(["Plains"] * 3)
+dk = new(g, 1, "Test Drake", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Rally"), "Untap all creatures you control. Creatures you control with flying get +2/+2 until end of turn.") is not None,
+   "Rally of Wings: auch ohne getappte Kreaturen wirkbar (Verstärkung)")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Mandate"), "Untap all creatures you control. If it's a combat phase, you may end the combat phase.") is None,
+   "Merciful Mandate: ohne getappte Kreaturen nicht wirken")
+
 # ---- Version 151: Zurückschicken (Unexpectedly Absent, Repeal, Peel from Reality, Momentary Blink)
 code, g = setup(["Plains"] * 4)
 st_ = new(g, 0, "Test Study", "bf")
