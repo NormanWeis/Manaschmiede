@@ -496,6 +496,44 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 151: Zurückschicken (Unexpectedly Absent, Repeal, Peel from Reality, Momentary Blink)
+code, g = setup(["Plains"] * 4)
+st_ = new(g, 0, "Test Study", "bf")
+g["seats"][0]["z"]["lib"] = []
+for n_ in ("Test Bear", "Test Ogre", "Test Knight"):
+    new(g, 0, n_, "lib")
+cu = {"n": "Test Absent", "id": "0", "t": "Instant", "m": "{X}{W}{W}", "xv": 2}
+plan_run(g, cu, M.ot_x_fill(cu, "Put target nonland permanent into its owner's library just beneath the top X cards of that library."))
+td = g["seats"][1].get("bot_todo") or {}
+ck(td.get("target") == st_["id"] and td.get("act") == "deep" and td.get("n") == 2, "Unexpectedly Absent: X = 2, gegnerische Verzauberung als Ziel", td)
+M.ot_act(code, g["seats"][1]["client"], "target", {"id": st_["id"], "act": "deep", "n": 2, "src": "Test Absent"}, 0, M.db)
+pr_ = [p_ for p_ in g["prompts"] if p_["kind"] == "target" and p_.get("state") != "done"]
+ck(pr_ and pr_[-1].get("n") == 2, "Unexpectedly Absent am Tisch: Rückfrage mit Tiefe 2", pr_[-1] if pr_ else None)
+if pr_:
+    act(code, "answer", pid=pr_[-1]["id"])
+lib_ = g["seats"][0]["z"]["lib"]
+ck(len(lib_) == 4 and lib_[-3] == st_["id"], "Unexpectedly Absent am Tisch: Karte liegt unter den obersten 2", [g["cards"][x]["n"] for x in lib_])
+code, g = setup(["Island"] * 4)
+og = new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")
+cr = {"n": "Test Repeal", "id": "0", "t": "Instant", "m": "{X}{U}", "xv": 3}
+plan_run(g, cr, M.ot_x_fill(cr, "Return target nonland permanent with mana value X to its owner's hand." + chr(10) + "Draw a card."))
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == og["id"], "Repeal: X = 3 trifft den Oger (Manawert 3)")
+cr["xv"] = 5
+ck(M.ot_bot_fx_plan(g, 1, cr, M.ot_x_fill(cr, "Return target nonland permanent with mana value X to its owner's hand.")) is None, "Repeal: kein Ziel mit Manawert 5")
+code, g = setup(["Island"] * 4)
+hr = new(g, 1, "Test Herald", "bf"); dr = new(g, 0, "Test Dragon", "bf")
+plan_run(g, S_("Test Peel"), "Return target creature you control and target creature you don't control to their owners' hands.")
+ck(hr["id"] in Z(g, "hand") and (g["seats"][1].get("bot_todo") or {}).get("target") == dr["id"], "Peel from Reality: eigener Herold auf die Hand, gegnerischer Drache als Ziel")
+code, g = setup(["Plains"] * 2)
+hr = new(g, 1, "Test Herald", "bf"); new(g, 1, "Test Bear", "bf")
+s0 = hr.get("seq", 0)
+plan_run(g, S_("Test Blink"), "Exile target creature you control, then return it to the battlefield under its owner's control." + chr(10) + "Flashback {3}{U}")
+ck(hr["id"] in Z(g, "bf") and hr.get("seq", 0) > s0 and hr.get("etb") == g["tn"], "Momentary Blink: Herold kommt neu aufs Spielfeld (Betreten-Auslöser)", (hr.get("seq"), s0))
+code, g = setup(["Plains"] * 2)
+new(g, 1, "Test Bear", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Blink"), "Exile target creature you control, then return it to the battlefield under its owner's control.") is None,
+   "Momentary Blink: ohne Betreten-Auslöser nicht wirken")
+
 # ---- Version 150: Kampf und Tappen (Primal Might, Clash of Titans, Blustersquall)
 code, g = setup(["Forest"] * 4)
 bear = new(g, 1, "Test Bear", "bf"); ogre = new(g, 0, "Test Ogre", "bf")

@@ -1,3 +1,7 @@
+^(.+) zielt auf (.+) von (.+) mit (.+): unter die obersten (\d+) Karten der Bibliothek legen\.$	$1 targets $2 of $3 with $4: put beneath the top $5 cards of the library.
+^unter die obersten (\d+) Karten deiner Bibliothek legen$	put beneath the top $1 cards of your library
+^(.+): (.+) geht zurück auf die Hand von (.+)\.$	$1: $2 returns to $3's hand.
+^(.+): (.+) geht ins Exil und kommt sofort zurück aufs Spielfeld \(Regel 610\.3\)\.$	$1: $2 is exiled and returns to the battlefield at once (rule 610.3).
 ^(.+): (.+) bekommt \+(\d+)/\+(\d+) bis Zugende und kämpft gegen (.+) \((\d+) gegen (\d+), Regel 701\.14\)\.$	$1: $2 gets +$3/+$4 until end of turn and fights $5 ($6 against $7, rule 701.14).
 ^(.+): (.+) enttappt alle eigenen Kreaturen\.$	$1: $2 untaps all creatures they control.
 ^(.+): (.+) holt (\d+) Länder getappt aus dem Friedhof ins Spiel\.$	$1: $2 returns $3 lands tapped from the graveyard to the battlefield.
