@@ -121,7 +121,7 @@ def pt(c):
         return (0, 0) if not is_creature(c) else (1, 1)
     k_ = star(c, T(c).get("text", "")) if "*" in s else 0
     p, t = (int(v) if "*" not in v else k_ + (int(v[:-2]) if v.endswith("+*") else 0) for v in m.groups())
-    k = max(0, c.get("cnt", 0))
+    k = c.get("cnt", 0) if is_creature(c) else max(0, c.get("cnt", 0))  # -1/-1-Marken zählen mit (Regel 122.3, Version 155)
     bp = bt = 0
     for a in attached(c):
         for mb in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature gets ([+-]\d+)/([+-]\d+)", T(a).get("text", "").split("\n//\n")[0]):

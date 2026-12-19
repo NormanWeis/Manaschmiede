@@ -1,3 +1,10 @@
+^Wähle (\d+) Kreaturen?, die du opferst:$	Choose $1 creature(s) to sacrifice:
+^Opfere (\d+) Kreatur(?:en)? deiner Wahl$	Sacrifice $1 creature(s) of your choice
+^(.+): (.+) beendet die Kampfphase – kein Kampfschaden \((\d+) Angriffe?\)\.$	$1: $2 ends the combat phase – no combat damage ($3 attack(s)).
+^(.+): Hexproof bis Zugende für (.+)\.$	$1: hexproof until end of turn for $2.
+^(.+): Der Dämon wäre 0/0 und stirbt sofort \(Regel 704\.5f\)\.$	$1: the Demon would be 0/0 and dies at once (rule 704.5f).
+^(.+): Der Dämon wächst auf (\d+)/(\d+)\.$	$1: the Demon grows to $2/$3.
+^(.+): (.+) erzeugt Token (.+) \(Flying\)\.$	$1: $2 creates token $3 (Flying).
 ^(.+): (.+) bekommt eine -1/-1-Marke\.$	$1: $2 gets a -1/-1 counter.
 ^(.+): (.+) erhält (.+) \(dauerhaft\)\.$	$1: $2 gains $3 (permanently).
 ^(.+): (.+) zeigt (.+) oben von der Bibliothek und zieht eine Karte\.$	$1: $2 reveals $3 from the top of the library and draws a card.

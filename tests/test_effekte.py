@@ -496,6 +496,55 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 155: Auffälligkeiten (Reign of the Pit, Opfer-Rückfrage, Silkguard, Merciful Mandate) und Stufe 56
+code, g = setup(["Swamp"] * 6)
+gob = new(g, 1, "Test Goblin", "bf"); gia = new(g, 1, "Test Giant", "bf")
+bea = new(g, 0, "Test Bear", "bf"); ogr = new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Test Reign"), "Each player sacrifices a creature of their choice. Create an X/X black Demon creature token with flying, "
+         "where X is the total power of the creatures sacrificed this way.")
+dem = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"].startswith("Demon")]
+pr_ = [p_ for p_ in g["prompts"] if p_["kind"] == "wipe" and p_.get("pick") and p_["state"] == "open"]
+ck(gob["id"] in Z(g, "gy") and gia["id"] in Z(g, "bf") and dem and dem[0]["n"] == "Demon 1/1" and len(pr_) == 1,
+   "Reign of the Pit: Computer opfert den Goblin, Dämon 1/1, Rückfrage an den Menschen", [x["n"] for x in dem])
+act(code, "answer", pid=pr_[0]["id"], act="do", sac=[ogr["id"]])
+ck(ogr["id"] in H(g, "gy") and bea["id"] in H(g, "bf") and dem[0]["n"] == "Demon 4/4" and M.ot_bot_pt(g, dem[0]) == (4, 4) and M.ot_bot_has(g, dem[0], "Flying"),
+   "Reign of the Pit: Mensch opfert den Oger, Dämon wächst auf 4/4", dem[0]["n"])
+code, g = setup(["Swamp"] * 3)
+new(g, 1, "Test Goblin", "bf"); bea = new(g, 0, "Test Bear", "bf"); ogr = new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Test Edict"), "Each player sacrifices a creature.")
+pr_ = [p_ for p_ in g["prompts"] if p_["kind"] == "wipe" and p_.get("pick") == 1]
+act(code, "answer", pid=pr_[0]["id"])
+ck(pr_ and bea["id"] in H(g, "gy") and ogr["id"] in H(g, "bf"), "Edikt: Mensch wählt per Rückfrage, ohne Wahl die schwächste Kreatur")
+code, g = setup(["Plains"] * 2)
+bea = new(g, 1, "Test Bear", "bf"); bea["cnt"] = 1
+ogr = new(g, 1, "Test Ogre", "bf"); aur = new(g, 1, "Test Aura", "bf"); aur["att"] = ogr["id"]
+gob = new(g, 1, "Test Goblin", "bf"); boo = new(g, 1, "Test Boots", "bf")
+plan_run(g, S_("Test Silkguard"), "Auras, Equipment, and modified creatures you control gain hexproof until end of turn.")
+ck(all(M.ot_bot_has(g, x, "Hexproof") for x in (bea, ogr, aur, boo)) and not M.ot_bot_has(g, gob, "Hexproof"),
+   "Silkguard: Marke, verzauberte Kreatur, Aura und Ausrüstung bekommen Hexproof, die Goblin nicht")
+MAND = "Untap all creatures you control. If it's a combat phase, you may end the combat phase."
+code, g = setup(["Plains"] * 3)
+dr = new(g, 0, "Test Dragon", "bf")
+pa_ = M.ot_prompt(g, kind="attack", **{"from": 0}, to=1, atk=[{"id": dr["id"], "n": dr["n"], "p": 5, "cmd": False}], total=5, pw=None)
+plan_run(g, S_("Test Mandate"), MAND)
+ck(pa_["state"] == "declined", "Merciful Mandate: beendet den Kampf, wenn der Computer angegriffen wird", pa_["state"])
+code, g = setup(["Plains"] * 3)
+kn = new(g, 1, "Test Knight", "bf"); kn["tap"] = True
+pa_ = M.ot_prompt(g, kind="attack", **{"from": 1}, to=0, atk=[], total=0, pw=None)
+plan_run(g, S_("Test Mandate"), MAND)
+ck(not kn["tap"] and pa_["state"] == "open", "Merciful Mandate: ohne Angriff gegen den Computer nur enttappen")
+code, g = setup(["Plains"] * 3)
+wr = new(g, 1, "Test Wrath", "gy")
+l0 = g["seats"][1]["life"]
+plan_run(g, S_("Healing Technique"), "Return target card from your graveyard to your hand. You gain life equal to that card's mana value. Exile Healing Technique.")
+ck(wr["id"] in Z(g, "hand") and g["seats"][1]["life"] == l0 + 4, "Healing Technique: Wrath zurück, 4 Leben", g["seats"][1]["life"] - l0)
+code, g = setup(["Swamp"] * 3)
+for _ in range(3):
+    new(g, 1, "Test Bear", "bf")
+h0, l0 = len(Z(g, "hand")), g["seats"][1]["life"]
+plan_run(g, S_("Test Pact"), "Choose a creature type. Target player draws X cards and loses X life, where X is the number of creatures they control of the chosen type.")
+ck(len(Z(g, "hand")) == h0 + 3 and g["seats"][1]["life"] == l0 - 3, "Pact of the Serpent: drei Bären – drei Karten, drei Leben")
+
 # ---- Version 154: Friedhof (Persist, Fated Return, Elven Farsight, Roots of Wisdom)
 code, g = setup(["Swamp"] * 3)
 dr = new(g, 1, "Test Dragon", "gy")
@@ -1266,7 +1315,7 @@ for _ in range(4):
 new(g, 1, "Test Bear", "bf")
 st_ = plan_run(g, S_("Test Hex"), "Each player sacrifices six creatures of their choice. You create six tapped 2/2 black Zombie creature tokens.")
 zb = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x].get("tok")]
-ck(st_ and len(zb) == 6 and all(x["tap"] for x in zb) and any("opfert 4 Kreaturen" in l[2] for l in g["log"]),
+ck(st_ and len(zb) == 6 and all(x["tap"] for x in zb) and any(p_["kind"] == "wipe" and p_.get("pick") == 6 and len(p_["ids"]) == 4 for p_ in g["prompts"]),
    "Necrotic Hex: jeder opfert bis zu sechs Kreaturen, sechs getappte Zombies", len(zb))
 code, g = setup(["Island"] * 2)
 new(g, 1, "Test Giant", "bf")
@@ -2268,7 +2317,7 @@ code, g = setup(["Swamp"] * 2)
 new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Bear", "bf")
 new(g, 1, "Test Mutual", "hand")
 L = run(g, code)
-ck(any("opfert 1 Kreatur eigener Wahl (Regel 701.21a) – bitte selbst ausführen." in l for l in L), "Symmetrisches Edikt: der Mensch opfert selbst", L)
+ck(any("Mensch opfert (1): Test Bear." in l for l in L), "Symmetrisches Edikt: der Mensch opfert selbst (Rückfrage, Version 155)", L)
 code, g = setup(["Swamp"] * 2)
 new(g, 1, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")
 mu = new(g, 1, "Test Mutual", "hand")
