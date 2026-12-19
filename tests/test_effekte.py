@@ -496,6 +496,28 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 150: Kampf und Tappen (Primal Might, Clash of Titans, Blustersquall)
+code, g = setup(["Forest"] * 4)
+bear = new(g, 1, "Test Bear", "bf"); ogre = new(g, 0, "Test Ogre", "bf")
+st = plan_run(g, S_("Test Might"), "Target creature you control gets +3/+3 until end of turn. Then it fights up to one target creature you don't control.")
+td = g["seats"][1].get("bot_todo") or {}
+ck(st and td.get("target") == ogre["id"] and (bear.get("eot") or {}).get("p") == 3 and bear["id"] in Z(g, "bf"),
+   "Primal Might: Bär +3/+3 kämpft gegen den Oger und überlebt", (td, bear.get("eot")))
+code, g = setup(["Forest"] * 4)
+new(g, 0, "Test Giant", "bf"); new(g, 1, "Test Bear", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Might"), "Target creature you control gets +1/+1 until end of turn. Then it fights up to one target creature you don't control.") is None,
+   "Primal Might: kein Kampf, wenn die eigene Kreatur nichts erreicht")
+code, g = setup(["Mountain"] * 5)
+new(g, 1, "Test Dragon", "bf"); ogre = new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Test Clash"), "Target creature fights another target creature.")
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == ogre["id"], "Clash of Titans: eigener Drache kämpft gegen den Oger")
+code, g = setup(["Island"] * 2)
+new(g, 1, "Test Ogre", "bf"); wall = new(g, 0, "Test Wall", "bf")
+plan_run(g, S_("Test Squall"), "Tap target creature you don't control." + chr(10) + "Overload {3}{U}")
+ck(wall.get("tap"), "Blustersquall: tappt den Blocker vor dem Angriff")
+g["phase"] = "main2"; wall["tap"] = False
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Squall"), "Tap target creature you don't control.") is None, "Blustersquall: nach dem Angriff nicht")
+
 # ---- Version 149: Durchgang durch die offenen Spruchtexte
 NL = chr(10)
 def pr(lands, txt, prep=None, m="{2}", t="Sorcery"):

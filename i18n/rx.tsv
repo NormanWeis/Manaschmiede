@@ -1,3 +1,4 @@
+^(.+): (.+) bekommt \+(\d+)/\+(\d+) bis Zugende und kämpft gegen (.+) \((\d+) gegen (\d+), Regel 701\.14\)\.$	$1: $2 gets +$3/+$4 until end of turn and fights $5 ($6 against $7, rule 701.14).
 ^(.+): (.+) enttappt alle eigenen Kreaturen\.$	$1: $2 untaps all creatures they control.
 ^(.+): (.+) holt (\d+) Länder getappt aus dem Friedhof ins Spiel\.$	$1: $2 returns $3 lands tapped from the graveyard to the battlefield.
 ^(.+): (.+) nimmt (\d+) Karten aus dem Friedhof auf die Hand\.$	$1: $2 returns $3 cards from the graveyard to hand.
