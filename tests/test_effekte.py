@@ -637,7 +637,7 @@ ck(og_["cnt"] == 8, "Biogenic Upgrade: 1 + 3 = 4, verdoppelt 8", og_["cnt"])
 code, g = setup(["Island"] * 2)
 plan_run(g, S_("Lazotep Plating"), "Amass Zombies 1.\nYou and permanents you control gain hexproof until end of turn.")
 arm = [g["cards"][x] for x in Z(g, "bf") if "Army" in g["cards"][x]["t"]]
-ck(len(arm) == 1 and arm[0]["n"] == "Zombie Army" and M.ot_bot_pt(g, arm[0]) == (1, 1) and M.ot_bot_has(g, arm[0], "Hexproof"), "Lazotep Plating: Zombie-Heer 1/1 mit Hexproof")
+ck(len(arm) == 1 and arm[0]["n"] == "Zombie Army 0/0" and M.ot_bot_pt(g, arm[0]) == (1, 1) and M.ot_bot_has(g, arm[0], "Hexproof"), "Lazotep Plating: Zombie-Heer 1/1 mit Hexproof")
 plan_run(g, S_("Commence the Endgame"), "This spell can't be countered.\nDraw two cards, then amass Zombies X, where X is the number of cards in your hand.")
 arm = [g["cards"][x] for x in Z(g, "bf") if "Army" in g["cards"][x]["t"]]
 ck(len(arm) == 1 and arm[0]["cnt"] == 1 + len(Z(g, "hand")), "Commence the Endgame: dasselbe Heer wächst um die Handkarten", (len(arm), arm[0]["cnt"], len(Z(g, "hand"))))

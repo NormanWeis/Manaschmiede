@@ -1,3 +1,5 @@
+^(.+): (.+) muss eine Kreatur mit der größten Stärke opfern\.$	$1: $2 must sacrifice a creature with the greatest power.
+^(.+): (.+) muss die Kreatur oder den Planeswalker mit dem höchsten Manawert opfern\.$	$1: $2 must sacrifice the creature or planeswalker with the greatest mana value.
 ^(.+): (.+) schickt (.+) aus dem Friedhof von (.+) ins Exil\.$	$1: $2 exiles $3 from $4's graveyard.
 ^(.+): (.+) legt (.+) aus dem Friedhof oben auf die Bibliothek\.$	$1: $2 puts $3 from the graveyard on top of the library.
 ^(.+): kein passendes Artefakt in der Bibliothek\.$	$1: no matching artifact in the library.
