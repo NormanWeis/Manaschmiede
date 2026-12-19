@@ -493,6 +493,45 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 143: Oversimplify, Leadership Vacuum, Wake the Past
+OS = ("Exile all creatures. Each player creates a 0/0 green and blue Fractal creature token and puts a number of +1/+1 counters on it equal to "
+      "the total power of creatures they controlled that were exiled this way.")
+code, g = setup(["Island"] * 5)
+new(g, 0, "Test Dragon", "bf"); new(g, 0, "Test Giant", "bf"); new(g, 1, "Test Elf", "bf")
+plan_run(g, S_("Test Simplify"), OS)
+fr0 = [g["cards"][x] for x in H(g, "bf") if g["cards"][x]["n"] == "Fractal 0/0"]
+fr1 = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"] == "Fractal 0/0"]
+ck(len(fr0) == 1 and fr0[0]["cnt"] >= 5 and len(fr1) == 1 and not any(g["cards"][x]["n"] in ("Test Dragon", "Test Giant") for x in H(g, "bf")),
+   "Oversimplify: alle Kreaturen im Exil, je ein Fractal mit der Stärke als Marken", ([x["cnt"] for x in fr0], [x["cnt"] for x in fr1]))
+code, g = setup(["Island"] * 5)
+new(g, 0, "Test Elf", "bf"); new(g, 1, "Test Giant", "bf")
+ck(plan_run(g, S_("Test Simplify"), OS) is None, "Oversimplify: eigene Kreaturen wertvoller, nicht gewirkt")
+LV = "Target player returns each commander they control from the battlefield to the command zone. Draw a card."
+code, g = setup(["Island"] * 3)
+k = new(g, 0, "Test Knight", "bf"); k["cmd"] = True
+plan_run(g, S_("Test Vacuum"), LV)
+ck(k["id"] in H(g, "cz"), "Leadership Vacuum: gegnerischer Commander zurück in die Kommandozone", H(g, "cz"))
+code, g = setup(["Island"] * 3)
+new(g, 0, "Test Knight", "bf")
+ck(plan_run(g, S_("Test Vacuum"), LV) is None, "Leadership Vacuum: kein gegnerischer Commander im Spiel, nicht gewirkt")
+WP = "Return all artifact cards from your graveyard to the battlefield. They gain haste until end of turn."
+code, g = setup(["Island"] * 5)
+r1, r2 = new(g, 1, "Test Ring", "gy"), new(g, 1, "Test Stone", "gy")
+plan_run(g, S_("Test Wake"), WP)
+ck(r1["id"] in Z(g, "bf") and r2["id"] in Z(g, "bf") and "Haste" in r1["eot"]["kw"], "Wake the Past: Artefakte zurück mit Eile", Z(g, "bf"))
+code, g = setup(["Island"] * 5)
+ck(plan_run(g, S_("Test Wake"), WP) is None, "Wake the Past: leerer Friedhof, nicht gewirkt")
+
+INS = ("Kicker {2}{G}\nChoose one. If this spell was kicked, choose any number instead.\n• Put two +1/+1 counters on target creature.\n"
+       "• Target player gains X life, where X is the greatest power among creatures they control.\n• Target creature you control fights target creature you don't control.")
+code, g = setup(["Forest"] * 2)
+ck(M.ot_bot_fx_plan(g, 1, {"n": "Test Insc", "id": "0", "t": "Instant", "m": "{G}"}, INS) is None, "Modal: kein Modus lohnt sich (keine Kreaturen), nicht gewirkt")
+
+code, g = setup(["Forest"] * 2)
+eb = new(g, 1, "Test Bear", "bf")
+plan_run(g, {"n": "Test Insc", "id": "0", "t": "Instant", "m": "{G}"}, INS)
+ck(eb.get("cnt") == 2, "Modal mit Kicker-Zeile: zwei +1/+1-Marken auf die eigene Kreatur", eb.get("cnt"))
+
 # ---- Version 141: Necromantic Selection, Open the Vaults, Dredge the Mire
 NS = ("Destroy all creatures, then return a creature card put into a graveyard this way to the battlefield under your control. "
       "It's a black Zombie in addition to its other colors and types. Exile Test Selection.")

@@ -451,7 +451,8 @@ def check_bot(before, after):
         if mim:  # Karten aus dem Exil spielbar (impulse draw): fehlen in der Bibliothek, dürfen aus dem Exil gespielt werden
             if on_turn == nm:
                 STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mim.group(1))
-            STATE.setdefault("imp", set()).update(x.strip() for x in mim.group(2).split(", "))
+            parts = [x.strip() for x in mim.group(2).split(", ")]  # Namen mit Komma („Zetalpa, Primal Dawn“): auch Nachbarpaare zulassen
+            STATE.setdefault("imp", set()).update(parts + [parts[i] + ", " + parts[i + 1] for i in range(len(parts) - 1)])
         if re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten drei Karten an, nimmt eine auf die Hand, legt eine oben und eine unter die Bibliothek\.$", text) \
                 and on_turn == nm:  # Telling Time: eine Karte auf die Hand
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1

@@ -1,3 +1,7 @@
+^(.+): (.+) erzeugt (\d+) × Token Spider 1/2 \(Reach\)\.$	$1: $2 creates $3 × Spider 1/2 token (Reach).
+^(.+): (.+) erzeugt Token Fractal mit (\d+) \+1/\+1-Marken\.$	$1: $2 creates a Fractal token with $3 +1/+1 counters.
+^(.+): (.+) bringt den Commander zurück in die Kommandozone: (.+)\.$	$1: $2 returns their commander to the command zone: $3.
+^(.+): (.+) bringt (\d+) Artefakte? aus dem Friedhof zurück \(Eile bis Zugende\): (.+)\.$	$1: $2 returns $3 artifact(s) from the graveyard (haste until end of turn): $4.
 ^(.+): (\d+) Kampfschaden verhindert \((.+)\)\.$	$1: $2 combat damage prevented ($3).
 ^(.+): Kampfschaden an (.+) wird in diesem Zug verhindert\.$	$1: Combat damage to $2 is prevented this turn.
 ^(.+): (.+) erzeugt (\d+) × Token Inkling 2/1 \(Flying\)\.$	$1: $2 creates $3 × Inkling 2/1 token (Flying).

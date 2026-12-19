@@ -657,6 +657,15 @@ sold = [x for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["n"] == "Soldier 1/
 ck(card(g, 1, "Test Entrap", "gy") is not None and (card(g, 0, "Test Brute", "bf") is None or card(g, 0, "Test Ogre", "bf") is None) and len(sold) >= 2,
    "Entrapment Maneuver: ein Angreifer geopfert, Soldaten nach Widerstandskraft", (len(sold), L[-8:]))
 
+code, g = table()  # Version 143: Arachnogenesis – Spinnen je Angreifer, kein Kampfschaden
+setup(g, 1, hand=["Test Spiders"], bf=["Forest", "Forest", "Plains"])
+setup(g, 0, bf=["Test Brute", "Test Ogre"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3))])
+settle(g, code)
+L = logs(g, 25)
+spi = [x for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["n"] == "Spider 1/2"]
+ck(g["seats"][1]["life"] == 40 and len(spi) == 2, "Arachnogenesis: 2 Spinnen, kein Schaden", (g["seats"][1]["life"], len(spi), L[-8:]))
+
 code, g = table()  # verwaister Stapeleintrag hängt den Zugwechsel nicht auf
 setup(g, 0, bf=["Plains"])
 g["stack"] = ["gibtesnicht"]
