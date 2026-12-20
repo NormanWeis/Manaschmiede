@@ -497,6 +497,30 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 253: Artefakte beleben, Everything-Marken, verliehene Schlüsselwörter
+code, g = setup([])
+mo1_ = new(g, 1, "Test Monument", "bf")
+cy_ = new(g, 1, "Test Bear", "bf")
+plan_run(g, cy_, "Each noncreature artifact you control becomes a 4/4 artifact creature until end of turn.")
+aw_ = new(g, 1, "Test Awakener", "bf")
+ck(M.ot_bot_has(g, mo1_, "Flying") and not M.ot_bot_has(g, new(g, 1, "Test Ogre", "bf"), "Flying"),
+   "Cyberdrive Awakener: andere Artefaktkreaturen haben Flugfähigkeit, andere Kreaturen nicht")
+ck("Creature" in mo1_["t"] and M.ot_bot_pt(g, mo1_) == (4, 4), "Cyberdrive Awakener: Artefakt wird bis Zugende 4/4-Artefaktkreatur", (mo1_["t"], M.ot_bot_pt(g, mo1_)))
+with M.OT_LOCK:
+    M.ot_move(g, 1, mo1_, "bf", "gy")
+ck("Creature" not in mo1_["t"] and not mo1_.get("anim"), "Belebung endet beim Verlassen des Spielfelds", mo1_["t"])
+code, g = setup([])
+mo2_ = new(g, 1, "Test Monument", "bf")
+plan_run(g, new(g, 1, "Test Bear", "bf"), "Put a +1/+1 counter on each of up to three target noncreature artifacts.")
+ck(mo2_.get("cnt") == 1, "Katsumasa: +1/+1-Marke auf eigenes Nichtkreatur-Artefakt", mo2_.get("cnt"))
+code, g = setup(["Forest"])
+om_ = new(g, 1, "Test Bear", "bf")
+plan_run(g, om_, "Put an everything counter on each of up to one target land and up to one target creature.")
+fo_ = [g["cards"][y] for y in Z(g, "bf") if g["cards"][y]["n"] == "Forest"][0]
+ck(fo_.get("evc") and M.ot_bot_mana(g, fo_) == [(1, "WUBRG")] and om_.get("evc"), "Omo: Wald mit Everything-Marke gibt Mana jeder Farbe, Kreatur markiert", M.ot_bot_mana(g, fo_))
+ck(M.OT_ATKSELF.match("Whenever Omo enters or attacks, put an everything counter on each of up to one target land and up to one target creature.").group(1) == "Omo",
+   "„enters or attacks“ wird als eigener Angriffs-Auslöser erkannt")
+
 # ---- Version 252: Karten aus fremden Bibliotheken
 code, g = setup(["Island", "Swamp"])
 b1_ = new(g, 0, "Test Bolt", "lib"); b2_ = new(g, 0, "Mountain", "lib")

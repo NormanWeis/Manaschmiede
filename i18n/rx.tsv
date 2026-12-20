@@ -1,3 +1,7 @@
+^(.+): (\d+) Artefakte? (?:werden|wird) bis Zugende (\d+)/(\d+)-Artefaktkreature?n?: (.*)\.$	$1: $2 artifact(s) become $3/$4 artifact creatures until end of turn: $5.
+^(.+): je eine \+1/\+1-Marke auf (.+)\.$	$1: a +1/+1 counter on each of $2.
+^(.+): kein Nichtkreatur-Artefakt für eine \+1/\+1-Marke\.$	$1: no noncreature artifact for a +1/+1 counter.
+^(.+): Everything-Marke auf (.+) \(Land jeder Landart, Kreatur jeder Kreaturart\)\.$	$1: everything counter on $2 (land of every land type, creature of every creature type).
 ^(.+): (.+) legt (.+) von der Bibliothek von (.+) ins Exil \(zufällig gewählt; bis Zugende spielbar, Mana jeder Farbe\)\.$	$1: $2 exiles $3 from the library of $4 (chosen at random; playable until end of turn, mana of any color).
 ^(.+): (.+) sieht die obersten (\d+) Karten von (.+) an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\) und die andere unter die Bibliothek\.$	$1: $2 looks at the top $3 cards of $4, exiles one face down (playable for as long as it remains exiled, mana of any color) and puts the other on the bottom of the library.
 ^(.+): (.+) sieht die obersten (\d+) Karten von (.+) an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\)\.$	$1: $2 looks at the top $3 cards of $4 and exiles one face down (playable for as long as it remains exiled, mana of any color).
