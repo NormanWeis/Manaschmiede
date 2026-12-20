@@ -1,3 +1,5 @@
+^Gravestorm: (\d+) Kopien? von (.+) \(Regel 702\.69a\)\.$	Gravestorm: $1 cop(ies) of $2 (rule 702.69a).
+^Gravestorm: (\d+) Kopien? von (.+) \(Regel 702\.69a\) – bitte selbst ausführen\.$	Gravestorm: $1 cop(ies) of $2 (rule 702.69a) – please resolve yourself.
 ^Endsegment: (.+) kehrt auf die Hand von (.+) zurück\.$	End step: $1 returns to $2's hand.
 ^(.+): Stapel \(vom Tisch für den Gegner möglichst gleichwertig geteilt\): (.+) \| (.+)\. (.+) nimmt den ersten Stapel ins Spiel, der Rest bleibt im Friedhof\.$	$1: piles (split as evenly as possible by the table for the opponent): $2 | $3. $4 puts the first pile onto the battlefield, the rest stays in the graveyard.
 ^(.+): (.+) deckt (.+) auf; (.+) kommt ins Spiel und kehrt zum Endsegment auf die Hand zurück\. Der Rest geht unter die Bibliothek\.$	$1: $2 reveals $3; $4 enters the battlefield and returns to hand at the end step. The rest goes to the bottom of the library.

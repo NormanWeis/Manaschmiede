@@ -496,6 +496,22 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 201: Stufe 101 (Gravestorm)
+FB = "Gravestorm (When you cast this spell, copy it for each permanent put into a graveyard from the battlefield this turn.)\nInvestigate."
+code, g = setup(["Island"] * 3)
+a_ = new(g, 0, "Test Bear", "bf"); b_ = new(g, 1, "Test Ogre", "bf"); new(g, 1, "Test Giant", "gy")
+with M.OT_LOCK:
+    M.ot_move(g, 0, a_, "bf", "gy"); M.ot_move(g, 1, b_, "bf", "gy")
+fb_ = new(g, 1, "Test Bolt", "hand")
+with M.OT_LOCK:
+    M.ot_cast_kw(g, 1, fb_, "Follow the Bodies", FB)
+ck(fb_.get("storm") == 2, "Gravestorm: zwei Kopien für Bär und Oger (alter Riese zählt nicht)", fb_.get("storm"))
+ck(M.ot_bot_fx_plan(g, 1, S_("Follow the Bodies"), FB) is not None, "Follow the Bodies: Text bekannt (Gravestorm-Zeile)")
+g["tn"] += 1
+with M.OT_LOCK:
+    fb_.pop("storm", None); M.ot_cast_kw(g, 1, fb_, "Follow the Bodies", FB)
+ck(not fb_.get("storm"), "Gravestorm: im nächsten Zug keine Kopien mehr")
+
 # ---- Version 199: Stufe 99 (Boneyard Parley, Aethermage's Touch)
 BP = "Exile up to five target creature cards from graveyards. An opponent separates those cards into two piles. Put all cards from the pile of your choice onto the battlefield under your control and the rest into their owners' graveyards."
 code, g = setup(["Swamp"] * 7)
