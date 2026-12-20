@@ -439,7 +439,7 @@ def check_bot(before, after):
         if mff and on_turn == nm:  # Fact or Fiction: alle aufgedeckten Karten verlassen die Bibliothek (Hand oder Friedhof)
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mff.group(1))
         if on_turn == nm and (re.match(r".+: " + re.escape(nm) + r" nimmt eine Karte auf die Hand und legt eine unter die Bibliothek\.$", text)
-                              or re.match(r".+: " + re.escape(nm) + r" schickt (?!\d+ Karten? aus dem Friedhof von ).+ ins Exil\.$", text)):  # Expressive Iteration: Hand und Exil
+                              or re.match(r".+: " + re.escape(nm) + r" schickt (?!\d+ Karten? aus dem Friedhof von )(?!.* aus dem Friedhof ins Exil\.$).+ ins Exil\.$", text)):  # Expressive Iteration: Hand und Exil
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
         if text == f"{nm} zieht eine Karte (Cycling)." and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1

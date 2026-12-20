@@ -496,6 +496,27 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 207: Stufe 107 (Retether)
+RT = "Return each Aura card from your graveyard to the battlefield. Only creatures can be enchanted this way."
+code, g = setup(["Plains"] * 4)
+og_ = new(g, 1, "Test Ogre", "bf"); a1_ = new(g, 1, "Test Aura", "gy"); a2_ = new(g, 1, "Test Aura", "gy")
+plan_run(g, S_("Retether"), RT)
+ck(a1_["id"] in Z(g, "bf") and a2_["id"] in Z(g, "bf") and a1_.get("att") == og_["id"] and a2_.get("att") == og_["id"], "Retether: beide Auren an den Oger")
+code, g = setup(["Plains"] * 4)
+new(g, 1, "Test Aura", "gy"); new(g, 1, "Test Aura", "gy")
+ck(M.ot_bot_fx_plan(g, 1, S_("Retether"), RT) is None, "Retether: ohne eigene Kreatur nicht wirken")
+
+# ---- Version 207: Kampfsprüche nicht außerhalb des Kampfes ohne Manakosten wirken
+code, g = setup(["Island"] * 6)
+rs_ = new(g, 1, "Test Bolt", "ex")
+rs_["n"] = "Response // Resurgence"
+g.setdefault("botx", {})["Response // Resurgence"] = {"type": "Instant", "text": "Response deals 5 damage to target attacking or blocking creature.", "mana": "{R/W}{R/W}", "pt": "", "loy": ""}
+new(g, 0, "Test Knight", "bf")
+g["phase"] = "main1"
+with M.OT_LOCK:
+    r_ = M.ot_free_spell(g, 1, rs_, "ex")
+ck(r_ is False and rs_["id"] in Z(g, "ex"), "ot_free_spell: Response in der Hauptphase nicht gewirkt (kein Angreifer)")
+
 # ---- Version 206: Stufe 106 (Diviner's Portent, Revivify)
 DP = "Roll a d20 and add the number of cards in your hand.\n1—14 | Draw X cards.\n15+ | Scry X, then draw X cards."
 code, g = setup(["Island"] * 6)

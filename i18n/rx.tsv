@@ -1,3 +1,4 @@
+^(.+): (.+) holt Auren aus dem Friedhof ins Spiel: (.+)\.$	$1: $2 returns Auras from the graveyard to the battlefield: $3.
 ^(.+): (.+) würfelt W20: (\d+) \+ (\d+) Handkarten = (\d+)\.$	$1: $2 rolls a d20: $3 + $4 cards in hand = $5.
 ^(.+): (.+) würfelt W20: (\d+) \+ (\d+) = (\d+); (.+) (?:kommen|kommt) ins Spiel zurück\.$	$1: $2 rolls a d20: $3 + $4 = $5; $6 return(s) to the battlefield.
 ^(.+): (.+) würfelt W20: (\d+) \+ (\d+) = (\d+); (.+) (?:kommen|kommt) auf die Hand zurück\.$	$1: $2 rolls a d20: $3 + $4 = $5; $6 return(s) to hand.
