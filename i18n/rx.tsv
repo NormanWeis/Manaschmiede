@@ -1,3 +1,8 @@
+^(.+) beendet den Zug\. Runde (\d+): (.+) hat einen Zusatzzug \(Regel 500\.7\)\. Enttappt und zieht eine Karte\.$	$1 ends the turn. Round $2: $3 takes an extra turn (rule 500.7). Untapped and drew a card.
+^(.+) beendet den Zug\. Runde (\d+): (.+) hat einen Zusatzzug \(Regel 500\.7\)\. Enttappt\. Versorgungsphase: (.+) – erst ausführen, dann ziehen\.$	$1 ends the turn. Round $2: $3 takes an extra turn (rule 500.7). Untapped. Upkeep: $4 – handle first, then draw.
+^(.+): (.+) hat nach diesem Zug einen Zusatzzug \(Regel 500\.7\)\.$	$1: $2 takes an extra turn after this one (rule 500.7).
+^(.+): (.+) deckt (.+) auf; (.+) legt (.+) in den Friedhof, der Rest kommt auf die Hand\.$	$1: $2 reveals $3; $4 puts $5 into the graveyard, the rest go to hand.
+^(.+): (.+) hat (\d+) Karten in der Bibliothek, Leben jetzt (-?\d+)\.$	$1: $2 has $3 cards in library, life now $4.
 ^(.+): (.+) übernimmt bis Zugende (.+) von (.+) \(Eile\)\.$	$1: $2 gains control of $3 from $4 until end of turn (haste).
 ^(.+): (.+) von (.+) enttappen im nächsten Enttappsritt nicht\.$	$1: $2 of $3 don't untap during the next untap step.
 ^(.+): Schaden durch Kreaturen der Gegner von (.+) wird in diesem Zug verhindert\.$	$1: damage by creatures of $2's opponents is prevented this turn.

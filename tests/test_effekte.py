@@ -497,6 +497,29 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 228: Zusatzzug, Murmurs from Beyond, Invincible Hymn
+code, g = setup(["Island"] * 5)
+r0_ = g["turn"]
+plan_run(g, S_("Time Warp"), "Target player takes an extra turn after this one.")
+ck(g.get("xturns") == [1], "Time Warp: Zusatzzug vorgemerkt", g.get("xturns"))
+M.ot_act(code, g["seats"][1]["client"], "pass", {}, 0, M.db)
+LL_ = [str(l[2]) for l in g["log"]]
+LL_ = LL_[max(k for k, t in enumerate(LL_) if t.startswith("Time Warp:")):]
+rr_ = [int(re.match(r"Computer beendet den Zug\. Runde (\d+): Computer hat einen Zusatzzug", t).group(1)) for t in LL_
+       if re.match(r"Computer beendet den Zug\. Runde (\d+): Computer hat einen Zusatzzug", t)]
+ck(len(rr_) == 1 and not g.get("xturns") and not any(t.startswith(f"Computer beendet den Zug. Runde {rr_[0]}: Mensch") for t in LL_),
+   "Time Warp: Computer ist gleich noch einmal am Zug (gleiche Runde)", (rr_, LL_))
+code, g = setup(["Island"] * 3)
+l0_ = list(g["seats"][1]["z"]["lib"][:3]); h0_ = len(Z(g, "hand"))
+plan_run(g, S_("Murmurs from Beyond"), "Reveal the top three cards of your library. An opponent chooses one of them. Put that card into your graveyard and the rest into your hand.")
+ck(len(Z(g, "hand")) == h0_ + 2 and sum(1 for x in l0_ if x in Z(g, "gy")) == 1, "Murmurs from Beyond: zwei auf die Hand, eine in den Friedhof")
+code, g = setup(["Plains"] * 8)
+g["seats"][1]["life"] = 20
+plan_run(g, S_("Invincible Hymn"), "Count the number of cards in your library. Your life total becomes that number.")
+ck(g["seats"][1]["life"] == len(g["seats"][1]["z"]["lib"]) and g["seats"][1]["life"] > 30, "Invincible Hymn: Leben = Bibliothek", g["seats"][1]["life"])
+g["seats"][1]["life"] = 90
+ck(M.ot_bot_fx_plan(g, 1, S_("Invincible Hymn"), "Count the number of cards in your library. Your life total becomes that number.") is None, "Invincible Hymn: bei viel Leben nicht")
+
 # ---- Version 227: Gamble, Grab the Reins
 code, g = setup(["Mountain"])
 h0_ = len(Z(g, "hand")); l0_ = len(g["seats"][1]["z"]["lib"])
