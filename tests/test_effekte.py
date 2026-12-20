@@ -496,6 +496,34 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 172: Stufe 72 (River's Rebuke, Whelming Wave, Iridian Maelstrom, Consign to Dust)
+RR = "Return all nonland permanents target player controls to their owner's hand."
+code, g = setup(["Island"] * 6)
+new(g, 0, "Test Bear", "bf")
+ck(plan_run(g, S_("River's Rebuke"), RR) is None, "River's Rebuke: nicht gegen einen Bären")
+for nm_ in ("Test Giant", "Test Dragon", "Test Walker"):
+    new(g, 0, nm_, "bf")
+plan_run(g, S_("River's Rebuke"), RR)
+wp_ = g["seats"][1].get("bot_wipe") or {}
+ck(wp_.get("what") == ["nonland_any"] and wp_.get("act") == "hand" and wp_.get("only") == 0, "River's Rebuke: Nichtländer des Gegners auf die Hand", wp_)
+code, g = setup(["Island"] * 4)
+plan_run(g, S_("Whelming Wave"), "Return all creatures to their owners' hands except for Krakens, Leviathans, Octopuses, and Serpents.")
+wp_ = g["seats"][1].get("bot_wipe") or {}
+be_ = new(g, 0, "Test Bear", "bf")
+ck(wp_.get("what") == ["creature_nosea"] and M.ot_wipe_hit(be_, ["creature_nosea"], g) and
+   not M.ot_wipe_hit({"t": "Creature — Kraken", "fd": False, "n": "X", "m": ""}, ["creature_nosea"], g), "Whelming Wave: alle außer Kraken & Co.", wp_.get("what"))
+code, g = setup(["Plains"] * 5)
+plan_run(g, S_("Iridian Maelstrom"), "Destroy each creature that isn't all colors.")
+wp_ = g["seats"][1].get("bot_wipe") or {}
+ck(wp_.get("what") == ["creature_n5c"] and M.ot_wipe_hit(be_, ["creature_n5c"], g) and
+   not M.ot_wipe_hit({"t": "Creature — Avatar", "fd": False, "n": "X", "m": "{W}{U}{B}{R}{G}"}, ["creature_n5c"], g), "Iridian Maelstrom: fünffarbige Kreaturen bleiben", wp_.get("what"))
+CD = "Strive — This spell costs {2}{G} more to cast for each target beyond the first.\nDestroy any number of target artifacts and/or enchantments."
+code, g = setup(["Forest"] * 3)
+ck(not M.ot_bot_fx_ok(g, 1, S_("Consign to Dust"), CD), "Consign to Dust: ohne Artefakt oder Verzauberung nicht")
+rg_ = new(g, 0, "Test Talisman", "bf")
+plan_run(g, S_("Consign to Dust"), CD)
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == rg_["id"], "Consign to Dust: ein Ziel, das Artefakt des Gegners")
+
 # ---- Version 170: Stufe 70 (Whir of Invention, Ruination, Purify the Grave, Noxious Revival)
 WI = "Improvise\nSearch your library for an artifact card with mana value X or less, put it onto the battlefield, then shuffle."
 code, g = setup(["Island"] * 6)
