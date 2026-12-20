@@ -496,6 +496,17 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 208: Stufe 108 (Volcanic Offering)
+VO = "Destroy target nonbasic land you don't control and target nonbasic land of an opponent's choice you don't control.\nVolcanic Offering deals 7 damage to target creature you don't control and 7 damage to target creature of an opponent's choice you don't control."
+code, g = setup(["Mountain"] * 5)
+kn_ = new(g, 0, "Test Knight", "bf"); be_ = new(g, 0, "Test Bear", "bf"); sh_ = new(g, 0, "Test Shockland", "bf"); new(g, 0, "Plains", "bf")
+plan_run(g, S_("Volcanic Offering"), VO)
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("target") == kn_["id"] and set(td_.get("rest") or []) == {be_["id"], sh_["id"]}, "Volcanic Offering: Ritter (Computer), Bär (für den Gegner), Shockland; Plains (Standardland) nicht", td_)
+code, g = setup(["Mountain"] * 5)
+new(g, 0, "Test Elf", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Volcanic Offering"), VO) is None, "Volcanic Offering: gegen einen Elfen nicht wirken")
+
 # ---- Version 207: Stufe 107 (Retether)
 RT = "Return each Aura card from your graveyard to the battlefield. Only creatures can be enchanted this way."
 code, g = setup(["Plains"] * 4)
