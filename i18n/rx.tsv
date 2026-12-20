@@ -1,3 +1,6 @@
+^(.+): Die Gegner von (.+) können in diesem Zug keine Zauber wirken \(bitte beachten\)\.$	$1: $2's opponents can't cast spells this turn (please observe).
+^(.+): 5 Schaden an (.+) \(zufällig gewählt\), Leben (-?\d+)\.$	$1: 5 damage to $2 (chosen at random), life $3.
+^(.+): Jeder andere Spieler darf eine Karte ziehen; für jede so gezogene Karte bitte 5 Schaden an einen zufälligen Gegner von (.+) selbst ausführen\.$	$1: Each other player may draw a card; for each card drawn this way, please deal 5 damage to a random opponent of $2 yourself.
 ^(.+): (\d+) Kampfschaden von (.+)en Quellen verhindert \((.*)\)\.$	$1: $2 combat damage from $3 sources prevented ($4).
 ^(.+): (.+) wählt (.+); Schaden von Quellen dieser Farbe wird in diesem Zug verhindert\.$	$1: $2 chooses $3; damage from sources of that color is prevented this turn.
 ^(.+): (.+) erzeugt einen Spielstein als Kopie von (.+) \(Regel 707\.2\); er wird zu Beginn des nächsten Endsegments ins Exil gelegt\.$	$1: $2 creates a token copy of $3 (rule 707.2); it is exiled at the beginning of the next end step.

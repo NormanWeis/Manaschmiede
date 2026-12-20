@@ -94,6 +94,7 @@ CARDS = [
     ("Test Scrying", "{X}{B}", "Instant", "As an additional cost to cast this spell, exile X cards from your graveyard.\nYou draw X cards and you lose X life.", "B", ""),
     ("Test Strands", "{2}{W}", "Instant", "Prevent all damage that sources of the color of your choice would deal this turn.\nFlashback—Tap an untapped white creature you control.", "W", ""),
     ("Test Nemesis", "{4}{B}{B}", "Instant — Trap", "If a white creature is attacking, you may pay {B}{B} rather than pay this spell's mana cost.\nExile target attacking creature. Create a token that's a copy of that creature. Exile it at the beginning of the next end step.", "B", ""),
+    ("Test Mandate", "{1}{W}", "Instant", "Cast this spell only during combat.\nYour opponents can't cast spells this turn.\nEnd the combat phase.", "W", ""),
     ("Test Darkness", "{B}", "Instant", "Prevent all combat damage that would be dealt this turn.", "B", ""),
     ("Test Counterflux", "{U}{U}{R}", "Instant", "This spell can't be countered.\nCounter target spell you don't control.\nOverload {1}{U}{U}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")", "UR", ""),
     ("Test River Pull", "{U}{U}", "Instant", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nCounter target creature spell. If the gift was promised, instead counter target spell.", "U", ""),

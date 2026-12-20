@@ -497,6 +497,12 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 234: Explosion of Riches
+code, g = setup(["Mountain"] * 6)
+h0_ = len(Z(g, "hand")); l0_ = g["seats"][0]["life"]
+plan_run(g, S_("Explosion of Riches"), "Draw a card, then each other player may draw a card. Whenever a card is drawn this way, Explosion of Riches deals 5 damage to target opponent chosen at random from among your opponents.")
+ck(len(Z(g, "hand")) == h0_ + 1 and g["seats"][0]["life"] == l0_ - 5, "Explosion of Riches: eine Karte, 5 Schaden am Gegner", (len(Z(g, "hand")) - h0_, l0_ - g["seats"][0]["life"]))
+
 # ---- Version 231: Harvest Season
 HS_ = "Search your library for up to X basic land cards, where X is the number of tapped creatures you control, put those cards onto the battlefield tapped, then shuffle."
 code, g = setup(["Forest"] * 3)

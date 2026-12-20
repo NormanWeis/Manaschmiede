@@ -1034,6 +1034,17 @@ settle(g, code)
 L = logs(g, 25)
 ck(g["seats"][1]["life"] == 13 and card(g, 1, "Test Chant", "gy") is not None, "Chant of Vitu-Ghazi: 7 Schaden verhindert, 7 Leben", (g["seats"][1]["life"], L[-6:]))
 
+code, g = table()  # Version 234: Mandate of Peace – Kampfphase endet, kein Schaden
+setup(g, 1, bf=["Plains", "Plains"])
+extra(g, 1, "Test Mandate", "Instant", "{1}{W}")
+g["seats"][1]["life"] = 6
+setup(g, 0, bf=["Test Brute", "Test Ogre"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3))])
+settle(g, code)
+L = logs(g, 25)
+ck(g["seats"][1]["life"] == 6 and card(g, 1, "Test Mandate", "gy") is not None and any("beendet die Kampfphase" in str(l) for l in L)
+   and any("keine Zauber wirken" in str(l) for l in L), "Mandate of Peace: Kampfphase beendet", (g["seats"][1]["life"], L[-6:]))
+
 code, g = table()  # Version 233: Prismatic Strands – Rot gewählt, beide roten Angreifer verursachen keinen Schaden
 setup(g, 1, bf=["Plains", "Plains", "Plains"])
 extra(g, 1, "Test Strands", "Instant", "{2}{W}")
