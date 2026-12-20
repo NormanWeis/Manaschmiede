@@ -496,6 +496,23 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 194: Stufe 94 (Genesis Wave, Genesis Ultimatum, Wakanda Forever!)
+code, g = setup(["Forest"] * 7)
+gi_ = new(g, 1, "Test Giant", "lib"); bo_ = new(g, 1, "Test Bolt", "lib"); be_ = new(g, 1, "Test Bear", "lib"); fo_ = new(g, 1, "Forest", "lib")
+c_ = S_("Genesis Wave", "{X}{G}{G}{G}"); c_["xv"] = 4
+plan_run(g, c_, "Reveal the top X cards of your library. You may put any number of permanent cards with mana value X or less from among them onto the battlefield. Then put all cards revealed this way that weren't put onto the battlefield into your graveyard.")
+ck(be_["id"] in Z(g, "bf") and fo_["id"] in Z(g, "bf") and gi_["id"] in Z(g, "gy") and bo_["id"] in Z(g, "gy"),
+   "Genesis Wave X=4: Bär und Wald ins Spiel, Riese (Manawert 6) und Blitz in den Friedhof")
+code, g = setup(["Forest"] * 7)
+gi_ = new(g, 1, "Test Giant", "lib"); bo_ = new(g, 1, "Test Bolt", "lib")
+plan_run(g, S_("Genesis Ultimatum"), "Look at the top five cards of your library. Put any number of permanent cards from among them onto the battlefield and the rest into your hand. Exile Genesis Ultimatum.")
+ck(gi_["id"] in Z(g, "bf") and bo_["id"] in Z(g, "hand"), "Genesis Ultimatum: Riese ins Spiel, Blitz auf die Hand")
+code, g = setup(["Forest"] * 6)
+gi_ = new(g, 1, "Test Giant", "lib"); be_ = new(g, 1, "Test Bear", "lib"); bo_ = new(g, 1, "Test Bolt", "lib")
+plan_run(g, S_("Wakanda Forever!"), "Reveal the top six cards of your library. You may put a permanent card from among them onto the battlefield with an indestructible counter on it. You may put a permanent card from among them into your hand. Put the rest into your graveyard.")
+ck(gi_["id"] in Z(g, "bf") and M.ot_bot_has(g, gi_, "Indestructible") and bo_["id"] in Z(g, "gy") and (be_["id"] in Z(g, "hand") or be_["id"] in Z(g, "gy")),
+   "Wakanda Forever!: Riese mit Unzerstörbar-Marke ins Spiel, Blitz in den Friedhof")
+
 # ---- Version 193: Stufe 93 (Discover)
 code, g = setup(["Mountain"] * 5)
 be_ = new(g, 1, "Test Bear", "lib"); fo_ = new(g, 1, "Forest", "lib"); gi_ = new(g, 1, "Test Giant", "lib")

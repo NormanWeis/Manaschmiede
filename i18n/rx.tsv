@@ -1,3 +1,4 @@
+^(.+): (.+) deckt (\d+) Karten? auf; ins Spiel: (.+?)( \(mit Unzerstörbar-Marke\))?(?:; auf die Hand: (\d+) Karten?)?(?:; in den Friedhof: (\d+))?\.$	$1: $2 reveals $3 card(s); onto the battlefield: $4$5; into hand: $6; into the graveyard: $7.
 ^(.+): Discover (\d+) – (.+) legt (\d+) Karten? ins Exil und wirkt (.+) ohne Manakosten \(Regel 701\.57a\)\.$	$1: Discover $2 – $3 exiles $4 card(s) and casts $5 without paying its mana cost (rule 701.57a).
 ^(.+): Discover (\d+) – (.+) legt (\d+) Karten? ins Exil und nimmt (.+) auf die Hand \(Regel 701\.57a\)\.$	$1: Discover $2 – $3 exiles $4 card(s) and puts $5 into their hand (rule 701.57a).
 ^(.+): Discover (\d+) – (.+) legt (\d+) Karten? ins Exil und findet keine passende Karte \(Regel 701\.57a\)\.$	$1: Discover $2 – $3 exiles $4 card(s) and finds no fitting card (rule 701.57a).
