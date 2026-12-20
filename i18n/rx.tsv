@@ -1,3 +1,5 @@
+^(.+): (.+) tappt (.+) von (.+); sie enttappen? im nächsten Enttappsritt nicht\.$	$1: $2 taps $3 of $4; they don't untap during the next untap step.
+^(.+) von (.+) (?:bleiben|bleibt) getappt \(enttappt in diesem Zug nicht\)\.$	$1 of $2 stay(s) tapped (doesn't untap this turn).
 ^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel \(mit Lebensverknüpfungsmarke\)\.$	$1: $2 puts $3 from the graveyard onto the battlefield (with a lifelink counter).
 ^(.+): (.+) holt (\d+) Artefakte und Verzauberungen aus dem Friedhof ins Spiel \((.+)\); Auren bleiben im Friedhof \(nicht umgesetzt\)\.$	$1: $2 returns $3 artifacts and enchantments from the graveyard to the battlefield ($4); Auras stay in the graveyard (not implemented).
 ^(.+): (.+) (?:bekommen|bekommt) -(\d+)/-(\d+) bis zum Ende des Zuges\.$	$1: $2 get(s) -$3/-$4 until end of turn.

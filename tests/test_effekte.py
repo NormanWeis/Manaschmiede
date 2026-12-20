@@ -496,6 +496,41 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 220: Landsuche-Varianten, Kaya's Wrath, Sleep of the Dead, Sleep
+code, g = setup(["Forest"] * 3)
+for t_ in ("Search your library for a basic land card, reveal that card, put it into your hand, then shuffle.",
+           "Search your library for a Plains, Island, Swamp, Mountain, or Forest card and put that card onto the battlefield. Then shuffle.",
+           "Search your library for up to two basic land cards and/or Desert cards, put them onto the battlefield tapped, then shuffle."):
+    ck(M.ot_bot_fx_plan(g, 1, S_("Test Land Search"), t_) is not None, "Landsuche erkannt", t_[:60])
+code, g = setup(["Island"] * 5)  # Fund aus Testrunde 219: keine Kopie eines 0/0-Spielsteins (Orc Army)
+g.setdefault("botx", {})["Orc Army 0/0"] = {"type": "Token Creature — Orc Army", "text": "", "mana": "", "pt": "0/0", "loy": "", "col": "B"}
+oa_ = M.ot_newcard(g, 1, {"name": "Orc Army 0/0", "type": "Token Creature — Orc Army"}, tok=True, etb=0); g["seats"][1]["z"]["bf"].append(oa_); g["cards"][oa_]["cnt"] = 4
+ck(M.ot_bot_fx_plan(g, 1, S_("Quantum Misalignment"), "Create a token that's a copy of target creature you control, except it isn't legendary.") is None,
+   "Quantum Misalignment: keine Kopie einer 0/0-Armee")
+code, g = setup(["Plains"] * 4)
+new(g, 1, "Test Bear", "bf"); new(g, 1, "Test Elf", "bf"); new(g, 0, "Test Giant", "bf"); l0_ = g["seats"][1]["life"]
+plan_run(g, S_("Kaya's Wrath"), "Destroy all creatures. You gain life equal to the number of creatures you controlled that were destroyed this way.")
+ck(g["seats"][1]["life"] == l0_ + 2, "Kaya's Wrath: 2 eigene Kreaturen -> 2 Leben", g["seats"][1]["life"] - l0_)
+code, g = setup(["Island"] * 2)
+gi_ = new(g, 0, "Test Giant", "bf"); new(g, 0, "Test Elf", "bf")
+plan_run(g, S_("Sleep of the Dead"), "Tap target creature. It doesn't untap during its controller's next untap step.")
+ck(gi_.get("tap") and gi_.get("nountap"), "Sleep of the Dead: Riese getappt und eingefroren")
+act(code, "phase", p="end")
+for _ in range(3):
+    if g["active"] == 0:
+        break
+    M.ot_act(code, g["seats"][1]["client"], "pass", {}, 0, M.db)
+ck(g["active"] == 0 and gi_.get("tap") and not gi_.get("nountap"), "Sleep of the Dead: Riese enttappt im nächsten Zug nicht",
+   (g["active"], gi_.get("tap"), [l[2] for l in g["log"][-4:]]))
+code, g = setup(["Island"] * 4)
+g["phase"] = "main2"
+new(g, 0, "Test Giant", "bf"); new(g, 0, "Test Ogre", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Sleep"), "Tap all creatures target player controls. Those creatures don't untap during that player's next untap step.") is None,
+   "Sleep: nach dem Kampf nicht")
+g["phase"] = "main1"
+plan_run(g, S_("Sleep"), "Tap all creatures target player controls. Those creatures don't untap during that player's next untap step.")
+ck(all(g["cards"][x].get("nountap") for x in H(g, "bf") if "Creature" in g["cards"][x]["t"]), "Sleep: alle Kreaturen des Gegners eingefroren")
+
 # ---- Version 219: Unbreakable Bond, Redress Fate, Yuna's Decision
 code, g = setup(["Swamp"] * 5)
 ck(M.ot_bot_fx_plan(g, 1, S_("Unbreakable Bond"), "Return target creature card from your graveyard to the battlefield with a lifelink counter on it.") is None,
