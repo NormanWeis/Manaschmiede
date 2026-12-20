@@ -496,6 +496,21 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 223: Mob Rule
+code, g = setup(["Swamp", "Forest"])
+new(g, 0, "Test Shockland", "bf"); new(g, 0, "Test Bear", "bf"); ri_ = new(g, 0, "Test Ring", "bf"); new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Witherbloom Command"), "Destroy target noncreature, nonland permanent with mana value 2 or less.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("target") == ri_["id"], "Witherbloom Command: Ring zerstören, kein Land und keine Kreatur", td_)
+code, g = setup(["Mountain"] * 6)
+gi_ = new(g, 0, "Test Giant", "bf"); el_ = new(g, 0, "Test Elf", "bf")
+ck(M.ot_fx_modal(g, 1, S_("Mob Rule"), "Choose one —\n• Gain control of all creatures with power 4 or greater until end of turn. Untap those creatures. They gain haste until end of turn.\n• Gain control of all creatures with power 3 or less until end of turn. Untap those creatures. They gain haste until end of turn.") is not None,
+   "Mob Rule: ein Modus wird gewählt")
+plan_run(g, S_("Mob Rule"), "Gain control of all creatures with power 4 or greater until end of turn. Untap those creatures. They gain haste until end of turn.")
+ck(gi_["id"] in Z(g, "bf") and el_["id"] in H(g, "bf") and "Haste" in (gi_.get("eot") or {}).get("kw", []), "Mob Rule: Riese übernommen, Elf bleibt")
+ck(M.ot_bot_fx_plan(g, 1, S_("Mob Rule"), "Gain control of all creatures with power 3 or less until end of turn. Untap those creatures. They gain haste until end of turn.") is None,
+   "Mob Rule: kleine Kreaturen (zusammen Stärke 1) lohnen nicht")
+
 # ---- Version 221: Nameless Inversion, Fall of the Hammer, Gild, Temur Charm, Growth Spasm
 code, g = setup(["Swamp"] * 2)
 kn_ = new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Knight", "bf")

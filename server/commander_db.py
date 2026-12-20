@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 223: Effektsprache Stufe 123: Kontrolle über alle Kreaturen mit Stärke N oder mehr/weniger bis Zugende (Mob Rule, nur vor dem eigenen Angriff und ab zusammen Stärke 6) und Ziel „noncreature, nonland permanent“ (Witherbloom Command).
 Version 222: Effektsprache Stufe 122: Zusatzkosten „discard two cards“ (zwei schwächste Handkarten, ab drei anderen), „discard a land card“ (mit genug Ländern) und „sacrifice a creature“ mit Ziehen nach der Stärke der geopferten Kreatur (günstige Kreatur mit Stärke ab 3; Momentous Fall zusätzlich Leben nach Widerstandskraft).
 Version 221: Effektsprache Stufe 121: +N/-N mit „loses all creature types“ (Nameless Inversion), Schaden nach Stärke an „another target creature“ (Fall of the Hammer), Gold-Spielsteine (Gild; wie Schätze zum Bezahlen opferbar), +1/+1 und Kampf (Temur Charm), einzelner Eldrazi-Spawn/Scion mit Manafähigkeit (Growth Spasm).
 Version 220: Effektsprache Stufe 120: Einfrieren („doesn't untap during its controller's next untap step“) für Sleep und Sleep of the Dead (nur vor dem eigenen Angriff), Lebensgewinn bei Kaya's Wrath, Landsuche-Varianten (Sprouting Vines, Spoils of Victory, Map the Frontier). Funde aus Testrunde 219: keine Kopie von 0/0-Spielsteinen (Orc Army), keine Furcht für Verteidiger; Prüfprogramm meldet Schildmarke und Partieende nicht mehr als Regelverstoß.
@@ -492,7 +493,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "222"
+APP_VERSION = "223"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7214,7 +7215,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 222)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 223)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8370,7 +8371,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='222';
+const PAGE_VERSION='223';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -15205,6 +15206,10 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
     hand_ = [y for y in z["hand"] if y != c.get("id")]
     gyty_ = {w for y in z["gy"] for w in re.findall(r"\b(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Land|Planeswalker|Sorcery)\b", ot_front(g["cards"][y]["t"]))}
     oppl_ = [g["seats"][k]["life"] for k in opp]
+    # ---- Version 223: Stufe 123 (Mob Rule, Witherbloom Command)
+    text = re.sub(r"(?i)\btarget noncreature, nonland permanent\b", "target noncreature nonland permanent", text)
+    text = re.sub(r"(?i)\bGain control of all creatures with power (\d+) or (greater|less) until end of turn\. Untap those creatures\. They gain haste until end of turn\.",
+                  r"Borrow all creatures power \2 \1.", text)
     # ---- Version 222: Stufe 122 (Life's Legacy, Momentous Fall): Stärke der geopferten Kreatur (beim Planen die voraussichtlich geopferte)
     m_ = re.search(r"(?i)\b(?:You )?draw cards equal to the sacrificed creature's power(?:, then you gain life equal to its toughness)?\.", text)
     if m_:
@@ -18010,18 +18015,25 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                 ot_touch(g, f"{src}: {nm} wählt die Farbe {COLOR_DE.get(col_, col_)}.", j)
                 s["bot_wipe"] = {"what": ["col" + col_], "act": "hand", "src": src, "foes": False}
             steps.append(f); continue
-        if q == "borrow all creatures":  # Insurrection (Version 191): alle Kreaturen aller Spieler enttappen und bis Zugende übernehmen
+        mb_ = re.fullmatch(r"borrow all creatures(?: power (greater|less) (\d+))?", q)
+        if mb_:  # Insurrection (Version 191): alle Kreaturen aller Spieler enttappen und bis Zugende übernehmen; Mob Rule (Version 223): nach Stärke
             if g["active"] != j or g["phase"] not in ("upkeep", "draw", "main1"):
                 return None
-            pw_ = sum(ot_bot_pt(g, g["cards"][x])[0] for k in opp for x in g["seats"][k]["z"]["bf"] if "Creature" in ot_front(g["cards"][x]["t"]))
+            def okp_(y, mb_=mb_):
+                if not mb_.group(1):
+                    return True
+                p_ = ot_bot_pt(g, y)[0]
+                return p_ >= int(mb_.group(2)) if mb_.group(1) == "greater" else p_ <= int(mb_.group(2))
+            pw_ = sum(ot_bot_pt(g, g["cards"][x])[0] for k in opp for x in g["seats"][k]["z"]["bf"]
+                      if "Creature" in ot_front(g["cards"][x]["t"]) and okp_(g["cards"][x]))
             if pw_ < 6:
                 return None
-            def f():
+            def f(okp_=okp_):
                 got = []
                 for k_ in opp:
                     for x in list(g["seats"][k_]["z"]["bf"]):
                         y = g["cards"][x]
-                        if "Creature" not in ot_front(y["t"]) and not y["fd"]:
+                        if ("Creature" not in ot_front(y["t"]) and not y["fd"]) or not okp_(y):
                             continue
                         g["seats"][k_]["z"]["bf"].remove(x)
                         z["bf"].append(x)
@@ -18031,7 +18043,7 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                         got.append(y["n"] if not y["fd"] else "Verdeckte Karte")
                 for x in z["bf"]:
                     y = g["cards"][x]
-                    if "Creature" in ot_front(y["t"]) or y["fd"]:
+                    if ("Creature" in ot_front(y["t"]) or y["fd"]) and okp_(y):
                         y["tap"] = False
                         e = y.setdefault("eot", {"p": 0, "t": 0, "kw": []})
                         e["kw"] = list(dict.fromkeys(e["kw"] + ["Haste"]))
@@ -19968,9 +19980,10 @@ OT_KIND = {"creature": lambda t: "Creature" in t, "nonartifact creature": lambda
            "creature or enchantment": lambda t: "Creature" in t or "Enchantment" in t,
            "artifact or creature": lambda t: "Artifact" in t or "Creature" in t,
            "noncreature permanent": lambda t: "Creature" not in t, "land": lambda t: "Land" in t,
+           "noncreature nonland permanent": lambda t: "Creature" not in t and not otland_type(t),  # Witherbloom Command (Version 223)
            "nonbasic land": lambda t: "Land" in t and "Basic" not in t}
 OT_KINDS_RX = ("artifact, creature, or planeswalker|artifact, creature, or enchantment|artifact, enchantment, or planeswalker|"
-               "nonartifact creature|creature or vehicle|creature or planeswalker|creature or enchantment|artifact or creature|noncreature permanent|nonbasic land|land|"
+               "nonartifact creature|creature or vehicle|creature or planeswalker|creature or enchantment|artifact or creature|noncreature nonland permanent|noncreature permanent|nonbasic land|land|"
                "attacking creature|attacking or blocking creature|creature|nonland permanent|artifact or enchantment|artifact|enchantment|planeswalker|permanent")
 
 
