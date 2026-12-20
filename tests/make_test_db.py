@@ -85,6 +85,7 @@ CARDS = [
     ("Test Everybody", "{1}{W}", "Instant", "All creatures gain hexproof and indestructible until end of turn. Players gain hexproof until end of turn. Players can't lose life this turn and players can't lose the game or win the game this turn.", "W", ""),
     ("Test Bequest", "{1}{G}", "Sorcery", "As an additional cost to cast this spell, sacrifice a creature. Draw cards equal to the sacrificed creature's power.", "G", ""),
     ("Test Reunion", "{1}{R}", "Sorcery", "As an additional cost to cast this spell, discard two cards. Draw three cards.", "R", ""),
+    ("Test Assault", "{2}{R}{R}", "Sorcery", "Untap all creatures that attacked this turn. After this main phase, there is an additional combat phase followed by an additional main phase.", "R", ""),
     ("Test Darkness", "{B}", "Instant", "Prevent all combat damage that would be dealt this turn.", "B", ""),
     ("Test Counterflux", "{U}{U}{R}", "Instant", "This spell can't be countered.\nCounter target spell you don't control.\nOverload {1}{U}{U}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")", "UR", ""),
     ("Test River Pull", "{U}{U}", "Instant", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nCounter target creature spell. If the gift was promised, instead counter target spell.", "U", ""),

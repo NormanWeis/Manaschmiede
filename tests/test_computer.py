@@ -1034,6 +1034,17 @@ settle(g, code)
 L = logs(g, 25)
 ck(g["seats"][1]["life"] == 13 and card(g, 1, "Test Chant", "gy") is not None, "Chant of Vitu-Ghazi: 7 Schaden verhindert, 7 Leben", (g["seats"][1]["life"], L[-6:]))
 
+code, g = table()  # Version 225: Relentless Assault – Angriff, in Hauptphase 2 enttappen, zweiter Angriff
+setup(g, 1, bf=["Mountain", "Mountain", "Plains", "Plains", "Test Ogre"])
+extra(g, 1, "Test Assault", "Sorcery", "{2}{R}{R}")
+l0 = g["seats"][0]["life"]
+bot_turn(g, code)
+settle(g, code)
+L = logs(g, 40)
+na_ = sum(1 for l in L if str(l).startswith("Computer greift Mensch an"))
+ck(card(g, 1, "Test Assault", "gy") is not None and na_ == 2 and g["seats"][0]["life"] == l0 - 6,
+   "Relentless Assault: zwei Angriffe mit dem Oger", (na_, l0 - g["seats"][0]["life"], L[-12:]))
+
 code, g = table()  # Version 222: Life's Legacy – Oger (3/3) opfern, 3 Karten ziehen
 setup(g, 1, bf=["Forest", "Forest", "Test Ogre"])
 extra(g, 1, "Test Bequest", "Sorcery", "{1}{G}")

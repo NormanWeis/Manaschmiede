@@ -1,3 +1,4 @@
+^(.+): Nach dieser Hauptphase folgt eine zusätzliche Kampfphase mit einer weiteren Hauptphase \(Regel 500\.8\)\.$	$1: after this main phase there is an additional combat phase followed by an additional main phase (rule 500.8).
 ^(.+): (.+) tappt (.+) von (.+); sie enttappen? im nächsten Enttappsritt nicht\.$	$1: $2 taps $3 of $4; they don't untap during the next untap step.
 ^(.+) von (.+) (?:bleiben|bleibt) getappt \(enttappt in diesem Zug nicht\)\.$	$1 of $2 stay(s) tapped (doesn't untap this turn).
 ^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel \(mit Lebensverknüpfungsmarke\)\.$	$1: $2 puts $3 from the graveyard onto the battlefield (with a lifelink counter).
