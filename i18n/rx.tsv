@@ -1,3 +1,5 @@
+^(.+): (.+) hat keine Kreatur zu opfern und verliert (\d+) Leben \(die Hälfte, aufgerundet\), Leben (-?\d+)\.$	$1: $2 has no creature to sacrifice and loses $3 life (half, rounded up), life $4.
+^(.+): 1 Schaden an (.+) \(bis Zugende als -0/-1 vermerkt\); (.+) erhält Trampelschaden bis zum Ende des Zuges\.$	$1: 1 damage to $2 (noted as -0/-1 until end of turn); $3 gains trample until end of turn.
 ^(.+) beendet den Zug\. Runde (\d+): (.+) hat einen Zusatzzug \(Regel 500\.7\)\. Enttappt und zieht eine Karte\.$	$1 ends the turn. Round $2: $3 takes an extra turn (rule 500.7). Untapped and drew a card.
 ^(.+) beendet den Zug\. Runde (\d+): (.+) hat einen Zusatzzug \(Regel 500\.7\)\. Enttappt\. Versorgungsphase: (.+) – erst ausführen, dann ziehen\.$	$1 ends the turn. Round $2: $3 takes an extra turn (rule 500.7). Untapped. Upkeep: $4 – handle first, then draw.
 ^(.+): (.+) hat nach diesem Zug einen Zusatzzug \(Regel 500\.7\)\.$	$1: $2 takes an extra turn after this one (rule 500.7).

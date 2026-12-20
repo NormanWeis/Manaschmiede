@@ -497,6 +497,19 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 229: Skull Storm, Rile
+code, g = setup(["Swamp"] * 9)
+for x in list(g["seats"][0]["z"]["bf"]):
+    if "Creature" in g["cards"][x]["t"]:
+        g["seats"][0]["z"]["bf"].remove(x)
+g["seats"][0]["life"] = 31
+plan_run(g, S_("Skull Storm"), "Each opponent sacrifices a creature of their choice. Each opponent who can't loses half their life, rounded up.")
+ck(g["seats"][0]["life"] == 15, "Skull Storm: ohne Kreatur 16 von 31 Leben verloren", g["seats"][0]["life"])
+code, g = setup(["Mountain"])
+gi_ = new(g, 1, "Test Giant", "bf"); el_ = new(g, 1, "Test Elf", "bf")
+plan_run(g, S_("Rile"), "Rile deals 1 damage to target creature you control. That creature gains trample until end of turn. Draw a card.")
+ck("Trample" in (gi_.get("eot") or {}).get("kw", []) and not el_.get("eot"), "Rile: Riese bekommt Trampelschaden, nicht der 1/1-Elf")
+
 # ---- Version 228: Zusatzzug, Murmurs from Beyond, Invincible Hymn
 code, g = setup(["Island"] * 5)
 r0_ = g["turn"]
