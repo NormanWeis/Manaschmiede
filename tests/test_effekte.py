@@ -496,6 +496,25 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 216: Kopien von Artefakten (Echo Storm, Saheeli's Artistry), Quantum Misalignment
+code, g = setup(["Island"] * 6)
+new(g, 0, "Test Ring", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Echo Storm"), "Create a token that's a copy of target artifact.") is None, "Echo Storm: Manawert-1-Artefakt lohnt nicht")
+new(g, 0, "Test Talisman", "bf")
+plan_run(g, S_("Echo Storm"), "Create a token that's a copy of target artifact.")
+tk_ = g["cards"][Z(g, "bf")[-1]]
+ck(tk_["n"] == "Test Talisman" and tk_.get("tok"), "Echo Storm: Spielstein-Kopie des gegnerischen Talismans")
+code, g = setup(["Island"] * 6)
+og_ = new(g, 1, "Test Ogre", "bf"); og_["t"] = "Legendary Creature — Ogre"
+plan_run(g, S_("Quantum Misalignment"), "Create a token that's a copy of target creature you control, except it isn't legendary.")
+tk_ = g["cards"][Z(g, "bf")[-1]]
+ck(tk_["n"] == "Test Ogre" and tk_.get("tok") and "Legendary" not in tk_["t"], "Quantum Misalignment: nicht-legendäre Kopie des legendären Ogers", tk_["t"])
+code, g = setup(["Island"] * 6)
+new(g, 0, "Test Knight", "bf")
+plan_run(g, S_("Saheeli's Artistry"), "Create a token that's a copy of target creature, except it's an artifact in addition to its other types.")
+tk_ = g["cards"][Z(g, "bf")[-1]]
+ck(tk_["n"] == "Test Knight" and tk_["t"].startswith("Artifact "), "Saheeli's Artistry: Ritter-Kopie ist zusätzlich ein Artefakt", tk_["t"])
+
 # ---- Version 215: Profane Command, Heliod's Intervention
 code, g = setup(["Swamp"] * 6)
 og_ = new(g, 1, "Test Ogre", "gy"); gi_ = new(g, 1, "Test Giant", "gy")

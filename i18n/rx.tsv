@@ -1,3 +1,4 @@
+^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel\.$	$1: $2 puts $3 from the graveyard onto the battlefield.
 ^(.+): (.+) (?:erhalten|erhält) Furcht bis zum Ende des Zuges\.$	$1: $2 gain(s) fear until end of turn.
 ^(.+): (.+) schickt alle Friedhöfe ins Exil \((\d+) Karten\)\.$	$1: $2 exiles all graveyards ($3 cards).
 ^(.+): Jeder Gegner von (.+) verliert alle Marken\.$	$1: each opponent of $2 loses all counters.
