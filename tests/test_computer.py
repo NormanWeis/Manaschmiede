@@ -594,6 +594,16 @@ settle(g, code)
 L = logs(g, 30)
 ck(card(g, 1, "Test Ogre") is not None and card(g, 1, "Test Knight") is not None and card(g, 1, "Test Knight")["cnt"] == 3,
    "Mutational Advantage: Oger und Ritter mit Marken überleben, Proliferate", L[-10:])
+# Version 202: Everybody Lives! als Antwort auf eine Massenentfernung
+code, g = table()
+next(g["cards"][x] for x in g["seats"][1]["z"]["lib"] if g["cards"][x]["n"] == "Plains").update(n="Test Everybody", t="Instant", m="{1}{W}")
+setup(g, 1, hand=["Test Everybody"], bf=["Plains", "Plains", "Test Ogre", "Test Knight"])
+setup(g, 0, hand=["Test Wrath"], bf=["Plains"] * 4)
+act(code, "play", id=card(g, 0, "Test Wrath", "hand")["id"], pay=[])
+settle(g, code)
+L = logs(g, 30)
+ck(card(g, 1, "Test Ogre") is not None and card(g, 1, "Test Knight") is not None and
+   any("kein Spieler kann in diesem Zug Leben verlieren" in l for l in L), "Everybody Lives!: Oger und Ritter überleben Test Wrath", L[-10:])
 ck(M.ot_counter_norm("Gift a card\nCounter target creature spell. If the gift was promised, instead counter target spell.") == "Counter target creature spell.",
    "Long River's Pull: ohne Geschenk nur Kreaturenzauber")
 

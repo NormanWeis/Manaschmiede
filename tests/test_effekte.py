@@ -496,6 +496,21 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 202: Stufe 102 (Reverse the Sands, Everybody Lives!)
+RS = "Redistribute any number of players' life totals."
+code, g = setup(["Plains"] * 8)
+g["seats"][1]["life"], g["seats"][0]["life"] = 12, 38
+plan_run(g, S_("Reverse the Sands"), RS)
+ck(g["seats"][1]["life"] == 38 and g["seats"][0]["life"] == 12, "Reverse the Sands: Computer tauscht 12 gegen 38")
+code, g = setup(["Plains"] * 8)
+g["seats"][1]["life"], g["seats"][0]["life"] = 30, 35
+ck(M.ot_bot_fx_plan(g, 1, S_("Reverse the Sands"), RS) is None, "Reverse the Sands: bei kleinem Unterschied nicht wirken")
+code, g = setup(["Plains"] * 2)
+g["seats"][0]["nolife"] = True
+with M.OT_LOCK:
+    M.ot_lose(g["seats"][0], 5); M.ot_lose(g["seats"][0], -3)
+ck(g["seats"][0]["life"] == 43, "Everybody Lives!: kein Lebensverlust, Lebensgewinn bleibt möglich", g["seats"][0]["life"])
+
 # ---- Version 201: Stufe 101 (Gravestorm)
 FB = "Gravestorm (When you cast this spell, copy it for each permanent put into a graveyard from the battlefield this turn.)\nInvestigate."
 code, g = setup(["Island"] * 3)

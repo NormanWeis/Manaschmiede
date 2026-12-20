@@ -1,3 +1,5 @@
+^(.+): (.+) tauscht die Lebenssumme mit (.+): (.+) (-?\d+), (.+) (-?\d+)\.$	$1: $2 exchanges life totals with $3: $4 $5, $6 $7.
+^(.+): Alle Kreaturen sind bis Zugende fluchsicher und unzerstörbar; kein Spieler kann in diesem Zug Leben verlieren\.$	$1: All creatures have hexproof and indestructible until end of turn; no player can lose life this turn.
 ^Gravestorm: (\d+) Kopien? von (.+) \(Regel 702\.69a\)\.$	Gravestorm: $1 cop(ies) of $2 (rule 702.69a).
 ^Gravestorm: (\d+) Kopien? von (.+) \(Regel 702\.69a\) – bitte selbst ausführen\.$	Gravestorm: $1 cop(ies) of $2 (rule 702.69a) – please resolve yourself.
 ^Endsegment: (.+) kehrt auf die Hand von (.+) zurück\.$	End step: $1 returns to $2's hand.
