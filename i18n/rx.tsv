@@ -1,3 +1,7 @@
+^(.+) erhält den Segen der Stadt \(zehn bleibende Karten, Regel 702\.131b\)\.$	$1 gets the city's blessing (ten permanents, rule 702.131b).
+^(.+): kein Segen der Stadt, keine Wirkung\.$	$1: no city's blessing, no effect.
+^(.+): (.+) zeigt (.+) \((.+)\) und nimmt die Karte auf die Hand\.$	$1: $2 reveals $3 ($4) and puts it into their hand.
+^(.+): (.+) sieht sich die oberste Karte an – kein (.+), sie bleibt oben\.$	$1: $2 looks at the top card – not a $3, it stays on top.
 ^(.+): Die ausgerüstete Kreatur ist gestorben\.$	$1: the equipped creature died.
 ^(.+): (.+) konspiriert – (.+) zieht eine Karte und wirft (.+) ab; (.+) bekommt eine \+1/\+1-Marke\.$	$1: $2 connives – $3 draws a card and discards $4; $5 gets a +1/+1 counter.
 ^(.+): (.+) konspiriert – (.+) zieht eine Karte und wirft (.+) ab\.$	$1: $2 connives – $3 draws a card and discards $4.

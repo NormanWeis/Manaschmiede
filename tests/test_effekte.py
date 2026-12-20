@@ -497,6 +497,32 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 240: Herald's Horn, Twilight Prophet (Segen der Stadt)
+code, g = setup([])
+gi_ = new(g, 1, "Test Giant", "bf"); hh_ = new(g, 1, "Test Colossus", "bf")
+top_ = new(g, 1, "Test Giant", "lib"); z_ = g["seats"][1]["z"]
+z_["lib"].remove(top_["id"]); z_["lib"].append(top_["id"])
+hh_["chosen"] = "Giant"
+plan_run(g, hh_, "Look at the top card of your library. If it's a creature card of the chosen type, you may reveal it and put it into your hand.")
+ck(top_["id"] in Z(g, "hand"), "Herald's Horn: Riese oben, kommt auf die Hand", [str(l[2]) for l in g["log"][-2:]])
+hh_["chosen"] = "Elf"
+t2_ = g["cards"][z_["lib"][-1]]
+plan_run(g, hh_, "Look at the top card of your library. If it's a creature card of the chosen type, you may reveal it and put it into your hand.")
+ck(z_["lib"][-1] == t2_["id"] or "Elf" in t2_["t"], "Herald's Horn: falscher Typ bleibt oben")
+code, g = setup([])
+tp_ = new(g, 1, "Test Giant", "bf")
+l0_ = g["seats"][1]["life"]
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, tp_, "if you have the city's blessing, reveal the top card of your library and put it into your hand. Each opponent loses X life and you gain X life, where X is that card's mana value.")
+ck(g["seats"][1]["life"] == l0_ and any("kein Segen der Stadt" in str(l[2]) for l in g["log"][-2:]), "Twilight Prophet: ohne Segen keine Wirkung")
+g["seats"][1]["city"] = True
+top_ = new(g, 1, "Test Giant", "lib"); z_ = g["seats"][1]["z"]; z_["lib"].remove(top_["id"]); z_["lib"].append(top_["id"])
+h0_ = g["seats"][0]["life"]; mv_ = M.ot_mv(top_)
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, tp_, "if you have the city's blessing, reveal the top card of your library and put it into your hand. Each opponent loses X life and you gain X life, where X is that card's mana value.")
+ck(top_["id"] in Z(g, "hand") and g["seats"][0]["life"] == h0_ - mv_ and g["seats"][1]["life"] == l0_ + mv_ and mv_ > 0, "Twilight Prophet: mit Segen Karte, X Leben",
+   [str(l[2]) for l in g["log"][-3:]])
+
 # ---- Version 239: „Whenever another Hero you control enters“ (Captain America)
 code, g = setup([])
 ca_ = new(g, 1, "Test Team Leader", "bf"); sk_ = new(g, 1, "Test Sidekick", "bf"); gi_ = new(g, 1, "Test Giant", "bf")
