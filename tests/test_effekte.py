@@ -496,6 +496,20 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 211: Hellsicht sortiert (Länder nach unten, wenn genug Länder da sind)
+code, g = setup(["Island"] * 8)
+l1_ = new(g, 1, "Plains", "lib"); gi_ = new(g, 1, "Test Giant", "lib")
+plan_run(g, S_("Opt"), "Scry 2.")
+lib_ = Z(g, "lib")
+ck(lib_[0] == l1_["id"] and lib_[-1] == gi_["id"], "Hellsicht 2 mit 8 Ländern: Land unter die Bibliothek, Riese bleibt oben", [l[2] for l in g["log"][-2:]])
+code, g = setup(["Island"] * 2)
+for y_ in list(Z(g, "hand")):
+    if M.otland_type(g["cards"][y_]["t"]): Z(g, "hand").remove(y_)
+gi_ = new(g, 1, "Test Giant", "lib"); l1_ = new(g, 1, "Plains", "lib")
+plan_run(g, S_("Opt"), "Scry 2.")
+lib_ = Z(g, "lib")
+ck(lib_[0] == gi_["id"] and lib_[-1] == l1_["id"], "Hellsicht 2 mit 2 Ländern: Riese unter die Bibliothek, Land oben")
+
 # ---- Version 210: verliehene Manafähigkeit in Anführungszeichen ist keine eigene Manaquelle (Summoning Materia)
 code, g = setup(["Island"] * 3)
 sm_ = new(g, 1, "Test Bolt", "bf"); sm_["n"] = "Summoning Materia"; sm_["t"] = "Artifact — Equipment"
