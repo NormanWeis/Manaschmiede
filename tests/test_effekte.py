@@ -497,6 +497,20 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 242: Kaalia of the Vast, Canopy Gargantuan
+code, g = setup([])
+ka_ = new(g, 1, "Test Kaalia", "bf"); wy_ = new(g, 1, "Test Wyrm", "hand"); gi_ = new(g, 1, "Test Giant", "hand")
+pa_ = {"atk": [{"id": ka_["id"], "n": ka_["n"], "p": 2, "cmd": False}], "total": 2, "to": 0}
+with M.OT_LOCK:
+    M.ot_attack_triggers(g, 1, pa_)
+ck(wy_["id"] in Z(g, "bf") and wy_["tap"] and gi_["id"] in Z(g, "hand") and pa_["total"] == 8, "Kaalia: Drache getappt und angreifend, zusammen 8",
+   [str(l[2]) for l in g["log"][-3:]])
+code, g = setup([])
+cg_ = new(g, 1, "Test Colossus", "bf"); gi_ = new(g, 1, "Test Giant", "bf")
+t_ = M.ot_bot_pt(g, gi_)[1]
+plan_run(g, cg_, "Put a number of +1/+1 counters on each other creature you control equal to that creature's toughness.")
+ck(gi_.get("cnt") == t_, "Canopy Gargantuan: Marken in Höhe der Widerstandskraft", gi_.get("cnt"))
+
 # ---- Version 240: Herald's Horn, Twilight Prophet (Segen der Stadt)
 code, g = setup([])
 gi_ = new(g, 1, "Test Giant", "bf"); hh_ = new(g, 1, "Test Colossus", "bf")

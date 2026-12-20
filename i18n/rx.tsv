@@ -1,3 +1,5 @@
+^(.+): (.+) bringt (.+) getappt und angreifend ins Spiel \(Regel 508\.4: kein Angriffs-Auslöser\)\.$	$1: $2 puts $3 onto the battlefield tapped and attacking (rule 508.4: no attack trigger).
+^(.+): (.+) hat keine passende Kreatur auf der Hand\.$	$1: $2 has no matching creature in hand.
 ^aktuell \((\d+) Sonderdruck-Namen, Stand (.+)\)$	up to date ($1 alternate print names, as of $2)
 ^neu geladen: (\d+) Sonderdruck-Namen$	newly loaded: $1 alternate print names
 ^(.+) erhält den Segen der Stadt \(zehn bleibende Karten, Regel 702\.131b\)\.$	$1 gets the city's blessing (ten permanents, rule 702.131b).
