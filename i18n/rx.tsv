@@ -1,3 +1,9 @@
+^(.+): (.+) wählt die Farbe Weiß\.$	$1: $2 chooses white.
+^(.+): (.+) wählt die Farbe Blau\.$	$1: $2 chooses blue.
+^(.+): (.+) wählt die Farbe Schwarz\.$	$1: $2 chooses black.
+^(.+): (.+) wählt die Farbe Rot\.$	$1: $2 chooses red.
+^(.+): (.+) wählt die Farbe Grün\.$	$1: $2 chooses green.
+^(.+): (.+) legt (\d+) Karten? von der Hand unter die Bibliothek\.$	$1: $2 puts $3 card(s) from their hand on the bottom of their library.
 ^(.+) kehrt zu (.+) zurück und wird getappt\.$	$1 returns to $2 and becomes tapped.
 ^(.+): (.+) enttappt alle Kreaturen und übernimmt bis Zugende: (.+) \(Eile\)\.$	$1: $2 untaps all creatures and gains control until end of turn of: $3 (haste).
 ^(.+): (.+) erzeugt (\d+) × Token Goblin 1/1 \(überzähliger Schaden\)\.$	$1: $2 creates $3 × Token Goblin 1/1 (excess damage).

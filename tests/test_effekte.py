@@ -496,6 +496,26 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 192: Stufe 92 (Wash Out, Dream Cache)
+WO = "Return all permanents of the color of your choice to their owners' hands."
+code, g = setup(["Island"] * 4)
+gi_ = new(g, 0, "Test Giant", "bf"); new(g, 0, "Test Knight", "bf"); new(g, 1, "Test Bear", "bf")
+plan_run(g, S_("Wash Out"), WO)
+w_ = g["seats"][1].get("bot_wipe") or {}
+ck(w_.get("what") == ["colG"] and w_.get("act") == "hand", "Wash Out: Grün trifft den Riesen (Bedrohung 25) mehr als den eigenen Bären", w_)
+ck(M.ot_wipe_hit(gi_, ["colG"], g) and not M.ot_wipe_hit(gi_, ["colW"], g) and not M.ot_wipe_hit(g["cards"][Z(g, "bf")[0]], ["colG"], g),
+   "Farbe einer bleibenden Karte: Riese grün, Land farblos")
+ck(M.ot_wipe_label("colG") == "alle grünen bleibenden Karten", "Wash Out: Beschriftung der Rückfrage")
+code, g = setup(["Island"] * 4)
+new(g, 0, "Test Bear", "bf"); new(g, 1, "Test Giant", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Wash Out"), WO) is None, "Wash Out: lohnt sich nicht, wenn der Computer selbst mehr verliert")
+code, g = setup(["Island"] * 3)
+for _ in range(3): new(g, 1, "Test Bolt", "lib")
+h0 = len(Z(g, "hand")); l0 = len(Z(g, "lib"))
+plan_run(g, S_("Dream Cache"), "Draw three cards, then put two cards from your hand both on top of your library or both on the bottom of your library.")
+ck(len(Z(g, "hand")) == h0 + 1 and len(Z(g, "lib")) == l0 - 1 and any("unter die Bibliothek" in str(l[2]) for l in g["log"][-3:]),
+   "Dream Cache: drei ziehen, zwei unter die Bibliothek")
+
 # ---- Version 191: Stufe 91 (Insurrection, Ray of Command)
 code, g = setup(["Mountain"] * 8)
 g_ = new(g, 0, "Test Giant", "bf"); g_["tap"] = True; be_ = new(g, 0, "Test Bear", "bf"); my_ = new(g, 1, "Test Ogre", "bf"); my_["tap"] = True
