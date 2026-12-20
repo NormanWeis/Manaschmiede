@@ -496,6 +496,17 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 193: Stufe 93 (Discover)
+code, g = setup(["Mountain"] * 5)
+be_ = new(g, 1, "Test Bear", "lib"); fo_ = new(g, 1, "Forest", "lib"); gi_ = new(g, 1, "Test Giant", "lib")
+plan_run(g, S_("Daring Discovery"), "Discover 4.")
+ck(be_["id"] in Z(g, "bf") and gi_["id"] in Z(g, "lib")[:3] and fo_["id"] in Z(g, "lib")[:3],
+   "Discover 4: Riese (Manawert 6) und Wald unter die Bibliothek, Bär ohne Manakosten ins Spiel")
+code, g = setup(["Mountain"] * 5)
+ne_ = new(g, 1, "Test Negate", "lib")
+plan_run(g, S_("Walk with the Ancestors"), "Discover 4.")
+ck(ne_["id"] in Z(g, "hand"), "Discover: Gegenzauber, den der Computer jetzt nicht nutzen kann, kommt auf die Hand")
+
 # ---- Version 192: Stufe 92 (Wash Out, Dream Cache)
 WO = "Return all permanents of the color of your choice to their owners' hands."
 code, g = setup(["Island"] * 4)
