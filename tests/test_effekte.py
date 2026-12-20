@@ -496,6 +496,12 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 210: verliehene Manafähigkeit in Anführungszeichen ist keine eigene Manaquelle (Summoning Materia)
+code, g = setup(["Island"] * 3)
+sm_ = new(g, 1, "Test Bolt", "bf"); sm_["n"] = "Summoning Materia"; sm_["t"] = "Artifact — Equipment"
+g.setdefault("botx", {})["Summoning Materia"] = {"type": "Artifact — Equipment", "text": 'Equipped creature gets +2/+2 and has vigilance and "{T}: Add {G}."\nEquip {2}', "mana": "{2}{G}", "pt": "", "loy": ""}
+ck(M.ot_bot_mana(g, sm_) == [], "ot_bot_mana: Summoning Materia erzeugt selbst kein Mana", M.ot_bot_mana(g, sm_))
+
 # ---- Version 209: Stufe 109 (Summons of Saruman)
 SS = "Amass Orcs X. Mill X cards. You may cast an instant or sorcery spell with mana value X or less from among them without paying its mana cost.\nFlashback—{3}{U}{R}, Exile X cards from your graveyard."
 code, g = setup(["Island"] * 6)

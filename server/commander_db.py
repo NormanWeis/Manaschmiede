@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 210: Testrunde 7 (80 Partien auf V209, 23 Zielkarten): Der Computer zählte Ausrüstungen wie Summoning Materia, die ihrer Kreatur „{T}: Add {G}“ verleihen, als eigene Manaquelle und bezahlte damit Ausrüsten-Kosten. Fähigkeiten in Anführungszeichen gelten jetzt nicht mehr als Manaquelle der Karte selbst.
 Version 209: Effektsprache Stufe 109: Summons of Saruman (Orc-Heer mit X Marken, X Karten mahlen, den besten verstandenen Spruch mit Manawert bis X ohne Manakosten wirken). Englische Meldung für Volcanic Offering enger gefasst (verdeckte sonst andere Muster).
 Version 208: Effektsprache Stufe 108: Volcanic Offering (je eine Kreatur und ein Nichtstandardland wählt der Computer, das zweite Ziel der Tisch für den Gegner – das schwächste; 7 Schaden tötet nur Kreaturen mit Widerstandskraft bis 7).
 Version 207: Effektsprache Stufe 107: Retether (jede Aura aus dem Friedhof an eine passende Kreatur). Testrunde 6 (80 Partien, 23 Zielkarten, 0 Regelverstöße): Epic Experiment wirkte Response ohne Angreifer – Kampfsprüche werden ohne Manakosten nur noch im Kampf gewirkt; Prüfprogramm zählt Exil aus dem Friedhof (Living Death) nicht mehr als Bibliothekskarte.
@@ -479,7 +480,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "209"
+APP_VERSION = "210"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7201,7 +7202,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 209)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 210)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8357,7 +8358,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='209';
+const PAGE_VERSION='210';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -13970,6 +13971,8 @@ def ot_bot_mana(g, c):
         k = line.find("{T}: Add ")
         if k < 0 or "Spend this mana only" in line:
             continue
+        if sum(line[:k].count(q_) for q_ in ('"', "“", "”")) % 2:
+            continue  # Version 210: verliehene Fähigkeit in Anführungszeichen (Summoning Materia: „Equipped creature has "{T}: Add {G}."“) – nicht die eigene
         rest = line[k + 9:].split(".")[0]
         if "any color" in rest:
             out.append((2 if "two mana" in rest else 3 if "three mana" in rest else 1, "WUBRG"))
