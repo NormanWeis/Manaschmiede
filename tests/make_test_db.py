@@ -31,6 +31,7 @@ CARDS = [
     ("Test Shade", "{2}{B}", "Creature — Shade", "Deathtouch", "B", "1/3"),
     ("Test Dragon", "{4}{R}{R}", "Creature — Dragon", "Flying", "R", "5/5"),
     ("Test Bolt", "{R}", "Instant", "Test Bolt deals 3 damage to any target.", "R", ""),
+    ("Test Sentence", "{1}{B}", "Instant", "Destroy target creature an opponent controls. That player loses 3 life. Exile Test Sentence with three time counters on it.", "B", ""),
     ("Test Terminate", "{B}{R}", "Instant", "Destroy target creature. It can't be regenerated.", "BR", ""),
     ("Test Exile", "{W}", "Instant", "Exile target creature. Its controller gains life equal to its power.", "W", ""),
     ("Test Wrath", "{2}{W}{W}", "Sorcery", "Destroy all creatures. They can't be regenerated.", "W", ""),

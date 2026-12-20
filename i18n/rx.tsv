@@ -1,3 +1,5 @@
+^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel \(mit Finalitätsmarke\)\.$	$1: $2 puts $3 from the graveyard onto the battlefield (with a finality counter).
+^(.+) hat eine Finalitätsmarke und geht ins Exil statt in den Friedhof \(Regel 122\.1h\)\.$	$1 has a finality counter and is exiled instead of going to the graveyard (rule 122.1h).
 ^(.+): (.+) erzeugt (\d+) Spielsteine? als Kopie von (.+) \(Regel 707\.2\)\.$	$1: $2 creates $3 token(s) that are copies of $4 (rule 707.2).
 ^(.+): die Kopien kämpfen nicht \(kein lohnendes Ziel\)\.$	$1: the copies don't fight (no worthwhile target).
 ^(.+): eine Kopie von (.+) kämpft gegen (.+) \((\d+) gegen (\d+), Regel 701\.14\)\.$	$1: a copy of $2 fights $3 ($4 against $5, rule 701.14).

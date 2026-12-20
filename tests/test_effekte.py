@@ -496,6 +496,27 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 187: Stufe 87 (Finalitätsmarke, Selbst-Exil mit Zeitmarken, Lifestream's Blessing, Suspended Sentence)
+code, g = setup(["Swamp"] * 6)
+gi_ = new(g, 1, "Test Giant", "gy")
+plan_run(g, S_("Charnel Serenade"), "Surveil 3, then return a creature card from your graveyard to the battlefield with a finality counter on it. Exile Charnel Serenade with three time counters on it.\nSuspend 3—{2}{B}")
+ck(gi_["id"] in Z(g, "bf") and gi_.get("fin"), "Charnel Serenade: Riese kommt mit Finalitätsmarke zurück")
+with M.OT_LOCK:
+    M.ot_move(g, 1, gi_, "bf", "gy")
+ck(gi_["id"] in Z(g, "ex") and gi_["id"] not in Z(g, "gy") and not gi_.get("fin"), "Finalitätsmarke: Riese geht ins Exil statt in den Friedhof (122.1h)")
+code, g = setup(["Swamp"] * 2)
+be_ = new(g, 0, "Test Bear", "bf"); se_ = new(g, 1, "Test Sentence", "hand"); l0 = g["seats"][0]["life"]
+act(code, "phase", p="main1")
+se_["botspell"] = {"kind": "spell", "zone": "hand"}
+M.ot_act(code, g["seats"][1]["client"], "play", {"id": se_["id"]}, 0, M.db)
+L = run(g, code)
+ck(se_["id"] in Z(g, "ex") and be_["id"] in H(g, "gy") and g["seats"][0]["life"] == l0 - 3,
+   "Suspended Sentence: Bär zerstört, Mensch verliert 3, der Spruch liegt danach im Exil", L)
+code, g = setup(["Forest"] * 6)
+new(g, 1, "Test Giant", "bf"); h0 = len(Z(g, "hand"))
+plan_run(g, S_("Lifestream's Blessing"), "Draw X cards, where X is the greatest power among creatures you controlled as you cast this spell. If this spell was cast from exile, you gain twice X life.\nForetell {4}{G}")
+ck(len(Z(g, "hand")) == h0 + M.ot_bot_pt(g, g["cards"][Z(g, "bf")[-1]])[0], "Lifestream's Blessing: zieht so viele Karten wie die größte Stärke")
+
 # ---- Version 186: Stufe 86 (Aggressive Biomancy)
 BIO = 'Create 2 tokens that are copies of target creature you control, except they have "When this token enters, it fights up to one target creature you don\'t control."'
 code, g = setup(["Forest"] * 6)
