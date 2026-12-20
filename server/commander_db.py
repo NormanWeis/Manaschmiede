@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 221: Effektsprache Stufe 121: +N/-N mit „loses all creature types“ (Nameless Inversion), Schaden nach Stärke an „another target creature“ (Fall of the Hammer), Gold-Spielsteine (Gild; wie Schätze zum Bezahlen opferbar), +1/+1 und Kampf (Temur Charm), einzelner Eldrazi-Spawn/Scion mit Manafähigkeit (Growth Spasm).
 Version 220: Effektsprache Stufe 120: Einfrieren („doesn't untap during its controller's next untap step“) für Sleep und Sleep of the Dead (nur vor dem eigenen Angriff), Lebensgewinn bei Kaya's Wrath, Landsuche-Varianten (Sprouting Vines, Spoils of Victory, Map the Frontier). Funde aus Testrunde 219: keine Kopie von 0/0-Spielsteinen (Orc Army), keine Furcht für Verteidiger; Prüfprogramm meldet Schildmarke und Partieende nicht mehr als Regelverstoß.
 Version 219: Effektsprache Stufe 119: Rückholung einer Kreaturenkarte mit Lebensverknüpfungsmarke (Unbreakable Bond), aller Artefakte und Verzauberungen aus dem Friedhof (Redress Fate, ab zwei Karten mit Manawert 6; Auren bleiben liegen) und von ein bis zwei bleibenden Karten auf die Hand (Yuna's Decision).
 Version 218: Effektsprache Stufe 118: Karten ziehen nach dem größten Manawert eigener (historischer) bleibender Karten bzw. nach den Handkarten des Gegners; der Computer wirkt sie ab 3 Karten.
@@ -490,7 +491,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "220"
+APP_VERSION = "221"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7212,7 +7213,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 220)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 221)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8368,7 +8369,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='220';
+const PAGE_VERSION='221';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -11089,7 +11090,7 @@ const OTZN={lib:'Bibliothek',hand:'Hand',bf:'Spielfeld',gy:'Friedhof',ex:'Exil',
 // Verdeckte Karten sind 2/2-Kreaturen ohne Text und Typ (Regel 708.2a), auch ein manifestiertes Land
 const otLand=c=>!c.fd&&/(^|[^a-z])Land/.test(c.t||'')&&!/Creature|Kreatur/.test(c.t||'');
 const otCreature=c=>!!c.fd||/Creature|Kreatur/.test(c.t||'');
-const otTokType=n=>/Treasure|Schatz|Clue|Hinweis|Food|Nahrung|Blood|Blut|Map|Karte|Junk|Ramsch/i.test(n||'')?'Token Artifact':'Token Creature';
+const otTokType=n=>/Treasure|Schatz|Clue|Hinweis|Food|Nahrung|Blood|Blut|Map|Karte|Junk|Ramsch|^Gold$/i.test(n||'')?'Token Artifact':'Token Creature';
 const otSick=(c,v)=>c.etb!=null&&c.etb===v.tn&&!(c.eot&&(c.eot.kw||[]).includes('Haste'))&&(c.fd||!/Haste|Eile/.test((OTX[c.n]||{}).text||''));
 // Kartentexte (Stärke, Wachsamkeit, Manaquellen) für Angriff und Kostenhilfe, einmal je Name geladen
 const OTX={};let OTXP=null;
@@ -11104,7 +11105,7 @@ function otPips(m){const r={gen:0,col:[],hyb:[]};(m||'').split(' // ').join('').
   if(cs.length==1&&String(parseInt(parts[0]))==parts[0]){r.col.push(cs[0]);return}if(cs.length)r.hyb.push(cs.join(''));else r.gen+=1});return r}
 function otCost(m){const p=otPips(m);return p.gen+p.col.length+p.hyb.length}
 // Was eine Manaquelle liefert (aus dem Kartentext): Liste von Möglichkeiten {n Menge, cols Farben}
-function otManaOpts(c,me){if(c.n=='Treasure'||c.n=='Schatz')return [{n:1,cols:OTCOL}];const tx=(OTX[c.n]||{}).text||'';const out=[];
+function otManaOpts(c,me){if(c.n=='Treasure'||c.n=='Schatz'||(c.n=='Gold'&&c.tok))return [{n:1,cols:OTCOL}];const tx=(OTX[c.n]||{}).text||'';const out=[];
  tx.split(String.fromCharCode(10)).forEach(line=>{const k=line.indexOf('{T}: Add ');if(k<0||line.indexOf('Spend this mana only')>=0)return;
   if(line.indexOf('five or more lands')>=0&&me.bf.filter(otLand).length<5)return;
   let rest=line.slice(k+9);const d=rest.indexOf('.');if(d>=0)rest=rest.slice(0,d);
@@ -13042,7 +13043,7 @@ def ot_act(code, client, op, a, uid, con_factory):
                 pc, pz = ot_card_of(g, i, pid, ("bf",))
                 if pc and not pc["tap"] and pc["id"] != c["id"]:
                     psrc_.append(pc)
-                    if pc["tok"] and re.search(r"Treasure|Schatz", pc["n"] + " " + pc["t"]):
+                    if pc["tok"] and re.search(r"Treasure|Schatz|Artifact — Gold", pc["n"] + " " + pc["t"]):
                         paid.append("🗑 " + pc["n"])
                         ot_move(g, i, pc, "bf", "gy")  # Schatz-Token: opfern, verschwindet
                         continue
@@ -13180,7 +13181,7 @@ def ot_act(code, client, op, a, uid, con_factory):
                 pc = g["cards"].get(pid)
                 if not pc or pid not in s["z"]["bf"] or pc["tap"] or pid == c["id"]:
                     continue
-                if pc["tok"] and re.search(r"Treasure|Schatz", pc["n"] + " " + pc["t"]):
+                if pc["tok"] and re.search(r"Treasure|Schatz|Artifact — Gold", pc["n"] + " " + pc["t"]):
                     paid.append("🗑 " + pc["n"])
                     ot_move(g, i, pc, "bf", "gy")
                     continue
@@ -13998,7 +13999,7 @@ def ot_conv(g, srcs, cap=5):
 
 def ot_bot_mana(g, c):
     """Was eine Karte auf dem Spielfeld an Mana erzeugt: [(Menge, Farben)]."""
-    if c["tok"] and re.search(r"Treasure|Schatz", c["n"] + " " + c["t"]):
+    if c["tok"] and re.search(r"Treasure|Schatz|Artifact — Gold", c["n"] + " " + c["t"]):
         return [(1, "WUBRG")]
     out = []
     for line in ot_botx(g, [c["n"]])[c["n"]].get("text", "").split("\n"):
@@ -15166,6 +15167,11 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
     hand_ = [y for y in z["hand"] if y != c.get("id")]
     gyty_ = {w for y in z["gy"] for w in re.findall(r"\b(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Land|Planeswalker|Sorcery)\b", ot_front(g["cards"][y]["t"]))}
     oppl_ = [g["seats"][k]["life"] for k in opp]
+    # ---- Version 221: Stufe 121 (Nameless Inversion, Fall of the Hammer, Gild, Temur Charm, Growth Spasm)
+    text = re.sub(r"(?i)\b(Target creature gets \+\d+/-\d+) and loses all creature types (until end of turn\.)", r"\1 \2", text)  # Nameless Inversion
+    text = re.sub(r"(?i)\b(Target creature you control deals damage equal to its power to) another target creature\.", r"\1 target creature you don't control.", text)
+    text = re.sub(r"(?i)\bTarget creature you control gets \+(\d+)/\+\1 until end of turn\. It fights target creature you don't control\.", r"Pump \1 and fight.", text)
+    text = re.sub(r"(?i)\b(Create an? [01]/1 colorless Eldrazi (?:Spawn|Scion) creature token)\. It has \"Sacrifice this token: Add \{C\}\.\"", r"\1 with spawnmana.", text)
     # ---- Version 220: Stufe 120 (Landsuche-Varianten, Kaya's Wrath, Sleep, Sleep of the Dead)
     text = re.sub(r"(?i)\b(Search your library for a basic land card), reveal that card, (put it into your hand)", r"\1, \2", text)  # Sprouting Vines
     text = re.sub(r"(?i)\bSearch your library for a Plains, Island, Swamp, Mountain, or Forest card and put that card onto the battlefield\. Then shuffle\.",
@@ -16200,7 +16206,7 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                     made["ids"].append(cid)
                 ot_touch(g, f"{src}: {nm} erzeugt {n} × Token {name}" + (f" ({', '.join(kws)})" if kws else "") + ".", j)
             steps.append(f); continue
-        m = re.fullmatch(r"create (\w+) (tapped )?(treasure|clue|food|map|blood|junk) tokens?", "create a clue token" if q == "investigate" else q)
+        m = re.fullmatch(r"create (\w+) (tapped )?(treasure|clue|food|map|blood|junk|gold) tokens?", "create a clue token" if q == "investigate" else q)
         if m and num(m.group(1)):
             def f(n=num(m.group(1)), kind=m.group(3).capitalize(), tp=bool(m.group(2))):
                 g.setdefault("botx", {})[kind] = {"type": f"Token Artifact — {kind}", "text": "", "mana": "", "pt": "", "loy": ""}
@@ -19802,7 +19808,7 @@ def ot_bot_fx_do_inner(g, i, a):
             pc = g["cards"].get(pid)
             if not pc or pid not in z["bf"] or pc["tap"] or pid == c["id"]:
                 continue
-            if pc["tok"] and re.search(r"Treasure|Schatz", pc["n"] + " " + pc["t"]):
+            if pc["tok"] and re.search(r"Treasure|Schatz|Artifact — Gold", pc["n"] + " " + pc["t"]):
                 paid.append("🗑 " + pc["n"])
                 ot_move(g, i, pc, "bf", "gy")
                 continue
@@ -19864,7 +19870,7 @@ def ot_turn_up(g, i, c, how, pay, pool_use=None):
         pc = g["cards"].get(pid)
         if not pc or pid not in z["bf"] or pc["tap"] or pid == c["id"]:
             continue
-        if pc["tok"] and re.search(r"Treasure|Schatz", pc["n"] + " " + pc["t"]):
+        if pc["tok"] and re.search(r"Treasure|Schatz|Artifact — Gold", pc["n"] + " " + pc["t"]):
             paid.append("🗑 " + pc["n"])
             ot_move(g, i, pc, "bf", "gy")
             continue

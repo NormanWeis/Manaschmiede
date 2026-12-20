@@ -496,6 +496,30 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 221: Nameless Inversion, Fall of the Hammer, Gild, Temur Charm, Growth Spasm
+code, g = setup(["Swamp"] * 2)
+kn_ = new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Knight", "bf")
+plan_run(g, S_("Nameless Inversion"), "Target creature gets +3/-3 and loses all creature types until end of turn.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("target") == kn_["id"] and td_.get("act") == "destroy", "Nameless Inversion: Oger stirbt, nicht der Ritter (+3/-3)", td_)
+code, g = setup(["Mountain"] * 2)
+new(g, 1, "Test Giant", "bf"); og_ = new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Fall of the Hammer"), "Target creature you control deals damage equal to its power to another target creature.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("target") == og_["id"], "Fall of the Hammer: Riese trifft den Oger", td_)
+code, g = setup(["Swamp"] * 4)
+new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Gild"), "Exile target creature. Create a Gold token.")
+go_ = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"] == "Gold"]
+ck(len(go_) == 1 and go_[0]["tok"] and "Artifact" in go_[0]["t"], "Gild: Gold-Spielstein erzeugt", [g["cards"][x]["n"] for x in Z(g, "bf")])
+code, g = setup(["Forest"] * 3)
+plan_run(g, S_("Growth Spasm"), "Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. Create a 0/1 colorless Eldrazi Spawn creature token. It has \"Sacrifice this token: Add {C}.\"")
+ck(any("Eldrazi Spawn" in g["cards"][x]["n"] for x in Z(g, "bf")), "Growth Spasm: Eldrazi-Spawn erzeugt", [g["cards"][x]["n"] for x in Z(g, "bf")])
+code, g = setup(["Forest", "Island", "Mountain"])
+new(g, 1, "Test Giant", "bf"); og_ = new(g, 0, "Test Ogre", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Temur Charm"), "Target creature you control gets +1/+1 until end of turn. It fights target creature you don't control.") is not None,
+   "Temur Charm: Kampf-Modus erkannt")
+
 # ---- Version 220: Landsuche-Varianten, Kaya's Wrath, Sleep of the Dead, Sleep
 code, g = setup(["Forest"] * 3)
 for t_ in ("Search your library for a basic land card, reveal that card, put it into your hand, then shuffle.",
