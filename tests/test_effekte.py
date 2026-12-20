@@ -496,6 +496,28 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 180: Stufe 80 (Kampf und Schaden)
+code, g = setup(["Forest"] * 3)
+og_ = new(g, 1, "Test Ogre", "bf"); og_["etb"] = -1
+be_ = new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Savage Stomp"), "This spell costs {2} less to cast if it targets a Dinosaur you control.\nPut a +1/+1 counter on target creature you control. Then that creature fights target creature you don't control.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(og_.get("cnt") == 1 and td_.get("target") == be_["id"], "Savage Stomp: +1/+1-Marke auf den Oger, Kampf gegen den Bären", (og_.get("cnt"), td_))
+code, g = setup(["Swamp"] * 3)
+gi_ = new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Swift Demise"), "Swift Demise deals 1 damage to target creature. Then destroy each creature you don't control that was dealt damage this turn.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("target") == gi_["id"] and td_.get("act") == "destroy", "Swift Demise: Riese wird zerstört", td_)
+CB = "Radiance — Cleansing Beam deals 2 damage to target creature and each other creature that shares a color with it."
+code, g = setup(["Mountain"] * 5)
+b1 = new(g, 0, "Test Bear", "bf"); b2 = new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Cleansing Beam"), CB)
+w_ = g["seats"][1].get("bot_wipe") or {}
+ck(set(w_.get("pre") or []) == {b1["id"], b2["id"]}, "Cleansing Beam: beide grünen Bären", w_)
+code, g = setup(["Mountain"] * 5)
+new(g, 0, "Test Bear", "bf"); new(g, 1, "Test Bear", "bf"); new(g, 1, "Test Bear", "bf")
+ck(plan_run(g, S_("Cleansing Beam"), CB) is None, "Cleansing Beam: nicht, wenn eigene grüne Kreaturen mehr verlieren")
+
 # ---- Version 179: Stufe 79 (in die Bibliothek)
 code, g = setup(["Swamp"] * 4)
 gi_ = new(g, 0, "Test Giant", "bf")

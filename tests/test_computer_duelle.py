@@ -478,6 +478,11 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mbs.group(1))
         if re.match(r".+: " + re.escape(nm) + r" mischt .+ in die Bibliothek\.$", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1  # White Sun's Zenith: die Karte selbst zurück in die Bibliothek
+        if re.match(r".+: " + re.escape(nm) + r" legt .+ aus dem Friedhof oben auf die Bibliothek\.$", text) and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1  # Footbottom Feast, Treason of Isengard, Noxious Revival (Version 180)
+        mfs = re.match(r".+: " + re.escape(nm) + r" zeigt (.+) vor, nimmt sie auf die Hand und mischt\.$", text)
+        if mfs and on_turn == nm and mfs.group(1) != "nichts":  # Firemind's Foresight (Version 180): Spontanzauber aus der Bibliothek
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + len(mfs.group(1).split(", "))
         msv = re.match(r".+: " + re.escape(nm) + r" überwacht \d+: (\d+) in den Friedhof", text)
         if msv and on_turn == nm:  # Surveil: Karten in den Friedhof
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(msv.group(1))

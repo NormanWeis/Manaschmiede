@@ -1,3 +1,5 @@
+^(.+): (\d+) Schaden an (.+) und jeder Kreatur, die eine Farbe mit ihr teilt\.$	$1: $2 damage to $3 and each creature that shares a color with it.
+^(.+): (.+) bekommt (\d+) \+1/\+1-Marken? und kämpft gegen (.+) \((\d+) gegen (\d+), Regel 701\.14\)\.$	$1: $2 gets $3 +1/+1 counter(s) and fights $4 ($5 vs $6, rule 701.14).
 ^(.+): (.+) übernimmt dauerhaft (.+) von (.+)\.$	$1: $2 gains control of $3 from $4.
 ^(.+): (.+) übernimmt bis Zugende (.+) von (.+) \(enttappt, Eile, \+2/\+0\)\.$	$1: $2 gains control of $3 from $4 until end of turn (untapped, haste, +2/+0).
 ^(.+): (.+) übernimmt bis Zugende alle Kreaturen von (.+) \(enttappt, Eile\): (.+)\. (.+) darf in diesem Zug nicht angegriffen werden\.$	$1: $2 gains control of all creatures of $3 until end of turn (untapped, haste): $4. $5 can't be attacked this turn.
