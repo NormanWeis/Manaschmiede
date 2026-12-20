@@ -6,6 +6,7 @@ Modale Zauber (Regel 700.2): Der Computer wählt die Modi beim Wirken nach Nutze
 
 Aufruf:  python tests/test_effekte.py
 """
+import re
 import os, subprocess, sys, tempfile, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -496,6 +497,17 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 224: Land aus dem Friedhof (Wreck and Rebuild, Witherbloom Command)
+code, g = setup(["Forest"] * 3)
+sh_ = new(g, 1, "Test Shockland", "gy")
+plan_run(g, S_("Wreck and Rebuild"), "Mill five cards, then you may put a land card from your graveyard onto the battlefield tapped.")
+ck(sh_["id"] in Z(g, "bf") and sh_.get("tap"), "Wreck and Rebuild: Land getappt aus dem Friedhof ins Spiel")
+code, g = setup(["Forest"] * 3)
+sh_ = new(g, 1, "Test Shockland", "gy")
+plan_run(g, S_("Witherbloom Command"), "Target player mills three cards, then you return a land card from your graveyard to your hand.")
+ck(any(re.search(r"Witherbloom Command: Computer nimmt .+ aus dem Friedhof auf die Hand", str(l[2])) for l in g["log"][-5:]),
+   "Witherbloom Command: Land aus dem Friedhof auf die Hand")
+
 # ---- Version 223: Mob Rule
 code, g = setup(["Swamp", "Forest"])
 new(g, 0, "Test Shockland", "bf"); new(g, 0, "Test Bear", "bf"); ri_ = new(g, 0, "Test Ring", "bf"); new(g, 0, "Test Giant", "bf")

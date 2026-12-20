@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 224: Effektsprache Stufe 124: nach dem Mahlen eine Landkarte aus dem Friedhof getappt ins Spiel (Wreck and Rebuild) bzw. auf die Hand (Witherbloom Command); nichtbasische Länder zuerst.
 Version 223: Effektsprache Stufe 123: Kontrolle über alle Kreaturen mit Stärke N oder mehr/weniger bis Zugende (Mob Rule, nur vor dem eigenen Angriff und ab zusammen Stärke 6) und Ziel „noncreature, nonland permanent“ (Witherbloom Command).
 Version 222: Effektsprache Stufe 122: Zusatzkosten „discard two cards“ (zwei schwächste Handkarten, ab drei anderen), „discard a land card“ (mit genug Ländern) und „sacrifice a creature“ mit Ziehen nach der Stärke der geopferten Kreatur (günstige Kreatur mit Stärke ab 3; Momentous Fall zusätzlich Leben nach Widerstandskraft).
 Version 221: Effektsprache Stufe 121: +N/-N mit „loses all creature types“ (Nameless Inversion), Schaden nach Stärke an „another target creature“ (Fall of the Hammer), Gold-Spielsteine (Gild; wie Schätze zum Bezahlen opferbar), +1/+1 und Kampf (Temur Charm), einzelner Eldrazi-Spawn/Scion mit Manafähigkeit (Growth Spasm).
@@ -493,7 +494,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "223"
+APP_VERSION = "224"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7215,7 +7216,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 223)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 224)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8371,7 +8372,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='223';
+const PAGE_VERSION='224';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -17277,6 +17278,21 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                 ow_ = g["seats"][ys[0]["o"]]["name"]
                 ot_touch(g, f"{src}: {nm} tappt {', '.join(y['n'] for y in ys)} von {ow_}; "
                          f"{'sie enttappen' if len(ys) != 1 else 'sie enttappt'} im nächsten Enttappsritt nicht.", j)
+            steps.append(f); continue
+        m = re.fullmatch(r"(?:then )?(?:you )?(?:may )?(put|return) a land card from your graveyard (onto the battlefield tapped|to your hand)", q)
+        if m:  # Version 224: Wreck and Rebuild (nach dem Mahlen ein Land getappt ins Spiel), Witherbloom Command (ein Land auf die Hand)
+            def f(bf_=m.group(2).startswith("onto")):
+                ls_ = [g["cards"][x] for x in z["gy"] if otland_type(ot_front(g["cards"][x]["t"]))]
+                if not ls_:
+                    ot_touch(g, f"{src}: keine Landkarte im Friedhof.", j)
+                    return
+                x = max(ls_, key=lambda y: ("Basic" not in y["t"], len(ot_front(y["t"]))))
+                if bf_:
+                    ot_move(g, j, x, "gy", "bf"); x["tap"] = True
+                    ot_touch(g, f"{src}: {nm} holt {x['n']} aus dem Friedhof ins Spiel (getappt).", j)
+                else:
+                    ot_move(g, j, x, "gy", "hand")
+                    ot_touch(g, f"{src}: {nm} nimmt {x['n']} aus dem Friedhof auf die Hand.", j)
             steps.append(f); continue
         m = re.fullmatch(r"portent (\d+)", q)
         if m:  # Diviner's Portent (Version 206): W20 + Handkarten; ab 15 vorher Hellsicht
