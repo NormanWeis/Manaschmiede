@@ -496,6 +496,30 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 184: Stufe 84 (Cruel Ultimatum, Exterminatus, Ghostly Flicker; Milben in Testrunde 2)
+code, g = setup(["Plains"] * 3)
+with M.OT_LOCK:
+    mi_ = M.ot_make_token(g, 1, "Phyrexian Mite 1/1", "Token Artifact Creature — Phyrexian Mite", "1/1", "", "Toxic 1\nThis token can't block.", 1)[0]
+    M.ot_goad_expire(g, 1)
+ck(M.ot_cant_block(g, mi_) and not M.ot_cant_block(g, new(g, 1, "Test Bear", "bf")), "Milbe kann laut Text nicht blocken, Bär schon; Goad-Ablauf stürzt nicht ab")
+code, g = setup(["Swamp"] * 7)
+og_ = new(g, 1, "Test Ogre", "gy"); be_ = new(g, 0, "Test Bear", "bf")
+for _ in range(4): new(g, 0, "Test Bolt", "hand")
+h1 = len(Z(g, "hand")); l0 = g["seats"][0]["life"]; l1 = g["seats"][1]["life"]
+plan_run(g, S_("Cruel Ultimatum"), "Target opponent sacrifices a creature of their choice, discards three cards, then loses 5 life. You return a creature card from your graveyard to your hand, draw three cards, then gain 5 life.")
+ck(og_["id"] in Z(g, "hand") and len(Z(g, "hand")) == h1 + 4 and g["seats"][0]["life"] == l0 - 5 and g["seats"][1]["life"] == l1 + 5,
+   "Cruel Ultimatum: Gegner verliert 5, Computer holt Oger, zieht 3, gewinnt 5")
+code, g = setup(["Plains"] * 7)
+co_ = new(g, 0, "Test Colossus", "bf"); new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Exterminatus"), "Nonland permanents your opponents control lose indestructible until end of turn.\nDestroy all nonland permanents.")
+w_ = g["seats"][1].get("bot_wipe") or {}
+ck(w_.get("what") == ["nonland"] and not M.ot_bot_has(g, co_, "Indestructible"), "Exterminatus: Unzerstörbar weg, alle bleibenden Karten außer Ländern", w_)
+code, g = setup(["Island"] * 4)
+he_ = new(g, 1, "Test Herald", "bf"); g["cards"][Z(g, "bf")[0]]["tap"] = True
+n0 = len(Z(g, "bf"))
+plan_run(g, S_("Ghostly Flicker"), "Exile two target artifacts, creatures, and/or lands you control, then return those cards to the battlefield under your control.")
+ck(he_["id"] in Z(g, "bf") and len(Z(g, "bf")) == n0, "Ghostly Flicker: Herold und ein Land kommen zurück")
+
 # ---- Version 183: Stufe 83 (eigene Karten aus dem Friedhof)
 code, g = setup(["Swamp"] * 5)
 og_ = new(g, 1, "Test Ogre", "gy")
@@ -534,7 +558,7 @@ for _ in range(3): new(g, 0, "Test Giant", "bf")
 plan_run(g, S_("White Sun's Twilight"), WT)
 w_ = g["seats"][1].get("bot_wipe") or {}
 mites = [x for x in Z(g, "bf") if g["cards"][x]["n"] == "Phyrexian Mite 1/1"]
-ck(len(mites) == 6 and set(w_.get("skip") or []) == set(mites) and g["cards"][mites[0]].get("noblk"), "White Sun's Twilight X=6: 6 Milben, alle anderen Kreaturen zerstören", w_)
+ck(len(mites) == 6 and set(w_.get("skip") or []) == set(mites) and M.ot_cant_block(g, g["cards"][mites[0]]), "White Sun's Twilight X=6: 6 Milben, alle anderen Kreaturen zerstören", w_)
 
 # ---- Version 181: Stufe 81 (aus dem Friedhof)
 code, g = setup(["Swamp"] * 5)
