@@ -496,6 +496,32 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 176: Stufe 76 (Cut Short, Legions to Ashes, Lost to Legend)
+CS = "Convoke\nDestroy target planeswalker that was activated this turn or tapped creature."
+code, g = setup(["Plains"] * 3)
+gi_ = new(g, 0, "Test Giant", "bf")
+ck(plan_run(g, S_("Cut Short"), CS) is None, "Cut Short: ungetappte Kreatur ist kein Ziel")
+gi_["tap"] = True
+plan_run(g, S_("Cut Short"), CS)
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("target") == gi_["id"] and td_.get("act") == "destroy", "Cut Short: getappter Riese wird zerstört", td_)
+LA = "Exile target nonland permanent an opponent controls and all tokens that player controls with the same name as that permanent."
+code, g = setup(["Plains", "Swamp", "Swamp"])
+gi_ = new(g, 0, "Test Bear", "bf")
+t1_ = M.ot_make_token(g, 0, "Soldier 1/1", "Token Creature — Soldier", "1/1", "W", n=4)
+plan_run(g, S_("Legions to Ashes"), LA)
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("act") == "exile" and td_.get("target") in [x["id"] for x in t1_] and len(td_.get("rest") or []) == 3,
+   "Legions to Ashes: vier Soldaten auf einmal statt des Bären", (td_.get("target"), len(td_.get("rest") or [])))
+LL_ = "Put target nonland historic permanent into its owner's library fourth from the top."
+code, g = setup(["Plains"] * 2)
+new(g, 0, "Test Giant", "bf")
+ck(plan_run(g, S_("Lost to Legend"), LL_) is None, "Lost to Legend: Riese ist nicht historisch")
+wk_ = new(g, 0, "Test Archmage", "bf")
+plan_run(g, S_("Lost to Legend"), LL_)
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("target") == wk_["id"] and td_.get("act") == "deep" and td_.get("n") == 3, "Lost to Legend: legendärer Planeswalker als vierte Karte von oben", td_)
+
 # ---- Version 175: Stufe 75 (Furcht und Einschüchterung, Dirge of Dread)
 code, g = setup(["Swamp"] * 3)
 og_ = new(g, 1, "Test Ogre", "bf"); be_ = new(g, 0, "Test Bear", "bf")

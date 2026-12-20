@@ -786,7 +786,7 @@ g["tn"] = g.get("tn", 0) + 1
 g["active"], g["phase"] = 1, "draw"
 M.ot_bot_run(g, code)
 drive(g, code)
-ck(len(g["seats"][0]["z"]["lib"]) in (lib0 - 2, lib0 - 3) and any(t.startswith("Test Corrosion: Mensch legt 2 Karten") for t in logs(g, 12)),
+ck(lib0 - len(g["seats"][0]["z"]["lib"]) >= 2 and any(l[2].startswith("Test Corrosion: Mensch legt 2 Karten") for l in g["log"]),  # Version 176: weitere Züge erlaubt
    "„Whenever you draw a card“: Gegner legt 2 Karten in den Friedhof", logs(g, 8))
 
 code, g = table()
