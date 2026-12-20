@@ -1,3 +1,6 @@
+^(.+) wirkt (.+) ohne Manakosten; die Karte kommt unter seine Kontrolle\.$	$1 casts $2 without paying its mana cost; it comes under their control.
+^(.+): (.+) zeigt (\d+) Handkarten? \(vom Tisch gewählt\): (.+)\.$	$1: $2 reveals $3 card(s) from hand (chosen by the table): $4.
+^(.+): (.+) findet nichts, das sich lohnt\.$	$1: $2 finds nothing worthwhile.
 ^(.+) wirkt eine Kopie von (.+) ohne Manakosten\.$	$1 casts a copy of $2 without paying its mana cost.
 ^(.+): (.+) schickt (.+) aus dem Friedhof von (.+) ins Exil und kopiert die Karte\.$	$1: $2 exiles $3 from $4's graveyard and copies it.
 ^(.+): kein passender Spruch im Friedhof\.$	$1: no suitable spell in the graveyard.

@@ -496,6 +496,26 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 205: Stufe 105 (Villainous Wealth, Extract Brain)
+VW = "Target opponent exiles the top X cards of their library. You may cast any number of spells with mana value X or less from among them without paying their mana costs."
+code, g = setup(["Swamp"] * 7)
+gi_ = new(g, 0, "Test Giant", "lib"); dv_ = new(g, 0, "Test Divination", "lib"); pl_ = new(g, 0, "Plains", "lib"); og_ = new(g, 0, "Test Ogre", "lib")
+h0_ = len(Z(g, "hand"))
+c_ = S_("Villainous Wealth", "{X}{B}{G}{U}"); c_["xv"] = 4
+plan_run(g, c_, VW)
+ck(og_["id"] in Z(g, "bf") and og_.get("own") == 0 and len(Z(g, "hand")) == h0_ + 2 and dv_["id"] in H(g, "gy")
+   and pl_["id"] in H(g, "ex") and gi_["id"] in H(g, "ex"),
+   "Villainous Wealth X=4: Oger unter Kontrolle des Computers, Divination gewirkt, Plains und Riese (Manawert 6) bleiben im Exil")
+EB = "Target opponent chooses X cards from their hand. Look at those cards. You may cast a spell from among them without paying its mana cost."
+code, g = setup(["Swamp"] * 5)
+for x in list(H(g, "hand")):
+    with M.OT_LOCK:
+        M.ot_move(g, 0, g["cards"][x], "hand", "gy")
+bo_ = new(g, 0, "Test Bolt", "hand"); kn_ = new(g, 0, "Test Knight", "hand"); gi_ = new(g, 0, "Test Giant", "hand")
+c_ = S_("Extract Brain", "{X}{U}{B}"); c_["xv"] = 2
+plan_run(g, c_, EB)
+ck(kn_["id"] in Z(g, "bf") and gi_["id"] in H(g, "hand"), "Extract Brain X=2: Mensch zeigt Bolt und Ritter, Computer wirkt den Ritter")
+
 # ---- Version 204: Stufe 104 (Memory Plunder, Flawless Forgery, Psionic Ritual)
 code, g = setup(["Island"] * 5)
 dv_ = new(g, 0, "Test Divination", "gy"); new(g, 0, "Test Bolt", "gy")
