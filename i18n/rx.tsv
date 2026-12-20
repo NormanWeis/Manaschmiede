@@ -1,3 +1,6 @@
+^(.+): (.+) würfelt W20: (\d+) \+ (\d+) Handkarten = (\d+)\.$	$1: $2 rolls a d20: $3 + $4 cards in hand = $5.
+^(.+): (.+) würfelt W20: (\d+) \+ (\d+) = (\d+); (.+) (?:kommen|kommt) ins Spiel zurück\.$	$1: $2 rolls a d20: $3 + $4 = $5; $6 return(s) to the battlefield.
+^(.+): (.+) würfelt W20: (\d+) \+ (\d+) = (\d+); (.+) (?:kommen|kommt) auf die Hand zurück\.$	$1: $2 rolls a d20: $3 + $4 = $5; $6 return(s) to hand.
 ^(.+) wirkt (.+) ohne Manakosten; die Karte kommt unter seine Kontrolle\.$	$1 casts $2 without paying its mana cost; it comes under their control.
 ^(.+): (.+) zeigt (\d+) Handkarten? \(vom Tisch gewählt\): (.+)\.$	$1: $2 reveals $3 card(s) from hand (chosen by the table): $4.
 ^(.+): (.+) findet nichts, das sich lohnt\.$	$1: $2 finds nothing worthwhile.

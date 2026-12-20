@@ -496,6 +496,26 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 206: Stufe 106 (Diviner's Portent, Revivify)
+DP = "Roll a d20 and add the number of cards in your hand.\n1—14 | Draw X cards.\n15+ | Scry X, then draw X cards."
+code, g = setup(["Island"] * 6)
+h0_ = len(Z(g, "hand"))
+c_ = S_("Diviner's Portent", "{X}{U}{U}{U}"); c_["xv"] = 3
+plan_run(g, c_, DP)
+L = [l[2] for l in g["log"][-4:]]
+ck(len(Z(g, "hand")) == h0_ + 3 and any("würfelt W20" in l for l in L), "Diviner's Portent X=3: Wurf im Protokoll, 3 Karten gezogen", L)
+RV = "Roll a d20 and add the number of creature cards in your graveyard that were put there from the battlefield this turn.\n1—14 | Return all creature cards in your graveyard that were put there from the battlefield this turn to your hand.\n15+ | Return those cards from your graveyard to the battlefield."
+code, g = setup(["Plains"] * 3)
+og_ = new(g, 1, "Test Ogre", "bf"); kn_ = new(g, 1, "Test Knight", "bf"); old_ = new(g, 1, "Test Giant", "gy")
+with M.OT_LOCK:
+    M.ot_move(g, 1, og_, "bf", "gy"); M.ot_move(g, 1, kn_, "bf", "gy")
+plan_run(g, S_("Revivify"), RV)
+both_ = (og_["id"] in Z(g, "bf") and kn_["id"] in Z(g, "bf")) or (og_["id"] in Z(g, "hand") and kn_["id"] in Z(g, "hand"))
+ck(both_ and old_["id"] in Z(g, "gy"), "Revivify: Oger und Ritter zusammen zurück (Hand oder Spielfeld je nach Wurf), alter Riese bleibt")
+code, g = setup(["Plains"] * 3)
+new(g, 1, "Test Giant", "gy")
+ck(M.ot_bot_fx_plan(g, 1, S_("Revivify"), RV) is None, "Revivify: ohne Kreaturen aus diesem Zug nicht wirken")
+
 # ---- Version 205: Stufe 105 (Villainous Wealth, Extract Brain)
 VW = "Target opponent exiles the top X cards of their library. You may cast any number of spells with mana value X or less from among them without paying their mana costs."
 code, g = setup(["Swamp"] * 7)
