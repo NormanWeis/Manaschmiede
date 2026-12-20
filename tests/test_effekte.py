@@ -497,6 +497,60 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 252: Karten aus fremden Bibliotheken
+code, g = setup(["Island", "Swamp"])
+b1_ = new(g, 0, "Test Bolt", "lib"); b2_ = new(g, 0, "Mountain", "lib")
+plan_run(g, S_("Siphon Insight", "{U}{B}"), "Look at the top two cards of target opponent's library. Exile one of them face down and put the other on the bottom of that library. "
+         "You may play the exiled card for as long as it remains exiled, and you may spend mana as though it were mana of any color to cast that spell.")
+got_ = [x for x in (b1_, b2_) if x["id"] in Z(g, "ex")]
+ck(len(got_) == 1 and got_[0].get("own") == 0 and got_[0].get("fd") and (got_[0].get("imp") or {}).get("until") == "forever",
+   "Siphon Insight: eine gegnerische Karte verdeckt beim Computer im Exil, dauerhaft spielbar", [(x["n"], x.get("own"), x.get("imp")) for x in (b1_, b2_)])
+other_ = b2_ if got_ and got_[0] is b1_ else b1_
+ck(H(g, "lib")[0] == other_["id"], "Siphon Insight: die andere Karte liegt unter der Bibliothek")
+g["tn"] = g.get("tn", 0) + 5
+ck(M.ot_imp_ok(g, 1, got_[0]), "Siphon Insight: auch in späteren Zügen spielbar")
+code, g = setup(["Island"])
+g["seats"][0]["life"] = 40
+bo_ = new(g, 0, "Test Bolt", "lib")
+rp_ = new(g, 1, "Test Bear", "bf")
+plan_run(g, rp_, "Choose an opponent at random. Exile the top card of that player's library. Until end of turn, you may play that card and you may spend mana as though it were mana of any color to cast it. When you cast a spell this way, its owner loses life equal to its mana value.")
+ck(bo_["id"] in Z(g, "ex") and M.ot_imp_ok(g, 1, bo_), "The Ruinous Powers: gegnerische Karte beim Computer im Exil, bis Zugende spielbar")
+ck(M.ot_bot_cast(g, 1, [0], dry=True) is not None, "The Ruinous Powers: Computer kann Test Bolt mit blauem Mana wirken (Mana jeder Farbe)")
+with M.OT_LOCK:
+    M.ot_move(g, 1, bo_, "ex", "st")
+ck(g["seats"][0]["life"] == 39, "The Ruinous Powers: Besitzer verliert Leben in Höhe des Manawerts", g["seats"][0]["life"])
+with M.OT_LOCK:
+    M.ot_move(g, 1, bo_, "st", "gy")
+ck(bo_["id"] in H(g, "gy"), "The Ruinous Powers: der Zauber kommt in den Friedhof seines Besitzers")
+g["tn"] += 1
+code, g = setup([])
+for n_ in ("Forest", "Mountain", "Test Bolt"):
+    new(g, 0, n_, "lib")
+for n_ in ("Forest", "Forest", "Forest"):
+    new(g, 1, n_, "lib")
+je_ = new(g, 1, "Test Bear", "bf")
+plan_run(g, je_, "Each player exiles the top X cards of their library, where X is the amount of mana spent to cast Jeleva.")
+ck(len([y for y in H(g, "ex") if g["cards"][y].get("jel") == je_["id"]]) == 2 and len([y for y in Z(g, "ex") if g["cards"][y].get("jel") == je_["id"]]) == 2,
+   "Jeleva: jeder Spieler legt X = 2 Karten (Manawert) ins Exil", (H(g, "ex"), Z(g, "ex")))
+bolt_ = [g["cards"][y] for y in g["seats"][0]["z"]["ex"] + g["seats"][0]["z"]["lib"] if g["cards"][y]["n"] == "Test Bolt"][0]
+if bolt_["id"] in H(g, "ex"):
+    g["phase"] = "combat"
+    life0_ = g["seats"][0]["life"]
+    plan_run(g, je_, "You may cast an instant or sorcery spell from among cards exiled with Jeleva without paying its mana cost.")
+    ck(bolt_["id"] in H(g, "gy"), "Jeleva greift an: Test Bolt aus dem Exil ohne Manakosten gewirkt, danach im Friedhof des Besitzers", [str(l[2]) for l in g["log"][-3:]])
+code, g = setup([])
+g["monarch"] = 0
+mq_ = new(g, 1, "Test Bear", "bf")
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, mq_, "if an opponent is the monarch, create a 1/1 black Assassin creature token with deathtouch and haste.")
+ck(any(g["cards"][y]["n"].startswith("Assassin") or "Assassin" in g["cards"][y]["n"] for y in Z(g, "bf")), "Queen Marchesa: Assassine, wenn ein Gegner Monarch ist",
+   [g["cards"][y]["n"] for y in Z(g, "bf")])
+g["monarch"] = 1
+nb_ = len(Z(g, "bf"))
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, mq_, "if an opponent is the monarch, create a 1/1 black Assassin creature token with deathtouch and haste.")
+ck(len(Z(g, "bf")) == nb_, "Queen Marchesa: kein Assassine, wenn der Computer selbst Monarch ist")
+
 # ---- Version 251: Monarch (Regel 724)
 code, g = setup([])
 qm_ = new(g, 1, "Test Bear", "bf")

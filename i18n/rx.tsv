@@ -1,3 +1,9 @@
+^(.+): (.+) legt (.+) von der Bibliothek von (.+) ins Exil \(zufällig gewählt; bis Zugende spielbar, Mana jeder Farbe\)\.$	$1: $2 exiles $3 from the library of $4 (chosen at random; playable until end of turn, mana of any color).
+^(.+): (.+) sieht die obersten (\d+) Karten von (.+) an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\) und die andere unter die Bibliothek\.$	$1: $2 looks at the top $3 cards of $4, exiles one face down (playable for as long as it remains exiled, mana of any color) and puts the other on the bottom of the library.
+^(.+): (.+) sieht die obersten (\d+) Karten von (.+) an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\)\.$	$1: $2 looks at the top $3 cards of $4 and exiles one face down (playable for as long as it remains exiled, mana of any color).
+^(.+): jeder Spieler legt die obersten (\d+) Karten seiner Bibliothek ins Exil \((\d+) Karten\)\.$	$1: each player exiles the top $2 cards of their library ($3 cards).
+^(.+): (.+) findet unter den Karten im Exil keinen passenden Spontanzauber und keine Hexerei\.$	$1: $2 finds no suitable instant or sorcery among the exiled cards.
+^(.+): Bedingung zum Monarchen nicht erfüllt, keine Wirkung\.$	$1: monarch condition not met, no effect.
 ^👑 (.+) wird Monarch \(selbst gesetzt\)\.$	👑 $1 becomes the monarch (set manually).
 ^👑 (.+) wird Monarch \(der bisherige Monarch ist ausgeschieden\)\.$	👑 $1 becomes the monarch (the previous monarch left the game).
 ^👑 (.+) wird Monarch \(Kampfschaden an (.+)\)\.$	👑 $1 becomes the monarch (combat damage to $2).
