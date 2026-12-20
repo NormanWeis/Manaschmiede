@@ -104,6 +104,8 @@ CARDS = [
     ("Test Wyrm", "{6}{R}{R}", "Creature — Dragon", "Flying", "R", "6/6"),
     ("Test Heros Blade", "{2}", "Artifact — Equipment", "Equipped creature gets +3/+2.\nWhenever a legendary creature you control enters, you may attach this Equipment to it.\nEquip {4}", "", ""),
     ("Test Luminary", "{1}{U}{R}{W}", "Legendary Creature — Human Officer", "Whenever another historic permanent you control with mana value 3 or greater enters, draw a card.", "URW", "3/3"),
+    ("Test Analyst", "{1}{G}{U}", "Legendary Creature — Human Wizard", "Whenever you cast your first spell with {X} in its mana cost each turn, put two +1/+1 counters on Test Analyst.", "GU", "1/3"),
+    ("Test Theorist", "{1}{U}{B}", "Legendary Creature — Vampire Detective", "Flying\nWhenever you surveil, put a +1/+1 counter on Test Theorist.", "UB", "2/2"),
     ("Test Darkness", "{B}", "Instant", "Prevent all combat damage that would be dealt this turn.", "B", ""),
     ("Test Counterflux", "{U}{U}{R}", "Instant", "This spell can't be countered.\nCounter target spell you don't control.\nOverload {1}{U}{U}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")", "UR", ""),
     ("Test River Pull", "{U}{U}", "Instant", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nCounter target creature spell. If the gift was promised, instead counter target spell.", "U", ""),

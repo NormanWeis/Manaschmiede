@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 246: Effektsprache Stufe 146: „Whenever you cast your first spell with {X} in its mana cost each turn, …“ (Zimone: zwei Marken, nur beim ersten X-Zauber im Zug) und „Whenever you surveil, …“ (Mirko: eine Marke nach jedem Überwachen des Computers, Regel 701.25).
 Version 245: Effektsprache Stufe 145: „Whenever (another) (historic/artifact/enchantment/legendary/nontoken) permanent you control (with mana value N or greater) enters, …“ – der Computer prüft jede neue bleibende Karte, nicht nur Kreaturen (Jean-Luc Picard: historisch = Artefakt, legendär oder Saga).
 Version 244: Effektsprache Stufe 144: „Whenever a legendary creature you control enters, you may attach this Equipment to it.“ – der Computer rüstet die neue legendäre Kreatur aus, wenn sie bedrohlicher ist als die bisher ausgerüstete; Forgotten Ancient: das freiwillige Verschieben der Marken lässt er aus (Marken bleiben auf der großen Kreatur).
 Version 243: Effektsprache Stufe 143: „Reveal the top card of your library. You may cast it without paying its mana cost if its mana value is odd. If you don't cast it, draw a card.“ – bei ungeradem Manawert wirkt der Computer die Karte ohne Manakosten (bleibende Karte aufs Spielfeld mit Auslösern, verstandener Zauber wird ausgeführt), sonst zieht er; das Duell-Prüfprogramm zählt das mit.
@@ -515,7 +516,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "245"
+APP_VERSION = "246"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7290,7 +7291,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 245)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 246)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8446,7 +8447,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='245';
+const PAGE_VERSION='246';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -20317,6 +20318,7 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                 for x in out:
                     ot_move(g, j, g["cards"][x], "lib", "gy")
                 ot_touch(g, f"{src}: {nm} überwacht {n}: {len(out)} in den Friedhof, {len(top) - len(out)} bleiben oben.", j)
+                ot_surveil_triggers(g, j)
             steps.append(f); continue
         if q == "proliferate":  # Proliferate (701.27a): eigene Kreaturen mit +1/+1-Marken und eigene Planeswalker
             def f():
@@ -21006,6 +21008,9 @@ def ot_trig_hook(g, c, line):
     m = OT_CASTTRIG.match(line)
     if m:
         return m.group(2).strip() in OT_SPELLKIND and ot_bot_fx_plan(g, j, c, m.group(3), {"player": j}) is not None
+    m = re.match(r"Whenever you (?:surveil|cast your first spell with \{X\} in its mana cost each turn), (.+)$", line)  # Version 246
+    if m:
+        return ot_bot_fx_plan(g, j, c, m.group(1), {"player": j}) is not None
     for rx in (OT_LANDFALL, OT_ENTERS, OT_DRAWTRIG, OT_PENTERS):
         m = rx.match(line)
         if m:
@@ -21013,11 +21018,34 @@ def ot_trig_hook(g, c, line):
     return ot_combat_hook(g, c, line)
 
 
+def ot_surveil_triggers(g, j):
+    """Version 246: „Whenever you surveil, …“ (Mirko, Obsessive Theorist) nach jedem Überwachen des Computers (Regel 701.25c)."""
+    if g.get("_survfx"):
+        return
+    g["_survfx"] = True
+    try:
+        for cid in list(g["seats"][j]["z"]["bf"]):
+            p = g["cards"][cid]
+            if p["fd"]:
+                continue
+            for line in ot_lines(g, p):
+                m = re.match(r"Whenever you surveil, (.+)$", line)
+                if m:
+                    ot_fx_if(g, j, p, m.group(1), {"player": j})
+    finally:
+        g["_survfx"] = False
+
+
 def ot_cast_triggers(g, i, c, fd=False):
     """Spieler i hat c gewirkt: Auslöser „Whenever you/a player/an opponent cast(s) …“ auf den Karten der Computer-Plätze
     (Young Pyromancer, Talrand, Guttersnipe, Memory Erosion …). Sie gehen über den Zauber auf den Stapel und werden zuerst aufgelöst."""
     if g.get("status") != "play":
         return
+    xfirst_ = False
+    if "{X}" in ot_front(c.get("m") or ""):  # Version 246: erster Zauber mit {X} in diesem Zug (Zimone)
+        xs_ = g["seats"][i].get("xsp") or {}
+        xfirst_ = xs_.get("tn") != g.get("tn", 0)
+        g["seats"][i]["xsp"] = {"tn": g.get("tn", 0)}
     for k, x in enumerate(g["seats"]):
         if not x.get("bot") or x["conceded"]:
             continue
@@ -21031,6 +21059,11 @@ def ot_cast_triggers(g, i, c, fd=False):
                     if k == i and ot_spell_fits(c, me.group(1), fd) and ot_mv(c) > x.get("exp", 0):
                         x["exp"] = x.get("exp", 0) + 1
                         ot_touch(g, f"{p['n']}: {x['name']} bekommt eine Erfahrungsmarke (jetzt {x['exp']}).", k)
+                    continue
+                mz_ = re.match(r"Whenever you cast your first spell with \{X\} in its mana cost each turn, (.+)$", line)
+                if mz_:
+                    if k == i and xfirst_:
+                        ot_fx_if(g, k, p, mz_.group(1), {"player": i})
                     continue
                 m = OT_CASTTRIG.match(line)
                 if not m or (m.group(1) == "you" and k != i) or (m.group(1) == "an opponent" and k == i):

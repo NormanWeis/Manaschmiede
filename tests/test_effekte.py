@@ -497,6 +497,19 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 246: Zimone (erster X-Zauber im Zug), Mirko (Überwachen)
+code, g = setup([])
+an_ = new(g, 1, "Test Analyst", "bf")
+sp1_ = new(g, 1, "Test Giant", "hand"); sp1_["m"] = "{X}{R}"
+sp2_ = new(g, 1, "Test Giant", "hand"); sp2_["m"] = "{X}{G}"
+with M.OT_LOCK:
+    M.ot_cast_triggers(g, 1, sp1_)
+    M.ot_cast_triggers(g, 1, sp2_)
+ck(an_.get("cnt") == 2, "Zimone: nur der erste X-Zauber im Zug gibt zwei Marken", an_.get("cnt"))
+th_ = new(g, 1, "Test Theorist", "bf")
+plan_run(g, th_, "Surveil 2.")
+ck(th_.get("cnt") == 1, "Mirko: Überwachen gibt eine Marke", [str(l[2]) for l in g["log"][-2:]])
+
 # ---- Version 245: Jean-Luc Picard (historische bleibende Karte betritt)
 code, g = setup([])
 lu_ = new(g, 1, "Test Luminary", "bf"); h0_ = len(Z(g, "hand"))
