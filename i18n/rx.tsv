@@ -1,3 +1,5 @@
+^(.+): (.+) nimmt zufällig (.+) aus dem Friedhof auf die Hand\.$	$1: $2 returns $3 at random from the graveyard to hand.
+^(.+): (.+) legt keine Karte oben auf die Bibliothek\.$	$1: $2 puts no card on top of the library.
 ^(.+): (.+) muss eine Kreatur mit der größten Stärke opfern\.$	$1: $2 must sacrifice a creature with the greatest power.
 ^(.+): (.+) muss die Kreatur oder den Planeswalker mit dem höchsten Manawert opfern\.$	$1: $2 must sacrifice the creature or planeswalker with the greatest mana value.
 ^(.+): (.+) schickt (.+) aus dem Friedhof von (.+) ins Exil\.$	$1: $2 exiles $3 from $4's graveyard.

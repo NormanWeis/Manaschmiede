@@ -496,6 +496,33 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 173: Stufe 73 (Friedhof)
+code, g = setup(["Island"] * 3)
+tw_ = new(g, 1, "Test Lifelore", "gy")
+plan_run(g, S_("Treason of Isengard"), "Put up to one target instant or sorcery card from your graveyard on top of your library.\nAmass Orcs 2.")
+arm = [g["cards"][x] for x in Z(g, "bf") if "Army" in g["cards"][x]["t"]]
+ck(Z(g, "lib")[-1] == tw_["id"] and arm and arm[0]["cnt"] == 2, "Treason of Isengard: Spruch oben, Orc-Heer mit 2 Marken")
+FF = "Put any number of target creature cards from your graveyard on top of your library.\nDraw a card."
+code, g = setup(["Swamp"] * 3)
+ck(plan_run(g, S_("Footbottom Feast"), FF) is None, "Footbottom Feast: ohne Kreatur im Friedhof nicht")
+gi_ = new(g, 1, "Test Giant", "gy")
+plan_run(g, S_("Footbottom Feast"), FF)
+ck(gi_["id"] in Z(g, "hand"), "Footbottom Feast: Riese oben auf die Bibliothek und gezogen")
+SM = "Return an instant card at random from your graveyard to your hand.\nRebound"
+code, g = setup(["Mountain"] * 4)
+ck(plan_run(g, S_("Surreal Memoir"), SM) is None, "Surreal Memoir: ohne Spontanzauber im Friedhof nicht")
+rt_ = new(g, 1, "Test Rethink", "gy")
+plan_run(g, S_("Surreal Memoir"), SM)
+ck(rt_["id"] in Z(g, "hand"), "Surreal Memoir: Spontanzauber auf die Hand")
+PG = "Return all legendary permanent cards from your graveyard to the battlefield."
+code, g = setup(["Plains"] * 7)
+l1_ = new(g, 1, "Test Walker", "gy"); l2_ = new(g, 1, "Test Archmage", "gy")
+pc_ = {"n": "Primevals' Glorious Rebirth", "id": "0", "t": "Legendary Sorcery", "m": "{5}{W}{B}"}
+ck(plan_run(g, pc_, PG) is None, "Primevals' Glorious Rebirth: ohne eigene legendäre Kreatur nicht wirkbar (Regel 205.4d)")
+new(g, 1, "Test Archmage", "bf")
+plan_run(g, pc_, PG)
+ck(l1_["id"] in Z(g, "bf") and l2_["id"] in Z(g, "bf"), "Primevals' Glorious Rebirth: legendäre Karten zurück")
+
 # ---- Version 172: Stufe 72 (River's Rebuke, Whelming Wave, Iridian Maelstrom, Consign to Dust)
 RR = "Return all nonland permanents target player controls to their owner's hand."
 code, g = setup(["Island"] * 6)
