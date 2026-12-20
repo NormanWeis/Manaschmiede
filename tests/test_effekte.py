@@ -496,6 +496,36 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 177: Stufe 77 (Kontrolle bis Zugende)
+import copy as _cp
+def seat3(g):  # dritter Spieler für Mehrspieler-Wirkungen
+    s3 = _cp.deepcopy(g["seats"][0]); s3["name"] = "Dritter"; s3["z"] = {k: [] for k in g["seats"][0]["z"]}
+    g["seats"].append(s3)
+    return len(g["seats"]) - 1
+code, g = setup(["Mountain"] * 5)
+g["seats"][1].pop("bot_atk", None)
+gi_ = new(g, 0, "Test Giant", "bf"); gi_["tap"] = True
+plan_run(g, S_("Act of Aggression"), "Gain control of target creature an opponent controls until end of turn. Untap that creature. It gains haste until end of turn.")
+ck(gi_["id"] in Z(g, "bf") and not gi_["tap"] and gi_.get("back") == 0 and M.ot_bot_has(g, gi_, "Haste"), "Act of Aggression: Riese bis Zugende übernommen, enttappt, Eile")
+code, g = setup(["Mountain"] * 4)
+g["seats"][1].pop("bot_atk", None)
+gi_ = new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Malevolent Whispers"), "Gain control of target creature until end of turn. Untap that creature. It gets +2/+0 and gains haste until end of turn.\nMadness {3}{R}")
+ck(gi_["id"] in Z(g, "bf") and gi_["eot"]["p"] == 2, "Malevolent Whispers: übernommen mit +2/+0", gi_.get("eot"))
+CA = "Gain control of all creatures target opponent controls until end of turn. Untap those creatures. They gain haste until end of turn. You can't attack that player this turn. You can't sacrifice those creatures this turn."
+code, g = setup(["Mountain"] * 5)
+g["seats"][1].pop("bot_atk", None)
+new(g, 0, "Test Giant", "bf"); new(g, 0, "Test Giant", "bf")
+ck(plan_run(g, S_("Call for Aid"), CA) is None, "Call for Aid: im Zweikampf nicht (niemand anderes zum Angreifen)")
+k3 = seat3(g)
+plan_run(g, S_("Call for Aid"), CA)
+ck(sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Test Giant") == 2 and g["seats"][1]["noatk"]["k"] == 0, "Call for Aid: beide Riesen übernommen, Spieler 0 nicht angreifen")
+for x in Z(g, "bf"):
+    g["cards"][x]["etb"] = -1
+g["seats"][1]["bot_bc"] = g["tn"]
+st_ = M.ot_bot_next(g, 1)
+ck(st_ and st_[0] == "attack" and st_[1].get("target") == k3, "Call for Aid: Angriff auf den dritten Spieler", st_)
+
 # ---- Version 176: Stufe 76 (Cut Short, Legions to Ashes, Lost to Legend)
 CS = "Convoke\nDestroy target planeswalker that was activated this turn or tapped creature."
 code, g = setup(["Plains"] * 3)

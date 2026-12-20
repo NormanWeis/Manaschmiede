@@ -1,3 +1,5 @@
+^(.+): (.+) übernimmt bis Zugende (.+) von (.+) \(enttappt, Eile, \+2/\+0\)\.$	$1: $2 gains control of $3 from $4 until end of turn (untapped, haste, +2/+0).
+^(.+): (.+) übernimmt bis Zugende alle Kreaturen von (.+) \(enttappt, Eile\): (.+)\. (.+) darf in diesem Zug nicht angegriffen werden\.$	$1: $2 gains control of all creatures of $3 until end of turn (untapped, haste): $4. $5 can't be attacked this turn.
 ^(.+): alle (\d+) Kreaturen erhalten Furcht bis Zugende\.$	$1: all $2 creatures gain fear until end of turn.
 ^(.+): Schaden durch Kreaturen wird in diesem Zug verhindert\.$	$1: damage dealt by creatures is prevented this turn.
 ^(.+): (\d+) Schaden verhindert – (.+) gewinnt (\d+) Leben, Leben (-?\d+)\.$	$1: $2 damage prevented – $3 gains $4 life, life $5.
