@@ -496,6 +496,28 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 182: Stufe 82 (Spielsteine)
+code, g = setup(["Island"] * 5)
+be_ = new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Giant", "bf")
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Here Comes a New Hero!"), "Target player draws 2 cards. Create a token that's a copy of up to one target creature with mana value 2 or less.")
+ck(len(Z(g, "hand")) == h0 + 2 and any(g["cards"][x]["n"] == "Test Bear" and g["cards"][x]["tok"] for x in Z(g, "bf")), "Here Comes a New Hero! X=2: zwei Karten, Kopie des Bären")
+code, g = setup(["Island"] * 5)
+h0 = len(Z(g, "hand"))
+plan_run(g, S_("Here Comes a New Hero!"), "Target player draws 2 cards. Create a token that's a copy of up to one target creature with mana value 2 or less.")
+ck(len(Z(g, "hand")) == h0 + 2, "Here Comes a New Hero!: ohne Ziel trotzdem ziehen")
+code, g = setup(["Swamp"] * 6)
+plan_run(g, S_("Wake the Dragon"), 'Create a 6/6 black and red Dragon creature token with flying, menace, and "Whenever this token deals combat damage to a player, gain control of target artifact that player controls."\nFlashback {6}{B}{R}')
+dr_ = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"] == "Dragon 6/6"]
+ck(dr_ and M.ot_bot_has(g, dr_[0], "Flying") and M.ot_bot_has(g, dr_[0], "Menace"), "Wake the Dragon: 6/6-Drache mit Flugfähigkeit und Bedrohlich")
+WT = 'You gain 6 life. Create 6 1/1 colorless Phyrexian Mite artifact creature tokens with toxic 1 and "This token can\'t block." If 6 is 5 or more, destroy all other creatures.'
+code, g = setup(["Plains"] * 8)
+for _ in range(3): new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("White Sun's Twilight"), WT)
+w_ = g["seats"][1].get("bot_wipe") or {}
+mites = [x for x in Z(g, "bf") if g["cards"][x]["n"] == "Phyrexian Mite 1/1"]
+ck(len(mites) == 6 and set(w_.get("skip") or []) == set(mites) and g["cards"][mites[0]].get("noblk"), "White Sun's Twilight X=6: 6 Milben, alle anderen Kreaturen zerstören", w_)
+
 # ---- Version 181: Stufe 81 (aus dem Friedhof)
 code, g = setup(["Swamp"] * 5)
 gi_ = new(g, 0, "Test Giant", "gy"); be_ = new(g, 0, "Test Bear", "gy")
