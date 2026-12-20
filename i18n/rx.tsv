@@ -1,3 +1,5 @@
+^(.+) kehrt zu (.+) zurück und wird getappt\.$	$1 returns to $2 and becomes tapped.
+^(.+): (.+) enttappt alle Kreaturen und übernimmt bis Zugende: (.+) \(Eile\)\.$	$1: $2 untaps all creatures and gains control until end of turn of: $3 (haste).
 ^(.+): (.+) erzeugt (\d+) × Token Goblin 1/1 \(überzähliger Schaden\)\.$	$1: $2 creates $3 × Token Goblin 1/1 (excess damage).
 ^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel \(mit Finalitätsmarke\)\.$	$1: $2 puts $3 from the graveyard onto the battlefield (with a finality counter).
 ^(.+) hat eine Finalitätsmarke und geht ins Exil statt in den Friedhof \(Regel 122\.1h\)\.$	$1 has a finality counter and is exiled instead of going to the graveyard (rule 122.1h).

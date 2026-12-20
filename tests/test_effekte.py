@@ -496,6 +496,28 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 191: Stufe 91 (Insurrection, Ray of Command)
+code, g = setup(["Mountain"] * 8)
+g_ = new(g, 0, "Test Giant", "bf"); g_["tap"] = True; be_ = new(g, 0, "Test Bear", "bf"); my_ = new(g, 1, "Test Ogre", "bf"); my_["tap"] = True
+plan_run(g, S_("Insurrection"), "Untap all creatures and gain control of them until end of turn. They gain haste until end of turn.")
+ck(g_["id"] in Z(g, "bf") and be_["id"] in Z(g, "bf") and not g_["tap"] and not my_["tap"] and M.ot_bot_has(g, be_, "Haste"),
+   "Insurrection: Riese und Bär wechseln enttappt mit Eile, eigener Oger enttappt")
+code, g = setup(["Mountain"] * 8)
+new(g, 0, "Test Bear", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Insurrection"), "Untap all creatures and gain control of them until end of turn. They gain haste until end of turn.") is None,
+   "Insurrection: bei wenig gegnerischer Stärke nicht wirken")
+code, g = setup(["Island"] * 4)
+og_ = new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Ray of Command"), "Untap target creature an opponent controls and gain control of it until end of turn. That creature gains haste until end of turn. When you lose control of the creature, tap it.")
+ck(og_["id"] in Z(g, "bf") and og_.get("tapback"), "Ray of Command: Oger übernommen, wird bei Rückgabe getappt")
+act(code, "phase", p="end")
+for _ in range(3):
+    if og_["id"] in H(g, "bf"):
+        break
+    act(code, "pass") if g["active"] == 0 else M.ot_act(code, g["seats"][1]["client"], "pass", {}, 0, M.db)
+ck(og_["id"] in H(g, "bf") and any("Test Ogre kehrt zu Mensch zurück und wird getappt." in str(l[2]) for l in g["log"]),
+   "Ray of Command: Oger kehrt getappt zurück", [l[2] for l in g["log"][-6:]])
+
 # ---- Version 190: Stufe 90 (Delayed Blast Fireball, Crash the Party, Skittering Invasion)
 code, g = setup(["Mountain"] * 3)
 new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Elf", "bf"); l0 = g["seats"][0]["life"]
