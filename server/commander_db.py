@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 213: Effektsprache Stufe 113: Return to Dust (in der eigenen Hauptphase zwei Artefakte/Verzauberungen, sonst eines) und Return of the Wildspeaker (zieht so viele Karten wie die größte Stärke unter den eigenen Nicht-Menschen, ab 2).
 Version 212: Schildmarken (Regel 122.1c): Am Tisch gibt es bei Kreaturen „🛡 +1 Schildmarke“ und „🛡 −1 Schildmarke“. Würde eine Karte mit Schildmarke zerstört (gezielt oder durch Massenentfernung) oder bekäme der Computer Kampfschaden, wird stattdessen eine Marke entfernt. Der Computer setzt Protection Magic, Perrie, Singer of Swift Rivers, Brotherhood Outcast und ähnliche Texte ein.
 Version 211: Der Computer führt Hellsicht (Scry) jetzt wirklich aus: Mit 7 oder mehr Ländern (Spielfeld und Hand) legt er Länder unter die Bibliothek, mit weniger als 4 Ländern zu teure Sprüche. Gilt für alle Sprüche mit „Scry N“ und für Diviner's Portent.
 Version 210: Testrunde 7 (80 Partien auf V209, 23 Zielkarten): Der Computer zählte Ausrüstungen wie Summoning Materia, die ihrer Kreatur „{T}: Add {G}“ verleihen, als eigene Manaquelle und bezahlte damit Ausrüsten-Kosten. Fähigkeiten in Anführungszeichen gelten jetzt nicht mehr als Manaquelle der Karte selbst.
@@ -482,7 +483,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "212"
+APP_VERSION = "213"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7204,7 +7205,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 212)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 213)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8360,7 +8361,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='212';
+const PAGE_VERSION='213';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -15137,6 +15138,16 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
     hand_ = [y for y in z["hand"] if y != c.get("id")]
     gyty_ = {w for y in z["gy"] for w in re.findall(r"\b(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Land|Planeswalker|Sorcery)\b", ot_front(g["cards"][y]["t"]))}
     oppl_ = [g["seats"][k]["life"] for k in opp]
+    # ---- Version 213: Stufe 113 (Return to Dust, Return of the Wildspeaker)
+    if re.search(r"(?i)\bexile up to one other target artifact or enchantment\.", text):
+        main_ = g.get("active") == j and g.get("phase") in ("main1", "main2")
+        text = re.sub(r"(?i)\bExile target artifact or enchantment\.\s*(?:If you cast this spell during your main phase, )?(?:you may )?exile up to one other target artifact or enchantment\.",
+                      "Exile up to two target artifacts and/or enchantments." if main_ else "Exile target artifact or enchantment.", text)
+    m_ = re.search(r"(?i)\bDraw cards equal to the greatest power among non-Human creatures you control\.", text)
+    if m_:
+        pw_ = max([ot_bot_pt(g, y)[0] for y in ot_bot_creatures(g, j, untapped=False) if "Human" not in y["t"]] or [0])
+        if pw_ >= 2:
+            text = text.replace(m_.group(0), f"Draw {pw_} cards.")
     # ---- Version 209: Stufe 109 (Summons of Saruman)
     text = re.sub(r"(?i)\bMill (\d+) cards\. You may cast an instant or sorcery spell with mana value \1 or less from among them without paying its mana cost\.",
                   r"Saruman \1.", text)

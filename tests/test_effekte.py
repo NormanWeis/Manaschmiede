@@ -496,6 +496,24 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 213: Return to Dust, Return of the Wildspeaker
+RD = "Exile target artifact or enchantment. If you cast this spell during your main phase, you may exile up to one other target artifact or enchantment."
+code, g = setup(["Plains"] * 4)
+r1_ = new(g, 0, "Test Ring", "bf"); r2_ = new(g, 0, "Test Talisman", "bf"); new(g, 0, "Test Stone", "bf")
+plan_run(g, S_("Return to Dust", "{2}{W}{W}"), RD)
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("act") == "exile" and len([td_.get("target")] + list(td_.get("rest") or [])) == 2, "Return to Dust in der Hauptphase: zwei Ziele", td_)
+g["seats"][1]["bot_todo"] = None; g["active"] = 0
+plan_run(g, S_("Return to Dust", "{2}{W}{W}"), RD)
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("act") == "exile" and not td_.get("rest"), "Return to Dust im fremden Zug: ein Ziel", td_)
+RW = "Draw cards equal to the greatest power among non-Human creatures you control."
+code, g = setup(["Forest"] * 5)
+new(g, 1, "Test Ogre", "bf")
+h0_ = len(Z(g, "hand"))
+plan_run(g, S_("Return of the Wildspeaker"), RW)
+ck(len(Z(g, "hand")) == h0_ + M.ot_bot_pt(g, g["cards"][Z(g, "bf")[-1]])[0], "Return of the Wildspeaker: zieht so viele Karten wie die Stärke des Ogers")
+
 # ---- Version 212: Schildmarken (Protection Magic)
 code, g = setup(["Plains"] * 3)
 og_ = new(g, 1, "Test Ogre", "bf"); kn_ = new(g, 1, "Test Knight", "bf"); be_ = new(g, 1, "Test Bear", "bf"); el_ = new(g, 1, "Test Elf", "bf")
