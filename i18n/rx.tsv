@@ -1,3 +1,5 @@
+^(.+): (.+) zeigt (.+) vor, nimmt sie auf die Hand und mischt\.$	$1: $2 reveals $3, puts them into hand and shuffles.
+^(.+): (.+) sucht eine Karte, mischt und legt sie als dritte Karte von oben in die Bibliothek\.$	$1: $2 searches for a card, shuffles and puts it third from the top.
 ^(.+): (.+) nimmt zufällig (.+) aus dem Friedhof auf die Hand\.$	$1: $2 returns $3 at random from the graveyard to hand.
 ^(.+): (.+) legt keine Karte oben auf die Bibliothek\.$	$1: $2 puts no card on top of the library.
 ^(.+): (.+) muss eine Kreatur mit der größten Stärke opfern\.$	$1: $2 must sacrifice a creature with the greatest power.

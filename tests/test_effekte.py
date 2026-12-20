@@ -496,6 +496,33 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 174: Stufe 74 (Suche, Länder, Spielsteine)
+FO = "Search your library for an instant card with mana value 3, reveal it, and put it into your hand. Then repeat this process for instant cards with mana values 2 and 1. Then shuffle."
+code, g = setup(["Island"] * 7)
+g["seats"][1]["z"]["lib"] = [x for x in Z(g, "lib") if "Instant" not in g["cards"][x]["t"]]
+ck(plan_run(g, S_("Firemind's Foresight"), FO) is None, "Firemind's Foresight: ohne Spontanzauber nicht")
+ng_ = new(g, 1, "Test Negate", "lib"); cd_ = new(g, 1, "Test Condemn", "lib")
+plan_run(g, S_("Firemind's Foresight"), FO)
+ck(ng_["id"] in Z(g, "hand") and cd_["id"] in Z(g, "hand"), "Firemind's Foresight: Manawert 2 und 1 auf die Hand")
+code, g = setup(["Island"] * 3)
+plan_run(g, S_("Long-Term Plans"), "Search your library for a card, then shuffle and put that card third from the top.")
+ck(len(Z(g, "lib")) >= 3 and "dritte Karte von oben" in g["log"][-1][2], "Long-Term Plans: Karte als dritte von oben", g["log"][-1][2])
+code, g = setup(["Mountain", "Forest"])
+for _ in range(2):
+    new(g, 1, "Forest", "hand")
+new(g, 1, "Forest", "gy")
+b0 = len(Z(g, "bf"))
+plan_run(g, S_("Worldsoul's Rage"), "Worldsoul's Rage deals 3 damage to any target. Put up to 3 land cards from your hand and/or graveyard onto the battlefield tapped.")
+ck(len(Z(g, "bf")) == b0 + 3, "Worldsoul's Rage: zwei Länder von der Hand, eins aus dem Friedhof", len(Z(g, "bf")) - b0)
+ES = "Vivid — Create a number of 5/5 red and green Elemental creature tokens equal to the number of colors among permanents you control. Then you gain life equal to the number of creatures you control."
+code, g = setup(["Forest"] * 6)
+ck(plan_run(g, S_("Elemental Spectacle"), ES) is None, "Elemental Spectacle: ohne farbige bleibende Karte nicht")
+new(g, 1, "Test Ogre", "bf"); new(g, 1, "Test Talisman", "bf")
+l0 = g["seats"][1]["life"]
+plan_run(g, S_("Elemental Spectacle"), ES)
+el_ = [x for x in Z(g, "bf") if "Elemental" in g["cards"][x]["t"]]
+ck(len(el_) >= 1 and g["seats"][1]["life"] == l0 + len(el_) + 1, "Elemental Spectacle: Elementare nach Farben, Leben nach Kreaturen", (len(el_), g["seats"][1]["life"] - l0))
+
 # ---- Version 173: Stufe 73 (Friedhof)
 code, g = setup(["Island"] * 3)
 tw_ = new(g, 1, "Test Lifelore", "gy")
