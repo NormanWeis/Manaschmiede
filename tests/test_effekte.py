@@ -497,6 +497,27 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 249: Bojuka Bog (Pflicht), Acidic Slime, Rupture Spire
+code, g = setup([])
+bb_ = new(g, 1, "Mountain", "bf")
+ck(M.ot_bot_fx_plan(g, 1, bb_, "Exile target player's graveyard.") is not None, "Bojuka Bog: Auslöser einer bleibenden Karte wirkt auch bei kleinem Friedhof")
+code, g = setup([])
+mo_ = new(g, 0, "Test Monument", "bf")
+sl_ = new(g, 1, "Test Giant", "bf")
+plan_run(g, sl_, "Destroy target artifact, enchantment, or land.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("target") == mo_["id"] or mo_["id"] not in g["seats"][0]["z"]["bf"],
+   "Acidic Slime: gegnerisches Artefakt wird Ziel", (td_, [str(l[2]) for l in g["log"][-3:]]))
+code, g = setup(["Mountain"])
+rs_ = new(g, 1, "Mountain", "bf")
+plan_run(g, rs_, "Sacrifice it unless you pay {1}.")
+ck(rs_["id"] in Z(g, "bf"), "Rupture Spire: mit ungetapptem Land bezahlt und behalten", [str(l[2]) for l in g["log"][-2:]])
+for x in Z(g, "bf"):
+    g["cards"][x]["tap"] = True
+rs2_ = new(g, 1, "Mountain", "bf")
+plan_run(g, rs2_, "Sacrifice it unless you pay {1}.")
+ck(rs2_["id"] in Z(g, "gy"), "Rupture Spire: ohne Mana geopfert", [str(l[2]) for l in g["log"][-2:]])
+
 # ---- Version 248: Mirko (Rückkehr mit Finalitätsmarke)
 MIR_ = "You may return target creature card with power less than Test Theorist's from your graveyard to the battlefield with a finality counter on it."
 code, g = setup([])

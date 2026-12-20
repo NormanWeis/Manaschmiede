@@ -1,3 +1,6 @@
+^(.+): (.+) bezahlt \{(\d+)\} und behält (.+) \(getappt: (.+)\)\.$	$1: $2 pays {$3} and keeps $4 (tapped: $5).
+^(.+): (.+) bezahlt \{(\d+)\} und behält (.+)\.$	$1: $2 pays {$3} and keeps $4.
+^(.+): (.+) kann \{(\d+)\} nicht bezahlen und opfert (.+)\.$	$1: $2 can't pay {$3} and sacrifices $4.
 ^(.+): (.+) holt (.+) aus dem Friedhof zurück \(mit Finalitätsmarke\)\.$	$1: $2 returns $3 from the graveyard (with a finality counter).
 ^(.+): keine Kreaturenkarte mit Stärke unter (-?\d+) im Friedhof\.$	$1: no creature card with power less than $2 in the graveyard.
 ^(.+): Die Quelle ist nicht mehr im Spiel, die Stärke ist unbekannt\.$	$1: the source is no longer on the battlefield, its power is unknown.
