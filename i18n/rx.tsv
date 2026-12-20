@@ -1,3 +1,4 @@
+^(.+): Die ausgerüstete Kreatur ist gestorben\.$	$1: the equipped creature died.
 ^(.+): (.+) konspiriert – (.+) zieht eine Karte und wirft (.+) ab; (.+) bekommt eine \+1/\+1-Marke\.$	$1: $2 connives – $3 draws a card and discards $4; $5 gets a +1/+1 counter.
 ^(.+): (.+) konspiriert – (.+) zieht eine Karte und wirft (.+) ab\.$	$1: $2 connives – $3 draws a card and discards $4.
 ^(.+): (.+) wirft (.+) ab und zieht (\d+) Karten?\.$	$1: $2 discards $3 and draws $4 card(s).

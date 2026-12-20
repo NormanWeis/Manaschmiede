@@ -497,6 +497,23 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 238: Skullclamp, Kampfschaden-Auslöser für Typen (Olivia)
+code, g = setup([])
+gi_ = new(g, 1, "Test Giant", "bf"); cl_ = new(g, 1, "Test Clamp", "bf"); cl_["att"] = gi_["id"]
+h0_ = len(Z(g, "hand"))
+with M.OT_LOCK:
+    M.ot_move(g, 1, gi_, "bf", "gy")
+ck(len(Z(g, "hand")) == h0_ + 2 and cl_["id"] in Z(g, "bf"), "Skullclamp: ausgerüstete Kreatur stirbt, zwei Karten", [str(l[2]) for l in g["log"][-3:]])
+code, g = setup([])
+ou_ = new(g, 1, "Test Outlaw", "bf"); gi_ = new(g, 1, "Test Giant", "bf")
+with M.OT_LOCK:
+    M.ot_damage_triggers(g, 1, 0, [{"id": gi_["id"], "p": 4}])
+ck(not any("Treasure" in g["cards"][x]["n"] for x in Z(g, "bf")), "Olivia: Riese ist kein Outlaw, kein Schatz")
+with M.OT_LOCK:
+    M.ot_damage_triggers(g, 1, 0, [{"id": ou_["id"], "p": 2}])
+ck(any("Treasure" in g["cards"][x]["n"] for x in Z(g, "bf")), "Olivia: Schurke (Rogue) trifft, ein Schatz", [str(l[2]) for l in g["log"][-3:]])
+ck(M.ot_dmgtyp_fits(g, ou_["id"], "Mutants, Ninjas, and/or Rogues") and not M.ot_dmgtyp_fits(g, ou_["id"], "Mutants, Ninjas, and/or Turtles"), "Typliste „and/or“")
+
 # ---- Version 237: Ziel eines Typs bis Zugende, Connive, Daretti
 code, g = setup([])
 gi_ = new(g, 1, "Test Giant", "bf"); co_ = new(g, 1, "Test Colossus", "bf")
