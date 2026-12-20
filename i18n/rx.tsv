@@ -1,3 +1,5 @@
+^(.+) wählt für (.+) X = (\d+) und opfert (.+) \(Zusatzkosten\)\.$	$1 chooses X = $3 for $2 and sacrifices $4 (additional cost).
+^(.+) legt für (.+) (\d+) Karten aus dem Friedhof ins Exil \(Zusatzkosten\)\.$	$1 exiles $3 cards from the graveyard for $2 (additional cost).
 ^(.+): (\d+) Kampfschaden von Kreaturen ohne \+1/\+1-Marke verhindert \((.*)\)\.$	$1: $2 combat damage from creatures without +1/+1 counters prevented ($3).
 ^(.+): Kampfschaden durch Kreaturen ohne \+1/\+1-Marke wird in diesem Zug verhindert\.$	$1: Combat damage from creatures without +1/+1 counters is prevented this turn.
 ^(.+): (.+) und (.+) gehen ins Exil und kommen sofort zurück \(Regel 610\.3\)\. (.+) kommt getappt zurück\.$	$1: $2 and $3 are exiled and return at once (rule 610.3). $4 returns tapped.

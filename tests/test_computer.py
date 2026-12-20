@@ -1034,6 +1034,30 @@ settle(g, code)
 L = logs(g, 25)
 ck(g["seats"][1]["life"] == 13 and card(g, 1, "Test Chant", "gy") is not None, "Chant of Vitu-Ghazi: 7 Schaden verhindert, 7 Leben", (g["seats"][1]["life"], L[-6:]))
 
+code, g = table()  # Version 232: Eliminate the Competition – Elf opfern, stärkste gegnerische Kreatur zerstören
+setup(g, 1, bf=["Swamp", "Swamp", "Swamp", "Plains", "Plains"])
+extra(g, 1, "Test Eliminate", "Sorcery", "{4}{B}")
+extra(g, 1, "Test Elf", "Creature — Elf Druid", "{G}", zone="bf")
+extra(g, 0, "Test Giant", "Creature — Giant", "{4}{G}{G}", zone="bf")
+bot_turn(g, code)
+settle(g, code)
+L = logs(g, 40)
+ck(card(g, 1, "Test Eliminate", "gy") is not None and card(g, 1, "Test Elf", "gy") is not None and card(g, 0, "Test Giant", "gy") is not None,
+   "Eliminate the Competition: Elf geopfert, Riese zerstört", L[-10:])
+
+code, g = table()  # Version 232: Skeletal Scrying – X Karten aus dem Friedhof ins Exil, X ziehen, X Leben
+setup(g, 1, bf=["Swamp", "Swamp", "Swamp", "Plains"])
+extra(g, 1, "Test Scrying", "Instant", "{X}{B}")
+for _ in range(3):
+    x_ = g["seats"][1]["z"]["lib"].pop()
+    g["seats"][1]["z"]["gy"].append(x_)
+l0 = g["seats"][1]["life"]
+bot_turn(g, code)
+settle(g, code)
+L = logs(g, 40)
+ck(card(g, 1, "Test Scrying", "gy") is not None and g["seats"][1]["life"] == l0 - 3 and len(g["seats"][1]["z"]["ex"]) >= 3
+   and any("3 Karten aus dem Friedhof ins Exil (Zusatzkosten)" in str(l) for l in L), "Skeletal Scrying: X = 3", (l0 - g["seats"][1]["life"], L[-10:]))
+
 code, g = table()  # Version 231: Hindervines – nur der Angreifer mit +1/+1-Marke verursacht Schaden
 setup(g, 1, bf=["Forest", "Forest", "Plains"])
 extra(g, 1, "Test Hindervines", "Instant", "{2}{G}")
