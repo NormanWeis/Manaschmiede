@@ -507,6 +507,8 @@ def check_bot(before, after):
         mrg = re.match(r".+: " + re.escape(nm) + r" wirft (?!die Hand ab).+ ab und zieht (\d+) Karten?\.$", text)
         if mrg and on_turn == nm:  # Daretti +2 (Version 237)
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mrg.group(1))
+        if re.match(r".+: " + re.escape(nm) + r" zeigt .+ und wirkt die Karte ohne Manakosten\.$", text) and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Yennett (Version 243): oberste Karte gewirkt
         if re.match(r".+: " + re.escape(nm) + r" zeigt .+ und nimmt die Karte auf die Hand\.$", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Herald's Horn, Twilight Prophet (Version 240)
         if re.match(re.escape(nm) + r" beendet den Zug\. Runde \d+: " + re.escape(nm) + r" hat einen Zusatzzug \(Regel 500\.7\)\..*zieht eine Karte", text):

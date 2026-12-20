@@ -497,6 +497,19 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 243: Yennett, Cryptic Sovereign
+YEN_ = "Reveal the top card of your library. You may cast it without paying its mana cost if its mana value is odd. If you don't cast it, draw a card."
+code, g = setup([])
+ye_ = new(g, 1, "Test Giant", "bf"); z_ = g["seats"][1]["z"]
+odd_ = next((n for n in ("Test Ogre", "Test Giant", "Test Elf", "Test Knight", "Test Bear") if M.ot_mv(new(g, 1, n, "gy")) % 2 == 1), None)
+top_ = new(g, 1, odd_, "lib"); z_["lib"].remove(top_["id"]); z_["lib"].append(top_["id"])
+h0_ = len(Z(g, "hand"))
+plan_run(g, ye_, YEN_)
+ck(top_["id"] in Z(g, "bf") and len(Z(g, "hand")) == h0_, "Yennett: ungerader Manawert, ohne Manakosten ins Spiel", (odd_, [str(l[2]) for l in g["log"][-2:]]))
+la_ = new(g, 1, "Mountain", "lib"); z_["lib"].remove(la_["id"]); z_["lib"].append(la_["id"])
+plan_run(g, ye_, YEN_)
+ck(la_["id"] in Z(g, "hand"), "Yennett: Land (Manawert 0) wird gezogen", [str(l[2]) for l in g["log"][-2:]])
+
 # ---- Version 242: Kaalia of the Vast, Canopy Gargantuan
 code, g = setup([])
 ka_ = new(g, 1, "Test Kaalia", "bf"); wy_ = new(g, 1, "Test Wyrm", "hand"); gi_ = new(g, 1, "Test Giant", "hand")
