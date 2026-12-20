@@ -1,3 +1,6 @@
+^(.+): (.+) konspiriert – (.+) zieht eine Karte und wirft (.+) ab; (.+) bekommt eine \+1/\+1-Marke\.$	$1: $2 connives – $3 draws a card and discards $4; $5 gets a +1/+1 counter.
+^(.+): (.+) konspiriert – (.+) zieht eine Karte und wirft (.+) ab\.$	$1: $2 connives – $3 draws a card and discards $4.
+^(.+): (.+) wirft (.+) ab und zieht (\d+) Karten?\.$	$1: $2 discards $3 and draws $4 card(s).
 ^(.+): Bedingung nicht erfüllt, keine Wirkung \(Regel 603\.4\)\.$	$1: condition not met, no effect (rule 603.4).
 ^(.+): (.+) kehrt unter der Kontrolle von (.+) mit einer Pflichtmarke zurück – gereizt, greift (.+) nicht an und blockt keine Kreaturen von (.+)\.$	$1: $2 returns under $3's control with a duty counter – goaded, doesn't attack $4 and doesn't block $5's creatures.
 ^(.+): (.+) kehrt zu (.+) zurück; danach holt (.+) (.+) aus dem Friedhof aufs Spielfeld\.$	$1: $2 returns to $3; then $4 returns $5 from the graveyard to the battlefield.

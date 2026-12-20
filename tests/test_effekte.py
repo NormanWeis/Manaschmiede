@@ -497,6 +497,22 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 237: Ziel eines Typs bis Zugende, Connive, Daretti
+code, g = setup([])
+gi_ = new(g, 1, "Test Giant", "bf"); co_ = new(g, 1, "Test Colossus", "bf")
+plan_run(g, S_("Kotori, Pilot Prodigy"), "Target artifact creature you control gains lifelink and vigilance until end of turn.")
+ck("Lifelink" in (co_.get("eot") or {}).get("kw", []) and not gi_.get("eot"), "Kotori: nur die Artefaktkreatur erhält Lebensverknüpfung")
+code, g = setup([])
+gi_ = new(g, 1, "Test Giant", "bf"); og_ = new(g, 1, "Test Ogre", "bf")
+h0_ = len(Z(g, "hand"))
+plan_run(g, S_("Doctor Doom"), "Target Ogre you control gains menace until end of turn. It connives.")
+ck("Menace" in (og_.get("eot") or {}).get("kw", []) and not gi_.get("eot") and len(Z(g, "hand")) == h0_ and any("konspiriert" in str(l[2]) for l in g["log"][-3:]),
+   "Doctor Doom: Oger erhält Bedrohlich und konspiriert", [str(l[2]) for l in g["log"][-3:]])
+code, g = setup(["Mountain"] * 5)
+la_ = new(g, 1, "Mountain", "hand"); h0_ = len(Z(g, "hand"))
+plan_run(g, S_("Daretti, Scrap Savant"), "Discard up to two cards, then draw that many cards.")
+ck(la_["id"] in Z(g, "gy") and len(Z(g, "hand")) == h0_, "Daretti +2: Land abgeworfen, eine Karte gezogen", [str(l[2]) for l in g["log"][-2:]])
+
 # ---- Version 236: Auslöser mit „if you control …“ und „you lose N life and …“
 def trig_(g, c, txt):
     L0_ = len(g["log"])
