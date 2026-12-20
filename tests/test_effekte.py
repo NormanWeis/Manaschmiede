@@ -496,6 +496,22 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 179: Stufe 79 (in die Bibliothek)
+code, g = setup(["Swamp"] * 4)
+gi_ = new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("This Is How It Ends"), "Target creature's owner shuffles it into their library, then faces a villainous choice — They lose 5 life, or they shuffle another creature they own into their library.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("target") == gi_["id"] and "Schurkenwahl" in td_.get("note", ""), "This Is How It Ends: Riese, Hinweis auf die Schurkenwahl", td_)
+code, g = setup(["Island"] * 4)
+gi_ = new(g, 0, "Test Archmage", "bf")
+plan_run(g, S_("Temporal Cleansing"), "Convoke\nThe owner of target nonland permanent puts it into their library second from the top or on the bottom.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("target") == gi_["id"] and "zweite Karte" in td_.get("note", ""), "Temporal Cleansing: Planeswalker, Besitzer wählt", td_)
+code, g = setup(["Island"] * 3)
+new(g, 0, "Test Bear", "bf")
+ck(plan_run(g, S_("Endless Detour"), "The owner of target spell, nonland permanent, or card in a graveyard puts it on their choice of the top or bottom of their library.") is None,
+   "Endless Detour: nicht gegen einen kleinen Bären")
+
 # ---- Version 178: Stufe 78 (dauerhafte Kontrolle)
 code, g = setup(["Island"] * 6)
 gi_ = new(g, 0, "Test Giant", "bf"); be_ = new(g, 0, "Test Bear", "bf")
