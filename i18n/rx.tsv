@@ -1,3 +1,5 @@
+^(.+): (.+) kehrt unter der Kontrolle von (.+) mit einer Pflichtmarke zurück – gereizt, greift (.+) nicht an und blockt keine Kreaturen von (.+)\.$	$1: $2 returns under $3's control with a duty counter – goaded, doesn't attack $4 and doesn't block $5's creatures.
+^(.+): (.+) kehrt zu (.+) zurück; danach holt (.+) (.+) aus dem Friedhof aufs Spielfeld\.$	$1: $2 returns to $3; then $4 returns $5 from the graveyard to the battlefield.
 ^(.+): Die Gegner von (.+) können in diesem Zug keine Zauber wirken \(bitte beachten\)\.$	$1: $2's opponents can't cast spells this turn (please observe).
 ^(.+): 5 Schaden an (.+) \(zufällig gewählt\), Leben (-?\d+)\.$	$1: 5 damage to $2 (chosen at random), life $3.
 ^(.+): Jeder andere Spieler darf eine Karte ziehen; für jede so gezogene Karte bitte 5 Schaden an einen zufälligen Gegner von (.+) selbst ausführen\.$	$1: Each other player may draw a card; for each card drawn this way, please deal 5 damage to a random opponent of $2 yourself.

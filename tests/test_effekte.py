@@ -497,6 +497,19 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 235: Immortal Obligation, Jailbreak
+IO_ = ("Return target creature card from an opponent's graveyard to the battlefield under their control with a duty counter on it. For as long as that "
+       "creature has a duty counter on it, it is goaded, can't attack you or a permanent you control, and can't block creatures you control.")
+code, g = setup(["Plains"] * 2)
+gi_ = new(g, 0, "Test Giant", "gy")
+ck(M.ot_bot_fx_plan(g, 1, S_("Immortal Obligation"), IO_) is None, "Immortal Obligation: zu zweit nicht")
+gi_["duty"] = 1
+ck(not M.ot_goad_ok(g, 0, gi_, 1) and M.ot_cant_block(g, gi_, 1) and not M.ot_cant_block(g, gi_, 2), "Pflichtmarke: greift den Computer nicht an, blockt seine Kreaturen nicht")
+code, g = setup(["Plains"] * 2)
+mo_ = new(g, 0, "Test Monument", "gy"); gi_ = new(g, 1, "Test Giant", "gy")
+plan_run(g, S_("Jailbreak"), "Return target permanent card in an opponent's graveyard to the battlefield under their control. When that permanent enters, return up to one target permanent card with equal or lesser mana value from your graveyard to the battlefield.")
+ck(mo_["id"] in H(g, "bf") and gi_["id"] in Z(g, "bf"), "Jailbreak: Monument zum Gegner, Riese zum Computer")
+
 # ---- Version 234: Explosion of Riches
 code, g = setup(["Mountain"] * 6)
 h0_ = len(Z(g, "hand")); l0_ = g["seats"][0]["life"]
