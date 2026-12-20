@@ -1034,6 +1034,37 @@ settle(g, code)
 L = logs(g, 25)
 ck(g["seats"][1]["life"] == 13 and card(g, 1, "Test Chant", "gy") is not None, "Chant of Vitu-Ghazi: 7 Schaden verhindert, 7 Leben", (g["seats"][1]["life"], L[-6:]))
 
+code, g = table()  # Version 226: Tangle – Nebel, Angreifer enttappen im nächsten Zug nicht
+setup(g, 1, bf=["Forest", "Forest"])
+extra(g, 1, "Test Tangle", "Instant", "{1}{G}")
+g["seats"][1]["life"] = 6
+setup(g, 0, bf=["Test Brute", "Test Ogre"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3))])
+settle(g, code)
+L = logs(g, 25)
+ck(g["seats"][1]["life"] == 6 and card(g, 1, "Test Tangle", "gy") is not None and card(g, 0, "Test Ogre").get("nountap"),
+   "Tangle: Schaden verhindert, Angreifer eingefroren", (g["seats"][1]["life"], L[-6:]))
+
+code, g = table()  # Version 226: Respite – Nebel und 1 Leben je Angreifer
+setup(g, 1, bf=["Forest", "Forest"])
+extra(g, 1, "Test Respite", "Instant", "{1}{G}")
+g["seats"][1]["life"] = 6
+setup(g, 0, bf=["Test Brute", "Test Ogre"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3))])
+settle(g, code)
+L = logs(g, 25)
+ck(g["seats"][1]["life"] == 8 and card(g, 1, "Test Respite", "gy") is not None, "Respite: Schaden verhindert, 2 Leben", (g["seats"][1]["life"], L[-6:]))
+
+code, g = table()  # Version 226: Obscuring Haze – Schaden der gegnerischen Kreaturen verhindert
+setup(g, 1, bf=["Forest", "Forest", "Plains"])
+extra(g, 1, "Test Haze", "Instant", "{2}{G}")
+g["seats"][1]["life"] = 6
+setup(g, 0, bf=["Test Brute", "Test Ogre"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3))])
+settle(g, code)
+L = logs(g, 25)
+ck(g["seats"][1]["life"] == 6 and card(g, 1, "Test Haze", "gy") is not None, "Obscuring Haze: Schaden verhindert", (g["seats"][1]["life"], L[-6:]))
+
 code, g = table()  # Version 225: Relentless Assault – Angriff, in Hauptphase 2 enttappen, zweiter Angriff
 setup(g, 1, bf=["Mountain", "Mountain", "Plains", "Plains", "Test Ogre"])
 extra(g, 1, "Test Assault", "Sorcery", "{2}{R}{R}")
