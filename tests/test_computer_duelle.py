@@ -422,7 +422,7 @@ def check_bot(before, after):
             col_ = "".join({"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}[w]
                            for w in re.findall(r"white|blue|black|red|green", mcol.group(1))) if mcol else None
             TX[mt.group(1)] = {"type": "Token Creature", "text": "\n".join((mt.group(2) or "").split(", ")), "pt": "", "col": col_}
-        md = re.match(r".+: " + re.escape(nm) + r" (?:zieht|legt) (\d+) Karten?(?: aus der Bibliothek in den Friedhof| und verliert \d+ Leben, Leben -?\d+| \(verzögerter Auslöser\))?\.$", text) \
+        md = re.match(r".+: " + re.escape(nm) + r" (?:zieht|legt) (\d+) Karten?(?: aus der Bibliothek in den Friedhof| und verliert \d+ Leben, Leben -?\d+| \(verzögerter Auslöser\)| \(je [^)]+\))?\.$", text) \
             or re.match(r".+: \d+ Kampfschaden – " + re.escape(nm) + r" zieht (\d+) Karten?\.$", text)  # Hunter's Prowess (Version 159)
         if md and on_turn == nm:  # Extra-Karten durch ausgeführte Auslöser (im Zug des Gegners zählt der Zug des Computers nicht)
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(md.group(1))
@@ -448,6 +448,17 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
         if re.match(r".+: " + re.escape(nm) + r" (?:manifestiert|verhüllt) die oberste Karte der Bibliothek", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Manifest/Cloak: oberste Karte verdeckt aufs Spielfeld
+        # Version 200: weitere Meldungen, bei denen Karten die Bibliothek verlassen oder zurückkehren
+        mrv = re.match(r".+: " + re.escape(nm) + r" deckt (\d+) Karten? auf; ins Spiel: ", text)  # Genesis Wave, Genesis Ultimatum, Wakanda Forever!
+        if mrv and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mrv.group(1))
+        mbk = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? von der Hand unter die Bibliothek\.$", text)  # Jace, Multiverse Architect
+        if mbk and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mbk.group(1))
+        if on_turn == nm and (re.match(r".+: Discover \d+ – " + re.escape(nm) + r" legt \d+ Karten? ins Exil und (?:wirkt|nimmt) ", text)  # Discover: gefundene Karte
+                              or re.match(r".+: " + re.escape(nm) + r" deckt .+ auf; .+ kommt ins Spiel und kehrt zum Endsegment", text)  # Aethermage's Touch
+                              or re.match(r".+: " + re.escape(nm) + r" wirft .+ ab \(Manawert \d+\) und zieht eine Karte\.$", text)):  # Fiery Encore
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
         if re.match(r".+: Cascade – " + re.escape(nm) + r" legt \d+ Karten? ins Exil und wirkt (?!nichts davon)", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Cascade: die gewirkte Karte fehlt in der Bibliothek (Regel 702.85a)
         mim = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? aus der Bibliothek ins Exil: (.+) \(spielbar bis", text)
@@ -616,7 +627,8 @@ def check_bot(before, after):
         less = 0  # Kostensenkung (Mizzix, Baral …), unabhängig nachgerechnet (Version 84)
         red_src = dict(bb)  # auch Senker, die erst im selben Prüfschritt ins Spiel kamen (Foundry Inspector vor dem Artefakt)
         for x_ in after["seats"][B]["bf"]:
-            if x_["id"] not in red_src and any(l[2].startswith(f"{x_['n']} von {nm} wird aufgelöst") and l[0] < ver for l in new_log):
+            if x_["id"] not in red_src and any((l[2].startswith(f"{x_['n']} von {nm} wird aufgelöst")
+                                                or (": " in l[2] and x_["n"] in l[2].split(": ", 1)[1])) and l[0] < ver for l in new_log):  # auch aus Friedhof/Bibliothek geholt (Boneyard Parley, Version 200)
                 red_src[x_["id"]] = x_
         for a in red_src.values():
             if a["fd"] or a["n"] == name:

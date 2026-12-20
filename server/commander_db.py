@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 200: Version 200: Abschluss der Stufen 87–99. Testrunde 5 (80 Partien, 25 neue oder bisher nie gespielte Karten) ohne echten Regelverstoß; das Prüfprogramm der Testpartien kennt jetzt Genesis Wave & Co. (aufgedeckte Karten), Discover, Aethermage's Touch, Fiery Encore, „zieht N Karten (je …)“, Jace' Zurücklegen unter die Bibliothek und Kostensenker, die aus dem Friedhof ins Spiel kamen.
 Version 199: Effektsprache Stufe 99: Boneyard Parley (bis zu fünf Kreaturen aus allen Friedhöfen; der Tisch teilt die Stapel für den Gegner möglichst gleichwertig, der Computer nimmt den besseren; fremde Karten behalten ihren Besitzer) und Aethermage's Touch (beste Kreatur der obersten vier ins Spiel, sie kehrt zum eigenen Endsegment auf die Hand zurück; Rest unter die Bibliothek).
 Version 198: Effektsprache Stufe 98: Response (5 Schaden an einer angreifenden Kreatur, als Antwort im Kampf), Hunting Wilds (ohne Kicker zwei Wälder getappt), Fiery Encore (eine Nichtland-Karte abwerfen, deren Manawert eine gegnerische Kreatur tötet). Geprüft: Delayed Blast Fireball mit 5 Schaden war korrekt (aus dem Exil gewirkt).
 Version 197: Effektsprache Stufe 97: Nova Flame (X +1/+1-Marken auf die eigene Kreatur, die am meisten bringt; ihr Schaden trifft jede andere Kreatur, nur wenn die Gegner deutlich mehr verlieren) und Mutational Advantage als Antwort auf eine Massenentfernung (bleibende Karten mit Marken werden unzerstörbar und fluchgeschützt, danach Proliferate).
@@ -469,7 +470,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "199"
+APP_VERSION = "200"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7191,7 +7192,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 199)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 200)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8347,7 +8348,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='199';
+const PAGE_VERSION='200';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
