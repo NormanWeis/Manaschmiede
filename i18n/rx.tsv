@@ -1,3 +1,5 @@
+^aktuell \((\d+) Sonderdruck-Namen, Stand (.+)\)$	up to date ($1 alternate print names, as of $2)
+^neu geladen: (\d+) Sonderdruck-Namen$	newly loaded: $1 alternate print names
 ^(.+) erhält den Segen der Stadt \(zehn bleibende Karten, Regel 702\.131b\)\.$	$1 gets the city's blessing (ten permanents, rule 702.131b).
 ^(.+): kein Segen der Stadt, keine Wirkung\.$	$1: no city's blessing, no effect.
 ^(.+): (.+) zeigt (.+) \((.+)\) und nimmt die Karte auf die Hand\.$	$1: $2 reveals $3 ($4) and puts it into their hand.

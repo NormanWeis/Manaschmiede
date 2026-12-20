@@ -502,6 +502,13 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + len(mfs.group(1).split(", "))
         if re.match(r".+: " + re.escape(nm) + r" deckt .+ auf; .+ legt .+ in den Friedhof, der Rest kommt auf die Hand\.$", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 3  # Murmurs from Beyond (Version 228): drei Karten
+        if re.match(r".+ konspiriert – " + re.escape(nm) + r" zieht eine Karte und wirft .+ ab", text) and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Connive (Version 237): eine Karte
+        mrg = re.match(r".+: " + re.escape(nm) + r" wirft (?!die Hand ab).+ ab und zieht (\d+) Karten?\.$", text)
+        if mrg and on_turn == nm:  # Daretti +2 (Version 237)
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mrg.group(1))
+        if re.match(r".+: " + re.escape(nm) + r" zeigt .+ und nimmt die Karte auf die Hand\.$", text) and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Herald's Horn, Twilight Prophet (Version 240)
         if re.match(re.escape(nm) + r" beendet den Zug\. Runde \d+: " + re.escape(nm) + r" hat einen Zusatzzug \(Regel 500\.7\)\..*zieht eine Karte", text):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Zusatzzug (Version 228): eine weitere Ziehung
         msv = re.match(r".+: " + re.escape(nm) + r" überwacht \d+: (\d+) in den Friedhof", text)

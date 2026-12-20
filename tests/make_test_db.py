@@ -370,6 +370,8 @@ def main(path):
     con.execute("UPDATE cards SET keywords = 'Flying' WHERE oracle_text LIKE 'Flying%'")
     con.execute("UPDATE cards SET keywords = 'Flanking' WHERE name = 'Test Knight'")
     con.execute("UPDATE cards SET keywords = 'Partner' WHERE name = 'Test Partner Mage'")
+    con.execute("CREATE TABLE IF NOT EXISTS name_alias(alias TEXT PRIMARY KEY COLLATE NOCASE, name TEXT, lang TEXT)")
+    con.execute("INSERT OR REPLACE INTO name_alias VALUES('Hero-Man, Champion of Testernia', 'Test Bear', 'flavor')")  # Sonderdruck-Name (Version 241)
     con.execute("INSERT OR REPLACE INTO meta VALUES('imported', '2026-01-01T00:00:00')")
     con.commit()
     con.close()
