@@ -1,3 +1,6 @@
+^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel \(getappt\)\.$	$1: $2 puts $3 from a graveyard onto the battlefield (tapped).
+^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel \(mit einer -1/-1-Marke\)\.$	$1: $2 puts $3 from a graveyard onto the battlefield (with a -1/-1 counter).
+^(.+): der Friedhof von (.+) geht ins Exil \((\d+) Karten?\)\.$	$1: $2's graveyard is exiled ($3 cards).
 ^(.+): (\d+) Schaden an (.+) und jeder Kreatur, die eine Farbe mit ihr teilt\.$	$1: $2 damage to $3 and each creature that shares a color with it.
 ^(.+): (.+) bekommt (\d+) \+1/\+1-Marken? und kämpft gegen (.+) \((\d+) gegen (\d+), Regel 701\.14\)\.$	$1: $2 gets $3 +1/+1 counter(s) and fights $4 ($5 vs $6, rule 701.14).
 ^(.+): (.+) übernimmt dauerhaft (.+) von (.+)\.$	$1: $2 gains control of $3 from $4.

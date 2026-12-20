@@ -496,6 +496,26 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 181: Stufe 81 (aus dem Friedhof)
+code, g = setup(["Swamp"] * 5)
+gi_ = new(g, 0, "Test Giant", "gy"); be_ = new(g, 0, "Test Bear", "gy")
+plan_run(g, S_("Nurgle's Conscription"), "Put target creature card from an opponent's graveyard onto the battlefield tapped under your control, then exile that player's graveyard.")
+ck(gi_["id"] in Z(g, "bf") and gi_["tap"] and gi_.get("own") == 0 and be_["id"] in H(g, "ex") and not H(g, "gy"), "Nurgle's Conscription: Riese getappt übernommen, Friedhof im Exil")
+code, g = setup(["Swamp"] * 6)
+gi_ = new(g, 0, "Test Giant", "gy"); og_ = new(g, 1, "Test Ogre", "gy"); new(g, 1, "Test Bear", "gy")
+plan_run(g, S_("Aberrant Return"), "Put one, two, or three target creature cards from graveyards onto the battlefield under your control. Each of them enters with an additional -1/-1 counter on it.")
+ck(gi_["id"] in Z(g, "bf") and og_["id"] in Z(g, "bf") and gi_.get("cnt") == -1 and len([x for x in Z(g, "bf") if "Creature" in g["cards"][x]["t"]]) == 3,
+   "Aberrant Return: drei Kreaturen mit -1/-1-Marke")
+code, g = setup(["Swamp"] * 5)
+r1 = new(g, 1, "Test Raider", "gy"); r2 = new(g, 1, "Test Masker", "gy")
+plan_run(g, S_("Back in Town"), "Return 2 target outlaw creature cards from your graveyard to the battlefield.")
+ck(r1["id"] in Z(g, "bf") and r2["id"] in Z(g, "bf"), "Back in Town X=2: zwei Schurken (Rogues) zurück")
+ck(plan_run(g, S_("Back in Town"), "Return 2 target outlaw creature cards from your graveyard to the battlefield.") is None, "Back in Town: ohne genug Ziele nicht")
+code, g = setup(["Swamp"] * 6)
+b1 = new(g, 1, "Test Bear", "gy"); b2 = new(g, 1, "Test Bear", "gy"); b3 = new(g, 1, "Test Bear", "gy"); new(g, 1, "Test Ogre", "gy")
+plan_run(g, S_("Haunting Voyage"), "Choose a creature type. Return up to two creature cards of that type from your graveyard to the battlefield.")
+ck(sum(1 for b in (b1, b2, b3) if b["id"] in Z(g, "bf")) == 2, "Haunting Voyage: zwei Bären zurück")
+
 # ---- Version 180: Stufe 80 (Kampf und Schaden)
 code, g = setup(["Forest"] * 3)
 og_ = new(g, 1, "Test Ogre", "bf"); og_["etb"] = -1
