@@ -1,3 +1,7 @@
+^(.+) wirkt (.+) ohne Manakosten\.$	$1 casts $2 without paying its mana cost.
+^(.+): (.+) schickt die obersten (\d+) Karten ins Exil: (.+)\.$	$1: $2 exiles the top $3 cards: $4.
+^(.+): (.+) (?:gehen|geht) in den Friedhof\.$	$1: $2 go(es) to the graveyard.
+^(.+): (.+) nimmt (\d+) Spontanzauber/Hexereie?n? auf die Hand und legt (\d+) Karten? unter die Bibliothek\.$	$1: $2 puts $3 instant/sorcery card(s) into hand and $4 card(s) on the bottom of the library.
 ^(.+): (.+) tauscht die Lebenssumme mit (.+): (.+) (-?\d+), (.+) (-?\d+)\.$	$1: $2 exchanges life totals with $3: $4 $5, $6 $7.
 ^(.+): Alle Kreaturen sind bis Zugende fluchsicher und unzerstörbar; kein Spieler kann in diesem Zug Leben verlieren\.$	$1: All creatures have hexproof and indestructible until end of turn; no player can lose life this turn.
 ^Gravestorm: (\d+) Kopien? von (.+) \(Regel 702\.69a\)\.$	Gravestorm: $1 cop(ies) of $2 (rule 702.69a).

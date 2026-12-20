@@ -452,6 +452,12 @@ def check_bot(before, after):
         mrv = re.match(r".+: " + re.escape(nm) + r" deckt (\d+) Karten? auf; ins Spiel: ", text)  # Genesis Wave, Genesis Ultimatum, Wakanda Forever!
         if mrv and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mrv.group(1))
+        mex = re.match(r".+: " + re.escape(nm) + r" schickt die obersten (\d+) Karten ins Exil: ", text)  # Epic Experiment, Muse Vortex (Version 203)
+        if mex and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mex.group(1))
+        mmv = re.match(r".+: " + re.escape(nm) + r" nimmt \d+ Spontanzauber/Hexereie?n? auf die Hand und legt (\d+) Karten? unter die Bibliothek\.$", text)
+        if mmv and on_turn == nm:  # Muse Vortex: zurück unter die Bibliothek
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mmv.group(1))
         mbk = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? von der Hand unter die Bibliothek\.$", text)  # Jace, Multiverse Architect
         if mbk and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mbk.group(1))

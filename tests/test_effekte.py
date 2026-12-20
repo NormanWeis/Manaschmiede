@@ -496,6 +496,28 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 203: Stufe 103 (Epic Experiment, Muse Vortex)
+EE = "Exile the top X cards of your library. You may cast instant and sorcery spells with mana value X or less from among them without paying their mana costs. Then put all cards exiled this way that weren't cast into your graveyard."
+MV = "Exile the top X cards of your library. You may cast an instant or sorcery spell with mana value X or less from among them without paying its mana cost. Then put the exiled instant and sorcery cards that weren't cast this way into your hand and the rest on the bottom of your library in a random order."
+code, g = setup(["Island"] * 6)
+pl_ = new(g, 1, "Plains", "lib"); dv_ = new(g, 1, "Test Divination", "lib"); bo_ = new(g, 1, "Test Bolt", "lib")
+h0_ = len(Z(g, "hand"))
+c_ = S_("Epic Experiment", "{X}{U}{R}"); c_["xv"] = 3
+plan_run(g, c_, EE)
+L = [l[2] for l in g["log"][-12:]]
+ck(any("wirkt Test Divination ohne Manakosten" in l for l in L) and any("wirkt Test Bolt ohne Manakosten" in l for l in L)
+   and pl_["id"] in Z(g, "gy") and dv_["id"] in Z(g, "gy") and len(Z(g, "hand")) == h0_ + 2,
+   "Epic Experiment X=3: Divination und Bolt ohne Manakosten, Plains in den Friedhof", L)
+code, g = setup(["Island"] * 6)
+pl_ = new(g, 1, "Plains", "lib"); dv_ = new(g, 1, "Test Divination", "lib"); bo_ = new(g, 1, "Test Bolt", "lib")
+c_ = S_("Muse Vortex", "{X}{U}{U}"); c_["xv"] = 3
+plan_run(g, c_, MV)
+L = [l[2] for l in g["log"][-12:]]
+ck(sum("ohne Manakosten" in l for l in L) == 1 and dv_["id"] in Z(g, "gy") and bo_["id"] in Z(g, "hand") and pl_["id"] in Z(g, "lib")
+   and Z(g, "lib").index(pl_["id"]) == 0, "Muse Vortex X=3: Divination gewirkt, Bolt auf die Hand, Plains unter die Bibliothek", L)
+c_ = S_("Epic Experiment", "{X}{U}{R}"); c_["xv"] = 1
+ck(M.ot_bot_fx_plan(g, 1, c_, EE) is None, "Epic Experiment: mit X=1 nicht wirken")
+
 # ---- Version 202: Stufe 102 (Reverse the Sands, Everybody Lives!)
 RS = "Redistribute any number of players' life totals."
 code, g = setup(["Plains"] * 8)
