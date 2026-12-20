@@ -497,6 +497,17 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 247: Doctor Doom (Länder abwerfen)
+code, g = setup(["Mountain"] * 5)
+dd_ = new(g, 1, "Test Doom", "bf"); new(g, 1, "Mountain", "hand"); new(g, 1, "Mountain", "hand")
+l0_ = g["seats"][0]["life"]
+plan_run(g, S_("Daretti, Scrap Savant"), "Discard up to two cards, then draw that many cards.")
+ck(g["seats"][0]["life"] == l0_ - 1, "Doctor Doom: zwei Länder in einem Vorgang abgeworfen, Gegner verliert 1 Leben", (l0_, g["seats"][0]["life"], [str(l[2]) for l in g["log"][-3:]]))
+gi_ = new(g, 1, "Test Giant", "hand")
+with M.OT_LOCK:
+    M.ot_move(g, 1, gi_, "hand", "gy")
+ck(g["seats"][0]["life"] == l0_ - 1, "Doctor Doom: Nichtland abgeworfen, kein Lebensverlust")
+
 # ---- Version 246: Zimone (erster X-Zauber im Zug), Mirko (Überwachen)
 code, g = setup([])
 an_ = new(g, 1, "Test Analyst", "bf")

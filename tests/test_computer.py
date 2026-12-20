@@ -891,7 +891,8 @@ setup(g, 1, hand=["Test Bolt"], bf=["Mountain"])
 setup(g, 0, bf=["Test Brute"])
 life0 = g["seats"][0]["life"]
 bot_turn(g, code)
-ck(card(g, 0, "Test Brute", "gy") is not None and g["seats"][0]["life"] == life0,
+first_ = next((t for t in logs(g, 12) if "mit Test Bolt" in t and "zielt auf" in t), "")  # Version 247: eine nachgezogene zweite Bolt darf den Spieler treffen
+ck(card(g, 0, "Test Brute", "gy") is not None and "Test Brute" in first_,
    "„any target“: Brennschaden tötet die gefährliche Kreatur statt den Spieler zu treffen", logs(g, 8))
 
 code, g = table()

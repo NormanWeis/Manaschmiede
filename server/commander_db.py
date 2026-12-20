@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 247: Effektsprache Stufe 147: „Whenever you discard one or more land cards, …“ – wirft der Computer Länder ab (Connive, Daretti, Handgrenze, Abwurf-Effekte), löst das einmal je Vorgang aus (Regel 603.2c; Handgrenze im Endsegment einmal, Regel 514.1); Doctor Doom: jeder Gegner verliert 1 Leben. Ein zufallsabhängiger Brennschaden-Test prüft jetzt nur die erste Bolt.
 Version 246: Effektsprache Stufe 146: „Whenever you cast your first spell with {X} in its mana cost each turn, …“ (Zimone: zwei Marken, nur beim ersten X-Zauber im Zug) und „Whenever you surveil, …“ (Mirko: eine Marke nach jedem Überwachen des Computers, Regel 701.25).
 Version 245: Effektsprache Stufe 145: „Whenever (another) (historic/artifact/enchantment/legendary/nontoken) permanent you control (with mana value N or greater) enters, …“ – der Computer prüft jede neue bleibende Karte, nicht nur Kreaturen (Jean-Luc Picard: historisch = Artefakt, legendär oder Saga).
 Version 244: Effektsprache Stufe 144: „Whenever a legendary creature you control enters, you may attach this Equipment to it.“ – der Computer rüstet die neue legendäre Kreatur aus, wenn sie bedrohlicher ist als die bisher ausgerüstete; Forgotten Ancient: das freiwillige Verschieben der Marken lässt er aus (Marken bleiben auf der großen Kreatur).
@@ -516,7 +517,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "246"
+APP_VERSION = "247"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7291,7 +7292,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 246)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 247)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8447,7 +8448,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='246';
+const PAGE_VERSION='247';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -12431,6 +12432,14 @@ def ot_find_prompt(g, pid):
 def ot_move(g, i, c, src, dst, pos="top"):
     """Karte verschieben; danach „Whenever equipped creature dies“-Auslöser des Computers (Skullclamp, Version 238)."""
     ot_move_inner(g, i, c, src, dst, pos)
+    if src == "hand" and dst == "gy" and g.get("status") == "play" and g["seats"][i].get("bot") and otland_type(ot_front(c["t"])):
+        endk_ = g.get("phase") == "end" and g.get("active") == i  # Handgrenze (Regel 514.1): ein Abwurf-Vorgang, Karte für Karte ausgeführt
+        if not (endk_ and g["seats"][i].get("disc_end") == g.get("tn", 0)):
+            if endk_:
+                g["seats"][i]["disc_end"] = g.get("tn", 0)
+            g.setdefault("disc_q", set()).add(i)  # Version 247: „Whenever you discard one or more land cards“ (Doctor Doom)
+            if not g.get("disc_hold"):
+                ot_discard_flush(g)
     if g.get("dies_q") and not g.get("dies_busy"):
         g["dies_busy"] = True
         try:
@@ -12443,6 +12452,20 @@ def ot_move(g, i, c, src, dst, pos="top"):
         finally:
             g.pop("dies_busy", None)
             g.pop("dies_q", None)
+
+
+def ot_discard_flush(g):
+    """Version 247: Abwurf-Auslöser einmal je Vorgang ausführen („one or more land cards“, Regel 603.2c)."""
+    q_ = g.pop("disc_q", None) or set()
+    for k_ in sorted(q_):
+        for cid in list(g["seats"][k_]["z"]["bf"]):
+            p = g["cards"][cid]
+            if p["fd"]:
+                continue
+            for ln_ in ot_lines(g, p):
+                m_ = re.match(r"Whenever you discard one or more land cards, (.+)$", ln_)
+                if m_:
+                    ot_fx_if(g, k_, p, m_.group(1), {"player": k_})
 
 
 def ot_move_inner(g, i, c, src, dst, pos="top"):
@@ -20343,7 +20366,14 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
     def mark(f_):  # Massenentfernung trifft nur, was beim Auflösen schon lag: später erzeugte Spielsteine bleiben (Kirtar's Wrath, Descend upon the Sinful)
         def w_():
             had = s.get("bot_wipe")
-            f_()
+            hold_ = g.get("disc_hold")
+            g["disc_hold"] = True  # Abwürfe eines Schritts zusammenfassen („one or more land cards“, Version 247)
+            try:
+                f_()
+            finally:
+                g["disc_hold"] = hold_
+                if not hold_ and g.get("disc_q"):
+                    ot_discard_flush(g)
             wp_ = s.get("bot_wipe")
             if wp_ and wp_ is not had and "pre" not in wp_:
                 wp_["pre"] = [y for x2 in g["seats"] for y in x2["z"]["bf"]]
@@ -21008,7 +21038,7 @@ def ot_trig_hook(g, c, line):
     m = OT_CASTTRIG.match(line)
     if m:
         return m.group(2).strip() in OT_SPELLKIND and ot_bot_fx_plan(g, j, c, m.group(3), {"player": j}) is not None
-    m = re.match(r"Whenever you (?:surveil|cast your first spell with \{X\} in its mana cost each turn), (.+)$", line)  # Version 246
+    m = re.match(r"Whenever you (?:surveil|discard one or more land cards|cast your first spell with \{X\} in its mana cost each turn), (.+)$", line)  # Version 246
     if m:
         return ot_bot_fx_plan(g, j, c, m.group(1), {"player": j}) is not None
     for rx in (OT_LANDFALL, OT_ENTERS, OT_DRAWTRIG, OT_PENTERS):
