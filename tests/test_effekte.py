@@ -497,6 +497,17 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 239: „Whenever another Hero you control enters“ (Captain America)
+code, g = setup([])
+ca_ = new(g, 1, "Test Team Leader", "bf"); sk_ = new(g, 1, "Test Sidekick", "bf"); gi_ = new(g, 1, "Test Giant", "bf")
+with M.OT_LOCK:
+    M.ot_enter_triggers(g, 1, gi_)
+ck(not ca_.get("cnt") and not gi_.get("cnt"), "Captain: Riese ist kein Held, keine Marken")
+with M.OT_LOCK:
+    M.ot_enter_triggers(g, 1, sk_)
+ck(sk_.get("cnt") == 1 and ca_.get("cnt") == 1 and "Haste" in (sk_.get("eot") or {}).get("kw", []), "Captain: Held erhält Eile und Marke, Captain eine Marke",
+   [str(l[2]) for l in g["log"][-4:]])
+
 # ---- Version 238: Skullclamp, Kampfschaden-Auslöser für Typen (Olivia)
 code, g = setup([])
 gi_ = new(g, 1, "Test Giant", "bf"); cl_ = new(g, 1, "Test Clamp", "bf"); cl_["att"] = gi_["id"]

@@ -98,6 +98,8 @@ CARDS = [
     ("Test Monument", "{6}", "Artifact", "", "", ""),
     ("Test Clamp", "{1}", "Artifact — Equipment", "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}", "", ""),
     ("Test Outlaw", "{1}{B}", "Creature — Human Rogue", "Whenever one or more outlaws you control deal combat damage to a player, create a Treasure token.", "B", "2/2"),
+    ("Test Team Leader", "{R}{W}{U}", "Legendary Creature — Human Soldier Hero", "Whenever another Hero you control enters, it gains vigilance and haste until end of turn. Put a +1/+1 counter on that Hero and a +1/+1 counter on Test Team Leader.", "RWU", "2/3"),
+    ("Test Sidekick", "{1}{W}", "Creature — Human Hero", "", "W", "2/2"),
     ("Test Darkness", "{B}", "Instant", "Prevent all combat damage that would be dealt this turn.", "B", ""),
     ("Test Counterflux", "{U}{U}{R}", "Instant", "This spell can't be countered.\nCounter target spell you don't control.\nOverload {1}{U}{U}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")", "UR", ""),
     ("Test River Pull", "{U}{U}", "Instant", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nCounter target creature spell. If the gift was promised, instead counter target spell.", "U", ""),

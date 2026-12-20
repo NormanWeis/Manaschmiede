@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 239: Effektsprache Stufe 139: „Whenever another <Typ> you control enters, …“ löst nur bei Kreaturen dieses Typs aus (Captain America, Team Leader: Held erhält Wachsamkeit und Eile, Marke auf dem Helden und auf Captain America); „it gains … until end of turn“ für die auslösende Kreatur.
 Version 238: Effektsprache Stufe 138: „Whenever equipped creature dies, …“ einer Ausrüstung des Computers wird beim Sterben der Kreatur ausgeführt (Skullclamp: zwei Karten); „Whenever one or more <Typen> you control deal combat damage to a player“ prüft die Typen der treffenden Kreaturen (Olivia: Outlaws nach Regel 700.13, Heroes in a Half Shell: Mutants, Ninjas, and/or Turtles).
 Version 237: Effektsprache Stufe 137: „Target <Typ> you control gains … until end of turn“ wählt nur Kreaturen dieses Typs (Kotori: Artefaktkreatur, Doctor Doom: Villain); „It connives“ (ziehen, abwerfen, bei Nichtland eine +1/+1-Marke, Regel 701.50); Daretti +2 (bis zu zwei überzählige Länder abwerfen, so viele ziehen).
 Version 236: Effektsprache Stufe 136: Auslöser bleibender Karten mit „if you control a/an/N or more <Typ> (with power N or greater)“ werden geprüft (Regel 603.4) – erfüllt: Wirkung ausführen, sonst Hinweis ohne Wirkung (Thopter Spy Network, Bugenhagen); „you lose N life and amass …/create …“ wird geteilt (Dreadhorde Invasion, Skrelv's Hive mit Milben-Spielstein).
@@ -508,7 +509,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "238"
+APP_VERSION = "239"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7230,7 +7231,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 238)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 239)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8386,7 +8387,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='238';
+const PAGE_VERSION='239';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -15322,6 +15323,8 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
     hand_ = [y for y in z["hand"] if y != c.get("id")]
     gyty_ = {w for y in z["gy"] for w in re.findall(r"\b(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Land|Planeswalker|Sorcery)\b", ot_front(g["cards"][y]["t"]))}
     oppl_ = [g["seats"][k]["life"] for k in opp]
+    # ---- Version 239: Stufe 139 (Betreten eines Typs: Captain America)
+    text = re.sub(r"\bPut a \+1/\+1 counter on that [A-Z][a-z]+\.", "Put a +1/+1 counter on it.", text)  # „on that Hero“ (Version 239)
     # ---- Version 237: Stufe 137 (Ziele eines Typs bis Zugende, Connive, Daretti)
     mty_ = re.search(r"\b[Tt]arget (artifact creature|[A-Z][a-z]+) you control gains ([^.]+?) until end of turn\.", text)
     if mty_ and mty_.group(1).lower() not in ("creature", "permanent", "artifact", "land", "enchantment", "planeswalker"):  # Kotori, Doctor Doom: das Ziel muss vom genannten Typ sein
@@ -16525,6 +16528,16 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                 if not tgt:
                     ot_touch(g, f"{src}: kein passendes Ziel.", j)
                 s["eot_last"] = tgt[0]["id"] if tgt else None  # für „That creature connives.“ (Version 237)
+            steps.append(f); continue
+        m = re.fullmatch(r"(?:it|that creature) gains (" + OT_EOT_KW + r"(?:(?:,| and|, and) " + OT_EOT_KW + r")*) until end of turn", q)
+        if m and ctx.get("it"):  # Version 239: Auslöser einer anderen Kreatur verleiht ihr Fähigkeiten (Captain America)
+            def f(kws=[k.strip().title() for k in re.split(r",? and |, ", m.group(1)) if k.strip()], y=ctx["it"]):
+                if y["id"] not in z["bf"]:
+                    return
+                e = y.setdefault("eot", {"p": 0, "t": 0, "kw": []})
+                e["kw"] = list(dict.fromkeys(e["kw"] + kws))
+                for k in kws:
+                    ot_touch(g, f"{src}: {y['n']} erhält {k} bis Zugende.", j)
             steps.append(f); continue
         if q == "that creature connives":  # Connive (Regel 701.50): ziehen, abwerfen; Nichtland abgeworfen -> +1/+1-Marke
             def f():
@@ -20763,7 +20776,8 @@ def ot_bot_effect_inner(g, j, c, eff, ctx=None):
 # ---------------------------------------------------------------- Computer: Auslöser anderer Ereignisse (Wirken, Landfall, Betreten, Ziehen)
 OT_CASTTRIG = re.compile(r"^Whenever (you|a player|an opponent) casts? (?:an? )?([a-z ]*?)spell, (.+)$")
 OT_LANDFALL = re.compile(r"^(?:Landfall — )?Whenever a land (?:you control enters|enters(?: the battlefield)? under your control)(?: the battlefield)?, (.+)$")
-OT_ENTERS = re.compile(r"^Whenever (another|a) (nontoken )?creature (?:you control enters|enters(?: the battlefield)? under your control)(?: the battlefield)?, (.+)$")
+OT_ENTERS = re.compile(r"^Whenever (another|a) (nontoken )?(?:creature|(?P<typ>[A-Z][a-z]+)) (?:you control enters|enters(?: the battlefield)? under your control)(?: the battlefield)?, "
+                       r"(?P<eff>.+)$")  # Version 239: auch „another Hero you control enters“ (Captain America)
 OT_DRAWTRIG = re.compile(r"^Whenever you draw a card, (.+)$")
 OT_SPELLKIND = ("", "instant or sorcery", "noncreature", "creature", "enchantment", "artifact", "instant", "sorcery", "planeswalker",
                 "multicolored", "white", "blue", "black", "red", "green")
@@ -20858,9 +20872,11 @@ def ot_enter_triggers(g, i, c):
             m = OT_ENTERS.match(line)
             if not m or (m.group(1) == "another" and cid == c["id"]) or (m.group(2) and c["tok"]) or p.get("seq", 0) > c.get("seq", 0):
                 continue  # p kam erst nach c ins Spiel: löst nicht aus
+            if m.group("typ") and not re.search(r"\b" + m.group("typ") + r"\b", ot_front(c["t"])):
+                continue  # nur Kreaturen des genannten Typs (Version 239)
             ctx = {"tough": ot_bot_pt(g, c)[1], "it": c}
-            if ot_bot_fx_plan(g, i, p, m.group(3), ctx) is not None:
-                ot_bot_effect(g, i, p, m.group(3), ctx)
+            if ot_bot_fx_plan(g, i, p, m.group("eff"), ctx) is not None:
+                ot_bot_effect(g, i, p, m.group("eff"), ctx)
 
 
 def ot_enter_watch(g, i):
