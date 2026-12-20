@@ -1,3 +1,7 @@
+^(.+): (.+) hat jetzt (\d+) Schildmarken?\.$	$1: $2 now has $3 shield counter(s).
+^(.+) von (.+): Eine Schildmarke wird entfernt, statt sie zu zerstören \(Regel 122\.1c\)\.$	$1 of $2: a shield counter is removed instead of destroying it (rule 122.1c).
+^(.+) von (.+): Eine Schildmarke wird entfernt, statt ihr Kampfschaden zuzufügen \(Regel 122\.1c\)\.$	$1 of $2: a shield counter is removed instead of dealing combat damage to it (rule 122.1c).
+^(.+): (.+) legt je eine Schildmarke auf (.+)\.$	$1: $2 puts a shield counter on each of $3.
 ^(.+): (.+) hellsieht (\d+): (\d+) oben, (\d+) unter die Bibliothek\.$	$1: $2 scries $3: $4 on top, $5 on the bottom.
 ^(.+): (.+) holt Auren aus dem Friedhof ins Spiel: (.+)\.$	$1: $2 returns Auras from the graveyard to the battlefield: $3.
 ^(.+): (.+) würfelt W20: (\d+) \+ (\d+) Handkarten = (\d+)\.$	$1: $2 rolls a d20: $3 + $4 cards in hand = $5.

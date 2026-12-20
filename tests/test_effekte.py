@@ -496,6 +496,14 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 212: Schildmarken (Protection Magic)
+code, g = setup(["Plains"] * 3)
+og_ = new(g, 1, "Test Ogre", "bf"); kn_ = new(g, 1, "Test Knight", "bf"); be_ = new(g, 1, "Test Bear", "bf"); el_ = new(g, 1, "Test Elf", "bf")
+plan_run(g, S_("Protection Magic"), "Put a shield counter on each of up to three target creatures.")
+ck(og_.get("kwc") == ["Schild"] and kn_.get("kwc") == ["Schild"] and be_.get("kwc") == ["Schild"] and not el_.get("kwc"), "Protection Magic: drei stärkste Kreaturen bekommen eine Schildmarke")
+code, g = setup(["Plains"] * 3)
+ck(M.ot_bot_fx_plan(g, 1, S_("Protection Magic"), "Put a shield counter on each of up to three target creatures.") is None, "Protection Magic: ohne Kreatur nicht wirken")
+
 # ---- Version 211: Hellsicht sortiert (Länder nach unten, wenn genug Länder da sind)
 code, g = setup(["Island"] * 8)
 l1_ = new(g, 1, "Plains", "lib"); gi_ = new(g, 1, "Test Giant", "lib")

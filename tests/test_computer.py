@@ -604,6 +604,21 @@ settle(g, code)
 L = logs(g, 30)
 ck(card(g, 1, "Test Ogre") is not None and card(g, 1, "Test Knight") is not None and
    any("kein Spieler kann in diesem Zug Leben verlieren" in l for l in L), "Everybody Lives!: Oger und Ritter überleben Test Wrath", L[-10:])
+code, g = table()  # Version 212: Schildmarken (Regel 122.1c)
+setup(g, 1, bf=["Plains"] * 2 + ["Test Knight", "Test Ogre"])
+setup(g, 0, hand=["Test Wrath"], bf=["Plains"] * 4 + ["Test Bear"])
+kn_ = card(g, 1, "Test Knight"); be_ = card(g, 0, "Test Bear")
+kn_["kwc"] = ["Schild"]
+r_ = act(code, "shield", id=be_["id"], d=1)
+ck(be_.get("kwc") == ["Schild"], "Schildmarke per Knopf auf eigene Kreatur", r_ if isinstance(r_, dict) and r_.get("error") else "")
+act(code, "play", id=card(g, 0, "Test Wrath", "hand")["id"], pay=[])
+settle(g, code)
+act(code, "wipe", what=["creature"], src="Test Wrath")
+settle(g, code)
+L = logs(g, 30)
+ck(card(g, 1, "Test Knight") is not None and not kn_.get("kwc") and card(g, 1, "Test Ogre") is None and card(g, 0, "Test Bear") is not None
+   and sum("Schildmarke wird entfernt" in l for l in L) == 2, "Schildmarken: Ritter und Bär überleben Test Wrath, Marken weg, Oger geht", L[-10:])
+
 ck(M.ot_counter_norm("Gift a card\nCounter target creature spell. If the gift was promised, instead counter target spell.") == "Counter target creature spell.",
    "Long River's Pull: ohne Geschenk nur Kreaturenzauber")
 
