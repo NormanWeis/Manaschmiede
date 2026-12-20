@@ -1,3 +1,6 @@
+^(.+): (.+) holt (.+) aus dem Friedhof zurück \(mit Finalitätsmarke\)\.$	$1: $2 returns $3 from the graveyard (with a finality counter).
+^(.+): keine Kreaturenkarte mit Stärke unter (-?\d+) im Friedhof\.$	$1: no creature card with power less than $2 in the graveyard.
+^(.+): Die Quelle ist nicht mehr im Spiel, die Stärke ist unbekannt\.$	$1: the source is no longer on the battlefield, its power is unknown.
 ^(.+): (.+) rüstet (.+) mit (.+) aus \(ohne Ausrüstungskosten\)\.$	$1: $2 attaches $4 to $3 (without paying the equip cost).
 ^(.+): (.+) lässt (.+) an (.+)\.$	$1: $2 leaves $3 on $4.
 ^(.+): (.+) zeigt (.+) \(Manawert (\d+)\) und wirkt die Karte ohne Manakosten\.$	$1: $2 reveals $3 (mana value $4) and casts it without paying its mana cost.

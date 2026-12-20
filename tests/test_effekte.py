@@ -497,6 +497,20 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 248: Mirko (Rückkehr mit Finalitätsmarke)
+MIR_ = "You may return target creature card with power less than Test Theorist's from your graveyard to the battlefield with a finality counter on it."
+code, g = setup([])
+th_ = new(g, 1, "Test Theorist", "bf"); th_["cnt"] = 2  # Stärke 4
+gi_ = new(g, 1, "Test Giant", "gy"); el_ = new(g, 1, "Test Elf", "gy")
+pg_ = M.ot_bot_pt(g, gi_)[0]
+plan_run(g, th_, MIR_)
+back_ = [x for x in (gi_, el_) if x["id"] in Z(g, "bf")]
+ck(len(back_) == 1 and back_[0].get("fin") and M.ot_bot_pt(g, back_[0])[0] < 4, "Mirko: eine schwächere Kreatur mit Finalitätsmarke zurück", [str(l[2]) for l in g["log"][-2:]])
+if back_:
+    with M.OT_LOCK:
+        M.ot_move(g, 1, back_[0], "bf", "gy")
+    ck(back_[0]["id"] in Z(g, "ex"), "Finalitätsmarke: stirbt sie, geht sie ins Exil")
+
 # ---- Version 247: Doctor Doom (Länder abwerfen)
 code, g = setup(["Mountain"] * 5)
 dd_ = new(g, 1, "Test Doom", "bf"); new(g, 1, "Mountain", "hand"); new(g, 1, "Mountain", "hand")
