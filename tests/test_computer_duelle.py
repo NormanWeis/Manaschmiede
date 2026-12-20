@@ -500,6 +500,10 @@ def check_bot(before, after):
         mfs = re.match(r".+: " + re.escape(nm) + r" zeigt (.+) vor, nimmt sie auf die Hand und mischt\.$", text)
         if mfs and on_turn == nm and mfs.group(1) != "nichts":  # Firemind's Foresight (Version 180): Spontanzauber aus der Bibliothek
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + len(mfs.group(1).split(", "))
+        if re.match(r".+: " + re.escape(nm) + r" deckt .+ auf; .+ legt .+ in den Friedhof, der Rest kommt auf die Hand\.$", text) and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 3  # Murmurs from Beyond (Version 228): drei Karten
+        if re.match(re.escape(nm) + r" beendet den Zug\. Runde \d+: " + re.escape(nm) + r" hat einen Zusatzzug \(Regel 500\.7\)\..*zieht eine Karte", text):
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Zusatzzug (Version 228): eine weitere Ziehung
         msv = re.match(r".+: " + re.escape(nm) + r" überwacht \d+: (\d+) in den Friedhof", text)
         if msv and on_turn == nm:  # Surveil: Karten in den Friedhof
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(msv.group(1))

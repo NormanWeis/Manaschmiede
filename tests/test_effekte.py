@@ -497,6 +497,17 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 230: Funde der Abschluss-Testrunde (Ghostly Flicker mit Tapland)
+code, g = setup([])
+he_ = new(g, 1, "Test Herald", "bf"); mo_ = new(g, 1, "Test Moor", "bf"); mo_["tap"] = True
+plan_run(g, S_("Ghostly Flicker"), "Exile two target artifacts, creatures, and/or lands you control, then return those cards to the battlefield under your control.")
+ck(mo_["id"] in Z(g, "bf") and mo_["tap"], "Ghostly Flicker: Tapland kommt getappt zurück (614.1c)", mo_.get("tap"))
+code, g = setup(["Island"])
+he_ = new(g, 1, "Test Herald", "bf"); mo_ = new(g, 1, "Test Moor", "bf"); mo_["tap"] = True
+is_ = g["cards"][Z(g, "bf")[0]]; is_["tap"] = True
+plan_run(g, S_("Ghostly Flicker"), "Exile two target artifacts, creatures, and/or lands you control, then return those cards to the battlefield under your control.")
+ck(not is_["tap"] and mo_["tap"], "Ghostly Flicker: wählt die getappte Insel statt des Taplands", (is_["tap"], mo_["tap"]))
+
 # ---- Version 229: Skull Storm, Rile
 code, g = setup(["Swamp"] * 9)
 for x in list(g["seats"][0]["z"]["bf"]):
