@@ -496,6 +496,27 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 219: Unbreakable Bond, Redress Fate, Yuna's Decision
+code, g = setup(["Swamp"] * 5)
+ck(M.ot_bot_fx_plan(g, 1, S_("Unbreakable Bond"), "Return target creature card from your graveyard to the battlefield with a lifelink counter on it.") is None,
+   "Unbreakable Bond: ohne Kreaturenkarte im Friedhof nicht wirken")
+gi_ = new(g, 1, "Test Giant", "gy"); new(g, 1, "Test Bear", "gy")
+plan_run(g, S_("Unbreakable Bond"), "Return target creature card from your graveyard to the battlefield with a lifelink counter on it.")
+ck(gi_["id"] in Z(g, "bf") and "Lifelink" in (gi_.get("kwc") or []) and M.ot_bot_has(g, gi_, "Lifelink"), "Unbreakable Bond: Riese mit Lebensverknüpfung zurück")
+code, g = setup(["Plains"] * 8)
+new(g, 1, "Test Ring", "gy")
+ck(M.ot_bot_fx_plan(g, 1, S_("Redress Fate"), "Return all artifact and enchantment cards from your graveyard to the battlefield.") is None,
+   "Redress Fate: ein kleines Artefakt lohnt nicht")
+t1_ = new(g, 1, "Test Talisman", "gy"); t2_ = new(g, 1, "Test Stone", "gy"); t3_ = new(g, 1, "Test Ring", "gy")
+plan_run(g, S_("Redress Fate"), "Return all artifact and enchantment cards from your graveyard to the battlefield.")
+ok_ = sum(M.ot_mv(y) for y in (t1_, t2_, t3_)) + 1 >= 6
+ck(not ok_ or all(y["id"] in Z(g, "bf") for y in (t1_, t2_, t3_)), "Redress Fate: alle Artefakte zurück ins Spiel")
+code, g = setup(["Forest"] * 4)
+gi_ = new(g, 1, "Test Giant", "gy"); new(g, 1, "Test Bolt", "gy"); kn_ = new(g, 1, "Test Knight", "gy")
+plan_run(g, S_("Yuna's Decision"), "Return one or two target permanent cards from your graveyard to your hand.")
+ck(gi_["id"] in Z(g, "hand") and kn_["id"] in Z(g, "hand") and not any(g["cards"][x]["n"] == "Test Bolt" for x in Z(g, "hand")),
+   "Yuna's Decision: Riese und Ritter, kein Spontanzauber")
+
 # ---- Version 218: Rush of Knowledge, Traverse Eternity, Recurring Insight
 code, g = setup(["Island"] * 5)
 new(g, 1, "Test Giant", "bf")
