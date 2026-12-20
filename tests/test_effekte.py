@@ -496,6 +496,28 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 189: Stufe 89 (Fireball, Goblin Negotiation, Enter the God-Eternals)
+code, g = setup(["Mountain"] * 6)
+kn_ = new(g, 0, "Test Knight", "bf")
+c_ = S_("Fireball", "{X}{R}"); c_["xv"] = 4
+ck(plan_run(g, c_, "This spell costs {1} more to cast for each target beyond the first.\nFireball deals X damage divided evenly, rounded down, among any number of targets.") is not None,
+   "Fireball: X Schaden an ein Ziel")
+code, g = setup(["Mountain"] * 7)
+be_ = new(g, 0, "Test Bear", "bf"); n0 = len(Z(g, "bf"))
+c_ = S_("Goblin Negotiation", "{X}{R}{R}"); c_["xv"] = 5
+plan_run(g, c_, "Goblin Negotiation deals X damage to target creature. Create a number of 1/1 red Goblin creature tokens equal to the amount of excess damage dealt to that creature this way.")
+st_ = g["seats"][1].get("bot_todo") or {}
+ck(st_.get("target") == be_["id"] and len(Z(g, "bf")) == n0 + 3, "Goblin Negotiation X=5 auf den Bären (2/2): drei Goblins", (st_, len(Z(g, "bf")) - n0))
+code, g = setup(["Mountain"] * 7)
+c_ = S_("Goblin Negotiation", "{X}{R}{R}"); c_["xv"] = 2
+new(g, 0, "Test Giant", "bf")
+ck(M.ot_bot_fx_plan(g, 1, c_, "Goblin Negotiation deals X damage to target creature. Create a number of 1/1 red Goblin creature tokens equal to the amount of excess damage dealt to that creature this way.") is None,
+   "Goblin Negotiation: ohne tödliches Ziel nicht wirken")
+code, g = setup(["Island"] * 5)
+be_ = new(g, 0, "Test Bear", "bf"); l1 = g["seats"][1]["life"]
+plan_run(g, S_("Enter the God-Eternals"), "Enter the God-Eternals deals 4 damage to target creature and you gain life equal to the damage dealt this way. Target player mills four cards. Amass Zombies 4.")
+ck(g["seats"][1]["life"] == l1 + 4 and (g["seats"][1].get("bot_todo") or {}).get("target") == be_["id"], "Enter the God-Eternals: 4 Schaden an den Bären, 4 Leben")
+
 # ---- Version 187: Stufe 87 (Finalitätsmarke, Selbst-Exil mit Zeitmarken, Lifestream's Blessing, Suspended Sentence)
 code, g = setup(["Swamp"] * 6)
 gi_ = new(g, 1, "Test Giant", "gy")
