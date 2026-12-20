@@ -497,6 +497,16 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 244: Hero's Blade
+code, g = setup([])
+hb_ = new(g, 1, "Test Heros Blade", "bf"); gi_ = new(g, 1, "Test Giant", "bf"); ka_ = new(g, 1, "Test Kaalia", "bf")
+with M.OT_LOCK:
+    M.ot_enter_triggers(g, 1, gi_)
+ck(not hb_.get("att"), "Hero's Blade: nicht legendärer Riese bekommt die Ausrüstung nicht")
+with M.OT_LOCK:
+    M.ot_enter_triggers(g, 1, ka_)
+ck(hb_.get("att") == ka_["id"], "Hero's Blade: legendäre Kaalia wird ausgerüstet", [str(l[2]) for l in g["log"][-2:]])
+
 # ---- Version 243: Yennett, Cryptic Sovereign
 YEN_ = "Reveal the top card of your library. You may cast it without paying its mana cost if its mana value is odd. If you don't cast it, draw a card."
 code, g = setup([])

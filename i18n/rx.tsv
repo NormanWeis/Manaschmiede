@@ -1,3 +1,5 @@
+^(.+): (.+) rüstet (.+) mit (.+) aus \(ohne Ausrüstungskosten\)\.$	$1: $2 attaches $4 to $3 (without paying the equip cost).
+^(.+): (.+) lässt (.+) an (.+)\.$	$1: $2 leaves $3 on $4.
 ^(.+): (.+) zeigt (.+) \(Manawert (\d+)\) und wirkt die Karte ohne Manakosten\.$	$1: $2 reveals $3 (mana value $4) and casts it without paying its mana cost.
 ^(.+): (.+) zeigt (.+) \(Manawert (\d+)\) und wirkt die Karte nicht\.$	$1: $2 reveals $3 (mana value $4) and doesn't cast it.
 ^(.+): (.+) bringt (.+) getappt und angreifend ins Spiel \(Regel 508\.4: kein Angriffs-Auslöser\)\.$	$1: $2 puts $3 onto the battlefield tapped and attacking (rule 508.4: no attack trigger).
