@@ -1,3 +1,6 @@
+^(.+): alle (\d+) Kreaturen erhalten Furcht bis Zugende\.$	$1: all $2 creatures gain fear until end of turn.
+^(.+): Schaden durch Kreaturen wird in diesem Zug verhindert\.$	$1: damage dealt by creatures is prevented this turn.
+^(.+): (\d+) Schaden verhindert – (.+) gewinnt (\d+) Leben, Leben (-?\d+)\.$	$1: $2 damage prevented – $3 gains $4 life, life $5.
 ^(.+): (.+) zeigt (.+) vor, nimmt sie auf die Hand und mischt\.$	$1: $2 reveals $3, puts them into hand and shuffles.
 ^(.+): (.+) sucht eine Karte, mischt und legt sie als dritte Karte von oben in die Bibliothek\.$	$1: $2 searches for a card, shuffles and puts it third from the top.
 ^(.+): (.+) nimmt zufällig (.+) aus dem Friedhof auf die Hand\.$	$1: $2 returns $3 at random from the graveyard to hand.

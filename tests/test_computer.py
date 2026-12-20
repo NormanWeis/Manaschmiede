@@ -742,7 +742,8 @@ l0 = g["seats"][0]["life"]
 g["tn"] = g.get("tn", 0) + 1
 g["active"], g["phase"] = 1, "upkeep"
 M.ot_bot_run(g, code)
-ck(g["seats"][0]["life"] == l0 - 1, "Crawler des Computers: Ziehen im Zug kostet den Gegner 1 Leben", (g["seats"][0]["life"], logs(g, 6)))
+ck(sum(1 for l in g["log"] if l[2].startswith("Test Crawler: Mensch verliert 1 Leben")) >= 1, "Crawler des Computers: Ziehen im Zug kostet den Gegner 1 Leben",
+   (g["seats"][0]["life"], logs(g, 6)))  # Version 175: unabhängig von zufällig gezogenen Schadenszaubern
 
 code, g = table()  # verwaister Stapeleintrag hängt den Zugwechsel nicht auf
 setup(g, 0, bf=["Plains"])
@@ -956,6 +957,16 @@ def extra(g, seat, name, typ, mana, zone="hand"):
     g["seats"][seat]["z"][zone].append(cid)
     return g["cards"][cid]
 
+
+code, g = table()  # Version 175: Chant of Vitu-Ghazi verhindert allen Kreaturenschaden, Leben dafür (bei tödlichem Angriff)
+setup(g, 1, bf=["Plains"] * 4)
+extra(g, 1, "Test Chant", "Instant", "{3}{W}")
+g["seats"][1]["life"] = 6
+setup(g, 0, bf=["Test Brute", "Test Ogre"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3))])
+settle(g, code)
+L = logs(g, 25)
+ck(g["seats"][1]["life"] == 13 and card(g, 1, "Test Chant", "gy") is not None, "Chant of Vitu-Ghazi: 7 Schaden verhindert, 7 Leben", (g["seats"][1]["life"], L[-6:]))
 
 P = M.ot_bot_wipe_parse
 ck(P("Destroy all creatures. They can't be regenerated.") == (["creature"], "destroy", False), "Wrath erkannt", P("Destroy all creatures."))

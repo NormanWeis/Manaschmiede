@@ -225,6 +225,8 @@ CARDS = [
     ("Test Maneuver", "{1}{W}", "Instant", "Creatures you control gain indestructible until end of turn.", "W", ""),
     ("Test Safekeeping", "{G}", "Instant", "Target permanent you control gains hexproof and indestructible until end of turn. You gain 2 life.", "G", ""),
     ("Test Forcefield", "{1}{W}", "Instant", "Up to four target permanents you control gain indestructible until end of turn.", "W", ""),
+    # Version 175: Chant of Vitu-Ghazi
+    ("Test Chant", "{3}{W}", "Instant", "Prevent all damage that would be dealt by creatures this turn. You gain life equal to the damage prevented this way.", "W", ""),
     ("Test Timewipe", "{2}{W}{W}", "Sorcery", "Return a creature you control to its owner's hand, then destroy all creatures.", "W", ""),
     ("Test Formation", "{2}{W}", "Sorcery", "Creatures you control gain indestructible until end of turn.\nAddendum — If you cast this spell during your main phase, put a +1/+1 counter on each of those creatures and they gain vigilance until end of turn.", "W", ""),
     ("Test Colossus", "{4}", "Artifact Creature — Golem", "Indestructible", "", "4/4"),

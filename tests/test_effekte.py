@@ -496,6 +496,24 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 175: Stufe 75 (Furcht und Einschüchterung, Dirge of Dread)
+code, g = setup(["Swamp"] * 3)
+og_ = new(g, 1, "Test Ogre", "bf"); be_ = new(g, 0, "Test Bear", "bf")
+og_["eot"] = {"p": 0, "t": 0, "kw": ["Fear"]}
+ck(not M.ot_evade_ok(g, be_, og_) and M.ot_evade_ok(g, new(g, 0, "Test Golem", "bf"), og_), "Furcht: grüner Bär darf nicht blocken, Artefaktkreatur schon")
+og_["eot"] = {"p": 0, "t": 0, "kw": ["Intimidate"]}
+ck(not M.ot_evade_ok(g, be_, og_), "Einschüchterung: Bär teilt keine Farbe mit dem Oger")
+code, g = setup(["Swamp"] * 3)
+g["seats"][1].pop("bot_atk", None)
+og_ = new(g, 1, "Test Ogre", "bf"); new(g, 0, "Test Knight", "bf")
+DD = "All creatures gain fear until end of turn.\nCycling {1}{B}\nWhen you cycle this card, you may have target creature gain fear until end of turn."
+plan_run(g, S_("Dirge of Dread"), DD)
+ck(M.ot_bot_has(g, og_, "Fear") and og_["id"] in [a["id"] for a in M.ot_bot_safe_attackers(g, 1, 0)], "Dirge of Dread: Oger mit Furcht greift am Ritter vorbei an")
+code, g = setup(["Swamp"] * 3)
+g["seats"][1].pop("bot_atk", None)
+new(g, 1, "Test Ogre", "bf")
+ck(plan_run(g, S_("Dirge of Dread"), DD) is None, "Dirge of Dread: ohne gegnerischen Blocker nicht")
+
 # ---- Version 174: Stufe 74 (Suche, Länder, Spielsteine)
 FO = "Search your library for an instant card with mana value 3, reveal it, and put it into your hand. Then repeat this process for instant cards with mana values 2 and 1. Then shuffle."
 code, g = setup(["Island"] * 7)
