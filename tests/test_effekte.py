@@ -497,6 +497,16 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 227: Gamble, Grab the Reins
+code, g = setup(["Mountain"])
+h0_ = len(Z(g, "hand")); l0_ = len(g["seats"][1]["z"]["lib"])
+plan_run(g, S_("Gamble"), "Search your library for a card, put that card into your hand, discard a card at random, then shuffle.")
+ck(len(g["seats"][1]["z"]["lib"]) == l0_ - 1 and len(Z(g, "hand")) == h0_, "Gamble: eine Karte gesucht, eine zufällig abgeworfen")
+code, g = setup(["Mountain"] * 4)
+gi_ = new(g, 0, "Test Giant", "bf"); gi_["tap"] = True; og_ = new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Grab the Reins"), "Until end of turn, you gain control of target creature and it gains haste.")
+ck(og_["id"] in Z(g, "bf") and gi_["id"] in H(g, "bf"), "Grab the Reins: ungetappten Oger statt getappten Riesen übernommen")
+
 # ---- Version 224: Land aus dem Friedhof (Wreck and Rebuild, Witherbloom Command)
 code, g = setup(["Forest"] * 3)
 sh_ = new(g, 1, "Test Shockland", "gy")

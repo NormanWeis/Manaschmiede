@@ -1,3 +1,4 @@
+^(.+): (.+) übernimmt bis Zugende (.+) von (.+) \(Eile\)\.$	$1: $2 gains control of $3 from $4 until end of turn (haste).
 ^(.+): (.+) von (.+) enttappen im nächsten Enttappsritt nicht\.$	$1: $2 of $3 don't untap during the next untap step.
 ^(.+): Schaden durch Kreaturen der Gegner von (.+) wird in diesem Zug verhindert\.$	$1: damage by creatures of $2's opponents is prevented this turn.
 ^(.+): Nach dieser Hauptphase folgt eine zusätzliche Kampfphase mit einer weiteren Hauptphase \(Regel 500\.8\)\.$	$1: after this main phase there is an additional combat phase followed by an additional main phase (rule 500.8).
