@@ -496,6 +496,25 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 218: Rush of Knowledge, Traverse Eternity, Recurring Insight
+code, g = setup(["Island"] * 5)
+new(g, 1, "Test Giant", "bf")
+h0_ = len(Z(g, "hand"))
+plan_run(g, S_("Rush of Knowledge"), "Draw cards equal to the greatest mana value among permanents you control.")
+ck(len(Z(g, "hand")) == h0_ + 6, "Rush of Knowledge: Riese (Manawert 6) -> 6 Karten")
+ck(M.ot_bot_fx_plan(g, 1, S_("Traverse Eternity"), "Draw cards equal to the greatest mana value among historic permanents you control.") is None,
+   "Traverse Eternity: ohne historische bleibende Karte nicht wirken")
+new(g, 1, "Test Talisman", "bf"); new(g, 1, "Test Stone", "bf"); gi2_ = new(g, 1, "Test Giant", "bf"); gi2_["t"] = "Legendary Creature — Giant"
+h0_ = len(Z(g, "hand"))
+plan_run(g, S_("Traverse Eternity"), "Draw cards equal to the greatest mana value among historic permanents you control.")
+ck(len(Z(g, "hand")) == h0_ + 6, "Traverse Eternity: legendärer Riese -> 6 Karten")
+code, g = setup(["Island"] * 6)
+for _ in range(4):
+    new(g, 0, "Plains", "hand")
+h0_ = len(Z(g, "hand"))
+plan_run(g, S_("Recurring Insight"), "Draw cards equal to the number of cards in target opponent's hand.")
+ck(len(Z(g, "hand")) == h0_ + len(g["seats"][0]["z"]["hand"]), "Recurring Insight: so viele Karten wie der Gegner auf der Hand hat")
+
 # ---- Version 217: Seeds of Renewal, Bile Blight, Warping Wail
 code, g = setup(["Forest"] * 6)
 gi_ = new(g, 1, "Test Giant", "gy"); kn_ = new(g, 1, "Test Knight", "gy"); new(g, 1, "Plains", "gy"); new(g, 1, "Test Bear", "gy")

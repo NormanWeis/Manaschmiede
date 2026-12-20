@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 218: Effektsprache Stufe 118: Karten ziehen nach dem größten Manawert eigener (historischer) bleibender Karten bzw. nach den Handkarten des Gegners; der Computer wirkt sie ab 3 Karten.
 Version 217: Effektsprache Stufe 117: zwei Karten aus dem Friedhof auf die Hand (Seeds of Renewal), -N/-N für eine Kreatur und alle gleichnamigen (Bile Blight), Ziel „creature with power or toughness N or less“ (Warping Wail) und „Prevent all combat damage that would be dealt this turn“ als Antwort auf einen Angriff (Darkness, Dawn Charm; auch Zweikämpfe ohne Schaden).
 Version 216: Effektsprache Stufe 116: Spielstein-Kopien von Artefakten (Manawert ab 2) und von Artefakten oder Kreaturen; „except it isn't legendary“ erlaubt legendäre Vorlagen, „except it's an artifact“ macht die Kopie zum Artefakt. Englische Meldung für einfache Rückholung aus dem Friedhof ergänzt.
 Version 215: Effektsprache Stufe 115: „Target player loses N life“ (Gegner mit dem wenigsten Leben), „Target player gains twice N life“, Rückholung einer Kreaturenkarte mit Manawert bis N und Furcht bis zum Zugende (nur vor dem eigenen Angriff). Damit wirkt der Computer Profane Command und Heliod's Intervention.
@@ -487,7 +488,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "217"
+APP_VERSION = "218"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7209,7 +7210,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 217)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 218)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8365,7 +8366,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='217';
+const PAGE_VERSION='218';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -15147,6 +15148,16 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
     hand_ = [y for y in z["hand"] if y != c.get("id")]
     gyty_ = {w for y in z["gy"] for w in re.findall(r"\b(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Land|Planeswalker|Sorcery)\b", ot_front(g["cards"][y]["t"]))}
     oppl_ = [g["seats"][k]["life"] for k in opp]
+    # ---- Version 218: Stufe 118 (Rush of Knowledge, Traverse Eternity, Recurring Insight): Zahl beim Planen einsetzen, ab 3 Karten
+    m_ = re.search(r"(?i)\bDraw cards equal to (?:the greatest mana value among (historic )?permanents you control|the number of cards in target opponent's hand)\.", text)
+    if m_:
+        if "opponent's hand" in m_.group(0):
+            n_ = max([len(g["seats"][k]["z"]["hand"]) for k, x in enumerate(g["seats"]) if k != j and not x["conceded"]] or [0])
+        else:
+            hist_ = lambda y: "Artifact" in y["t"] or "Legendary" in y["t"] or "Saga" in y["t"]
+            n_ = max([ot_mv(g["cards"][x]) for x in z["bf"] if not g["cards"][x]["fd"] and (not m_.group(1) or hist_(g["cards"][x]))] or [0])
+        if n_ >= 3:
+            text = text.replace(m_.group(0), f"Draw {n_} cards.")
     # ---- Version 214: Stufe 114 (Farewell, Final Act, Crux of Fate, Perplexing Test, Nightmare Unmaking)
     if re.search(r"(?i)\bthan the number of cards in your hand\.", text):
         hn_ = len(z["hand"]) - (1 if c.get("id") in z["hand"] else 0)
