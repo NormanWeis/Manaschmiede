@@ -496,6 +496,23 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 178: Stufe 78 (dauerhafte Kontrolle)
+code, g = setup(["Island"] * 6)
+gi_ = new(g, 0, "Test Giant", "bf"); be_ = new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Dominate"), "Gain control of target creature with mana value 2 or less.")
+ck(be_["id"] in Z(g, "bf") and gi_["id"] in H(g, "bf") and be_.get("own") == 0 and be_["etb"] == g["tn"], "Dominate X=2: Bär übernommen, Riese nicht")
+code, g = setup(["Island"] * 6)
+gi_ = new(g, 0, "Test Giant", "bf")
+ck(plan_run(g, S_("Entrancing Melody"), "Gain control of target creature with mana value 2.") is None, "Entrancing Melody X=2: kein Ziel mit Manawert genau 2")
+code, g = setup(["Island"] * 4)
+gi_ = new(g, 0, "Test Giant", "bf"); be_ = new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Connive // Concoct"), "Gain control of target creature with power 2 or less.")
+ck(be_["id"] in Z(g, "bf"), "Connive: Kreatur mit Stärke höchstens 2")
+code, g = setup(["Island"] * 7)
+bs_ = [new(g, 0, "Test Bear", "bf") for _ in range(3)]
+plan_run(g, S_("Subjugate the Hobbits"), "Gain control of each noncommander creature with mana value 3 or less.")
+ck(all(b["id"] in Z(g, "bf") for b in bs_), "Subjugate the Hobbits: alle drei Bären übernommen")
+
 # ---- Version 177: Stufe 77 (Kontrolle bis Zugende)
 import copy as _cp
 def seat3(g):  # dritter Spieler für Mehrspieler-Wirkungen
