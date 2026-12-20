@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 222: Effektsprache Stufe 122: Zusatzkosten „discard two cards“ (zwei schwächste Handkarten, ab drei anderen), „discard a land card“ (mit genug Ländern) und „sacrifice a creature“ mit Ziehen nach der Stärke der geopferten Kreatur (günstige Kreatur mit Stärke ab 3; Momentous Fall zusätzlich Leben nach Widerstandskraft).
 Version 221: Effektsprache Stufe 121: +N/-N mit „loses all creature types“ (Nameless Inversion), Schaden nach Stärke an „another target creature“ (Fall of the Hammer), Gold-Spielsteine (Gild; wie Schätze zum Bezahlen opferbar), +1/+1 und Kampf (Temur Charm), einzelner Eldrazi-Spawn/Scion mit Manafähigkeit (Growth Spasm).
 Version 220: Effektsprache Stufe 120: Einfrieren („doesn't untap during its controller's next untap step“) für Sleep und Sleep of the Dead (nur vor dem eigenen Angriff), Lebensgewinn bei Kaya's Wrath, Landsuche-Varianten (Sprouting Vines, Spoils of Victory, Map the Frontier). Funde aus Testrunde 219: keine Kopie von 0/0-Spielsteinen (Orc Army), keine Furcht für Verteidiger; Prüfprogramm meldet Schildmarke und Partieende nicht mehr als Regelverstoß.
 Version 219: Effektsprache Stufe 119: Rückholung einer Kreaturenkarte mit Lebensverknüpfungsmarke (Unbreakable Bond), aller Artefakte und Verzauberungen aus dem Friedhof (Redress Fate, ab zwei Karten mit Manawert 6; Auren bleiben liegen) und von ein bis zwei bleibenden Karten auf die Hand (Yuna's Decision).
@@ -491,7 +492,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "221"
+APP_VERSION = "222"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7213,7 +7214,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 221)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 222)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8369,7 +8370,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='221';
+const PAGE_VERSION='222';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14315,6 +14316,10 @@ def ot_alt_apply(g, i, c, info):
         d = g["cards"][info["disc"]]
         ot_move(g, i, d, "hand", "gy")
         ot_touch(g, f"{nm} wirft {d['n']} ab (Zusatzkosten).", i)
+    if info.get("disc2"):
+        d = g["cards"][info["disc2"]]
+        ot_move(g, i, d, "hand", "gy")
+        ot_touch(g, f"{nm} wirft {d['n']} ab (Zusatzkosten).", i)
     if info.get("exil"):
         for x in info["exil"]:
             ot_move(g, i, g["cards"][x], "gy", "ex")
@@ -14323,6 +14328,7 @@ def ot_alt_apply(g, i, c, info):
     if info.get("sac"):
         d = g["cards"][info["sac"]]
         dn = d["n"]
+        c["sacpt"] = list(ot_bot_pt(g, d))  # Version 222: „the sacrificed creature's power/toughness“
         ot_move(g, i, d, "bf", "gy")
         ot_touch(g, f"{nm} opfert {dn} (Zusatzkosten).", i)
     if info.get("life"):
@@ -14658,13 +14664,21 @@ OT_SAC_DE = {"creature": "eine Kreatur", "nontoken creature": "eine Kreatur (kei
 
 
 # ---------------------------------------------------------------- Effektsprache (Stufe 4): Zusatzkosten, freies Wirken, Bedingungen
-OT_ZUS_RX = re.compile(r"As an additional cost to cast this spell, (discard a card|sacrifice an? ([a-z ]+?)|pay (\d+) life)"
+OT_ZUS_RX = re.compile(r"As an additional cost to cast this spell, (discard two cards|discard a land card|discard a card|sacrifice an? ([a-z ]+?)|pay (\d+) life)"
                        r"(?: or (discard a card|pay (\d+) life))?\.")
 OT_FREE_RX = re.compile(r"If you control a commander, you may cast this spell without paying its mana cost\.")
 
 
 def ot_has_cmd(g, j):
     return any(g["cards"][x].get("cmd") for x in g["seats"][j]["z"]["bf"])
+
+
+def ot_bot_sac_power(g, j, c):
+    """Version 222: Kreatur für „draw cards equal to the sacrificed creature's power“ – günstig (Spielstein oder Manawert ≤ 3), Stärke mindestens 3."""
+    z = g["seats"][j]["z"]
+    mine = [g["cards"][x] for x in z["bf"] if "Creature" in ot_front(g["cards"][x]["t"]) and not g["cards"][x].get("cmd") and not g["cards"][x]["fd"]]
+    mine = [x for x in mine if (x["tok"] or ot_mv(x) <= 3 or ot_bot_pt(g, x)[0] >= ot_mv(x) + 3) and ot_bot_pt(g, x)[0] >= 3]
+    return max(mine, key=lambda x: (ot_bot_pt(g, x)[0], -ot_bot_card_threat(g, x))) if mine else None
 
 
 def ot_bot_zus(g, j, c, text):
@@ -14681,6 +14695,19 @@ def ot_bot_zus(g, j, c, text):
         if what.startswith("pay") and s["life"] > int(life) + 10:
             out["life"] = int(life)
             return out
+        if what == "discard two cards":  # Cathartic Reunion (Version 222): die zwei schwächsten Handkarten, nur wenn noch genug übrig bleibt
+            hand = [g["cards"][x] for x in z["hand"] if x != c["id"]]
+            lands = sum(1 for x in z["bf"] if otland_type(g["cards"][x]["t"]))
+            hand.sort(key=lambda x: (not (otland_type(x["t"]) and lands >= 5), ot_bot_card_value(g, j, x)))
+            if len(hand) >= 2 and (len(hand) >= 3 or all(otland_type(x["t"]) for x in hand[:2]) and lands >= 5):
+                out["disc"], out["disc2"] = hand[0]["id"], hand[1]["id"]
+                return out
+        if what == "discard a land card":  # Magmatic Insight (Version 222): nur mit genug Ländern im Spiel oder mehreren auf der Hand
+            hl = [g["cards"][x] for x in z["hand"] if x != c["id"] and otland_type(ot_front(g["cards"][x]["t"]))]
+            lands = sum(1 for x in z["bf"] if otland_type(g["cards"][x]["t"]))
+            if hl and (lands >= 5 or len(hl) >= 2):
+                out["disc"] = hl[0]["id"]
+                return out
         if what == "discard a card":
             hand = [g["cards"][x] for x in z["hand"] if x != c["id"]]
             if hand:
@@ -14688,6 +14715,12 @@ def ot_bot_zus(g, j, c, text):
                 w = min(hand, key=lambda x: (not (otland_type(x["t"]) and lands >= 5), ot_bot_card_value(g, j, x)))
                 out["disc"] = w["id"]
                 return out
+        if what.startswith("sacrifice") and re.search(r"sacrificed creature's power", text):
+            v_ = ot_bot_sac_power(g, j, c)  # Life's Legacy, Momentous Fall (Version 222)
+            if v_:
+                out["sac"] = v_["id"]
+                return out
+            continue
         if what.startswith("sacrifice"):
             ok = OT_KIND.get(kind, OT_KIND["creature"]) if kind in OT_KIND else None
             mine = [g["cards"][x] for x in z["bf"] if ok and ok(ot_front(g["cards"][x]["t"])) and not g["cards"][x].get("cmd")]
@@ -14710,9 +14743,14 @@ def ot_zus_check(g, i, c, zus, text):
         return {"error": f"{c['n']} hat keine Zusatzkosten."}
     if zus.get("disc"):
         d, _ = ot_card_of(g, i, zus["disc"], ("hand",))
-        if not d or d["id"] == c["id"] or "discard a card" not in m.group(0):
+        if not d or d["id"] == c["id"] or "discard" not in m.group(0) or ("land card" in m.group(0) and not otland_type(ot_front(d["t"]))):
             return {"error": "Zusatzkosten: eine andere Karte von der Hand abwerfen."}
         info["disc"] = d["id"]
+        if "discard two cards" in m.group(0):  # Version 222
+            d2, _ = ot_card_of(g, i, zus.get("disc2"), ("hand",))
+            if not d2 or d2["id"] in (c["id"], d["id"]):
+                return {"error": "Zusatzkosten: zwei andere Karten von der Hand abwerfen."}
+            info["disc2"] = d2["id"]
     if zus.get("sac"):
         d, _ = ot_card_of(g, i, zus["sac"], ("bf",))
         kind = m.group(2) or ""
@@ -15167,6 +15205,15 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
     hand_ = [y for y in z["hand"] if y != c.get("id")]
     gyty_ = {w for y in z["gy"] for w in re.findall(r"\b(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Land|Planeswalker|Sorcery)\b", ot_front(g["cards"][y]["t"]))}
     oppl_ = [g["seats"][k]["life"] for k in opp]
+    # ---- Version 222: Stufe 122 (Life's Legacy, Momentous Fall): Stärke der geopferten Kreatur (beim Planen die voraussichtlich geopferte)
+    m_ = re.search(r"(?i)\b(?:You )?draw cards equal to the sacrificed creature's power(?:, then you gain life equal to its toughness)?\.", text)
+    if m_:
+        pt_ = c.get("sacpt")
+        if not pt_:
+            v_ = ot_bot_sac_power(g, j, c)
+            pt_ = list(ot_bot_pt(g, v_)) if v_ else None
+        if pt_:
+            text = text.replace(m_.group(0), f"Draw {max(0, pt_[0])} cards." + (f" You gain {max(0, pt_[1])} life." if "toughness" in m_.group(0) else ""))
     # ---- Version 221: Stufe 121 (Nameless Inversion, Fall of the Hammer, Gild, Temur Charm, Growth Spasm)
     text = re.sub(r"(?i)\b(Target creature gets \+\d+/-\d+) and loses all creature types (until end of turn\.)", r"\1 \2", text)  # Nameless Inversion
     text = re.sub(r"(?i)\b(Target creature you control deals damage equal to its power to) another target creature\.", r"\1 target creature you don't control.", text)

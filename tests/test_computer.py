@@ -1034,6 +1034,23 @@ settle(g, code)
 L = logs(g, 25)
 ck(g["seats"][1]["life"] == 13 and card(g, 1, "Test Chant", "gy") is not None, "Chant of Vitu-Ghazi: 7 Schaden verhindert, 7 Leben", (g["seats"][1]["life"], L[-6:]))
 
+code, g = table()  # Version 222: Life's Legacy – Oger (3/3) opfern, 3 Karten ziehen
+setup(g, 1, bf=["Forest", "Forest", "Test Ogre"])
+extra(g, 1, "Test Bequest", "Sorcery", "{1}{G}")
+h0 = len(g["seats"][1]["z"]["hand"])
+bot_turn(g, code)
+L = logs(g, 25)
+ck(card(g, 1, "Test Ogre", "gy") is not None and card(g, 1, "Test Bequest", "gy") is not None and any("Test Bequest: Computer zieht 3 Karten." in str(l) for l in L),
+   "Life's Legacy: Oger geopfert, 3 Karten gezogen", (len(g["seats"][1]["z"]["hand"]) - h0, L[-6:]))
+
+code, g = table()  # Version 222: Cathartic Reunion – zwei Karten abwerfen, drei ziehen
+setup(g, 1, hand=["Plains", "Plains", "Test Bear", "Test Bear"], bf=["Mountain", "Mountain", "Plains", "Plains", "Plains"])
+extra(g, 1, "Test Reunion", "Sorcery", "{1}{R}")
+bot_turn(g, code)
+L = logs(g, 30)
+ck(card(g, 1, "Test Reunion", "gy") is not None and sum(1 for l in L if "(Zusatzkosten)" in str(l)) == 2,
+   "Cathartic Reunion: zwei Karten abgeworfen", L[-8:])
+
 code, g = table()  # Version 217: Darkness verhindert allen Kampfschaden (ohne Leben)
 setup(g, 1, bf=["Swamp"] * 2)
 extra(g, 1, "Test Darkness", "Instant", "{B}")
