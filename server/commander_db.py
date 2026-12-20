@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 190: Effektsprache Stufe 90: Delayed Blast Fireball (2 Schaden an jeden Gegner und seine Kreaturen), Crash the Party (ein getapptes 4/4-Nashorn je getappter eigener Kreatur, ohne getappte Kreatur nicht wirken), Skittering Invasion (fünf Eldrazi-Spawn mit „Sacrifice this token: Add {C}.“).
 Version 189: Effektsprache Stufe 89: Fireball (X Schaden an ein Ziel), Goblin Negotiation (nur auf eine Kreatur, die stirbt; überzähliger Schaden wird zu Goblins, Regel 120.4a), Enter the God-Eternals (4 Schaden, 4 Leben, Mahlen, Amass).
 Version 188: Effektsprache Stufe 88: Gegenzauber in anderer Form erkennt der Computer jetzt: Counterflux („Counter target spell you don't control“, „can't be countered“, Overload wird nicht genutzt) und Long River's Pull (ohne Geschenk nur Kreaturenzauber, Regel 702.174).
 Version 187: Effektsprache Stufe 87: Finalitätsmarke (Charnel Serenade: Kreatur geht beim Sterben ins Exil, Regel 122.1h); Zauber mit „Exile … with three time counters on it“ landen beim Auflösen im Exil (Charnel Serenade, Suspended Sentence, Inspiring Refrain); Suspended Sentence: gefährlichste gegnerische Kreatur zerstören, ihr Beherrscher verliert 3 Leben; Lifestream's Blessing zählt die größte Stärke („controlled as you cast“).
@@ -459,7 +460,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "189"
+APP_VERSION = "190"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7181,7 +7182,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 189)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 190)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8337,7 +8338,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='189';
+const PAGE_VERSION='190';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14963,6 +14964,10 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
     hand_ = [y for y in z["hand"] if y != c.get("id")]
     gyty_ = {w for y in z["gy"] for w in re.findall(r"\b(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Land|Planeswalker|Sorcery)\b", ot_front(g["cards"][y]["t"]))}
     oppl_ = [g["seats"][k]["life"] for k in opp]
+    # ---- Version 190: Stufe 90 (Delayed Blast Fireball, Crash the Party, Skittering Invasion)
+    text = re.sub(r"(?i)\b([^.\n]+?) deals (\d+) damage to each opponent and each creature they control\.", r"\1 deals \2 damage to each creature your opponents control. \1 deals \2 damage to each opponent.", text)
+    text = re.sub(r"(?i)\bCreate 0 tapped [^.\n]+ tokens\.", "Nothing to draw.", text)  # Crash the Party ohne getappte eigene Kreatur
+    text = re.sub(r"(?i)\b(Create \w+ 0/1 colorless Eldrazi Spawn creature tokens)\. They have \"Sacrifice this token: Add \{C\}\.\"", r"\1 with spawnmana.", text)  # Skittering Invasion
     # ---- Version 189: Stufe 89 (Fireball, Goblin Negotiation, Enter the God-Eternals)
     text = re.sub(r"(?i)\b([^.\n]+?) deals (\d+) damage divided evenly, rounded down, among any number of targets\.", r"\1 deals \2 damage to any target.", text)  # Fireball: ein Ziel
     text = re.sub(r"(?i)\b[^.\n]+? deals (\d+) damage to target creature\. Create a number of 1/1 red Goblin creature tokens equal to the amount of excess damage "
@@ -15818,7 +15823,7 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
         if m and num(m.group(1)):
             made["parse"] = True
             sub = " ".join(w.capitalize() for w in m.group(6).split())
-            kws = [{"diesgain": "When this token dies, you gain 1 life."}.get(k.strip(), k.strip().capitalize())
+            kws = [{"diesgain": "When this token dies, you gain 1 life.", "spawnmana": "Sacrifice this token: Add {C}."}.get(k.strip(), k.strip().capitalize())
                    for k in re.split(r",? and |, ", m.group(8) or "") if k.strip()]
             col = "".join(OT_COLW[w] for w in re.findall(r"white|blue|black|red|green", m.group(5)))
             def f(n=num(m.group(1)), tap=bool(m.group(2)), p=m.group(3), t=m.group(4), sub=sub, art=bool(m.group(7)), kws=kws, col=col):

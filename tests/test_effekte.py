@@ -496,6 +496,24 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 190: Stufe 90 (Delayed Blast Fireball, Crash the Party, Skittering Invasion)
+code, g = setup(["Mountain"] * 3)
+new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Elf", "bf"); l0 = g["seats"][0]["life"]
+plan_run(g, S_("Delayed Blast Fireball"), "Delayed Blast Fireball deals 2 damage to each opponent and each creature they control. If this spell was cast from exile, it deals 5 damage to each opponent and each creature they control instead.\nForetell {4}{R}{R}")
+w_ = g["seats"][1].get("bot_wipe") or {}
+ck(g["seats"][0]["life"] == l0 - 2 and w_.get("foes"), "Delayed Blast Fireball: 2 Schaden an Gegner und ihre Kreaturen", (w_, g["seats"][0]["life"] - l0))
+CP = "Create a tapped 4/4 green Rhino Warrior creature token for each tapped creature you control."
+code, g = setup(["Forest"] * 6)
+ck(M.ot_bot_fx_plan(g, 1, S_("Crash the Party"), CP) is None, "Crash the Party: ohne getappte eigene Kreatur nicht wirken")
+b1 = new(g, 1, "Test Bear", "bf"); b1["tap"] = True; b2 = new(g, 1, "Test Elf", "bf"); b2["tap"] = True
+plan_run(g, S_("Crash the Party"), CP)
+rh_ = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"].startswith("Rhino Warrior 4/4")]
+ck(len(rh_) == 2 and all(x["tap"] for x in rh_), "Crash the Party: zwei getappte Nashörner", [g["cards"][x]["n"] for x in Z(g, "bf")])
+code, g = setup(["Island"] * 7)
+plan_run(g, S_("Skittering Invasion"), 'Create five 0/1 colorless Eldrazi Spawn creature tokens. They have "Sacrifice this token: Add {C}."')
+sp_ = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"] == "Eldrazi Spawn 0/1"]
+ck(len(sp_) == 5 and "Add {C}" in g["botx"]["Eldrazi Spawn 0/1"]["text"], "Skittering Invasion: fünf Eldrazi-Spawn mit Mana-Fähigkeit")
+
 # ---- Version 189: Stufe 89 (Fireball, Goblin Negotiation, Enter the God-Eternals)
 code, g = setup(["Mountain"] * 6)
 kn_ = new(g, 0, "Test Knight", "bf")
