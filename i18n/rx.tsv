@@ -1,3 +1,6 @@
+^(.+): (.+) nimmt (.+) aus dem Friedhof ins Spiel\.$	$1: $2 returns $3 from the graveyard to the battlefield.
+^(.+): (.+) nimmt (.+) aus dem Friedhof auf die Hand\.$	$1: $2 returns $3 from the graveyard to the hand.
+^(.+): keine Kreaturenkarte im Friedhof\.$	$1: no creature card in the graveyard.
 ^(.+): (.+) erzeugt einen 6/6 Drachen mit Flugfähigkeit und Bedrohlich\.$	$1: $2 creates a 6/6 Dragon with flying and menace.
 ^(.+): (.+) erzeugt (\d+) phyrexianische Milben? 1/1 \(Toxic 1, kann nicht blocken\)\.$	$1: $2 creates $3 1/1 Phyrexian Mite(s) (toxic 1, can't block).
 ^(.+): alle anderen Kreaturen werden zerstört\.$	$1: all other creatures are destroyed.
