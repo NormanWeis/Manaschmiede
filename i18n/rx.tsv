@@ -1,3 +1,7 @@
+^(.+): (\d+) Kampfschaden von (.+)en Quellen verhindert \((.*)\)\.$	$1: $2 combat damage from $3 sources prevented ($4).
+^(.+): (.+) wählt (.+); Schaden von Quellen dieser Farbe wird in diesem Zug verhindert\.$	$1: $2 chooses $3; damage from sources of that color is prevented this turn.
+^(.+): (.+) erzeugt einen Spielstein als Kopie von (.+) \(Regel 707\.2\); er wird zu Beginn des nächsten Endsegments ins Exil gelegt\.$	$1: $2 creates a token copy of $3 (rule 707.2); it is exiled at the beginning of the next end step.
+^Endsegment: der Spielstein (.+) von (.+) wird ins Exil gelegt\.$	End step: $2's token $1 is exiled.
 ^(.+) wählt für (.+) X = (\d+) und opfert (.+) \(Zusatzkosten\)\.$	$1 chooses X = $3 for $2 and sacrifices $4 (additional cost).
 ^(.+) legt für (.+) (\d+) Karten aus dem Friedhof ins Exil \(Zusatzkosten\)\.$	$1 exiles $3 cards from the graveyard for $2 (additional cost).
 ^(.+): (\d+) Kampfschaden von Kreaturen ohne \+1/\+1-Marke verhindert \((.*)\)\.$	$1: $2 combat damage from creatures without +1/+1 counters prevented ($3).

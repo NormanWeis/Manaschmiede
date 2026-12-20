@@ -1034,6 +1034,32 @@ settle(g, code)
 L = logs(g, 25)
 ck(g["seats"][1]["life"] == 13 and card(g, 1, "Test Chant", "gy") is not None, "Chant of Vitu-Ghazi: 7 Schaden verhindert, 7 Leben", (g["seats"][1]["life"], L[-6:]))
 
+code, g = table()  # Version 233: Prismatic Strands – Rot gewählt, beide roten Angreifer verursachen keinen Schaden
+setup(g, 1, bf=["Plains", "Plains", "Plains"])
+extra(g, 1, "Test Strands", "Instant", "{2}{W}")
+g["seats"][1]["life"] = 6
+setup(g, 0, bf=["Test Brute", "Test Ogre"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3))])
+settle(g, code)
+L = logs(g, 25)
+ck(g["seats"][1]["life"] == 6 and card(g, 1, "Test Strands", "gy") is not None and any("wählt Rot" in str(l) for l in L),
+   "Prismatic Strands: Rot gewählt, kein Schaden", (g["seats"][1]["life"], L[-6:]))
+
+code, g = table()  # Version 233: Nemesis Trap – größten Angreifer ins Exil, Kopie bis zum Endsegment
+setup(g, 1, bf=["Swamp", "Swamp", "Plains", "Plains", "Plains", "Plains"])
+extra(g, 1, "Test Nemesis", "Instant — Trap", "{4}{B}{B}")
+g["seats"][1]["life"] = 6
+setup(g, 0, bf=["Test Brute", "Test Ogre"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3))])
+settle(g, code)
+L = logs(g, 30)
+tk_ = [g["cards"][x] for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["n"] == "Test Brute" and g["cards"][x]["tok"]]
+ck(g["seats"][1]["life"] >= 3 and card(g, 0, "Test Brute", "ex") is not None and len(tk_) == 1 and tk_[0].get("exend"),
+   "Nemesis Trap: Brute im Exil, Kopie beim Computer", (g["seats"][1]["life"], L[-8:]))
+with M.OT_LOCK:
+    M.ot_end_step(g)
+ck(not any(g["cards"][x].get("exend") for x in g["seats"][1]["z"]["bf"]), "Nemesis Trap: Kopie zum Endsegment ins Exil")
+
 code, g = table()  # Version 232: Eliminate the Competition – Elf opfern, stärkste gegnerische Kreatur zerstören
 setup(g, 1, bf=["Swamp", "Swamp", "Swamp", "Plains", "Plains"])
 extra(g, 1, "Test Eliminate", "Sorcery", "{4}{B}")
