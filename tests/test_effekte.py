@@ -496,6 +496,18 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 209: Stufe 109 (Summons of Saruman)
+SS = "Amass Orcs X. Mill X cards. You may cast an instant or sorcery spell with mana value X or less from among them without paying its mana cost.\nFlashback—{3}{U}{R}, Exile X cards from your graveyard."
+code, g = setup(["Island"] * 6)
+pl_ = new(g, 1, "Plains", "lib"); dv_ = new(g, 1, "Test Divination", "lib"); bo_ = new(g, 1, "Test Bolt", "lib")
+h0_ = len(Z(g, "hand"))
+c_ = S_("Summons of Saruman", "{X}{U}{R}"); c_["xv"] = 3
+plan_run(g, c_, SS)
+army_ = [g["cards"][x] for x in Z(g, "bf") if "Army" in g["cards"][x]["t"]]
+L = [l[2] for l in g["log"][-8:]]
+ck(army_ and army_[0].get("cnt") == 3 and len(Z(g, "hand")) == h0_ + 2 and all(x["id"] in Z(g, "gy") for x in (pl_, dv_, bo_))
+   and sum("ohne Manakosten" in l for l in L) == 1, "Summons of Saruman X=3: Orc-Heer mit 3 Marken, 3 gemahlen, Divination gewirkt", L)
+
 # ---- Version 208: Stufe 108 (Volcanic Offering)
 VO = "Destroy target nonbasic land you don't control and target nonbasic land of an opponent's choice you don't control.\nVolcanic Offering deals 7 damage to target creature you don't control and 7 damage to target creature of an opponent's choice you don't control."
 code, g = setup(["Mountain"] * 5)

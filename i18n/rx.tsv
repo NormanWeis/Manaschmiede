@@ -1,4 +1,3 @@
-^(.+): (.+) wählt (.+)\.$	$1: $2 chooses $3.
 ^(.+): (.+) holt Auren aus dem Friedhof ins Spiel: (.+)\.$	$1: $2 returns Auras from the graveyard to the battlefield: $3.
 ^(.+): (.+) würfelt W20: (\d+) \+ (\d+) Handkarten = (\d+)\.$	$1: $2 rolls a d20: $3 + $4 cards in hand = $5.
 ^(.+): (.+) würfelt W20: (\d+) \+ (\d+) = (\d+); (.+) (?:kommen|kommt) ins Spiel zurück\.$	$1: $2 rolls a d20: $3 + $4 = $5; $6 return(s) to the battlefield.
@@ -808,3 +807,4 @@
 ^Partie entschieden in Runde (\d+)$	Game decided in round $1
 ^(.+) manifestiert die oberste Karte der Bibliothek \(verdeckt, 2/2\)\.$	$1 manifests the top card of their library (face down, 2/2).
 ^(.+): (.+) wählt ([^:]+)\.$	$1: $2 chooses $3.
+^(.+): (.+) wählt (.+ \((?:7 Schaden|zerstört)[^)]*\)(?:; .+)?)\.$	$1: $2 chooses $3.
