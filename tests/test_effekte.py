@@ -496,6 +496,47 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 214: Farewell, Crux of Fate, Perplexing Test, Nightmare Unmaking
+def md_(txt):
+    with M.OT_LOCK:
+        r_ = M.ot_fx_modal(g, 1, {"n": "X", "id": "0", "t": "Sorcery", "m": ""}, txt)
+    return r_[0] if r_ else ""
+code, g = setup(["Plains"] * 6)
+for n_ in ("Test Giant", "Test Knight", "Test Ogre"):
+    new(g, 0, n_, "bf")
+for n_ in ("Test Bolt",) * 7:
+    new(g, 0, n_, "gy")
+FW = "Choose one or more —\n• Exile all artifacts.\n• Exile all creatures.\n• Exile all enchantments.\n• Exile all graveyards."
+ch_ = md_(FW)
+ck("Exile all creatures." in ch_ and "Exile all graveyards." in ch_, "Farewell: Kreaturen und Friedhöfe (Gegner haben 7 Karten im Friedhof)", ch_)
+plan_run(g, S_("Farewell"), "Exile all graveyards.")
+ck(not g["seats"][0]["z"]["gy"], "Farewell: gegnerischer Friedhof im Exil")
+code, g = setup(["Swamp"] * 5)
+new(g, 0, "Test Giant", "bf"); new(g, 0, "Test Knight", "bf")
+CX = "Choose one —\n• Destroy all Dragon creatures.\n• Destroy all non-Dragon creatures."
+ck(md_(CX) == "Destroy all non-Dragon creatures.", "Crux of Fate: alle Nicht-Drachen", md_(CX))
+plan_run(g, S_("Crux of Fate"), "Destroy all non-Dragon creatures.")
+ck((g["seats"][1].get("bot_wipe") or {}).get("what") == ["nt_Dragon"], "Crux of Fate: Massenentfernung nt_Dragon", g["seats"][1].get("bot_wipe"))
+code, g = setup(["Island"] * 5)
+for _ in range(4):
+    tk_ = new(g, 0, "Test Bear", "bf"); tk_["tok"] = True
+new(g, 1, "Test Ogre", "bf")
+PT = "Choose one —\n• Return all creature tokens to their owners' hands.\n• Return all nontoken creatures to their owners' hands."
+ck(md_(PT) == "Return all creature tokens to their owners' hands.", "Perplexing Test: gegnerische Spielsteine zurück", md_(PT))
+ck(M.ot_wipe_hit(tk_, ["creature_tok"], g) and not M.ot_wipe_hit(g["cards"][Z(g, "bf")[-1]], ["creature_tok"], g), "Perplexing Test: nur Spielsteine getroffen")
+code, g = setup(["Swamp"] * 5)
+new(g, 0, "Test Giant", "bf"); be_ = new(g, 1, "Test Bear", "bf")
+for y_ in list(Z(g, "hand")):
+    Z(g, "hand").remove(y_)
+for _ in range(3):
+    new(g, 1, "Plains", "hand")
+NU = "Choose one —\n• Exile each creature with power greater than the number of cards in your hand.\n• Exile each creature with power less than the number of cards in your hand."
+ch_ = md_(NU)
+ck(ch_.startswith("Exile each creature with power greater"), "Nightmare Unmaking: Stärke größer als Handkarten", ch_)
+plan_run(g, S_("Nightmare Unmaking"), "Exile each creature with power greater than the number of cards in your hand.")
+w_ = g["seats"][1].get("bot_wipe") or {}
+ck(w_.get("what") == ["pg%d" % len(Z(g, "hand"))] and M.ot_wipe_label("pg3") == "Kreaturen mit Stärke größer als 3", "Nightmare Unmaking: Schlüssel pg<Handkarten>", w_)
+
 # ---- Version 213: Return to Dust, Return of the Wildspeaker
 RD = "Exile target artifact or enchantment. If you cast this spell during your main phase, you may exile up to one other target artifact or enchantment."
 code, g = setup(["Plains"] * 4)

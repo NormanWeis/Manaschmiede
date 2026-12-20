@@ -1,3 +1,7 @@
+^(.+): (.+) schickt alle Friedhöfe ins Exil \((\d+) Karten\)\.$	$1: $2 exiles all graveyards ($3 cards).
+^(.+): Jeder Gegner von (.+) verliert alle Marken\.$	$1: each opponent of $2 loses all counters.
+^Kreaturen mit Stärke größer als (\d+)$	creatures with power greater than $1
+^Kreaturen mit Stärke kleiner als (\d+)$	creatures with power less than $1
 ^(.+): (.+) hat jetzt (\d+) Schildmarken?\.$	$1: $2 now has $3 shield counter(s).
 ^(.+) von (.+): Eine Schildmarke wird entfernt, statt sie zu zerstören \(Regel 122\.1c\)\.$	$1 of $2: a shield counter is removed instead of destroying it (rule 122.1c).
 ^(.+) von (.+): Eine Schildmarke wird entfernt, statt ihr Kampfschaden zuzufügen \(Regel 122\.1c\)\.$	$1 of $2: a shield counter is removed instead of dealing combat damage to it (rule 122.1c).
