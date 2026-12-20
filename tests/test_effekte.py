@@ -496,6 +496,23 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 217: Seeds of Renewal, Bile Blight, Warping Wail
+code, g = setup(["Forest"] * 6)
+gi_ = new(g, 1, "Test Giant", "gy"); kn_ = new(g, 1, "Test Knight", "gy"); new(g, 1, "Plains", "gy"); new(g, 1, "Test Bear", "gy")
+plan_run(g, S_("Seeds of Renewal"), "Return up to two target cards from your graveyard to your hand.")
+ck(gi_["id"] in Z(g, "hand") and kn_["id"] in Z(g, "hand"), "Seeds of Renewal: Riese und Ritter zurück auf die Hand")
+code, g = setup(["Swamp"] * 3)
+b1_ = new(g, 0, "Test Ogre", "bf"); b2_ = new(g, 0, "Test Ogre", "bf"); new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Bile Blight"), "Target creature and all other creatures with the same name as that creature get -3/-3 until end of turn.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ok_ = M.ot_bot_pt(g, b1_)[1] <= 3
+ck(not ok_ or {td_.get("target")} | set(td_.get("rest") or []) == {b1_["id"], b2_["id"]}, "Bile Blight: beide Oger (falls Widerstandskraft ≤ 3)", td_)
+code, g = setup(["Island"] * 3)
+el_ = new(g, 0, "Test Elf", "bf"); new(g, 0, "Test Giant", "bf")
+plan_run(g, S_("Warping Wail"), "Exile target creature with power or toughness 1 or less.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(td_.get("target") == el_["id"] and td_.get("act") == "exile", "Warping Wail: Elf (1/1) ins Exil, nicht der Riese", td_)
+
 # ---- Version 216: Kopien von Artefakten (Echo Storm, Saheeli's Artistry), Quantum Misalignment
 code, g = setup(["Island"] * 6)
 new(g, 0, "Test Ring", "bf")

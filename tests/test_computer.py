@@ -1034,6 +1034,16 @@ settle(g, code)
 L = logs(g, 25)
 ck(g["seats"][1]["life"] == 13 and card(g, 1, "Test Chant", "gy") is not None, "Chant of Vitu-Ghazi: 7 Schaden verhindert, 7 Leben", (g["seats"][1]["life"], L[-6:]))
 
+code, g = table()  # Version 217: Darkness verhindert allen Kampfschaden (ohne Leben)
+setup(g, 1, bf=["Swamp"] * 2)
+extra(g, 1, "Test Darkness", "Instant", "{B}")
+g["seats"][1]["life"] = 6
+setup(g, 0, bf=["Test Brute", "Test Ogre"])
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3))])
+settle(g, code)
+L = logs(g, 25)
+ck(g["seats"][1]["life"] == 6 and card(g, 1, "Test Darkness", "gy") is not None, "Darkness: 7 Kampfschaden verhindert", (g["seats"][1]["life"], L[-6:]))
+
 P = M.ot_bot_wipe_parse
 ck(P("Destroy all creatures. They can't be regenerated.") == (["creature"], "destroy", False), "Wrath erkannt", P("Destroy all creatures."))
 ck(P("Destroy all creatures you don't control.") == (["creature"], "destroy", True), "nur beim Gegner (Plague Wind)")

@@ -1,3 +1,5 @@
+^(.+): (.+) (?:bekommen|bekommt) -(\d+)/-(\d+) bis zum Ende des Zuges\.$	$1: $2 get(s) -$3/-$4 until end of turn.
+^(.+): Aller Kampfschaden wird in diesem Zug verhindert\.$	$1: all combat damage is prevented this turn.
 ^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel\.$	$1: $2 puts $3 from the graveyard onto the battlefield.
 ^(.+): (.+) (?:erhalten|erhält) Furcht bis zum Ende des Zuges\.$	$1: $2 gain(s) fear until end of turn.
 ^(.+): (.+) schickt alle Friedhöfe ins Exil \((\d+) Karten\)\.$	$1: $2 exiles all graveyards ($3 cards).
