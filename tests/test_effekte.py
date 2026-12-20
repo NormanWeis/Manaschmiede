@@ -497,6 +497,25 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 236: Auslöser mit „if you control …“ und „you lose N life and …“
+def trig_(g, c, txt):
+    L0_ = len(g["log"])
+    with M.OT_LOCK:
+        M.ot_bot_effect(g, 1, c, txt)
+    return [str(l[2]) for l in g["log"][L0_:]]
+code, g = setup([])
+sp_ = new(g, 1, "Test Elf", "bf")
+L_ = trig_(g, sp_, "if you control an artifact, create a 1/1 colorless Thopter artifact creature token with flying.")
+ck(any("Bedingung nicht erfüllt" in t for t in L_) and not any("Thopter" in g["cards"][x]["n"] for x in Z(g, "bf")), "Bedingung: ohne Artefakt kein Thopter", L_)
+new(g, 1, "Test Colossus", "bf")
+L_ = trig_(g, sp_, "if you control an artifact, create a 1/1 colorless Thopter artifact creature token with flying.")
+ck(any("Thopter" in g["cards"][x]["n"] for x in Z(g, "bf")), "Bedingung: mit Artefakt ein Thopter", L_)
+l0_ = g["seats"][1]["life"]
+L_ = trig_(g, sp_, "you lose 1 life and amass Zombies 1.")
+ck(g["seats"][1]["life"] == l0_ - 1 and any("Zombie Army" in g["cards"][x]["n"] for x in Z(g, "bf")), "Dreadhorde Invasion: 1 Leben und Heer", L_)
+L_ = trig_(g, sp_, "you lose 1 life and create a 1/1 colorless Phyrexian Mite artifact creature token with toxic 1 and \"This token can't block.\"")
+ck(g["seats"][1]["life"] == l0_ - 2 and any("Mite" in g["cards"][x]["n"] for x in Z(g, "bf")), "Skrelv's Hive: 1 Leben und Milbe", L_)
+
 # ---- Version 235: Immortal Obligation, Jailbreak
 IO_ = ("Return target creature card from an opponent's graveyard to the battlefield under their control with a duty counter on it. For as long as that "
        "creature has a duty counter on it, it is goaded, can't attack you or a permanent you control, and can't block creatures you control.")
