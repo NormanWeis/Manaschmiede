@@ -496,6 +496,27 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 199: Stufe 99 (Boneyard Parley, Aethermage's Touch)
+BP = "Exile up to five target creature cards from graveyards. An opponent separates those cards into two piles. Put all cards from the pile of your choice onto the battlefield under your control and the rest into their owners' graveyards."
+code, g = setup(["Swamp"] * 7)
+gi_ = new(g, 0, "Test Giant", "gy"); kn_ = new(g, 0, "Test Knight", "gy"); og_ = new(g, 1, "Test Ogre", "gy"); be_ = new(g, 1, "Test Bear", "gy")
+plan_run(g, S_("Boneyard Parley"), BP)
+inb_ = [x for x in (gi_, kn_, og_, be_) if x["id"] in Z(g, "bf")]
+ck(gi_ in inb_ and gi_.get("own") == 0 and kn_["id"] in H(g, "gy") and len(inb_) == 2,
+   "Boneyard Parley: Stapel Riese+Bär (31) vor Ritter+Oger (26); der Riese gehört weiter dem Menschen, der Ritter bleibt im Friedhof", [x["n"] for x in inb_])
+code, g = setup(["Swamp"] * 7)
+new(g, 1, "Test Bear", "gy"); new(g, 0, "Test Elf", "gy")
+ck(M.ot_bot_fx_plan(g, 1, S_("Boneyard Parley"), BP) is None, "Boneyard Parley: lohnt sich bei schwachen Friedhöfen nicht")
+AT = "Reveal the top four cards of your library. You may put a creature card from among them onto the battlefield. It gains \"At the beginning of your end step, return this creature to its owner's hand.\" Then put the rest of the cards revealed this way on the bottom of your library in any order."
+code, g = setup(["Island"] * 4)
+g["active"], g["phase"] = 1, "main1"
+gi_ = new(g, 1, "Test Giant", "lib"); new(g, 1, "Plains", "lib")
+plan_run(g, S_("Aethermage's Touch"), AT)
+ok1_ = gi_["id"] in Z(g, "bf") and any(r.get("hand") for r in g.get("returns", []))
+with M.OT_LOCK:
+    M.ot_end_step(g)
+ck(ok1_ and gi_["id"] in Z(g, "hand") and not g.get("returns"), "Aethermage's Touch: Riese kommt ins Spiel und kehrt zum eigenen Endsegment auf die Hand zurück")
+
 # ---- Version 198: Stufe 98 (Response // Resurgence, Hunting Wilds, Fiery Encore)
 ck(M.ot_bot_reactive(g, 1, S_("Response // Resurgence"), "Response deals 5 damage to target attacking or blocking creature.") is not None,
    "Response: als Antwort auf einen Angriff aufgehoben")
