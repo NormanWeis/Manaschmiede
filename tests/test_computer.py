@@ -556,6 +556,26 @@ ck("Computer: Test Dismiss neutralisiert Test Walker." in L and "Test Dismiss: C
    "Gegenzauber mit „Draw a card.“: neutralisiert und zieht", L[-8:])
 ck(len(g["seats"][1]["z"]["hand"]) == hand1, "Hand: Dismiss weg, eine Karte gezogen", (len(g["seats"][1]["z"]["hand"]), hand1))
 
+# Version 188: Gegenzauber-Varianten (Counterflux, Long River's Pull)
+code, g = table()
+next(g["cards"][x] for x in g["seats"][1]["z"]["lib"] if g["cards"][x]["n"] == "Plains").update(n="Test Counterflux", t="Instant", m="{U}{U}{R}")
+setup(g, 1, hand=["Test Counterflux"], bf=["Island", "Island", "Mountain"])
+setup(g, 0, hand=["Test Walker"], bf=["Plains"] * 4)
+act(code, "play", id=card(g, 0, "Test Walker", "hand")["id"], pay=[])
+settle(g, code)
+L = logs(g, 20)
+ck("Computer: Test Counterflux neutralisiert Test Walker." in L, "Counterflux: „spell you don't control“ neutralisiert den Planeswalker", L[-8:])
+code, g = table()
+next(g["cards"][x] for x in g["seats"][1]["z"]["lib"] if g["cards"][x]["n"] == "Plains").update(n="Test River Pull", t="Instant", m="{U}{U}")
+setup(g, 1, hand=["Test River Pull"], bf=["Island", "Island"])
+setup(g, 0, hand=["Test Walker"], bf=["Plains"] * 4)
+act(code, "play", id=card(g, 0, "Test Walker", "hand")["id"], pay=[])
+settle(g, code)
+ck(card(g, 0, "Test Walker") is not None and card(g, 1, "Test River Pull", "hand") is not None,
+   "Long River's Pull ohne Geschenk: Planeswalker (keine Kreatur) bleibt", logs(g, 8))
+ck(M.ot_counter_norm("Gift a card\nCounter target creature spell. If the gift was promised, instead counter target spell.") == "Counter target creature spell.",
+   "Long River's Pull: ohne Geschenk nur Kreaturenzauber")
+
 code, g = table()
 setup(g, 1, hand=["Test Dismiss"], bf=["Plains"] * 2 + ["Test Knight", "Test Ogre"])
 card(g, 1, "Test Dismiss", "hand").update(n="Test Maneuver", m="{1}{W}")  # Test Maneuver steht nicht im Testdeck

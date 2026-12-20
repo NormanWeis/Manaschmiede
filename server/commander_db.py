@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 188: Effektsprache Stufe 88: Gegenzauber in anderer Form erkennt der Computer jetzt: Counterflux („Counter target spell you don't control“, „can't be countered“, Overload wird nicht genutzt) und Long River's Pull (ohne Geschenk nur Kreaturenzauber, Regel 702.174).
 Version 187: Effektsprache Stufe 87: Finalitätsmarke (Charnel Serenade: Kreatur geht beim Sterben ins Exil, Regel 122.1h); Zauber mit „Exile … with three time counters on it“ landen beim Auflösen im Exil (Charnel Serenade, Suspended Sentence, Inspiring Refrain); Suspended Sentence: gefährlichste gegnerische Kreatur zerstören, ihr Beherrscher verliert 3 Leben; Lifestream's Blessing zählt die größte Stärke („controlled as you cast“).
 Version 186: Effektsprache Stufe 86: Aggressive Biomancy.
 Version 185: Effektsprache Stufe 85: Flicker of Fate, Charnel Serenade, Cloud's Limit Break; Arboreal Grazer meldet einen leeren Auslöser.
@@ -457,7 +458,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "187"
+APP_VERSION = "188"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7179,7 +7180,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 187)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 188)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8335,7 +8336,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='187';
+const PAGE_VERSION='188';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -18746,7 +18747,7 @@ def ot_bot_fx_do_inner(g, i, a):
                 ot_touch(g, f"{nm}: {c['n']} neutralisiert {g['cards'][t_]['n']}.", i)
                 k_ = g["cards"][t_]["o"]
                 ot_resolve(g, t_, "counter")
-                mx = re.fullmatch(OT_COUNTER_RX, re.sub(r"\s*\([^)]*\)", "", text).strip())
+                mx = re.fullmatch(OT_COUNTER_RX, ot_counter_norm(re.sub(r"\s*\([^)]*\)", "", text).strip()))
                 if mx and mx.group(2):  # Dismiss, Exclude: danach eine Karte ziehen
                     ot_bot_effect(g, i, c, mx.group(2))
                 if mx and mx.group(3):  # Swan Song, An Offer You Can't Refuse
@@ -20403,6 +20404,14 @@ def ot_bot_blocks(g, j, p_):
     return pairs
 
 
+def ot_counter_norm(text):
+    """Version 188: Gegenzauber-Texte auf die bekannte Form bringen (Counterflux, Long River's Pull).
+    Der Computer neutralisiert nur fremde Zauber, verspricht kein Geschenk und nutzt kein Overload."""
+    text = re.sub(r"(?m)^(?:This spell can't be countered\.|Gift an? [a-z ]+|Overload \{[^\n]*)\s*$", "", text).strip()
+    text = re.sub(r"\s*If the gift was promised, instead counter target spell\.", "", text)
+    return re.sub(r"\bCounter target spell you don't control\.", "Counter target spell.", text)
+
+
 def ot_bot_instants(g, j):
     """Spontanzauber auf der Hand des Computers -> [(Karte, Text ohne Erinnerungstext)]."""
     out = []
@@ -20410,7 +20419,7 @@ def ot_bot_instants(g, j):
         c = g["cards"][cid]
         if "Instant" not in ot_front(c["t"]) or not c["m"] or "{X}" in c["m"]:
             continue
-        out.append((c, re.sub(r"\s*\([^)]*\)", "", ot_front(ot_botx(g, [c["n"]])[c["n"]].get("text", ""))).strip()))
+        out.append((c, ot_counter_norm(re.sub(r"\s*\([^)]*\)", "", ot_front(ot_botx(g, [c["n"]])[c["n"]].get("text", ""))).strip())))
     return out
 
 
