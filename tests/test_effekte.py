@@ -496,6 +496,19 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 197: Stufe 97 (Nova Flame)
+NF = "Put X +1/+1 counters on target creature you control. It deals damage equal to its power to each other creature."
+code, g = setup(["Mountain"] * 8)
+gi_ = new(g, 1, "Test Giant", "bf"); new(g, 0, "Test Knight", "bf"); new(g, 0, "Test Ogre", "bf")
+c_ = S_("Nova Flame", "{X}{2}{R}{R}"); c_["xv"] = 1
+plan_run(g, c_, NF)
+w_ = g["seats"][1].get("bot_wipe") or {}
+ck(gi_["cnt"] == 1 and w_.get("what") == ["t7"] and w_.get("skip") == [gi_["id"]], "Nova Flame X=1: Riese wird 7/7, 7 Schaden an jeder anderen Kreatur", w_)
+code, g = setup(["Mountain"] * 8)
+new(g, 1, "Test Bear", "bf"); new(g, 1, "Test Ogre", "bf"); new(g, 0, "Test Elf", "bf")
+c_ = S_("Nova Flame", "{X}{2}{R}{R}"); c_["xv"] = 1
+ck(M.ot_bot_fx_plan(g, 1, c_, NF) is None, "Nova Flame: nicht wirken, wenn es kaum Gegner trifft")
+
 # ---- Version 196: Stufe 96 (Eerie Ultimatum, Too Greedily, Too Deep)
 code, g = setup(["Forest"] * 7)
 for n_ in ("Test Giant", "Test Ogre", "Test Ogre", "Test Bear"):

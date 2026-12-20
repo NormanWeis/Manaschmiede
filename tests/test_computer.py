@@ -583,6 +583,17 @@ settle(g, code)
 L = logs(g, 30)
 ck(card(g, 1, "Test Ogre", "ex") is not None and card(g, 1, "Test Knight", "ex") is not None and len(g.get("returns") or []) == 2,
    "Eerie Interlude: Oger und Ritter weichen der Massenentfernung ins Exil aus", L[-8:])
+# Version 197: Mutational Advantage schützt Kreaturen mit Marken
+code, g = table()
+next(g["cards"][x] for x in g["seats"][1]["z"]["lib"] if g["cards"][x]["n"] == "Plains").update(n="Test Mutation", t="Instant", m="{1}{G}{U}")
+setup(g, 1, hand=["Test Mutation"], bf=["Forest", "Island", "Island", "Test Ogre", "Test Knight"])
+card(g, 1, "Test Ogre")["cnt"] = 1; card(g, 1, "Test Knight")["cnt"] = 2
+setup(g, 0, hand=["Test Wrath"], bf=["Plains"] * 4)
+act(code, "play", id=card(g, 0, "Test Wrath", "hand")["id"], pay=[])
+settle(g, code)
+L = logs(g, 30)
+ck(card(g, 1, "Test Ogre") is not None and card(g, 1, "Test Knight") is not None and card(g, 1, "Test Knight")["cnt"] == 3,
+   "Mutational Advantage: Oger und Ritter mit Marken überleben, Proliferate", L[-10:])
 ck(M.ot_counter_norm("Gift a card\nCounter target creature spell. If the gift was promised, instead counter target spell.") == "Counter target creature spell.",
    "Long River's Pull: ohne Geschenk nur Kreaturenzauber")
 

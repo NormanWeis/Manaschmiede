@@ -81,6 +81,7 @@ CARDS = [
      "2/2 creatures.)\nTest Ixidron's power and toughness are each equal to the number of face-down creatures on the battlefield.", "U", "*/*"),
     ("Test Dismiss", "{2}{U}{U}", "Instant", "Counter target spell.\nDraw a card.", "U", ""),
     ("Test Interlude", "{2}{W}", "Instant", "Exile any number of target creatures you control. Return those cards to the battlefield under their owner's control at the beginning of the next end step.", "W", ""),
+    ("Test Mutation", "{1}{G}{U}", "Instant", "Permanents you control with counters on them gain hexproof and indestructible until end of turn. Prevent all damage that would be dealt to those permanents this turn. Proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)", "GU", ""),
     ("Test Counterflux", "{U}{U}{R}", "Instant", "This spell can't be countered.\nCounter target spell you don't control.\nOverload {1}{U}{U}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")", "UR", ""),
     ("Test River Pull", "{U}{U}", "Instant", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nCounter target creature spell. If the gift was promised, instead counter target spell.", "U", ""),
     ("Test Pongify", "{U}", "Instant", "Destroy target creature. It can't be regenerated. Its controller creates a 3/3 green Ape creature token.", "U", ""),
