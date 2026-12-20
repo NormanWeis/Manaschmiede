@@ -496,6 +496,19 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 195: Stufe 95 (Brought Back)
+BB = "Choose up to two target permanent cards in your graveyard that were put there from the battlefield this turn. Return them to the battlefield tapped."
+code, g = setup(["Plains"] * 2)
+og_ = new(g, 1, "Test Ogre", "bf"); kn_ = new(g, 1, "Test Knight", "bf"); old_ = new(g, 1, "Test Giant", "gy")
+with M.OT_LOCK:
+    M.ot_move(g, 1, og_, "bf", "gy"); M.ot_move(g, 1, kn_, "bf", "gy")
+plan_run(g, S_("Brought Back"), BB)
+ck(og_["id"] in Z(g, "bf") and kn_["id"] in Z(g, "bf") and og_["tap"] and kn_["tap"] and old_["id"] in Z(g, "gy"),
+   "Brought Back: Oger und Ritter (in diesem Zug gestorben) getappt zurück, alter Riese bleibt im Friedhof")
+code, g = setup(["Plains"] * 2)
+new(g, 1, "Test Giant", "gy")
+ck(M.ot_bot_fx_plan(g, 1, S_("Brought Back"), BB) is None, "Brought Back: ohne in diesem Zug gestorbene Karten nicht wirken")
+
 # ---- Version 194: Stufe 94 (Genesis Wave, Genesis Ultimatum, Wakanda Forever!)
 code, g = setup(["Forest"] * 7)
 gi_ = new(g, 1, "Test Giant", "lib"); bo_ = new(g, 1, "Test Bolt", "lib"); be_ = new(g, 1, "Test Bear", "lib"); fo_ = new(g, 1, "Forest", "lib")

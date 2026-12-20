@@ -1,4 +1,9 @@
-^(.+): (.+) deckt (\d+) Karten? auf; ins Spiel: (.+?)( \(mit Unzerstörbar-Marke\))?(?:; auf die Hand: (\d+) Karten?)?(?:; in den Friedhof: (\d+))?\.$	$1: $2 reveals $3 card(s); onto the battlefield: $4$5; into hand: $6; into the graveyard: $7.
+^(.+): (.+) holt (.+) getappt aus dem Friedhof zurück\.$	$1: $2 returns $3 tapped from the graveyard.
+^(.+): (.+) deckt (\d+) Karten? auf; ins Spiel: (.+?) \(mit Unzerstörbar-Marke\); auf die Hand: (\d+) Karten?; in den Friedhof: (\d+)\.$	$1: $2 reveals $3 card(s); onto the battlefield: $4 (with an indestructible counter); into hand: $5 card(s); into the graveyard: $6.
+^(.+): (.+) deckt (\d+) Karten? auf; ins Spiel: (.+?) \(mit Unzerstörbar-Marke\); in den Friedhof: (\d+)\.$	$1: $2 reveals $3 card(s); onto the battlefield: $4 (with an indestructible counter); into the graveyard: $5.
+^(.+): (.+) deckt (\d+) Karten? auf; ins Spiel: (.+?); auf die Hand: (\d+) Karten?\.$	$1: $2 reveals $3 card(s); onto the battlefield: $4; into hand: $5 card(s).
+^(.+): (.+) deckt (\d+) Karten? auf; ins Spiel: (.+?); in den Friedhof: (\d+)\.$	$1: $2 reveals $3 card(s); onto the battlefield: $4; into the graveyard: $5.
+^(.+): (.+) deckt (\d+) Karten? auf; ins Spiel: (.+?)\.$	$1: $2 reveals $3 card(s); onto the battlefield: $4.
 ^(.+): Discover (\d+) – (.+) legt (\d+) Karten? ins Exil und wirkt (.+) ohne Manakosten \(Regel 701\.57a\)\.$	$1: Discover $2 – $3 exiles $4 card(s) and casts $5 without paying its mana cost (rule 701.57a).
 ^(.+): Discover (\d+) – (.+) legt (\d+) Karten? ins Exil und nimmt (.+) auf die Hand \(Regel 701\.57a\)\.$	$1: Discover $2 – $3 exiles $4 card(s) and puts $5 into their hand (rule 701.57a).
 ^(.+): Discover (\d+) – (.+) legt (\d+) Karten? ins Exil und findet keine passende Karte \(Regel 701\.57a\)\.$	$1: Discover $2 – $3 exiles $4 card(s) and finds no fitting card (rule 701.57a).

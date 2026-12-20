@@ -573,6 +573,16 @@ act(code, "play", id=card(g, 0, "Test Walker", "hand")["id"], pay=[])
 settle(g, code)
 ck(card(g, 0, "Test Walker") is not None and card(g, 1, "Test River Pull", "hand") is not None,
    "Long River's Pull ohne Geschenk: Planeswalker (keine Kreatur) bleibt", logs(g, 8))
+# Version 195: Eerie Interlude als Antwort auf eine Massenentfernung
+code, g = table()
+next(g["cards"][x] for x in g["seats"][1]["z"]["lib"] if g["cards"][x]["n"] == "Plains").update(n="Test Interlude", t="Instant", m="{2}{W}")
+setup(g, 1, hand=["Test Interlude"], bf=["Plains", "Plains", "Plains", "Test Ogre", "Test Knight"])
+setup(g, 0, hand=["Test Wrath"], bf=["Plains"] * 4)
+act(code, "play", id=card(g, 0, "Test Wrath", "hand")["id"], pay=[])
+settle(g, code)
+L = logs(g, 30)
+ck(card(g, 1, "Test Ogre", "ex") is not None and card(g, 1, "Test Knight", "ex") is not None and len(g.get("returns") or []) == 2,
+   "Eerie Interlude: Oger und Ritter weichen der Massenentfernung ins Exil aus", L[-8:])
 ck(M.ot_counter_norm("Gift a card\nCounter target creature spell. If the gift was promised, instead counter target spell.") == "Counter target creature spell.",
    "Long River's Pull: ohne Geschenk nur Kreaturenzauber")
 
