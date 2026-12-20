@@ -89,6 +89,7 @@ CARDS = [
     ("Test Tangle", "{1}{G}", "Instant", "Prevent all combat damage that would be dealt this turn. Each attacking creature doesn't untap during its controller's next untap step.", "G", ""),
     ("Test Respite", "{1}{G}", "Instant", "Prevent all combat damage that would be dealt this turn. You gain 1 life for each attacking creature.", "G", ""),
     ("Test Haze", "{2}{G}", "Instant", "If you control a commander, you may cast this spell without paying its mana cost. Prevent all damage that would be dealt this turn by creatures your opponents control.", "G", ""),
+    ("Test Hindervines", "{2}{G}", "Instant", "Prevent all combat damage that would be dealt this turn by creatures with no +1/+1 counters on them.", "G", ""),
     ("Test Darkness", "{B}", "Instant", "Prevent all combat damage that would be dealt this turn.", "B", ""),
     ("Test Counterflux", "{U}{U}{R}", "Instant", "This spell can't be countered.\nCounter target spell you don't control.\nOverload {1}{U}{U}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")", "UR", ""),
     ("Test River Pull", "{U}{U}", "Instant", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nCounter target creature spell. If the gift was promised, instead counter target spell.", "U", ""),

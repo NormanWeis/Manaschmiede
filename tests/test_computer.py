@@ -1034,6 +1034,17 @@ settle(g, code)
 L = logs(g, 25)
 ck(g["seats"][1]["life"] == 13 and card(g, 1, "Test Chant", "gy") is not None, "Chant of Vitu-Ghazi: 7 Schaden verhindert, 7 Leben", (g["seats"][1]["life"], L[-6:]))
 
+code, g = table()  # Version 231: Hindervines – nur der Angreifer mit +1/+1-Marke verursacht Schaden
+setup(g, 1, bf=["Forest", "Forest", "Plains"])
+extra(g, 1, "Test Hindervines", "Instant", "{2}{G}")
+g["seats"][1]["life"] = 6
+setup(g, 0, bf=["Test Brute", "Test Ogre"])
+card(g, 0, "Test Brute")["cnt"] = 1
+act(code, "attack", target=1, atk=[{"id": card(g, 0, n)["id"], "p": p} for n, p in (("Test Brute", 4), ("Test Ogre", 3))])
+settle(g, code)
+L = logs(g, 25)
+ck(g["seats"][1]["life"] == 2 and card(g, 1, "Test Hindervines", "gy") is not None, "Hindervines: nur 4 Schaden vom Angreifer mit Marke", (g["seats"][1]["life"], L[-6:]))
+
 code, g = table()  # Version 226: Tangle – Nebel, Angreifer enttappen im nächsten Zug nicht
 setup(g, 1, bf=["Forest", "Forest"])
 extra(g, 1, "Test Tangle", "Instant", "{1}{G}")

@@ -497,6 +497,17 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 231: Harvest Season
+HS_ = "Search your library for up to X basic land cards, where X is the number of tapped creatures you control, put those cards onto the battlefield tapped, then shuffle."
+code, g = setup(["Forest"] * 3)
+c_ = S_("Harvest Season")
+ck(M.ot_bot_fx_plan(g, 1, c_, M.ot_fx_counting(g, 1, c_, HS_)) is None, "Harvest Season: ohne getappte Kreaturen nicht")
+for n_ in ("Test Giant", "Test Elf"):
+    new(g, 1, n_, "bf")["tap"] = True
+b0_ = len(Z(g, "bf"))
+plan_run(g, c_, M.ot_fx_counting(g, 1, c_, HS_))
+ck(len(Z(g, "bf")) == b0_ + 2, "Harvest Season: zwei Standardländer bei zwei getappten Kreaturen", len(Z(g, "bf")) - b0_)
+
 # ---- Version 230: Funde der Abschluss-Testrunde (Ghostly Flicker mit Tapland)
 code, g = setup([])
 he_ = new(g, 1, "Test Herald", "bf"); mo_ = new(g, 1, "Test Moor", "bf"); mo_["tap"] = True
