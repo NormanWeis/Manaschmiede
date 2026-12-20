@@ -115,6 +115,8 @@ def pt(c):
     if c.get("fd"):
         return 2 + max(0, c.get("cnt", 0)), 2 + max(0, c.get("cnt", 0))
     s = (T(c).get("pt") or "").split(" // ")[0]
+    if (c.get("anim") or {}).get("pt"):
+        s = c["anim"]["pt"]  # belebtes Artefakt (Cyberdrive Awakener, Version 253)
     if not s:
         mn = re.search(r"\b(\d+)/(\d+)\b", c["n"])  # Token wie „Zombie 2/2“
         s = mn.group(0) if mn else ""
@@ -193,6 +195,8 @@ def mana_of(c):
                 out.append((n, "".join(dict.fromkeys(sym))))
     if not out and is_land(c):
         out = [(1, v) for k, v in BASIC.items() if k in c["t"]]
+    if c.get("evc") and is_land(c):  # Everything-Marke (Omo, Version 253): jede Landart, also jede Farbe
+        out = [(max([n for n, _ in out] or [1]), "WUBRG")]
     return out
 
 
@@ -467,6 +471,15 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
         if re.match(r".+: Cascade – " + re.escape(nm) + r" legt \d+ Karten? ins Exil und wirkt (?!nichts davon)", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Cascade: die gewirkte Karte fehlt in der Bibliothek (Regel 702.85a)
+        mje = re.match(r".+: jeder Spieler legt die obersten (\d+) Karten seiner Bibliothek ins Exil \(\d+ Karten\)\.$", text)
+        if mje and on_turn == nm:  # Jeleva (Version 252): auch der Computer legt N Karten ins Exil
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + min(int(mje.group(1)), STATE.get("bot_lib") or int(mje.group(1)))
+        if re.match(r".+: " + re.escape(nm) + r" sieht die obersten \d+ Karten von .+ an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\)", text):
+            STATE["imp_any"] = STATE.get("imp_any", 0) + 1  # Siphon Insight: verdeckte fremde Karte, beliebig später spielbar
+        mru = re.match(r".+: " + re.escape(nm) + r" legt (.+) von der Bibliothek von .+ ins Exil \(zufällig gewählt; bis Zugende spielbar, Mana jeder Farbe\)\.$", text)
+        if mru:  # The Ruinous Powers: fremde Karte bis Zugende spielbar, Mana jeder Farbe
+            STATE.setdefault("imp", set()).add(mru.group(1))
+            STATE.setdefault("anycol", set()).add(mru.group(1))
         mim = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? aus der Bibliothek ins Exil: (.+) \(spielbar bis", text)
         if mim:  # Karten aus dem Exil spielbar (impulse draw): fehlen in der Bibliothek, dürfen aus dem Exil gespielt werden
             if on_turn == nm:
@@ -564,6 +577,9 @@ def check_bot(before, after):
                 note("regel", f"{nm} nutzt {akw} für {name}, die Karte hat das Schlüsselwort nicht.")
             elif zone_ == "ex" and not akw and name in STATE.get("imp", set()):
                 STATE["imp"].discard(name)  # aus dem Exil spielbar gemacht (impulse draw)
+            elif zone_ == "ex" and not akw and STATE.get("imp_any", 0) > 0:
+                STATE["imp_any"] -= 1  # Siphon Insight (Version 252): verdeckt exilierte Karte eines Gegners
+                STATE.setdefault("anycol", set()).add(name)
             elif zone_ in ("gy", "ex") and akw not in ALT_ZONE.get(zone_, ()):
                 note("regel", f"{nm} wirkt {name} {mzn.group(2)} ohne passende Kostenregel ({akw or 'keine'}).")
             elif akw:
@@ -692,6 +708,10 @@ def check_bot(before, after):
             elif not any(x.get("cmd") for x in list(bb.values()) + after["seats"][B]["bf"]):
                 note("regel", f"{nm} wirkt {name} ohne Manakosten ohne eigenen Commander im Spiel.")
             cost = ""  # Flawless Maneuver, Fierce Guardianship u. Ä. (Version 98)
+        if cost and name in STATE.get("anycol", set()) and "{X}" not in cost:  # Mana wie Mana jeder Farbe (Siphon Insight, The Ruinous Powers)
+            STATE["anycol"].discard(name)
+            gen_, col_ = pips(cost)
+            cost = "{%d}" % (gen_ + len(col_))
         if cost and not can_pay(cost, tax - less, sources):
             note("regel", f"{nm} wirkt {name} ({cost}{' + Steuer ' + str(tax) if tax else ''}) ohne ausreichendes Mana: bezahlt mit {paid or 'nichts'}.")
         # Zeitpunkt: nur im eigenen Zug in einer Hauptphase (außer Spontanzauber / Aufblitzen)
@@ -713,8 +733,8 @@ def check_bot(before, after):
 
         for x in p["atk"]:
             c = all_after.get(x["id"]) or all_before.get(x["id"])
-            if not c:
-                continue
+            if not c or x.get("drop"):
+                continue  # drop: getappt und angreifend ins Spiel gebracht (Kaalia, Regel 508.4), nicht angegriffen
             recast = any(l[0] > p.get("ver", 0) and l[2].startswith(f"{c['n']} von {nm} wird aufgelöst") for l in new_log)
             if c.get("etb") == ptn and not kw(c, "Haste") and not recast:  # nach dem Angriff gestorben und neu gewirkt
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl die Kreatur erst in diesem Zug ins Spiel kam.")

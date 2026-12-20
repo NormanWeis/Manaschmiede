@@ -1,3 +1,7 @@
+^(.+): 👑 (.+) wird Monarch\.$	$1: 👑 $2 becomes the monarch.
+^(.+): 👑 (.+) ist bereits Monarch\.$	$1: 👑 $2 is already the monarch.
+^👑 (.+) ist bereits Monarch(.*)\.$	👑 $1 is already the monarch$2.
+^(.+): die zu opfernde Karte ist nicht mehr im Spiel \(Zusatzkosten nicht bezahlt\)\.$	$1: the card to sacrifice is no longer on the battlefield (additional cost not paid).
 ^(.+): (\d+) Artefakte? (?:werden|wird) bis Zugende (\d+)/(\d+)-Artefaktkreature?n?: (.*)\.$	$1: $2 artifact(s) become $3/$4 artifact creatures until end of turn: $5.
 ^(.+): je eine \+1/\+1-Marke auf (.+)\.$	$1: a +1/+1 counter on each of $2.
 ^(.+): kein Nichtkreatur-Artefakt für eine \+1/\+1-Marke\.$	$1: no noncreature artifact for a +1/+1 counter.

@@ -497,6 +497,30 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 254: Schatz wird nicht als Zusatzkosten gewählt (sonst doppelt geopfert: Absturz in der Testrunde)
+code, g = setup([])
+with M.OT_LOCK:
+    M.ot_make_token(g, 1, "Treasure", "Token Artifact — Treasure", text="{T}, Sacrifice this token: Add one mana of any color.")
+zs_ = M.ot_bot_zus(g, 1, S_("Test Sac"), "As an additional cost to cast this spell, sacrifice an artifact.")
+ck(zs_ is None or not zs_.get("sac"), "Zusatzkosten: Schatz (Manaquelle) wird nicht als zu opfernde Karte gewählt", zs_)
+with M.OT_LOCK:
+    M.ot_alt_apply(g, 1, S_("Test Sac"), {"sac": "nichtda"})
+ck(any("nicht mehr im Spiel" in str(l[2]) for l in g["log"][-2:]), "Zusatzkosten: fehlende Opferkarte führt nicht zum Absturz")
+
+# ---- Version 254: Zauber aus fremder Bibliothek wird ausgeführt, obwohl er im Friedhof des Besitzers landet
+code, g = table()
+for b_ in ("Island", "Island", "Island"):
+    new(g, 1, b_, "bf")
+dv_ = new(g, 0, "Test Divination", "lib")
+g["active"], g["phase"] = 1, "main1"
+with M.OT_LOCK:
+    for f_ in M.ot_bot_fx_plan(g, 1, new(g, 1, "Test Bear", "bf"), "Choose an opponent at random. Exile the top card of that player's library. Until end of turn, you may play that card and you may spend mana as though it were mana of any color to cast it. When you cast a spell this way, its owner loses life equal to its mana value.") or []:
+        f_()
+h0_ = len(g["seats"][1]["z"]["hand"])
+L_ = run(g, code)
+ck(dv_["id"] in g["seats"][0]["z"]["gy"] and any("Test Divination" in l and "zieht" in l for l in L_),
+   "The Ruinous Powers: Test Divination aus dem Exil gewirkt, Wirkung ausgeführt, Karte im Friedhof des Besitzers", L_[-8:])
+
 # ---- Version 253: Artefakte beleben, Everything-Marken, verliehene Schlüsselwörter
 code, g = setup([])
 mo1_ = new(g, 1, "Test Monument", "bf")
