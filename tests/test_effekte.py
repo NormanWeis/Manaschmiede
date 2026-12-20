@@ -496,6 +496,23 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 215: Profane Command, Heliod's Intervention
+code, g = setup(["Swamp"] * 6)
+og_ = new(g, 1, "Test Ogre", "gy"); gi_ = new(g, 1, "Test Giant", "gy")
+g["seats"][0]["life"] = 17
+plan_run(g, S_("Profane Command"), "Target player loses 4 life.\nReturn target creature card with mana value 4 or less from your graveyard to the battlefield.")
+ck(g["seats"][0]["life"] == 13 and og_["id"] in Z(g, "bf") and gi_["id"] in Z(g, "gy"), "Profane Command X=4: Gegner verliert 4, Oger (Manawert ≤ 4) kommt zurück, Riese bleibt")
+code, g = setup(["Swamp"] * 6)
+kn_ = new(g, 1, "Test Knight", "bf")
+plan_run(g, S_("Profane Command"), "Up to 2 target creatures gain fear until end of turn.")
+ck(M.ot_bot_has(g, kn_, "Fear"), "Profane Command: Furcht für den Ritter vor dem Angriff")
+g["phase"] = "main2"
+ck(M.ot_bot_fx_plan(g, 1, S_("Profane Command"), "Up to 2 target creatures gain fear until end of turn.") is None, "Profane Command: Furcht nach dem Kampf nicht")
+code, g = setup(["Plains"] * 5)
+l0_ = g["seats"][1]["life"]
+plan_run(g, S_("Heliod's Intervention"), "Target player gains twice 3 life.")
+ck(g["seats"][1]["life"] == l0_ + 6, "Heliod's Intervention X=3: 6 Leben")
+
 # ---- Version 214: Farewell, Crux of Fate, Perplexing Test, Nightmare Unmaking
 def md_(txt):
     with M.OT_LOCK:
