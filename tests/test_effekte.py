@@ -496,6 +496,22 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 204: Stufe 104 (Memory Plunder, Flawless Forgery, Psionic Ritual)
+code, g = setup(["Island"] * 5)
+dv_ = new(g, 0, "Test Divination", "gy"); new(g, 0, "Test Bolt", "gy")
+h0_ = len(Z(g, "hand"))
+plan_run(g, S_("Memory Plunder"), "You may cast target instant or sorcery card from an opponent's graveyard without paying its mana cost.")
+ck(len(Z(g, "hand")) == h0_ + 2 and dv_["id"] in H(g, "gy"), "Memory Plunder: Divination des Menschen gewirkt (Computer zieht 2), Karte bleibt im Friedhof des Besitzers")
+code, g = setup(["Island"] * 5)
+dv_ = new(g, 0, "Test Divination", "gy")
+h0_ = len(Z(g, "hand"))
+plan_run(g, S_("Flawless Forgery"), "Casualty 3\nExile target instant or sorcery card from an opponent's graveyard. Copy that card. You may cast the copy without paying its mana cost.")
+ck(len(Z(g, "hand")) == h0_ + 2 and dv_["id"] in H(g, "ex"), "Flawless Forgery: Divination ins Exil, Kopie gewirkt")
+code, g = setup(["Island"] * 6)
+new(g, 0, "Test Bolt", "gy")
+ck(M.ot_bot_fx_plan(g, 1, S_("Psionic Ritual"), "Exile target instant or sorcery card from a graveyard and copy it. You may cast the copy without paying its mana cost.") is None,
+   "Psionic Ritual: für einen Spruch mit Manawert 1 nicht wirken")
+
 # ---- Version 203: Stufe 103 (Epic Experiment, Muse Vortex)
 EE = "Exile the top X cards of your library. You may cast instant and sorcery spells with mana value X or less from among them without paying their mana costs. Then put all cards exiled this way that weren't cast into your graveyard."
 MV = "Exile the top X cards of your library. You may cast an instant or sorcery spell with mana value X or less from among them without paying its mana cost. Then put the exiled instant and sorcery cards that weren't cast this way into your hand and the rest on the bottom of your library in a random order."

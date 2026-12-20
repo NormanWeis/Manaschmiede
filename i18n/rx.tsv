@@ -1,3 +1,6 @@
+^(.+) wirkt eine Kopie von (.+) ohne Manakosten\.$	$1 casts a copy of $2 without paying its mana cost.
+^(.+): (.+) schickt (.+) aus dem Friedhof von (.+) ins Exil und kopiert die Karte\.$	$1: $2 exiles $3 from $4's graveyard and copies it.
+^(.+): kein passender Spruch im Friedhof\.$	$1: no suitable spell in the graveyard.
 ^(.+) wirkt (.+) ohne Manakosten\.$	$1 casts $2 without paying its mana cost.
 ^(.+): (.+) schickt die obersten (\d+) Karten ins Exil: (.+)\.$	$1: $2 exiles the top $3 cards: $4.
 ^(.+): (.+) (?:gehen|geht) in den Friedhof\.$	$1: $2 go(es) to the graveyard.
