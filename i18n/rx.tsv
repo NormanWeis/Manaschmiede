@@ -1,3 +1,4 @@
+^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel; (.+) verursacht (\d+) Schaden bei jeder anderen Kreatur\.$	$1: $2 puts $3 from a graveyard onto the battlefield; $4 deals $5 damage to each other creature.
 ^(.+): (.+) holt (.+) getappt aus dem Friedhof zurück\.$	$1: $2 returns $3 tapped from the graveyard.
 ^(.+): (.+) deckt (\d+) Karten? auf; ins Spiel: (.+?) \(mit Unzerstörbar-Marke\); auf die Hand: (\d+) Karten?; in den Friedhof: (\d+)\.$	$1: $2 reveals $3 card(s); onto the battlefield: $4 (with an indestructible counter); into hand: $5 card(s); into the graveyard: $6.
 ^(.+): (.+) deckt (\d+) Karten? auf; ins Spiel: (.+?) \(mit Unzerstörbar-Marke\); in den Friedhof: (\d+)\.$	$1: $2 reveals $3 card(s); onto the battlefield: $4 (with an indestructible counter); into the graveyard: $5.

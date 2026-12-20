@@ -496,6 +496,26 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 196: Stufe 96 (Eerie Ultimatum, Too Greedily, Too Deep)
+code, g = setup(["Forest"] * 7)
+for n_ in ("Test Giant", "Test Ogre", "Test Ogre", "Test Bear"):
+    new(g, 1, n_, "gy")
+new(g, 1, "Test Bolt", "gy")
+plan_run(g, S_("Eerie Ultimatum"), "Return any number of permanent cards with different names from your graveyard to the battlefield.")
+nb_ = [g["cards"][x]["n"] for x in Z(g, "bf") if "Creature" in g["cards"][x]["t"]]
+ck(sorted(nb_) == ["Test Bear", "Test Giant", "Test Ogre"] and sum(1 for x in Z(g, "gy") if g["cards"][x]["n"] == "Test Ogre") == 1,
+   "Eerie Ultimatum: je Name eine Karte (Riese, Oger, Bär), zweiter Oger und Blitz bleiben", nb_)
+TG = "Put target creature card from a graveyard onto the battlefield under your control. That creature deals damage equal to its power to each other creature."
+code, g = setup(["Swamp"] * 7)
+gi_ = new(g, 0, "Test Giant", "gy"); new(g, 0, "Test Knight", "bf"); new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Too Greedily, Too Deep"), TG)
+w_ = g["seats"][1].get("bot_wipe") or {}
+ck(gi_["id"] in Z(g, "bf") and w_.get("what") == ["t6"] and w_.get("skip") == [gi_["id"]],
+   "Too Greedily, Too Deep: gegnerischer Riese kommt zum Computer, 6 Schaden an jeder anderen Kreatur", w_)
+code, g = setup(["Swamp"] * 7)
+new(g, 1, "Test Bear", "gy"); new(g, 1, "Test Giant", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Too Greedily, Too Deep"), TG) is None, "Too Greedily, Too Deep: lohnt sich nicht, wenn nur der eigene Riese leiden würde")
+
 # ---- Version 195: Stufe 95 (Brought Back)
 BB = "Choose up to two target permanent cards in your graveyard that were put there from the battlefield this turn. Return them to the battlefield tapped."
 code, g = setup(["Plains"] * 2)
