@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 245: Effektsprache Stufe 145: „Whenever (another) (historic/artifact/enchantment/legendary/nontoken) permanent you control (with mana value N or greater) enters, …“ – der Computer prüft jede neue bleibende Karte, nicht nur Kreaturen (Jean-Luc Picard: historisch = Artefakt, legendär oder Saga).
 Version 244: Effektsprache Stufe 144: „Whenever a legendary creature you control enters, you may attach this Equipment to it.“ – der Computer rüstet die neue legendäre Kreatur aus, wenn sie bedrohlicher ist als die bisher ausgerüstete; Forgotten Ancient: das freiwillige Verschieben der Marken lässt er aus (Marken bleiben auf der großen Kreatur).
 Version 243: Effektsprache Stufe 143: „Reveal the top card of your library. You may cast it without paying its mana cost if its mana value is odd. If you don't cast it, draw a card.“ – bei ungeradem Manawert wirkt der Computer die Karte ohne Manakosten (bleibende Karte aufs Spielfeld mit Auslösern, verstandener Zauber wird ausgeführt), sonst zieht er; das Duell-Prüfprogramm zählt das mit.
 Version 242: Effektsprache Stufe 142: „Whenever ~ attacks an opponent, you may put an Angel, Demon, or Dragon creature card from your hand onto the battlefield tapped and attacking“ – der Computer bringt die stärkste passende Kreatur getappt und angreifend ins Spiel, sie zählt zum Angriff (Regel 508.4); Canopy Gargantuan (Marken in Höhe der Widerstandskraft).
@@ -514,7 +515,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "244"
+APP_VERSION = "245"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7289,7 +7290,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 244)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 245)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8445,7 +8446,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='244';
+const PAGE_VERSION='245';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -13914,6 +13915,8 @@ def ot_act(code, client, op, a, uid, con_factory):
                     c = g["cards"].get(cid)
                     if c and cid in s["z"]["bf"] and not c["fd"] and "Creature" in ot_front(c["t"]):
                         ot_enter_triggers(g, i, c)
+                    if c and cid in s["z"]["bf"] and not c["fd"]:  # beliebige bleibende Karten (Jean-Luc Picard, Version 245)
+                        ot_perm_enter_triggers(g, i, c)
         elif op == "end":
             hs = ot_seat_of(g, g["host"])
             if not host and not (hs is None or g["seats"][hs]["conceded"]):
@@ -21003,7 +21006,7 @@ def ot_trig_hook(g, c, line):
     m = OT_CASTTRIG.match(line)
     if m:
         return m.group(2).strip() in OT_SPELLKIND and ot_bot_fx_plan(g, j, c, m.group(3), {"player": j}) is not None
-    for rx in (OT_LANDFALL, OT_ENTERS, OT_DRAWTRIG):
+    for rx in (OT_LANDFALL, OT_ENTERS, OT_DRAWTRIG, OT_PENTERS):
         m = rx.match(line)
         if m:
             return ot_bot_fx_plan(g, j, c, m.groups()[-1], {"tough": 1}) is not None
@@ -21068,6 +21071,33 @@ def ot_enter_triggers(g, i, c):
             ctx = {"tough": ot_bot_pt(g, c)[1], "it": c}
             if ot_bot_fx_plan(g, i, p, m.group("eff"), ctx) is not None:
                 ot_bot_effect(g, i, p, m.group("eff"), ctx)
+
+
+OT_PENTERS = re.compile(r"^Whenever (another|a|an) (historic |nontoken |artifact |enchantment |legendary )?permanent you control"
+                        r"(?: with mana value (\d+) or greater)? enters, (.+)$")  # Version 245: Jean-Luc Picard
+
+
+def ot_perm_enter_triggers(g, i, c):
+    """Version 245: „Whenever another historic permanent you control with mana value 3 or greater enters, …“ für jede bleibende Karte."""
+    t_ = ot_front(c["t"])
+    for cid in list(g["seats"][i]["z"]["bf"]):
+        p = g["cards"][cid]
+        if p["fd"] or p.get("seq", 0) > c.get("seq", 0):
+            continue
+        for line in ot_lines(g, p):
+            m = OT_PENTERS.match(line)
+            if not m or (m.group(1) == "another" and cid == c["id"]):
+                continue
+            q_ = (m.group(2) or "").strip()
+            if q_ == "historic" and not re.search(r"\b(?:Artifact|Legendary|Saga)\b", t_):
+                continue
+            if q_ in ("artifact", "enchantment", "legendary") and q_.capitalize() not in t_:
+                continue
+            if q_ == "nontoken" and c["tok"]:
+                continue
+            if m.group(3) and ot_mv(c) < int(m.group(3)):
+                continue
+            ot_fx_if(g, i, p, m.group(4), {"player": i, "it": c})
 
 
 def ot_enter_watch(g, i):
@@ -21502,7 +21532,8 @@ def ot_bot_next(g, j):
         seen += [ekey(cid) for cid in new]
         del seen[:-200]
         if any(ot_bot_triggers(g, g["cards"][cid]) != ([], []) or OT_IXI.search(ot_botx(g, [g["cards"][cid]["n"]])[g["cards"][cid]["n"]].get("text", "") or "")
-               for cid in new) or (any("Creature" in ot_front(g["cards"][cid]["t"]) for cid in new) and ot_enter_watch(g, j)):
+               for cid in new) or (any("Creature" in ot_front(g["cards"][cid]["t"]) for cid in new) and ot_enter_watch(g, j)) or \
+                any(OT_PENTERS.match(ln_) for x_ in z["bf"] if not g["cards"][x_]["fd"] for ln_ in ot_lines(g, g["cards"][x_])):
             return ("botfx", {"kind": "etb", "ids": new})
     xl = s.get("xland") or {}
     if s.get("bot_land") != tn or (xl.get("tn") == tn and xl.get("n", 0) > 0):

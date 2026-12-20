@@ -497,6 +497,21 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 245: Jean-Luc Picard (historische bleibende Karte betritt)
+code, g = setup([])
+lu_ = new(g, 1, "Test Luminary", "bf"); h0_ = len(Z(g, "hand"))
+gi_ = new(g, 1, "Test Giant", "bf")
+with M.OT_LOCK:
+    M.ot_perm_enter_triggers(g, 1, gi_)
+ck(len(Z(g, "hand")) == h0_, "Picard: nicht historischer Riese, keine Karte")
+mo_ = new(g, 1, "Test Monument", "bf")
+with M.OT_LOCK:
+    M.ot_perm_enter_triggers(g, 1, mo_)
+ck(len(Z(g, "hand")) == h0_ + 1, "Picard: Artefakt mit Manawert 6, eine Karte", [str(l[2]) for l in g["log"][-2:]])
+with M.OT_LOCK:
+    M.ot_perm_enter_triggers(g, 1, lu_)
+ck(len(Z(g, "hand")) == h0_ + 1, "Picard: „another“ – er selbst löst nicht aus")
+
 # ---- Version 244: Hero's Blade
 code, g = setup([])
 hb_ = new(g, 1, "Test Heros Blade", "bf"); gi_ = new(g, 1, "Test Giant", "bf"); ka_ = new(g, 1, "Test Kaalia", "bf")
