@@ -496,6 +496,24 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 198: Stufe 98 (Response // Resurgence, Hunting Wilds, Fiery Encore)
+ck(M.ot_bot_reactive(g, 1, S_("Response // Resurgence"), "Response deals 5 damage to target attacking or blocking creature.") is not None,
+   "Response: als Antwort auf einen Angriff aufgehoben")
+code, g = setup(["Forest"] * 4)
+bf0_ = set(Z(g, "bf"))
+plan_run(g, S_("Hunting Wilds"), "Kicker {3}{G}\nSearch your library for up to two Forest cards, put them onto the battlefield tapped, then shuffle.\nIf this spell was kicked, untap all Forests put onto the battlefield this way. They become 3/3 green creatures with haste that are still lands.")
+nw_ = [g["cards"][x] for x in Z(g, "bf") if x not in bf0_]
+ck(len(nw_) == 2 and all("Forest" in x["t"] and x["tap"] and "Creature" not in x["t"] for x in nw_), "Hunting Wilds ohne Kicker: zwei Wälder getappt, keine Kreaturen", [x["n"] for x in nw_])
+FE = "Discard a card, then draw a card. When you discard a nonland card this way, Fiery Encore deals damage equal to that card's mana value to target creature or planeswalker.\nStorm"
+code, g = setup(["Mountain"] * 5)
+kn_ = new(g, 0, "Test Knight", "bf"); gi_ = new(g, 1, "Test Giant", "hand"); be_ = new(g, 1, "Test Bear", "hand")
+plan_run(g, S_("Fiery Encore"), FE)
+st_ = g["seats"][1].get("bot_todo") or {}
+ck(gi_["id"] in Z(g, "gy") and be_["id"] in Z(g, "hand") and st_.get("target") == kn_["id"], "Fiery Encore: Riese (Manawert 6) abwerfen, Ritter (4) stirbt", st_)
+code, g = setup(["Mountain"] * 5)
+new(g, 0, "Test Knight", "bf"); new(g, 1, "Test Bear", "hand")
+ck(M.ot_bot_fx_plan(g, 1, S_("Fiery Encore"), FE) is None, "Fiery Encore: ohne passende Karte zum Abwerfen nicht wirken")
+
 # ---- Version 197: Stufe 97 (Nova Flame)
 NF = "Put X +1/+1 counters on target creature you control. It deals damage equal to its power to each other creature."
 code, g = setup(["Mountain"] * 8)

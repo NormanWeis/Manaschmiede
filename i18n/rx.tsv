@@ -1,3 +1,4 @@
+^(.+): (.+) wirft (.+) ab \(Manawert (\d+)\) und zieht eine Karte\.$	$1: $2 discards $3 (mana value $4) and draws a card.
 ^(.+): (.+) bekommt (\d+) \+1/\+1-Marken? und verursacht (\d+) Schaden bei jeder anderen Kreatur\.$	$1: $2 gets $3 +1/+1 counter(s) and deals $4 damage to each other creature.
 ^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel; (.+) verursacht (\d+) Schaden bei jeder anderen Kreatur\.$	$1: $2 puts $3 from a graveyard onto the battlefield; $4 deals $5 damage to each other creature.
 ^(.+): (.+) holt (.+) getappt aus dem Friedhof zurück\.$	$1: $2 returns $3 tapped from the graveyard.
