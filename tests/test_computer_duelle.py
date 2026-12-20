@@ -816,9 +816,11 @@ def has_triggers(name):
         if re.search(r"\bis turned face up\b", line):
             continue  # nur beim Aufdecken (Morph), nicht beim Betreten
         if re.match(r"(?:Landfall — )?Whenever (you|a player|an opponent) casts? |Whenever you draw a card, |(?:Landfall — )?Whenever a land (you control enters|enters)"
-                    r"|Whenever (another|a) (nontoken )?creature (you control enters|enters(?: the battlefield)? under your control)", line):
+                    r"|Whenever (another|a) (nontoken )?(legendary )?(creature|[A-Z][a-z]+) (you control enters|enters(?: the battlefield)? under your control)"
+                    r"|Whenever (another|a|an) (historic |nontoken |artifact |enchantment |legendary )?permanent you control(?: with mana value \d+ or greater)? enters, "
+                    r"|Whenever you (surveil|discard one or more land cards|cast your first spell with \{X\} in its mana cost each turn), |Whenever equipped creature dies, ", line):
             continue  # Ereignis-Auslöser: ab Version 83 beim Ereignis ausgeführt (oder wie bisher gemeldet)
-        if re.match(r"Whenever (.+?) attacks, |Whenever you attack, |Whenever (.+?) deals? combat damage to a player, |Whenever (.+?) becomes tapped, "
+        if re.match(r"Whenever (.+?) attacks(?: an opponent)?, |Whenever you attack, |Whenever (.+?) deals? combat damage to a player, |Whenever (.+?) becomes tapped, "
                     r"|At the beginning of combat on your turn, |At the beginning of your end step, ", line):
             continue  # Kampf- und Endsegment-Auslöser: ab Version 84 beim Ereignis ausgeführt (oder wie bisher gemeldet)
         m = re.match(r"When(?:ever)? (.+?) enters(?: the battlefield)?(?: or [^,]+)?, (.+)$", line)

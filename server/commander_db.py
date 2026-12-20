@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 250: Abschlussrunde auf Version 249 (80 Partien): 7 Meldungen des Duell-Prüfprogramms waren Fehlalarme – es kennt jetzt die beim Ereignis ausgeführten Auslöser aus Version 238–247 (Kreaturtyp/legendär betritt, bleibende Karte betritt, Überwachen, Länder abwerfen, erster X-Zauber, ausgerüstete Kreatur stirbt, „attacks an opponent“). Secret-Lair-Namen mit echten Scryfall-Daten geprüft (633 Namen, He-Man → Winota).
 Version 249: Effektsprache Stufe 149 (Funde der Testrunde 239): Bojuka Bog verbannt als Pflicht-Auslöser auch einen kleinen Friedhof (Zauber wie bisher nur bei lohnendem Friedhof); „Destroy target artifact, enchantment, or land“ (Acidic Slime: Artefakt/Verzauberung, sonst Land); „Sacrifice it unless you pay {N}“ (Rupture Spire: bezahlen mit ungetapptem Mana, sonst opfern).
 Version 248: Effektsprache Stufe 148: „You may return target creature card with power less than ~'s from your graveyard to the battlefield with a finality counter on it.“ – der Computer holt die wertvollste schwächere Kreaturenkarte zurück (mit Auslösern beim Betreten), stirbt sie, geht sie ins Exil (Regel 122.1h).
 Version 247: Effektsprache Stufe 147: „Whenever you discard one or more land cards, …“ – wirft der Computer Länder ab (Connive, Daretti, Handgrenze, Abwurf-Effekte), löst das einmal je Vorgang aus (Regel 603.2c; Handgrenze im Endsegment einmal, Regel 514.1); Doctor Doom: jeder Gegner verliert 1 Leben. Ein zufallsabhängiger Brennschaden-Test prüft jetzt nur die erste Bolt.
@@ -519,7 +520,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "249"
+APP_VERSION = "250"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7294,7 +7295,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 249)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 250)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8450,7 +8451,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='249';
+const PAGE_VERSION='250';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
