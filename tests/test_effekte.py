@@ -496,6 +496,17 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 186: Stufe 86 (Aggressive Biomancy)
+BIO = 'Create 2 tokens that are copies of target creature you control, except they have "When this token enters, it fights up to one target creature you don\'t control."'
+code, g = setup(["Forest"] * 6)
+gi_ = new(g, 1, "Test Giant", "bf"); new(g, 1, "Test Bear", "bf"); kn_ = new(g, 0, "Test Knight", "bf")
+plan_run(g, S_("Aggressive Biomancy"), BIO)
+st_ = g["seats"][1].get("bot_todo") or {}
+ck(sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Test Giant" and g["cards"][x]["tok"]) == 2 and st_.get("target") == kn_["id"],
+   "Aggressive Biomancy X=2: zwei Riesen-Kopien, eine kämpft gegen den Ritter", st_)
+code, g = setup(["Forest"] * 6)
+ck(M.ot_bot_fx_plan(g, 1, S_("Aggressive Biomancy"), BIO) is None, "Aggressive Biomancy: ohne eigene Kreatur nicht wirken")
+
 # ---- Version 185: Stufe 85 (Flicker of Fate, Charnel Serenade, Cloud's Limit Break, Arboreal Grazer)
 code, g = setup(["Plains"] * 3)
 he_ = new(g, 1, "Test Herald", "bf"); s0 = he_.get("seq", 0)
