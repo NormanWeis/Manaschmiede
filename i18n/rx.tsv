@@ -1,3 +1,4 @@
+^(.+): (.+) hat kein Land auf der Hand\.$	$1: $2 has no land in hand.
 ^(.+): bleibende Karten der Gegner verlieren Unzerstörbar bis Zugende\.$	$1: nonland permanents of the opponents lose indestructible until end of turn.
 ^(.+): (.+) und (.+) gehen ins Exil und kommen sofort zurück \(Regel 610\.3\)\.$	$1: $2 and $3 are exiled and return at once (rule 610.3).
 ^(.+): (.+) hat keine Kreatur zum Opfern$	$1: $2 has no creature to sacrifice

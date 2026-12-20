@@ -496,6 +496,27 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 185: Stufe 85 (Flicker of Fate, Charnel Serenade, Cloud's Limit Break, Arboreal Grazer)
+code, g = setup(["Plains"] * 3)
+he_ = new(g, 1, "Test Herald", "bf"); s0 = he_.get("seq", 0)
+plan_run(g, S_("Flicker of Fate"), "Exile target creature or enchantment, then return it to the battlefield under its owner's control.")
+ck(he_["id"] in Z(g, "bf") and he_.get("seq", 0) > s0 and he_.get("etb") == g["tn"], "Flicker of Fate: Herold kommt neu aufs Spielfeld")
+code, g = setup(["Swamp"] * 6)
+gi_ = new(g, 1, "Test Giant", "gy")
+plan_run(g, S_("Charnel Serenade"), "Surveil 3, then return a creature card from your graveyard to the battlefield with a finality counter on it. Exile Charnel Serenade with three time counters on it.\nSuspend 3—{2}{B}")
+ck(gi_["id"] in Z(g, "bf"), "Charnel Serenade: Riese aus dem Friedhof ins Spiel")
+code, g = setup(["Plains"] * 2)
+kn_ = new(g, 0, "Test Knight", "bf"); kn_["tap"] = True; new(g, 0, "Test Ogre", "bf")
+plan_run(g, S_("Cloud's Limit Break"), "Tiered\n• Cross-Slash — {0} — Destroy target tapped creature.\n• Blade Beam — {1} — Destroy any number of target tapped creatures with different controllers.\n• Omnislash — {3}{W} — Destroy all tapped creatures.")
+st_ = g["seats"][1].get("bot_todo") or {}
+ck(st_.get("target") == kn_["id"] and st_.get("act") == "destroy", "Cloud's Limit Break: getappten Ritter zerstören", st_)
+code, g = setup(["Forest"] * 3)
+for x in list(Z(g, "hand")):
+    if "Land" in g["cards"][x]["t"]:
+        M.ot_move(g, 1, g["cards"][x], "hand", "gy")
+plan_run(g, S_("Arboreal Grazer"), "Put a land card from your hand onto the battlefield tapped.")
+ck(any("hat kein Land auf der Hand" in str(l[2]) for l in g["log"][-3:]), "Arboreal Grazer ohne Land auf der Hand: Meldung im Protokoll")
+
 # ---- Version 184: Stufe 84 (Cruel Ultimatum, Exterminatus, Ghostly Flicker; Milben in Testrunde 2)
 code, g = setup(["Plains"] * 3)
 with M.OT_LOCK:
