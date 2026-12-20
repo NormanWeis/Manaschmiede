@@ -497,6 +497,27 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 251: Monarch (Regel 724)
+code, g = setup([])
+qm_ = new(g, 1, "Test Bear", "bf")
+plan_run(g, qm_, "When this creature enters, you become the monarch.".split(", ", 1)[1].capitalize())
+ck(g.get("monarch") == 1, "Monarch: „you become the monarch“ macht den Computer zum Monarchen", g.get("monarch"))
+lib0 = len(Z(g, "lib"))
+with M.OT_LOCK:
+    M.ot_end_step(g)
+ck(len(Z(g, "lib")) == lib0 - 1 and any("Monarch" in str(l[2]) and "zieht 1 Karte" in str(l[2]) for l in g["log"][-2:]), "Monarch zieht im eigenen Endsegment",
+   [str(l[2]) for l in g["log"][-2:]])
+g["active"] = 0
+lib0 = len(Z(g, "lib"))
+with M.OT_LOCK:
+    M.ot_end_step(g)
+ck(len(Z(g, "lib")) == lib0, "Monarch zieht nicht im Endsegment eines anderen")
+act(code, "monarch")
+ck(g.get("monarch") == 0, "Monarch: Mensch setzt sich selbst als Monarch")
+act(code, "concede")
+ck(g.get("monarch") == 1 and g["seats"][0]["conceded"], "Monarch: scheidet der Monarch aus, wird der Spieler am Zug Monarch", g.get("monarch"))
+ck(M.ot_view(g, HUMAN).get("monarch") == 1, "Ansicht enthält den Monarchen")
+
 # ---- Version 249: Bojuka Bog (Pflicht), Acidic Slime, Rupture Spire
 code, g = setup([])
 bb_ = new(g, 1, "Mountain", "bf")

@@ -1,3 +1,8 @@
+^👑 (.+) wird Monarch \(selbst gesetzt\)\.$	👑 $1 becomes the monarch (set manually).
+^👑 (.+) wird Monarch \(der bisherige Monarch ist ausgeschieden\)\.$	👑 $1 becomes the monarch (the previous monarch left the game).
+^👑 (.+) wird Monarch \(Kampfschaden an (.+)\)\.$	👑 $1 becomes the monarch (combat damage to $2).
+^👑 (.+) wird Monarch \((.+)\)\.$	👑 $1 becomes the monarch ($2).
+^👑 Monarch: (.+) zieht (\d+) Karte\.$	👑 Monarch: $1 draws $2 card.
 ^(.+): (.+) bezahlt \{(\d+)\} und behält (.+) \(getappt: (.+)\)\.$	$1: $2 pays {$3} and keeps $4 (tapped: $5).
 ^(.+): (.+) bezahlt \{(\d+)\} und behält (.+)\.$	$1: $2 pays {$3} and keeps $4.
 ^(.+): (.+) kann \{(\d+)\} nicht bezahlen und opfert (.+)\.$	$1: $2 can't pay {$3} and sacrifices $4.

@@ -583,6 +583,15 @@ settle(g, code)
 L = logs(g, 30)
 ck(card(g, 1, "Test Ogre", "ex") is not None and card(g, 1, "Test Knight", "ex") is not None and len(g.get("returns") or []) == 2,
    "Eerie Interlude: Oger und Ritter weichen der Massenentfernung ins Exil aus", L[-8:])
+# Version 251: Monarch wechselt durch Kampfschaden (Regel 724.2)
+code, g = table()
+setup(g, 1, bf=["Swamp"])
+setup(g, 0, bf=["Test Bear"])
+g["monarch"] = 1
+act(code, "attack", target=1, atk=[{"id": card(g, 0, "Test Bear")["id"], "p": 2}])
+settle(g, code)
+ck(g.get("monarch") == 0, "Monarch: Kampfschaden an den Monarchen macht den Angreifer zum Monarchen", logs(g, 6))
+
 # Version 197: Mutational Advantage schützt Kreaturen mit Marken
 code, g = table()
 next(g["cards"][x] for x in g["seats"][1]["z"]["lib"] if g["cards"][x]["n"] == "Plains").update(n="Test Mutation", t="Instant", m="{1}{G}{U}")
