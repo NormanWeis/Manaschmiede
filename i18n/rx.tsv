@@ -1,3 +1,4 @@
+^(.+): (.+) und (.+) tauschen bis Zugende ihre Kreaturen \(alle enttappt, Eile\): (.+) erhält (.+); (.+) erhält (.+)\.$	$1: $2 and $3 exchange their creatures until end of turn (all untapped, haste): $4 gets $5; $6 gets $7.
 ^(.+): (.+) zieht (\d+) Karten?; (\d+) Kreaturen? erhalten \+(\d+)/\+(\d+) bis Zugende \(Handkarten: (\d+)\)\.$	$1: $2 draws $3 card(s); $4 creature(s) get +$5/+$6 until end of turn (cards in hand: $7).
 ^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel, dazu (.+) angelegt\.$	$1: $2 returns $3 from the graveyard to the battlefield and attaches $4.
 ^(.+): (.+) holt (\d+) Kreaturen? als 1/1-Geister mit Flugfähigkeit aus dem Friedhof ins Spiel: (.+)\.$	$1: $2 returns $3 creature(s) from the graveyard as 1/1 Spirits with flying: $4.

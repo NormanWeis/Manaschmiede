@@ -497,6 +497,16 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 265: Reins of Power
+code, g = setup([])
+og_ = new(g, 0, "Test Ogre", "bf"); og2_ = new(g, 0, "Test Ogre", "bf")
+og_["tap"] = True
+be_ = new(g, 1, "Test Bear", "bf")
+g["active"], g["phase"] = 1, "main1"
+st_ = plan_run(g, dict(S_("Test Reins"), id="h1"), "Untap all creatures you control and all creatures target opponent controls. You and that opponent each gain control of all creatures the other controls until end of turn. Those creatures gain haste until end of turn.")
+ck(st_ is not None and og_["id"] in Z(g, "bf") and be_["id"] in H(g, "bf") and not og_["tap"] and og_.get("back") == 0 and be_.get("back") == 1,
+   "Reins of Power: Oger zum Computer (enttappt), Bär zum Menschen, Rückgabe vorgemerkt", [g["log"][-1][2]])
+
 # ---- Version 264: Become the Avalanche
 code, g = setup([])
 og_ = new(g, 1, "Test Ogre", "bf")
