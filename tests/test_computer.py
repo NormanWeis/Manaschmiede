@@ -779,6 +779,15 @@ sold = [x for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["n"] == "Soldier 1/
 ck(card(g, 1, "Test Entrap", "gy") is not None and (card(g, 0, "Test Brute", "bf") is None or card(g, 0, "Test Ogre", "bf") is None) and len(sold) >= 2,
    "Entrapment Maneuver: ein Angreifer geopfert, Soldaten nach Widerstandskraft", (len(sold), L[-8:]))
 
+code, g = table()  # Version 272: Channeled Force – X Karten abwerfen, X ziehen, X Schaden an die gefährlichste Kreatur
+next(g["cards"][x] for x in g["seats"][1]["z"]["lib"] if g["cards"][x]["n"] == "Plains").update(n="Test Channel", t="Instant", m="{2}{U}{R}")
+setup(g, 1, hand=["Test Channel", "Plains", "Plains", "Plains", "Plains"], bf=["Island", "Mountain", "Island", "Island", "Island", "Island"])
+setup(g, 0, bf=["Test Ogre"])
+bot_turn(g, code)
+L = logs(g, 30)
+ck(any("wählt für Test Channel X = 3 und wirft" in l for l in L) and card(g, 0, "Test Ogre", "bf") is None and card(g, 1, "Test Channel", "gy") is not None,
+   "Channeled Force: X = 3 abgeworfen, Oger durch 3 Schaden zerstört", L[-10:])
+
 code, g = table()  # Version 268: Wing Shards – ein Angreifer wird geopfert, keine Spielsteine
 next(g["cards"][x] for x in g["seats"][1]["z"]["lib"] if g["cards"][x]["n"] == "Plains").update(n="Test Shards", t="Instant", m="{1}{W}{W}")
 setup(g, 1, hand=["Test Shards"], bf=["Plains"] * 3)
