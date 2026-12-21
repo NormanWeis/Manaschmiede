@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 291: Effektsprache Stufe 191: Thrilling Encore – „Put onto the battlefield under your control all creature cards in all graveyards that were put there from the battlefield this turn“: der Computer holt alle in diesem Zug gestorbenen Kreaturen aus allen Friedhöfen (z. B. nach einer Massenentfernung), wenn es sich lohnt.
 Version 290: Effektsprache Stufe 190: Temur Charm – „Creatures with power 3 or less can't block this turn“: der Computer nutzt es vor dem eigenen Angriff, wenn dadurch mindestens 2 Schaden mehr durchkommen.
 Version 289: Effektsprache Stufe 189: Special Move (Foot Toss) – „Target creature you control deals damage equal to its power to any other target. Then sacrifice it.“: der Computer nutzt das nur, um einen Spieler zu besiegen oder eine deutlich wertvollere gegnerische Kreatur zu töten, und opfert danach die eigene Kreatur.
 Version 288: Effektsprache Stufe 188: Shatter the Source – „deals X damage to target creature, planeswalker, or battle“ (und „destroy/exile target creature, planeswalker, or battle“): Schlachten gibt es am Tisch nicht, der Computer zielt auf eine Kreatur oder einen Planeswalker.
@@ -560,7 +561,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "290"
+APP_VERSION = "291"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7335,7 +7336,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 290)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 291)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8492,7 +8493,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='290';
+const PAGE_VERSION='291';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14929,6 +14930,9 @@ def ot_fx_counting(g, j, c, text):
     text = re.sub(r"(?i)\bThose creatures gain (\w+) until end of turn\.",  # Inspiring Call: die eben gezählten Kreaturen
                   lambda m_: f"Each creature you control with a +1/+1 counter on it gains {m_.group(1)} until end of turn."
                   if re.search(r"for each creature you control with a \+1/\+1 counter on it", text, re.I) else m_.group(0), text)
+    # ---- Version 291: Thrilling Encore (alle in diesem Zug gestorbenen Kreaturen aus allen Friedhöfen)
+    text = re.sub(r"(?i)\bPut onto the battlefield under your control all creature cards in all graveyards that were put there from the battlefield this turn\.",
+                  "Raise this turn's dead.", text)
     # ---- Version 289: Special Move (Foot Toss: eigene Kreatur wirft ihre Stärke als Schaden, danach opfern)
     text = re.sub(r"(?i)\bTarget creature you control deals damage equal to its power to any other target\. Then sacrifice it\.", "Foot toss.", text)
     # ---- Version 288: Shatter the Source (Schlachten gibt es am Tisch nicht: Kreatur oder Planeswalker)
@@ -18192,10 +18196,10 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                             ot_wipe_do(g, k, ys, "destroy", src, x2["name"])
                 ot_touch(g, f"{src}: Jede Kreatur fügt sich selbst Schaden in Höhe ihrer Stärke zu.", j)
             steps.append(f); continue
-        if q in ("raise all the dead", "raise my dead"):
-            def dead(mine=(q == "raise my dead")):
+        if q in ("raise all the dead", "raise my dead", "raise this turn's dead"):
+            def dead(mine=(q == "raise my dead"), now_=(q == "raise this turn's dead")):  # Thrilling Encore (Version 291): nur in diesem Zug gestorben
                 return [g["cards"][y] for k_, x in enumerate(g["seats"]) if not x["conceded"] and (not mine or k_ == j)
-                        for y in x["z"]["gy"] if "Creature" in ot_front(g["cards"][y]["t"]) and y != c["id"]]
+                        for y in x["z"]["gy"] if "Creature" in ot_front(g["cards"][y]["t"]) and y != c["id"] and (not now_ or g["cards"][y].get("gytn") == tn)]
             if sum(ot_bot_card_threat(g, y) + 1 for y in dead()) < 6:
                 return None
             def f():  # Rise of the Dark Realms: alle Kreaturenkarten aus allen Friedhöfen unter eigene Kontrolle (Besitzer bleibt, Regel 108.3)

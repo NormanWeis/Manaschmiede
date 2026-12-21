@@ -497,6 +497,13 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 291: Thrilling Encore – nur Kreaturen, die in diesem Zug gestorben sind
+code, g = setup([])
+gi_ = new(g, 0, "Test Giant", "bf"); M.ot_move(g, 0, gi_, "bf", "gy")
+og_ = new(g, 0, "Test Ogre", "gy")  # lag schon vorher im Friedhof
+st_ = plan_run(g, S_("Test Encore"), "Put onto the battlefield under your control all creature cards in all graveyards that were put there from the battlefield this turn.")
+ck(st_ is not None and gi_["id"] in Z(g, "bf") and og_["id"] in H(g, "gy"), "Thrilling Encore: nur der Riese (in diesem Zug gestorben) kommt zum Computer", g["log"][-1][2])
+
 # ---- Version 290: Temur Charm – kleine Kreaturen können nicht blocken
 code, g = setup(["Mountain"] * 3)
 ogr_ = new(g, 1, "Test Ogre", "bf"); be_ = new(g, 0, "Test Knight", "bf"); g["seats"][1].pop("bot_atk", None)
