@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 256: Effektsprache Stufe 156: „Damage can't be prevented this turn“ hält den Computer nicht mehr ab (Bonecrusher Giant // Stomp), „Distribute N +1/+1 counters among … target creatures“ legt alle Marken auf die stärkste eigene Kreatur (Abzan Charm, Elusive Otter).
 Version 255: Effektsprache Stufe 155: Abenteuer (Regel 715) – der Computer wirkt die Spontanzauber- oder Hexerei-Hälfte (Murderous Rider, Beanstalk Giant, Bonecrusher Giant …), die Karte geht dann ins Exil und er wirkt die Kreatur später von dort.
 Version 254: Funde der Testrunde 253: Absturz behoben, wenn der Computer einen Schatz als Zusatzkosten opfern wollte, den die Bezahlung schon geopfert hatte (Manaquellen werden nicht mehr als Opfer gewählt); Zauber aus fremden Bibliotheken (Siphon Insight, The Ruinous Powers) werden jetzt ausgeführt, obwohl sie im Friedhof ihres Besitzers landen; der Monarch zieht vor dem Abwerfen auf sieben Karten; Monarch-Meldungen nennen die auslösende Karte. Duell-Prüfprogramm kennt Everything-Marken, belebte Artefakte, Kaalia-Angreifer, fremde Exilkarten mit Mana jeder Farbe und Jeleva.
 Version 253: Artefakte beleben und Everything-Marken: Cyberdrive Awakener (Nichtkreatur-Artefakte bis Zugende 4/4-Artefaktkreaturen; „Other artifact creatures you control have flying“ wirkt jetzt allgemein für verliehene Schlüsselwörter), Katsumasa (+1/+1-Marken auf Nichtkreatur-Artefakte zur Versorgung), Omo (Everything-Marke: Land gibt Mana jeder Farbe, Kreatur zählt für jede Kreaturart; „enters or attacks“ als Angriffs-Auslöser). Belebung endet beim Aufräumen und beim Verlassen des Spielfelds.
@@ -525,7 +526,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "255"
+APP_VERSION = "256"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7300,7 +7301,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 255)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 256)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8456,7 +8457,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='255';
+const PAGE_VERSION='256';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -15514,6 +15515,15 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
     hand_ = [y for y in z["hand"] if y != c.get("id")]
     gyty_ = {w for y in z["gy"] for w in re.findall(r"\b(Artifact|Battle|Creature|Enchantment|Instant|Kindred|Land|Planeswalker|Sorcery)\b", ot_front(g["cards"][y]["t"]))}
     oppl_ = [g["seats"][k]["life"] for k in opp]
+    # ---- Version 256: Stomp (Schaden nicht verhinderbar), +1/+1-Marken verteilen (Abzan Charm, Elusive Otter)
+    text = re.sub(r"(?i)\bDamage can't be prevented this turn\.\s*", "", text).strip()  # der Tisch verhindert Schaden nur über Nebel-Zauber
+    mdi_ = re.search(r"(?i)\bdistribute (\d+|one|two|three|four|five) \+1/\+1 counters among (?:one or two|one, two, or three|any number of) target creatures( you control)?\.", text)
+    if mdi_:  # alle Marken auf eine Kreatur ist eine erlaubte Verteilung (Regel 601.2d)
+        n_ = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}.get(mdi_.group(1).lower()) or int(mdi_.group(1))
+        if n_ < 1:
+            return None
+        text = text.replace(mdi_.group(0), "Put a +1/+1 counter on target creature you control." if n_ == 1
+                            else f"Put {n_} +1/+1 counters on target creature you control.")
     # ---- Version 253: Artefakte beleben (Cyberdrive Awakener, Katsumasa), Everything-Marken (Omo)
     text = re.sub(r"(?i)\beach noncreature artifact you control becomes a (\d+)/\1 artifact creature until end of turn\.", r"Animate my artifacts \1.", text)
     text = re.sub(r"(?i)\bput a \+1/\+1 counter on each of up to (one|two|three) target noncreature artifacts\.", r"Counter my artifacts \1.", text)

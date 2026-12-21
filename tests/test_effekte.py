@@ -497,6 +497,16 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 256: Stomp, +1/+1-Marken verteilen
+code, g = setup([])
+b_ = new(g, 1, "Test Bear", "bf")
+st_ = plan_run(g, S_("Test Charm"), "Distribute two +1/+1 counters among one or two target creatures.")
+ck(st_ is not None and b_.get("cnt", 0) == 2, "Marken verteilen: beide +1/+1-Marken auf die eigene Kreatur", b_.get("cnt"))
+code, g = setup([])
+l0_ = g["seats"][0]["life"]
+st_ = plan_run(g, S_("Test Stomp"), "Damage can't be prevented this turn. Test Stomp deals 2 damage to any target.")
+ck(st_ is not None and g["seats"][0]["life"] == l0_ - 2, "Stomp: „Damage can't be prevented“ stört nicht, 2 Schaden", g["seats"][0]["life"])
+
 # ---- Version 255: Abenteuer – der Computer wirkt die Hexerei-Hälfte, später die Kreatur aus dem Exil
 code, g = setup(["Forest"])
 g["seats"][1]["z"]["lib"] = []

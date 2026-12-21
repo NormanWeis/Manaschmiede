@@ -9,7 +9,7 @@
 
 | Datei | Zweck |
 |---|---|
-| `commander_db_v255.py` | das Programm (identisch mit `server/commander_db.py`) |
+| `commander_db_v256.py` | das Programm (identisch mit `server/commander_db.py`) |
 | `Commander-DB starten.bat` | Start nur auf diesem PC |
 | `Commander-DB im Netzwerk starten.bat` | Start mit Zugriff aus dem Heimnetz |
 | `Alte Versionen archivieren.bat` | verschiebt ältere `commander_db_vNN.py` in den Unterordner „Alte Versionen“ |
