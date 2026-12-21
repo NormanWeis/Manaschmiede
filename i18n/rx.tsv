@@ -1,3 +1,4 @@
+^(.+): (.+) zieht zu Beginn der Versorgungsphase des nächsten Zuges eine Karte\.$	$1: $2 draws a card at the beginning of the next turn's upkeep.
 ^(.+): (.+) manifestiert (\d+) Kreaturenkarten? aus dem Friedhof von (.+) \(verdeckt, je 2/2\)\.$	$1: $2 manifests $3 creature card(s) from $4's graveyard (face down, 2/2 each).
 ^(.+): (.+) und (.+) tauschen bis Zugende ihre Kreaturen \(alle enttappt, Eile\): (.+) erhält (.+); (.+) erhält (.+)\.$	$1: $2 and $3 exchange their creatures until end of turn (all untapped, haste): $4 gets $5; $6 gets $7.
 ^(.+): (.+) zieht (\d+) Karten?; (\d+) Kreaturen? erhalten \+(\d+)/\+(\d+) bis Zugende \(Handkarten: (\d+)\)\.$	$1: $2 draws $3 card(s); $4 creature(s) get +$5/+$6 until end of turn (cards in hand: $7).

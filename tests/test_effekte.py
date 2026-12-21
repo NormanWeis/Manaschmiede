@@ -497,6 +497,11 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 267: Portent – verzögert ziehen
+code, g = setup([])
+st_ = plan_run(g, S_("Test Portent"), "Look at the top three cards of target player's library, then put them back in any order. You may have that player shuffle.\nDraw a card at the beginning of the next turn's upkeep.")
+ck(st_ is not None and any(d["draws"] == [[1, 1, False]] for d in g.get("delayed") or []), "Portent: verzögerter Auslöser zum Ziehen vorgemerkt", g.get("delayed"))
+
 # ---- Version 266: Ghastly Conscription
 code, g = setup([])
 dd_ = [new(g, 0, n_, "gy") for n_ in ("Test Bear", "Test Ogre", "Test Knight")]
