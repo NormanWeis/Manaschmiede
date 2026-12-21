@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 292: Effektsprache Stufe 192: Crop Rotation – „Search your library for a land card, put that card onto the battlefield“: der Computer opfert ein Land (Zusatzkosten) und holt das wertvollste Nichtstandardland aus der Bibliothek; ohne ein solches wirkt er die Karte nicht.
 Version 291: Effektsprache Stufe 191: Thrilling Encore – „Put onto the battlefield under your control all creature cards in all graveyards that were put there from the battlefield this turn“: der Computer holt alle in diesem Zug gestorbenen Kreaturen aus allen Friedhöfen (z. B. nach einer Massenentfernung), wenn es sich lohnt.
 Version 290: Effektsprache Stufe 190: Temur Charm – „Creatures with power 3 or less can't block this turn“: der Computer nutzt es vor dem eigenen Angriff, wenn dadurch mindestens 2 Schaden mehr durchkommen.
 Version 289: Effektsprache Stufe 189: Special Move (Foot Toss) – „Target creature you control deals damage equal to its power to any other target. Then sacrifice it.“: der Computer nutzt das nur, um einen Spieler zu besiegen oder eine deutlich wertvollere gegnerische Kreatur zu töten, und opfert danach die eigene Kreatur.
@@ -561,7 +562,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "291"
+APP_VERSION = "292"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7336,7 +7337,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 291)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 292)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8493,7 +8494,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='291';
+const PAGE_VERSION='292';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -17958,6 +17959,23 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                         ot_touch(g, f"{src}: {nm} nimmt {x['n']} aus der Bibliothek auf die Hand.", j)
                 if not got:
                     ot_touch(g, f"{src}: kein Grundland in der Bibliothek." if not subt else f"{src}: kein passendes Land ({' / '.join(subt)}) in der Bibliothek.", j)
+            steps.append(f); continue
+        if q in ("search your library for a land card, put that card onto the battlefield", "search your library for a land card, put it onto the battlefield"):
+            # Crop Rotation (Version 292): lohnt nur, wenn ein Nichtstandardland in der Bibliothek liegt (ein Grundland wird dafür geopfert)
+            pool_ = lambda: [g["cards"][x] for x in z["lib"] if otland_type(g["cards"][x]["t"]) and "Basic" not in g["cards"][x]["t"]]
+            if c.get("id") in z["hand"] and not pool_():
+                return None
+            def f():
+                ls_ = pool_() or [g["cards"][x] for x in z["lib"] if otland_type(g["cards"][x]["t"])]
+                if not ls_:
+                    ot_touch(g, f"{src}: kein Land in der Bibliothek.", j)
+                    return
+                x = max(ls_, key=lambda y: (ot_bot_card_value(g, j, y), len(y.get("m") or "")))
+                ot_move(g, j, x, "lib", "bf")
+                tp = ot_land_tapped(g, j, x)[0]
+                x["tap"] = tp
+                ot_touch(g, f"{src}: {nm} legt {x['n']} aus der Bibliothek {'getappt ' if tp else ''}aufs Spielfeld.", j)
+                ot_landfall(g, j, x)
             steps.append(f); continue
         m = re.fullmatch(r"you along with target opponent each draw (\w+) cards?", q)
         if m and num(m.group(1)) and opp:

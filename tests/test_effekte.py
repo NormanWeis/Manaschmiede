@@ -497,6 +497,13 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 292: Crop Rotation – Nichtstandardland aus der Bibliothek aufs Spielfeld
+code, g = setup([])
+sh_ = new(g, 1, "Test Shockland", "lib")
+st_ = plan_run(g, S_("Test Crop"), "Search your library for a land card, put that card onto the battlefield, then shuffle.")
+new_ = [g["cards"][x] for x in Z(g, "bf") if M.otland_type(g["cards"][x]["t"]) and "Basic" not in g["cards"][x]["t"]]
+ck(st_ is not None and new_, "Crop Rotation: ein Nichtstandardland kommt aufs Spielfeld", [l[2] for l in g["log"][-4:]])
+
 # ---- Version 291: Thrilling Encore – nur Kreaturen, die in diesem Zug gestorben sind
 code, g = setup([])
 gi_ = new(g, 0, "Test Giant", "bf"); M.ot_move(g, 0, gi_, "bf", "gy")
