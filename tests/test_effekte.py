@@ -497,6 +497,13 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 283: Riveteers Charm – Opfern nach größtem Manawert, „they control“ vor „with“
+code, g = setup([])
+new(g, 0, "Test Bear", "bf"); wk_ = new(g, 0, "Test Walker", "bf")
+st_ = plan_run(g, S_("Test Riveteers"), "Target opponent sacrifices a creature or planeswalker they control with the greatest mana value among creatures and planeswalkers they control.")
+pr_ = [p for p in g["prompts"] if p["kind"] == "wipe" and p.get("to") == 0]
+ck(st_ is not None and pr_ and pr_[-1]["ids"] == [wk_["id"]], "Riveteers Charm: Mensch muss den Planeswalker (höchster Manawert) opfern", pr_[-1:] if pr_ else g["log"][-2:])
+
 # ---- Version 282: Clan Defiance – Kreatur mit und ohne Flugfähigkeit
 code, g = setup([])
 be_ = new(g, 0, "Test Bear", "bf"); fl_ = new(g, 0, "Test Drake", "bf")

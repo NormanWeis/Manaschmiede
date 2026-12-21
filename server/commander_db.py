@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 283: Effektsprache Stufe 183: Riveteers Charm – „Target opponent sacrifices a creature or planeswalker they control with the greatest mana value …“: die Schreibweise mit „they control“ vor „with“ wird jetzt erkannt; der Gegner opfert die Kreatur oder den Planeswalker mit dem höchsten Manawert.
 Version 282: Effektsprache Stufe 182: Clan Defiance – „deals X damage to target creature with flying“ und „… without flying“; wählt der Computer zwei Schadensmodi, trifft der zweite ein weiteres Ziel statt das erste zu überschreiben. Die Zielprüfung merkt sich ihre Bedingungen je Satz (vorher galten bei zwei Sätzen die Bedingungen des letzten).
 Version 281: Effektsprache Stufe 181: Prismari Command – „Target player draws two cards, then discards two cards“ und „Target player creates a Treasure token“: der Computer wählt sich selbst als Ziel-Spieler (Karten filtern, Schatz).
 Version 280: Effektsprache Stufe 180: Drown in Dreams – „Target player mills twice X cards“ wird als 2X Karten gelesen; mit eigenem Commander im Spiel wählt der Computer beide Modi (ziehen und den Gegner mahlen lassen). Der Test zu Skeletal Scrying prüft den Lebensverlust jetzt über das Protokoll (Schockländer stören nicht mehr).
@@ -552,7 +553,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "282"
+APP_VERSION = "283"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7327,7 +7328,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 282)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 283)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8484,7 +8485,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='282';
+const PAGE_VERSION='283';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -20174,7 +20175,7 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                 tc = max(cs, key=lambda y: ot_bot_target_key(g, j)(y) + (4 if y["tok"] else 0))
                 s["bot_todo"] = {"spell": "", "target": tc["id"], "act": "hand", "name": src, "note": ""}
             steps.append(f); continue
-        m = re.fullmatch(r"(target opponent|each opponent) sacrifices a (creature|creature or planeswalker) with the greatest (power|mana value) among "
+        m = re.fullmatch(r"(target opponent|each opponent) sacrifices a (creature|creature or planeswalker)(?: they control)? with the greatest (power|mana value) among "
                          r"(?:creatures|creatures and planeswalkers) they control", q)
         if m:  # Version 167: Consumed by Greed, Soul Shatter – geopfert wird das Stärkste; bei Gleichstand wählt der Spieler
             pw_, by_ = "planeswalker" in m.group(2), m.group(3)
