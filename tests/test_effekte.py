@@ -497,6 +497,12 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 276: Return of the Wildspeaker – nur Nicht-Menschen
+code, g = setup([])
+og_ = new(g, 1, "Test Ogre", "bf"); kn_ = new(g, 1, "Test Knight", "bf")
+st_ = plan_run(g, S_("Test Wildspeaker"), "Non-Human creatures you control get +3/+3 until end of turn.")
+ck(st_ is not None and (og_.get("eot") or {}).get("p") == 3 and not (kn_.get("eot") or {}).get("p"),
+   "Return of the Wildspeaker: Oger +3/+3, menschlicher Ritter nicht", [og_.get("eot"), kn_.get("eot")])
 # ---- Version 273: Calamity of the Titans
 code, g = setup([])
 new(g, 1, "Test Titan", "hand")

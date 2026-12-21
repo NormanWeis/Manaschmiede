@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 276: Effektsprache Stufe 176: Return of the Wildspeaker – „Non-Human creatures you control get +3/+3 until end of turn“: der Computer stärkt nur seine Kreaturen, die keine Menschen sind (allgemein „Non-<Typ> creatures you control“).
 Version 275: Online-Tisch: Begleiter (Companion) nach der Deckwahl eintragen – liegt neben dem Commander und kommt einmal je Partie in der eigenen Hauptphase bei leerem Stapel für {3} auf die Hand (Regel 702.139a, Kostenhilfe tappt die Länder); geprüft werden das Begleiter-Schlüsselwort und die Farbidentität, nicht die Deckbau-Bedingung. Neuer Knopf „🎲 Zufällig abwerfen“ unter Mehr → Zufall (Regel 701.9b). Beide Ideen aus dem Vergleich mit edhlab.
 Version 274: Abschlussprüfung der Stufen 155–173: zwei Testrunden mit je 80 Vielfalt-Duellen (Stand V264 und V273), dabei keine Regelverstöße des Computers. Der Duell-Prüfer erkennt Mana aus dem Manapool (Dark Ritual) jetzt auch in der Hauptprüfung der Bezahlung und meldet keine abgelehnte Tester-Antwort mehr, wenn die Partie schon vorbei ist.
 Version 273: Effektsprache Stufe 173: Calamity of the Titans – der Computer zeigt die farblose Kreaturenkarte mit dem höchsten Manawert aus der Hand vor und schickt alle Kreaturen und Planeswalker mit kleinerem Manawert ins Exil; ohne farblose Kreaturenkarte wirkt er die Karte nicht. Neuer Test: Schutz vor jeder Farbe verhindert nur Schaden und Zielen, eine „Destroy all“-Massenentfernung wie Wrath of God trifft solche Kreaturen weiterhin (Regel 702.16).
@@ -545,7 +546,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "275"
+APP_VERSION = "276"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7320,7 +7321,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 275)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 276)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8477,7 +8478,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='275';
+const PAGE_VERSION='276';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14838,7 +14839,7 @@ PAGE = PAGE.replace("<!--KOSTEN-->", ot_kosten_html())
 # ---------------------------------------------------------------- Effektsprache (Stufe 2): Modus, Dauer, Zählung
 OT_EOT_KW = r"(?:flying|trample|haste|menace|vigilance|lifelink|deathtouch|first strike|double strike|indestructible|hexproof|reach|protection from each color)"
 OT_EOT_RX = re.compile(r"(up to one target creature|target creature(?: you control| an opponent controls| you don't control)?|"
-                       r"creatures you control with " + OT_EOT_KW + r"|(?:other )?creatures you control|each creature you control with a \+1/\+1 counter on it|each (?:other )?creature you control|permanents you control with counters on them|permanents you control|"
+                       r"creatures you control with " + OT_EOT_KW + r"|non-[a-z]+ creatures you control|(?:other )?creatures you control|each creature you control with a \+1/\+1 counter on it|each (?:other )?creature you control|permanents you control with counters on them|permanents you control|"
                        r"target permanent you control|up to \w+ target permanents you control|artifacts you control) "
                        r"(?:gets? ([+-]\d+)/([+-]\d+))?(?: and )?(?:gains? (" + OT_EOT_KW + r"(?:(?:,| and|, and) " + OT_EOT_KW + r")*))? until end of turn")
 
@@ -17011,6 +17012,9 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                     tgt = [g["cards"][x] for x in z["bf"] if not otland_type(g["cards"][x]["t"])]
                 elif "counter on it" in who:  # Inspiring Call
                     tgt = [g["cards"][x] for x in z["bf"] if "Creature" in ot_front(g["cards"][x]["t"]) and g["cards"][x].get("cnt", 0) > 0]
+                elif who.startswith("non-"):  # Return of the Wildspeaker (Version 276): „Non-Human creatures you control“
+                    nt_ = who[4:].split()[0].capitalize()
+                    tgt = [g["cards"][x] for x in z["bf"] if "Creature" in ot_front(g["cards"][x]["t"]) and nt_ not in ot_front(g["cards"][x]["t"]).split()]
                 elif who.startswith("creatures you control with "):  # Rally of Wings (Version 152): nur Kreaturen mit dem Schlüsselwort
                     tgt = [g["cards"][x] for x in z["bf"] if "Creature" in ot_front(g["cards"][x]["t"]) and ot_bot_has(g, g["cards"][x], who[len("creatures you control with "):])]
                 else:
