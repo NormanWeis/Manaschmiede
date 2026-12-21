@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 270: Effektsprache Stufe 170: Change of Plans – „Each of X target creatures you control connive“: je gewählter Kreatur (die stärksten zuerst) ziehen, abwerfen und bei einer abgeworfenen Nichtlandkarte eine +1/+1-Marke; das freiwillige Ausphasen lässt der Computer weg.
 Version 269: Effektsprache Stufe 169: Deploy the Gatewatch – der Computer bringt aus den obersten sieben Karten bis zu zwei Planeswalker ins Spiel (keine zweite gleichnamige Legende) und legt den Rest zufällig unter die Bibliothek; er wirkt die Karte nur mit mindestens drei Planeswalkern in der Bibliothek.
 Version 268: Effektsprache Stufe 168: Wing Shards – der Computer lässt bei einem Angriff gegen ihn den Angreifer eine angreifende Kreatur opfern; mit Storm entsprechend öfter (Kopien je vorher gewirktem Zauber).
 Version 267: Effektsprache Stufe 167: Portent – der Computer sieht sich die obersten drei Karten seiner Bibliothek an und zieht zu Beginn der Versorgungsphase des nächsten Zuges eine Karte (verzögerter Auslöser).
@@ -539,7 +540,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "269"
+APP_VERSION = "270"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7314,7 +7315,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 269)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 270)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8470,7 +8471,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='269';
+const PAGE_VERSION='270';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14812,6 +14813,8 @@ def ot_fx_counting(g, j, c, text):
     text = re.sub(r"(?i)\bThose creatures gain (\w+) until end of turn\.",  # Inspiring Call: die eben gezählten Kreaturen
                   lambda m_: f"Each creature you control with a +1/+1 counter on it gains {m_.group(1)} until end of turn."
                   if re.search(r"for each creature you control with a \+1/\+1 counter on it", text, re.I) else m_.group(0), text)
+    # ---- Version 270: Change of Plans (mehrere Kreaturen konspirieren; Ausphasen ist freiwillig und entfällt)
+    text = re.sub(r"(?i)\s*You may have any number of them phase out\.(?:\s*\([^)]*\))?", "", text)
     # ---- Version 269: Deploy the Gatewatch (bis zu zwei Planeswalker aus den obersten sieben)
     text = re.sub(r"(?i)\bLook at the top (\w+) cards of your library\. Put up to two planeswalker cards from among them onto the battlefield\. "
                   r"Put the rest on the bottom of your library in a random order\.", lambda m_: f"Gatewatch {OT_NUM.get(m_.group(1).lower(), m_.group(1))}.", text)
@@ -17280,6 +17283,27 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                         ot_touch(g, f"{src}: {g['seats'][k]['name']} verliert {x_} Leben, Leben {g['seats'][k]['life']}.", j)
                     s["life"] += x_
                     ot_touch(g, f"{src}: {nm} gewinnt {x_} Leben, Leben {s['life']}.", j)
+            steps.append(f); continue
+        m = re.fullmatch(r"each of (\w+) target creatures you control connive", q)
+        if m and num(m.group(1)):  # Change of Plans (Version 270): je Kreatur einmal Connive (Regel 701.50), die stärksten zuerst
+            crs_ = lambda: sorted([g["cards"][x] for x in z["bf"] if "Creature" in ot_front(g["cards"][x]["t"])],
+                                  key=lambda y: (ot_bot_card_threat(g, y), ot_bot_pt(g, y)[0]), reverse=True)
+            if not crs_():
+                return None
+            def f(n_=num(m.group(1))):
+                for y in crs_()[:n_]:
+                    ot_draw(g, j, 1)
+                    hand_ = [g["cards"][x] for x in z["hand"]]
+                    if not hand_:
+                        break
+                    lands_ = sum(1 for x in z["bf"] if otland_type(g["cards"][x]["t"]))
+                    w_ = min(hand_, key=lambda x: (not (otland_type(x["t"]) and lands_ >= 5), ot_bot_card_value(g, j, x)))
+                    ot_move(g, j, w_, "hand", "gy")
+                    plus_ = not otland_type(ot_front(w_["t"])) and y["id"] in z["bf"]
+                    if plus_:
+                        y["cnt"] = y.get("cnt", 0) + 1
+                    ot_touch(g, f"{src}: {y['n']} konspiriert – {nm} zieht eine Karte und wirft {w_['n']} ab"
+                             + (f"; {y['n']} bekommt eine +1/+1-Marke." if plus_ else "."), j)
             steps.append(f); continue
         if q == "that creature connives":  # Connive (Regel 701.50): ziehen, abwerfen; Nichtland abgeworfen -> +1/+1-Marke
             def f():

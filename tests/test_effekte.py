@@ -497,6 +497,14 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 270: Change of Plans – zwei Kreaturen konspirieren
+code, g = setup([])
+og_ = new(g, 1, "Test Ogre", "bf"); be_ = new(g, 1, "Test Bear", "bf")
+new(g, 1, "Test Divination", "hand")
+st_ = plan_run(g, S_("Test Plans"), "Each of 2 target creatures you control connive. You may have any number of them phase out. (To have a creature connive, draw a card, then discard a card.)")
+L_ = [l[2] for l in g["log"][-3:]]
+ck(st_ is not None and sum(1 for l in L_ if "konspiriert" in l) == 2, "Change of Plans: beide Kreaturen konspirieren", L_)
+
 # ---- Version 269: Deploy the Gatewatch
 code, g = setup([])
 wk_ = new(g, 1, "Test Walker", "lib"); ar_ = new(g, 1, "Test Archmage", "lib"); wk2_ = new(g, 1, "Test Walker", "lib")
