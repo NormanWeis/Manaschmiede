@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 293: Effektsprache Stufe 193: Obscura Charm – „Return target multicolored permanent card with mana value 3 or less from your graveyard to the battlefield tapped“: der Computer holt die beste mehrfarbige bleibende Karte zurück (getappt); einfarbige Karten zählen nicht.
 Version 292: Effektsprache Stufe 192: Crop Rotation – „Search your library for a land card, put that card onto the battlefield“: der Computer opfert ein Land (Zusatzkosten) und holt das wertvollste Nichtstandardland aus der Bibliothek; ohne ein solches wirkt er die Karte nicht.
 Version 291: Effektsprache Stufe 191: Thrilling Encore – „Put onto the battlefield under your control all creature cards in all graveyards that were put there from the battlefield this turn“: der Computer holt alle in diesem Zug gestorbenen Kreaturen aus allen Friedhöfen (z. B. nach einer Massenentfernung), wenn es sich lohnt.
 Version 290: Effektsprache Stufe 190: Temur Charm – „Creatures with power 3 or less can't block this turn“: der Computer nutzt es vor dem eigenen Angriff, wenn dadurch mindestens 2 Schaden mehr durchkommen.
@@ -562,7 +563,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "292"
+APP_VERSION = "293"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7337,7 +7338,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 292)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 293)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8494,7 +8495,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='292';
+const PAGE_VERSION='293';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -16909,6 +16910,31 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
             def f(n=2 * num(m.group(1))):
                 ot_lose(s, -n)
                 ot_touch(g, f"{src}: {nm} gewinnt {n} Leben, Leben {s['life']}.", j)
+            steps.append(f); continue
+        m = re.fullmatch(r"return target (multicolored )?permanent card with mana value (\w+) or less from your graveyard to the battlefield( tapped)?", q)
+        if m and num(m.group(2)) is not None:  # Obscura Charm (Version 293): mehrfarbige bleibende Karte zurück (getappt)
+            def cand_(n_=num(m.group(2)), multi_=bool(m.group(1))):
+                out_ = []
+                for x in z["gy"]:
+                    y = g["cards"][x]
+                    ty_ = ot_front(y["t"])
+                    if x == c.get("id") or otspell_type(ty_) or ot_mv(y) > n_:
+                        continue
+                    if multi_ and len(set(re.findall(r"[WUBRG]", ot_front(y.get("m") or "")))) < 2:
+                        continue
+                    out_.append(y)
+                return out_
+            if not cand_():
+                return None
+            def f(tp_=bool(m.group(3))):
+                got_ = cand_()
+                if not got_:
+                    ot_touch(g, f"{src}: kein passendes Ziel mehr.", j)
+                    return
+                y = max(got_, key=lambda y_: (not otland_type(y_["t"]), ot_bot_card_threat(g, y_), ot_mv(y_)))
+                ot_move(g, j, y, "gy", "bf")
+                y["tap"] = tp_
+                ot_touch(g, f"{src}: {nm} holt {y['n']} aus dem Friedhof {'getappt ' if tp_ else ''}ins Spiel.", j)
             steps.append(f); continue
         m = re.fullmatch(r"return target (creature|artifact or creature) card with mana value (\w+) or less from your graveyard to the battlefield", q)
         if m and num(m.group(2)) is not None:  # Profane Command (Version 215), Lorehold Charm (Version 284): auch Artefakte

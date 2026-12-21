@@ -497,6 +497,16 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 293: Obscura Charm – mehrfarbige bleibende Karte mit Manawert ≤3 getappt zurück
+code, g = setup([])
+dr_ = new(g, 1, "Test Drake", "gy"); new(g, 1, "Test Ogre", "gy")
+st_ = plan_run(g, S_("Test Obscura Charm"), "Return target multicolored permanent card with mana value 3 or less from your graveyard to the battlefield tapped.")
+ck(st_ is not None and dr_["id"] in Z(g, "bf") and dr_["tap"], "Obscura Charm: der mehrfarbige Drache kommt getappt zurück", g["log"][-1][2])
+code, g = setup([])
+new(g, 1, "Test Ogre", "gy")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Obscura Charm"), "Return target multicolored permanent card with mana value 3 or less from your graveyard to the battlefield tapped.") is None,
+   "Obscura Charm: einfarbiger Oger zählt nicht")
+
 # ---- Version 292: Crop Rotation – Nichtstandardland aus der Bibliothek aufs Spielfeld
 code, g = setup([])
 sh_ = new(g, 1, "Test Shockland", "lib")
