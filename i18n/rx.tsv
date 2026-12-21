@@ -1,3 +1,4 @@
+^(.+): (\d+) Kreaturen? mit Stärke (\d+) oder weniger (?:kann|können) in diesem Zug nicht blocken\.$	$1: $2 creature(s) with power $3 or less can't block this turn.
 ^(.+): (.+) nimmt den Commander (.+) aus der Kommandozone auf die Hand\.$	$1: $2 puts the commander $3 from the command zone into their hand.
 ^(.+): (\d+) Kreaturen? von (.+) (?:sind|ist) gereizt \(Goad\) bis zum nächsten Zug von (.+)\.$	$1: $2 creature(s) of $3 goaded until $4's next turn.
 ^(.+): (.+) tappt alle Kreaturen von (.+) \((\d+)\)\.$	$1: $2 taps all creatures of $3 ($4).

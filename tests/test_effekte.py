@@ -497,6 +497,16 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 290: Temur Charm – kleine Kreaturen können nicht blocken
+code, g = setup(["Mountain"] * 3)
+ogr_ = new(g, 1, "Test Ogre", "bf"); be_ = new(g, 0, "Test Knight", "bf"); g["seats"][1].pop("bot_atk", None)
+st_ = plan_run(g, S_("Test Temur"), "Creatures with power 3 or less can't block this turn.")
+ck(st_ is not None and (be_.get("eot") or {}).get("noblk") and [x["id"] for x in M.ot_bot_safe_attackers(g, 1, 0)] == [ogr_["id"]],
+   "Temur Charm: der Ritter (Stärke 3) kann nicht blocken, der Oger greift sicher an", [be_.get("eot"), g["log"][-1][2]])
+code, g = setup(["Mountain"] * 3)
+g["seats"][1].pop("bot_atk", None)
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Temur"), "Creatures with power 3 or less can't block this turn.") is None, "Temur Charm: ohne Angreifer nicht")
+
 # ---- Version 289: Special Move (Foot Toss) – Spieler mit wenig Leben besiegen, eigene Kreatur opfern
 code, g = setup([])
 og_ = new(g, 1, "Test Ogre", "bf"); og_["etb"] = -5
