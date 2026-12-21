@@ -108,3 +108,14 @@ Der EDHREC-Rang zeigt die Beliebtheit (kleiner = beliebter). Siegquote, Partien 
 Playgroup.gg war nicht erreichbar, deshalb fehlen manche Spielwerte.	Playgroup.gg could not be reached, so some play statistics are missing.
 Deine Sammlung ist leer. Unter „Karten → Sammlung“ kannst du sie eintragen oder importieren.	Your collection is empty. You can enter or import it under “Cards → Collection”.
 Bitte mindestens zwei Commander zum Vergleichen auswählen.	Please select at least two commanders to compare.
+Begleiter auf die Hand nehmen ({3})	Put companion into hand ({3})
+Einmal je Partie, nur in deiner Hauptphase bei leerem Stapel (Regel 702.139a).	Once per game, only in your main phase with an empty stack (rule 702.139a).
+Begleiter (für {3} auf die Hand)	Companion (into your hand for {3})
+🎲 Zufällig abwerfen	🎲 Discard at random
+Begleiter (optional): 	Companion (optional): 
+z. B. Lurrus of the Dream-Den	e.g. Lurrus of the Dream-Den
+Den Begleiter nimmst du einmal je Partie für {3} auf die Hand (Regel 702.139a).	You put your companion into your hand once per game for {3} (rule 702.139a).
+Hier liegt kein Begleiter.	There is no companion here.
+Den Begleiter nimmst du nur in deiner Hauptphase bei leerem Stapel auf die Hand (Regel 702.139a).	You can only put your companion into your hand in your main phase with an empty stack (rule 702.139a).
+Du hast keine Handkarten.	You have no cards in hand.
+B:<b>Begleiter und Zufall:</b> Hat dein Deck einen Begleiter (Companion), trägst du ihn nach der Deckwahl unter „Begleiter (optional)“ ein. Er liegt dann neben dem Commander und kommt einmal je Partie in deiner Hauptphase bei leerem Stapel für {3} auf die Hand (Regel 702.139a); die Deckbau-Bedingung prüfst du selbst. Unter „Mehr → Zufall“ wirft „🎲 Zufällig abwerfen“ eine zufällige Handkarte ab.	<b>Companion and randomness:</b> If your deck has a companion, enter it under “Companion (optional)” after choosing your deck. It then sits next to your commander and goes into your hand once per game for {3} during your main phase with an empty stack (rule 702.139a); you check the deckbuilding condition yourself. Under “More → Random”, “🎲 Discard at random” discards a random card from your hand.

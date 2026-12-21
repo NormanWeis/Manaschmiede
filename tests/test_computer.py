@@ -1384,4 +1384,44 @@ ck(step == ("move", {"id": card(g, 1, "Test Ogre")["id"], "to": "gy"}),
 fl = extra(g, 1, "Test Filterland", "Land", "", zone="bf")
 ck(M.ot_bot_mana(g, fl) == [(1, "WU")], "Filterland {1}, {T}: Add {W}{U} bringt netto nur 1 Mana", M.ot_bot_mana(g, fl))
 
+
+# ------------------------------------------------------------------ Version 275/276: Zufällig abwerfen, Begleiter
+code = M.ot_create(HUMAN, "Mensch", 2, 40, 0)["code"]
+act(code, "deck", kind="precon", id=MECH)
+r = act(code, "companion", name="Test Bear")
+ck("kein Begleiter-Schlüsselwort" in (r.get("error") or ""), "Begleiter: Karte ohne Companion wird abgelehnt", r)
+act(code, "companion", name="Test Companion")
+g = M.OT[code]
+ck(g["seats"][0]["deck"].get("comp") == "Test Companion", "Begleiter in der Lobby gewählt", g["seats"][0]["deck"])
+act(code, "ready")
+act(code, "addbot", id=MECH)
+act(code, "start")
+while g["status"] == "mull":
+    act(code, "keep")
+    if g["seats"][0]["bottom"]:
+        act(code, "bottom", id=g["seats"][0]["z"]["hand"][0])
+g["active"], g["phase"], g["prompts"], g["stack"] = 0, "main1", [], []
+cp = card(g, 0, "Test Companion", "cz")
+ck(cp is not None and cp.get("comp") and not cp["cmd"], "Begleiter liegt zu Beginn in der Kommandozone, nicht als Commander", cp)
+r = act(code, "move", id=cp["id"], to="hand")
+ck("für {3}" in (r.get("error") or ""), "Begleiter lässt sich nicht frei auf die Hand legen", r)
+g["phase"] = "combat"
+r = act(code, "companion", id=cp["id"])
+ck("Hauptphase" in (r.get("error") or ""), "Begleiter nur in der Hauptphase (wie eine Hexerei)", r)
+g["phase"] = "main1"
+setup(g, 0, bf=["Plains", "Plains", "Plains"])
+lands = [x for x in g["seats"][0]["z"]["bf"]]
+act(code, "companion", id=cp["id"], pay=lands)
+ck(cp["id"] in g["seats"][0]["z"]["hand"] and all(g["cards"][x]["tap"] for x in lands)
+   and any("nimmt den Begleiter Test Companion für {3} auf die Hand (bezahlt mit Plains, Plains, Plains)" in t for t in logs(g, 5)),
+   "Begleiter für {3} auf die Hand, Länder getappt", logs(g, 5))
+n0 = len(g["seats"][0]["z"]["hand"])
+act(code, "rdisc", n=1)
+ck(len(g["seats"][0]["z"]["hand"]) == n0 - 1 and len(g["seats"][0]["z"]["gy"]) == 1
+   and logs(g, 3)[-1].startswith("Mensch wirft zufällig ab: "), "Zufällig abwerfen: eine Handkarte in den Friedhof", logs(g, 3))
+g["seats"][0]["z"]["gy"] += g["seats"][0]["z"]["hand"]
+g["seats"][0]["z"]["hand"] = []
+r = act(code, "rdisc")
+ck("keine Handkarten" in (r.get("error") or ""), "Zufällig abwerfen ohne Handkarten wird abgelehnt", r)
+
 sys.exit(1 if ck.done() else 0)

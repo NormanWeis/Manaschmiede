@@ -1,3 +1,11 @@
+^(.+) spielt ohne Begleiter\.$	$1 plays without a companion.
+^Karte „(.+)“ nicht gefunden\.$	Card “$1” not found.
+^(.+) hat kein Begleiter-Schlüsselwort \(Companion\)\.$	$1 has no companion keyword.
+^(.+) passt nicht zur Farbidentität des Commanders \(Regel 903\.4\)\.$	$1 does not fit the commander's color identity (rule 903.4).
+^(.+) wählt (.+) als Begleiter\. Die Deckbau-Bedingung prüft der Tisch nicht\.$	$1 chooses $2 as companion. The table does not check the deckbuilding condition.
+^(.+) nimmt den Begleiter (.+) für \{3\} auf die Hand \(bezahlt mit (.+)\)\.$	$1 puts the companion $2 into their hand for {3} (paid with $3).
+^(.+) nimmt den Begleiter (.+) für \{3\} auf die Hand\.$	$1 puts the companion $2 into their hand for {3}.
+^(.+) wirft zufällig ab: (.+)\.$	$1 discards at random: $2.
 ^(.+) wählt für (.+) X = (\d+) und wirft (.+) ab \(Zusatzkosten\)\.$	$1 chooses X = $3 for $2 and discards $4 (additional cost).
 ^(.+) von (.+) hat Schutz vor der Farbe von (.+) und bleibt liegen \(Regel 702\.16e\)\.$	$1 of $2 has protection from the color of $3 and stays (rule 702.16e).
 ^(.+): (.+) sieht sich die obersten (\d+) Karten an; ins Spiel: (.+); (\d+) Karten? unter die Bibliothek\.$	$1: $2 looks at the top $3 cards; onto the battlefield: $4; $5 card(s) to the bottom of the library.
