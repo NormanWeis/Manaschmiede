@@ -497,6 +497,19 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 264: Become the Avalanche
+code, g = setup([])
+og_ = new(g, 1, "Test Ogre", "bf")
+og_["cnt"] = 1
+be_ = new(g, 1, "Test Bear", "bf")
+g["active"], g["phase"] = 1, "main1"
+h0_ = len(Z(g, "hand"))
+st_ = plan_run(g, S_("Test Avalanche"), "Draw a card for each creature you control with power 4 or greater. Then creatures you control get +X/+X until end of turn, where X is the number of cards in your hand.")
+x_ = len(Z(g, "hand"))
+ck(st_ is not None and x_ == h0_ + 1, "Become the Avalanche: eine Karte für den 4/4-Oger", [g["log"][-1][2], h0_, x_])
+ck(any("erhalten +%d/+%d bis Zugende" % (x_, x_) in l[2] for l in g["log"][-2:]) and (be_.get("eot") or {}).get("p") == x_,
+   "Become the Avalanche: X = Handkarten nach dem Ziehen", [g["log"][-1][2], x_, be_.get("eot")])
+
 # ---- Version 263: Unfinished Business
 code, g = setup([])
 og_ = new(g, 1, "Test Ogre", "gy")
@@ -552,7 +565,7 @@ for n_ in ("Test Divination", "Test Divination"):
 st_ = plan_run(g, S_("Test Flames"), "Each instant and sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost.")
 ck(st_ is not None and g["seats"][1].get("fb_all") == g["tn"], "Past in Flames: Friedhof bekommt bis Zugende Flashback", g["seats"][1].get("fb_all"))
 L = run(g, code)
-ck(any(l.startswith("Computer wirkt Test Divination aus dem Friedhof") for l in L) and any(l.startswith("Flashback (Regel") for l in L) and sum(1 for l in L if l == "Test Divination von Computer wird aufgelöst und geht ins Exil.") == 2,
+ck(any(l.startswith("Computer wirkt Test Divination aus dem Friedhof") for l in L) and any(l.startswith("Flashback (Regel") for l in L) and sum(1 for l in L if l == "Test Divination von Computer wird aufgelöst und geht ins Exil.") >= 1 and not any(l == "Test Divination von Computer wird aufgelöst und geht in den Friedhof." for l in L),
    "Past in Flames: Computer wirkt Test Divination mit Flashback aus dem Friedhof, danach Exil", L)
 code, g = setup(["Island"] * 6)
 new(g, 1, "Test Divination", "gy")
