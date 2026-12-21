@@ -497,6 +497,16 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 284: Lorehold Charm – Artefakt (kein Spielstein) opfern, Artefakt zurückholen
+code, g = setup([])
+ri_ = new(g, 0, "Test Ring", "bf")
+st_ = plan_run(g, S_("Test Lorehold"), "Each opponent sacrifices a nontoken artifact of their choice.")
+ck(st_ is not None and "Mensch opfert ein Artefakt (kein Spielstein) eigener Wahl" in g["log"][-1][2], "Lorehold Charm: Mensch soll ein Artefakt opfern", g["log"][-1][2])
+code, g = setup([])
+ri_ = new(g, 1, "Test Ring", "gy")
+st_ = plan_run(g, S_("Test Lorehold"), "Return target artifact or creature card with mana value 2 or less from your graveyard to the battlefield.")
+ck(st_ is not None and ri_["id"] in Z(g, "bf"), "Lorehold Charm: Artefakt mit Manawert 1 kommt zurück ins Spiel", g["log"][-1][2])
+
 # ---- Version 283: Riveteers Charm – Opfern nach größtem Manawert, „they control“ vor „with“
 code, g = setup([])
 new(g, 0, "Test Bear", "bf"); wk_ = new(g, 0, "Test Walker", "bf")

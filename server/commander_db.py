@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 284: Effektsprache Stufe 184: Lorehold Charm – „Each opponent sacrifices a nontoken artifact of their choice“ (Edikt für Artefakte, die keine Spielsteine sind) und „Return target artifact or creature card with mana value 2 or less from your graveyard to the battlefield“ (auch Artefakte).
 Version 283: Effektsprache Stufe 183: Riveteers Charm – „Target opponent sacrifices a creature or planeswalker they control with the greatest mana value …“: die Schreibweise mit „they control“ vor „with“ wird jetzt erkannt; der Gegner opfert die Kreatur oder den Planeswalker mit dem höchsten Manawert.
 Version 282: Effektsprache Stufe 182: Clan Defiance – „deals X damage to target creature with flying“ und „… without flying“; wählt der Computer zwei Schadensmodi, trifft der zweite ein weiteres Ziel statt das erste zu überschreiben. Die Zielprüfung merkt sich ihre Bedingungen je Satz (vorher galten bei zwei Sätzen die Bedingungen des letzten).
 Version 281: Effektsprache Stufe 181: Prismari Command – „Target player draws two cards, then discards two cards“ und „Target player creates a Treasure token“: der Computer wählt sich selbst als Ziel-Spieler (Karten filtern, Schatz).
@@ -553,7 +554,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "283"
+APP_VERSION = "284"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7328,7 +7329,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 283)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 284)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8485,7 +8486,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='283';
+const PAGE_VERSION='284';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -15206,7 +15207,7 @@ OT_SAC_DE = {"creature": "eine Kreatur", "nontoken creature": "eine Kreatur (kei
              "nonland permanent": "eine bleibende Karte außer einem Land", "artifact": "ein Artefakt", "enchantment": "eine Verzauberung",
              "planeswalker": "einen Planeswalker", "creature or planeswalker": "eine Kreatur oder einen Planeswalker", "land": "ein Land",
              "artifact or enchantment": "ein Artefakt oder eine Verzauberung", "artifact or creature": "ein Artefakt oder eine Kreatur",
-             "creature or enchantment": "eine Kreatur oder eine Verzauberung"}
+             "creature or enchantment": "eine Kreatur oder eine Verzauberung", "nontoken artifact": "ein Artefakt (kein Spielstein)"}
 
 
 # ---------------------------------------------------------------- Effektsprache (Stufe 4): Zusatzkosten, freies Wirken, Bedingungen
@@ -16888,9 +16889,10 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                 ot_lose(s, -n)
                 ot_touch(g, f"{src}: {nm} gewinnt {n} Leben, Leben {s['life']}.", j)
             steps.append(f); continue
-        m = re.fullmatch(r"return target creature card with mana value (\w+) or less from your graveyard to the battlefield", q)
-        if m and num(m.group(1)) is not None:  # Profane Command (Version 215)
-            cand_ = lambda n_=num(m.group(1)): [g["cards"][x] for x in z["gy"] if "Creature" in ot_front(g["cards"][x]["t"]) and ot_mv(g["cards"][x]) <= n_]
+        m = re.fullmatch(r"return target (creature|artifact or creature) card with mana value (\w+) or less from your graveyard to the battlefield", q)
+        if m and num(m.group(2)) is not None:  # Profane Command (Version 215), Lorehold Charm (Version 284): auch Artefakte
+            cand_ = lambda n_=num(m.group(2)), art_=m.group(1) != "creature": [g["cards"][x] for x in z["gy"] if x != c.get("id") and ot_mv(g["cards"][x]) <= n_ and (
+                "Creature" in ot_front(g["cards"][x]["t"]) or (art_ and "Artifact" in ot_front(g["cards"][x]["t"])))]
             if not cand_():
                 return None
             def f():
