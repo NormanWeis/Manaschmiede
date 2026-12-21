@@ -497,6 +497,14 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 287: Rootcast Apprenticeship – eigenen Spielstein kopieren, Ziel-Spieler erzeugt Eichhörnchen
+code, g = setup([])
+tk_ = new(g, 1, "Test Bear", "bf"); tk_["tok"] = True
+n0_ = len(Z(g, "bf"))
+st_ = plan_run(g, S_("Test Rootcast"), "Create a token that's a copy of target token you control.\nTarget player creates a 1/1 green Squirrel creature token.")
+ck(st_ is not None and len(Z(g, "bf")) == n0_ + 2 and sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Test Bear") == 2,
+   "Rootcast Apprenticeship: Spielstein kopiert und Eichhörnchen erzeugt", [g["cards"][x]["n"] for x in Z(g, "bf")])
+
 # ---- Version 286: Road of Return – Commander aus der Kommandozone auf die Hand
 code, g = setup([])
 cm_ = next((g["cards"][x] for x in Z(g, "cz") if g["cards"][x].get("cmd")), None)

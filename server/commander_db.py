@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 287: Effektsprache Stufe 187: Rootcast Apprenticeship – „Create a token that's a copy of target token you control“ (Kopie des besten eigenen Spielsteins) und „Target player creates a 1/1 … creature token“ (der Computer erzeugt den Spielstein selbst).
 Version 286: Effektsprache Stufe 186: Road of Return – „Put your commander into your hand from the command zone“: der Computer nimmt seinen Commander auf die Hand, sobald dadurch Commander-Steuer gespart wird (von der Hand kostet er keine Steuer, Regel 903.8).
 Version 285: Effektsprache Stufe 185: Maestros und Obscura Confluence – „Goad each creature target player controls“ (nur im Mehrspieler, gegen den Gegner mit den meisten Kreaturen), „Target creature connives“ (eine eigene Kreatur) und „Target player returns a creature card from their graveyard to their hand“ (eigener Friedhof).
 Version 284: Effektsprache Stufe 184: Lorehold Charm – „Each opponent sacrifices a nontoken artifact of their choice“ (Edikt für Artefakte, die keine Spielsteine sind) und „Return target artifact or creature card with mana value 2 or less from your graveyard to the battlefield“ (auch Artefakte).
@@ -556,7 +557,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "286"
+APP_VERSION = "287"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7331,7 +7332,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 286)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 287)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8488,7 +8489,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='286';
+const PAGE_VERSION='287';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14932,6 +14933,7 @@ def ot_fx_counting(g, j, c, text):
     # ---- Version 281: Prismari Command (der Computer wählt sich selbst als Ziel-Spieler)
     text = re.sub(r"(?i)\bTarget player draws (\w+) cards, then discards (\w+) cards\.", r"Draw \1 cards, then discard \2 cards.", text)
     text = re.sub(r"(?i)\bTarget player creates an? (Treasure|Clue|Food) token\.", r"Create a \1 token.", text)
+    text = re.sub(r"(?i)\bTarget player creates (an?|one|two) (\d+/\d+ [a-z ]+? creature tokens?)\.", r"Create \1 \2.", text)  # Rootcast Apprenticeship (Version 287)
     # ---- Version 279: Hull Breach (je ein Artefakt und eine Verzauberung zerstören)
     text = re.sub(r"(?i)\bDestroy target artifact and target enchantment\.", "Destroy one target each of artifact, enchantment.", text)
     # ---- Version 278: Naya Charm (Karte aus dem eigenen Friedhof; alle Kreaturen eines Gegners tappen)
@@ -18200,6 +18202,19 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                     got.append(x["n"])
                 ot_touch(g, f"{src}: {nm} holt {len(got)} Kreatur{'en' if len(got) != 1 else ''} aus "
                             f"{'dem eigenen Friedhof' if q == 'raise my dead' else 'allen Friedhöfen'} ins Spiel: {', '.join(got) or '–'}.", j)
+            steps.append(f); continue
+        if q == "create a token that's a copy of target token you control":  # Rootcast Apprenticeship (Version 287): Kopie des besten eigenen Spielsteins
+            toks_ = lambda: [g["cards"][y] for y in z["bf"] if g["cards"][y]["tok"] and not g["cards"][y]["fd"]]
+            if not toks_():
+                return None
+            def f():
+                ts_ = toks_()
+                if not ts_:
+                    ot_touch(g, f"{src}: kein eigener Spielstein mehr.", j)
+                    return
+                tk = max(ts_, key=lambda y: (ot_bot_card_threat(g, y), "Creature" in ot_front(y["t"])))
+                z["bf"].append(ot_newcard(g, j, {"name": tk["n"], "type": tk["t"], "mana": tk.get("m", ""), "image": tk.get("i", "")}, tok=True, etb=g.get("tn", 0)))
+                ot_touch(g, f"{src}: {nm} erzeugt einen Spielstein als Kopie von {tk['n']} (Regel 707.2).", j)
             steps.append(f); continue
         if q == "copy all tokens":
             if sum(1 for y in z["bf"] if g["cards"][y]["tok"] and not g["cards"][y]["fd"]) < 2:
