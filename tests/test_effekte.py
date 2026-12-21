@@ -497,6 +497,15 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 281: Prismari Command – selbst ziehen und abwerfen, Schatz erzeugen
+code, g = setup([])
+for n_ in ("Test Bear", "Test Ogre"):
+    new(g, 1, n_, "hand")
+h0_ = len(Z(g, "hand"))
+st_ = plan_run(g, S_("Test Prismari"), "Target player draws two cards, then discards two cards.\nTarget player creates a Treasure token.")
+ck(st_ is not None and len(Z(g, "hand")) == h0_ and len(Z(g, "gy")) == 2 and any(g["cards"][x]["n"] == "Treasure" for x in Z(g, "bf")),
+   "Prismari Command: Computer zieht 2, wirft 2 ab und erzeugt einen Schatz", [l[2] for l in g["log"][-4:]])
+
 # ---- Version 280: Drown in Dreams – zweimal X Karten mahlen
 code, g = setup([])
 n0_ = len(H(g, "lib"))
