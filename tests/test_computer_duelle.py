@@ -811,6 +811,10 @@ def kw_cost(text, kw):
 def paid_sources(paid, before, after, B):
     out = []
     for pn in split_paid(paid, before, after, B):
+        mpo_ = re.fullmatch(r"(\d+) ([WUBRGC]) \(Pool\)", pn)
+        if mpo_:  # Mana aus dem Manapool (Rituale, Version 258)
+            out += [(1, mpo_.group(2))] * int(mpo_.group(1))
+            continue
         cand = [c for s_ in (before, after) for c in s_["seats"][B]["bf"] if c["n"] == pn.replace("🗑 ", "")]
         ms = mana_of(cand[0]) if cand and not pn.startswith("🗑 ") else [(1, "WUBRG")]
         out.append(max(ms or [(0, "")], key=lambda o: (o[0], len(o[1]))))

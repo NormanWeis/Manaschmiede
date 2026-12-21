@@ -497,6 +497,18 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 258: Rituale – Mana in den Manapool, damit eine sonst zu teure Karte wirken
+code, g = setup(["Mountain"] * 2)
+r_ = new(g, 1, "Test Ritual", "hand")
+o_ = new(g, 1, "Test Ogre", "hand")
+L = run(g, code)
+ck(r_["id"] in Z(g, "gy") and o_["id"] in Z(g, "bf"), "Ritual: Test Ritual gewirkt, dann Test Ogre mit Mana aus dem Manapool", L)
+ck(any("(Pool)" in l and "Test Ogre" in l for l in L), "Ritual: Bezahlung nennt das Mana aus dem Pool", L)
+code, g = setup(["Mountain"] * 2)
+r_ = new(g, 1, "Test Ritual", "hand")
+L = run(g, code)
+ck(r_["id"] in Z(g, "hand"), "Ritual: ohne lohnende Karte bleibt das Ritual auf der Hand", L)
+
 # ---- Version 257: Past in Flames – Spontanzauber und Hexereien im Friedhof mit Flashback
 code, g = setup(["Island"] * 6)
 for n_ in ("Test Divination", "Test Divination"):
