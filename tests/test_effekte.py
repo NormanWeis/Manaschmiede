@@ -497,6 +497,13 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 288: Shatter the Source – Schaden an Kreatur, Planeswalker oder Schlacht
+code, g = setup([])
+gi_ = new(g, 0, "Test Giant", "bf")
+st_ = plan_run(g, S_("Test Shatter"), "Test Shatter deals 6 damage to target creature, planeswalker, or battle.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(st_ is not None and td_.get("target") == gi_["id"], "Shatter the Source: Riese als Ziel", td_)
+
 # ---- Version 287: Rootcast Apprenticeship – eigenen Spielstein kopieren, Ziel-Spieler erzeugt Eichhörnchen
 code, g = setup([])
 tk_ = new(g, 1, "Test Bear", "bf"); tk_["tok"] = True
