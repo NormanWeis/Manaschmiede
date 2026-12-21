@@ -497,6 +497,25 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 255: Abenteuer – der Computer wirkt die Hexerei-Hälfte, später die Kreatur aus dem Exil
+code, g = setup(["Forest"])
+g["seats"][1]["z"]["lib"] = []
+fl_ = new(g, 1, "Forest", "lib")
+c = new(g, 1, "Test Stalk // Test Steps", "hand")
+L = run(g, code)
+ck(any("als Abenteuer „Test Steps“" in l for l in L), "Abenteuer: Computer wirkt die Hexerei-Hälfte", L)
+ck(fl_["id"] in Z(g, "bf"), "Abenteuer: Test Steps holt das Standardland aufs Spielfeld", L)
+ck(c["id"] in Z(g, "ex") and (c.get("imp") or {}).get("adv"), "Abenteuer: Karte geht ins Exil und bleibt spielbar", (c.get("imp"), L))
+for _ in range(2):
+    new(g, 1, "Forest", "bf")
+g["tn"] += 1
+g["active"], g["phase"] = 1, "main1"
+g["seats"][1]["bot_land"] = g["seats"][1]["bot_atk"] = g["tn"]
+for x in Z(g, "bf"):
+    g["cards"][x]["tap"] = False
+L = run(g, code)
+ck(c["id"] in Z(g, "bf") and not c.get("imp"), "Abenteuer: Kreatur wird später aus dem Exil gewirkt", L)
+
 # ---- Version 254: Schatz wird nicht als Zusatzkosten gewählt (sonst doppelt geopfert: Absturz in der Testrunde)
 code, g = setup([])
 with M.OT_LOCK:

@@ -568,8 +568,15 @@ def check_bot(before, after):
         zone_ = {"aus dem Friedhof": "gy", "aus dem Exil": "ex", "aus der Bibliothek": "lib"}[mzn.group(2)] if mzn else "hand"
         if mzn:
             name = mzn.group(1)
+        mad = re.fullmatch(r"(.+?) als Abenteuer „(.+)“", name)
+        if mad:  # Version 255: Abenteuer-Hälfte gewirkt (Regel 715.3)
+            name = f"{mad.group(1)} // {mad.group(2)}"
         tx([name])
         info = TX.get(name, {})
+        if mad:
+            info = dict(info, mana=(info.get("mana", "") or "").split(" // ")[-1], type=(info.get("type", "") or "").split(" // ")[-1],
+                        text=(info.get("text", "") or "").split("\n//\n")[-1])
+            STATE.setdefault("imp", set()).add(name)  # danach als Kreatur aus dem Exil spielbar
         alt_less, alt_help = 0, ""
         if ((mc and not mc.group(1)) or m) and not ("Land" in front(info, "type") and "Creature" not in front(info, "type")):
             ftext = front(info, "text")
