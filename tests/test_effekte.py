@@ -497,6 +497,17 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 262: Storm of Souls
+code, g = setup([])
+cr_ = [new(g, 1, n_, "gy") for n_ in ("Test Bear", "Test Ogre", "Test Knight")]
+st_ = plan_run(g, S_("Test Storm"), "Return all creature cards from your graveyard to the battlefield. Each of them is a 1/1 Spirit with flying in addition to its other types.")
+ck(st_ is not None and all(x["id"] in Z(g, "bf") for x in cr_), "Storm of Souls: alle drei Kreaturen kommen zurück", [g["log"][-1][2]])
+ck(all(M.ot_bot_pt(g, x) == (1, 1) and M.ot_bot_has(g, x, "Flying") and "Spirit" in x["t"] for x in cr_),
+   "Storm of Souls: 1/1-Geister mit Flugfähigkeit", [(M.ot_bot_pt(g, x), x["t"]) for x in cr_])
+with M.OT_LOCK:
+    M.ot_move(g, 1, cr_[0], "bf", "gy")
+ck(cr_[0]["t"] == "Creature — Bear" and not cr_[0].get("anim"), "Storm of Souls: im Friedhof wieder die normale Karte", cr_[0]["t"])
+
 # ---- Version 261: Spree – nur Modi mit lohnender Wirkung, Zusatzkosten je Modus
 code, g = setup(["Plains"] * 3)
 bo_ = new(g, 0, "Test Boots", "bf")

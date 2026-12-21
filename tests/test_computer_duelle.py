@@ -73,8 +73,8 @@ def attached(c):
 def kw(c, word):
     if (c.get("eot") or {}).get("noab"):
         return False  # Turn to Frog (Version 164)
-    if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", [])):
-        return True
+    if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwg") or []) + (c.get("kwc") or [])):
+        return True  # dauerhaft verliehene Schlüsselwörter und Schlüsselwortmarken (Storm of Souls, Version 262)
     if not c.get("fd") and re.search(r"(^|\n|, )" + word + r"\b", T(c).get("text", ""), re.I):
         return True
     return any(re.search(r"\b" + word + r"\b", m.group(1), re.I) for a in attached(c)
