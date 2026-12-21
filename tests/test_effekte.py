@@ -497,6 +497,17 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 278: Naya Charm – Karte aus dem Friedhof, alle Kreaturen eines Gegners tappen
+code, g = setup([])
+dv_ = new(g, 1, "Test Ogre", "gy")
+st_ = plan_run(g, S_("Test Naya"), "Return target card from a graveyard to its owner's hand.")
+ck(st_ is not None and dv_["id"] in Z(g, "hand"), "Naya Charm: Karte aus dem eigenen Friedhof auf die Hand", Z(g, "hand"))
+code, g = setup([])
+og_ = new(g, 1, "Test Ogre", "bf")
+b1_ = new(g, 0, "Test Bear", "bf"); b2_ = new(g, 0, "Test Knight", "bf")
+st_ = plan_run(g, S_("Test Naya"), "Tap all creatures target player controls.")
+ck(st_ is not None and b1_["tap"] and b2_["tap"] and not og_["tap"], "Naya Charm: alle Kreaturen des Gegners getappt", g["log"][-1][2])
+
 # ---- Version 277: Rakdos Charm – jede Kreatur schadet ihrem Beherrscher
 code, g = setup([])
 for n_ in ("Test Bear", "Test Ogre", "Test Knight"):
