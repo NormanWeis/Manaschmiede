@@ -497,6 +497,15 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 261: Spree – nur Modi mit lohnender Wirkung, Zusatzkosten je Modus
+code, g = setup(["Plains"] * 3)
+bo_ = new(g, 0, "Test Boots", "bf")
+r_ = new(g, 1, "Test Raid", "hand")
+L = run(g, code)
+ck(any("wählt für Test Raid (Spree): Destroy target artifact." in l for l in L) and bo_["id"] in H(g, "gy"),
+   "Spree: Computer wählt „Destroy target artifact“ und zerstört Test Boots", L)
+ck(not any("Destroy target enchantment" in l for l in L), "Spree: ohne gegnerische Verzauberung kein zweiter Modus", L)
+
 # ---- Version 260: Grip of Phyresis
 code, g = setup([])
 bl_ = new(g, 0, "Test Blade", "bf")

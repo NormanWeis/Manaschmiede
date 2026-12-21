@@ -1,3 +1,4 @@
+^(.+) wählt für (.+) \(Spree\): (.+) – Zusatzkosten (.+) \(Regel 702\.172a\)\.$	$1 chooses for $2 (spree): $3 – additional costs $4 (rule 702.172a).
 ^(.+): (.+) übernimmt (.+) von (.+) und legt die Ausrüstung an einen 0/0-Keim-Spielstein an\.$	$1: $2 gains control of $3 from $4 and attaches the equipment to a 0/0 Germ token.
 ^(.+): (.+) phas(?:en|t) aus \(bis zum nächsten Enttappen von (.+) nicht im Spiel\)\.$	$1: $2 phase(s) out (not on the battlefield until $3's next untap step).
 ^(.+) von (.+) phas(?:en|t) wieder ein\.$	$1 of $2 phase(s) in.
