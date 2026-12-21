@@ -497,6 +497,16 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 279: Hull Breach – Artefakt und Verzauberung
+code, g = setup([])
+ri_ = new(g, 0, "Test Ring", "bf"); an_ = new(g, 0, "Test Anthem", "bf")
+st_ = plan_run(g, S_("Test Breach"), "Destroy target artifact and target enchantment.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(st_ is not None and td_.get("target") == ri_["id"] and td_.get("rest") == [an_["id"]], "Hull Breach: Artefakt und Verzauberung als Ziele", td_)
+code, g = setup([])
+new(g, 0, "Test Ring", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Breach"), "Destroy target artifact and target enchantment.") is None, "Hull Breach: ohne gegnerische Verzauberung nicht wirkbar")
+
 # ---- Version 278: Naya Charm – Karte aus dem Friedhof, alle Kreaturen eines Gegners tappen
 code, g = setup([])
 dv_ = new(g, 1, "Test Ogre", "gy")

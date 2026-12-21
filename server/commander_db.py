@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 279: Effektsprache Stufe 179: Hull Breach – „Destroy target artifact and target enchantment“: der Computer zerstört je ein gegnerisches Artefakt und eine gegnerische Verzauberung; ohne beide Ziele wählt er einen anderen Modus (Regel 601.2c). Der Test zu Skeletal Scrying berücksichtigt jetzt ein zufällig gezogenes Schockland.
 Version 278: Effektsprache Stufe 178: Naya Charm – „Return target card from a graveyard to its owner's hand“ holt die beste Karte aus dem eigenen Friedhof; „Tap all creatures target player controls“ tappt vor dem eigenen Angriff (Hauptphase 1) alle ungetappten Kreaturen des Gegners mit der größten Blockstärke (Sleep behält seine eigene Regel).
 Version 277: Effektsprache Stufe 177: Rakdos Charm – „Each creature deals 1 damage to its controller“: jeder Spieler erleidet Schaden je eigener Kreatur. Der Computer wählt das nur, wenn ein Gegner mehr Kreaturen hat als er und ihn der Schaden nicht gefährdet.
 Version 276: Effektsprache Stufe 176: Return of the Wildspeaker – „Non-Human creatures you control get +3/+3 until end of turn“: der Computer stärkt nur seine Kreaturen, die keine Menschen sind (allgemein „Non-<Typ> creatures you control“).
@@ -548,7 +549,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "278"
+APP_VERSION = "279"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7323,7 +7324,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 278)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 279)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8480,7 +8481,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='278';
+const PAGE_VERSION='279';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14917,6 +14918,8 @@ def ot_fx_counting(g, j, c, text):
     text = re.sub(r"(?i)\bThose creatures gain (\w+) until end of turn\.",  # Inspiring Call: die eben gezählten Kreaturen
                   lambda m_: f"Each creature you control with a +1/+1 counter on it gains {m_.group(1)} until end of turn."
                   if re.search(r"for each creature you control with a \+1/\+1 counter on it", text, re.I) else m_.group(0), text)
+    # ---- Version 279: Hull Breach (je ein Artefakt und eine Verzauberung zerstören)
+    text = re.sub(r"(?i)\bDestroy target artifact and target enchantment\.", "Destroy one target each of artifact, enchantment.", text)
     # ---- Version 278: Naya Charm (Karte aus dem eigenen Friedhof; alle Kreaturen eines Gegners tappen)
     text = re.sub(r"(?i)\bReturn target card from a graveyard to its owner's hand\.", "Return target card from your graveyard to your hand.", text)
     text = re.sub(r"(?i)\bTap all creatures target (?:player|opponent) controls\.(?!\s*Those creatures)", "Tap all creatures of an opponent.", text)
@@ -20985,6 +20988,18 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                         if wp_ and ot_wipe_hit(g["cards"][y], wp_["what"], g) and not ot_bot_has(g, g["cards"][y], "Indestructible"))
                 k = ot_draw(g, j, n) if n else 0
                 ot_touch(g, f"{src}: {nm} zieht {k} Karte{'n' if k != 1 else ''} (je zerstörte Kreatur).", j)
+            steps.append(f); continue
+        if q == "destroy one target each of artifact, enchantment":  # Hull Breach (Version 279): beide Ziele nötig (Regel 601.2c)
+            key, ids = ot_bot_target_key(g, j), []
+            for kind in ("artifact", "enchantment"):
+                pool = [y for y in ot_bot_foes(g, j, kind) if y["id"] not in ids]
+                if not pool:
+                    return None
+                ids.append(max(pool, key=key)["id"])
+            def f(ids=ids):
+                ok_ = [x for x in ids if any(x in y["z"]["bf"] for y in g["seats"])]
+                if ok_:
+                    s["bot_todo"] = {"spell": "", "target": ok_[0], "rest": ok_[1:], "act": "destroy", "name": src, "note": ""}
             steps.append(f); continue
         if q == "destroy one target each of artifact, creature, enchantment, land":
             key, ids = ot_bot_target_key(g, j), []
