@@ -497,6 +497,20 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 257: Past in Flames – Spontanzauber und Hexereien im Friedhof mit Flashback
+code, g = setup(["Island"] * 6)
+for n_ in ("Test Divination", "Test Divination"):
+    new(g, 1, n_, "gy")
+st_ = plan_run(g, S_("Test Flames"), "Each instant and sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost.")
+ck(st_ is not None and g["seats"][1].get("fb_all") == g["tn"], "Past in Flames: Friedhof bekommt bis Zugende Flashback", g["seats"][1].get("fb_all"))
+L = run(g, code)
+ck(any(l.startswith("Computer wirkt Test Divination aus dem Friedhof") for l in L) and any(l.startswith("Flashback (Regel") for l in L) and sum(1 for l in L if l == "Test Divination von Computer wird aufgelöst und geht ins Exil.") == 2,
+   "Past in Flames: Computer wirkt Test Divination mit Flashback aus dem Friedhof, danach Exil", L)
+code, g = setup(["Island"] * 6)
+new(g, 1, "Test Divination", "gy")
+ck(plan_run(g, dict(S_("Test Flames"), id="h1"), "Each instant and sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost.") is not None,
+   "Past in Flames: beim Auflösen immer ausführen")
+
 # ---- Version 256: Stomp, +1/+1-Marken verteilen
 code, g = setup([])
 b_ = new(g, 1, "Test Bear", "bf")

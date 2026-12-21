@@ -362,6 +362,7 @@ def check_bot(before, after):
         mz = re.search(r"Runde \d+: (.+?) ist am Zug", text) or re.search(r"\. (.+?) ist am Zug\.", text)
         if mz:
             on_turn = mz.group(1)
+            STATE.pop("fb_all", None)  # Past in Flames gilt nur bis Zugende
         # eigene Auslöser des Computers: müssen ausgeführt („Karte: …“) oder gemeldet („Bitte selbst ausführen“) werden
         mu = re.search(r"Runde \d+: " + re.escape(nm) + r" ist am Zug\. Enttappt\. Versorgungsphase: (.+) – erst ausführen", text)
         if mu:
@@ -503,6 +504,8 @@ def check_bot(before, after):
         mwf = re.match(r".+: " + re.escape(nm) + r" wirft die Hand ab(?: \(\d+ Karten?\))? und zieht (\d+) Karten?\.$", text)
         if mwf and on_turn == nm:  # Windfall, Hand neu ziehen: gezogene Karten
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mwf.group(1))
+        if re.match(r".+: Spontanzauber und Hexereien in " + re.escape(nm) + r"s Friedhof haben bis Zugende Flashback", text):
+            STATE["fb_all"] = on_turn  # Past in Flames (Version 257): bis Zugende Flashback zu den Manakosten
         mbs = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? von der Hand oben auf die Bibliothek\.$", text)
         if mbs and on_turn == nm:  # Brainstorm: Karten zurück auf die Bibliothek
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mbs.group(1))
@@ -580,6 +583,9 @@ def check_bot(before, after):
         alt_less, alt_help = 0, ""
         if ((mc and not mc.group(1)) or m) and not ("Land" in front(info, "type") and "Creature" not in front(info, "type")):
             ftext = front(info, "text")
+            fb_all_ = akw == "Flashback" and STATE.get("fb_all") == on_turn == nm and re.search(r"Instant|Sorcery", front(info, "type"))
+            if fb_all_ and not re.search(r"(?m)^Flashback\b", ftext):
+                ftext = ftext + "\nFlashback " + (info.get("mana", "") or "").split(" // ")[0]
             if akw and not re.search(r"(?m)^" + akw + r"\b", ftext):
                 note("regel", f"{nm} nutzt {akw} für {name}, die Karte hat das Schlüsselwort nicht.")
             elif zone_ == "ex" and not akw and name in STATE.get("imp", set()):
