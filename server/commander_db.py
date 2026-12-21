@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 282: Effektsprache Stufe 182: Clan Defiance – „deals X damage to target creature with flying“ und „… without flying“; wählt der Computer zwei Schadensmodi, trifft der zweite ein weiteres Ziel statt das erste zu überschreiben. Die Zielprüfung merkt sich ihre Bedingungen je Satz (vorher galten bei zwei Sätzen die Bedingungen des letzten).
 Version 281: Effektsprache Stufe 181: Prismari Command – „Target player draws two cards, then discards two cards“ und „Target player creates a Treasure token“: der Computer wählt sich selbst als Ziel-Spieler (Karten filtern, Schatz).
 Version 280: Effektsprache Stufe 180: Drown in Dreams – „Target player mills twice X cards“ wird als 2X Karten gelesen; mit eigenem Commander im Spiel wählt der Computer beide Modi (ziehen und den Gegner mahlen lassen). Der Test zu Skeletal Scrying prüft den Lebensverlust jetzt über das Protokoll (Schockländer stören nicht mehr).
 Version 279: Effektsprache Stufe 179: Hull Breach – „Destroy target artifact and target enchantment“: der Computer zerstört je ein gegnerisches Artefakt und eine gegnerische Verzauberung; ohne beide Ziele wählt er einen anderen Modus (Regel 601.2c). Der Test zu Skeletal Scrying berücksichtigt jetzt ein zufällig gezogenes Schockland.
@@ -551,7 +552,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "281"
+APP_VERSION = "282"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7326,7 +7327,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 281)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 282)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8483,7 +8484,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='281';
+const PAGE_VERSION='282';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -17612,10 +17613,11 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                 if re.search(r"deals \w+ damage to each", q):
                     s["bot_wipe"]["dmg"] = True  # Schaden zerstört Unzerstörbares nicht (Regel 702.12b)
             steps.append(f); continue
-        m = re.fullmatch(r".+? deals (\w+) damage to target (attacking |tapped )?creature( without flying)?(?: or planeswalker)?(?: an opponent controls| you don't control)?", q)
+        m = re.fullmatch(r".+? deals (\w+) damage to target (attacking |tapped )?creature( without flying| with flying)?(?: or planeswalker)?(?: an opponent controls| you don't control)?", q)
         if m and num(m.group(1)):
-            tp_, nf_ = m.group(2) == "tapped ", bool(m.group(3))  # Version 162: Iron Verdict, Street Spasm
-            ok_ = lambda y, n=num(m.group(1)): ot_bot_pt(g, y)[1] <= n and (not tp_ or y.get("tap")) and (not nf_ or not ot_bot_has(g, y, "Flying"))
+            tp_, nf_ = m.group(2) == "tapped ", bool(m.group(3))  # Version 162: Iron Verdict, Street Spasm; Version 282: Clan Defiance „with flying“
+            wf_ = m.group(3) == " with flying"
+            ok_ = lambda y, n=num(m.group(1)), tp_=tp_, nf_=nf_, wf_=wf_: ot_bot_pt(g, y)[1] <= n and (not tp_ or y.get("tap")) and (not nf_ or ot_bot_has(g, y, "Flying") == wf_)
             if (tp_ or nf_) and not any(ok_(y) for y in ot_bot_foes(g, j, "creature")):
                 return None
             def f(n=num(m.group(1)), atk_only=m.group(2) == "attacking ", ok_=ok_):
@@ -17625,9 +17627,15 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                     foes = [y for y in foes if y["id"] == aim]
                 elif atk_only:
                     foes = []
+                td_ = s.get("bot_todo") if (s.get("bot_todo") or {}).get("name") == src and (s.get("bot_todo") or {}).get("act") == "destroy" else None
+                if td_:  # Clan Defiance (Version 282): zweiter Schadensmodus desselben Zaubers trifft ein weiteres Ziel
+                    foes = [y for y in foes if y["id"] != td_["target"] and y["id"] not in (td_.get("rest") or [])]
                 if foes:
                     tc = max(foes, key=ot_bot_target_key(g, j))
-                    s["bot_todo"] = {"spell": "", "target": tc["id"], "act": "destroy", "name": src, "note": f"{n} Schaden, tödlich"}
+                    if td_:
+                        td_.setdefault("rest", []).append(tc["id"])
+                    else:
+                        s["bot_todo"] = {"spell": "", "target": tc["id"], "act": "destroy", "name": src, "note": f"{n} Schaden, tödlich"}
                 else:
                     ot_touch(g, f"{src}: kein passendes Ziel.", j)
             steps.append(f); continue

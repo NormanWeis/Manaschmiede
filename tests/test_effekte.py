@@ -497,6 +497,13 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 282: Clan Defiance – Kreatur mit und ohne Flugfähigkeit
+code, g = setup([])
+be_ = new(g, 0, "Test Bear", "bf"); fl_ = new(g, 0, "Test Drake", "bf")
+st_ = plan_run(g, S_("Test Defiance"), "Test Defiance deals 3 damage to target creature with flying.\nTest Defiance deals 3 damage to target creature without flying.")
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(st_ is not None and td_.get("target") == fl_["id"] and td_.get("rest") == [be_["id"]], "Clan Defiance: Flieger und Bär als zwei Ziele", td_)
+
 # ---- Version 281: Prismari Command – selbst ziehen und abwerfen, Schatz erzeugen
 code, g = setup([])
 for n_ in ("Test Bear", "Test Ogre"):
