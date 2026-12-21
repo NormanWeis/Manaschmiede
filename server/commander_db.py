@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 295: Abschlussprüfung der Stufen 176–194: zwei Testrunden mit je 80 Partien. Einziger Befund: der Prüfer der Testpartien kannte Eile von Karten wie Alibou, Ancient Witness („Artifact creatures you control have haste“) nicht und meldete regelgerechte Angriffe als Verstoß; er wertet solche Fähigkeiten jetzt wie der Computer-Gegner (seit Version 253).
 Version 294: Effektsprache Stufe 194: Riveteers Confluence – „You may put a land card from your hand or graveyard onto the battlefield tapped“ (zuerst aus dem Friedhof, sonst von der Hand); Prismari Charm – „deals 1 damage to each of one or two targets“ (der Computer wählt ein Ziel).
 Version 293: Effektsprache Stufe 193: Obscura Charm – „Return target multicolored permanent card with mana value 3 or less from your graveyard to the battlefield tapped“: der Computer holt die beste mehrfarbige bleibende Karte zurück (getappt); einfarbige Karten zählen nicht.
 Version 292: Effektsprache Stufe 192: Crop Rotation – „Search your library for a land card, put that card onto the battlefield“: der Computer opfert ein Land (Zusatzkosten) und holt das wertvollste Nichtstandardland aus der Bibliothek; ohne ein solches wirkt er die Karte nicht.
@@ -564,7 +565,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "294"
+APP_VERSION = "295"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7339,7 +7340,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 294)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 295)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8496,7 +8497,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='294';
+const PAGE_VERSION='295';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)

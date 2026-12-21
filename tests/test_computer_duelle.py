@@ -81,6 +81,24 @@ def kw(c, word):
                for m in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature (?:gets [+-]\d+/[+-]\d+ and )?has ([^\n.]+)", T(a).get("text", "")))
 
 
+def lord_kw(c, word, cards):
+    """„Artifact creatures you control have haste“ (Alibou, Version 295) – wie ot_bot_has auf dem Server (Version 253)."""
+    if (c.get("eot") or {}).get("noab") or c.get("fd"):
+        return False
+    ty_ = c.get("t") or front(T(c), "type") or ""
+    for a_ in cards:
+        if a_.get("seat") != c.get("seat") or a_.get("zone") != "bf" or a_.get("fd"):
+            continue
+        for ms in re.finditer(r"(?:^|\n)(Other )?(artifact creatures|creatures|creature tokens) you control have ([a-z ,]+)\.", T(a_).get("text", "") or ""):
+            if ms.group(1) and a_.get("id") == c.get("id"):
+                continue
+            if ms.group(2) == "artifact creatures" and "Artifact" not in ty_ or ms.group(2) == "creature tokens" and not c.get("tok"):
+                continue
+            if re.search(r"\b" + word + r"\b", ms.group(3), re.I):
+                return True
+    return False
+
+
 LAST = {}
 
 
@@ -662,7 +680,7 @@ def check_bot(before, after):
             sources.append(max(ms, key=lambda o: (o[0], len(o[1]))))
             # Einsatzverzögerung der Manaquelle
             copies = [x for x in all_after.values() if x["seat"] == B and x["n"] == pn and x["zone"] == "bf"]
-            if copies and all(is_creature(x) and x.get("etb") == tn and not kw(x, "Haste") for x in copies):
+            if copies and all(is_creature(x) and x.get("etb") == tn and not kw(x, "Haste") and not lord_kw(x, "Haste", all_after.values()) for x in copies):
                 note("regel", f"{nm} bezahlt {name} mit {pn}, obwohl die Kreatur erst in diesem Zug ins Spiel kam (Einsatzverzögerung).")
             # getappt ins Spiel gekommenes Land: nur ein Verstoß, wenn mehr Kopien bezahlt haben als ältere Kopien da sind
             fresh = [x for x in copies if STATE.get("taplands", {}).get(x["id"]) == tn and is_land(x)]
@@ -753,7 +771,7 @@ def check_bot(before, after):
             if not c or x.get("drop"):
                 continue  # drop: getappt und angreifend ins Spiel gebracht (Kaalia, Regel 508.4), nicht angegriffen
             recast = any(l[0] > p.get("ver", 0) and l[2].startswith(f"{c['n']} von {nm} wird aufgelöst") for l in new_log)
-            if c.get("etb") == ptn and not kw(c, "Haste") and not recast:  # nach dem Angriff gestorben und neu gewirkt
+            if c.get("etb") == ptn and not kw(c, "Haste") and not lord_kw(c, "Haste", all_after.values()) and not recast:  # nach dem Angriff gestorben und neu gewirkt
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl die Kreatur erst in diesem Zug ins Spiel kam.")
             if kw(c, "Defender"):
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl sie Verteidiger hat.")
