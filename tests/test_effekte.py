@@ -497,6 +497,16 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 294: Riveteers Confluence – Land aus dem Friedhof getappt; Prismari Charm – 1 Schaden
+code, g = setup([])
+ld_ = new(g, 1, "Test Shockland", "gy")
+st_ = plan_run(g, S_("Test Riveteers Confluence"), "You may put a land card from your hand or graveyard onto the battlefield tapped.")
+ck(st_ is not None and ld_["id"] in Z(g, "bf") and ld_["tap"], "Riveteers Confluence: Land aus dem Friedhof getappt ins Spiel", g["log"][-1][2])
+code, g = setup([])
+l0_ = g["seats"][0]["life"]
+st_ = plan_run(g, S_("Test Prismari Charm"), "Test Prismari Charm deals 1 damage to each of one or two targets.")
+ck(st_ is not None, "Prismari Charm: 1 Schaden wird verstanden", g["log"][-1][2])
+
 # ---- Version 293: Obscura Charm – mehrfarbige bleibende Karte mit Manawert ≤3 getappt zurück
 code, g = setup([])
 dr_ = new(g, 1, "Test Drake", "gy"); new(g, 1, "Test Ogre", "gy")
