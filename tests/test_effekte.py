@@ -497,6 +497,15 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 286: Road of Return – Commander aus der Kommandozone auf die Hand
+code, g = setup([])
+cm_ = next((g["cards"][x] for x in Z(g, "cz") if g["cards"][x].get("cmd")), None)
+if cm_ is None:
+    cm_ = new(g, 1, "Test Giant", "cz"); cm_["cmd"] = True
+cm_["casts"] = 1
+st_ = plan_run(g, S_("Test Road"), "Put your commander into your hand from the command zone.")
+ck(st_ is not None and cm_["id"] in Z(g, "hand"), "Road of Return: Commander kommt auf die Hand", g["log"][-1][2])
+
 # ---- Version 285: Confluences – eigene Kreatur konspiriert; Goad nur im Mehrspieler
 code, g = setup([])
 og_ = new(g, 1, "Test Ogre", "bf"); new(g, 1, "Test Bear", "hand")
