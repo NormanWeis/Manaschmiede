@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 273: Effektsprache Stufe 173: Calamity of the Titans – der Computer zeigt die farblose Kreaturenkarte mit dem höchsten Manawert aus der Hand vor und schickt alle Kreaturen und Planeswalker mit kleinerem Manawert ins Exil; ohne farblose Kreaturenkarte wirkt er die Karte nicht. Neuer Test: Schutz vor jeder Farbe verhindert nur Schaden und Zielen, eine „Destroy all“-Massenentfernung wie Wrath of God trifft solche Kreaturen weiterhin (Regel 702.16).
 Version 272: Effektsprache Stufe 172: Zusatzkosten „discard X cards“ (Channeled Force) – der Computer wählt X so, dass der Schaden die gefährlichste gegnerische Kreatur oder einen Planeswalker zerstört, wirft dafür seine schwächsten Karten ab und zieht X Karten; „up to one target creature or planeswalker“ wird wie ein Ziel behandelt.
 Version 271: Effektsprache Stufe 171: Schutz vor jeder Farbe (Regel 702.16) – Eldritch Immunity und Akroma's Will verleihen „protection from each color“ bis Zugende; der Computer weiß, dass farbige Kreaturen solche Angreifer nicht blocken dürfen, und gedrucktes „Protection from <Farbe>“ zählt ebenso; Schadens-Massenentfernung des Computers verschont Kreaturen mit Schutz vor der Farbe der Quelle.
 Version 270: Effektsprache Stufe 170: Change of Plans – „Each of X target creatures you control connive“: je gewählter Kreatur (die stärksten zuerst) ziehen, abwerfen und bei einer abgeworfenen Nichtlandkarte eine +1/+1-Marke; das freiwillige Ausphasen lässt der Computer weg.
@@ -542,7 +543,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "272"
+APP_VERSION = "273"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7317,7 +7318,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 272)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 273)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8473,7 +8474,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='272';
+const PAGE_VERSION='273';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14824,6 +14825,14 @@ def ot_fx_counting(g, j, c, text):
         if hc:
             xv = max(ot_mv({"m": ot_front(x.get("m") or "")}) for x in hc)
             text = text.replace(mdr.group(0), f"{mdr.group(1)} deals {xv} damage to {mdr.group(2)}.")
+    mct = re.search(r"(?i)As an additional cost to cast this spell, reveal a colorless creature card from your hand\.\s*"
+                    r"Exile each creature and planeswalker with mana value less than the revealed card's mana value\.", text)
+    if mct:  # Calamity of the Titans (Version 273): die farblose Kreaturenkarte mit dem höchsten Manawert vorzeigen
+        hc = [g["cards"][x] for x in g["seats"][j]["z"]["hand"] if x != c.get("id") and "Creature" in ot_front(g["cards"][x]["t"])
+              and not ot_card_cols(g, g["cards"][x])]
+        if hc:
+            xv = max(ot_mv({"m": ot_front(x.get("m") or "")}) for x in hc)
+            text = text.replace(mct.group(0), f"Exile each creature and planeswalker with mana value {xv - 1} or less." if xv >= 1 else "Calamity nothing.")
     text = re.sub(r"(?i)\bThose creatures gain (\w+) until end of turn\.",  # Inspiring Call: die eben gezählten Kreaturen
                   lambda m_: f"Each creature you control with a +1/+1 counter on it gains {m_.group(1)} until end of turn."
                   if re.search(r"for each creature you control with a \+1/\+1 counter on it", text, re.I) else m_.group(0), text)
@@ -17470,7 +17479,7 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
         if rm is not None and rm["note"] and q == "shuffle":
             rm["note"] += ", then shuffle"
             continue
-        wp = ot_bot_wipe_parse(q) if re.fullmatch(r"(?:(?:destroy|exile) all|return all|put all creatures on the bottom|non-[a-z]+ creatures get|creatures that aren't|destroy each nonland permanent|destroy each creature that isn't|exile each creature with power|all (?:other )?creatures|.+? deals \w+ damage to each (?:nonartifact |non-[a-z]+ |untapped )?creature)[a-z0-9 ,/'-]*", q) else None
+        wp = ot_bot_wipe_parse(q) if re.fullmatch(r"(?:(?:destroy|exile) all|return all|put all creatures on the bottom|non-[a-z]+ creatures get|creatures that aren't|destroy each nonland permanent|destroy each creature that isn't|exile each creature with power|exile each creature and planeswalker with mana value|all (?:other )?creatures|.+? deals \w+ damage to each (?:nonartifact |non-[a-z]+ |untapped )?creature)[a-z0-9 ,/'-]*", q) else None
         if wp:  # Massenentfernung (Wrath, Damnation, Blasphemous Act, Pyroclasm, Crux of Fate …)
             def f(wp=wp):
                 s["bot_wipe"] = {"what": wp[0], "act": wp[1], "src": src, "foes": wp[2]}
@@ -21427,6 +21436,9 @@ def ot_bot_wipe_parse(q):
     m = re.search(r"\bdestroy each nonland permanent with mana value (\d+) or less$", q)
     if m:
         return [f"pmvle{min(int(m.group(1)), 99)}"], "destroy", False
+    m = re.search(r"\bexile each creature and planeswalker with mana value (\d+) or less$", q)
+    if m:  # Calamity of the Titans (Version 273): Manawert aus der vorgezeigten Karte beim Planen eingesetzt
+        return [f"cpmvle{min(int(m.group(1)), 99)}"], "exile", False
     if re.search(r"\breturn all creatures to their owners' hands except for krakens, leviathans, octopuses, and serpents$", q):  # Whelming Wave (Version 172)
         return ["creature_nosea"], "hand", False
     if re.search(r"\bdestroy each creature that isn't all colors$", q):  # Iridian Maelstrom (Version 172)
@@ -23357,7 +23369,7 @@ def ot_mv(c):
     return n
 
 
-OT_WIPE_N = re.compile(r"(t|f|na|u|o|mvle|mvge|pmvle|pg|pl)(\d{1,2})")
+OT_WIPE_N = re.compile(r"(t|f|na|u|o|mvle|mvge|pmvle|cpmvle|pg|pl)(\d{1,2})")
 OT_WIPE_NT = re.compile(r"nt_([A-Z][a-z]+)(?:_t(\d{1,2}))?")
 
 
@@ -23370,6 +23382,8 @@ def ot_wipe_label(w):
         return OT_WIPE[w]
     if m.group(1) == "pmvle":
         return f"bleibende Karten außer Ländern mit Manawert {int(m.group(2))} oder weniger"
+    if m.group(1) == "cpmvle":  # Calamity of the Titans (Version 273)
+        return f"Kreaturen und Planeswalker mit Manawert {int(m.group(2))} oder weniger"
     n = int(m.group(2))
     return (f"Kreaturen mit Widerstandskraft {n} oder weniger" if m.group(1) == "t"
             else f"Kreaturen ohne Flugfähigkeit mit Widerstandskraft {n} oder weniger" if m.group(1) == "f"
@@ -23405,6 +23419,8 @@ def ot_wipe_hit(c, what, g=None):
         m = OT_WIPE_N.fullmatch(w)
         if m and m.group(1) == "pmvle" and not otland_type(t) and ot_mv(c) <= int(m.group(2)):
             return True  # Gaze of Granite, Culling Ritual
+        if m and m.group(1) == "cpmvle" and (cre or "Planeswalker" in t) and ot_mv(c) <= int(m.group(2)):
+            return True  # Calamity of the Titans (Version 273)
         if m and cre:
             n = int(m.group(2))
             if m.group(1) == "t" and g is not None and ot_bot_pt(g, c)[1] <= n:

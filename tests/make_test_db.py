@@ -112,6 +112,7 @@ CARDS = [
     ("Test Raid", "{W}", "Sorcery", "Spree (Choose one or more additional costs.)\n+ {1} — Destroy target artifact.\n+ {1} — Destroy target enchantment.\n+ {1} — Put a +1/+1 counter on each creature target player controls.", "W", ""),
     ("Test Shards", "{1}{W}{W}", "Instant", "Target player sacrifices an attacking creature of their choice.\nStorm (When you cast this spell, copy it for each spell cast before it this turn. You may choose new targets for the copies.)", "W", ""),
     ("Test Channel", "{2}{U}{R}", "Instant", "As an additional cost to cast this spell, discard X cards.\nTarget player draws X cards. Test Channel deals X damage to up to one target creature or planeswalker.", "UR", ""),
+    ("Test Titan", "{5}", "Creature — Eldrazi", "Trample", "", "5/5"),
     ("Test Darkness", "{B}", "Instant", "Prevent all combat damage that would be dealt this turn.", "B", ""),
     ("Test Counterflux", "{U}{U}{R}", "Instant", "This spell can't be countered.\nCounter target spell you don't control.\nOverload {1}{U}{U}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")", "UR", ""),
     ("Test River Pull", "{U}{U}", "Instant", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nCounter target creature spell. If the gift was promised, instead counter target spell.", "U", ""),

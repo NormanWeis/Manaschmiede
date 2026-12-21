@@ -779,6 +779,17 @@ sold = [x for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["n"] == "Soldier 1/
 ck(card(g, 1, "Test Entrap", "gy") is not None and (card(g, 0, "Test Brute", "bf") is None or card(g, 0, "Test Ogre", "bf") is None) and len(sold) >= 2,
    "Entrapment Maneuver: ein Angreifer geopfert, Soldaten nach Widerstandskraft", (len(sold), L[-8:]))
 
+code, g = table()  # Version 273: Schutz verhindert Schaden, aber keine „Destroy all“-Massenentfernung (Regel 702.16)
+setup(g, 1, bf=["Test Ogre", "Test Knight"])
+for n_ in ("Test Ogre", "Test Knight"):
+    card(g, 1, n_)["eot"] = {"p": 0, "t": 0, "kw": ["Protection From Each Color"]}
+act(code, "wipe", what=["t5"], src="Test Wrath", dmg=True)
+settle(g, code)
+ck(card(g, 1, "Test Ogre") is not None and card(g, 1, "Test Knight") is not None, "Schutz vor jeder Farbe: Schaden einer weißen Quelle trifft nicht", logs(g, 6))
+act(code, "wipe", what=["creature"], src="Test Wrath")
+settle(g, code)
+ck(card(g, 1, "Test Ogre") is None and card(g, 1, "Test Knight") is None, "Schutz vor jeder Farbe: „Destroy all creatures“ zerstört trotzdem", logs(g, 6))
+
 code, g = table()  # Version 272: Channeled Force – X Karten abwerfen, X ziehen, X Schaden an die gefährlichste Kreatur
 next(g["cards"][x] for x in g["seats"][1]["z"]["lib"] if g["cards"][x]["n"] == "Plains").update(n="Test Channel", t="Instant", m="{2}{U}{R}")
 setup(g, 1, hand=["Test Channel", "Plains", "Plains", "Plains", "Plains"], bf=["Island", "Mountain", "Island", "Island", "Island", "Island"])

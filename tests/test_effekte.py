@@ -497,6 +497,18 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 273: Calamity of the Titans
+code, g = setup([])
+new(g, 1, "Test Titan", "hand")
+wk_ = new(g, 0, "Test Walker", "bf"); og_ = new(g, 0, "Test Ogre", "bf")
+st_ = plan_run(g, S_("Test Calamity"), "As an additional cost to cast this spell, reveal a colorless creature card from your hand.\nExile each creature and planeswalker with mana value less than the revealed card's mana value.")
+bw_ = g["seats"][1].get("bot_wipe") or {}
+ck(st_ is not None and bw_.get("what") == ["cpmvle4"] and bw_.get("act") == "exile" and M.ot_wipe_hit(wk_, bw_["what"], g),
+   "Calamity of the Titans: Manawert 5 vorgezeigt, Kreaturen und Planeswalker bis Manawert 4 ins Exil", bw_)
+code, g = setup([])
+ck(plan_run(g, dict(S_("Test Calamity"), id="h1"), "As an additional cost to cast this spell, reveal a colorless creature card from your hand.\nExile each creature and planeswalker with mana value less than the revealed card's mana value.") is None,
+   "Calamity of the Titans: ohne farblose Kreaturenkarte nicht wirkbar")
+
 # ---- Version 271: Schutz vor jeder Farbe
 code, g = setup([])
 og_ = new(g, 1, "Test Ogre", "bf")
