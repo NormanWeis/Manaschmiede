@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 268: Effektsprache Stufe 168: Wing Shards – der Computer lässt bei einem Angriff gegen ihn den Angreifer eine angreifende Kreatur opfern; mit Storm entsprechend öfter (Kopien je vorher gewirktem Zauber).
 Version 267: Effektsprache Stufe 167: Portent – der Computer sieht sich die obersten drei Karten seiner Bibliothek an und zieht zu Beginn der Versorgungsphase des nächsten Zuges eine Karte (verzögerter Auslöser).
 Version 266: Effektsprache Stufe 166: Ghastly Conscription – der Computer wählt den Friedhof mit den meisten Kreaturenkarten (ab drei) und manifestiert sie alle verdeckt als 2/2-Kreaturen unter seiner Kontrolle; der Besitzer bleibt erhalten.
 Version 265: Effektsprache Stufe 165: Reins of Power – der Computer tauscht vor dem eigenen Angriff alle Kreaturen mit dem stärksten Gegner (beide Seiten enttappt, mit Eile) und bekommt sie beim Aufräumen zurück; nur, wenn die gegnerische Stärke deutlich größer ist.
@@ -537,7 +538,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "267"
+APP_VERSION = "268"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7312,7 +7313,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 267)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 268)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8468,7 +8469,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='267';
+const PAGE_VERSION='268';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14810,6 +14811,8 @@ def ot_fx_counting(g, j, c, text):
     text = re.sub(r"(?i)\bThose creatures gain (\w+) until end of turn\.",  # Inspiring Call: die eben gezählten Kreaturen
                   lambda m_: f"Each creature you control with a +1/+1 counter on it gains {m_.group(1)} until end of turn."
                   if re.search(r"for each creature you control with a \+1/\+1 counter on it", text, re.I) else m_.group(0), text)
+    # ---- Version 268: Wing Shards (Angreifer opfern lassen, mit Storm)
+    text = re.sub(r"(?i)\bTarget player sacrifices an attacking creature of their choice\.(?!\s*You create)", "Sacrifice an attacker.", text)
     # ---- Version 267: Portent (eigene Bibliothek ansehen, verzögert ziehen)
     text = re.sub(r"(?i)\bLook at the top (\w+) cards of target player's library, then put them back in any order\. You may have that player shuffle\.",
                   r"Look at the top \1 cards of your library, then put them back in any order.", text)
@@ -16613,7 +16616,7 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                 if ys:
                     ot_touch(g, f"{src}: {', '.join(y['n'] for y in ys)} von {g['seats'][k_]['name']} enttappen im nächsten Enttappsritt nicht.", j)
             steps.append(f); continue
-        if q in ("fog me", "fog me ink", "fog me spider", "fog me chant", "fog me all", "fog me foe", "fog me nocnt", "fog me color", "entrap attacker"):
+        if q in ("fog me", "fog me ink", "fog me spider", "fog me chant", "fog me all", "fog me foe", "fog me nocnt", "fog me color", "entrap attacker", "sacrifice an attacker"):
             ap_ = [p_ for p_ in g.get("prompts", []) if p_["state"] == "open" and p_["kind"] == "attack" and p_.get("to") == j and not p_.get("pw")]
             if not ap_:
                 return None  # nur als Antwort auf einen Angriff gegen den Computer
@@ -16652,6 +16655,8 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                 v = min(live, key=lambda y: (ot_bot_card_threat(g, y), ot_mv(y)))  # der Spieler wählt: vermutlich den schwächsten Angreifer
                 n = max(0, ot_bot_pt(g, v)[1])
                 ot_wipe_do(g, k, [v["id"]], "sacrifice", src, g["seats"][k]["name"])
+                if kind == "sacrifice an attacker":  # Wing Shards (Version 268): nur opfern, keine Spielsteine
+                    return
                 g.setdefault("botx", {})["Soldier 1/1"] = {"type": "Token Creature — Soldier", "text": "", "mana": "", "pt": "1/1", "loy": "", "col": "W"}
                 for _ in range(min(n, 30)):
                     z["bf"].append(ot_newcard(g, j, {"name": "Soldier 1/1", "type": "Token Creature — Soldier"}, tok=True, etb=g.get("tn", 0)))
