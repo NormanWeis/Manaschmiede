@@ -497,6 +497,14 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 266: Ghastly Conscription
+code, g = setup([])
+dd_ = [new(g, 0, n_, "gy") for n_ in ("Test Bear", "Test Ogre", "Test Knight")]
+new(g, 1, "Test Bear", "gy")
+st_ = plan_run(g, S_("Test Conscription"), "Exile all creature cards from target player's graveyard in a face-down pile, shuffle that pile, then manifest those cards. (To manifest a card, put it onto the battlefield face down as a 2/2 creature.)")
+ck(st_ is not None and all(x["id"] in Z(g, "bf") and x["fd"] and x.get("own") == 0 for x in dd_) and M.ot_bot_pt(g, dd_[1]) == (2, 2),
+   "Ghastly Conscription: drei Kreaturen des Menschen verdeckt als 2/2 beim Computer", [g["log"][-1][2]])
+
 # ---- Version 265: Reins of Power
 code, g = setup([])
 og_ = new(g, 0, "Test Ogre", "bf"); og2_ = new(g, 0, "Test Ogre", "bf")
