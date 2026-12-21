@@ -497,6 +497,12 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 280: Drown in Dreams – zweimal X Karten mahlen
+code, g = setup([])
+n0_ = len(H(g, "lib"))
+st_ = plan_run(g, S_("Test Drown"), "Target player mills twice 3 cards.")
+ck(st_ is not None and len(H(g, "lib")) == n0_ - 6, "Drown in Dreams: der Gegner mahlt 6 Karten", [n0_, len(H(g, "lib"))])
+
 # ---- Version 279: Hull Breach – Artefakt und Verzauberung
 code, g = setup([])
 ri_ = new(g, 0, "Test Ring", "bf"); an_ = new(g, 0, "Test Anthem", "bf")

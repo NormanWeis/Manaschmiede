@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 280: Effektsprache Stufe 180: Drown in Dreams – „Target player mills twice X cards“ wird als 2X Karten gelesen; mit eigenem Commander im Spiel wählt der Computer beide Modi (ziehen und den Gegner mahlen lassen). Der Test zu Skeletal Scrying prüft den Lebensverlust jetzt über das Protokoll (Schockländer stören nicht mehr).
 Version 279: Effektsprache Stufe 179: Hull Breach – „Destroy target artifact and target enchantment“: der Computer zerstört je ein gegnerisches Artefakt und eine gegnerische Verzauberung; ohne beide Ziele wählt er einen anderen Modus (Regel 601.2c). Der Test zu Skeletal Scrying berücksichtigt jetzt ein zufällig gezogenes Schockland.
 Version 278: Effektsprache Stufe 178: Naya Charm – „Return target card from a graveyard to its owner's hand“ holt die beste Karte aus dem eigenen Friedhof; „Tap all creatures target player controls“ tappt vor dem eigenen Angriff (Hauptphase 1) alle ungetappten Kreaturen des Gegners mit der größten Blockstärke (Sleep behält seine eigene Regel).
 Version 277: Effektsprache Stufe 177: Rakdos Charm – „Each creature deals 1 damage to its controller“: jeder Spieler erleidet Schaden je eigener Kreatur. Der Computer wählt das nur, wenn ein Gegner mehr Kreaturen hat als er und ihn der Schaden nicht gefährdet.
@@ -549,7 +550,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "279"
+APP_VERSION = "280"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7324,7 +7325,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 279)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 280)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8481,7 +8482,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='279';
+const PAGE_VERSION='280';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -16346,6 +16347,7 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
     text = re.sub(r"(?im)^If [^.]+, you may pay [^.]+ rather than pay this spell's mana cost\.\s*", "", text)  # Cobra Trap, Snuff Out: der Computer zahlt die normalen Kosten
     text = re.sub(r"(?im)^You may cast this spell as though it had flash if you pay \{\d+\} more to cast it\.\s*", "", text)  # Rout: als Hexerei
     text = re.sub(r"(?i)\bUntil end of turn, (creatures you control get [+-]\d+/[+-]\d+(?: and gain [a-z]+)?)\.", r"\1 until end of turn.", text)  # Heroic Reinforcements
+    text = re.sub(r"(?i)\bmills twice (\d+) cards\b", lambda m_: f"mills {2 * int(m_.group(1))} cards", text)  # Drown in Dreams (Version 280)
     text = re.sub(r"(?im)^([^.\n]+?) deals (\d+) damage divided as you choose among one or two targets\.", r"\1 deals \2 damage to any target.", text)  # Electrolyze: ein Ziel
     text = re.sub(r"(?i)\bDestroy target artifact or enchantment and up to one other target artifact or enchantment\.",
                   "Destroy target artifact or enchantment.", text)  # Relic Crush: ein Ziel genügt („up to one other“)

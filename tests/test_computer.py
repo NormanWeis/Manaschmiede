@@ -1147,8 +1147,7 @@ l0 = g["seats"][1]["life"]
 bot_turn(g, code)
 settle(g, code)
 L = logs(g, 40)
-shock_ = sum(2 for l in L if "zahlt 2 Leben" in str(l))  # ein gezogenes Schockland kostet zusätzlich 2 Leben
-ck(card(g, 1, "Test Scrying", "gy") is not None and g["seats"][1]["life"] == l0 - 3 - shock_ and len(g["seats"][1]["z"]["ex"]) >= 3
+ck(card(g, 1, "Test Scrying", "gy") is not None and any("Test Scrying: Computer verliert 3 Leben" in str(l) for l in L) and len(g["seats"][1]["z"]["ex"]) >= 3
    and any("3 Karten aus dem Friedhof ins Exil (Zusatzkosten)" in str(l) for l in L), "Skeletal Scrying: X = 3", (l0 - g["seats"][1]["life"], L[-10:]))
 
 code, g = table()  # Version 231: Hindervines – nur der Angreifer mit +1/+1-Marke verursacht Schaden
