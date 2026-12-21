@@ -1,3 +1,5 @@
+^(.+): (.+) phas(?:en|t) aus \(bis zum nächsten Enttappen von (.+) nicht im Spiel\)\.$	$1: $2 phase(s) out (not on the battlefield until $3's next untap step).
+^(.+) von (.+) phas(?:en|t) wieder ein\.$	$1 of $2 phase(s) in.
 ^(.+): (.+) erhält ((?:\{[WUBRGC]\})+) \(Manapool: (.+)\)\.$	$1: $2 gets $3 (mana pool: $4).
 ^(.+): Spontanzauber und Hexereien in (.+)s Friedhof haben bis Zugende Flashback \(Kosten: ihre Manakosten\)\.$	$1: instant and sorcery cards in $2's graveyard have flashback until end of turn (cost: their mana cost).
 ^(.+) geht auf ein Abenteuer \(Exil\); die Kreatur kann später von dort gewirkt werden\.$	$1 goes on an adventure (exile); the creature can be cast from there later.

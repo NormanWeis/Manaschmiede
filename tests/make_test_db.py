@@ -108,6 +108,7 @@ CARDS = [
     ("Test Theorist", "{1}{U}{B}", "Legendary Creature — Vampire Detective", "Flying\nWhenever you surveil, put a +1/+1 counter on Test Theorist.", "UB", "2/2"),
     ("Test Doom", "{2}{U}{B}{R}", "Legendary Creature — Human Noble Villain", "Whenever you discard one or more land cards, each opponent loses 1 life.", "UBR", "4/4"),
     ("Test Awakener", "{5}{U}", "Artifact Creature — Construct", "Flying\nOther artifact creatures you control have flying.", "U", "4/4"),
+    ("Test Concealment", "{2}{W}{W}", "Instant", "Convoke\nAny number of target nonland permanents you control phase out. (Treat them and anything attached to them as though they don't exist until your next turn.)", "W", ""),
     ("Test Darkness", "{B}", "Instant", "Prevent all combat damage that would be dealt this turn.", "B", ""),
     ("Test Counterflux", "{U}{U}{R}", "Instant", "This spell can't be countered.\nCounter target spell you don't control.\nOverload {1}{U}{U}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")", "UR", ""),
     ("Test River Pull", "{U}{U}", "Instant", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nCounter target creature spell. If the gift was promised, instead counter target spell.", "U", ""),

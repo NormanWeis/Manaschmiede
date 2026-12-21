@@ -583,6 +583,21 @@ settle(g, code)
 L = logs(g, 30)
 ck(card(g, 1, "Test Ogre", "ex") is not None and card(g, 1, "Test Knight", "ex") is not None and len(g.get("returns") or []) == 2,
    "Eerie Interlude: Oger und Ritter weichen der Massenentfernung ins Exil aus", L[-8:])
+# Version 259: Clever Concealment – eigene bleibende Karten phasen vor einer Massenentfernung aus
+code, g = table()
+next(g["cards"][x] for x in g["seats"][1]["z"]["lib"] if g["cards"][x]["n"] == "Plains").update(n="Test Concealment", t="Instant", m="{2}{W}{W}")
+setup(g, 1, hand=["Test Concealment"], bf=["Plains", "Plains", "Plains", "Plains", "Test Ogre", "Test Knight"])
+card(g, 1, "Test Ogre")["cnt"] = 2
+setup(g, 0, hand=["Test Wrath"], bf=["Plains"] * 4)
+act(code, "play", id=card(g, 0, "Test Wrath", "hand")["id"], pay=[])
+settle(g, code)
+L = logs(g, 30)
+og_ = card(g, 1, "Test Ogre", "ex")
+ck(og_ is not None and og_.get("phased") and card(g, 1, "Test Knight", "ex") is not None, "Clever Concealment: Oger und Ritter phasen vor der Massenentfernung aus", L[-8:])
+with M.OT_LOCK:
+    M.ot_phase_in(g, 1)
+ck(card(g, 1, "Test Ogre", "bf") is not None and card(g, 1, "Test Ogre", "bf")["cnt"] == 2 and card(g, 1, "Test Knight", "bf") is not None,
+   "Phasing: beim Enttappen wieder im Spiel, Marken bleiben", logs(g, 4))
 # Version 251: Monarch wechselt durch Kampfschaden (Regel 724.2)
 code, g = table()
 setup(g, 1, bf=["Swamp"])
