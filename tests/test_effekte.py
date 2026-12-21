@@ -497,6 +497,14 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 260: Grip of Phyresis
+code, g = setup([])
+bl_ = new(g, 0, "Test Blade", "bf")
+st_ = plan_run(g, S_("Test Grip"), "Gain control of target Equipment, then create a 0/0 black Phyrexian Germ creature token and attach that Equipment to it.")
+gm_ = next((g["cards"][x] for x in Z(g, "bf") if "Germ" in g["cards"][x]["n"]), None)
+ck(st_ is not None and bl_["id"] in Z(g, "bf") and gm_ is not None and bl_.get("att") == gm_["id"],
+   "Grip of Phyresis: Test Blade gehört jetzt dem Computer und hängt am Keim", [g["log"][-1][2]])
+
 # ---- Version 258: Rituale – Mana in den Manapool, damit eine sonst zu teure Karte wirken
 code, g = setup(["Mountain"] * 2)
 r_ = new(g, 1, "Test Ritual", "hand")
