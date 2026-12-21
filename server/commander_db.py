@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 289: Effektsprache Stufe 189: Special Move (Foot Toss) – „Target creature you control deals damage equal to its power to any other target. Then sacrifice it.“: der Computer nutzt das nur, um einen Spieler zu besiegen oder eine deutlich wertvollere gegnerische Kreatur zu töten, und opfert danach die eigene Kreatur.
 Version 288: Effektsprache Stufe 188: Shatter the Source – „deals X damage to target creature, planeswalker, or battle“ (und „destroy/exile target creature, planeswalker, or battle“): Schlachten gibt es am Tisch nicht, der Computer zielt auf eine Kreatur oder einen Planeswalker.
 Version 287: Effektsprache Stufe 187: Rootcast Apprenticeship – „Create a token that's a copy of target token you control“ (Kopie des besten eigenen Spielsteins) und „Target player creates a 1/1 … creature token“ (der Computer erzeugt den Spielstein selbst).
 Version 286: Effektsprache Stufe 186: Road of Return – „Put your commander into your hand from the command zone“: der Computer nimmt seinen Commander auf die Hand, sobald dadurch Commander-Steuer gespart wird (von der Hand kostet er keine Steuer, Regel 903.8).
@@ -558,7 +559,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "288"
+APP_VERSION = "289"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7333,7 +7334,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 288)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 289)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8490,7 +8491,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='288';
+const PAGE_VERSION='289';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14927,6 +14928,8 @@ def ot_fx_counting(g, j, c, text):
     text = re.sub(r"(?i)\bThose creatures gain (\w+) until end of turn\.",  # Inspiring Call: die eben gezählten Kreaturen
                   lambda m_: f"Each creature you control with a +1/+1 counter on it gains {m_.group(1)} until end of turn."
                   if re.search(r"for each creature you control with a \+1/\+1 counter on it", text, re.I) else m_.group(0), text)
+    # ---- Version 289: Special Move (Foot Toss: eigene Kreatur wirft ihre Stärke als Schaden, danach opfern)
+    text = re.sub(r"(?i)\bTarget creature you control deals damage equal to its power to any other target\. Then sacrifice it\.", "Foot toss.", text)
     # ---- Version 288: Shatter the Source (Schlachten gibt es am Tisch nicht: Kreatur oder Planeswalker)
     text = re.sub(r"(?i)\b(deals \d+ damage to target) creature, planeswalker, or battle\b", r"\1 creature or planeswalker", text)
     text = re.sub(r"(?i)\b(destroy|exile) target creature, planeswalker, or battle\b", r"\1 target creature or planeswalker", text)
@@ -21041,6 +21044,43 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                         if wp_ and ot_wipe_hit(g["cards"][y], wp_["what"], g) and not ot_bot_has(g, g["cards"][y], "Indestructible"))
                 k = ot_draw(g, j, n) if n else 0
                 ot_touch(g, f"{src}: {nm} zieht {k} Karte{'n' if k != 1 else ''} (je zerstörte Kreatur).", j)
+            steps.append(f); continue
+        if q == "foot toss":  # Special Move (Version 289): Spieler besiegen oder eine wertvollere gegnerische Kreatur töten, dann die eigene opfern
+            def plan_ft():
+                mine_ = [y for y in ot_bot_creatures(g, j) if ot_bot_pt(g, y)[0] > 0]
+                best = None
+                for x in mine_:
+                    px = ot_bot_pt(g, x)[0]
+                    for k in opp:
+                        if g["seats"][k]["life"] <= px:
+                            return (x, None, k)
+                    foes = [y for y in ot_bot_foes(g, j, "creature") if ot_bot_pt(g, y)[1] <= px and not ot_bot_has(g, y, "Hexproof")
+                            and ot_bot_card_threat(g, y) > ot_bot_card_threat(g, x) + 2]
+                    if foes:
+                        y = max(foes, key=lambda y_: ot_bot_card_threat(g, y_))
+                        gain = ot_bot_card_threat(g, y) - ot_bot_card_threat(g, x)
+                        if best is None or gain > best[0]:
+                            best = (gain, x, y)
+                return (best[1], best[2], None) if best else None
+            if c.get("id") in z["hand"] and not plan_ft():
+                return None
+            def f():
+                pk = plan_ft()
+                if not pk:
+                    ot_touch(g, f"{src}: kein lohnendes Ziel mehr.", j)
+                    return
+                x, y, k = pk
+                px = ot_bot_pt(g, x)[0]
+                if k is not None:
+                    ot_lose(g["seats"][k], px)
+                    g["seats"][k]["dmg_turn"] = g["seats"][k].get("dmg_turn", 0) + px
+                    ot_touch(g, f"{src}: {x['n']} fügt {g['seats'][k]['name']} {px} Schaden zu, Leben {g['seats'][k]['life']}.", j)
+                else:
+                    ot_touch(g, f"{src}: {x['n']} fügt {y['n']} {px} Schaden zu.", j)
+                    s["bot_todo"] = {"spell": "", "target": y["id"], "act": "destroy", "name": src, "note": f"{px} Schaden, tödlich"}
+                if x["id"] in z["bf"]:
+                    ot_move(g, j, x, "bf", "gy")
+                    ot_touch(g, f"{src}: {nm} opfert {x['n']}.", j)
             steps.append(f); continue
         if q == "put your commander into your hand from the command zone":  # Road of Return (Version 286): spart die Commander-Steuer
             cmd_ = lambda: [g["cards"][x] for x in z["cz"] if g["cards"][x].get("cmd") and not g["cards"][x].get("comp")]

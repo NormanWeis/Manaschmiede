@@ -497,6 +497,17 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 289: Special Move (Foot Toss) – Spieler mit wenig Leben besiegen, eigene Kreatur opfern
+code, g = setup([])
+og_ = new(g, 1, "Test Ogre", "bf"); og_["etb"] = -5
+g["seats"][0]["life"] = 3
+st_ = plan_run(g, S_("Test Special"), "Target creature you control deals damage equal to its power to any other target. Then sacrifice it.")
+ck(st_ is not None and g["seats"][0]["life"] <= 0 and og_["id"] in Z(g, "gy"), "Special Move: Oger trifft den Spieler und wird geopfert", [g["seats"][0]["life"], g["log"][-2:]])
+code, g = setup([])
+new(g, 1, "Test Bear", "bf"); sp_ = new(g, 1, "Test Ogre", "hand")
+ck(M.ot_bot_fx_plan(g, 1, sp_, "Target creature you control deals damage equal to its power to any other target. Then sacrifice it.") is None,
+   "Special Move: ohne lohnendes Ziel opfert der Computer nichts")
+
 # ---- Version 288: Shatter the Source – Schaden an Kreatur, Planeswalker oder Schlacht
 code, g = setup([])
 gi_ = new(g, 0, "Test Giant", "bf")
