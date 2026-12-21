@@ -497,6 +497,14 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 263: Unfinished Business
+code, g = setup([])
+og_ = new(g, 1, "Test Ogre", "gy")
+bl_ = new(g, 1, "Test Blade", "gy")
+st_ = plan_run(g, S_("Test Business"), "Return target creature card from your graveyard to the battlefield, then return up to two target Aura and/or Equipment cards from your graveyard to the battlefield attached to that creature.")
+ck(st_ is not None and og_["id"] in Z(g, "bf") and bl_["id"] in Z(g, "bf") and bl_.get("att") == og_["id"],
+   "Unfinished Business: Oger zurück, Test Blade an ihm angelegt", [g["log"][-1][2]])
+
 # ---- Version 262: Storm of Souls
 code, g = setup([])
 cr_ = [new(g, 1, n_, "gy") for n_ in ("Test Bear", "Test Ogre", "Test Knight")]
