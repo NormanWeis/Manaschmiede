@@ -27,7 +27,7 @@ ME = "7465737465720000aaaa"  # gültige Kennung (hex)
 
 def act(op, **a):
     r = P("/api/ot_act", code=CODE, client=ME, op=op, args=json.dumps(a))
-    if r.get("error") and not r.get("wait"):
+    if r.get("error") and not r.get("wait") and "Partie läuft gerade nicht" not in r["error"]:  # nach Spielende: keine Rückfrage mehr offen
         note("tester", f"Eigene Aktion {op} abgelehnt: {r['error']}", a)
     return r
 
@@ -643,6 +643,10 @@ def check_bot(before, after):
         names = split_paid(paid, before, after, B)
         sources, bad, seen_tap = [], [], set()
         for pn in names:
+            mpo_ = re.fullmatch(r"(\d+) ([WUBRGC]) \(Pool\)", pn)
+            if mpo_:  # Mana aus dem Manapool (Rituale, Version 258/274)
+                sources += [(1, mpo_.group(2))] * int(mpo_.group(1))
+                continue
             cand = [c for c in list(bb.values()) + [x for x in all_after.values() if x["seat"] == B] if c["n"] == pn.replace("🗑 ", "")]
             c = cand[0] if cand else {"n": pn, "t": "", "id": "?"}
             if pn.startswith("🗑 ") or (not cand and after["seats"][B].get("conceded")):
