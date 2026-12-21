@@ -497,6 +497,15 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 285: Confluences – eigene Kreatur konspiriert; Goad nur im Mehrspieler
+code, g = setup([])
+og_ = new(g, 1, "Test Ogre", "bf"); new(g, 1, "Test Bear", "hand")
+st_ = plan_run(g, S_("Test Obscura"), "Target creature connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on that creature.)")
+ck(st_ is not None and "konspiriert" in g["log"][-1][2], "Obscura Confluence: eigene Kreatur konspiriert", g["log"][-1][2])
+code, g = setup([])
+new(g, 0, "Test Bear", "bf"); new(g, 0, "Test Ogre", "bf")
+ck(M.ot_bot_fx_plan(g, 1, S_("Test Maestros"), "Goad each creature target player controls.") is None, "Maestros Confluence: Goad im Zweikampf nicht")
+
 # ---- Version 284: Lorehold Charm – Artefakt (kein Spielstein) opfern, Artefakt zurückholen
 code, g = setup([])
 ri_ = new(g, 0, "Test Ring", "bf")

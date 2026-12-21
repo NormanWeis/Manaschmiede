@@ -1,3 +1,4 @@
+^(.+): (\d+) Kreaturen? von (.+) (?:sind|ist) gereizt \(Goad\) bis zum nächsten Zug von (.+)\.$	$1: $2 creature(s) of $3 goaded until $4's next turn.
 ^(.+): (.+) tappt alle Kreaturen von (.+) \((\d+)\)\.$	$1: $2 taps all creatures of $3 ($4).
 ^(.+): (\d+) Kreaturen? von (.+) füg(?:en|t) ihm (\d+) Schaden zu, Leben (-?\d+)\.$	$1: $2 creature(s) of $3 deal $4 damage to them, life $5.
 ^(.+) spielt ohne Begleiter\.$	$1 plays without a companion.
