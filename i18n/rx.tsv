@@ -1,3 +1,4 @@
+^(.+): (.+) sieht sich die obersten (\d+) Karten an; ins Spiel: (.+); (\d+) Karten? unter die Bibliothek\.$	$1: $2 looks at the top $3 cards; onto the battlefield: $4; $5 card(s) to the bottom of the library.
 ^(.+): (.+) zieht zu Beginn der Versorgungsphase des nächsten Zuges eine Karte\.$	$1: $2 draws a card at the beginning of the next turn's upkeep.
 ^(.+): (.+) manifestiert (\d+) Kreaturenkarten? aus dem Friedhof von (.+) \(verdeckt, je 2/2\)\.$	$1: $2 manifests $3 creature card(s) from $4's graveyard (face down, 2/2 each).
 ^(.+): (.+) und (.+) tauschen bis Zugende ihre Kreaturen \(alle enttappt, Eile\): (.+) erhält (.+); (.+) erhält (.+)\.$	$1: $2 and $3 exchange their creatures until end of turn (all untapped, haste): $4 gets $5; $6 gets $7.

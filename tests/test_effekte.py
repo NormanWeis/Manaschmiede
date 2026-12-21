@@ -497,6 +497,16 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 269: Deploy the Gatewatch
+code, g = setup([])
+wk_ = new(g, 1, "Test Walker", "lib"); ar_ = new(g, 1, "Test Archmage", "lib"); wk2_ = new(g, 1, "Test Walker", "lib")
+n0_ = len(Z(g, "lib"))
+st_ = plan_run(g, S_("Test Gatewatch"), "Look at the top seven cards of your library. Put up to two planeswalker cards from among them onto the battlefield. Put the rest on the bottom of your library in a random order.")
+ck(st_ is not None and ar_["id"] in Z(g, "bf") and sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Test Walker") == 1 and len(Z(g, "lib")) == n0_ - 2,
+   "Deploy the Gatewatch: Archmage und ein Test Walker (keine zweite Legende), Rest unter die Bibliothek", [g["log"][-1][2]])
+lw_ = next(x for x in (wk_, wk2_) if x["id"] in Z(g, "lib"))
+ck(Z(g, "lib").index(lw_["id"]) < 5, "Deploy the Gatewatch: der übrige Test Walker liegt jetzt unten in der Bibliothek", Z(g, "lib").index(lw_["id"]))
+
 # ---- Version 267: Portent – verzögert ziehen
 code, g = setup([])
 st_ = plan_run(g, S_("Test Portent"), "Look at the top three cards of target player's library, then put them back in any order. You may have that player shuffle.\nDraw a card at the beginning of the next turn's upkeep.")
