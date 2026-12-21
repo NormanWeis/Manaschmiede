@@ -497,6 +497,19 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 271: Schutz vor jeder Farbe
+code, g = setup([])
+og_ = new(g, 1, "Test Ogre", "bf")
+g["active"], g["phase"] = 1, "main1"
+st_ = plan_run(g, S_("Test Immunity"), "Target creature you control gains protection from each color until end of turn.")
+ck(st_ is not None and M.ot_prot_cols(g, og_) == set("WUBRG"), "Eldritch Immunity: Oger hat Schutz vor jeder Farbe", og_.get("eot"))
+be_ = new(g, 0, "Test Bear", "bf")
+ck(not M.ot_evade_ok(g, be_, og_) and M.ot_evade_ok(g, new(g, 0, "Test Golem", "bf"), og_), "Schutz: grüner Bär darf nicht blocken, farblose Artefaktkreatur schon")
+code, g = setup([])
+kn_ = new(g, 1, "Test Knight", "bf")
+st_ = plan_run(g, S_("Test Will"), "Creatures you control gain lifelink, indestructible, and protection from each color until end of turn.")
+ck(st_ is not None and M.ot_bot_has(g, kn_, "Lifelink") and M.ot_prot_cols(g, kn_) == set("WUBRG"), "Akroma's Will: Lebensverknüpfung, Unzerstörbar und Schutz", kn_.get("eot"))
+
 # ---- Version 270: Change of Plans – zwei Kreaturen konspirieren
 code, g = setup([])
 og_ = new(g, 1, "Test Ogre", "bf"); be_ = new(g, 1, "Test Bear", "bf")
