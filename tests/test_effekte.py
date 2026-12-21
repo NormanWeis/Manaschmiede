@@ -497,6 +497,19 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 277: Rakdos Charm – jede Kreatur schadet ihrem Beherrscher
+code, g = setup([])
+for n_ in ("Test Bear", "Test Ogre", "Test Knight"):
+    new(g, 0, n_, "bf")
+new(g, 1, "Test Bear", "bf")
+st_ = plan_run(g, S_("Test Rakdos"), "Each creature deals 1 damage to its controller.")
+ck(st_ is not None and g["seats"][0]["life"] == 37 and g["seats"][1]["life"] == 39, "Rakdos Charm: Mensch 3 Schaden, Computer 1 Schaden",
+   [g["seats"][0]["life"], g["seats"][1]["life"]])
+code, g = setup([])
+new(g, 1, "Test Bear", "bf"); new(g, 1, "Test Ogre", "bf"); new(g, 0, "Test Bear", "bf")
+rc_ = new(g, 1, "Test Bear", "hand")
+ck(M.ot_bot_fx_plan(g, 1, rc_, "Each creature deals 1 damage to its controller.") is None, "Rakdos Charm: nicht wirken, wenn der Computer mehr Kreaturen hat")
+
 # ---- Version 276: Return of the Wildspeaker – nur Nicht-Menschen
 code, g = setup([])
 og_ = new(g, 1, "Test Ogre", "bf"); kn_ = new(g, 1, "Test Knight", "bf")

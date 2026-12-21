@@ -1,3 +1,4 @@
+^(.+): (\d+) Kreaturen? von (.+) füg(?:en|t) ihm (\d+) Schaden zu, Leben (-?\d+)\.$	$1: $2 creature(s) of $3 deal $4 damage to them, life $5.
 ^(.+) spielt ohne Begleiter\.$	$1 plays without a companion.
 ^Karte „(.+)“ nicht gefunden\.$	Card “$1” not found.
 ^(.+) hat kein Begleiter-Schlüsselwort \(Companion\)\.$	$1 has no companion keyword.
