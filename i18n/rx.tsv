@@ -1,3 +1,5 @@
+^(.+?): (.+?) erzeugt ([0-9-]+) × Spielstein-Kopie von (.+?) \(greift an\) \(Regel 707\.2\)\.$	<n>: <n> creates <z> × token copy of <n> (attacking) (rule 707.2).
+^(.+?): (.+?) erzeugt ([0-9-]+) × Spielstein-Kopie von (.+?) \(Regel 707\.2\)\.$	<n>: <n> creates <z> × token copy of <n> (rule 707.2).
 ^(.+?): (.+?) erzeugt ([0-9-]+) × Token (.+?) \(greift an\)\.$	<n>: <n> creates <z> × <n> token (attacking).
 ^Endsegment: (.+?) von (.+?) wird geopfert\.$	End step: <n> of <n> is sacrificed.
 ^Endsegment: (.+?) von (.+?) wird ins Exil gelegt\.$	End step: <n> of <n> is exiled.

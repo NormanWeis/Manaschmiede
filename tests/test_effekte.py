@@ -554,6 +554,25 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 334: Kopien als Spielstein
+code, g = setup([])
+q_ = mk_(g, 1, "Test Spiegelmeister", "Legendary Creature — Human Wizard", "{U}", "", "bf", "2/2")
+b_ = mk_(g, 1, "Test Greif Q", "Creature — Griffin", "{W}", "Flying", "bf", "3/3")
+h_ = mk_(g, 0, "Test Drache Q", "Creature — Dragon", "{R}", "Flying", "bf", "6/6")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tk_ = lambda: [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["tok"]]
+tu_("Create a token that's a copy of this creature, except it isn't legendary.")
+ck(len(tk_()) == 1 and tk_()[0]["n"] == q_["n"] and "Legendary" not in tk_()[0]["t"], "Kopie ohne legendär", tk_())
+tu_("Create a token that's a copy of another target creature you control. That token gains haste. Sacrifice it at the beginning of the next end step.")
+k_ = tk_()[-1]
+ck(k_["n"] == "Test Greif Q" and M.ot_bot_has(g, k_, "Haste") and k_.get("exend") == "sac" and not b_.get("exend"), "Kopie mit Eile, am Ende geopfert", k_)
+tu_("Create a token that's a copy of that creature, except it's 1/1 and it's a Spirit in addition to its other types.", it=h_)
+k_ = tk_()[-1]
+ck(tuple(M.ot_bot_pt(g, k_)) == (1, 1) and "Spirit" in k_["t"] and M.ot_bot_has(g, k_, "Flying"), "Drachenkopie als 1/1-Geist mit Flugfähigkeit", (M.ot_bot_pt(g, k_), k_["t"]))
+
+
 # ---- Version 333: Spielsteine
 code, g = setup([])
 q_ = mk_(g, 1, "Test Präger", "Creature — Human", "{W}", "", "bf", "2/2")
