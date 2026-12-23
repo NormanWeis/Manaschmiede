@@ -1,3 +1,7 @@
+^(.+) zeigt (.+) von der Hand vor \(Zusatzkosten\)\.$	$1 reveals $2 from their hand (additional cost).
+^(.+) tappt (.+) \(Zusatzkosten\)\.$	$1 taps $2 (additional cost).
+^Zusatzkosten: eine passende andere Handkarte vorzeigen\.$	Additional cost: reveal another matching card from your hand.
+^Zusatzkosten: eine passende ungetappte eigene Kreatur tappen\.$	Additional cost: tap a matching untapped creature you control.
 ^(.+): der Spielstein (.+) von (.+) geht ins Exil und kommt nicht zurück \(Regel 111\.7\)\.$	$1: the token $2 of $3 is exiled and doesn't return (rule 111.7).
 ^(.+): (.+) geht ins Exil und kommt sofort getappt zurück aufs Spielfeld \(Regel 610\.3\)\.$	$1: $2 is exiled and immediately returns to the battlefield tapped (rule 610.3).
 ^(.+): (.+) holt (\d+) Verzauberungen aus dem Friedhof ins Spiel \((.+)\); Auren bleiben im Friedhof \(nicht umgesetzt\)\.$	$1: $2 returns $3 enchantments from the graveyard to the battlefield ($4); Auras stay in the graveyard (not implemented).

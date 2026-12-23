@@ -521,6 +521,41 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 308: Thunderherd Migration, New Blood (Zusatzkosten vorzeigen bzw. tappen), Transpose mit Rebound
+mt_ = "As an additional cost to cast this spell, reveal a Dinosaur card from your hand or pay {1}.\nSearch your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+code, g = setup(["Forest"] * 2)
+new(g, 1, "Forest", "lib")
+m_ = mk_(g, 1, "Test Migration", "Sorcery", "{1}{G}", mt_, "hand")
+ck(M.ot_bot_zus(g, 1, m_, mt_) is None, "Thunderherd Migration: ohne Dinosaurier wartet der Computer")
+d_ = mk_(g, 1, "Test Dino", "Creature — Dinosaur", "{6}{G}{G}", "", "hand", "7/7")
+ck(M.ot_bot_zus(g, 1, m_, mt_) == {"rev": d_["id"]}, "Thunderherd Migration: Dinosaurier vorzeigen")
+run(g, code)
+ck(any("zeigt Test Dino von der Hand vor" in l_[2] for l_ in g["log"]) and d_["id"] in Z(g, "hand") + Z(g, "bf"), "Thunderherd Migration: Karte bleibt auf der Hand", [l_[2] for l_ in g["log"][-6:]])
+nb_ = "As an additional cost to cast this spell, tap an untapped Vampire you control.\nGain control of target creature. Change the text of that creature by replacing all instances of one creature type with Vampire."
+code, g = setup(["Swamp"] * 4)
+n_ = mk_(g, 1, "Test Blood", "Sorcery", "{2}{B}{B}", nb_, "hand")
+v_ = mk_(g, 1, "Test Vampir", "Creature — Vampire", "{1}{B}", "", "bf", "2/2"); y_ = mk_(g, 0, "Test Opfer", "Creature — Giant", "{5}{G}", "", "bf", "6/6")
+ck(M.ot_bot_zus(g, 1, n_, nb_) == {"tapc": v_["id"]}, "New Blood: Vampir wird getappt")
+v_["tap"] = True
+ck(M.ot_bot_zus(g, 1, n_, nb_) is None, "New Blood: ohne ungetappten Vampir nicht")
+ck(M.ot_zus_check(g, 1, n_, {"tapc": v_["id"]}, nb_).get("error"), "New Blood: getappter Vampir wird abgelehnt")
+v_["tap"] = False
+run(g, code)
+ck(y_["id"] in Z(g, "bf"), "New Blood: der Computer übernimmt die Kreatur", [l_[2] for l_ in g["log"][-6:]])
+tr_ = 'You lose 1 life. If this spell was cast from your hand, create a 0/1 black Wizard creature token with "Whenever you cast a noncreature spell, this token deals 1 damage to each opponent."'
+for reb_, soll_ in ((False, 1), (True, 0)):
+    code, g = setup([])
+    x_ = mk_(g, 1, "Test Transpose", "Instant", "{B}", tr_, "ex")
+    with M.OT_LOCK:
+        M.ot_bot_effect(g, 1, x_, tr_, {"zone": "ex" if reb_ else "hand"})
+    ck(sum(1 for i_ in Z(g, "bf") if "Wizard" in g["cards"][i_]["n"]) == soll_, f"Transpose: {'aus dem Exil ohne' if reb_ else 'aus der Hand mit'} Spielstein", g["log"][-1][2])
+code, g = setup(["Island"] * 3)
+plan_run(g, S_("Test Circle"), 'Create a 0/1 black Wizard creature token with "Whenever you cast a noncreature spell, this token deals 1 damage to each opponent."')
+q_ = mk_(g, 1, "Test Zauber", "Sorcery", "{1}{U}", "Draw a card.", "hand")
+run(g, code)
+ck(g["seats"][0]["life"] == 39, "Zauberer-Spielstein: 1 Schaden beim Nicht-Kreatur-Zauber", [l_[2] for l_ in g["log"][-6:]])
+
+
 # ---- Version 307: Eldrazi Confluence, Circle of Power
 code, g = setup([])
 t_ = mk_(g, 0, "Test Spielstein", "Token Creature — Beast", "", "", "bf", "5/5"); t_["tok"] = True
