@@ -554,6 +554,38 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 357: Sätze für mehrere Spieler, Opfer, Marken entfernen, Wirken aus dem Friedhof
+code, g = setup([("Test Berg 357", "Basic Land — Mountain")] if False else [])
+q_ = mk_(g, 1, "Test Vielredner", "Creature — Human", "{U}", "", "bf", "2/2")
+b_ = mk_(g, 1, "Test Freund V357", "Creature — Elf", "{G}", "", "bf", "3/3")
+for i_ in range(3):
+    mk_(g, 1, "Mountain", "Basic Land — Mountain", "", "", "bf")
+for k_ in (0, 1):
+    for i_ in range(12):
+        mk_(g, k_, f"Test Vorrat 357 {k_} {i_}", "Creature — Elf", "{2}{G}", "", "lib", "1/1")
+x_ = mk_(g, 1, "Test Blitz 357", "Instant", "{R}", "Test Blitz 357 deals 3 damage to any target.", "gy")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+h0_, h1_ = len(H(g, "hand")), len(Z(g, "hand"))
+tu_("Draw a card. Each opponent attacking that player does the same.", atkp={"from": 0, "to": 1, "atk": []})
+ck((len(H(g, "hand")) - h0_, len(Z(g, "hand")) - h1_) == (1, 1), "Fluch: Angreifer zieht ebenfalls", (len(H(g, "hand")) - h0_, len(Z(g, "hand")) - h1_))
+tu_("Exile the top card of your library.")
+q_["cnt"] = 3
+tu_("Remove two +1/+1 counters from this creature.")
+ck(q_["cnt"] == 1, "zwei Marken entfernt", q_["cnt"])
+tu_("Sacrifice another creature.")
+ck(b_["id"] in Z(g, "gy") and q_["id"] in Z(g, "bf"), "andere Kreatur geopfert")
+tu_("Cast target instant or sorcery card from your graveyard.")
+ck(sum(g["cards"][y_]["tap"] for y_ in Z(g, "bf") if g["cards"][y_]["n"] == "Mountain") == 1 and x_["id"] in Z(g, "ex"), "Zauber aus dem Friedhof bezahlt und danach im Exil",
+   [g["cards"][y_]["tap"] for y_ in Z(g, "bf")])
+l0_, l1_ = g["seats"][0]["life"], g["seats"][1]["life"]
+tu_("Each player reveals the top card of their library, loses life equal to that card's mana value, then puts it into their hand.")
+ck(g["seats"][1]["life"] == l1_ - 3 and g["seats"][0]["life"] == l0_ - 3, "aufgedeckte Karte kostet Leben", (g["seats"][0]["life"] - l0_, g["seats"][1]["life"] - l1_))
+tu_("Investigate two times.")
+ck(sum("Clue" in g["cards"][y_]["n"] for y_ in Z(g, "bf")) == 2, "zweimal ermitteln")
+
+
 # ---- Version 356: Spielsteine mit eigenen Fähigkeiten, Rollen
 code, g = setup([])
 q_ = mk_(g, 1, "Test Tokenmacher", "Creature — Human", "{U}", "", "bf", "2/2")

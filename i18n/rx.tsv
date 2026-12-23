@@ -1,3 +1,13 @@
+^(.+?): (.+?) darf: „(.+?)“ – bitte selbst ausführen\.$	<n>: <n> may: "<l>" – please do it yourself.
+^(.+?): ([0-9-]+) Marke von (.+?) entfernt\.$	<n>: <z> counter removed from <n>.
+^(.+?): ([0-9-]+) Marken von (.+?) entfernt\.$	<n>: <z> counters removed from <n>.
+^(.+?): Kosten (.+?) bezahlt mit (.+?)\.$	<n>: cost <l> paid with <l>.
+^(.+?): (.+?) kommt aus der Kommandozone ins Spiel\.$	<n>: <n> enters from the command zone.
+^(.+?): eine Karte kommt verdeckt als 2/2 zurück\.$	<n>: a card returns face down as a 2/2.
+^(.+?): (.+?) schickt eine Karte eigener Wahl ins Exil – bitte selbst ausführen\.$	<n>: <n> exiles a card of their choice – please do it yourself.
+^(.+?): (.+?) schickt (.+?) ins Exil\.$	<n>: <n> exiles <n>.
+^(.+?): (.+?) erhält (.+?)\.$	<n>: <n> gets <l>.
+^(.+?): (.+?) deckt (.+?) auf, verliert ([0-9-]+) Leben und nimmt die Karte auf die Hand\.$	<n>: <n> reveals <n>, loses <z> life and puts the card into their hand.
 ^(.+?): (.+?) erzeugt ([0-9-]+) × Token (.+?) an (.+?)\.$	<n>: <n> creates <z> × token <n> attached to <n>.
 ^(.+?): (.+?) greift an, wenn möglich\.$	<n>: <l> attacks if able.
 ^(.+?): (.+?) greifen an, wenn möglich\.$	<n>: <l> attack if able.
