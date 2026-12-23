@@ -554,6 +554,41 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 378: Bedingungen, unter denen ein Land getappt ins Spiel kommt
+code, g = setup([])
+def tapp378(text_, bf_=(), hand_=(), life_=40, runde_=5):
+    s_ = g["seats"][1]
+    for z_ in ("bf", "hand"):
+        s_["z"][z_][:] = []
+    s_["life"] = life_
+    g["turn"] = runde_
+    for i_, (t_, m_) in enumerate(bf_):
+        mk_(g, 1, f"Test Feld {i_} 378", t_, m_, "", "bf", "2/2" if "Creature" in t_ else "")
+    for i_, t_ in enumerate(hand_):
+        mk_(g, 1, f"Test Hand {i_} 378", t_, "{1}", "", "hand", "2/2")
+    tapp378.n += 1
+    c_ = mk_(g, 1, f"Test Land {tapp378.n} 378", "Land", "", text_, "bf", "")
+    with M.OT_LOCK:
+        return M.ot_land_tapped(g, 1, c_)[0]
+tapp378.n = 0
+u_ = "This land enters tapped unless you control "
+ins_ = ("Land — Island Swamp", "")
+for text_, nein_, ja_ in (
+        (u_ + "three or more other Islands.", {"bf_": [ins_]}, {"bf_": [ins_] * 3}),
+        (u_ + "a basic land.", {"bf_": [ins_]}, {"bf_": [("Basic Land — Forest", "")]}),
+        (u_ + "a legendary creature.", {"bf_": [("Creature — Elf", "{G}")]}, {"bf_": [("Legendary Creature — Elf", "{R}")]}),
+        (u_ + "a legendary green creature.", {"bf_": [("Legendary Creature — Elf", "{R}")]}, {"bf_": [("Legendary Creature — Elf", "{G}")]}),
+        (u_ + "a planeswalker.", {}, {"bf_": [("Legendary Planeswalker — Jace", "{U}")]}),
+        (u_ + "a Mount or Vehicle.", {}, {"bf_": [("Artifact — Vehicle", "{2}")]}),
+        ("This land enters tapped unless a player has 13 or less life.", {}, {"life_": 13}),
+        ("This land enters tapped unless it's your first, second, or third turn of the game.", {"runde_": 4}, {"runde_": 3}),
+        ("As this land enters, you may reveal a Goblin card from your hand. If you don't, this land enters tapped.", {"hand_": ["Creature — Elf"]}, {"hand_": ["Creature — Goblin"]}),
+        ("As this land enters, you may reveal a Dragon card from your hand. This land enters tapped unless you revealed a Dragon card this way or you control a Dragon.", {}, {"bf_": [("Creature — Dragon", "{5}")]})):
+    ck(tapp378(text_, **nein_) and not tapp378(text_, **ja_), "Land getappt: " + text_[18:70])
+ck(tapp378("This land enters tapped unless you have two or more opponents."), "Bond-Land mit nur einem Gegner getappt")
+ck(tapp378("This land enters tapped unless your opponents control eight or more lands."), "Turbulent-Land getappt")
+
+
 # ---- Version 377: Karten aus dem Exil nur dann mit Mana beliebiger Farbe, wenn der Text es erlaubt; Brainstorm-Bilanz
 code, g = setup(["Mountain"] * 6)
 g["active"] = 1

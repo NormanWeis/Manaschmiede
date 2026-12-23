@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 378: Fehler behoben: Rund 75 Länder kamen immer ungetappt ins Spiel, weil ihre Bedingung unbekannt war (Mystic Sanctuary, Minas Tirith, Rivendell, Luxury Suite, Auntie's Hovel …). Mystic Sanctuary löste dadurch auch zu Unrecht aus.
 Version 377: Fehler behoben: Der Computer bezahlte Karten, die er aus dem Exil spielen durfte (Laelia, Moonstone), mit Mana beliebiger Farbe, auch wenn der Kartentext das nicht erlaubt.
 Version 376: Rund 65 weitere Karten mit eigener Fassung ihres Auslösers (Curse of Unbinding, Jhoira, Gríma, Smuggler's Share, Cataclysmic Gearhulk, Dark Depths …); eine tödlich verletzte Kreatur stirbt jetzt, bevor ein Auslöser sie stehlen kann (Regel 704.3).
 Version 375: Weitere rund 40 Karten mit eigenem Auslöser (Faerie Artisans, Yedora, The Rani, Green Slime, Hullbreaker Horror …) sowie Spell Snuff, Abstruse Interference, Rites of Refusal, Eventide's Shadow und Calamity of the Titans.
@@ -650,7 +651,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "377"
+APP_VERSION = "378"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7425,7 +7426,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 377)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 378)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8585,7 +8586,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='377';
+const PAGE_VERSION='378';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -31661,6 +31662,28 @@ def ot_phase_triggers(g, i, rx):
                     ot_fx_if(g, i, p, m.group(1), {"player": i})
 
 
+def ot_land_bed(g, i, c, cond):
+    """Version 378: Bedingung hinter „enters tapped unless you control …“ -> True/False, None = unbekannt."""
+    ys = [g["cards"][x] for x in g["seats"][i]["z"]["bf"] if x != c["id"] and not g["cards"][x]["fd"]]
+    m = re.fullmatch(r"three or more other (Plains|Islands|Swamps|Mountains|Forests)", cond)
+    if m:
+        ty = m.group(1) if m.group(1) == "Plains" else m.group(1)[:-1]
+        return sum(1 for y in ys if otland_type(ot_front(y["t"])) and re.search(r"\b" + ty + r"\b", ot_front(y["t"]))) >= 3
+    if cond == "a basic land":
+        return any("Basic" in ot_front(y["t"]) for y in ys)
+    if cond == "a planeswalker":
+        return any("Planeswalker" in ot_front(y["t"]) for y in ys)
+    if cond == "a Mount or Vehicle":
+        return any(re.search(r"\b(Mount|Vehicle)\b", ot_front(y["t"])) for y in ys)
+    farbe = lambda y: set(re.findall(r"[WUBRG]", ot_front(y.get("m") or "")))
+    m = re.fullmatch(r"a legendary (green )?creature", cond)
+    if m:
+        return any("Legendary" in ot_front(y["t"]) and "Creature" in ot_front(y["t"]) and (not m.group(1) or "G" in farbe(y)) for y in ys)
+    if cond == "a white, blue, or black permanent":
+        return any(farbe(y) & set("WUB") for y in ys)
+    return None
+
+
 def ot_land_tapped(g, i, c):
     """Kommt das Land c (gerade auf das Spielfeld von Spieler i gelegt) getappt ins Spiel? -> (getappt, Hinweis).
     Erkennt „enters tapped“ ohne Bedingung und die üblichen Bedingungen (unless you control …, Snarls, Schockländer).
@@ -31679,12 +31702,32 @@ def ot_land_tapped(g, i, c):
             ok = len(lands) <= 2
         elif cond.startswith("two or more other lands"):
             ok = len(lands) >= 2
-        elif re.fullmatch(r"an? [A-Z]\w+(,? or an? [A-Z]\w+)*", cond):
+        elif cond != "a Mount or Vehicle" and re.fullmatch(r"an? [A-Z]\w+(,? or an? [A-Z]\w+)*", cond):
             types = re.findall(r"an? ([A-Z]\w+)", cond)
             ok = any(ty in x["t"] for x in lands for ty in types)
         else:
-            return False, ""
+            ok = ot_land_bed(g, i, c, cond)
+            if ok is None:
+                return False, ""
         return not ok, ""
+    m = re.search(r"enters(?: the battlefield)? tapped unless (a player has|you have|your opponents control|it's your) ([^.]+)\.", t)
+    if m:  # Version 378: Bedingungen über Leben, Gegner und Zugzahl
+        art, rest = m.groups()
+        dabei = [k for k, x in enumerate(g["seats"]) if not x["conceded"]]
+        if art == "a player has" and (mz := re.match(r"(\d+) or less life", rest)):
+            return not any(g["seats"][k]["life"] <= int(mz.group(1)) for k in dabei), ""
+        if art == "you have" and rest == "two or more opponents":
+            return len([k for k in dabei if k != i]) < 2, ""
+        if art == "your opponents control" and rest == "eight or more lands":
+            return sum(1 for k in dabei if k != i for x in g["seats"][k]["z"]["bf"] if otland_type(ot_front(g["cards"][x]["t"]))) < 8, ""
+        if art == "it's your" and rest.startswith("first, second, or third turn"):
+            return int(g.get("turn") or 1) > 3, ""
+        return False, ""
+    m = re.search(r"you may (?:reveal an? (\w+) card from your hand|behold an? (\w+))\. (?:If you don't, [^.]*enters(?: the battlefield)? tapped|This land enters tapped unless you revealed an? \w+ card this way or you control an? \w+)", t)
+    if m:  # Version 378: eine Karte des Typs vorzeigen (Lorwyn-Länder, Temple of the Dragon Queen)
+        ty = m.group(1) or m.group(2)
+        orte = list(s["z"]["hand"]) + (list(s["z"]["bf"]) if m.group(2) or "or you control" in t else [])
+        return not any(re.search(r"\b" + ty + r"\b", ot_front(g["cards"][x]["t"])) for x in orte if x != c["id"]), ""
     m = re.search(r"you may reveal an? (\w+) or (?:an? )?(\w+) card from your hand\. If you don't, [^.]*enters(?: the battlefield)? tapped", t)
     if m:
         return not any(m.group(1) in g["cards"][x]["t"] or m.group(2) in g["cards"][x]["t"] for x in s["z"]["hand"]), ""
