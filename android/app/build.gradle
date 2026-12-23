@@ -10,8 +10,8 @@ android {
         applicationId "de.commanderdb.app"
         minSdk 24
         targetSdk 34
-        versionCode 365
-        versionName "365"
+        versionCode 366
+        versionName "366"
     }
 
     // Optional signierte Release-Version: Schlüssel über Umgebungsvariablen (siehe README-Android.md)

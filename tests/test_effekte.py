@@ -554,6 +554,20 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 366: englische Muster setzen die Werte ein (keine Platzhalter wie <n>)
+rx_en = [l_.split("\t") for l_ in open(os.path.join(ROOT, "i18n", "rx.tsv"), encoding="utf-8").read().split("\n") if "\t" in l_]
+ph_ = [x_[1] for x_ in rx_en if re.search(r"<[a-z]>", x_[1])]
+ck(len(rx_en) > 1000 and not ph_, "englische Muster ohne Platzhalter", ph_[:3])
+gr_ = [x_[1] for x_ in rx_en if max([int(n_) for n_ in re.findall(r"[$]([0-9])", x_[1])] + [0]) > re.compile(x_[0]).groups]
+ck(not gr_, "englische Muster nutzen nur vorhandene Gruppen", gr_[:3])
+def en_(t_):
+    for k_, v_ in rx_en:
+        m_ = re.search(k_, t_)
+        if m_:
+            return re.sub(r"[$]([0-9])", lambda x_: m_.group(int(x_.group(1))), v_)
+ck(en_("{3} zahlen") == "pay {3}" and en_("✪ Anna: 2 Erfahrungsmarken.") == "✪ Anna: 2 experience counters.", "Beispiele auf Englisch", (en_("{3} zahlen"), en_("✪ Anna: 2 Erfahrungsmarken.")))
+
+
 # ---- Version 365: erst sterben, dann Auslöser des Kampfschadens
 def kampf_(text_, pt_, kw_=""):
     code, g = setup([])

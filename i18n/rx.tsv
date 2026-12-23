@@ -1,207 +1,207 @@
-^(.+?) nimmt (.+?) als Kosten auf die Hand zurück\.$	<n> returns <n> to hand as a cost.
-^(.+?) hat schon ([0-9-]+) Spielsteine: Weitere erzeugt der Tisch in diesem Zug nicht\.$	<n> already has <z> tokens: the table won't create any more this turn.
-^(.+?) aktiviert (.+?): (.+?)$	<n> activates <n>: <l>
-^(.+?) wirkt (.+?): (.+?) ins Exil statt der Manakosten\.$	<n> casts <n>: <n> exiled instead of paying the mana cost.
-^(.+?) wirkt (.+?): (.+?) ins Exil statt der Manakosten, ([0-9-]+) Leben\.$	<n> casts <n>: <n> exiled instead of paying the mana cost, <z> life.
-^(.+?): Zauber oder Fähigkeit wird neutralisiert – bitte selbst zurücknehmen\.$	<n>: the spell or ability is countered – please undo it yourself.
+^(.+?) nimmt (.+?) als Kosten auf die Hand zurück\.$	$1 returns $2 to hand as a cost.
+^(.+?) hat schon ([0-9-]+) Spielsteine: Weitere erzeugt der Tisch in diesem Zug nicht\.$	$1 already has $2 tokens: the table won't create any more this turn.
+^(.+?) aktiviert (.+?): (.+?)$	$1 activates $2: $3
+^(.+?) wirkt (.+?): (.+?) ins Exil statt der Manakosten\.$	$1 casts $2: $3 exiled instead of paying the mana cost.
+^(.+?) wirkt (.+?): (.+?) ins Exil statt der Manakosten, ([0-9-]+) Leben\.$	$1 casts $2: $3 exiled instead of paying the mana cost, $4 life.
+^(.+?): Zauber oder Fähigkeit wird neutralisiert – bitte selbst zurücknehmen\.$	$1: the spell or ability is countered – please undo it yourself.
 ^Der Gegenzauber ist nicht mehr möglich\.$	The counterspell is no longer possible.
-^(.+?): Das Ziel ist nicht mehr auf dem Stapel\.$	<n>: The target is no longer on the stack.
-^(.+?): (.+?) wird neutralisiert, wenn (.+?) nicht (.+?) zahlt\.$	<n>: <n> is countered unless <n> pays <l>.
-^(.+?): (.+?) zahlt (.+?), (.+?) bleibt auf dem Stapel\.$	<n>: <n> pays <l>, <n> stays on the stack.
-^(.+?): (.+?) neutralisiert (.+?)\.$	<n>: <n> counters <n>.
-^(.+?) geht auf die Hand des Besitzers zurück\.$	<n> returns to its owner's hand.
-^(.+?) kommt oben auf die Bibliothek des Besitzers\.$	<n> is put on top of its owner's library.
-^(.+?) kommt unter die Bibliothek des Besitzers\.$	<n> is put on the bottom of its owner's library.
-^(.+?) kommt unter die Kontrolle von (.+?)\.$	<n> comes under the control of <n>.
-^(.+?): (.+?) verzichtet auf ([0-9-]+) farbloses Mana in der nächsten Hauptphase \(führt der Tisch nicht\)\.$	<n>: <n> forgoes <z> colorless mana in the next main phase (not tracked by the table).
-^(.+?): alle Karten namens (.+?) von (.+?) gehen ins Exil, die Bibliothek wird gemischt\.$	<n>: all cards named <n> owned by <n> are exiled and the library is shuffled.
+^(.+?): Das Ziel ist nicht mehr auf dem Stapel\.$	$1: The target is no longer on the stack.
+^(.+?): (.+?) wird neutralisiert, wenn (.+?) nicht (.+?) zahlt\.$	$1: $2 is countered unless $3 pays $4.
+^(.+?): (.+?) zahlt (.+?), (.+?) bleibt auf dem Stapel\.$	$1: $2 pays $3, $4 stays on the stack.
+^(.+?): (.+?) neutralisiert (.+?)\.$	$1: $2 counters $3.
+^(.+?) geht auf die Hand des Besitzers zurück\.$	$1 returns to its owner's hand.
+^(.+?) kommt oben auf die Bibliothek des Besitzers\.$	$1 is put on top of its owner's library.
+^(.+?) kommt unter die Bibliothek des Besitzers\.$	$1 is put on the bottom of its owner's library.
+^(.+?) kommt unter die Kontrolle von (.+?)\.$	$1 comes under the control of $2.
+^(.+?): (.+?) verzichtet auf ([0-9-]+) farbloses Mana in der nächsten Hauptphase \(führt der Tisch nicht\)\.$	$1: $2 forgoes $3 colorless mana in the next main phase (not tracked by the table).
+^(.+?): alle Karten namens (.+?) von (.+?) gehen ins Exil, die Bibliothek wird gemischt\.$	$1: all cards named $2 owned by $3 are exiled and the library is shuffled.
 ^Erst die Frage beantworten: Der Zauber wird neutralisiert, wenn du nicht zahlst\.$	Answer the question first: the spell is countered unless you pay.
-^(.+?) zahlen$	pay <l>
-^(.+?): Zeitreise – (.+?) hat jetzt ([0-9-]+) Zeitmarke\.$	<n>: time travel – <n> now has <z> time counter.
-^(.+?): Zeitreise – (.+?) hat jetzt ([0-9-]+) Zeitmarken\.$	<n>: time travel – <n> now has <z> time counters.
-^(.+?): (.+?) wird verdeckt und ist nur noch eine 2/2-Kreatur \(Regel 708\.2\)\.$	<n>: <n> is turned face down and is now just a 2/2 creature (rule 708.2).
-^(.+?): ([0-9-]+) Marken entfernt\.$	<n>: <z> counters removed.
-^(.+?): (.+?) zieht ([0-9-]+) Karten und verliert ([0-9-]+) Leben\.$	<n>: <n> draws <z> cards and loses <z> life.
-^(.+?): (.+?) deckt auf: (.+?)\.$	<n>: <n> reveals: <l>.
-^(.+?): Die Gegner wählen (.+?) \(angenommen: jeweils die schwächste Karte\)\.$	<n>: The opponents choose <l> (assumed: the weakest card each time).
-^(.+?): Wurf ([0-9-]+) \+ ([0-9-]+) = ([0-9-]+)\.$	<n>: roll <z> + <z> = <z>.
-^(.+?): (.+?) kommt unter die Kontrolle von (.+?)\.$	<n>: <l> comes under the control of <n>.
-^(.+?): gilt bis Zugende – (.+?)$	<n>: applies until end of turn – <l>
-^(.+?): Der Tausch würde sich nicht lohnen\.$	<n>: The exchange would not be worthwhile.
-^(.+?): (.+?) und (.+?) tauschen die Kontrolle\.$	<n>: <n> and <n> exchange control.
-^(.+?): (.+?) deckt (.+?) auf\.$	<n>: <n> reveals <n>.
-^(.+?): (.+?) enttappt\.$	<n>: <n> untapped.
-^(.+?): (.+?) getappt\.$	<n>: <n> tapped.
-^(.+?): (.+?) darf: „(.+?)“ – bitte selbst ausführen\.$	<n>: <n> may: "<l>" – please do it yourself.
-^(.+?): ([0-9-]+) Marke von (.+?) entfernt\.$	<n>: <z> counter removed from <n>.
-^(.+?): ([0-9-]+) Marken von (.+?) entfernt\.$	<n>: <z> counters removed from <n>.
-^(.+?): Kosten (.+?) bezahlt mit (.+?)\.$	<n>: cost <l> paid with <l>.
-^(.+?): (.+?) kommt aus der Kommandozone ins Spiel\.$	<n>: <n> enters from the command zone.
-^(.+?): eine Karte kommt verdeckt als 2/2 zurück\.$	<n>: a card returns face down as a 2/2.
-^(.+?): (.+?) schickt eine Karte eigener Wahl ins Exil – bitte selbst ausführen\.$	<n>: <n> exiles a card of their choice – please do it yourself.
-^(.+?): (.+?) schickt (.+?) ins Exil\.$	<n>: <n> exiles <n>.
-^(.+?): (.+?) erhält (.+?)\.$	<n>: <n> gets <l>.
-^(.+?): (.+?) deckt (.+?) auf, verliert ([0-9-]+) Leben und nimmt die Karte auf die Hand\.$	<n>: <n> reveals <n>, loses <z> life and puts the card into their hand.
-^(.+?): (.+?) erzeugt ([0-9-]+) × Token (.+?) an (.+?)\.$	<n>: <n> creates <z> × token <n> attached to <n>.
-^(.+?): (.+?) greift an, wenn möglich\.$	<n>: <l> attacks if able.
-^(.+?): (.+?) greifen an, wenn möglich\.$	<n>: <l> attack if able.
-^(.+?): (.+?) erhält (.+?) bis Zugende\.$	<n>: <l> gains <l> until end of turn.
-^(.+?): (.+?) erhalten (.+?) bis Zugende\.$	<n>: <l> gain <l> until end of turn.
-^(.+?) kommt als ([0-9-]+)\. Karte von oben in die Bibliothek\.$	<n> goes into the library as card <z> from the top.
-^(.+?) wird in die Bibliothek gemischt\.$	<n> is shuffled into the library.
-^(.+?): (.+?) gewinnt die Partie \(Regel 104\.2b\)\.$	<n>: <n> wins the game (rule 104.2b).
-^(.+?): (.+?) erhält eine Marke \((.+?)\)\.$	<n>: <n> gets a counter (<l>).
-^(.+?): gewählt ist (.+?)\.$	<n>: <n> is chosen.
-^(.+?): Münzwurf – (.+?) \(Regel 705\)\.$	<n>: coin flip – <l> (rule 705).
-^(.+?): (.+?) würfelt mit W([0-9-]+): (.+?) \(Regel 706\)\.$	<n>: <n> rolls a d<z>: <l> (rule 706).
-^(.+?): (.+?) dringt in den Dungeon „(.+?)“ vor, Raum „(.+?)“\.$	<n>: <n> ventures into the dungeon "<n>", room "<n>".
-^(.+?) schließt den Dungeon „(.+?)“ ab \(([0-9-]+)\)\.$	<n> completes the dungeon "<n>" (<z>).
-^(.+?): 🏰 (.+?) übernimmt die Initiative\.$	<n>: 🏰 <n> takes the initiative.
-^(.+?): Bitte selbst in die Unterstadt \(Undercity\) vordringen\.$	<n>: Please venture into the Undercity yourself.
-^(.+?): (.+?) hat die Wahl\.$	<n>: <n> has the choice.
-^(.+?): (.+?) wählt „(.+?)“\.$	<n>: <n> chooses "<l>".
-^(.+?) wirft (.+?) ab\.$	<n> discards <n>.
-^Zahlen: (.+?)$	Pay: <l>
-^(.+?): (.+?) wird wieder auf die Vorderseite gedreht\.$	<n>: <n> is turned back to its front face.
-^(.+?): (.+?) verwandelt sich in (.+?)\.$	<n>: <n> transforms into <n>.
-^(.+?): (.+?) wird bis Zugende eine Kopie von (.+?) \(Regel 707\)\.$	<n>: <n> becomes a copy of <n> until end of turn (rule 707).
-^(.+?): (.+?) wird eine Kopie von (.+?) \(Regel 707\)\.$	<n>: <n> becomes a copy of <n> (rule 707).
-^(.+?): Kopie mit unbekannter Ausnahme – bitte selbst ausführen\.$	<n>: copy with an unknown exception – please do it yourself.
-^(.+?): (.+?) – bis Zugende (.+?)\.$	<n>: <l> – until end of turn <l>.
-^(.+?): (.+?) – (.+?)Kreatur (.+?)\.$	<n>: <l> – <l>creature <l>.
-^(.+?): (.+?) – neuer Typ (.+?)\.$	<n>: <l> – new type <l>.
-^(.+?) ist vorbereitet: eine Kopie von (.+?) darf gewirkt werden\.$	<n> is prepared: a copy of <n> may be cast.
-^(.+?) wirkt für (.+?) eine Kopie von (.+?) \((.+?) ist nicht mehr vorbereitet\)\.$	<n> casts a copy of <n> for <l> (<n> is no longer prepared).
-^(.+?): (.+?) nimmt (.+?) auf die Hand\.$	<n>: <n> puts <l> into their hand.
-^(.+?): (.+?) zahlt (.+?)\.$	<n>: <n> pays <l>.
-^(.+?): (.+?) zahlt ([0-9-]+) Leben, Leben ([0-9-]+)\.$	<n>: <n> pays <z> life, life <z>.
-^(.+?): (.+?) zahlt nicht \((.+?)\)\. Wer zahlen möchte, nimmt die Wirkung nach Absprache zurück\.$	<n>: <n> does not pay (<l>). If you want to pay, undo the effect by agreement.
-^(.+?): ([0-9-]+) Marke auf (.+?) verschoben\.$	<n>: <z> counter moved onto <n>.
-^(.+?): ([0-9-]+) Marken auf (.+?) verschoben\.$	<n>: <z> counters moved onto <n>.
-^(.+?): (.+?) tappt (.+?)\.$	<n>: <n> taps <l>.
-^(.+?): ([0-9-]+) Karte von (.+?) in die Bibliothek gemischt\.$	<n>: <z> card of <n> shuffled into the library.
-^(.+?): ([0-9-]+) Karten von (.+?) in die Bibliothek gemischt\.$	<n>: <z> cards of <n> shuffled into the library.
-^(.+?): ([0-9-]+) Karte von (.+?) unter die Bibliothek gelegt\.$	<n>: <z> card of <n> put on the bottom of the library.
-^(.+?): ([0-9-]+) Karten von (.+?) unter die Bibliothek gelegt\.$	<n>: <z> cards of <n> put on the bottom of the library.
-^(.+?): (.+?) geht ins Exil und kehrt sofort zurück\.$	<n>: <l> is exiled and returns right away.
-^(.+?): (.+?) gehen ins Exil und kehren sofort zurück\.$	<n>: <l> are exiled and return right away.
-^(.+?): (.+?) geht ins Exil und kehrt im nächsten Endsegment zurück\.$	<n>: <l> is exiled and returns at the next end step.
-^(.+?): (.+?) gehen ins Exil und kehren im nächsten Endsegment zurück\.$	<n>: <l> are exiled and return at the next end step.
-^(.+?): (.+?) kehrt auf die Hand zurück\.$	<n>: <l> returns to hand.
-^(.+?): (.+?) kehren auf die Hand zurück\.$	<n>: <l> return to hand.
-^(.+?): Nach dieser Phase folgt eine zusätzliche Kampfphase \(Regel 500\.8\)\.$	<n>: After this phase there is an additional combat phase (rule 500.8).
-^(.+?): (.+?) kopiert (.+?) \(Regel 707\.10\)\.$	<n>: <n> copies <n> (rule 707.10).
-^(.+?): Die Kopie von (.+?) hätte keinen Nutzen oder kein Ziel\.$	<n>: The copy of <n> would have no use or no target.
+^(.+?) zahlen$	pay $1
+^(.+?): Zeitreise – (.+?) hat jetzt ([0-9-]+) Zeitmarke\.$	$1: time travel – $2 now has $3 time counter.
+^(.+?): Zeitreise – (.+?) hat jetzt ([0-9-]+) Zeitmarken\.$	$1: time travel – $2 now has $3 time counters.
+^(.+?): (.+?) wird verdeckt und ist nur noch eine 2/2-Kreatur \(Regel 708\.2\)\.$	$1: $2 is turned face down and is now just a 2/2 creature (rule 708.2).
+^(.+?): ([0-9-]+) Marken entfernt\.$	$1: $2 counters removed.
+^(.+?): (.+?) zieht ([0-9-]+) Karten und verliert ([0-9-]+) Leben\.$	$1: $2 draws $3 cards and loses $4 life.
+^(.+?): (.+?) deckt auf: (.+?)\.$	$1: $2 reveals: $3.
+^(.+?): Die Gegner wählen (.+?) \(angenommen: jeweils die schwächste Karte\)\.$	$1: The opponents choose $2 (assumed: the weakest card each time).
+^(.+?): Wurf ([0-9-]+) \+ ([0-9-]+) = ([0-9-]+)\.$	$1: roll $2 + $3 = $4.
+^(.+?): (.+?) kommt unter die Kontrolle von (.+?)\.$	$1: $2 comes under the control of $3.
+^(.+?): gilt bis Zugende – (.+?)$	$1: applies until end of turn – $2
+^(.+?): Der Tausch würde sich nicht lohnen\.$	$1: The exchange would not be worthwhile.
+^(.+?): (.+?) und (.+?) tauschen die Kontrolle\.$	$1: $2 and $3 exchange control.
+^(.+?): (.+?) deckt (.+?) auf\.$	$1: $2 reveals $3.
+^(.+?): (.+?) enttappt\.$	$1: $2 untapped.
+^(.+?): (.+?) getappt\.$	$1: $2 tapped.
+^(.+?): (.+?) darf: „(.+?)“ – bitte selbst ausführen\.$	$1: $2 may: "$3" – please do it yourself.
+^(.+?): ([0-9-]+) Marke von (.+?) entfernt\.$	$1: $2 counter removed from $3.
+^(.+?): ([0-9-]+) Marken von (.+?) entfernt\.$	$1: $2 counters removed from $3.
+^(.+?): Kosten (.+?) bezahlt mit (.+?)\.$	$1: cost $2 paid with $3.
+^(.+?): (.+?) kommt aus der Kommandozone ins Spiel\.$	$1: $2 enters from the command zone.
+^(.+?): eine Karte kommt verdeckt als 2/2 zurück\.$	$1: a card returns face down as a 2/2.
+^(.+?): (.+?) schickt eine Karte eigener Wahl ins Exil – bitte selbst ausführen\.$	$1: $2 exiles a card of their choice – please do it yourself.
+^(.+?): (.+?) schickt (.+?) ins Exil\.$	$1: $2 exiles $3.
+^(.+?): (.+?) erhält (.+?)\.$	$1: $2 gets $3.
+^(.+?): (.+?) deckt (.+?) auf, verliert ([0-9-]+) Leben und nimmt die Karte auf die Hand\.$	$1: $2 reveals $3, loses $4 life and puts the card into their hand.
+^(.+?): (.+?) erzeugt ([0-9-]+) × Token (.+?) an (.+?)\.$	$1: $2 creates $3 × token $4 attached to $5.
+^(.+?): (.+?) greift an, wenn möglich\.$	$1: $2 attacks if able.
+^(.+?): (.+?) greifen an, wenn möglich\.$	$1: $2 attack if able.
+^(.+?): (.+?) erhält (.+?) bis Zugende\.$	$1: $2 gains $3 until end of turn.
+^(.+?): (.+?) erhalten (.+?) bis Zugende\.$	$1: $2 gain $3 until end of turn.
+^(.+?) kommt als ([0-9-]+)\. Karte von oben in die Bibliothek\.$	$1 goes into the library as card $2 from the top.
+^(.+?) wird in die Bibliothek gemischt\.$	$1 is shuffled into the library.
+^(.+?): (.+?) gewinnt die Partie \(Regel 104\.2b\)\.$	$1: $2 wins the game (rule 104.2b).
+^(.+?): (.+?) erhält eine Marke \((.+?)\)\.$	$1: $2 gets a counter ($3).
+^(.+?): gewählt ist (.+?)\.$	$1: $2 is chosen.
+^(.+?): Münzwurf – (.+?) \(Regel 705\)\.$	$1: coin flip – $2 (rule 705).
+^(.+?): (.+?) würfelt mit W([0-9-]+): (.+?) \(Regel 706\)\.$	$1: $2 rolls a d$3: $4 (rule 706).
+^(.+?): (.+?) dringt in den Dungeon „(.+?)“ vor, Raum „(.+?)“\.$	$1: $2 ventures into the dungeon "$3", room "$4".
+^(.+?) schließt den Dungeon „(.+?)“ ab \(([0-9-]+)\)\.$	$1 completes the dungeon "$2" ($3).
+^(.+?): 🏰 (.+?) übernimmt die Initiative\.$	$1: 🏰 $2 takes the initiative.
+^(.+?): Bitte selbst in die Unterstadt \(Undercity\) vordringen\.$	$1: Please venture into the Undercity yourself.
+^(.+?): (.+?) hat die Wahl\.$	$1: $2 has the choice.
+^(.+?): (.+?) wählt „(.+?)“\.$	$1: $2 chooses "$3".
+^(.+?) wirft (.+?) ab\.$	$1 discards $2.
+^Zahlen: (.+?)$	Pay: $1
+^(.+?): (.+?) wird wieder auf die Vorderseite gedreht\.$	$1: $2 is turned back to its front face.
+^(.+?): (.+?) verwandelt sich in (.+?)\.$	$1: $2 transforms into $3.
+^(.+?): (.+?) wird bis Zugende eine Kopie von (.+?) \(Regel 707\)\.$	$1: $2 becomes a copy of $3 until end of turn (rule 707).
+^(.+?): (.+?) wird eine Kopie von (.+?) \(Regel 707\)\.$	$1: $2 becomes a copy of $3 (rule 707).
+^(.+?): Kopie mit unbekannter Ausnahme – bitte selbst ausführen\.$	$1: copy with an unknown exception – please do it yourself.
+^(.+?): (.+?) – bis Zugende (.+?)\.$	$1: $2 – until end of turn $3.
+^(.+?): (.+?) – (.+?)Kreatur (.+?)\.$	$1: $2 – $3creature $4.
+^(.+?): (.+?) – neuer Typ (.+?)\.$	$1: $2 – new type $3.
+^(.+?) ist vorbereitet: eine Kopie von (.+?) darf gewirkt werden\.$	$1 is prepared: a copy of $2 may be cast.
+^(.+?) wirkt für (.+?) eine Kopie von (.+?) \((.+?) ist nicht mehr vorbereitet\)\.$	$1 casts a copy of $3 for $2 ($4 is no longer prepared).
+^(.+?): (.+?) nimmt (.+?) auf die Hand\.$	$1: $2 puts $3 into their hand.
+^(.+?): (.+?) zahlt (.+?)\.$	$1: $2 pays $3.
+^(.+?): (.+?) zahlt ([0-9-]+) Leben, Leben ([0-9-]+)\.$	$1: $2 pays $3 life, life $4.
+^(.+?): (.+?) zahlt nicht \((.+?)\)\. Wer zahlen möchte, nimmt die Wirkung nach Absprache zurück\.$	$1: $2 does not pay ($3). If you want to pay, undo the effect by agreement.
+^(.+?): ([0-9-]+) Marke auf (.+?) verschoben\.$	$1: $2 counter moved onto $3.
+^(.+?): ([0-9-]+) Marken auf (.+?) verschoben\.$	$1: $2 counters moved onto $3.
+^(.+?): (.+?) tappt (.+?)\.$	$1: $2 taps $3.
+^(.+?): ([0-9-]+) Karte von (.+?) in die Bibliothek gemischt\.$	$1: $2 card of $3 shuffled into the library.
+^(.+?): ([0-9-]+) Karten von (.+?) in die Bibliothek gemischt\.$	$1: $2 cards of $3 shuffled into the library.
+^(.+?): ([0-9-]+) Karte von (.+?) unter die Bibliothek gelegt\.$	$1: $2 card of $3 put on the bottom of the library.
+^(.+?): ([0-9-]+) Karten von (.+?) unter die Bibliothek gelegt\.$	$1: $2 cards of $3 put on the bottom of the library.
+^(.+?): (.+?) geht ins Exil und kehrt sofort zurück\.$	$1: $2 is exiled and returns right away.
+^(.+?): (.+?) gehen ins Exil und kehren sofort zurück\.$	$1: $2 are exiled and return right away.
+^(.+?): (.+?) geht ins Exil und kehrt im nächsten Endsegment zurück\.$	$1: $2 is exiled and returns at the next end step.
+^(.+?): (.+?) gehen ins Exil und kehren im nächsten Endsegment zurück\.$	$1: $2 are exiled and return at the next end step.
+^(.+?): (.+?) kehrt auf die Hand zurück\.$	$1: $2 returns to hand.
+^(.+?): (.+?) kehren auf die Hand zurück\.$	$1: $2 return to hand.
+^(.+?): Nach dieser Phase folgt eine zusätzliche Kampfphase \(Regel 500\.8\)\.$	$1: After this phase there is an additional combat phase (rule 500.8).
+^(.+?): (.+?) kopiert (.+?) \(Regel 707\.10\)\.$	$1: $2 copies $3 (rule 707.10).
+^(.+?): Die Kopie von (.+?) hätte keinen Nutzen oder kein Ziel\.$	$1: The copy of $2 would have no use or no target.
 ^Zu viele Auslöser in einer Kette: Der Tisch bricht hier ab \(Regel 732, Schleifen bitte absprechen\)\.$	Too many triggers in one chain: the table stops here (rule 732, please agree on loops).
-^(.+?): Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\): Ringträger ist (.+?) \(Regel 701\.54\)\.$	<n>: The Ring tempts <n> (level <z>): the Ring-bearer is <n> (rule 701.54).
-^(.+?): Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\), aber es gibt keinen Ringträger \(Regel 701\.54\)\.$	<n>: The Ring tempts <n> (level <z>), but there is no Ring-bearer (rule 701.54).
-^(.+?): (.+?) verliert ([0-9-]+) Leben, Leben ([0-9-]+)\.$	<n>: <n> loses <z> life, life <z>.
-^(.+?): (.+?) gewinnt ([0-9-]+) Leben, Leben ([0-9-]+)\.$	<n>: <n> gains <z> life, life <z>.
-^(.+?): (.+?) millt ([0-9-]+) Karte\.$	<n>: <n> mills <z> card.
-^(.+?): (.+?) millt ([0-9-]+) Karten\.$	<n>: <n> mills <z> cards.
-^(.+?): (.+?) wirft (.+?) ab\.$	<n>: <n> discards <l>.
-^(.+?): (.+?) schickt (.+?) ins Exil\.$	<n>: <n> exiles <l>.
-^(.+?): (.+?) schickt ([0-9-]+) passende Karte eigener Wahl ins Exil – bitte selbst ausführen\.$	<n>: <n> exiles <z> matching card of their choice – please do it yourself.
-^(.+?): (.+?) schickt ([0-9-]+) passende Karten eigener Wahl ins Exil – bitte selbst ausführen\.$	<n>: <n> exiles <z> matching cards of their choice – please do it yourself.
-^(.+?) erkundet: (.+?) nimmt (.+?) auf die Hand \(Regel 701\.44\)\.$	<n> explores: <n> puts <n> into hand (rule 701.44).
-^(.+?) erkundet: (.+?) geht in den Friedhof, eine \+1/\+1-Marke \(Regel 701\.44\)\.$	<n> explores: <n> goes to the graveyard, a +1/+1 counter (rule 701.44).
-^(.+?) erkundet: (.+?) bleibt oben, eine \+1/\+1-Marke \(Regel 701\.44\)\.$	<n> explores: <n> stays on top, a +1/+1 counter (rule 701.44).
-^(.+?) konspiriert: (.+?) zieht ([0-9-]+) und wirft ([0-9-]+) ab, ([0-9-]+) \+1/\+1-Marke \(Regel 701\.50\)\.$	<n> connives: <n> draws <z> and discards <z>, <z> +1/+1 counter (rule 701.50).
-^(.+?) konspiriert: (.+?) zieht ([0-9-]+) und wirft ([0-9-]+) ab, ([0-9-]+) \+1/\+1-Marken \(Regel 701\.50\)\.$	<n> connives: <n> draws <z> and discards <z>, <z> +1/+1 counters (rule 701.50).
-^(.+?): (.+?) legt ([0-9-]+) Karte verdeckt als 2/2 ins Spiel \(Manifest\)\.$	<n>: <n> puts <z> card face down onto the battlefield as a 2/2 (manifest).
-^(.+?): (.+?) legt ([0-9-]+) Karten verdeckt als 2/2 ins Spiel \(Manifest\)\.$	<n>: <n> puts <z> cards face down onto the battlefield as 2/2s (manifest).
-^(.+?) von (.+?) ist verdächtig: Bedrohlich, kann nicht blocken \(Regel 701\.60\)\.$	<n> of <n> is suspected: menace, can't block (rule 701.60).
-^(.+?): (.+?) erzeugt einen Incubator mit ([0-9-]+) \+1/\+1-Marke \(Regel 701\.53\)\.$	<n>: <n> creates an Incubator with <z> +1/+1 counter (rule 701.53).
-^(.+?): (.+?) erzeugt einen Incubator mit ([0-9-]+) \+1/\+1-Marken \(Regel 701\.53\)\.$	<n>: <n> creates an Incubator with <z> +1/+1 counters (rule 701.53).
-^(.+?) zahlt \{2\} und verwandelt einen Incubator in ein Artefaktgeschöpf mit ([0-9-]+) \+1/\+1-Marke\.$	<n> pays {2} and transforms an Incubator into an artifact creature with <z> +1/+1 counter.
-^(.+?) zahlt \{2\} und verwandelt einen Incubator in ein Artefaktgeschöpf mit ([0-9-]+) \+1/\+1-Marken\.$	<n> pays {2} and transforms an Incubator into an artifact creature with <z> +1/+1 counters.
-^Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\): Ringträger ist (.+?) \(Regel 701\.54\)\.$	The Ring tempts <n> (level <z>): the Ring-bearer is <n> (rule 701.54).
-^Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\), aber es gibt keinen Ringträger \(Regel 701\.54\)\.$	The Ring tempts <n> (level <z>), but there is no Ring-bearer (rule 701.54).
-^Der Ring: (.+?) zieht eine Karte und wirft (.+?) ab\.$	The Ring: <n> draws a card and discards <n>.
-^Der Ring: (.+?) verliert 3 Leben, Leben ([0-9-]+)\.$	The Ring: <n> loses 3 life, life <z>.
-^(.+?) ist weg: (.+?) geht an (.+?) zurück\.$	<n> is gone: <n> goes back to <n>.
-^(.+?): (.+?) übernimmt (.+?) \(bis Zugende\)\.$	<n>: <n> gains control of <l> (until end of turn).
-^(.+?): (.+?) übernimmt (.+?) \(dauerhaft\)\.$	<n>: <n> gains control of <l> (permanently).
-^(.+?): (.+?) übernimmt (.+?) \(solange (.+?) liegt\)\.$	<n>: <n> gains control of <l> (as long as <n> stays).
-^(.+?): (.+?) erhält die Kontrolle über (.+?)\.$	<n>: <n> gains control of <n>.
-^(.+?): (.+?) an (.+?) angelegt\.$	<n>: <l> attached to <n>.
-^(.+?): ([0-9-]+) Schaden an (.+?), nichts stirbt\.$	<n>: <z> damage to <l>, nothing dies.
-^(.+?): (.+?) kämpft gegen (.+?) \(Regel 701\.14\)\.$	<n>: <n> fights <n> (rule 701.14).
-^(.+?): (.+?) fügt (.+?) ([0-9-]+) Schaden zu\.$	<n>: <n> deals <n> <z> damage.
-^(.+?) von (.+?) stirbt im Kampf\.$	<n> of <n> dies in the fight.
-^(.+?): ⚡ (.+?): ([0-9-]+) Energiemarken\.$	<n>: ⚡ <n>: <z> energy counters.
-^⚡ (.+?): ([0-9-]+) Energiemarken\.$	⚡ <n>: <z> energy counters.
-^(.+?): ✪ (.+?): ([0-9-]+) Erfahrungsmarken\.$	<n>: ✪ <n>: <z> experience counters.
-^✪ (.+?): ([0-9-]+) Erfahrungsmarken\.$	✪ <n>: <z> experience counters.
-^(.+?): ☠ (.+?): ([0-9-]+) Giftmarken\.$	<n>: ☠ <n>: <z> poison counters.
-^Energie: ([0-9-]+)$	Energy: <z>
-^Erfahrung: ([0-9-]+)$	Experience: <z>
-^(.+?): oberste Karte der Bibliothek von (.+?) ins Exil: (.+?)\.$	<n>: top card of <n>'s library exiled: <l>.
-^(.+?): oberste Karten der Bibliothek von (.+?) ins Exil: (.+?)\.$	<n>: top cards of <n>'s library exiled: <l>.
-^(.+?): (.+?) darf (.+?) aus dem Exil spielen \(bis Zugende\)\.$	<n>: <n> may play <l> from exile (until end of turn).
-^(.+?): (.+?) darf (.+?) aus dem Exil spielen \(bis zum Ende des nächsten eigenen Zuges\)\.$	<n>: <n> may play <l> from exile (until the end of their next turn).
-^(.+?): (.+?) darf (.+?) aus dem Exil spielen \(solange die Karte dort liegt\)\.$	<n>: <n> may play <l> from exile (as long as the card stays there).
-^(.+?): nichts Passendes zum Wirken\.$	<n>: nothing suitable to cast.
-^(.+?): (.+?) legt (.+?) von der Hand ins Spiel\.$	<n>: <n> puts <l> from hand onto the battlefield.
-^(.+?): keine passende Karte auf der Hand\.$	<n>: no suitable card in hand.
-^(.+?): (.+?) sucht (.+?) aus der Bibliothek \((.+?)\)\.$	<n>: <n> searches the library for <l> (<n>).
-^(.+?): (.+?) findet nichts Passendes in der Bibliothek\.$	<n>: <n> finds nothing suitable in the library.
-^(.+?): (.+?) deckt ([0-9-]+) Karten auf – (.+?)\.$	<n>: <n> reveals <z> cards – <n>.
-^(.+?): (.+?) deckt ([0-9-]+) Karten auf, nichts Passendes\.$	<n>: <n> reveals <z> cards, nothing suitable.
-^(.+?): (.+?) deckt (.+?) auf \((.+?)\)\.$	<n>: <n> reveals <n> (<n>).
-^(.+?): (.+?) deckt (.+?) auf\.$	<n>: <n> reveals <l>.
-^(.+?): (.+?) sieht sich die obersten ([0-9-]+) Karten der Bibliothek von (.+?) an\.$	<n>: <n> looks at the top <z> cards of <n>'s library.
-^(.+?): (.+?) auf die Hand\.$	<n>: <l> to hand.
-^(.+?): (.+?) ins Spiel\.$	<n>: <l> onto the battlefield.
-^(.+?): (.+?) in den Friedhof\.$	<n>: <l> to the graveyard.
-^(.+?): (.+?) unter die Bibliothek\.$	<n>: <l> to the bottom of the library.
-^(.+?): (.+?) oben auf die Bibliothek\.$	<n>: <l> to the top of the library.
-^(.+?): (.+?) ins Exil\.$	<n>: <l> into exile.
-^(.+?) hat das Spielfeld verlassen: (.+?) kehrt zu (.+?) zurück \(Regel 610\.3\)\.$	<n> left the battlefield: <n> returns to <n> (rule 610.3).
-^(.+?): (.+?) kehrt aus dem Exil auf die Hand zurück\.$	<n>: <l> returns from exile to hand.
-^(.+?): (.+?) kehren aus dem Exil auf die Hand zurück\.$	<n>: <l> return from exile to hand.
-^(.+?): (.+?) kehrt aus dem Exil ins Spiel zurück\.$	<n>: <l> returns from exile to the battlefield.
-^(.+?): (.+?) kehren aus dem Exil ins Spiel zurück\.$	<n>: <l> return from exile to the battlefield.
-^(.+?): (.+?) holt (.+?) aus dem Friedhof (.+?)\.$	<n>: <n> returns <l> from the graveyard (<n>).
-^(.+?): (.+?) aus dem Friedhof ins Exil gelegt\.$	<n>: <l> exiled from the graveyard.
-^(.+?): Friedhof von (.+?) ins Exil gelegt \(([0-9-]+) Karten\)\.$	<n>: graveyard of <n> exiled (<z> cards).
-^(.+?): (.+?) kehrt zu Beginn des nächsten Endsegments ins Spiel zurück\.$	<n>: <n> returns to the battlefield at the beginning of the next end step.
-^(.+?): (.+?) kehrt ins Spiel zurück\.$	<n>: <n> returns to the battlefield.
-^(.+?): (.+?) erzeugt ([0-9-]+) × Spielstein-Kopie von (.+?) \(greift an\) \(Regel 707\.2\)\.$	<n>: <n> creates <z> × token copy of <n> (attacking) (rule 707.2).
-^(.+?): (.+?) erzeugt ([0-9-]+) × Spielstein-Kopie von (.+?) \(Regel 707\.2\)\.$	<n>: <n> creates <z> × token copy of <n> (rule 707.2).
-^(.+?): (.+?) erzeugt ([0-9-]+) × Token (.+?) \(greift an\)\.$	<n>: <n> creates <z> × <n> token (attacking).
-^Endsegment: (.+?) von (.+?) wird geopfert\.$	End step: <n> of <n> is sacrificed.
-^Endsegment: (.+?) von (.+?) wird ins Exil gelegt\.$	End step: <n> of <n> is exiled.
-^(.+?): (.+?) – je ([0-9-]+) (.+?)-Marken\.$	<n>: <l> – <z> <l> counters each.
-^(.+?): (.+?) – je ([0-9-]+) (.+?)-Marke\.$	<n>: <l> – <z> <l> counter each.
-^(.+?): (.+?) – ([0-9-]+) (.+?)-Marken\.$	<n>: <l> – <z> <l> counters.
-^(.+?): (.+?) – ([0-9-]+) (.+?)-Marke\.$	<n>: <l> – <z> <l> counter.
-^(.+?): Marken auf (.+?) verdoppelt\.$	<n>: counters on <l> doubled.
-^(.+?): ([0-9-]+) \+1/\+1-Marken verteilt auf (.+?)\.$	<n>: <z> +1/+1 counters distributed among <l>.
-^(.+?): (.+?) wird enttappt\.$	<n>: <l> untaps.
-^(.+?): (.+?) werden enttappt\.$	<n>: <l> untap.
-^(.+?): (.+?) wird getappt\.$	<n>: <l> is tapped.
-^(.+?): (.+?) werden getappt\.$	<n>: <l> are tapped.
-^(.+?): (.+?) ist gereizt \(Regel 701\.15\)\.$	<n>: <l> is goaded (rule 701.15).
-^(.+?): (.+?) sind gereizt \(Regel 701\.15\)\.$	<n>: <l> are goaded (rule 701.15).
-^(.+?): (.+?) enttappt beim nächsten Mal nicht\.$	<n>: <l> doesn't untap next time.
-^(.+?): (.+?) enttappen beim nächsten Mal nicht\.$	<n>: <l> don't untap next time.
-^(.+?): (.+?) phast aus \(Regel 702\.26\)\.$	<n>: <l> phases out (rule 702.26).
-^(.+?): (.+?) phasen aus \(Regel 702\.26\)\.$	<n>: <l> phase out (rule 702.26).
-^(.+?): (.+?) – zerstört\.$	<n>: <n> – destroyed.
-^(.+?): (.+?) – ins Exil\.$	<n>: <n> – exiled.
-^(.+?): (.+?) – auf die Hand zurück\.$	<n>: <n> – returned to hand.
-^(.+?) von (.+?) hat Widerstandskraft 0 und stirbt \(Regel 704\.5f\)\.$	<n> of <n> has toughness 0 and dies (rule 704.5f).
-^(.+?): Stärke und Widerstandskraft von (.+?) verdoppelt bis Zugende\.$	<n>: power and toughness of <l> doubled until end of turn.
-^(.+?): Stärke von (.+?) verdoppelt bis Zugende\.$	<n>: power of <l> doubled until end of turn.
-^(.+?): (.+?) – (.+?) und nicht blockbar bis Zugende\.$	<n>: <l> – <l> and can't be blocked until end of turn.
-^(.+?): (.+?) – (.+?) und (.+?) bis Zugende\.$	<n>: <l> – <l> and <l> until end of turn.
-^(.+?): (.+?) – (.+?) bis Zugende\.$	<n>: <l> – <l> until end of turn.
-^(.+?): (.+?) können in diesem Zug nicht geblockt werden\.$	<n>: <l> can't be blocked this turn.
-^(.+?): (.+?) kann in diesem Zug nicht geblockt werden\.$	<n>: <l> can't be blocked this turn.
-^(.+?): (.+?) können in diesem Zug nicht blocken\.$	<n>: <l> can't block this turn.
-^(.+?): (.+?) kann in diesem Zug nicht blocken\.$	<n>: <l> can't block this turn.
-^👑 (.+?) wird Monarch\.$	👑 <n> becomes the monarch.
+^(.+?): Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\): Ringträger ist (.+?) \(Regel 701\.54\)\.$	$1: The Ring tempts $2 (level $3): the Ring-bearer is $4 (rule 701.54).
+^(.+?): Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\), aber es gibt keinen Ringträger \(Regel 701\.54\)\.$	$1: The Ring tempts $2 (level $3), but there is no Ring-bearer (rule 701.54).
+^(.+?): (.+?) verliert ([0-9-]+) Leben, Leben ([0-9-]+)\.$	$1: $2 loses $3 life, life $4.
+^(.+?): (.+?) gewinnt ([0-9-]+) Leben, Leben ([0-9-]+)\.$	$1: $2 gains $3 life, life $4.
+^(.+?): (.+?) millt ([0-9-]+) Karte\.$	$1: $2 mills $3 card.
+^(.+?): (.+?) millt ([0-9-]+) Karten\.$	$1: $2 mills $3 cards.
+^(.+?): (.+?) wirft (.+?) ab\.$	$1: $2 discards $3.
+^(.+?): (.+?) schickt (.+?) ins Exil\.$	$1: $2 exiles $3.
+^(.+?): (.+?) schickt ([0-9-]+) passende Karte eigener Wahl ins Exil – bitte selbst ausführen\.$	$1: $2 exiles $3 matching card of their choice – please do it yourself.
+^(.+?): (.+?) schickt ([0-9-]+) passende Karten eigener Wahl ins Exil – bitte selbst ausführen\.$	$1: $2 exiles $3 matching cards of their choice – please do it yourself.
+^(.+?) erkundet: (.+?) nimmt (.+?) auf die Hand \(Regel 701\.44\)\.$	$1 explores: $2 puts $3 into hand (rule 701.44).
+^(.+?) erkundet: (.+?) geht in den Friedhof, eine \+1/\+1-Marke \(Regel 701\.44\)\.$	$1 explores: $2 goes to the graveyard, a +1/+1 counter (rule 701.44).
+^(.+?) erkundet: (.+?) bleibt oben, eine \+1/\+1-Marke \(Regel 701\.44\)\.$	$1 explores: $2 stays on top, a +1/+1 counter (rule 701.44).
+^(.+?) konspiriert: (.+?) zieht ([0-9-]+) und wirft ([0-9-]+) ab, ([0-9-]+) \+1/\+1-Marke \(Regel 701\.50\)\.$	$1 connives: $2 draws $3 and discards $4, $5 +1/+1 counter (rule 701.50).
+^(.+?) konspiriert: (.+?) zieht ([0-9-]+) und wirft ([0-9-]+) ab, ([0-9-]+) \+1/\+1-Marken \(Regel 701\.50\)\.$	$1 connives: $2 draws $3 and discards $4, $5 +1/+1 counters (rule 701.50).
+^(.+?): (.+?) legt ([0-9-]+) Karte verdeckt als 2/2 ins Spiel \(Manifest\)\.$	$1: $2 puts $3 card face down onto the battlefield as a 2/2 (manifest).
+^(.+?): (.+?) legt ([0-9-]+) Karten verdeckt als 2/2 ins Spiel \(Manifest\)\.$	$1: $2 puts $3 cards face down onto the battlefield as 2/2s (manifest).
+^(.+?) von (.+?) ist verdächtig: Bedrohlich, kann nicht blocken \(Regel 701\.60\)\.$	$1 of $2 is suspected: menace, can't block (rule 701.60).
+^(.+?): (.+?) erzeugt einen Incubator mit ([0-9-]+) \+1/\+1-Marke \(Regel 701\.53\)\.$	$1: $2 creates an Incubator with $3 +1/+1 counter (rule 701.53).
+^(.+?): (.+?) erzeugt einen Incubator mit ([0-9-]+) \+1/\+1-Marken \(Regel 701\.53\)\.$	$1: $2 creates an Incubator with $3 +1/+1 counters (rule 701.53).
+^(.+?) zahlt \{2\} und verwandelt einen Incubator in ein Artefaktgeschöpf mit ([0-9-]+) \+1/\+1-Marke\.$	$1 pays {2} and transforms an Incubator into an artifact creature with $2 +1/+1 counter.
+^(.+?) zahlt \{2\} und verwandelt einen Incubator in ein Artefaktgeschöpf mit ([0-9-]+) \+1/\+1-Marken\.$	$1 pays {2} and transforms an Incubator into an artifact creature with $2 +1/+1 counters.
+^Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\): Ringträger ist (.+?) \(Regel 701\.54\)\.$	The Ring tempts $1 (level $2): the Ring-bearer is $3 (rule 701.54).
+^Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\), aber es gibt keinen Ringträger \(Regel 701\.54\)\.$	The Ring tempts $1 (level $2), but there is no Ring-bearer (rule 701.54).
+^Der Ring: (.+?) zieht eine Karte und wirft (.+?) ab\.$	The Ring: $1 draws a card and discards $2.
+^Der Ring: (.+?) verliert 3 Leben, Leben ([0-9-]+)\.$	The Ring: $1 loses 3 life, life $2.
+^(.+?) ist weg: (.+?) geht an (.+?) zurück\.$	$1 is gone: $2 goes back to $3.
+^(.+?): (.+?) übernimmt (.+?) \(bis Zugende\)\.$	$1: $2 gains control of $3 (until end of turn).
+^(.+?): (.+?) übernimmt (.+?) \(dauerhaft\)\.$	$1: $2 gains control of $3 (permanently).
+^(.+?): (.+?) übernimmt (.+?) \(solange (.+?) liegt\)\.$	$1: $2 gains control of $3 (as long as $4 stays).
+^(.+?): (.+?) erhält die Kontrolle über (.+?)\.$	$1: $2 gains control of $3.
+^(.+?): (.+?) an (.+?) angelegt\.$	$1: $2 attached to $3.
+^(.+?): ([0-9-]+) Schaden an (.+?), nichts stirbt\.$	$1: $2 damage to $3, nothing dies.
+^(.+?): (.+?) kämpft gegen (.+?) \(Regel 701\.14\)\.$	$1: $2 fights $3 (rule 701.14).
+^(.+?): (.+?) fügt (.+?) ([0-9-]+) Schaden zu\.$	$1: $2 deals $3 $4 damage.
+^(.+?) von (.+?) stirbt im Kampf\.$	$1 of $2 dies in the fight.
+^(.+?): ⚡ (.+?): ([0-9-]+) Energiemarken\.$	$1: ⚡ $2: $3 energy counters.
+^⚡ (.+?): ([0-9-]+) Energiemarken\.$	⚡ $1: $2 energy counters.
+^(.+?): ✪ (.+?): ([0-9-]+) Erfahrungsmarken\.$	$1: ✪ $2: $3 experience counters.
+^✪ (.+?): ([0-9-]+) Erfahrungsmarken\.$	✪ $1: $2 experience counters.
+^(.+?): ☠ (.+?): ([0-9-]+) Giftmarken\.$	$1: ☠ $2: $3 poison counters.
+^Energie: ([0-9-]+)$	Energy: $1
+^Erfahrung: ([0-9-]+)$	Experience: $1
+^(.+?): oberste Karte der Bibliothek von (.+?) ins Exil: (.+?)\.$	$1: top card of $2's library exiled: $3.
+^(.+?): oberste Karten der Bibliothek von (.+?) ins Exil: (.+?)\.$	$1: top cards of $2's library exiled: $3.
+^(.+?): (.+?) darf (.+?) aus dem Exil spielen \(bis Zugende\)\.$	$1: $2 may play $3 from exile (until end of turn).
+^(.+?): (.+?) darf (.+?) aus dem Exil spielen \(bis zum Ende des nächsten eigenen Zuges\)\.$	$1: $2 may play $3 from exile (until the end of their next turn).
+^(.+?): (.+?) darf (.+?) aus dem Exil spielen \(solange die Karte dort liegt\)\.$	$1: $2 may play $3 from exile (as long as the card stays there).
+^(.+?): nichts Passendes zum Wirken\.$	$1: nothing suitable to cast.
+^(.+?): (.+?) legt (.+?) von der Hand ins Spiel\.$	$1: $2 puts $3 from hand onto the battlefield.
+^(.+?): keine passende Karte auf der Hand\.$	$1: no suitable card in hand.
+^(.+?): (.+?) sucht (.+?) aus der Bibliothek \((.+?)\)\.$	$1: $2 searches the library for $3 ($4).
+^(.+?): (.+?) findet nichts Passendes in der Bibliothek\.$	$1: $2 finds nothing suitable in the library.
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf – (.+?)\.$	$1: $2 reveals $3 cards – $4.
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf, nichts Passendes\.$	$1: $2 reveals $3 cards, nothing suitable.
+^(.+?): (.+?) deckt (.+?) auf \((.+?)\)\.$	$1: $2 reveals $3 ($4).
+^(.+?): (.+?) deckt (.+?) auf\.$	$1: $2 reveals $3.
+^(.+?): (.+?) sieht sich die obersten ([0-9-]+) Karten der Bibliothek von (.+?) an\.$	$1: $2 looks at the top $3 cards of $4's library.
+^(.+?): (.+?) auf die Hand\.$	$1: $2 to hand.
+^(.+?): (.+?) ins Spiel\.$	$1: $2 onto the battlefield.
+^(.+?): (.+?) in den Friedhof\.$	$1: $2 to the graveyard.
+^(.+?): (.+?) unter die Bibliothek\.$	$1: $2 to the bottom of the library.
+^(.+?): (.+?) oben auf die Bibliothek\.$	$1: $2 to the top of the library.
+^(.+?): (.+?) ins Exil\.$	$1: $2 into exile.
+^(.+?) hat das Spielfeld verlassen: (.+?) kehrt zu (.+?) zurück \(Regel 610\.3\)\.$	$1 left the battlefield: $2 returns to $3 (rule 610.3).
+^(.+?): (.+?) kehrt aus dem Exil auf die Hand zurück\.$	$1: $2 returns from exile to hand.
+^(.+?): (.+?) kehren aus dem Exil auf die Hand zurück\.$	$1: $2 return from exile to hand.
+^(.+?): (.+?) kehrt aus dem Exil ins Spiel zurück\.$	$1: $2 returns from exile to the battlefield.
+^(.+?): (.+?) kehren aus dem Exil ins Spiel zurück\.$	$1: $2 return from exile to the battlefield.
+^(.+?): (.+?) holt (.+?) aus dem Friedhof (.+?)\.$	$1: $2 returns $3 from the graveyard ($4).
+^(.+?): (.+?) aus dem Friedhof ins Exil gelegt\.$	$1: $2 exiled from the graveyard.
+^(.+?): Friedhof von (.+?) ins Exil gelegt \(([0-9-]+) Karten\)\.$	$1: graveyard of $2 exiled ($3 cards).
+^(.+?): (.+?) kehrt zu Beginn des nächsten Endsegments ins Spiel zurück\.$	$1: $2 returns to the battlefield at the beginning of the next end step.
+^(.+?): (.+?) kehrt ins Spiel zurück\.$	$1: $2 returns to the battlefield.
+^(.+?): (.+?) erzeugt ([0-9-]+) × Spielstein-Kopie von (.+?) \(greift an\) \(Regel 707\.2\)\.$	$1: $2 creates $3 × token copy of $4 (attacking) (rule 707.2).
+^(.+?): (.+?) erzeugt ([0-9-]+) × Spielstein-Kopie von (.+?) \(Regel 707\.2\)\.$	$1: $2 creates $3 × token copy of $4 (rule 707.2).
+^(.+?): (.+?) erzeugt ([0-9-]+) × Token (.+?) \(greift an\)\.$	$1: $2 creates $3 × $4 token (attacking).
+^Endsegment: (.+?) von (.+?) wird geopfert\.$	End step: $1 of $2 is sacrificed.
+^Endsegment: (.+?) von (.+?) wird ins Exil gelegt\.$	End step: $1 of $2 is exiled.
+^(.+?): (.+?) – je ([0-9-]+) (.+?)-Marken\.$	$1: $2 – $3 $4 counters each.
+^(.+?): (.+?) – je ([0-9-]+) (.+?)-Marke\.$	$1: $2 – $3 $4 counter each.
+^(.+?): (.+?) – ([0-9-]+) (.+?)-Marken\.$	$1: $2 – $3 $4 counters.
+^(.+?): (.+?) – ([0-9-]+) (.+?)-Marke\.$	$1: $2 – $3 $4 counter.
+^(.+?): Marken auf (.+?) verdoppelt\.$	$1: counters on $2 doubled.
+^(.+?): ([0-9-]+) \+1/\+1-Marken verteilt auf (.+?)\.$	$1: $2 +1/+1 counters distributed among $3.
+^(.+?): (.+?) wird enttappt\.$	$1: $2 untaps.
+^(.+?): (.+?) werden enttappt\.$	$1: $2 untap.
+^(.+?): (.+?) wird getappt\.$	$1: $2 is tapped.
+^(.+?): (.+?) werden getappt\.$	$1: $2 are tapped.
+^(.+?): (.+?) ist gereizt \(Regel 701\.15\)\.$	$1: $2 is goaded (rule 701.15).
+^(.+?): (.+?) sind gereizt \(Regel 701\.15\)\.$	$1: $2 are goaded (rule 701.15).
+^(.+?): (.+?) enttappt beim nächsten Mal nicht\.$	$1: $2 doesn't untap next time.
+^(.+?): (.+?) enttappen beim nächsten Mal nicht\.$	$1: $2 don't untap next time.
+^(.+?): (.+?) phast aus \(Regel 702\.26\)\.$	$1: $2 phases out (rule 702.26).
+^(.+?): (.+?) phasen aus \(Regel 702\.26\)\.$	$1: $2 phase out (rule 702.26).
+^(.+?): (.+?) – zerstört\.$	$1: $2 – destroyed.
+^(.+?): (.+?) – ins Exil\.$	$1: $2 – exiled.
+^(.+?): (.+?) – auf die Hand zurück\.$	$1: $2 – returned to hand.
+^(.+?) von (.+?) hat Widerstandskraft 0 und stirbt \(Regel 704\.5f\)\.$	$1 of $2 has toughness 0 and dies (rule 704.5f).
+^(.+?): Stärke und Widerstandskraft von (.+?) verdoppelt bis Zugende\.$	$1: power and toughness of $2 doubled until end of turn.
+^(.+?): Stärke von (.+?) verdoppelt bis Zugende\.$	$1: power of $2 doubled until end of turn.
+^(.+?): (.+?) – (.+?) und nicht blockbar bis Zugende\.$	$1: $2 – $3 and can't be blocked until end of turn.
+^(.+?): (.+?) – (.+?) und (.+?) bis Zugende\.$	$1: $2 – $3 and $4 until end of turn.
+^(.+?): (.+?) – (.+?) bis Zugende\.$	$1: $2 – $3 until end of turn.
+^(.+?): (.+?) können in diesem Zug nicht geblockt werden\.$	$1: $2 can't be blocked this turn.
+^(.+?): (.+?) kann in diesem Zug nicht geblockt werden\.$	$1: $2 can't be blocked this turn.
+^(.+?): (.+?) können in diesem Zug nicht blocken\.$	$1: $2 can't block this turn.
+^(.+?): (.+?) kann in diesem Zug nicht blocken\.$	$1: $2 can't block this turn.
+^👑 (.+?) wird Monarch\.$	👑 $1 becomes the monarch.
 ^(.+?): Bedingung nicht erfüllt oder freiwillige Kosten nicht bezahlt, keine Wirkung\.$	$1: condition not met or optional cost not paid, no effect.
 ^(.+?): (.+?) bekommt ([0-9-]+) \+1/\+1-Marke \((.+?)\)\.$	$1: $2 gets $3 +1/+1 counter ($4).
 ^(.+?): (.+?) bekommt ([0-9-]+) \+1/\+1-Marken \((.+?)\)\.$	$1: $2 gets $3 +1/+1 counters ($4).

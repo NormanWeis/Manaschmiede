@@ -413,7 +413,8 @@ def check_bot(before, after):
             cn = item[0]
             if text.startswith(cn + ":") or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text \
                     or f" mit {cn}:" in text or f"Massenentfernung durch {cn}." in text or f"Massenentfernung durch {cn} (" in text or text == f"{cn} von {nm} wurde neutralisiert (Friedhof)." \
-                    or text.startswith((f"{nm}: {cn} neutralisiert ", f"{nm}: {cn} schickt ")):
+                    or text.startswith((f"{nm}: {cn} neutralisiert ", f"{nm}: {cn} schickt ")) \
+                    or cn == "Goblin Dark-Dwellers" and text.endswith(" ohne Manakosten.") or cn == "Oversimplify" and re.match(r".+ räumt ab \(", text):
                 pend.remove(item)
         ma = who == B and re.match(re.escape(nm) + r" aktiviert (.+?): ([+−]?\d+)\. Loyalität (-?\d+)\.$", text)
         if ma:
@@ -801,7 +802,8 @@ def check_bot(before, after):
             if not c or x.get("drop"):
                 continue  # drop: getappt und angreifend ins Spiel gebracht (Kaalia, Regel 508.4), nicht angegriffen
             recast = any(l[0] > p.get("ver", 0) and l[2].startswith(f"{c['n']} von {nm} wird aufgelöst") for l in new_log)
-            if c.get("etb") == ptn and not kw(c, "Haste") and not lord_kw(c, "Haste", all_after.values()) and not recast:  # nach dem Angriff gestorben und neu gewirkt
+            if c.get("etb") == ptn and not kw(c, "Haste") and not lord_kw(c, "Haste", all_after.values()) and not recast \
+                    and not ("(Kopie von " in c["n"] and re.search(r"\bhaste\b", (tx([c["n"].split("(Kopie von ")[1][:-1]]) or TX.get(c["n"].split("(Kopie von ")[1][:-1]) or {}).get("text", ""), re.I)):  # nach dem Angriff gestorben und neu gewirkt
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl die Kreatur erst in diesem Zug ins Spiel kam.")
             if kw(c, "Defender"):
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl sie Verteidiger hat.")
@@ -1047,6 +1049,8 @@ def check_bot_dead(v):
     shd = {l[2].split(" von ")[0] for l in v["log"][-60:] if "Eine Schildmarke wird entfernt" in l[2]}  # Schildmarke (Regel 122.1c)
     for cid, n in lst:
         c = allc.get(cid)
+        if any(f"{n} erhält Indestructible bis Zugende" in l[2] for l in v["log"][-60:]):
+            continue  # im Kampf unzerstörbar gemacht (Regel 702.12b)
         if c and c["zone"] == "bf" and (c["seat"], n) not in moved and n not in shd:
             keep.append((cid, n))
     for cid, n in keep:
