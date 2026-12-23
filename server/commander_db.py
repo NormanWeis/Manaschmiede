@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 358: Der Computer-Gegner rechnet Zusatzmana mit („Whenever you tap a Swamp for mana, add an additional {B}“, Utopia Sprawl, Mana Reflection); aus Vorsicht nur für den allgemeinen Teil der Kosten.
 Version 357: Flüche („each opponent attacking that player does the same“), „each player may …“, Opfer eigener Wahl, Marken entfernen und „reveals the top card, loses life …“ führt der Computer-Gegner jetzt aus.
 Version 356: Der Computer-Gegner erzeugt jetzt auch Spielsteine mit Kartentext in Anführungszeichen (z. B. Konstrukte, die Artefakte zählen), benannte Artefakt- und Aura-Spielsteine und alle sieben Rollen. Ihre Fähigkeiten wirken danach wie bei gedruckten Karten.
 Version 355: Der Computer-Gegner zählt jetzt auch benannte Marken (Zeit, Quest …), Karten in fremden Friedhöfen und Händen, gestorbene oder neu gekommene Kreaturen dieses Zuges, gemeinsame Kreaturentypen und „whichever is greater“.
@@ -630,7 +631,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "357"
+APP_VERSION = "358"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7405,7 +7406,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 357)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 358)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8562,7 +8563,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='357';
+const PAGE_VERSION='358';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14708,6 +14709,48 @@ def ot_bot_mana(g, c):
     return out
 
 
+OT_MPLUS_RX = re.compile(r"Whenever (you tap|a player taps) (?:an? )?([\w\s]+?) for mana, (?:that player )?adds? (an additional|one mana of any type)[^.]*")
+OT_MAURA_RX = re.compile(r"Whenever enchanted (?:land|Forest|Plains|Island|Swamp|Mountain) is tapped for mana, its controller adds an additional ((?:\{[WUBRGC]\})+|one mana|two mana)")
+OT_MMAL_RX = re.compile(r"If you tap a (permanent|land|basic land) for mana, it produces (twice|three times) as much")
+
+
+def ot_mana_boni(g, j):
+    """Version 358: Karten, die beim Tappen für Mana mehr geben: [(Art, Beschreibung, Zahl)]. Das Zusatzmana zählt nur für allgemeine Kosten."""
+    out = []
+    for k, s in enumerate(g["seats"]):
+        for cid in s["z"]["bf"]:
+            y = g["cards"][cid]
+            if y["fd"] or not (y.get("m") or y["tok"]):
+                continue
+            t = ot_front(ot_botx(g, [y["n"]])[y["n"]].get("text", "") or "")
+            if "for mana" not in t:
+                continue
+            m = OT_MPLUS_RX.search(t)
+            if m and (k == j or m.group(1) != "you tap"):
+                out.append(("plus", m.group(2).strip(), len(re.findall(r"\{[WUBRGC]\}", m.group(0))) or 1))
+            m = OT_MAURA_RX.search(t)
+            if m and y.get("att"):
+                out.append(("aura", y["att"], 2 if "two" in m.group(1) else m.group(1).count("{") or 1))
+            m = OT_MMAL_RX.search(t)
+            if m and k == j:
+                out.append(("mal", m.group(1), 2 if m.group(2) == "twice" else 3))
+    return out
+
+
+def ot_mana_plus(g, j, c, n, boni):
+    plus, mal = 0, 1
+    for art, d, z in boni:
+        if art == "aura":
+            plus += z if d == c["id"] else 0
+            continue
+        ok = d in ("permanent", "") or (d == "basic land" and "Basic" in c["t"]) or d.capitalize() in ot_front(c["t"]).replace("—", " ").split()
+        if ok and art == "mal":
+            mal *= z
+        elif ok:
+            plus += z
+    return n * mal + plus
+
+
 def ot_bot_pay(g, j, cost, extra=0, skip=None, avoid=(), pool=False):
     """Bezahlung planen: farbige Kosten mit den passenden Quellen (wenige Farben zuerst), dann Allgemeines. -> Karten-IDs oder None.
     avoid = Quellen, die frei bleiben sollen (Mana für einen aufgehobenen Spontanzauber).
@@ -14721,7 +14764,7 @@ def ot_bot_pay(g, j, cost, extra=0, skip=None, avoid=(), pool=False):
             continue
         else:
             col.append("".join(x for x in p if x in "WUBRGC") or "C")
-    src = []
+    src, bon_ = [], ot_mana_boni(g, j)
     for cid in g["seats"][j]["z"]["bf"]:
         c = g["cards"][cid]
         if c["tap"] or c["fd"] or cid == skip or cid in avoid:
@@ -14731,6 +14774,8 @@ def ot_bot_pay(g, j, cost, extra=0, skip=None, avoid=(), pool=False):
         opts = ot_bot_mana(g, c)
         if opts:
             n, cols = max(opts, key=lambda o: (o[0], len(o[1])))
+            if bon_:
+                n = ot_mana_plus(g, j, c, n, bon_)
             src.append({"id": cid, "n": n, "cols": cols, "land": otland_type(c["t"])})
     if pool:
         for col_, k_ in (g["seats"][j].get("pool") or {}).items():
@@ -23395,6 +23440,11 @@ def ot_trs(rx):
     return deco
 
 
+def ot_ev_mit(ctx, **k):
+    ctx.update(k)
+    return ctx
+
+
 def ot_trg_sentence(g, j, c, q, ctx):
     """Satz eines Auslösers in eine Wirkung übersetzen (Ergänzung zur Effektsprache); None = unbekannt."""
     ctx["lg"] = (g, c)
@@ -23404,6 +23454,26 @@ def ot_trg_sentence(g, j, c, q, ctx):
             f = fn(g, j, c, m, ctx)
             if f is not None:
                 return f
+    if re.search(r"\bx\b", q) and not re.search(r"\bwhere x\b|\{x\}", q) and not ctx.get("xfest") and not otspell_type(ot_front(c.get("t") or "")):
+        x_ = c.get("xv") or ctx.get("xv") or 0  # Version 358: X ist die beim Wirken gewählte Zahl (Regel 107.3m), sonst 0
+        ctx["xfest"] = True
+        q = re.sub(r"\bhalf x\b([^.]*?), rounded (up|down)", lambda m: str((x_ + (m.group(2) == "up")) // 2) + m.group(1), q)
+        q = re.sub(r"\b(\d+) x\b", lambda m: str(int(m.group(1)) * x_), re.sub(r"\btwice x\b", str(2 * x_), q))
+        q = re.sub(r"\bx\b", str(x_), q)
+        if not x_ and re.search(r"(?:creates?|draws?|deals?|puts?|gains?|loses?|mills?|support|reveals?|up to|sacrifices?|discards?|looks?|scry|surveil|exiles?|gets?|goad|return|target) (?:the top |up to )?[+]?0\b(?! or less)|each of (?:up to )?0\b", q):
+            return lambda: None
+        r = ot_trg_sentence(g, j, c, q, ctx)
+        if r is not None:
+            return r
+    n1_ = ot_front(c.get("n") or "").split(" // ")[0].lower()
+    for x_ in dict.fromkeys([n1_, n1_.split(",")[0]] + [" ".join(n1_.split(",")[0].split()[:k]) for k in (2, 1)]):
+        if len(x_) > 3 and not ctx.get("namweg") and x_ not in ("the", "this") and re.search(r"(?<![\w'])" + re.escape(x_) + r"(?![\w'])", q) and "named " + x_ not in q \
+                and (x_ in (n1_, n1_.split(",")[0]) or x_.capitalize() not in OT_EV_SUB and x_ not in OT_EV_ADJ):
+            r = ot_trg_sentence(g, j, c, re.sub(r"(?<![\w'])" + re.escape(x_) + r"(?![\w'])", "this creature", q), {**ctx, "namweg": True} if ctx.get("probe") else ot_ev_mit(ctx, namweg=True))
+            ctx.pop("namweg", None)
+            if r is not None:
+                return r
+            break
     if not ctx.get("alias"):  # Version 357: gleichbedeutende Schreibweisen
         for rx, neu in OT_EV_ALIAS:
             q2 = rx.sub(neu, q)
@@ -23425,6 +23495,18 @@ def ot_trg_sentence(g, j, c, q, ctx):
 
 OT_EV_WORT = {v: k for k, v in OT_NUM.items() if k not in ("a", "an")}
 OT_EV_ALIAS = [
+    (re.compile(r"^(exile .+?) face down$"), r"\1"),
+    (re.compile(r"^(look at .+?), exile (\w+) of them face down"), r"\1, exile \2 of them"),
+    (re.compile(r"^(create .+?), then (.+)$"), r"\1"),
+    (re.compile(r"^(destroy|exile|sacrifice) (that creature|it|them) at end of combat$"), r"\1 \2"),
+    (re.compile(r"^have (.+?) deal (\w+) damage to itself$"), r"\1 deals \2 damage to it"),
+    (re.compile(r"^(.+?) and that creature each get (.+)$"), r"\1 gets \2"),
+    (re.compile(r"^put a ([+]1/[+]1|[a-z]+) counter on each (.+?) an opponent controls$"), r"put a \1 counter on each \2 your opponents control"),
+    (re.compile(r"^untap (.+?) and (.+?)$"), r"untap \1"),
+    (re.compile(r"^target player who controls "), r"target opponent who controls "),
+    (re.compile(r"^put (\w+) time counters on it and it gains suspend$"), r"put \1 time counters on it"),
+]
+OT_EV_ALIAS += [
     (re.compile(r"^(exile|reveal) (\w+) cards? from the top of (.+?)( face down)?$"), r"\1 the top \2 cards of \3"),
     (re.compile(r"^investigate (\w+) times$"), r"create \1 clue tokens"),
     (re.compile(r"^(proliferate|investigate) again$"), r"\1"),
@@ -24495,6 +24577,7 @@ OT_EV_EXOBJ = r"(?:it|that card|them|those cards|the exiled cards?|cards exiled 
 
 
 OT_EVT += [
+    (re.compile(r"(?i)creatures you control gain ([a-z ]+?) until end of turn if a creature you control has ([a-z ]+?)\. The same is true for ([^.]+)\."), lambda g, j, p, m, ctx: ot_ev_gleich(g, j, p, m, ctx)),
     (re.compile(r"(?i)(reveals the top card of their library,? (?:and )?loses life equal to that card's mana value), then puts (?:it|that card) into their hand"), "takes the top card of their library for life"),
     (re.compile(r"(?i)^(.+?\.) Each opponent attacking that player (?:does the same|[^.]+)\.$"), lambda m: "Angreifer " + m.group(1).rstrip(".").encode().hex() + "."),
     (re.compile(r"(?i)\bif you have fewer than (\w+) cards in hand, draw cards equal to the difference\."), lambda g, j, p, m, ctx: "" if (n_ := (ot_ev_zahl(m.group(1)) or 7) - len(g["seats"][j]["z"]["hand"])) <= 0 and not ctx.get("probe") else f"Draw {max(1, n_)} cards."),
@@ -28235,6 +28318,19 @@ def ot_trs_verdeckt(g, j, c, m, ctx):
             y["fd"], y["fdk"] = True, "manifest"
             ot_touch(g, f"{c['n'].split(' // ')[0]}: eine Karte kommt verdeckt als 2/2 zurück.", j)
     return f
+
+
+@ot_trs(r"(?:its controller |that player )?adds? (?:an additional .+|one mana of any type that land produced)")
+def ot_trs_mehrmana(g, j, c, m, ctx):
+    """Zusatzmana beim Tappen: beim Bezahlen des Computers bereits mitgerechnet (ot_mana_plus)."""
+    return lambda: None
+
+
+def ot_ev_gleich(g, j, p, m, ctx):
+    """Odric, Concerted Effort: „… gain K if a creature you control has K. The same is true for …“ -> feste Liste der vorhandenen Schlüsselwörter."""
+    da = [k for k in dict.fromkeys([m.group(2)] + re.split(r", and |, | and ", m.group(3))) if re.fullmatch(OT_EOT_KW, k.strip())]
+    hat = [k for k in da if any(ot_bot_has(g, g["cards"][x], k.title()) for x in g["seats"][j]["z"]["bf"] if "Creature" in g["cards"][x]["t"])]
+    return f"Creatures you control gain {', '.join(hat[:-1]) + (' and ' if len(hat) > 1 else '') + hat[-1]} until end of turn." if hat else ""
 
 
 def ot_ev_steuer(g, j, p, ctx, wer, kosten, folge):

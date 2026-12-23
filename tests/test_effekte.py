@@ -554,6 +554,34 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 358: eigener Name im Satz, X beim Eintreffen, Zusatzmana
+code, g = setup([])
+q_ = mk_(g, 1, "Traxxos, Prüfstein", "Legendary Creature — Golem", "{4}", "", "bf", "3/3")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+q_["tap"] = True
+tu_("Untap Traxxos.")
+ck(not q_["tap"], "Kurzname wird erkannt")
+n_ = len(Z(g, "bf"))
+tu_("Create X 1/1 colorless Hero creature tokens.")
+ck(len(Z(g, "bf")) == n_, "X ohne Wert ist 0")
+q_["xv"] = 3
+tu_("Create X 1/1 colorless Hero creature tokens.")
+ck(len(Z(g, "bf")) == n_ + 3, "X aus den gezahlten Kosten", len(Z(g, "bf")) - n_)
+b_ = mk_(g, 1, "Test Flieger 358", "Creature — Bird", "{U}", "Flying", "bf", "1/1")
+tu_("Creatures you control gain first strike until end of turn if a creature you control has first strike. The same is true for flying, deathtouch, and trample.")
+ck(M.ot_bot_has(g, q_, "Flying") and not M.ot_bot_has(g, q_, "Trample"), "gleiches gilt für vorhandene Schlüsselwörter")
+s1_ = mk_(g, 1, "Swamp", "Basic Land — Swamp", "", "", "bf")
+s2_ = mk_(g, 1, "Swamp", "Basic Land — Swamp", "", "", "bf")
+with M.OT_LOCK:
+    ck(M.ot_bot_pay(g, 1, "{2}{B}") is None, "zwei Sümpfe zahlen keine drei Mana")
+mk_(g, 1, "Test Gruftgeist 358", "Creature — Spirit", "{3}{B}", "Whenever you tap a Swamp for mana, add an additional {B}.", "bf", "2/2")
+with M.OT_LOCK:
+    ck(len(M.ot_bot_pay(g, 1, "{2}{B}") or []) == 2, "Zusatzmana zählt mit", M.ot_bot_pay(g, 1, "{2}{B}"))
+    ck(M.ot_bot_pay(g, 1, "{B}{B}{B}") is None, "Zusatzmana nur für allgemeine Kosten")
+
+
 # ---- Version 357: Sätze für mehrere Spieler, Opfer, Marken entfernen, Wirken aus dem Friedhof
 code, g = setup([("Test Berg 357", "Basic Land — Mountain")] if False else [])
 q_ = mk_(g, 1, "Test Vielredner", "Creature — Human", "{U}", "", "bf", "2/2")
