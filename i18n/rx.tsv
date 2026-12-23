@@ -1,3 +1,10 @@
+^(.+?): ([0-9-]+) Marke auf (.+?) verschoben\.$	<n>: <z> counter moved onto <n>.
+^(.+?): ([0-9-]+) Marken auf (.+?) verschoben\.$	<n>: <z> counters moved onto <n>.
+^(.+?): (.+?) tappt (.+?)\.$	<n>: <n> taps <l>.
+^(.+?): ([0-9-]+) Karte von (.+?) in die Bibliothek gemischt\.$	<n>: <z> card of <n> shuffled into the library.
+^(.+?): ([0-9-]+) Karten von (.+?) in die Bibliothek gemischt\.$	<n>: <z> cards of <n> shuffled into the library.
+^(.+?): ([0-9-]+) Karte von (.+?) unter die Bibliothek gelegt\.$	<n>: <z> card of <n> put on the bottom of the library.
+^(.+?): ([0-9-]+) Karten von (.+?) unter die Bibliothek gelegt\.$	<n>: <z> cards of <n> put on the bottom of the library.
 ^(.+?): (.+?) geht ins Exil und kehrt sofort zurück\.$	<n>: <l> is exiled and returns right away.
 ^(.+?): (.+?) gehen ins Exil und kehren sofort zurück\.$	<n>: <l> are exiled and return right away.
 ^(.+?): (.+?) geht ins Exil und kehrt im nächsten Endsegment zurück\.$	<n>: <l> is exiled and returns at the next end step.

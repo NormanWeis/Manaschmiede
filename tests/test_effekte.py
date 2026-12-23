@@ -554,6 +554,25 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 345: Marken verschieben, tappen, abwerfen, opfern
+code, g = setup([])
+q_ = mk_(g, 1, "Test Tidus", "Creature — Human", "{U}", "", "bf", "2/2")
+e_ = mk_(g, 1, "Test Träger V345", "Creature — Elf", "{1}{G}", "", "bf", "1/1")
+e_["cnt"] = 3
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tu_("Move any number of +1/+1 counters from other creatures you control onto this creature.")
+ck(q_["cnt"] == 3 and e_["cnt"] == 0, "drei Marken verschoben", (q_["cnt"], e_["cnt"]))
+for i_ in range(4):
+    mk_(g, 1, f"Test Stapel {i_}", "Creature — Elf", "{G}", "", "lib", "1/1")
+h_ = len(Z(g, "hand"))
+tu_("Discard your hand, then draw that many cards.")
+ck(len(Z(g, "hand")) == min(h_, 4) and len(Z(g, "gy")) >= h_, "Hand abgeworfen und neu gezogen", (h_, len(Z(g, "hand"))))
+tu_("You may tap an untapped creature you control. If you do, you gain 2 life.")
+ck(e_["tap"] and not q_["tap"], "schwächste Kreatur als Kosten getappt")
+
+
 # ---- Version 344: Blinken, Kopieren, Zusatzkampf
 code, g = setup(["Island"] * 3)
 q_ = mk_(g, 1, "Test Blinzler", "Creature — Human Wizard", "{U}", "", "bf", "2/2")
