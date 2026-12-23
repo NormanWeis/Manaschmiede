@@ -554,6 +554,49 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 374: offene Auslöser, zweite Etappe
+code, g = setup(["Island"] * 4)
+g["active"] = 1
+s1_, s0_ = g["seats"][1], g["seats"][0]
+for nm_, (an_, neu_) in M.OT_EV_KARTE.items():
+    with M.OT_LOCK:
+        c_ = mk_(g, 1, nm_, "Creature — Bear", "{2}{U}", "", "bf", "3/3")
+        ck(M.ot_ev_text.__code__.co_argcount == 5 and an_ == an_.lower(), "Tabelle klein geschrieben: " + nm_)
+def lauf374(name_, text_, typ_="Creature — Bear", player_=0, it_=None, c_=None, **kw_):
+    c_ = c_ or mk_(g, 1, name_, typ_, "{2}{U}", text_, "bf", "3/3")
+    with M.OT_LOCK:
+        M.ot_ev_run(g, 1, c_, text_, {"player": player_, "it": it_ or c_, **kw_})
+    drive(g, code)
+    return c_
+e0_ = s1_.get("energy", 0)
+lauf374("Aurora Shifter", "You get that many {E}.", n=2)
+ck(s1_.get("energy", 0) == e0_ + 2, "Aurora Shifter: zwei Energie", s1_.get("energy"))
+s1_["energy"] = 2
+c_ = lauf374("Liberty Prime, Recharged", "Sacrifice it unless you pay {E}{E}.")
+ck(s1_["energy"] == 0 and c_["id"] in Z(g, "bf"), "Liberty Prime bezahlt Energie")
+lauf374("", "Sacrifice it unless you pay {E}{E}.", c_=c_)
+ck(c_["id"] not in Z(g, "bf"), "Liberty Prime ohne Energie geopfert")
+pl_ = mk_(g, 1, "Plains", "Basic Land — Plains", "", "", "bf")
+c_ = lauf374("Karoo", "Sacrifice it unless you return an untapped Plains you control to its owner's hand.", "Land")
+ck(pl_["id"] in Z(g, "hand") and c_["id"] in Z(g, "bf"), "Karoo nimmt eine Ebene zurück")
+fr_ = mk_(g, 0, "Test Toter 374", "Creature — Ox", "{6}", "", "gy", "7/7")
+au_ = mk_(g, 1, "Animate Dead", "Enchantment — Aura", "{1}{B}", "Enchant creature card in a graveyard", "bf")
+lauf374("", "If it's on the battlefield, it loses \"enchant creature card in a graveyard\" and gains \"enchant creature put onto the battlefield with this Aura.\" Return enchanted creature card to the battlefield under your control and attach this Aura to it. When this Aura leaves the battlefield, that creature's controller sacrifices it.", c_=au_)
+ck(fr_["id"] in Z(g, "bf") and au_["id"] in Z(g, "bf") and au_.get("att") == fr_["id"], "Animate Dead holt die Kreatur und bleibt angelegt", (au_.get("att"), g["log"][-4:]))
+with M.OT_LOCK:
+    M.ot_move(g, 1, au_, "bf", "gy")
+ck(fr_["id"] in H(g, "gy"), "Animate Dead weg: Kreatur geopfert", [k_ for s_ in g["seats"] for k_, v_ in s_["z"].items() if fr_["id"] in v_])
+x_ = mk_(g, 1, "Test Tausch 374", "Creature — Wall", "{1}", "", "bf", "1/8")
+c_ = lauf374("Inversion Behemoth", "Switch the power and toughness of each of any number of target creatures until end of turn.")
+with M.OT_LOCK:
+    ck(M.ot_bot_pt(g, x_) == (8, 1), "Stärke und Widerstandskraft getauscht", M.ot_bot_pt(g, x_))
+    for ln_, w_ in (("Creatures you control have melee.", "a creature you control attacks"), ("Artifact creatures you control have afflict 3.", "an artifact creature you control becomes blocked"),
+                    ("Sliver creatures you control have afflict 2.", "a Sliver creature you control becomes blocked"), ("Enchanted creature gets +10/+10 and has trample and annihilator 2.", "enchanted creature attacks"),
+                    ("Equipped creature has menace and mobilize 2.", "equipped creature attacks")):
+        r_ = M.ot_ev_geben({"n": "Test Geber"}, ln_)
+        ck(r_ and r_[0][0] == [w_] and M.ot_ev_rules(w_), "verliehen: " + ln_, r_)
+
+
 # ---- Version 373: offene Auslöser, erste Etappe
 code, g = setup(["Island"] * 4)
 g["active"] = 1
