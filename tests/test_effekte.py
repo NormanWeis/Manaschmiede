@@ -554,6 +554,24 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 348: Zahlen, die erst beim Ausführen feststehen
+code, g = setup([])
+q_ = mk_(g, 1, "Test Rechner", "Creature — Human", "{U}", "", "bf", "2/2")
+for i_ in range(6):
+    mk_(g, 1, f"Test Vorrat 348 {i_}", "Creature — Elf", "{2}{G}", "", "lib", "1/1")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tu_("Exile the top three cards of your library. Put a +1/+1 counter on this creature for each card exiled this way.")
+ck(q_["cnt"] == 3, "je Karte im Exil eine Marke", q_["cnt"])
+l_ = g["seats"][0]["life"]
+tu_("Reveal the top card of your library and put that card into your hand. Each opponent loses life equal to that card's mana value.")
+ck(g["seats"][0]["life"] == l_ - 3, "Manawert der aufgedeckten Karte", l_ - g["seats"][0]["life"])
+g["seats"][1]["exp"] = 2
+tu_("Put X +1/+1 counters on this creature, where X is the number of experience counters you have.")
+ck(q_["cnt"] == 5, "Erfahrungsmarken zählen", q_["cnt"])
+
+
 # ---- Version 347: Bedingungen
 code, g = setup([])
 q_ = mk_(g, 1, "Test Bedinger", "Creature — Human", "{U}", "", "bf", "2/2")

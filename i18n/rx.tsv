@@ -1,3 +1,4 @@
+^(.+?): (.+?) nimmt (.+?) auf die Hand\.$	<n>: <n> puts <l> into their hand.
 ^(.+?): (.+?) zahlt (.+?)\.$	<n>: <n> pays <l>.
 ^(.+?): (.+?) zahlt ([0-9-]+) Leben, Leben ([0-9-]+)\.$	<n>: <n> pays <z> life, life <z>.
 ^(.+?): (.+?) zahlt nicht \((.+?)\)\. Wer zahlen möchte, nimmt die Wirkung nach Absprache zurück\.$	<n>: <n> does not pay (<l>). If you want to pay, undo the effect by agreement.
