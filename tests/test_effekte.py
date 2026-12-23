@@ -554,6 +554,31 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 326: „for each“, Verlauf des Zuges, freiwilliges Exil
+code, g = setup([])
+p_ = mk_(g, 1, "Test Hydra S", "Creature — Hydra", "{G}", "When this creature dies, create a 1/1 green Snake creature token for each +1/+1 counter on it.", "bf", "0/0")
+p_["cnt"] = 3
+ev_(g, code, lambda: M.ot_move(g, 1, p_, "bf", "gy"))
+ck(sum("Snake" in g["cards"][x]["n"] for x in Z(g, "bf")) == 3, "drei Marken: drei Schlangen", [g["cards"][x]["n"] for x in Z(g, "bf")])
+code, g = setup([])
+for k_ in range(3):
+    mk_(g, 0, f"Test Artefakt {k_}", "Artifact", "{1}", "", "gy")
+q_ = mk_(g, 1, "Test Zombieherr", "Creature — Zombie", "{B}", "At the beginning of your end step, if a Zombie died under your control this turn, draw a card.", "bf", "1/1")
+w_ = mk_(g, 1, "Test Wächter", "Creature — Elemental", "{G}", "When this creature dies, you may exile it. If you do, return target card from your graveyard to your hand.", "bf", "2/2")
+for k_ in range(3):
+    new(g, 1, "Test Bear", "lib")
+n0_ = len(Z(g, "hand"))
+f_ = lambda t_, **c_: M.ot_ev_text(g, 1, q_, t_, {"player": 0, "it": q_, **c_})
+ck(f_("Draw a card for each artifact card in that player's graveyard.") == "Draw 3 cards.", "for each im Friedhof des Gegners", f_("Draw a card for each artifact card in that player's graveyard."))
+ck(f_("Each opponent loses 1 life for each creature you control.") == "Each opponent loses 2 life.", "for each creature you control", f_("Each opponent loses 1 life for each creature you control."))
+ck(M.ot_ev_cond(g, 1, q_, "a Zombie died under your control this turn", {}) is False, "noch kein Zombie gestorben")
+z_ = mk_(g, 1, "Test Zombie Q", "Creature — Zombie", "{B}", "", "bf", "1/1")
+ev_(g, code, lambda: M.ot_move(g, 1, z_, "bf", "gy"))
+ck(M.ot_ev_cond(g, 1, q_, "a Zombie died under your control this turn", {}) is True, "Zombie gestorben: Bedingung erfüllt")
+ev_(g, code, lambda: M.ot_move(g, 1, w_, "bf", "gy"))
+ck(w_["id"] in Z(g, "ex") and len(Z(g, "hand")) == n0_ + 1, "Wächter geht ins Exil, eine Karte kehrt zurück", (w_["id"] in Z(g, "ex"), len(Z(g, "hand")) - n0_))
+
+
 # ---- Version 325: Schlüsselwörter mit Auslösern
 code, g = setup(["Swamp", "Swamp"])
 ex_ = mk_(g, 1, "Test Erpresser", "Creature — Human", "{W}", "Extort\nExalted", "bf", "1/1")

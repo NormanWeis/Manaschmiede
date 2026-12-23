@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 326: Der Computer-Gegner rechnet „for each …“ in Auslösern aus (Marken auf der gestorbenen Kreatur, Karten in Friedhöfen, Kreaturen, Gegner) und merkt sich den Verlauf des Zuges für Bedingungen wie „if a Phyrexian died under your control this turn“ oder „if a player was dealt combat damage by a Zombie this turn“.
 Version 325: Der Computer-Gegner führt die Auslöser von 29 Schlüsselwörtern selbst aus, darunter Exalted, Extort, Evolve, Prowess, Undying, Persist, Annihilator, Battle cry, Melee, Myriad, Mentor, Training, Mobilize, Afflict, Afterlife, Fabricate, Living weapon, For Mirrodin!, Job select, Backup, Exploit, Hideaway, Echo, Cumulative upkeep und Vanishing.
 Version 324: Der Computer-Gegner führt Auslöser im Kampf nach Beschreibung aus: „Whenever you attack with two or more creatures“, „one or more Vampires you control attack“, „a creature attacks you or a planeswalker you control“, „attacks and isn't blocked“, „becomes blocked“, „deals combat damage to one of your opponents“, „you're dealt damage“ – auch bei Angriffen anderer Spieler.
 Version 323: Der Computer-Gegner führt Auslöser beim Wirken jetzt auch nach Kreaturentyp („a Dragon spell“), Manawert, Anzahl im Zug („your second spell each turn“, „an opponent casts their second spell“), Zeitpunkt („during your turn“) und Herkunft („from anywhere other than your hand“) aus. „When you cast this spell“ wirkt ebenfalls von selbst.
@@ -598,7 +599,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "325"
+APP_VERSION = "326"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7373,7 +7374,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 325)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 326)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8530,7 +8531,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='325';
+const PAGE_VERSION='326';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -23060,6 +23061,27 @@ def ot_ev(g, kind, **d):
     if g.get("status") == "play" and any(x.get("bot") and not x["conceded"] for x in g["seats"]):
         d["k"] = kind
         g.setdefault("evq", []).append(d)
+        h = g.setdefault("evh", {})  # Verlauf des Zuges (Version 326) für „… died this turn“, „… was dealt combat damage by a Zombie this turn“
+        if h.get("tn") != g.get("tn", 0):
+            h.clear()
+            h.update(tn=g.get("tn", 0), l=[])
+        c = d.get("c")
+        if c and kind in ("move", "dmg", "sac") and len(h["l"]) < 300:
+            h["l"].append({"k": kind, "o": d.get("o"), "n": c["n"], "t": c["t"], "id": c["id"], "src": d.get("src"), "dst": d.get("dst"), "to": d.get("to"), "own": c.get("own", d.get("o")),
+                           "tok": bool(c.get("tok")), "mod": bool(c.get("cnt") or d.get("att")), "tgt": bool(d.get("tgt")), "z": d.get("n")})
+
+
+def ot_ev_hist(g, kind):
+    h = g.get("evh") or {}
+    return [e for e in h.get("l", []) if e["k"] == kind] if h.get("tn") == g.get("tn", 0) else []
+
+
+def ot_ev_histfit(g, j, p, desc, e):
+    """Passt ein Eintrag des Zugverlaufs zur Beschreibung („a modified creature“, „a Zombie“)?"""
+    d = re.sub(r"\bmodified ", "", desc)
+    if "modified " in desc and not e["mod"]:
+        return False
+    return ot_ev_fits(g, j, p, d, {"id": e["id"], "n": e["n"], "t": e["t"], "m": "", "tok": e["tok"], "cmd": False}, e["o"])
 
 
 def ot_ev_known(g, p, line):
@@ -23234,12 +23256,104 @@ def ot_ev_num(g, j, p, expr, ctx):
         return max([(ot_bot_pt(g, y)[0] if m.group(1) == "power" else ot_bot_pt(g, y)[1] if m.group(1) == "toughness" else ot_mv(y)) for y in ys] + [0])
     m = re.fullmatch(r"number of (.+)", e)
     if m:
-        v = ot_fx_count(g, j, m.group(1))
+        ys = ot_ev_all(g, j, p, m.group(1))
+        if ys is not None:
+            return len(ys)
+        v = ot_ev_num2(g, j, p, m.group(1), ctx)
         if v is not None:
             return v
-        ys = ot_ev_all(g, j, p, m.group(1))
-        return None if ys is None else len(ys)
+        v = ot_fx_count(g, j, m.group(1))
+        return v if v or re.search(r"opponent|in your hand|graveyard", m.group(1)) else None
+    return ot_ev_num2(g, j, p, e, ctx)
+
+
+def ot_ev_num2(g, j, p, e, ctx):
+    """Weitere Zählungen (Version 326): Friedhöfe anderer Spieler, Marken der gestorbenen Karte, Verlauf des Zuges."""
+    pl, opp = ctx.get("defp", ctx.get("player")), [k for k, x in enumerate(g["seats"]) if k != j and not x["conceded"]]
+    m = re.fullmatch(r"(?:(.+?) )?cards? in (target player's|target opponent's|that player's|their|all|your|its controller's) graveyards?", e)
+    if m:
+        k = m.group(2)
+        ks = range(len(g["seats"])) if k == "all" else [j] if k == "your" else opp if k == "target opponent's" else range(len(g["seats"])) if k == "target player's" else [pl]
+        if None in ks or m.group(1) and ot_ev_parse("a " + m.group(1)) is None:
+            return None
+        ns = [sum(1 for x in g["seats"][q]["z"]["gy"] if not m.group(1) or ot_ev_fits(g, j, p, "a " + m.group(1), g["cards"][x], q)) for q in ks]
+        return sum(ns) if k == "all" else max(ns + [0])
+    if e in ("cards in their hand", "cards in that player's hand", "cards in your hand"):
+        k = j if "your" in e else pl
+        return None if k is None else len(g["seats"][k]["z"]["hand"])
+    m = re.fullmatch(r"(?:(\S+) )?counters? (?:on (?:it|this [a-z]+|that creature|SELF)|it had on it|that were on it)", e)
+    if m:
+        y = ctx.get("it") if "this" not in e else p
+        y = y or p
+        if m.group(1) == "-1/-1":
+            return max(0, -y.get("cnt", 0))
+        if m.group(1) in (None, "+1/+1", "charge", "loyalty") or y["id"] == p["id"]:
+            return max(0, y.get("cnt", 0)) or int(y.get("kc", {}).get(m.group(1), 0) if isinstance(y.get("kc"), dict) else 0)
+        return None
+    if e in ("power of the creature that died", "that creature's power"):
+        return max(0, (ctx.get("evpt") or (0, 0))[0])
+    m = re.fullmatch(r"1 life (?:your opponents|that player|you) (?:have |has )?lost this turn", e)
+    if m:
+        return sum(ot_turn_n(g, k, "lost_t") for k in ([j] if " you " in e else [pl] if "that" in e else opp) if k is not None)
+    m = re.fullmatch(r"(?:your )?opponents that were dealt combat damage this turn|opponents who were dealt combat damage this turn", e)
+    if m:
+        return len({x["to"] for x in ot_ev_hist(g, "dmg") if not x["tgt"] and x["to"] != j})
+    m = re.fullmatch(r"cards? put into (?:their|your|that player's) graveyard from anywhere this turn", e)
+    if m:
+        k = j if "your" in e else pl
+        return sum(1 for x in ot_ev_hist(g, "move") if x["dst"] == "gy" and x["own"] == k and not x["tok"])
+    m = re.fullmatch(r"(.+?) (?:that|who|which) (?:died|were put into a graveyard) this turn", e)
+    if m and ot_ev_parse("one or more " + m.group(1)) is not None:
+        return sum(1 for x in ot_ev_hist(g, "move") if x["src"] == "bf" and x["dst"] == "gy" and ot_ev_histfit(g, j, p, "one or more " + m.group(1), x))
+    m = re.fullmatch(r"(artifacts?|they|that player|defending player)(?:'s)? controls?|(.+?) (?:they|that player|defending player) controls?", e)
+    if m and m.group(2) and pl is not None and ot_ev_parse("one or more " + m.group(2)) is not None:
+        return sum(1 for x in g["seats"][pl]["z"]["bf"] if ot_ev_fits(g, j, p, "one or more " + m.group(2), g["cards"][x], pl))
+    m = re.fullmatch(r"players?", e)
+    if m:
+        return len(opp) + 1
+    m = re.fullmatch(r"(?:opponents?|player) who (?:lost life|was dealt damage) this turn", e)
+    if m:
+        return sum(1 for k in opp if ot_turn_n(g, k, "lost_t") > 0)
+    m = re.fullmatch(r"basic land types? among lands you control", e)
+    if m:
+        ty = " ".join(ot_front(g["cards"][x]["t"]) for x in g["seats"][j]["z"]["bf"])
+        return sum(1 for w in ("Plains", "Island", "Swamp", "Mountain", "Forest") if w in ty)
     return None
+
+
+def ot_ev_foreach(g, j, p, t, ctx):
+    """„Create a … token for each Y“, „draw a card for each Y“, „+1/+1 for each Y“: die Menge im Satz mit der Anzahl vervielfachen (Version 326)."""
+    out = []
+    for s_ in re.split(r"(?<=\.)\s+", t):
+        m = re.fullmatch(r"(.*?)((?:^|, then |, | and |(?<=\. ))?[^,]*?) for each ([^.,]+?)(, .+|\.)", s_)
+        v = None
+        if m:
+            y = re.sub(r"^(?:other|of those) ", "", m.group(3)) if not m.group(3).startswith("other ") else m.group(3)
+            v = ot_ev_num(g, j, p, "number of " + y, ctx)
+            if v is None:
+                v = ot_ev_num2(g, j, p, y, ctx)
+            if v is not None and ctx.get("probe"):
+                v = max(1, v)
+        if v is None:
+            out.append(s_)
+            continue
+        cl = m.group(2)
+        num = lambda w: OT_NUM.get(w.lower()) or (int(w) if w.isdigit() else 1)
+        neu = None
+        for rx, fn in ((r"\+(\d+)/\+(\d+)(?! counter)", lambda q: f"+{int(q.group(1)) * v}/+{int(q.group(2)) * v}"),
+                       (r"(?i)\b(a|an|one|two|three|\d+) (additional )?(cards?)\b", lambda q: f"{num(q.group(1)) * v} cards"),
+                       (r"(?i)\b(\d+) (life|damage)\b", lambda q: f"{int(q.group(1)) * v} {q.group(2)}"),
+                       (r"(?i)\b(a|an|one|two|three|\d+) ((?:tapped )?(?:\d+/\d+|[A-Z]\w+|\+1/\+1|-1/-1)[^.]*?)(tokens?|counters?)\b", lambda q: f"{num(q.group(1)) * v} {q.group(2)}{q.group(3).rstrip('s')}{'s' if num(q.group(1)) * v != 1 else ''}")):
+            if re.search(rx, cl):
+                neu = re.sub(rx, fn, cl, count=1)
+                break
+        if neu is None:
+            out.append(s_)
+        elif v:
+            out.append(m.group(1) + neu + m.group(4))
+        elif m.group(4) != ".":
+            out.append(m.group(4)[2:3].upper() + m.group(4)[3:])
+    return " ".join(out)
 
 
 def ot_ev_all(g, j, p, desc):
@@ -23275,6 +23389,9 @@ OT_EV_EQ = [  # „… equal to X“: (Muster, Gruppe mit dem Ausdruck, neuer Sa
 
 def ot_ev_unclear(before, expr, ctx):
     """Meint „its power“ etwas aus einem früheren Satz (aufgedeckte Karte, Opfer)? Dann rechnet die Vorstufe nicht."""
+    before = re.split(r"(?<=\.)\s", before)[-1] if ctx.get("player") is not None and re.search(r"\btheir\b", expr) and not re.search(r"(?i)\btarget\b", before) else before
+    if re.search(r"\btheir\b", expr) and re.match(r"(?i)(?:that player|they|enchanted player) (?:mills?|draws?|loses?)\b", before):
+        return False
     return bool(re.search(r"\b(?:its|his|her|their|that card's|that creature's|that spell's|that permanent's)\b", expr) and re.search(r"(?i)\b(?:reveal|exile|target|look at|choose|sacrifice|mill|search)", before))
 
 
@@ -23302,6 +23419,10 @@ def ot_ev_numbers(g, j, p, t, ctx):
                 if v == 0:
                     return ""
                 t = t[:m.start()] + neu(m, v) + t[m.end():]
+    if " for each " in t:
+        t = ot_ev_foreach(g, j, p, t, ctx)
+        if not t:
+            return ""
     n = ctx.get("n")
     if n is not None and n > 0:
         t = re.sub(r"(?i)\bthat (?:many|much)(?: (?=cards|\+1|life|damage|[a-z0-9/+-]+ ))?", lambda m_: f"{n} " if m_.group(0).endswith(" ") else str(n), t)
@@ -23322,6 +23443,7 @@ def ot_ev_maypay(g, j, p, t, ctx):
         ml = re.fullmatch(r"pay (\d+) life", part)
         ms = re.fullmatch(r"sacrifice (an?|another) ([^.]+?)", part)
         md = re.fullmatch(r"discard a card", part)
+        mx = re.fullmatch(r"exile (?:it|this card|him|her)(?: from your graveyard)?", part)
         if mk:
             ok, step = ot_bot_pay(g, j, mk.group(1), skip=p["id"], avoid=ot_bot_reserve(g, j) if g.get("active") == j else ()) is not None, f"Pay mana {mk.group(1)}."
         elif ml:
@@ -23333,6 +23455,8 @@ def ot_ev_maypay(g, j, p, t, ctx):
             ok, step = bool(ys), f"Offer up {ys[0]['id'] if ys else 0}."
         elif md:
             ok, step = len(z["hand"]) >= 2, "Discard a card."
+        elif mx and (ctx.get("it") or p)["id"] == p["id"]:
+            ok, step = p["id"] in z["gy"], "Exile it."
         else:
             return t
         if not ok and not probe:
@@ -23408,8 +23532,9 @@ def ot_ev_cond(g, j, p, cond, ctx):
     """Bedingung eines Auslösers prüfen: wahr, falsch oder None (unbekannt)."""
     for rx, fn in OT_EVC:
         m = rx.fullmatch(cond.strip())
-        if m:
-            return fn(g, j, p, m, ctx)
+        r = fn(g, j, p, m, ctx) if m else None
+        if r is not None:
+            return r
     m = re.fullmatch(r"(.+?) and (you .+|it .+|that .+)", cond)
     if m:
         a, b = ot_ev_cond(g, j, p, m.group(1), ctx), ot_ev_cond(g, j, p, m.group(2), ctx)
@@ -23555,6 +23680,45 @@ def ot_evc_nocre(g, j, p, m, ctx):
 
 
 # ---- Umschreibungen auf Sätze, die die Effektsprache schon kennt
+def ot_ev_randopp(g, j, ctx):
+    opp = [k for k, x in enumerate(g["seats"]) if k != j and not x["conceded"]]
+    ctx["player"] = random.choice(opp) if opp else None
+    return ""
+
+
+@ot_evc(r"(it|that creature) was (enchanted|equipped|enchanted or equipped|modified)")
+def ot_evc_wasatt(g, j, p, m, ctx):
+    ids = ctx.get("attl") or []
+    ty = [g["cards"][x]["t"] for x in ids if x in g["cards"]]
+    e, q = any("Aura" in t for t in ty), any("Equipment" in t for t in ty)
+    return {"enchanted": e, "equipped": q, "enchanted or equipped": e or q, "modified": e or q or bool((ctx.get("it") or p).get("cnt"))}[m.group(2)]
+
+
+@ot_evc(r"((?:an?|another) .+?) (?:died|was put into a graveyard from the battlefield)( under your control)? this turn")
+def ot_evc_histdied(g, j, p, m, ctx):
+    d = re.sub(r"^another ", "a ", m.group(1))
+    if ot_ev_parse(re.sub(r"\bmodified ", "", d)) is None:
+        return None
+    return any(x["src"] == "bf" and x["dst"] == "gy" and (not m.group(2) or x["o"] == j) and ot_ev_histfit(g, j, p, d, x) for x in ot_ev_hist(g, "move"))
+
+
+@ot_evc(r"(a player|an opponent|that player) was dealt (?:combat )?damage by (an? .+?) this turn")
+def ot_evc_histdmg(g, j, p, m, ctx):
+    if ot_ev_parse(m.group(2)) is None:
+        return None
+    return any(not x["tgt"] and (m.group(1) == "a player" or x["to"] != j) and ot_ev_histfit(g, j, p, m.group(2), x) for x in ot_ev_hist(g, "dmg"))
+
+
+@ot_evc(r"you control four or more creatures named (.+)")
+def ot_evc_named(g, j, p, m, ctx):
+    return sum(1 for x in g["seats"][j]["z"]["bf"] if g["cards"][x]["n"] == m.group(1)) >= 4
+
+
+@ot_evc(r"(?:you|a player|an opponent) (?:gained|lost) life this turn|a player other than you lost life this turn")
+def ot_evc_otherlost(g, j, p, m, ctx):
+    return any(ot_turn_n(g, k, "lost_t") > 0 for k in range(len(g["seats"])) if k != j) if "other than" in m.group(0) else None
+
+
 OT_EVT += [
     (re.compile(r"(?i)\byou may have (target player|target opponent|each opponent|that player) (lose|mill|discard|draw)\b"), lambda m: f"{m.group(1)} {m.group(2)}s"),
     (re.compile(r"(?i)\byou may have (?:it|this creature|this enchantment|this artifact) deal\b"), lambda m: "it deals"),
@@ -23564,6 +23728,10 @@ OT_EVT += [
     (re.compile(r"(?i)\b(each opponent loses \w+ life|target opponent loses \w+ life|that player loses \w+ life|they lose \w+ life|you draw a card|draw a card|you gain \w+ life|you scry \w+) and (you|draw|put|create|each|scry)\b"),
      lambda m: f"{m.group(1)}. {m.group(2)[:1].upper() + m.group(2)[1:]}"),
     (re.compile(r"(?i)\binvestigate twice\b"), lambda m: "create two clue tokens"),
+    (re.compile(r"(?i)\binvestigate (\w+) times\b"), lambda m: f"create {m.group(1)} clue tokens"),
+    (re.compile(r"(?i)^(Sacrifice this [a-z]+)\. If you do, (?!if\b)(\w)"), lambda m: f"{m.group(1)}. {m.group(2).upper()}"),
+    (re.compile(r"(?i)\b(Choose (?:an opponent|a player) at random)\. "), lambda g, j, p, m, ctx: ot_ev_randopp(g, j, ctx)),
+    (re.compile(r"(?i)\b(that player|that opponent) or a planeswalker that (?:player|opponent) controls"), lambda m: m.group(1)),
     (re.compile(r"(?i)^you may (?=create|put|draw|gain|scry|investigate|mill|surveil|untap|proliferate)"), lambda m: ""),
 ]
 
@@ -24453,7 +24621,7 @@ def ot_ev_dead(ev):
 
 
 def ot_ev_ctx(ev):
-    return {"it": ev["c"], "tough": ev["pt"][1], "evpt": ev["pt"], "evo": ev["o"], "player": ev["o"]}
+    return {"it": ev["c"], "tough": ev["pt"][1], "evpt": ev["pt"], "evo": ev["o"], "player": ev["o"], "attl": ev.get("att") or []}
 
 
 @ot_evr(r"SELF (dies|is put into a graveyard from the battlefield|leaves the battlefield|is put into a graveyard from anywhere|is put into exile from the battlefield)", "move")
