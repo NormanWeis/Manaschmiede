@@ -521,6 +521,29 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 313: Strahlungsmarken (Regel 728)
+code, g = setup([])
+plan_run(g, S_("Test Mothman"), "Each player gets two rad counters.")
+ck([x.get("rad") for x in g["seats"]] == [2, 2], "Strahlung: jeder Spieler bekommt zwei Marken", g["log"][-1][2])
+code, g = setup([])
+x_ = S_("Test Drink", "{X}{B}"); x_["xv"] = 5
+plan_run(g, x_, "You get half X rad counters, rounded up.")
+ck(g["seats"][1]["rad"] == 3, "Contaminated Drink: die Hälfte von 5, aufgerundet", g["seats"][1]["rad"])
+code, g = setup([])
+s_ = g["seats"][1]; s_["rad"], s_["life"] = 3, 40
+new(g, 1, "Test Bear", "lib"); new(g, 1, "Forest", "lib"); new(g, 1, "Test Bear", "lib")
+g["lore_tn"], g["phase"] = 0, "draw"
+with M.OT_LOCK:
+    M.ot_set_phase(g, "main1")
+ck((s_["rad"], s_["life"], len(Z(g, "gy"))) == (1, 38, 3), "Strahlung: drei Karten mahlen, zwei ohne Land kosten 2 Leben und 2 Marken", g["log"][-1][2])
+with M.OT_LOCK:
+    M.ot_saga_turn(g)
+ck(len(Z(g, "gy")) == 3, "Strahlung: nur einmal je Zug")
+act(code, "rad", d=2); act(code, "rad", d=-5)
+ck(g["seats"][0]["rad"] == 0, "Strahlung: von Hand einstellen, nie unter 0", g["seats"][0]["rad"])
+ck(M.ot_view(g, HUMAN)["seats"][1]["rad"] == 1, "Strahlung: steht in der Tischansicht")
+
+
 # ---- Version 312: Final Act (Schlachten), Ultimate Magic: Meteor, Tegwyll's Scouring
 code, g = setup([])
 ck(plan_run(g, S_("Test Act"), "Destroy all battles.") is None, "Final Act: ohne Schlacht kein Modus")
