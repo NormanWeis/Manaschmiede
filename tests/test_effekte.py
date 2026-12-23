@@ -554,6 +554,43 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 361: Gegenzauber allgemein
+code, g = setup([])
+def pa_(t_, n_="Test Gegenzauber 361"):
+    c_ = mk_(g, 1, n_, "Instant", "{1}{U}", t_, "hand")
+    with M.OT_LOCK:
+        return M.ot_counter_parse(g, 1, c_, t_)
+def st_(n_, typ_, m_):
+    y_ = mk_(g, 0, n_, typ_, m_, "", "hand")
+    g["seats"][0]["z"]["hand"].remove(y_["id"]); g["seats"][0]["z"].setdefault("st", []).append(y_["id"])
+    g.setdefault("stack", []).append(y_["id"])
+    y_["dest"] = "gy" if "Instant" in typ_ or "Sorcery" in typ_ else "bf"
+    return y_
+rot_, blau_ = st_("Test Roter 361", "Creature — Orc", "{3}{R}"), st_("Test Blauer 361", "Instant", "{3}{U}")
+cp_ = pa_("Counter target red or green spell.")
+ck(cp_ and M.ot_counter_fits(g, cp_, rot_) and not M.ot_counter_fits(g, cp_, blau_), "Farbe des Zaubers zählt")
+cp_ = pa_("Counter target nonblue spell.")
+ck(cp_ and M.ot_counter_fits(g, cp_, rot_) and not M.ot_counter_fits(g, cp_, blau_), "nonblue")
+cp_ = pa_("Counter target creature or enchantment spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard.")
+ck(cp_ and cp_["weg"] == "ex" and M.ot_counter_fits(g, cp_, rot_), "Exil statt Friedhof erkannt", cp_)
+ck(pa_("Counter target spell that targets a permanent you control.") is None, "Ziel des Zaubers unbekannt: nicht spielen")
+ck(pa_("Counter target spell. Frobnicate it.") is None, "unbekannter Zusatz: nicht spielen")
+c_ = mk_(g, 1, "Test Lapsus 361", "Instant", "{1}{U}", "", "gy")
+l_ = g["seats"][0]["life"]
+with M.OT_LOCK:
+    M.ot_counter_tun(g, 1, c_, blau_["id"], pa_("Counter target spell. If that spell is countered this way, put it on top of its owner's library instead of into that player's graveyard. Its controller loses 3 life and you gain 3 life.") if False else M.ot_counter_parse(g, 1, c_, "Counter target spell. If that spell is countered this way, put it on top of its owner's library instead of into that player's graveyard. Its controller loses 3 life and you gain 3 life."))
+ck(H(g, "lib")[-1:] == [blau_["id"]] and g["seats"][0]["life"] == l_ - 3, "oben auf die Bibliothek, 3 Leben weg", (H(g, "lib")[-1:], g["seats"][0]["life"] - l_))
+with M.OT_LOCK:
+    M.ot_counter_tun(g, 1, c_, rot_["id"], M.ot_counter_parse(g, 1, c_, "Counter target spell unless its controller pays {3}."))
+p_ = g["prompts"][-1]
+ck(p_["kind"] == "choice" and p_["to"] == 0 and rot_["id"] in g["stack"], "Mitspieler wird nach {3} gefragt", p_)
+r_ = act(code, "resolve", id=rot_["id"])
+ck("error" in r_ and rot_["id"] in g["stack"], "Auflösen erst nach der Antwort", r_.get("error"))
+act(code, "answer", pid=p_["id"], w=1)
+ck(rot_["id"] in H(g, "gy") and rot_["id"] not in g["stack"], "nicht bezahlt: neutralisiert")
+ck((M.ot_counter_parse(g, 1, c_, "Counter all other spells.") or {}).get("alle"), "alle anderen Zauber")
+
+
 # ---- Version 360: Sprüche mit den Regeln der Auslöser
 code, g = setup([])
 def sp_(name_, text_, typ_="Sorcery"):

@@ -1,3 +1,15 @@
+^(.+?): Das Ziel ist nicht mehr auf dem Stapel\.$	<n>: The target is no longer on the stack.
+^(.+?): (.+?) wird neutralisiert, wenn (.+?) nicht (.+?) zahlt\.$	<n>: <n> is countered unless <n> pays <l>.
+^(.+?): (.+?) zahlt (.+?), (.+?) bleibt auf dem Stapel\.$	<n>: <n> pays <l>, <n> stays on the stack.
+^(.+?): (.+?) neutralisiert (.+?)\.$	<n>: <n> counters <n>.
+^(.+?) geht auf die Hand des Besitzers zurück\.$	<n> returns to its owner's hand.
+^(.+?) kommt oben auf die Bibliothek des Besitzers\.$	<n> is put on top of its owner's library.
+^(.+?) kommt unter die Bibliothek des Besitzers\.$	<n> is put on the bottom of its owner's library.
+^(.+?) kommt unter die Kontrolle von (.+?)\.$	<n> comes under the control of <n>.
+^(.+?): (.+?) verzichtet auf ([0-9-]+) farbloses Mana in der nächsten Hauptphase \(führt der Tisch nicht\)\.$	<n>: <n> forgoes <z> colorless mana in the next main phase (not tracked by the table).
+^(.+?): alle Karten namens (.+?) von (.+?) gehen ins Exil, die Bibliothek wird gemischt\.$	<n>: all cards named <n> owned by <n> are exiled and the library is shuffled.
+^Erst die Frage beantworten: Der Zauber wird neutralisiert, wenn du nicht zahlst\.$	Answer the question first: the spell is countered unless you pay.
+^(.+?) zahlen$	pay <l>
 ^(.+?): Zeitreise – (.+?) hat jetzt ([0-9-]+) Zeitmarke\.$	<n>: time travel – <n> now has <z> time counter.
 ^(.+?): Zeitreise – (.+?) hat jetzt ([0-9-]+) Zeitmarken\.$	<n>: time travel – <n> now has <z> time counters.
 ^(.+?): (.+?) wird verdeckt und ist nur noch eine 2/2-Kreatur \(Regel 708\.2\)\.$	<n>: <n> is turned face down and is now just a 2/2 creature (rule 708.2).
