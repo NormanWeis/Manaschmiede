@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 321: Der Computer-Gegner führt „Whenever one or more land cards are put into your graveyard from anywhere“, „Whenever one or more cards leave your graveyard“ und „When … is put into a graveyard from anywhere, shuffle it into its owner's library“ selbst aus (The Gitrog Monster, Quintorius, Teval, Serra Avatar, Worldspine Wurm).
 Version 320: Der Computer-Gegner führt „Whenever you draw your second card each turn“, „Whenever an opponent draws a card“, „Whenever you discard a creature card“, „Whenever you cycle or discard a card“ und „When you cycle this card“ selbst aus (Nekusar, Faerie Vandal, Bone Miser, Improbable Alliance).
 Version 319: Der Computer-Gegner führt „Whenever you gain life“, „Whenever an opponent loses life“ und „for the first time each turn“ selbst aus, auch mit „that much“ (Ajani's Pridemate, Sanguine Bond, Exquisite Blood, Archangel of Thune, Epicure of Blood).
 Version 318: Der Computer-Gegner führt Auslöser zu Beginn von Phasen auch in fremden Zügen selbst aus: „each end step“, „each opponent's upkeep“, „each player's draw step“, „your first main phase“, „postcombat main phase“, „each combat“. Dazu zählt der Tisch je Zug Lebensgewinn, erzeugte Spielsteine, gelegte Marken und Karten, die den Friedhof verlassen.
@@ -593,7 +594,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "320"
+APP_VERSION = "321"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7368,7 +7369,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 320)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 321)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8525,7 +8526,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='320';
+const PAGE_VERSION='321';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -12600,7 +12601,7 @@ def ot_move_inner(g, i, c, src, dst, pos="top"):
         ot_turn_add(g, i, "left_t")
         if "Creature" in ot_front(c["t"]):
             ot_turn_add(g, i, "leftc_t")
-    if g.get("status") == "play" and src != dst and src not in ("lib", "cz") and any(x.get("bot") for x in g["seats"]):  # Version 316: Ereignis für Auslöser
+    if g.get("status") == "play" and src != dst and not (src in ("lib", "cz") and dst in ("hand", "st", "lib", "cz")) and any(x.get("bot") for x in g["seats"]):  # Version 316: Ereignis für Auslöser
         ot_ev(g, "move", o=i, src=src, dst=dst, c={**c, "eot": dict(c.get("eot") or {})}, pt=ot_bot_pt(g, c) if src == "bf" and "Creature" in ot_front(c["t"]) else (0, 0),
               att=[x["id"] for x in g["cards"].values() if x.get("att") == c["id"]] if src == "bf" else [])
     if src == "bf" and dst == "gy":
@@ -13403,6 +13404,7 @@ def ot_act(code, client, op, a, uid, con_factory):
             k = 0
             for _ in range(n):
                 if s["z"]["lib"]:
+                    ot_ev(g, "move", o=i, src="lib", dst="gy", c=dict(g["cards"][s["z"]["lib"][-1]]), pt=(0, 0), att=[])
                     s["z"]["gy"].append(s["z"]["lib"].pop())
                     k += 1
             ot_touch(g, f"{nm} legt die oberste Karte der Bibliothek in den Friedhof." if k == 1
@@ -23805,6 +23807,51 @@ def ot_evr_disc(g, j, p, m, ev):
             return None
         ev["b"]["one"][(p["id"], m.string)] = True
     return {"player": ev["o"], "it": ev["c"], "n": 1}
+
+
+# ---- Karten kommen in den Friedhof oder verlassen ihn (Version 321)
+@ot_evr(r"(SELF|(?:a|an|another|one or more) .+?) (?:is|are) put into (your|an opponent's|a) graveyard( from anywhere other than the battlefield| from anywhere| from (?:your|their) library| from the battlefield| from your hand or library)?"
+        r"( for the first time each turn)?", "move")
+def ot_evr_togy(g, j, p, m, ev):
+    if ev["dst"] != "gy" or ev["src"] == "gy" or ev["c"]["tok"] and m.group(2) != "a":
+        return None
+    if m.group(2) == "a" and (m.group(1) == "SELF" or (m.group(3) or "").endswith(" from the battlefield")):
+        return None  # steht schon bei „dies / is put into a graveyard from the battlefield“
+    own = ev["c"].get("own", ev["o"])
+    if m.group(2) == "your" and own != j or m.group(2).startswith("an") and own == j:
+        return None
+    w = m.group(3) or ""
+    if "other than" in w and ev["src"] == "bf" or w.endswith("from the battlefield") and ev["src"] != "bf" or w.endswith(" library") and "hand or" not in w and ev["src"] != "lib" or \
+            "hand or library" in w and ev["src"] not in ("hand", "lib"):
+        return None
+    if m.group(1) == "SELF":
+        return {**ot_ev_ctx(ev), "player": j} if ev["c"]["id"] == p["id"] else None
+    if not ot_ev_fits(g, j, p, m.group(1), ev["c"], ev["o"], ev["pt"]):
+        return None
+    if m.group(4):
+        z_ = p.setdefault("ev1st", {})
+        if z_.get(m.string[:40]) == g.get("tn", 0):
+            return None
+        z_[m.string[:40]] = g.get("tn", 0)
+    return ot_ev_one(p, m, ev) and {**ot_ev_ctx(ev), "n": 1}
+
+
+@ot_evr(r"((?:a|an|one or more) (?:.+ )?cards?) leaves? your graveyard( during your turn)?", "move")
+def ot_evr_leavegy(g, j, p, m, ev):
+    if ev["src"] != "gy" or ev["o"] != j or m.group(2) and g["active"] != j or not ot_ev_fits(g, j, p, m.group(1), ev["c"], ev["o"], ev["pt"]):
+        return None
+    return ot_ev_one(p, m, ev) and {**ot_ev_ctx(ev), "n": 1}
+
+
+def ot_ev_one(p, m, ev):
+    """„one or more …“: einmal je Vorgang (Regel 603.2c); sonst bei jeder Karte."""
+    if not m.string.startswith("one or more"):
+        return True
+    d = ev["b"].setdefault("one", {})
+    if d.get((p["id"], m.string)):
+        return None
+    d[(p["id"], m.string)] = True
+    return True
 
 
 # ---- Sterben und Verlassen des Spielfelds

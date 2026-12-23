@@ -545,6 +545,22 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 321: Karten kommen in den Friedhof oder verlassen ihn
+code, g = setup([])
+p_ = mk_(g, 1, "Test Gitrog", "Creature — Frog", "{G}", "Whenever one or more land cards are put into your graveyard from anywhere, draw a card.\nWhenever one or more cards leave your graveyard, create a 3/2 red and white Spirit creature token.", "bf", "6/6")
+ls_ = [new(g, 1, "Swamp", "lib") for _ in range(2)]
+for k_ in range(3):
+    new(g, 1, "Test Bear", "lib")
+n0_ = len(Z(g, "hand"))
+ev_(g, code, lambda: [M.ot_move(g, 1, x_, "lib", "gy") for x_ in ls_])
+ck(len(Z(g, "hand")) == n0_ + 1, "one or more land cards: einmal je Vorgang", len(Z(g, "hand")) - n0_)
+ev_(g, code, lambda: [M.ot_move(g, 1, x_, "gy", "ex") for x_ in ls_])
+ck(sum("Spirit" in g["cards"][x]["n"] for x in Z(g, "bf")) == 1, "cards leave your graveyard: ein Geist")
+s_ = mk_(g, 1, "Test Avatar", "Creature — Avatar", "{W}", "When Test Avatar is put into a graveyard from anywhere, shuffle it into its owner's library.", "bf", "5/5")
+ev_(g, code, lambda: M.ot_move(g, 1, s_, "bf", "gy"))
+ck(s_["id"] in Z(g, "lib"), "Serra Avatar: in die Bibliothek gemischt")
+
+
 # ---- Version 320: Ziehen, Abwerfen, Cycling
 code, g = setup([])
 p_ = mk_(g, 1, "Test Zweite", "Enchantment", "{U}", "Whenever you draw your second card each turn, create a 1/1 blue Faerie creature token with flying.", "bf")
@@ -843,6 +859,8 @@ for reb_, soll_ in ((False, 1), (True, 0)):
 code, g = setup(["Island"] * 3)
 plan_run(g, S_("Test Circle"), 'Create a 0/1 black Wizard creature token with "Whenever you cast a noncreature spell, this token deals 1 damage to each opponent."')
 q_ = mk_(g, 1, "Test Zauber", "Sorcery", "{1}{U}", "Draw a card.", "hand")
+Z(g, "lib")[:] = [new(g, 1, "Island", "ex")["id"] for _ in range(4)]  # gezogen wird sicher ein Land
+Z(g, "ex").clear()
 run(g, code)
 ck(g["seats"][0]["life"] == 39, "Zauberer-Spielstein: 1 Schaden beim Nicht-Kreatur-Zauber", [l_[2] for l_ in g["log"][-6:]])
 
