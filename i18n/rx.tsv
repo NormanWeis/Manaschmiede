@@ -1,3 +1,9 @@
+^(.+?): (.+?) – je ([0-9-]+) (.+?)-Marken\.$	<n>: <l> – <z> <l> counters each.
+^(.+?): (.+?) – je ([0-9-]+) (.+?)-Marke\.$	<n>: <l> – <z> <l> counter each.
+^(.+?): (.+?) – ([0-9-]+) (.+?)-Marken\.$	<n>: <l> – <z> <l> counters.
+^(.+?): (.+?) – ([0-9-]+) (.+?)-Marke\.$	<n>: <l> – <z> <l> counter.
+^(.+?): Marken auf (.+?) verdoppelt\.$	<n>: counters on <l> doubled.
+^(.+?): ([0-9-]+) \+1/\+1-Marken verteilt auf (.+?)\.$	<n>: <z> +1/+1 counters distributed among <l>.
 ^(.+?): (.+?) wird enttappt\.$	<n>: <l> untaps.
 ^(.+?): (.+?) werden enttappt\.$	<n>: <l> untap.
 ^(.+?): (.+?) wird getappt\.$	<n>: <l> is tapped.

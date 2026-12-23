@@ -554,6 +554,28 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 332: Marken aller Art
+code, g = setup([])
+q_ = mk_(g, 1, "Test Gärtnerin", "Creature — Human Druid", "{G}", "", "bf", "2/2")
+b_ = mk_(g, 1, "Test Schaf", "Creature — Sheep", "{W}", "", "bf", "1/1")
+h_ = mk_(g, 0, "Test Feind S", "Creature — Orc", "{B}", "", "bf", "2/2")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tu_("Bolster 2.")
+ck(b_["cnt"] == 2 and q_["cnt"] == 0, "Bolster: kleinste Widerstandskraft", (b_["cnt"], q_["cnt"]))
+tu_("Support 2.")
+ck(b_["cnt"] == 3, "Support: andere Zielkreatur", b_["cnt"])
+tu_("Double the number of +1/+1 counters on each creature you control.")
+ck(b_["cnt"] == 6 and q_["cnt"] == 0, "verdoppelt", b_["cnt"])
+tu_("Put a flying counter on target non-Human creature you control.")
+ck(M.ot_bot_has(g, b_, "Flying") and not M.ot_bot_has(g, q_, "Flying"), "Flugmarke auf Nichtmenschen")
+tu_("Put a -1/-1 counter on each creature your opponents control.")
+ck(h_["cnt"] == -1 and b_["cnt"] == 6, "-1/-1 nur bei Gegnern", h_["cnt"])
+tu_("Put a stun counter on target creature an opponent controls.")
+ck(h_.get("nountap") is True, "Betäubungsmarke")
+
+
 # ---- Version 331: Gruppen tappen, zerstören, reizen, phasen
 code, g = setup([])
 q_ = mk_(g, 1, "Test Zauberin", "Creature — Human Wizard", "{U}", "", "bf", "2/2")
