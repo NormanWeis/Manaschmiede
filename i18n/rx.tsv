@@ -1,3 +1,18 @@
+^(.+?): (.+?) bekommt ([0-9-]+) Mana \((.+?)\)\.$	$1: $2 gets $3 mana ($4).
+^(.+?): (.+?) darf (.+?) im nächsten Versorgungssegment ohne Manakosten wirken\.$	$1: $2 may cast $3 during the next upkeep without paying its mana cost.
+^(.+?) verzaubert jetzt (.+?)\.$	$1 now enchants $2.
+^(.+?): (.+?) kommt aus dem Friedhof von (.+?) unter die Bibliothek\.$	$1: $2 goes from the graveyard of $3 to the bottom of the library.
+^(.+?): Der Friedhof von (.+?) \(([0-9-]+)\) geht ins Exil\.$	$1: The graveyard of $2 ($3) is exiled.
+^(.+?): (.+?) sieht ([0-9-]+) Karten von (.+?) an und legt eine ins Exil\.$	$1: $2 looks at $3 cards of $4 and exiles one.
+^(.+?): (.+?) geht aus der Hand von (.+?) ins Exil, bis (.+?) das Spielfeld verlässt\.$	$1: $2 is exiled from the hand of $3 until $4 leaves the battlefield.
+^(.+?) hat das Spielfeld verlassen: (.+?) kehrt auf die Hand von (.+?) zurück\.$	$1 left the battlefield: $2 returns to the hand of $3.
+^(.+?): ([0-9-]+) verdeckte Kreatur bekommen eine Marke \((.+?)\)\.$	$1: $2 face-down creature gets a counter ($3).
+^(.+?): ([0-9-]+) verdeckte Kreaturen bekommen eine Marke \((.+?)\)\.$	$1: $2 face-down creatures get a counter ($3).
+^(.+?): (.+?) ist aus dem Kampf entfernt \(Regel 506\.4\)\.$	$1: $2 is removed from combat (rule 506.4).
+^(.+?): (.+?) kommt aufs Spielfeld, angelegt an (.+?)\.$	$1: $2 enters the battlefield attached to $3.
+^(.+?): (.+?) von (.+?) verliert bis Zugende alle Fähigkeiten und ist (.+?)\.$	$1: $2 from $3 loses all abilities until end of turn and is $4.
+^(.+?): Der Friedhof von (.+?) \(([0-9-]+)\) kommt in die Bibliothek\.$	$1: The graveyard of $2 ($3) is shuffled into the library.
+^(.+?): Der Friedhof von (.+?) \(([0-9-]+)\) kommt unter die Bibliothek\.$	$1: The graveyard of $2 ($3) goes to the bottom of the library.
 ^(.+?): (.+?) kommt bis zum nächsten Endsegment aufs Spielfeld \(danach auf die Hand\)\.$	$1: $2 enters the battlefield until the next end step (then returns to hand).
 ^(.+?): (.+?) kommt bis zum nächsten Endsegment aufs Spielfeld \(danach geopfert\)\.$	$1: $2 enters the battlefield until the next end step (then sacrificed).
 ^(.+?): (.+?) ist enttappt und gereizt \(Regel 701\.15\)\.$	$1: $2 is untapped and goaded (rule 701.15).

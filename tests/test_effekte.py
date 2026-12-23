@@ -554,6 +554,49 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 373: offene Auslöser, erste Etappe
+code, g = setup(["Island"] * 4)
+g["active"] = 1
+def wirk373(name_, text_, typ_="Creature — Bear", player_=0, it_=None, **kw_):
+    c_ = mk_(g, 1, name_, typ_, "{2}{U}", text_, "bf", "3/3")
+    cx_ = {"player": player_, "it": it_ or c_, **kw_}
+    n_ = len(g["log"])
+    with M.OT_LOCK:
+        ck(M.ot_bot_fx_plan(g, 1, c_, text_, dict(cx_, probe=True)) is not None, "verstanden: " + name_)
+        M.ot_ev_run(g, 1, c_, text_, cx_)
+    drive(g, code)
+    return c_, " | ".join(l_[2] for l_ in g["log"][n_:])
+s1_, s0_ = g["seats"][1], g["seats"][0]
+s1_["pool"].update({k_: 0 for k_ in "WUBRGC"})
+c_, tx_ = wirk373("Test Mana 373", "add four mana in any combination of colors.")
+ck(sum(s1_["pool"].values()) == 4, "vier Mana im Pool", (s1_["pool"], tx_))
+for i_ in range(5):
+    mk_(g, 0, f"Test Lib {i_}373", "Creature — Ox", "{%d}" % (i_ + 1), "", "lib", "2/2")
+c_, tx_ = wirk373("Test Dieb 373", "look at the top three cards of that player's library, exile one of them face down, then put the rest into their graveyard. You may cast that card for as long as it remains exiled, and you may spend mana as though it were mana of any color to cast that spell.")
+ck(len(H(g, "gy")) == 2 and any((g["cards"][x_].get("imp") or {}).get("o") == 1 for x_ in Z(g, "ex")), "Thief of Sanity: eine ins Exil, spielbar, zwei in den Friedhof", (len(H(g, "gy")), tx_))
+hk_ = mk_(g, 0, "Test Handkreatur 373", "Creature — Ox", "{9}", "", "hand", "9/9")
+c_, tx_ = wirk373("Test Valki 373", "each opponent reveals their hand. For each opponent, exile a creature card they revealed this way until Test Valki 373 leaves the battlefield.")
+ck(hk_["id"] in H(g, "ex"), "Valki: Handkarte im Exil", tx_)
+act(code, "chat", text="x")
+with M.OT_LOCK:
+    M.ot_move(g, 1, c_, "bf", "gy")
+ck(hk_["id"] in H(g, "hand"), "Valki weg: Karte zurück auf der Hand", [k_ for k_, v_ in s0_["z"].items() if hk_["id"] in v_])
+n0_ = len(H(g, "gy"))
+c_, tx_ = wirk373("Test Ausdauer 373", "up to one target player puts all the cards from their graveyard on the bottom of their library in a random order.")
+ck(n0_ < 3 or not H(g, "gy"), "Endurance leert den Friedhof", (n0_, tx_))
+zi_ = mk_(g, 0, "Test Ziel 373", "Creature — Ox", "{5}", "Flying", "bf", "6/6")
+c_, tx_ = wirk373("Test Marodeur 373", "target creature defending player controls loses all abilities and has base power and toughness 0/1 until end of turn.")
+with M.OT_LOCK:
+    ck(M.ot_bot_pt(g, zi_) == (0, 1) and not M.ot_bot_has(g, zi_, "Flying"), "Warkite Marauder: 0/1 ohne Fähigkeiten", (M.ot_bot_pt(g, zi_), tx_))
+l0_ = s0_["life"]
+c_, tx_ = wirk373("Test Gast 373", "target opponent loses life equal to its power.")
+ck(s0_["life"] == l0_ - 3, "Lebensverlust in Höhe der Stärke", s0_["life"] - l0_)
+for t_, w_ in (("Vessel of Endless Rest", "put target card from a graveyard on the bottom of its owner's library."), ("Power Pack", "exile target instant or sorcery card from your graveyard chosen at random. At the beginning of your next upkeep, you may cast that card without paying its mana cost. If that spell would be put into a graveyard, exile it instead.")):
+    with M.OT_LOCK:
+        c_ = mk_(g, 1, t_ + " T373", "Artifact", "{3}", w_, "bf")
+        ck(M.ot_bot_fx_plan(g, 1, c_, w_, {"player": 0, "it": c_, "probe": True}) is not None, "verstanden: " + t_)
+
+
 # ---- Version 372: Zauber für den Kampf im Zug des Gegners
 def kampf372(name_, kost_, text_, gy_=(), hand_=(), staerke_=9, laender_=12):
     code, g = setup(["Swamp", "Island", "Mountain", "Forest"] * (laender_ // 4))
