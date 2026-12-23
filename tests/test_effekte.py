@@ -521,6 +521,27 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 307: Eldrazi Confluence, Circle of Power
+code, g = setup([])
+t_ = mk_(g, 0, "Test Spielstein", "Token Creature — Beast", "", "", "bf", "5/5"); t_["tok"] = True
+st_ = plan_run(g, S_("Test Confluence"), "Exile target nonland permanent, then return it to the battlefield tapped under its owner's control. "
+               'Create a 1/1 colorless Eldrazi Scion creature token with "Sacrifice this token: Add {C}."')
+ck(st_ is not None and t_["id"] not in H(g, "bf"), "Eldrazi Confluence: gegnerischer Spielstein kommt nicht zurück", [l_[2] for l_ in g["log"][-2:]])
+sc_ = [g["cards"][i_] for i_ in Z(g, "bf") if "Eldrazi Scion" in g["cards"][i_]["n"]]
+ck(len(sc_) == 1 and "Add {C}" in g["botx"][sc_[0]["n"]]["text"], "Eldrazi Confluence: Scion mit Mana-Fähigkeit", g["log"][-1][2])
+code, g = setup([])
+e_ = mk_(g, 1, "Test Eintritt", "Creature — Elf", "{2}{G}", "When this creature enters, draw a card.", "bf", "2/2")
+plan_run(g, S_("Test Confluence"), "Exile target nonland permanent, then return it to the battlefield tapped under its owner's control.")
+ck(e_["id"] in Z(g, "bf") and e_["tap"], "Eldrazi Confluence: eigene Kreatur flackert getappt", g["log"][-1][2])
+code, g = setup([])
+l_ = g["seats"][0]["life"]
+plan_run(g, S_("Test Circle"), 'Create a 0/1 black Wizard creature token with "Whenever you cast a noncreature spell, this token deals 1 damage to each opponent."\n'
+         "Wizards you control get +1/+0 and gain lifelink until end of turn.")
+w_ = [g["cards"][i_] for i_ in Z(g, "bf") if "Wizard" in g["cards"][i_]["n"]]
+ck(len(w_) == 1 and M.ot_bot_pt(g, w_[0])[0] == 1 and M.ot_bot_has(g, w_[0], "Lifelink"), "Circle of Power: Zauberer mit +1/+0 und Lebensverknüpfung", [l2_[2] for l2_ in g["log"][-3:]])
+ck("Whenever you cast a noncreature spell" in g["botx"][w_[0]["n"]]["text"], "Circle of Power: Zauberer trägt seine Fähigkeit")
+
+
 # ---- Version 306: Replenish, Runic Repetition
 code, g = setup([])
 e1_ = mk_(g, 1, "Test Segen", "Enchantment", "{3}{W}", "", "gy"); e2_ = mk_(g, 1, "Test Fluch", "Enchantment", "{4}{W}", "", "gy"); a_ = mk_(g, 1, "Test Relikt", "Artifact", "{6}", "", "gy")

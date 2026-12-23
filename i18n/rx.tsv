@@ -1,3 +1,5 @@
+^(.+): der Spielstein (.+) von (.+) geht ins Exil und kommt nicht zurück \(Regel 111\.7\)\.$	$1: the token $2 of $3 is exiled and doesn't return (rule 111.7).
+^(.+): (.+) geht ins Exil und kommt sofort getappt zurück aufs Spielfeld \(Regel 610\.3\)\.$	$1: $2 is exiled and immediately returns to the battlefield tapped (rule 610.3).
 ^(.+): (.+) holt (\d+) Verzauberungen aus dem Friedhof ins Spiel \((.+)\); Auren bleiben im Friedhof \(nicht umgesetzt\)\.$	$1: $2 returns $3 enchantments from the graveyard to the battlefield ($4); Auras stay in the graveyard (not implemented).
 ^(.+): (.+) nimmt (.+) aus dem Exil auf die Hand\.$	$1: $2 returns $3 from exile to their hand.
 ^alle Kreaturen vom Typ ([A-Z][a-z]+)$	all $1 creatures
