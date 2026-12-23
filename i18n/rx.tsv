@@ -1,3 +1,7 @@
+^(.+): (.+) deckt die obersten (\d+) Karten auf und teilt sie in zwei Stapel \((.+) \| (.+)\); (.+) gibt (.+) auf die Hand, der Rest kommt in den Friedhof\.$	$1: $2 reveals the top $3 cards and separates them into two piles ($4 | $5); $6 puts $7 into the hand, the rest goes to the graveyard.
+^(.+): offen liegen (.+), vier Karten verdeckt; (.+) wählt den offenen Stapel für den Friedhof\.$	$1: face up are $2, four cards face down; $3 chooses the face-up pile for the graveyard.
+^(.+): offen liegen (.+), vier Karten verdeckt; (.+) wählt den verdeckten Stapel für den Friedhof\.$	$1: face up are $2, four cards face down; $3 chooses the face-down pile for the graveyard.
+^(.+): (.+) nimmt (\d+) Karten? auf die Hand\.$	$1: $2 puts $3 card(s) into their hand.
 ^(.+): (.+) nimmt davon (.+) auf die Hand\.$	$1: $2 puts $3 from among them into their hand.
 ^(.+) von (.+) wird aufgelöst und geht unter die Bibliothek\.$	$1 from $2 resolves and goes to the bottom of the library.
 ^(.+) zeigt (.+) von der Hand vor \(Zusatzkosten\)\.$	$1 reveals $2 from their hand (additional cost).

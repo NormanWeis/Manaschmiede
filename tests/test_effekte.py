@@ -521,6 +521,24 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 311: Steam Augury, Abstract Performance
+code, g = setup([])
+n_, l_ = len(Z(g, "hand")), len(Z(g, "lib"))
+plan_run(g, S_("Test Augury"), "Reveal the top five cards of your library and separate them into two piles. An opponent chooses one of those piles. Put that pile into your hand and the other into your graveyard.")
+ck(len(Z(g, "lib")) == l_ - 5 and len(Z(g, "hand")) - n_ + len(Z(g, "gy")) == 5 and len(Z(g, "hand")) > n_, "Steam Augury: fünf Karten auf Hand und Friedhof verteilt", g["log"][-1][2])
+ab_ = ("Exile the top four cards of your library in a face-down pile, then exile the top four cards of your library in a face-up pile. An opponent chooses one of those piles. "
+       "Put that pile into your graveyard. Look at the cards in the other pile. You may cast a spell from among them without paying its mana cost. Put the rest into your hand.")
+code, g = setup([])
+for _ in range(4):
+    new(g, 1, "Test Bear", "lib")  # offener Stapel
+for _ in range(4):
+    mk_(g, 1, "Test Riese", "Creature — Giant", "{5}{G}", "", "lib", "6/6")  # verdeckter Stapel (oben)
+n_, l_ = len(Z(g, "hand")), len(Z(g, "lib"))
+ck(plan_run(g, S_("Test Abstract"), ab_) is not None, "Abstract Performance: wird verstanden")
+ck(len(Z(g, "lib")) == l_ - 8 and len(Z(g, "gy")) == 4 and len(Z(g, "ex")) == 0 and len(Z(g, "hand")) == n_ + 3 and len(Z(g, "bf")) == 1,
+   "Abstract Performance: ein Stapel in den Friedhof, eine Karte frei gewirkt, drei auf die Hand", [x_[2] for x_ in g["log"][-3:]])
+
+
 # ---- Version 310: Free the Fae, Saheeli's Directive
 code, g = setup([])
 f_ = mk_(g, 1, "Test Fee", "Creature — Faerie", "{3}{U}", "", "lib", "3/3")
