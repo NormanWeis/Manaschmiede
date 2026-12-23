@@ -1,3 +1,4 @@
+^Alle anderen Kreaturen haben bis Zugende −(\d+)/−(\d+)\. Das rechnet der Tisch nicht aus\.$	All other creatures have −$1/−$2 until end of turn. The table doesn't calculate this.
 ^(.+): ☢ (.+): (\d+) Strahlungsmarken\.$	$1: ☢ $2: $3 rad counters.
 ^☢ (.+): (\d+) Strahlungsmarken\.$	☢ $1: $2 rad counters.
 ^☢ Strahlung: (.+) mahlt (\d+) Karten?, davon (\d+) ohne Land – verliert (\d+) Leben \(Leben (-?\d+)\) und hat noch (\d+) Strahlungsmarken \(Regel 728\.1\)\.$	☢ Radiation: $1 mills $2 card(s), $3 of them nonland – loses $4 life (life $5) and has $6 rad counters left (rule 728.1).

@@ -521,6 +521,27 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 314: X Leben als Zusatzkosten für menschliche Spieler (Toxic Deluge)
+td_ = "As an additional cost to cast this spell, pay X life.\nAll creatures get -X/-X until end of turn."
+code, g = setup([])
+g["active"] = 0
+d_ = mk_(g, 0, "Test Deluge", "Sorcery", "{2}{B}", td_, "hand")
+act(code, "play", id=d_["id"], pay=[], xlife=4)
+drive(g, code)
+ck(g["seats"][0]["life"] == 36 and any("X = 4 und zahlt 4 Leben" in l_[2] for l_ in g["log"]), "Toxic Deluge: der Mensch zahlt beim Wirken 4 Leben", [l_[2] for l_ in g["log"][-4:]])
+ck(any(r_["n"] == "Test Deluge" and r_.get("xl") == 4 for r_ in g["resolved"]), "Toxic Deluge: X steht beim aufgelösten Zauber", g["resolved"][-2:])
+code, g = setup([])
+g["active"], g["seats"][0]["life"] = 0, 5
+d_ = mk_(g, 0, "Test Deluge", "Sorcery", "{2}{B}", td_, "hand")
+act(code, "play", id=d_["id"], pay=[], xlife=50)
+ck(g["seats"][0]["life"] == 0, "Toxic Deluge: höchstens so viele Leben, wie da sind (Regel 119.4)", g["seats"][0]["life"])
+code, g = setup([])
+g["active"] = 0
+d_ = mk_(g, 0, "Test Normal", "Sorcery", "{2}{B}", "Draw a card.", "hand")
+act(code, "play", id=d_["id"], pay=[], xlife=4)
+ck(g["seats"][0]["life"] == 40, "Ohne „pay X life“ wird nichts abgezogen", g["seats"][0]["life"])
+
+
 # ---- Version 313: Strahlungsmarken (Regel 728)
 code, g = setup([])
 plan_run(g, S_("Test Mothman"), "Each player gets two rad counters.")
