@@ -554,6 +554,43 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 379: Zugverlauf in einheitlichem Format, Fehler in einem Text blockieren den Zug nicht
+code, g = setup(["Plains"] * 4)
+g["active"] = 1
+for i_ in range(8):
+    mk_(g, 0, f"Test Vorrat {i_} 379", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+sh_ = mk_(g, 1, "Smuggler's Share", "Enchantment", "{2}{W}", "At the beginning of each end step, draw a card for each opponent who drew two or more cards this turn, then create a Treasure token for each opponent who had two or more lands enter the battlefield under their control this turn.", "bf", "")
+for i_ in range(4):
+    mk_(g, 1, f"Test Buch {i_} 379", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+sm_ = "draw a card for each opponent who drew two or more cards this turn, then create a Treasure token for each opponent who had two or more lands enter the battlefield under their control this turn."
+def sm379():
+    h_, t_ = len(Z(g, "hand")), sum(1 for x_ in Z(g, "bf") if g["cards"][x_]["n"] == "Treasure")
+    with M.OT_LOCK:
+        M.ot_ev_run(g, 1, sh_, sm_, {"player": 1, "it": sh_})
+    return len(Z(g, "hand")) - h_, sum(1 for x_ in Z(g, "bf") if g["cards"][x_]["n"] == "Treasure") - t_
+ck(sm379() == (0, 0), "Smuggler's Share: ohne Anlass nichts")
+with M.OT_LOCK:
+    M.ot_draw(g, 0, 2)
+    for i_ in range(2):
+        l_ = mk_(g, 0, f"Test Acker {i_} 379", "Land", "", "", "hand", "")
+        M.ot_move(g, 0, l_, "hand", "bf")
+erg_ = sm379()
+ck(erg_ == (1, 1), "Smuggler's Share: eine Karte und ein Schatz", erg_)
+hs_ = M.ot_ev_hist(g, "move")
+ck(hs_ and all(e_["c"]["n"] == e_["n"] and "o" in e_["c"] for e_ in hs_), "Zugverlauf liefert immer die Karte mit")
+import os as os379
+alt_, os379.environ["CDB_STRENG"] = os379.environ.get("CDB_STRENG"), ""
+fx_, M.ot_bot_effect = M.ot_bot_effect, lambda *a_, **k_: {}["c"]
+try:
+    n_ = len(g["log"])
+    with M.OT_LOCK:
+        r_ = M.ot_ev_run(g, 1, sh_, "Draw a card.", {"player": 1, "it": sh_})
+    ck(r_ is False and "Bitte selbst" in " ".join(l_[2] for l_ in g["log"][n_:]), "Fehler im Text wird gemeldet statt den Zug zu blockieren", r_)
+finally:
+    M.ot_bot_effect = fx_
+    os379.environ["CDB_STRENG"] = alt_ or ""
+
+
 # ---- Version 378: Bedingungen, unter denen ein Land getappt ins Spiel kommt
 code, g = setup([])
 def tapp378(text_, bf_=(), hand_=(), life_=40, runde_=5):
