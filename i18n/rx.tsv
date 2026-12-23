@@ -1,3 +1,14 @@
+^Zu viele Auslöser in einer Kette: Der Tisch bricht hier ab \(Regel 732, Schleifen bitte absprechen\)\.$	Too many triggers in one chain: the table stops here (rule 732, please agree on loops).
+^(.+?): Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\): Ringträger ist (.+?) \(Regel 701\.54\)\.$	<n>: The Ring tempts <n> (level <z>): the Ring-bearer is <n> (rule 701.54).
+^(.+?): Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\), aber es gibt keinen Ringträger \(Regel 701\.54\)\.$	<n>: The Ring tempts <n> (level <z>), but there is no Ring-bearer (rule 701.54).
+^(.+?): (.+?) verliert ([0-9-]+) Leben, Leben ([0-9-]+)\.$	<n>: <n> loses <z> life, life <z>.
+^(.+?): (.+?) gewinnt ([0-9-]+) Leben, Leben ([0-9-]+)\.$	<n>: <n> gains <z> life, life <z>.
+^(.+?): (.+?) millt ([0-9-]+) Karte\.$	<n>: <n> mills <z> card.
+^(.+?): (.+?) millt ([0-9-]+) Karten\.$	<n>: <n> mills <z> cards.
+^(.+?): (.+?) wirft (.+?) ab\.$	<n>: <n> discards <l>.
+^(.+?): (.+?) schickt (.+?) ins Exil\.$	<n>: <n> exiles <l>.
+^(.+?): (.+?) schickt ([0-9-]+) passende Karte eigener Wahl ins Exil – bitte selbst ausführen\.$	<n>: <n> exiles <z> matching card of their choice – please do it yourself.
+^(.+?): (.+?) schickt ([0-9-]+) passende Karten eigener Wahl ins Exil – bitte selbst ausführen\.$	<n>: <n> exiles <z> matching cards of their choice – please do it yourself.
 ^(.+?) erkundet: (.+?) nimmt (.+?) auf die Hand \(Regel 701\.44\)\.$	<n> explores: <n> puts <n> into hand (rule 701.44).
 ^(.+?) erkundet: (.+?) geht in den Friedhof, eine \+1/\+1-Marke \(Regel 701\.44\)\.$	<n> explores: <n> goes to the graveyard, a +1/+1 counter (rule 701.44).
 ^(.+?) erkundet: (.+?) bleibt oben, eine \+1/\+1-Marke \(Regel 701\.44\)\.$	<n> explores: <n> stays on top, a +1/+1 counter (rule 701.44).

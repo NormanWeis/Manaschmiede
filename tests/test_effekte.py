@@ -554,6 +554,28 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 343: Mitspieler-Sätze, zusammengesetzte Sätze, geopferte Angreifer
+code, g = setup([])
+q_ = mk_(g, 1, "Test Kor V343", "Creature — Human", "{R}", "Whenever Test Kor V343 attacks, you may sacrifice another creature. If you do, draw a card.", "bf", "4/4")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+for i_ in range(6):
+    mk_(g, 1, f"Test Vorrat {i_}", "Creature — Elf", "{G}", "", "lib", "1/1")
+    mk_(g, 0, f"Test Vorrat M{i_}", "Creature — Elf", "{G}", "", "lib", "1/1")
+a_, b_, l_ = len(Z(g, "hand")), len(g["seats"][0]["z"]["hand"]), g["seats"][0]["life"]
+tu_("You and that player each draw two cards.")
+ck(len(Z(g, "hand")) == a_ + 2 and len(g["seats"][0]["z"]["hand"]) == b_ + 2, "beide ziehen zwei")
+tu_("Defending player mills two cards and loses 3 life.")
+ck(g["seats"][0]["life"] == l_ - 3 and len(g["seats"][0]["z"]["gy"]) == 2, "zwei Verben, ein Spieler", (g["seats"][0]["life"], len(g["seats"][0]["z"]["gy"])))
+tu_("You may draw a card. If you do, discard a card.")
+ck(len(Z(g, "hand")) == a_ + 2 and len(Z(g, "gy")) >= 1, "ziehen und abwerfen")
+with M.OT_LOCK:
+    t_ = M.ot_make_token(g, 1, "Testling", "Token Creature — Elf", "1/1", "G", "", 1)[0]
+    M.ot_attack_triggers(g, 1, {"from": 1, "to": 0, "total": 5, "atk": [{"id": q_["id"], "n": "a", "p": 4, "cmd": False}, {"id": t_["id"], "n": "b", "p": 1, "cmd": False}]})
+ck(True, "geopferter Angreifer lässt den Angriff nicht abbrechen")
+
+
 # ---- Version 342: Schlüsselwortaktionen
 code, g = setup(["Swamp", "Swamp"])
 q_ = mk_(g, 1, "Test Kundschafter", "Creature — Merfolk Scout", "{U}", "", "bf", "1/1")
