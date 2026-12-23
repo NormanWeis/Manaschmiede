@@ -1,3 +1,7 @@
+^(.+?): (.+?) dringt in den Dungeon „(.+?)“ vor, Raum „(.+?)“\.$	<n>: <n> ventures into the dungeon "<n>", room "<n>".
+^(.+?) schließt den Dungeon „(.+?)“ ab \(([0-9-]+)\)\.$	<n> completes the dungeon "<n>" (<z>).
+^(.+?): 🏰 (.+?) übernimmt die Initiative\.$	<n>: 🏰 <n> takes the initiative.
+^(.+?): Bitte selbst in die Unterstadt \(Undercity\) vordringen\.$	<n>: Please venture into the Undercity yourself.
 ^(.+?): (.+?) hat die Wahl\.$	<n>: <n> has the choice.
 ^(.+?): (.+?) wählt „(.+?)“\.$	<n>: <n> chooses "<l>".
 ^(.+?) wirft (.+?) ab\.$	<n> discards <n>.

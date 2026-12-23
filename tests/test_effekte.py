@@ -554,6 +554,27 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 351: Dungeons und Initiative
+code, g = setup([])
+q_ = mk_(g, 1, "Test Abenteurer", "Creature — Human", "{U}", "", "bf", "2/2")
+for i_ in range(12):
+    mk_(g, 1, "Island" if i_ % 2 else f"Test Vorrat 351 {i_}", "Basic Land — Island" if i_ % 2 else "Creature — Elf", "" if i_ % 2 else "{G}", "", "lib", "" if i_ % 2 else "1/1")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+for t_ in [r_[0] for d_ in M.OT_DUNGEONS.values() for r_ in d_.values()]:
+    ck(M.ot_ev_sub(g, 1, q_, t_.rstrip("."), {"player": 0, "probe": True}) is not None, "Raum verstanden: " + t_)
+for _ in range(4):
+    tu_("Venture into the dungeon.")
+s_ = g["seats"][1]
+ck(s_["dung"]["r"] == "Tempel von Dumathoin" and s_.get("dungc") == 1, "Dungeon in vier Räumen abgeschlossen", (s_["dung"], s_.get("dungc")))
+tu_("Venture into the dungeon.")
+ck(s_["dung"]["r"] == "Höhleneingang", "neuer Dungeon beginnt", s_["dung"])
+s_["dung"] = None
+tu_("You take the initiative.")
+ck(g.get("initiative") == 1 and s_["dung"]["n"] == "Unterstadt", "Initiative: in die Unterstadt", (g.get("initiative"), s_["dung"]))
+
+
 # ---- Version 350: Rückfrage mit Auswahl
 code, g = setup([])
 q_ = mk_(g, 1, "Test Frager", "Creature — Human", "{U}", "", "bf", "2/2")
