@@ -545,6 +545,30 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 320: Ziehen, Abwerfen, Cycling
+code, g = setup([])
+p_ = mk_(g, 1, "Test Zweite", "Enchantment", "{U}", "Whenever you draw your second card each turn, create a 1/1 blue Faerie creature token with flying.", "bf")
+q_ = mk_(g, 1, "Test Nekusar", "Creature — Zombie", "{U}", "Whenever an opponent draws a card, Test Nekusar deals 1 damage to that player.", "bf", "2/4")
+for k_ in range(5):
+    new(g, 1, "Test Bear", "lib"); new(g, 0, "Test Bear", "lib")
+l0_ = g["seats"][0]["life"]
+ev_(g, code, lambda: (M.ot_draw(g, 1, 3), M.ot_draw(g, 0, 2)))
+ck(sum("Faerie" in g["cards"][x]["n"] for x in Z(g, "bf")) == 1, "zweite gezogene Karte: genau ein Spielstein")
+ck(g["seats"][0]["life"] == l0_ - 2, "Gegner zieht zwei Karten: 2 Schaden", g["seats"][0]["life"] - l0_)
+code, g = setup([])
+p_ = mk_(g, 1, "Test Miser", "Creature — Zombie", "{B}", "Whenever you discard a creature card, create a 2/2 black Zombie creature token.\nWhenever you discard a noncreature, nonland card, draw a card.", "bf", "4/4")
+a_ = new(g, 1, "Test Bear", "hand")
+b_ = mk_(g, 1, "Test Relikt", "Artifact", "{1}", "", "hand")
+new(g, 1, "Test Bear", "lib")
+n0_ = len(Z(g, "hand"))
+ev_(g, code, lambda: (M.ot_move(g, 1, a_, "hand", "gy"), M.ot_move(g, 1, b_, "hand", "gy")))
+ck(sum("Zombie" in g["cards"][x]["n"] for x in Z(g, "bf")) == 1 and len(Z(g, "hand")) == n0_ - 1, "Abwerfen je Kartentyp", (len(Z(g, "hand")), n0_))
+c_ = mk_(g, 1, "Test Balrog", "Creature — Demon", "{B}", "Cycling {2}\nWhen you cycle this card, create two Treasure tokens.", "hand", "4/4")
+g["op_"] = ["cycle", c_["id"]]
+ev_(g, code, lambda: M.ot_move(g, 1, c_, "hand", "gy"))
+ck(sum(g["cards"][x]["n"] == "Treasure" for x in Z(g, "bf")) == 2, "When you cycle this card: zwei Schätze")
+
+
 # ---- Version 319: Leben gewinnen und verlieren
 code, g = setup([])
 p1_ = mk_(g, 1, "Test Pridemate", "Creature — Cat", "{W}", "Whenever you gain life, put a +1/+1 counter on this creature.", "bf", "2/2")

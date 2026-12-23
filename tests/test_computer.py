@@ -4,6 +4,7 @@ Läuft ohne Webserver: lädt server/commander_db.py als Modul mit der erfundenen
 Spielsituationen direkt im Tisch-Zustand auf (z. B. „Computer hat einen frisch gespielten Manaelf“).
 Aufruf:  python tests/test_computer.py      Ende mit Rückgabewert 0, wenn alles stimmt.
 """
+import re
 import os, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -461,10 +462,11 @@ lib0, hand0 = len(g["seats"][1]["z"]["lib"]), len(g["seats"][1]["z"]["hand"])
 bot_turn(g, code)
 L = logs(g, 20)
 ck(arch["cnt"] == 6 and any(t.startswith("Computer aktiviert Test Archmage: +1.") for t in L), "Teferi +1 wird aktiviert", (arch["cnt"], L[-6:]))
+mehr_ = sum(int(m_.group(1)) for t in L for m_ in [re.search(r": Computer zieht ([0-9]+) Karte", t)] if m_)  # danach gewirkte Ziehzauber (zufällige Hand)
 ck("Test Archmage: Computer sieht sich die obersten 2 Karten der Bibliothek an, nimmt 1 auf die Hand und legt 1 unter die Bibliothek." in L
    and len(g["seats"][1]["z"]["hand"]) + sum(1 for t in L[max(i for i, t in enumerate(L) if t.startswith("Computer aktiviert Test Archmage")):]
-                                                    if t.startswith(("Computer spielt ", "Computer wirkt "))) == hand0 + 1  # auch gewirkte Karten verlassen die Hand
-   and len(g["seats"][1]["z"]["lib"]) == lib0 - 1,  # ein gezogenes Land darf er danach noch spielen (Version 100)
+                                                    if t.startswith(("Computer spielt ", "Computer wirkt "))) == hand0 + 1 + mehr_  # auch gewirkte Karten verlassen die Hand
+   and len(g["seats"][1]["z"]["lib"]) == lib0 - 1 - mehr_,  # ein gezogenes Land darf er danach noch spielen (Version 100)
    "Teferi +1 wird ausgeführt: eine Karte auf die Hand, eine unter die Bibliothek", L[-6:])
 ck(not any("Bitte selbst ausführen – Test Archmage" in t for t in L), "Teferi +1 wird nicht mehr nur gemeldet", L[-6:])
 

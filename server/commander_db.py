@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 320: Der Computer-Gegner führt „Whenever you draw your second card each turn“, „Whenever an opponent draws a card“, „Whenever you discard a creature card“, „Whenever you cycle or discard a card“ und „When you cycle this card“ selbst aus (Nekusar, Faerie Vandal, Bone Miser, Improbable Alliance).
 Version 319: Der Computer-Gegner führt „Whenever you gain life“, „Whenever an opponent loses life“ und „for the first time each turn“ selbst aus, auch mit „that much“ (Ajani's Pridemate, Sanguine Bond, Exquisite Blood, Archangel of Thune, Epicure of Blood).
 Version 318: Der Computer-Gegner führt Auslöser zu Beginn von Phasen auch in fremden Zügen selbst aus: „each end step“, „each opponent's upkeep“, „each player's draw step“, „your first main phase“, „postcombat main phase“, „each combat“. Dazu zählt der Tisch je Zug Lebensgewinn, erzeugte Spielsteine, gelegte Marken und Karten, die den Friedhof verlassen.
 Version 317: Der Computer-Gegner versteht in Auslösern jetzt Bedingungen („if you gained life this turn“, „if you control …“, „if it had no counters“), freiwillige Kosten („you may pay {1}. If you do, …“, Karte abwerfen, etwas opfern) und berechnete Zahlen („equal to its power“, „where X is …“, „that many“), dazu Wirkungen auf „that player“ und die gestorbene Kreatur.
@@ -592,7 +593,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "319"
+APP_VERSION = "320"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7367,7 +7368,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 319)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 320)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8524,7 +8525,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='319';
+const PAGE_VERSION='320';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -12342,6 +12343,8 @@ def ot_draw(g, i, n=1):
         z["hand"].append(z["lib"].pop())
         k += 1
     if k:
+        for x_ in range(k):  # Version 320: jede gezogene Karte ist ein Ereignis („your second card each turn“)
+            ot_ev(g, "draw", o=i, nr=ot_turn_n(g, i, "drawn_t") + x_ + 1)
         ot_turn_add(g, i, "drawn_t", k)
     if k and g.get("status") == "play" and g["seats"][i].get("bot") and not g.get("_drawfx"):
         ot_draw_triggers(g, i, k)
@@ -12587,6 +12590,12 @@ def ot_move_inner(g, i, c, src, dst, pos="top"):
     if src == "bf" and dst == "gy" and c.get("fin"):
         dst = "ex"  # Finalitätsmarke: statt in den Friedhof ins Exil (Regel 122.1h, Version 187)
         ot_touch(g, f"{c['n']} hat eine Finalitätsmarke und geht ins Exil statt in den Friedhof (Regel 122.1h).", i)
+    if src == "hand" and dst == "gy" and g.get("op_") != ["play", c["id"]]:  # Abwerfen; Cycling ist eine Fähigkeit mit Abwurf (Regel 702.29a)
+        cy_ = g.get("op_") == ["cycle", c["id"]]
+        ot_turn_add(g, i, "disc_t")
+        if cy_:
+            ot_turn_add(g, i, "cyc_t")
+        ot_ev(g, "disc", o=i, c=c, cyc=cy_, nr=ot_turn_n(g, i, "disc_t"))
     if src == "gy" and dst != "gy":
         ot_turn_add(g, i, "left_t")
         if "Creature" in ot_front(c["t"]):
@@ -13181,6 +13190,7 @@ def ot_act(code, client, op, a, uid, con_factory):
         host = g["host"] == client
         nm = s["name"]
         extra = {}
+        g["op_"] = ["cycle" if "ycling" in str(a.get("alt") or "") else op, str(a.get("id") or "")]
         snap0, trk0, tap0 = ot_snap(g), g.get("_trk", 0), ot_tap_watch(g)
         cnt0 = {x["id"]: x.get("cnt", 0) for x in g["cards"].values()}
         # ---- Lobby
@@ -22734,6 +22744,7 @@ def ot_ev_lines(g, p):
         ln = re.sub(r"^(?!Whenever|When|At )[^—]{2,40} — (?=When|At the beginning)", "", ln)
         if not re.match(r"(?:Whenever|When|At the beginning of|At end of combat)\b", ln):
             continue
+        ln = re.sub(r"^((?:When|Whenever) [^,.]*?\ban? non[a-z]+), (non[a-z]+ )", r"\1 \2", ln)  # „a noncreature, nonland card“
         n_ = p["n"].split(" // ")[0]
         if "," in n_:
             ln = ln.replace(n_, n_.replace(",", "‚"))
@@ -23532,6 +23543,15 @@ def ot_trs_tpmill(g, j, c, m, ctx):
     return f
 
 
+@ot_trs(r"draw an additional card|draw two additional cards")
+def ot_trs_addcard(g, j, c, m, ctx):
+    n = 2 if "two" in m.group(0) else 1
+    def f():
+        got = ot_draw(g, j, n)
+        ot_touch(g, f"{c['n']}: {g['seats'][j]['name']} zieht {got} Karte{'n' if got != 1 else ''}.", j)
+    return f
+
+
 # ---- Sätze mit „it“ und „this creature“
 @ot_trs(r"(?:it|this creature|[a-z' ,-]+?) gets \+(\d+)/\+(\d+)(?: and gains (" + OT_EOT_KW + r"(?:(?:,| and|, and) " + OT_EOT_KW + r")*))? until end of turn")
 def ot_trs_pump(g, j, c, m, ctx):
@@ -23651,7 +23671,7 @@ def ot_ev_fire(g, ev, batch):
         if ev["k"] == "move" and ev["src"] == "bf":
             here = {y["id"] for y in cand}
             cand += [e["c"] for e in batch if e["k"] == "move" and e["src"] == "bf" and e["o"] == j and e["c"]["id"] not in here]
-        elif ev["k"] == "move" and ev["o"] == j:
+        elif ev["k"] in ("move", "disc", "cast") and ev["o"] == j:
             cand += [ev["c"]] if ev["c"]["id"] not in {y["id"] for y in cand} else []
         for p in cand:
             if p.get("fd") and not p.get("w2"):
@@ -23758,6 +23778,33 @@ def ot_evr_lifex(g, j, p, m, ev):
 def ot_ev_who(g, j, p, who, k):
     """Ist Spieler k mit „you / an opponent / a player / enchanted player“ gemeint?"""
     return {"you": k == j, "an opponent": k != j, "one or more opponents": k != j, "another player": k != j, "a player": True, "one or more players": True}.get(who, p.get("attp") == k)
+
+
+# ---- Ziehen, Abwerfen, Cycling (Version 320)
+@ot_evr(r"(you|an opponent|a player|enchanted player) draws? (?:a card( except the first one (?:you|they) draw in each of (?:your|their) draw steps)?|(?:your|their) (first|second|third|fourth|fifth) card each turn)", "draw")
+def ot_evr_draw(g, j, p, m, ev):
+    if not ot_ev_who(g, j, p, m.group(1), ev["o"]):
+        return None
+    if m.group(2) and ev["nr"] == 1 and g["active"] == ev["o"]:
+        return None
+    if m.group(3) and ev["nr"] != {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}[m.group(3)]:
+        return None
+    return {"player": ev["o"]}
+
+
+@ot_evr(r"(you|an opponent|a player|enchanted player) (cycles?|discards?|cycles? or discards?) (SELF|(?:a|an|another|one or more) (?:.+ )?cards?)( for the first time each turn)?", "disc")
+def ot_evr_disc(g, j, p, m, ev):
+    if not ot_ev_who(g, j, p, m.group(1), ev["o"]) or m.group(2).startswith("cycle") and " or " not in m.group(2) and not ev["cyc"]:
+        return None
+    if m.group(3) == "SELF":
+        return {"player": j, "it": ev["c"]} if ev["c"]["id"] == p["id"] else None
+    if p["id"] == ev["c"]["id"] or m.group(4) and ev["nr"] != 1 or not ot_ev_fits(g, j, p, re.sub(r"^another ", "a ", m.group(3)), ev["c"], ev["o"]):
+        return None
+    if m.group(3).startswith("one or more"):
+        if ev["b"].setdefault("one", {}).get((p["id"], m.string)):
+            return None
+        ev["b"]["one"][(p["id"], m.string)] = True
+    return {"player": ev["o"], "it": ev["c"], "n": 1}
 
 
 # ---- Sterben und Verlassen des Spielfelds
