@@ -554,6 +554,49 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 364: Gegenzauber mit X und Zusatzkosten, Zählungen an Ausrüstungen
+code, g = setup(["Island"] * 5)
+def st_(n_, typ_, m_):
+    y_ = mk_(g, 0, n_, typ_, m_, "", "hand")
+    g["seats"][0]["z"]["hand"].remove(y_["id"]); g["seats"][0]["z"].setdefault("st", []).append(y_["id"])
+    g.setdefault("stack", []).append(y_["id"])
+    y_["dest"] = "gy" if "Instant" in typ_ or "Sorcery" in typ_ else "bf"
+    return y_
+g["active"] = 0
+z1_ = st_("Test Hexerei 364", "Sorcery", "{4}{R}")
+new(g, 0, "Mountain", "bf"); new(g, 0, "Mountain", "bf")
+sy_ = mk_(g, 1, "Test Synkope 364", "Instant", "{X}{U}", "Counter target spell unless its controller pays {X}. If that spell is countered this way, exile it instead of putting it into its owner's graveyard.", "hand")
+with M.OT_LOCK:
+    sr_ = M.ot_bot_counter2(g, 1, z1_)
+ck(sr_ and sr_[0] == "play" and sy_["xv"] == 3 and len(sr_[1]["pay"]) == 4, "X ist eins mehr als das offene Mana", (sr_, sy_.get("xv")))
+sy_["xv"] = 3
+with M.OT_LOCK:
+    cp_ = M.ot_counter_parse(g, 1, sy_, "Counter target spell unless its controller pays {X}. If that spell is countered this way, exile it instead of putting it into its owner's graveyard.")
+    ck(cp_ and M.ot_counter_preis(g, 1, sy_, cp_) == 3 and cp_["weg"] == "ex", "X wird eingesetzt", cp_)
+    c_ = mk_(g, 1, "Test Entzug 364", "Instant", "{U}{U}", "", "gy")
+    cp_ = M.ot_counter_parse(g, 1, c_, "As an additional cost to cast this spell, return a land you control to its owner's hand.\nCounter target spell.")
+    ck(cp_ and cp_["zk"] == "return a land you control to its owner's hand" and M.ot_ev_kosten(g, 1, cp_["zk"], False), "Zusatzkosten erkannt", cp_)
+    h_ = len(Z(g, "hand"))
+    M.ot_ev_kosten(g, 1, cp_["zk"])
+    ck(len(Z(g, "hand")) == h_ + 1, "Land auf die Hand zurück")
+    cp_ = M.ot_counter_parse(g, 1, c_, "As an additional cost to cast this spell, tap an untapped artifact you control or pay {1}.\nCounter target spell.")
+    ck(cp_ and cp_["mehr"] == 1 and not cp_["zk"], "stattdessen {1} zahlen", cp_)
+    cp_ = M.ot_counter_parse(g, 1, c_, "Refuse deals damage to target spell's controller equal to that spell's mana value.")
+    l_ = g["seats"][0]["life"]
+    M.ot_counter_tun(g, 1, c_, z1_["id"], cp_)
+    ck(g["seats"][0]["life"] == l_ - 5 and z1_["id"] in g["stack"], "Refuse: Schaden in Höhe des Manawerts, Zauber bleibt", g["seats"][0]["life"] - l_)
+    zb_ = mk_(g, 1, "Test Zauberer 364", "Creature — Human Wizard", "{U}", "", "bf", "1/1")
+    zb_["etb"] = -5
+    ck(M.ot_ev_kosten(g, 1, "tap an untapped Wizard you control", False) and not M.ot_ev_kosten(g, 1, "tap an untapped Goblin you control", False), "Zauberer tappen als Kosten")
+    kr_ = mk_(g, 1, "Test Ritter 364", "Creature — Human Knight", "{W}", "", "bf", "2/2")
+    fl_ = mk_(g, 1, "Test Flegel 364", "Artifact — Equipment", "{2}", "Equipped creature gets +1/+1 for each color among permanents you control.\nEquip {2}", "bf")
+    fl_["att"] = kr_["id"]
+    ck(M.ot_bot_pt(g, kr_) == (4, 4), "Ausrüstung zählt Farben (weiß, blau)", M.ot_bot_pt(g, kr_))
+    fl2_ = mk_(g, 1, "Test Hammer 364", "Artifact — Equipment", "{2}", "Equipped creature gets +1/+0 for each artifact you control and has vigilance.", "bf")
+    fl2_["att"] = kr_["id"]
+    ck(M.ot_bot_pt(g, kr_) == (6, 4), "Zusatz „and has …“ stört die Zählung nicht", M.ot_bot_pt(g, kr_))
+
+
 # ---- Version 363: Schwärme und Endsegment
 import time as time_
 code, g = setup(["Forest"] * 7)

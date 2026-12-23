@@ -149,6 +149,8 @@ def pt(c):
     k = c.get("cnt", 0) if is_creature(c) else max(0, c.get("cnt", 0))  # -1/-1-Marken zählen mit (Regel 122.3, Version 155)
     bp = bt = 0
     for a in attached(c):
+        if re.search(r"(?:Enchanted|Equipped) creature gets [+-]\d+/[+-]\d+ for each", T(a).get("text", "")):
+            return (-1, -1)  # Zählungen prüft test_effekte.py
         for mb in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature gets ([+-]\d+)/([+-]\d+)", T(a).get("text", "").split("\n//\n")[0]):
             bp, bt = bp + int(mb.group(1)), bt + int(mb.group(2))
     ap, at = anthem(c)
@@ -399,7 +401,8 @@ def check_bot(before, after):
                     pend.append((cn, "Versorgung"))
         mr = re.match(r"(.+) von " + re.escape(nm) + r" wird aufgelöst und kommt aufs Spielfeld\.", text) or \
             (who == B and re.match(re.escape(nm) + r" spielt ([^(]+?)\.$", text))
-        if mr and has_triggers(mr.group(1)):
+        if mr and has_triggers(mr.group(1)) and not (mr.group(1) == "Cyberdrive Awakener" and not any(  # ohne andere Artefakte nichts zu tun
+                "Artifact" in x["t"] and "Creature" not in x["t"] for x in list(bb.values()) + after["seats"][B]["bf"])):
             pend.append((mr.group(1), "Betreten"))
         ms = who == B and re.match(re.escape(nm) + r" wirkt (?!den Commander)(.+?)(?: aus dem (?:Friedhof|Exil))?(?: \(bezahlt mit .+\))?\.$", text)
         if ms and re.search(r"Instant|Sorcery", front(TX.get(ms.group(1)) or (tx([ms.group(1)]) or TX[ms.group(1)]), "type")):
@@ -701,7 +704,8 @@ def check_bot(before, after):
             if not ms:
                 bad.append(pn if cand else pn + " (nicht gefunden)")
                 continue
-            sources.append(max(ms, key=lambda o: (o[0], len(o[1]))))
+            n_, cols_ = max(ms, key=lambda o: (o[0], len(o[1])))
+            sources.append((extra_mana(n_, c, before["seats"][B]["bf"] + after["seats"][B]["bf"]) if n_ else 0, cols_))
             # Einsatzverzögerung der Manaquelle
             copies = [x for x in all_after.values() if x["seat"] == B and x["n"] == pn and x["zone"] == "bf"]
             if copies and all(is_creature(x) and x.get("etb") == tn and not kw(x, "Haste") and not lord_kw(x, "Haste", all_after.values()) for x in copies):
@@ -802,7 +806,7 @@ def check_bot(before, after):
             if not is_creature(c):
                 note("regel", f"{nm} greift mit {c['n']} an, das keine Kreatur ist.")
             real = pt(c)[0]
-            if x["p"] != real:
+            if real >= 0 and x["p"] != real:
                 note("hinweis", f"{nm} meldet für {c['n']} Stärke {x['p']}, laut Karte {real}.")
     # Blocks des Computers gegen meine Angriffe
     for p in after.get("prompts", []):
@@ -872,7 +876,7 @@ def paid_sources(paid, before, after, B):
 
 def extra_mana(n, src, bf):
     """Mana Reflection, Nyxbloom Ancient, Mirari's Wake …: Zusatzmana beim Tappen (Version 358) auch in der Prüfung zählen."""
-    for c in bf:
+    for c in {x["id"]: x for x in bf}.values():
         t = "" if c["fd"] else front(T(c), "text")
         if re.search(r"If you tap a permanent for mana, it produces twice as much", t):
             n *= 2

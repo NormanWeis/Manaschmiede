@@ -1,3 +1,4 @@
+^(.+?) nimmt (.+?) als Kosten auf die Hand zurück\.$	<n> returns <n> to hand as a cost.
 ^(.+?) hat schon ([0-9-]+) Spielsteine: Weitere erzeugt der Tisch in diesem Zug nicht\.$	<n> already has <z> tokens: the table won't create any more this turn.
 ^(.+?) aktiviert (.+?): (.+?)$	<n> activates <n>: <l>
 ^(.+?) wirkt (.+?): (.+?) ins Exil statt der Manakosten\.$	<n> casts <n>: <n> exiled instead of paying the mana cost.
