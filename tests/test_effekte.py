@@ -545,6 +545,22 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 319: Leben gewinnen und verlieren
+code, g = setup([])
+p1_ = mk_(g, 1, "Test Pridemate", "Creature — Cat", "{W}", "Whenever you gain life, put a +1/+1 counter on this creature.", "bf", "2/2")
+p2_ = mk_(g, 1, "Test Bond", "Enchantment", "{B}", "Whenever you gain life, target opponent loses that much life.", "bf")
+p3_ = mk_(g, 1, "Test Erste", "Enchantment", "{B}", "Whenever you gain life for the first time each turn, draw a card.", "bf")
+l0_, n0_ = g["seats"][0]["life"], len(Z(g, "hand"))
+ev_(g, code, lambda: (M.ot_lose(g["seats"][1], -3), M.ot_lose(g["seats"][1], -1)))
+ck(p1_["cnt"] == 2 and g["seats"][0]["life"] == l0_ - 4 and len(Z(g, "hand")) == n0_ + 1, "Lebensgewinn: je Ereignis, that much, erstes Mal im Zug",
+   (p1_["cnt"], g["seats"][0]["life"] - l0_, len(Z(g, "hand")) - n0_))
+code, g = setup([])
+p_ = mk_(g, 1, "Test Blut", "Enchantment", "{B}", "Whenever an opponent loses life, you gain that much life.", "bf")
+p2_ = mk_(g, 1, "Test Bond", "Enchantment", "{B}", "Whenever you gain life, target opponent loses that much life.", "bf")
+ev_(g, code, lambda: M.ot_lose(g["seats"][0], 1))
+ck(g["seats"][0]["life"] <= 0, "Exquisite Blood und Sanguine Bond: Schleife endet mit dem Sieg", g["seats"][0]["life"])
+
+
 # ---- Version 318: Auslöser zu Beginn der Phasen
 code, g = setup([])
 p_ = mk_(g, 1, "Test Accord", "Enchantment", "{W}", "At the beginning of each end step, if you gained 4 or more life this turn, create a 4/4 white Angel creature token with flying.", "bf")

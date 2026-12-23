@@ -1,3 +1,5 @@
+^(.+?): (.+?) mahlt ([0-9-]+) Karte\.$	$1: $2 mills $3 card.
+^(.+?): (.+?) mahlt ([0-9-]+) Karten\.$	$1: $2 mills $3 cards.
 ^(.+?): (.+?) bezahlt (.+?) mit (.+?)\.$	$1: $2 pays $3 with $4.
 ^(.+?): (.+?) kehrt auf die Hand von (.+?) zurück\.$	$1: $2 returns to $3's hand.
 ^(.+?): (.+?) kehrt zu Beginn des nächsten Endsegments auf die Hand zurück\.$	$1: $2 returns to its owner's hand at the beginning of the next end step.
