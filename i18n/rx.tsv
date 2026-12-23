@@ -1,3 +1,11 @@
+^(.+?): oberste Karte der Bibliothek von (.+?) ins Exil: (.+?)\.$	<n>: top card of <n>'s library exiled: <l>.
+^(.+?): oberste Karten der Bibliothek von (.+?) ins Exil: (.+?)\.$	<n>: top cards of <n>'s library exiled: <l>.
+^(.+?): (.+?) darf (.+?) aus dem Exil spielen \(bis Zugende\)\.$	<n>: <n> may play <l> from exile (until end of turn).
+^(.+?): (.+?) darf (.+?) aus dem Exil spielen \(bis zum Ende des nächsten eigenen Zuges\)\.$	<n>: <n> may play <l> from exile (until the end of their next turn).
+^(.+?): (.+?) darf (.+?) aus dem Exil spielen \(solange die Karte dort liegt\)\.$	<n>: <n> may play <l> from exile (as long as the card stays there).
+^(.+?): nichts Passendes zum Wirken\.$	<n>: nothing suitable to cast.
+^(.+?): (.+?) legt (.+?) von der Hand ins Spiel\.$	<n>: <n> puts <l> from hand onto the battlefield.
+^(.+?): keine passende Karte auf der Hand\.$	<n>: no suitable card in hand.
 ^(.+?): (.+?) sucht (.+?) aus der Bibliothek \((.+?)\)\.$	<n>: <n> searches the library for <l> (<n>).
 ^(.+?): (.+?) findet nichts Passendes in der Bibliothek\.$	<n>: <n> finds nothing suitable in the library.
 ^(.+?): (.+?) deckt ([0-9-]+) Karten auf – (.+?)\.$	<n>: <n> reveals <z> cards – <n>.

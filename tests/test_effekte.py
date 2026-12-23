@@ -554,6 +554,25 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 338: aus dem Exil und von der Hand
+code, g = setup(["Mountain"] * 4)
+q_ = mk_(g, 1, "Test Diebin", "Creature — Human Rogue", "{R}", "", "bf", "2/2")
+i_ = mk_(g, 0, "Test Kleinod W", "Artifact", "{2}", "", "lib")
+ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, q_, "Exile the top card of that player's library. You may play that card for as long as it remains exiled, and you may spend mana as though it were mana of any color to cast that spell.", {"player": 0, "it": q_}) or [lambda: ck(False, "Satz verstanden")]])
+ck(i_["id"] in Z(g, "ex") and i_["imp"]["until"] == "forever" and i_.get("own") == 0 and M.ot_imp_ok(g, 1, i_), "gestohlene Karte darf gespielt werden", i_.get("imp"))
+code, g = setup([])
+q_ = mk_(g, 1, "Test Lockvogel", "Creature — Human Rogue", "{R}", "", "bf", "2/2")
+d_ = mk_(g, 1, "Test Drache W", "Creature — Dragon", "{6}{R}", "", "hand", "6/6")
+e_ = mk_(g, 1, "Test Wicht W", "Creature — Goblin", "{R}", "", "hand", "1/1")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tu_("You may put a Goblin permanent card from your hand onto the battlefield.")
+ck(e_["id"] in Z(g, "bf") and d_["id"] in Z(g, "hand"), "Kobold von der Hand ins Spiel")
+tu_("You may cast a creature spell from your hand without paying its mana cost.")
+ck(d_["id"] in Z(g, "bf"), "Drache ohne Manakosten gewirkt")
+
+
 # ---- Version 337: Bibliothek
 code, g = setup([])
 q_ = mk_(g, 1, "Test Sucherin", "Creature — Goblin Wizard", "{R}", "", "bf", "2/2")
