@@ -1,3 +1,7 @@
+^(.+?): ([0-9-]+) Schaden an (.+?), nichts stirbt\.$	<n>: <z> damage to <l>, nothing dies.
+^(.+?): (.+?) kämpft gegen (.+?) \(Regel 701\.14\)\.$	<n>: <n> fights <n> (rule 701.14).
+^(.+?): (.+?) fügt (.+?) ([0-9-]+) Schaden zu\.$	<n>: <n> deals <n> <z> damage.
+^(.+?) von (.+?) stirbt im Kampf\.$	<n> of <n> dies in the fight.
 ^(.+?): ⚡ (.+?): ([0-9-]+) Energiemarken\.$	<n>: ⚡ <n>: <z> energy counters.
 ^⚡ (.+?): ([0-9-]+) Energiemarken\.$	⚡ <n>: <z> energy counters.
 ^(.+?): ✪ (.+?): ([0-9-]+) Erfahrungsmarken\.$	<n>: ✪ <n>: <z> experience counters.

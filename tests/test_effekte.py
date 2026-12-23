@@ -554,6 +554,32 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 340: Schaden und Kampf
+code, g = setup([])
+q_ = mk_(g, 1, "Test Hitzkopf", "Creature — Giant", "{R}", "", "bf", "4/4")
+h_ = mk_(g, 0, "Test Feind X", "Creature — Orc", "{B}", "", "bf", "2/2")
+x_ = mk_(g, 0, "Test Riese X", "Creature — Giant", "{4}{B}", "", "bf", "3/3")
+g["seats"][0]["life"] = 40
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+def ziele_():
+    s_ = g["seats"][1]
+    r_ = [t_ for x_ in [s_.pop("bot_todo", None), *(s_.pop("bot_todoq", None) or [])] if x_ for t_ in [x_["target"], *x_["rest"]]]
+    r_ += [p_["target"] for p_ in g["prompts"] if p_["kind"] == "target" and p_.get("target")]
+    g["prompts"] = [p_ for p_ in g["prompts"] if p_["kind"] != "target"]
+    return set(r_)
+tu_("It deals 5 damage divided as you choose among any number of targets.")
+z_ = ziele_()
+ck(z_ == {h_["id"], x_["id"]}, "fünf Schaden auf 3/3 und 2/2 verteilt", (z_, h_["id"], x_["id"], g["log"][-4:]))
+tu_("This creature deals 2 damage to each creature your opponents control and each opponent.")
+w_ = g["seats"][1].pop("bot_wipe", None)
+ck(w_ and w_["foes"] and g["seats"][0]["life"] == 38, "Schaden an alle und den Spieler", (w_, g["seats"][0]["life"]))
+tu_("This creature fights up to one target creature you don't control.")
+z_ = ziele_()
+ck(z_ == {x_["id"]} and q_["id"] in Z(g, "bf"), "kämpft gegen den Riesen und überlebt", z_)
+
+
 # ---- Version 339: Spielermarken
 code, g = setup([])
 q_ = mk_(g, 1, "Test Dynamo", "Artifact", "{2}", "", "bf")
