@@ -545,6 +545,38 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 318: Auslöser zu Beginn der Phasen
+code, g = setup([])
+p_ = mk_(g, 1, "Test Accord", "Enchantment", "{W}", "At the beginning of each end step, if you gained 4 or more life this turn, create a 4/4 white Angel creature token with flying.", "bf")
+q_ = mk_(g, 1, "Test Upkeep", "Enchantment", "{B}", "At the beginning of each opponent's upkeep, this enchantment deals 2 damage to that player.", "bf")
+g["active"] = 0
+g["phase"] = "main1"
+with M.OT_LOCK:
+    M.ot_lose(g["seats"][1], -4)
+    M.ot_end_step(g)
+    M.ot_end_step(g)
+ck(sum("Angel" in g["cards"][x]["n"] for x in Z(g, "bf")) == 1, "each end step mit Bedingung: genau ein Engel", [g["cards"][x]["n"] for x in Z(g, "bf")])
+l0_ = g["seats"][0]["life"]
+with M.OT_LOCK:
+    M.ot_ev_phase(g, "upkeep")
+    M.ot_ev_phase(g, "upkeep")
+ck(g["seats"][0]["life"] == l0_ - 2, "each opponent's upkeep: einmal 2 Schaden", g["seats"][0]["life"] - l0_)
+g["active"], g["tn"] = 1, g.get("tn", 0) + 1
+l1_ = g["seats"][1]["life"]
+with M.OT_LOCK:
+    M.ot_ev_phase(g, "upkeep")
+ck(g["seats"][1]["life"] == l1_ and g["seats"][0]["life"] == l0_ - 2, "in der eigenen Versorgung nichts")
+code, g = setup([])
+p_ = mk_(g, 1, "Test Mine", "Artifact", "{2}", "At the beginning of each player's draw step, if this artifact is untapped, that player draws an additional card.", "bf")
+for k_ in range(3):
+    new(g, 0, "Test Bear", "lib")
+h0_ = len(H(g, "hand"))
+g["active"] = 0
+with M.OT_LOCK:
+    M.ot_ev_phase(g, "draw")
+ck(len(H(g, "hand")) == h0_ + 1, "Howling Mine: der Mensch zieht zusätzlich", len(H(g, "hand")) - h0_)
+
+
 # ---- Version 317: Bedingungen, freiwillige Kosten und Zahlen der Auslöser
 code, g = setup([])
 p_ = mk_(g, 1, "Test Engel", "Creature — Angel", "{W}", "", "bf", "3/4")

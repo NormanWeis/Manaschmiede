@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 318: Der Computer-Gegner führt Auslöser zu Beginn von Phasen auch in fremden Zügen selbst aus: „each end step“, „each opponent's upkeep“, „each player's draw step“, „your first main phase“, „postcombat main phase“, „each combat“. Dazu zählt der Tisch je Zug Lebensgewinn, erzeugte Spielsteine, gelegte Marken und Karten, die den Friedhof verlassen.
 Version 317: Der Computer-Gegner versteht in Auslösern jetzt Bedingungen („if you gained life this turn“, „if you control …“, „if it had no counters“), freiwillige Kosten („you may pay {1}. If you do, …“, Karte abwerfen, etwas opfern) und berechnete Zahlen („equal to its power“, „where X is …“, „that many“), dazu Wirkungen auf „that player“ und die gestorbene Kreatur.
 Version 316: Der Computer-Gegner führt Auslöser beim Sterben und Verlassen des Spielfelds selbst aus: „When this creature dies“, „Whenever another creature you control dies“, „Whenever a creature an opponent controls dies“, „leaves the battlefield“, auch „one or more“ und „only once each turn“. Gleichzeitig sterbende Karten sehen einander (Regel 603.10a).
 Version 315: Effektsprache Stufe 207: Quandrix Charm („has base power and toughness 5/5“, Regel 613.4b), Restore Relic (Lorehold Archivist: Artefakt oder Kreatur aus dem Friedhof ins Exil, Kopie als Spielstein), Cabaretti Confluence und Shields of Velis Vel („creatures target player controls“ gilt den eigenen Kreaturen). Nev, the Practical Dean bekommt X Marken, Thopter Spy Network zieht Karten, Skullclamp wird nicht mehr fälschlich zum Selbst-Ausführen gemeldet. Abschlussprüfung der Versionen 296 bis 314.
@@ -590,7 +591,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "317"
+APP_VERSION = "318"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7365,7 +7366,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 317)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 318)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8522,7 +8523,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='317';
+const PAGE_VERSION='318';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -12133,6 +12134,7 @@ def ot_newcard(g, seat, c, **kw):
                        "t": str(c.get("type") or "")[:120], "m": str(c.get("mana") or "")[:60], "tap": False, "cnt": 0,
                        "cmd": False, "tok": False, "fd": False, "casts": 0, "up": bool(c.get("up")), **kw}
     if kw.get("tok"):
+        ot_turn_add(g, seat, "tok_t")
         g["seq"] = g.get("seq", 0) + 1
         g["cards"][cid]["seq"] = g["seq"]
     return cid
@@ -12584,6 +12586,10 @@ def ot_move_inner(g, i, c, src, dst, pos="top"):
     if src == "bf" and dst == "gy" and c.get("fin"):
         dst = "ex"  # Finalitätsmarke: statt in den Friedhof ins Exil (Regel 122.1h, Version 187)
         ot_touch(g, f"{c['n']} hat eine Finalitätsmarke und geht ins Exil statt in den Friedhof (Regel 122.1h).", i)
+    if src == "gy" and dst != "gy":
+        ot_turn_add(g, i, "left_t")
+        if "Creature" in ot_front(c["t"]):
+            ot_turn_add(g, i, "leftc_t")
     if g.get("status") == "play" and src != dst and src not in ("lib", "cz") and any(x.get("bot") for x in g["seats"]):  # Version 316: Ereignis für Auslöser
         ot_ev(g, "move", o=i, src=src, dst=dst, c={**c, "eot": dict(c.get("eot") or {})}, pt=ot_bot_pt(g, c) if src == "bf" and "Creature" in ot_front(c["t"]) else (0, 0),
               att=[x["id"] for x in g["cards"].values() if x.get("att") == c["id"]] if src == "bf" else [])
@@ -12715,6 +12721,8 @@ def ot_saga_turn(g):
     if OT_PHASES.index(g.get("phase") or "main1") < OT_PHASES.index("main1"):
         return
     g["lore_tn"] = g.get("tn", 0)
+    for ph_ in ("upkeep", "draw", "main1"):  # Version 318: Auslöser zu Beginn dieser Phasen
+        ot_ev_phase(g, ph_)
     ot_rad_turn(g)
     a = g["active"]
     for cid in list(g["seats"][a]["z"]["bf"]):
@@ -12772,6 +12780,8 @@ def ot_monarch_check(g):
 def ot_end_step(g):
     """Endsegment: Karten aus dem Exil („kommt zum Endsegment zurück“) kehren aufs Spielfeld zurück."""
     ot_monarch_check(g)
+    ot_ev_flush(g)  # erst der Rest des Zuges, dann das Endsegment (Zählwerke „this turn“)
+    ot_ev_phase(g, "end")
     if g.get("monarch") is not None and g.get("monarch") == g.get("active") and g.get("status") == "play" and g.get("mon_tn") != g.get("tn", 0):
         m_ = g["monarch"]  # Regel 724.2: Monarch zieht im eigenen Endsegment (einmal je Zug)
         g["mon_tn"] = g.get("tn", 0)
@@ -12819,6 +12829,8 @@ def ot_set_phase(g, ph, who=None, log=True):
     if log:
         ot_touch(g, f"{g['seats'][g['active']]['name']}: {OT_PHN[ph]}.", who)
     ot_saga_turn(g)
+    if ph in ("combat", "main2"):
+        ot_ev_phase(g, ph)
     if ph == "end":
         ot_end_step(g)
 
@@ -13169,6 +13181,7 @@ def ot_act(code, client, op, a, uid, con_factory):
         nm = s["name"]
         extra = {}
         snap0, trk0, tap0 = ot_snap(g), g.get("_trk", 0), ot_tap_watch(g)
+        cnt0 = {x["id"]: x.get("cnt", 0) for x in g["cards"].values()}
         # ---- Lobby
         if op == "deck":
             if g["status"] != "lobby":
@@ -14246,6 +14259,9 @@ def ot_act(code, client, op, a, uid, con_factory):
             return {"error": "Unbekannte Aktion."}
         if "save" not in extra and g["status"] == "play":
             ot_tap_triggers(g, tap0)  # „Whenever ~ becomes tapped“ bei jedem Tappen (Mana, Kosten, Effekte)
+            for c_ in g["cards"].values():  # Version 318: „if you put a counter on a creature this turn“
+                if c_.get("cnt", 0) > cnt0.get(c_["id"], 0) and "Creature" in ot_front(c_["t"]):
+                    ot_turn_add(g, i, "ctr_t", c_["cnt"] - cnt0.get(c_["id"], 0))
             ot_ev_flush(g)  # Version 316: gemerkte Ereignisse (Sterben, Verlassen …)
             ot_track(g, snap0, since=trk0)  # Quelle für Lebens-, Gift- und Bibliotheksverluste (Sieg-Animation)
         if "save" not in extra:
@@ -22677,6 +22693,35 @@ def ot_ev_selfname(g, p, cond):
     return re.sub(r"\b" + OT_EV_SELFW + r"\b", "SELF", cond)
 
 
+def ot_ev_old(g, p, ln):
+    """Welche Bedingungen dieser Zeile führt der Computer schon über die älteren Wege aus? („*“ = die ganze Zeile)"""
+    done = set()
+    m = re.match(r"When(?:ever)? (.+?) enters(?: the battlefield)?(?: or [^,]+)?, (.+)$", ln)
+    if m and ot_selfref(p, m.group(1)):
+        done.add("SELF enters")
+    if OT_UPKEEP.match(ln) and "each upkeep" not in ln:
+        done.add("*")
+    m = OT_CASTTRIG.match(ln)
+    if m and m.group(2).strip() in OT_SPELLKIND:
+        done.add("*")
+    if any(rx.match(ln) for rx in (OT_LANDFALL, OT_ENTERS, OT_DRAWTRIG, OT_PENTERS, OT_ATKANY, OT_ATKALL, OT_DMGANY, OT_DMGALL, OT_DMGTYP, OT_BEGCOMBAT, OT_ENDSTEP, OT_EXPTRIG)) or \
+            re.match(r"Whenever (?:you surveil|you discard one or more land cards|you cast your first spell with \{X\} in its mana cost each turn|equipped creature dies), ", ln):
+        done.add("*")
+    for rx in (OT_ATKSELF, OT_DMGSELF, OT_TAPSELF):
+        m = rx.match(ln)
+        if m and ot_selfref(p, m.group(1)):
+            done.add("*")
+    return done
+
+
+def ot_ev_rules(cond):
+    """Passende Regeln zu einer Bedingung: Liste (Art, Treffer, Funktion); gemerkt, weil bei jedem Ereignis gefragt."""
+    key = "R:" + cond
+    if key not in OT_EV_CACHE:
+        OT_EV_CACHE[key] = [(kind, m, fn) for rx, kind, fn in OT_EVR for m in [rx.fullmatch(cond)] if m]
+    return OT_EV_CACHE[key]
+
+
 def ot_ev_lines(g, p):
     """Auslöserzeilen einer Karte: Liste (Bedingungen, Wirkung, einmal je Zug); „SELF or another X“ und „A and whenever B“ werden getrennt."""
     raw = ot_front(ot_botx(g, [p["n"]])[p["n"]].get("text", "") or "")
@@ -22714,7 +22759,10 @@ def ot_ev_lines(g, p):
                 conds += ["SELF " + m2.group(1), "SELF " + m2.group(2)]
                 continue
             conds.append(part)
-        out.append((conds, eff[:1].upper() + eff[1:]))
+        done = ot_ev_old(g, p, ln.replace("‚", ","))  # schon anderswo ausgeführte Ereignisse nicht doppelt
+        conds = [c_ for c_ in conds if c_ not in done and "*" not in done]
+        if conds:
+            out.append((conds, eff[:1].upper() + eff[1:]))
     if len(OT_EV_CACHE) > 5000:
         OT_EV_CACHE.clear()
     OT_EV_CACHE[key] = out
@@ -22863,7 +22911,7 @@ def ot_ev_known(g, p, line):
     for conds, eff in ot_ev_lines(g, dict(p)):
         if ot_ev_norm(eff) not in ot_ev_norm(line):
             continue
-        return any(rx.fullmatch(c_) for c_ in conds for rx, _, _ in OT_EVR) and ot_fx_known(g, j, p, eff)
+        return any(ot_ev_rules(c_) for c_ in conds) and ot_fx_known(g, j, p, eff)
     return False
 
 
@@ -23552,11 +23600,8 @@ def ot_ev_fire(g, ev, batch):
                 continue
             for conds, eff in ot_ev_lines(g, p):
                 for cond in conds:
-                    for rx, kind, fn in OT_EVR:
+                    for kind, m, fn in ot_ev_rules(cond):
                         if kind != ev["k"]:
-                            continue
-                        m = rx.fullmatch(cond)
-                        if not m:
                             continue
                         ctx = fn(g, j, p, m, ev)
                         if ctx is None:
@@ -23593,6 +23638,42 @@ def ot_ev_run(g, j, p, eff, ctx):
             s["bot_todo"] = old
         if ghost:
             g["cards"].pop(p["id"], None)
+
+
+# ---- Phasen (Version 318): Endsegmente, Versorgung und Ziehen anderer Spieler, Hauptphasen, jeder Kampf
+OT_EV_PH = {"upkeep": "upkeep", "draw step": "draw", "end step": "end", "first main phase": "main1", "precombat main phase": "main1", "second main phase": "main2",
+            "postcombat main phase": "main2", "postcombat main phases": "main2", "main phases": "main", "combat": "combat"}
+
+
+def ot_ev_phase(g, ph):
+    """Beginn einer Phase: Ereignis merken und gleich abarbeiten (je Zug und Phase einmal)."""
+    if g.get("status") != "play" or not any(x.get("bot") for x in g["seats"]):
+        return
+    d = g.setdefault("evph", {})
+    if d.get(ph) == g.get("tn", 0):
+        return
+    d[ph] = g.get("tn", 0)
+    if ph == "end" and d.get("main2") != g.get("tn", 0):  # wer ohne zweite Hauptphase weitergeht, hatte sie trotzdem (Regel 505.1)
+        ot_ev_phase(g, "main2")
+    ot_ev(g, "phase", ph=ph, o=g["active"])
+    ot_ev_flush(g)
+
+
+@ot_evr(r"the beginning of (?:(?P<who>each|the|each player's|each opponent's|each other player's|your|each of your|the monarch's|enchanted (?:player|opponent)'s) )?"
+        r"(?P<ph>upkeep|draw step|end step|first main phase|precombat main phase|second main phase|postcombat main phases?|main phases|combat)"
+        r"(?P<on> on (?:your|each opponent's|each player's) turn)?", "phase")
+def ot_evr_phase(g, j, p, m, ev):
+    ph, a = OT_EV_PH[m.group("ph")], ev["o"]
+    if not (ph == ev["ph"] or ph == "main" and ev["ph"] in ("main1", "main2")):
+        return None
+    who = (m.group("who") or "each") if not m.group("on") else m.group("on")[4:-5]
+    if who in ("your", "each of your") and a != j or who in ("each opponent's", "each other player's") and a == j:
+        return None
+    if who == "the monarch's" and g.get("monarch") != a or who.startswith("enchanted") and p.get("attp") != a:
+        return None
+    if ph == "upkeep" and who == "each" and a == j:  # die eigene Versorgung führt der Computer schon selbst aus
+        return None
+    return {"player": a}
 
 
 # ---- Sterben und Verlassen des Spielfelds
