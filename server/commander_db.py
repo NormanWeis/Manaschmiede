@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 380: Schwerer Anzeigefehler behoben (seit Version 96): Sobald eine Kreatur eine Wirkung bis Zugende, ein verliehenes Schlüsselwort oder „kann nicht blocken“ hatte, brach die Anzeige des Online-Tischs ab und Karten fehlten auf dem Bildschirm.
 Version 379: Fehler behoben: Seit Version 376 konnte Smuggler's Share das Ende eines Zuges mit einer Fehlermeldung blockieren; vier ältere Stellen mit derselben Ursache (Danse Macabre u. a.) sind ebenfalls behoben.
 Version 378: Fehler behoben: Rund 75 Länder kamen immer ungetappt ins Spiel, weil ihre Bedingung unbekannt war (Mystic Sanctuary, Minas Tirith, Rivendell, Luxury Suite, Auntie's Hovel …). Mystic Sanctuary löste dadurch auch zu Unrecht aus.
 Version 377: Fehler behoben: Der Computer bezahlte Karten, die er aus dem Exil spielen durfte (Laelia, Moonstone), mit Mana beliebiger Farbe, auch wenn der Kartentext das nicht erlaubt.
@@ -652,7 +653,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "379"
+APP_VERSION = "380"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7427,7 +7428,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 379)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 380)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8587,7 +8588,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='379';
+const PAGE_VERSION='380';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -11672,7 +11673,7 @@ function otCard(c,zone,mine,onclick,group){const b=$('button');b.type='button';b
  if(showImg){const im=$('img');im.src=c.i;im.alt='';im.loading='lazy';im.draggable=false;const lab=Object.assign($('span',nm),{className:'otn'});
   im.onerror=()=>{im.remove();lab.remove();b.prepend(tile())};b.append(im,lab)}
  else b.append(tile())
- const bd=[];if(c.tap)bd.push('getappt');if(c.fd&&c.w2)bd.push('Ward 2');if(group)bd.push('×'+group);if(c.cnt)bd.push((c.cnt>0?'+':'')+c.cnt);if(c.eot){if(c.eot.p||c.eot.t)bd.push(tr((c.eot.p<0?'':'+')+c.eot.p+'/'+(c.eot.t<0?'':'+')+c.eot.t+' bis Zugende'));(c.eot.kw||[]).forEach(k=>bd.push(tr(k+' bis Zugende')))}(c.kwc||[]).forEach(k=>bd.push(tr(k+'-Marke')));(c.kwg||[]).forEach(k=>bd.push(tr(k)));if(c.goad)bd.push('Goad');if(c.noblk||(c.eot&&c.eot.noblk))bd.push(tr('kann nicht blocken'));if(c.eot&&c.eot.unbl)bd.push(tr('kann nicht geblockt werden'));if(c.eot&&c.eot.noab)bd.push(tr('ohne Fähigkeiten bis Zugende'));if(c.lore)bd.push('📜'+c.lore);if(c.att){const h=otFind(c.att);if(h)bd.push('🔗 '+(h.fd?'verdeckt':h.n))}if(zone=='cz'&&c.casts)bd.push('Steuer +'+2*c.casts);
+ const bd=[];if(c.tap)bd.push('getappt');if(c.fd&&c.w2)bd.push('Ward 2');if(group)bd.push('×'+group);if(c.cnt)bd.push((c.cnt>0?'+':'')+c.cnt);if(c.eot){if(c.eot.p||c.eot.t)bd.push(((c.eot.p<0?'':'+')+c.eot.p+'/'+(c.eot.t<0?'':'+')+c.eot.t+' bis Zugende'));(c.eot.kw||[]).forEach(k=>bd.push((k+' bis Zugende')))}(c.kwc||[]).forEach(k=>bd.push((k+'-Marke')));(c.kwg||[]).forEach(k=>bd.push((k)));if(c.goad)bd.push('Goad');if(c.noblk||(c.eot&&c.eot.noblk))bd.push(('kann nicht blocken'));if(c.eot&&c.eot.unbl)bd.push(('kann nicht geblockt werden'));if(c.eot&&c.eot.noab)bd.push(('ohne Fähigkeiten bis Zugende'));if(c.lore)bd.push('📜'+c.lore);if(c.att){const h=otFind(c.att);if(h)bd.push('🔗 '+(h.fd?'verdeckt':h.n))}if(zone=='cz'&&c.casts)bd.push('Steuer +'+2*c.casts);
  if(bd.length)b.append(Object.assign($('span',bd.join(' · ')),{className:'otbad'}));
  b.oncontextmenu=e=>{e.preventDefault();if(!(c.fd&&!mine))cardZoom(otZ(c))};
  if(OTC.tg&&OTC.tg.has(c.id))b.classList.add('tg');

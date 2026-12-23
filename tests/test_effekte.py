@@ -554,6 +554,13 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 380: Kartenanzeige ruft keine Funktion auf, die es dort nicht gibt
+i_ = M.PAGE.index("function otCard(")
+teil_ = M.PAGE[i_:M.PAGE.index(chr(10) + "function ", i_ + 20)]
+ck("bis Zugende" in teil_, "Kartenanzeige zeigt Wirkungen bis Zugende")
+ck(not M.re.search(r"(?<![A-Za-z0-9_$.])tr[(]", teil_), "Kartenanzeige ohne die nicht vorhandene Funktion tr()")
+
+
 # ---- Version 379: Zugverlauf in einheitlichem Format, Fehler in einem Text blockieren den Zug nicht
 code, g = setup(["Plains"] * 4)
 g["active"] = 1
