@@ -545,6 +545,30 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 323: Auslöser beim Wirken
+code, g = setup([])
+p_ = mk_(g, 1, "Test Mastermind", "Creature — Faerie", "{U}", "Whenever an opponent casts their second spell each turn, draw a card.\nWhenever you cast a Dragon or Elf spell, you gain 1 life.\nWhenever you cast a spell from anywhere other than your hand, you gain 5 life.", "bf", "1/1")
+q_ = mk_(g, 1, "Test Eldrazi", "Creature — Eldrazi", "{8}", "When you cast this spell, draw two cards.", "hand", "8/8")
+for k_ in range(6):
+    new(g, 1, "Test Bear", "lib")
+def cast_(k_, c_, src_="hand"):
+    with M.OT_LOCK:
+        M.ot_move(g, k_, c_, src_, "st")
+        M.ot_cast_triggers(g, k_, c_)
+        M.ot_ev_flush(g)
+        M.ot_resolve(g, c_["id"])
+        M.ot_ev_flush(g)
+n0_, l0_ = len(Z(g, "hand")), g["seats"][1]["life"]
+cast_(0, new(g, 0, "Test Bear", "hand"))
+ck(len(Z(g, "hand")) == n0_, "erster Zauber des Gegners: nichts")
+cast_(0, new(g, 0, "Test Bear", "hand"))
+ck(len(Z(g, "hand")) == n0_ + 1, "zweiter Zauber des Gegners: eine Karte")
+cast_(1, q_)
+ck(len(Z(g, "hand")) == n0_ + 2, "When you cast this spell: zwei Karten", len(Z(g, "hand")) - n0_)
+cast_(1, mk_(g, 1, "Test Elf X", "Creature — Elf", "{G}", "", "gy", "1/1"), "gy")
+ck(g["seats"][1]["life"] == l0_ + 6, "Elf aus dem Friedhof gewirkt: 1 + 5 Leben", g["seats"][1]["life"] - l0_)
+
+
 # ---- Version 322: Betreten des Spielfelds
 code, g = setup([])
 p_ = mk_(g, 1, "Test Priest", "Creature — Cleric", "{W}", "Whenever a creature an opponent controls enters, you may have that player lose 1 life.\nWhenever a token you control enters, you gain 1 life.\nWhenever one or more Elves you control enter, draw a card.", "bf", "1/1")

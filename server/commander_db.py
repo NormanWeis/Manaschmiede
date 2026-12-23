@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 323: Der Computer-Gegner führt Auslöser beim Wirken jetzt auch nach Kreaturentyp („a Dragon spell“), Manawert, Anzahl im Zug („your second spell each turn“, „an opponent casts their second spell“), Zeitpunkt („during your turn“) und Herkunft („from anywhere other than your hand“) aus. „When you cast this spell“ wirkt ebenfalls von selbst.
 Version 322: Der Computer-Gegner reagiert auf jedes Betreten des Spielfelds: Kreaturen der Gegner, eigene Spielsteine, Artefakte, Verzauberungen, bestimmte Kreaturentypen, „one or more … enter“ und „enters untapped“ (Suture Priest, Soul Warden, Junk Winder). Dazu wählt er Ziele nach fast jeder Beschreibung („target creature that player controls“, „target nonartifact, nonblack creature“), auch zum Tappen und Reizen.
 Version 321: Der Computer-Gegner führt „Whenever one or more land cards are put into your graveyard from anywhere“, „Whenever one or more cards leave your graveyard“ und „When … is put into a graveyard from anywhere, shuffle it into its owner's library“ selbst aus (The Gitrog Monster, Quintorius, Teval, Serra Avatar, Worldspine Wurm).
 Version 320: Der Computer-Gegner führt „Whenever you draw your second card each turn“, „Whenever an opponent draws a card“, „Whenever you discard a creature card“, „Whenever you cycle or discard a card“ und „When you cycle this card“ selbst aus (Nekusar, Faerie Vandal, Bone Miser, Improbable Alliance).
@@ -595,7 +596,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "322"
+APP_VERSION = "323"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7370,7 +7371,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 322)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 323)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8527,7 +8528,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='322';
+const PAGE_VERSION='323';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -12658,6 +12659,7 @@ def ot_move_inner(g, i, c, src, dst, pos="top"):
     else:
         z[dst].append(c["id"])
     if dst == "st":
+        c["czone"] = src
         g.setdefault("stack", []).append(c["id"])
 
 
@@ -13587,6 +13589,7 @@ def ot_act(code, client, op, a, uid, con_factory):
                         ot_landfall(g, i, c)  # Landfall des Computers (Hedron Crab …)
                 else:
                     ot_cast_triggers(g, i, c, bool(a.get("fd")))  # Auslöser beim Wirken (Computer-Karten)
+                    ot_ev_flush(g)  # Version 323: sie gehen über den Zauber und werden zuerst aufgelöst (Regel 603.3)
             if stackit:
                 for p_ in g["prompts"]:  # Wer gerade auf eine Karte darunter wartet, reagiert jetzt auf die neue oberste
                     if p_["kind"] == "react" and p_["state"] == "open" and p_.get("stack") != c["id"]:
@@ -22567,11 +22570,24 @@ def ot_surveil_triggers(g, j):
         g["_survfx"] = False
 
 
+def ot_zone_from(g, c):
+    """Aus welcher Zone wurde c gewirkt? (letztes Merken beim Verschieben)"""
+    return c.get("czone") or "hand"
+
+
 def ot_cast_triggers(g, i, c, fd=False):
     """Spieler i hat c gewirkt: Auslöser „Whenever you/a player/an opponent cast(s) …“ auf den Karten der Computer-Plätze
     (Young Pyromancer, Talrand, Guttersnipe, Memory Erosion …). Sie gehen über den Zauber auf den Stapel und werden zuerst aufgelöst."""
     if g.get("status") != "play":
         return
+    sp_ = g["seats"][i].get("spt") or {}  # Version 323: gewirkte Zauber dieses Zuges (Typ, Manakosten, Name) für „your second spell each turn“
+    prev_ = sp_.get("l", []) if sp_.get("tn") == g.get("tn", 0) else []
+    g["seats"][i]["spt"] = {"tn": g.get("tn", 0), "l": (prev_ + [["Creature" if fd else ot_front(c["t"]), "" if fd else ot_front(c.get("m") or ""), c["n"]]])[-40:]}
+    if not fd and not re.search(r"\bCreature\b", ot_front(c["t"])):
+        ot_turn_add(g, i, "nccast_t")
+    if not fd and otspell_type(ot_front(c["t"])):
+        ot_turn_add(g, i, "iscast_t")
+    ot_ev(g, "cast", o=i, c=c, prev=prev_, zone=ot_zone_from(g, c))
     xfirst_ = False
     if "{X}" in ot_front(c.get("m") or ""):  # Version 246: erster Zauber mit {X} in diesem Zug (Zimone)
         xs_ = g["seats"][i].get("xsp") or {}
@@ -23955,6 +23971,51 @@ def ot_evr_enter(g, j, p, m, ev):
         n = sum(1 for e in ev["b"].get("all", []) if e["k"] == "move" and e["dst"] == "bf" and e["c"]["id"] in g["cards"]
                 and ot_ev_fits(g, j, p, m.group(1), g["cards"][e["c"]["id"]], e["o"]))
         return ot_ev_one(p, m, ev) and {**ctx, "n": max(1, n)}
+    return ctx
+
+
+# ---- Wirken (Version 323)
+OT_EV_ORD = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
+
+
+@ot_evr(r"(you|an opponent|a player|enchanted player|another player) casts? (?:or copy )?(SELF|(?:an?|another|your|their|one or more) .+?)", "cast")
+def ot_evr_cast(g, j, p, m, ev):
+    c, i, d = ev["c"], ev["o"], m.group(2)
+    if not ot_ev_who(g, j, p, m.group(1), i):
+        return None
+    ctx = {"player": i, "it": c, "evpt": ot_bot_pt(g, c) if "Creature" in ot_front(c["t"]) else (0, 0), "n": ot_mv(c)}
+    if d == "SELF":
+        return ctx if c["id"] == p["id"] else None
+    if c["id"] == p["id"]:
+        return None
+    mt = re.search(r" during (your turn|an opponent's turn|each opponent's turn|their turn|another player's turn|each of your turns)$", d)
+    if mt:
+        a, w = g["active"], mt.group(1)
+        if w in ("your turn", "each of your turns") and a != j or "pponent's" in w and a == j or w.startswith("another") and a == j or w == "their turn" and a != i:
+            return None
+        d = d[:mt.start()]
+    mo = re.fullmatch(r"(?:your|their) (first|second|third|fourth|fifth) (.*?)spell(?: (?:each|this) turn)?", d) or re.fullmatch(r"(?:your|their) (first|second|third|fourth|fifth) (.*?)spell(.+?) each turn", d)
+    if mo:
+        kind = (mo.group(2) or "").strip()
+        n = sum(1 for y in ev["prev"] if not kind or ot_ev_fits(g, j, p, "a " + kind + " card", {**c, "id": "-", "t": y[0], "m": y[1], "n": y[2], "fd": False}, i)) + 1
+        if n != OT_EV_ORD[mo.group(1)]:
+            return None
+        d = "a " + (kind + " " if kind else "") + "spell" + (mo.group(3) if mo.lastindex and mo.lastindex >= 3 and mo.group(3) else "")
+    mz = re.search(r" from (?:anywhere other than your hand|your graveyard|a graveyard|exile|your hand)$", d)
+    if mz:
+        z_ = ev.get("zone") or "hand"
+        if {"y": "gy", "a": "gy", "e": "ex"}.get(mz.group(0)[6]) != z_ if "other than" not in mz.group(0) and "hand" not in mz.group(0) else (z_ == "hand") == ("other than" in mz.group(0)):
+            return None
+        d = d[:mz.start()]
+    if re.search(r" with \{X\} in its mana cost$", d):
+        if "{X}" not in ot_front(c.get("m") or ""):
+            return None
+        d = d.rsplit(" with ", 1)[0]
+        ctx["n"] = c.get("xv") or 0
+    if re.search(r"\bthat's (white|blue|black|red|green)", d) or " that " in d or "of the chosen" in d:
+        return None
+    if not re.search(r"\bspells?\b", d) or not ot_ev_fits(g, j, p, re.sub(r"\bspells?\b", "card", d), c, i, ctx["evpt"]):
+        return None
     return ctx
 
 
