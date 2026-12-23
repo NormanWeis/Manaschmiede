@@ -1,3 +1,6 @@
+^(.+?): (.+?) erzeugt ([0-9-]+) × Token (.+?) \(greift an\)\.$	<n>: <n> creates <z> × <n> token (attacking).
+^Endsegment: (.+?) von (.+?) wird geopfert\.$	End step: <n> of <n> is sacrificed.
+^Endsegment: (.+?) von (.+?) wird ins Exil gelegt\.$	End step: <n> of <n> is exiled.
 ^(.+?): (.+?) – je ([0-9-]+) (.+?)-Marken\.$	<n>: <l> – <z> <l> counters each.
 ^(.+?): (.+?) – je ([0-9-]+) (.+?)-Marke\.$	<n>: <l> – <z> <l> counter each.
 ^(.+?): (.+?) – ([0-9-]+) (.+?)-Marken\.$	<n>: <l> – <z> <l> counters.

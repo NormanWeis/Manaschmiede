@@ -554,6 +554,28 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 333: Spielsteine
+code, g = setup([])
+q_ = mk_(g, 1, "Test Präger", "Creature — Human", "{W}", "", "bf", "2/2")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+nam_ = lambda k_: sorted(g["cards"][x]["n"] for x in g["seats"][k_]["z"]["bf"] if g["cards"][x]["tok"])
+tu_("Create a 1/1 white Cat creature token with lifelink, a 1/1 white Bird creature token with flying, and a 2/4 white Ox creature token.")
+ck(nam_(1) == ["Bird 1/1", "Cat 1/1", "Ox 2/4"], "drei verschiedene Spielsteine", nam_(1))
+ck(any(g["cards"][x]["n"] == "Bird 1/1" and M.ot_bot_has(g, g["cards"][x], "Flying") for x in Z(g, "bf")), "Vogel fliegt")
+tu_("Create Ragavan, a legendary 2/1 red Monkey creature token. Exile that token at the beginning of the next end step.")
+r_ = next((g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"] == "Ragavan 2/1"), {})
+ck("Legendary" in r_.get("t", "") and r_.get("exend") is True and not q_.get("exend"), "Ragavan geht am Ende ins Exil", r_)
+tu_("Target opponent creates two 2/2 green Centaur creature tokens with protection from black.")
+ck(nam_(0) == ["Centaur 2/2", "Centaur 2/2"], "Gegner erhält zwei Zentauren", nam_(0))
+at_ = [{"id": q_["id"], "n": q_["n"], "p": 2, "cmd": False}]
+M.ot_prompt(g, kind="attack", **{"from": 1}, to=0, atk=at_, total=2, pw=None, pwn=None)
+tu_("Create two 1/1 white Soldier creature tokens that are tapped and attacking.")
+pr_ = [p_ for p_ in g["prompts"] if p_["kind"] == "attack"][-1]
+ck(len(pr_["atk"]) == 3 and all(g["cards"][x["id"]]["tap"] for x in pr_["atk"][1:]), "zwei Soldaten greifen mit an", pr_["atk"])
+
+
 # ---- Version 332: Marken aller Art
 code, g = setup([])
 q_ = mk_(g, 1, "Test Gärtnerin", "Creature — Human Druid", "{G}", "", "bf", "2/2")
