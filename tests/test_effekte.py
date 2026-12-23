@@ -554,6 +554,22 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 327: „Choose one —“ in Auslösern
+code, g = setup([])
+p_ = mk_(g, 1, "Test Gargaroth", "Creature — Beast", "{G}", "Whenever you gain life, choose one —\n• Create a 3/3 green Beast creature token.\n• You gain 1 life.", "bf", "3/3")
+ck(M.ot_ev_lines(g, p_)[0][1].count("•") == 2, "beide Modi hängen am Auslöser", M.ot_ev_lines(g, p_))
+ev_(g, code, lambda: M.ot_lose(g["seats"][1], -2))
+ck(any("Beast" in g["cards"][x]["n"] and g["cards"][x]["tok"] for x in Z(g, "bf")), "wertvollster Modus gewählt: Bestie", [g["cards"][x]["n"] for x in Z(g, "bf")])
+code, g = setup([])
+p_ = mk_(g, 1, "Test Drescher", "Creature — Lizard", "{R}", "Whenever you gain life, choose one that hasn't been chosen this turn —\n• Each opponent loses 1 life.\n• Draw a card.", "bf", "1/1")
+for k_ in range(4):
+    new(g, 1, "Test Bear", "lib")
+n0_, l0_ = len(Z(g, "hand")), g["seats"][0]["life"]
+for k_ in range(3):
+    ev_(g, code, lambda: M.ot_lose(g["seats"][1], -1))
+ck(len(Z(g, "hand")) == n0_ + 1 and g["seats"][0]["life"] == l0_ - 1, "jeder Modus nur einmal je Zug", (len(Z(g, "hand")) - n0_, l0_ - g["seats"][0]["life"]))
+
+
 # ---- Version 326: „for each“, Verlauf des Zuges, freiwilliges Exil
 code, g = setup([])
 p_ = mk_(g, 1, "Test Hydra S", "Creature — Hydra", "{G}", "When this creature dies, create a 1/1 green Snake creature token for each +1/+1 counter on it.", "bf", "0/0")

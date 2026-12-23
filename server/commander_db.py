@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 327: Auslöser mit Auswahl („Whenever this creature attacks, choose one —“) führt der Computer-Gegner jetzt selbst aus: Er bewertet jeden Modus und nimmt den nützlichsten; „one that hasn't been chosen this turn“ merkt sich die Karte.
 Version 326: Der Computer-Gegner rechnet „for each …“ in Auslösern aus (Marken auf der gestorbenen Kreatur, Karten in Friedhöfen, Kreaturen, Gegner) und merkt sich den Verlauf des Zuges für Bedingungen wie „if a Phyrexian died under your control this turn“ oder „if a player was dealt combat damage by a Zombie this turn“.
 Version 325: Der Computer-Gegner führt die Auslöser von 29 Schlüsselwörtern selbst aus, darunter Exalted, Extort, Evolve, Prowess, Undying, Persist, Annihilator, Battle cry, Melee, Myriad, Mentor, Training, Mobilize, Afflict, Afterlife, Fabricate, Living weapon, For Mirrodin!, Job select, Backup, Exploit, Hideaway, Echo, Cumulative upkeep und Vanishing.
 Version 324: Der Computer-Gegner führt Auslöser im Kampf nach Beschreibung aus: „Whenever you attack with two or more creatures“, „one or more Vampires you control attack“, „a creature attacks you or a planeswalker you control“, „attacks and isn't blocked“, „becomes blocked“, „deals combat damage to one of your opponents“, „you're dealt damage“ – auch bei Angriffen anderer Spieler.
@@ -599,7 +600,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "326"
+APP_VERSION = "327"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7374,7 +7375,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 326)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 327)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8531,7 +8532,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='326';
+const PAGE_VERSION='327';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14675,8 +14676,14 @@ def ot_bot_triggers(g, c):
     nm = c["n"]
     first = nm.split(",")[0].strip()
     etb, other = [], []
+    rows_ = []
     for raw in t.split("\n"):
-        line = re.sub(r"\s*\([^)]*\)", "", raw).strip()
+        if raw.strip().startswith("•") and rows_ and re.match(r"(?:[^—]{2,40} — )?(?:When|Whenever|At )", rows_[-1]):
+            rows_[-1] += "\n" + raw.strip()
+        else:
+            rows_.append(raw)
+    for raw in rows_:
+        line = re.sub(r"[ \t]*\([^)]*\)", "", raw).strip()
         mr = re.search(r"[(]((?:When|Whenever|At the beginning of)\b[^)]*)[)]", raw)
         if mr and line and not re.search(r"\b(?:When|Whenever|At the beginning of)\b", line) and not re.match(r"(?i)ward\b", line) \
                 and not mr.group(1).startswith("When you cast"):
@@ -14685,7 +14692,7 @@ def ot_bot_triggers(g, c):
             # Wirken-Auslöser (Replicate, Cascade) sind beim Betreten vorbei
             other.append(f"{line}: {mr.group(1)}"[:220])  # Schlüsselwort-Auslöser nur im Erinnerungstext (Job select, Backup, Evolve …)
             continue
-        m = re.match(r"When(?:ever)? (.+?) enters(?: the battlefield)?(?: or [^,]+)?, (.+)$", line)
+        m = re.match(r"(?s)When(?:ever)? (.+?) enters(?: the battlefield)?(?: or [^,\n]+)?, (.+)$", line)
         if m and (re.fullmatch(r"this \w+", m.group(1)) or m.group(1) in (nm, first, first.split()[0])):
             mk = re.match(r"if it was kicked, (.+)$", m.group(2))
             if mk and not c.get("kicked"):
@@ -15241,11 +15248,11 @@ def ot_fx_counting(g, j, c, text):
 OT_MODAL_HEAD = re.compile(r"^Choose (one|two|three|one or both|one or more|any number)(?: —|\.)?$", re.I)
 
 
-def ot_fx_value(g, j, c, t):
+def ot_fx_value(g, j, c, t, ctx=None):
     """Grober Wert eines Effekts für die Moduswahl (None: unbekannt, 0: lohnt jetzt nicht)."""
     t = re.sub(r"\s*\([^)]*\)", "", t).strip()
-    if ot_bot_fx_plan(g, j, c, t) is None:
-        return None
+    if ot_bot_fx_plan(g, j, c, t, ctx) is None:
+        return None if ctx is None or not ot_fx_known(g, j, c, t, ctx) else 0
     if not ot_bot_fx_ok(g, j, c, t):
         return 0
     q = t.lower()
@@ -22854,8 +22861,13 @@ def ot_ev_lines(g, p):
     key = (p["n"], raw)
     if key in OT_EV_CACHE:
         return OT_EV_CACHE[key]
-    out = []
-    for ln in ot_lines(g, p):
+    out, lns = [], []
+    for ln in ot_lines(g, p):  # Version 327: Modi („• …“) gehören zur Auslöserzeile davor
+        if ln.startswith("•") and lns:
+            lns[-1] += "\n" + ln
+        else:
+            lns.append(ln)
+    for ln in lns:
         out += ot_ev_kwlines(ln)
         ln = re.sub(r"^(?!Whenever|When|At )[^—]{2,40} — (?=When|At the beginning)", "", ln)
         if not re.match(r"(?:Whenever|When|At the beginning of|At end of combat)\b", ln):
@@ -22864,7 +22876,7 @@ def ot_ev_lines(g, p):
         n_ = p["n"].split(" // ")[0]
         if "," in n_:
             ln = ln.replace(n_, n_.replace(",", "‚"))
-        m = re.match(r"(?:Whenever|When|At)\s+(.+?), (.+)$", ln)
+        m = re.match(r"(?s)(?:Whenever|When|At)\s+(.+?), (.+)$", ln)
         if not m:
             continue
         cond, eff = m.group(1).replace("‚", ","), m.group(2).replace("‚", ",")
@@ -23115,10 +23127,61 @@ def ot_ev_guard(t):
     return bool(re.search(r"(?i)\b(if|unless|for each|choose|instead|until|where|otherwise|each player)\b", re.sub(r"(?i)until end of turn", "", t)))
 
 
+OT_EV_MODAL = re.compile(r"(?is)^(.*?)choose (one|two|three|up to one|up to two|one or both|one or more|any number|one at random)( that hasn't been chosen(?: this turn)?)?"
+                         r"(?:\. Each mode must target a different player\.|\. You may choose the same mode more than once\.)? ?—?\s*$")
+
+
+def ot_ev_modes(g, j, p, t, ctx):
+    """Modaler Auslöser (Regel 700.2b): die nützlichsten Modi wählen; „hasn't been chosen“ merkt sich die Karte. Unverändert = unbekannt."""
+    head, *ms = t.split("\n•")
+    m = OT_EV_MODAL.match(head.strip())
+    if not m:
+        return t
+    w, probe = m.group(2).lower(), bool(ctx.get("probe"))
+    vor = m.group(1).strip()
+    if vor and not re.search(r"(?i)you may$", vor):
+        k_ = re.search(r"(?i),\s*$|\bif you do, $", m.group(1))
+        if not k_ and not vor.endswith("."):
+            return t
+    used = p.setdefault("evmode", {}) if m.group(3) else {}
+    sperre = [i for i, tn in used.items() if tn == g.get("tn", 0) or not (m.group(3) or "").endswith("turn")]
+    vals = []
+    for i, raw in enumerate(ms):
+        x = re.sub(r"^[^.—]{2,45} — (?=[A-Z])", "", raw.strip())
+        if str(i) in sperre:
+            continue
+        t_ = ot_ev_text(g, j, p, x, {**ctx, "sub": True})
+        if t_ == "" and not probe:
+            continue
+        v = 0.5 if not t_ else ot_fx_value(g, j, p, t_, ctx)
+        if v is None and probe:
+            return t  # ein Modus ist unbekannt: offen zählen
+        if v is not None and (v > 0 or probe):
+            vals.append((v, -i, x))
+    n = {"one": 1, "up to one": 1, "one at random": 1, "two": 2, "up to two": 2, "three": 3}.get(w, len(vals))
+    vals.sort(reverse=True)
+    if w == "one at random":
+        random.shuffle(vals)
+    pick = sorted(vals[:n], key=lambda v: -v[1])
+    if not pick:
+        return ""
+    if m.group(3) and not ctx.get("sub") and not probe and ctx.get("run"):
+        for v in pick:
+            used[str(-v[1])] = g.get("tn", 0)
+    ctx = {**ctx}
+    k_ = m.group(1).strip()
+    k_ = k_ + " " if k_.endswith(".") or k_.endswith(",") else ""
+    return ot_ev_text(g, j, p, k_ + " ".join(v[2] for v in pick), {**ctx, "sub": True})
+
+
 def ot_ev_text(g, j, p, eff, ctx):
     """Wirkung eines Auslösers mit den Angaben des Ereignisses füllen; None = Bedingung nicht erfüllt oder unbekannt."""
     t = re.sub(r"\s*\([^)]*\)", "", eff).strip()
     probe = bool(ctx.get("probe"))
+    if "\n•" in t:
+        t = ot_ev_modes(g, j, p, t, ctx)
+        if not t or "\n•" in t:
+            return t
     mo_ = re.search(r"(?i)\s*\b(?:This ability triggers|Do this) only once each turn\.", t)
     if mo_:  # einmal je Zug: Merker an der Karte
         t = (t[:mo_.start()] + t[mo_.end():]).strip()
@@ -24260,6 +24323,10 @@ def ot_ev_run(g, j, p, eff, ctx):
     old = s.get("bot_todo")
     s["bot_todo"] = None
     try:
+        if "\n•" in eff:  # Modi einmal wählen, dann genau diesen Text ausführen
+            eff = ot_ev_modes(g, j, p, re.sub(r"[ \t]*\([^)]*\)", "", eff).strip(), {**ctx, "run": True})
+            if not eff or "\n•" in eff:
+                return False
         if not ot_bot_fx_plan(g, j, c, eff, ctx):
             return False
         ot_bot_effect(g, j, c, eff, ctx)
