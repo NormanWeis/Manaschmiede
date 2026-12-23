@@ -1,3 +1,13 @@
+^Fähigkeit ansagen: (.+?)$	Announce ability: $1
+^Fähigkeit von (.+?) von (.+?) wurde neutralisiert\.$	Ability of $1 from $2 was countered.
+^Fähigkeit von (.+?) von (.+?) wird aufgelöst\.$	Ability of $1 from $2 resolves.
+^Fähigkeit von (.+?) von (.+?) wird aufgelöst\. (.+?) führt die Wirkung aus\.$	Ability of $1 from $2 resolves. $3 carries out the effect.
+^(.+?): (.+?) – Fähigkeit auf dem Stapel: (.+?)$	$1: $2 – ability on the stack: $3
+^(.+?) sagt eine aktivierte Fähigkeit von (.+?) an: (.+?)$	$1 announces an activated ability of $2: $3
+^(.+?) sagt eine ausgelöste Fähigkeit von (.+?) an: (.+?)$	$1 announces a triggered ability of $2: $3
+^(.+?) sagt eine aktivierte Fähigkeit von (.+?) an\.$	$1 announces an activated ability of $2.
+^(.+?) sagt eine ausgelöste Fähigkeit von (.+?) an\.$	$1 announces a triggered ability of $2.
+^Fähigkeit von (.+?)$	Ability of $1
 ^(.+?): (.+?) wird neutralisiert\. (.+?) kann das verhindern: (.+?)\.$	$1: $2 will be countered. $3 can prevent that: $4.
 ^(.+?): (.+?) bezahlt \((.+?)\), (.+?) bleibt auf dem Stapel\.$	$1: $2 pays ($3), $4 stays on the stack.
 ^(.+?): (.+?) tappt alle Länder und verliert das übrige Mana\.$	$1: $2 taps all lands and loses all unspent mana.

@@ -554,6 +554,69 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 370: Fähigkeiten auf dem Stapel
+code, g = setup(["Island"] * 4)
+g["active"] = 0
+q_ = mk_(g, 0, "Test Quelle 370", "Artifact", "{4}", "{2}, {T}: Destroy target creature.", "bf")
+kr_ = mk_(g, 1, "Test Opfer 370", "Creature — Beast", "{3}{G}", "", "bf", "4/4")
+st_ = mk_(g, 1, "Test Stille 370", "Instant", "{U}", "Counter target activated or triggered ability.", "hand")
+n0_ = len(g["log"])
+act(code, "abil", id=q_["id"], art="act", text="{2}, {T}: Destroy target creature.", ziele=[kr_["id"]])
+drive(g, code)
+tx_ = " | ".join(l_[2] for l_ in g["log"][n0_:])
+ck("sagt eine aktivierte Fähigkeit" in tx_ and "Fähigkeit von Test Quelle 370 von Mensch wurde neutralisiert" in tx_, "Stifle neutralisiert die angesagte Fähigkeit", tx_)
+ck(not g["stack"] and not [c_ for c_ in g["cards"].values() if c_.get("abil")] and not g["seats"][0]["z"]["st"], "Fähigkeit ist danach ganz weg")
+st2_ = mk_(g, 1, "Test Stille B370", "Instant", "{U}", "Counter target activated or triggered ability.", "hand")
+for x_ in Z(g, "bf"):
+    g["cards"][x_]["tap"] = False
+act(code, "abil", id=q_["id"], art="act", text="{1}: Scry 1.")
+drive(g, code)
+ck(st2_["id"] in Z(g, "hand") and not g["stack"], "harmlose Fähigkeit: kein Gegenzauber, sie wird aufgelöst", g["log"][-1])
+with M.OT_LOCK:
+    c_ = mk_(g, 1, "Test Konter 370", "Instant", "{U}", "", "gy")
+    P_ = lambda t_: M.ot_counter_parse(g, 1, c_, t_)
+    zauber_ = mk_(g, 0, "Test Zauber 370", "Creature — Bear", "{1}{G}", "", "gy", "2/2")
+    leg_ = mk_(g, 0, "Test Legende 370", "Legendary Creature — Bear", "{1}{G}", "", "gy", "2/2")
+    fa_ = lambda art_: {"id": "x", "n": "Test Zauber 370", "t": "Ability", "m": "", "o": 0, "abil": {"art": art_, "text": ""}}
+    for t_, soll_ in (("Counter target activated or triggered ability.", (True, True, False, False)), ("Counter target triggered ability.", (False, True, False, False)),
+                      ("Counter target spell, activated ability, or triggered ability.", (True, True, True, True)),
+                      ("Counter target activated ability, triggered ability, or legendary spell.", (True, True, False, True)),
+                      ("Counter target instant spell, sorcery spell, or triggered ability.", (False, True, False, False)),
+                      ("Counter target triggered ability or colorless spell.", (False, True, False, False))):
+        cp_ = P_(t_)
+        ist_ = cp_ and tuple(bool(M.ot_counter_fits(g, cp_, x_)) for x_ in (fa_("act"), fa_("trg"), zauber_, leg_))
+        ck(ist_ == soll_, "Fähigkeiten und Zauber getrennt: " + t_, ist_)
+# Fähigkeiten des Computers auf dem Stapel (Schalter)
+code, g = setup(["Forest"] * 6)
+ck(act(code, "fstack", on=True).get("fstack") is True, "Schalter sichtbar")
+ek_ = mk_(g, 1, "Test Lebler 370", "Enchantment", "{1}{W}", "Whenever another creature you control dies, you gain 2 life.", "bf")
+al_ = mk_(g, 1, "Test Elf 370", "Creature — Elf", "{2}{G}", "", "bf", "2/2")
+g["active"] = 0
+l0_ = g["seats"][1]["life"]
+def rein_():
+    with M.OT_LOCK:
+        M.ot_move(g, 1, al_, "bf", "gy")
+        M.ot_ev_flush(g)
+rein_()
+ck(len(g["stack"]) == 1 and g["cards"][g["stack"][0]]["abil"]["art"] == "trg" and g["seats"][1]["life"] == l0_, "Auslöser des Computers liegt auf dem Stapel", (g["stack"], g["log"][-1]))
+oben_ = g["stack"][-1]
+sf_ = mk_(g, 0, "Test Eigenstille 370", "Instant", "{U}", "Counter target activated or triggered ability.", "hand")
+n0_ = len(g["log"])
+r_ = act(code, "play", id=sf_["id"], pay=[], ziele=[oben_])
+drive(g, code)
+if sf_["id"] in g["stack"]:
+    act(code, "resolve", id=sf_["id"])
+tx_ = " | ".join(l_[2] for l_ in g["log"][n0_:])
+ck("wurde neutralisiert" in tx_ and oben_ not in g["cards"], "der Mensch neutralisiert die Fähigkeit des Computers", tx_[:500])
+drive(g, code)
+ck(not g["stack"] and g["seats"][1]["life"] == l0_, "neutralisiert: kein Lebenspunkt", g["seats"][1]["life"] - l0_)
+with M.OT_LOCK:
+    M.ot_move(g, 1, al_, "gy", "bf")
+rein_()
+drive(g, code)
+ck(not g["stack"] and g["seats"][1]["life"] == l0_ + 2, "ohne Antwort wird sie aufgelöst: 2 Leben", (g["stack"], g["seats"][1]["life"] - l0_))
+
+
 # ---- Version 369: eigene Gegenzauber wirken am Tisch, seltene Folgesätze der Gegenzauber
 code, g = setup(["Forest"] * 3)
 g["active"], g["phase"] = 1, "main1"

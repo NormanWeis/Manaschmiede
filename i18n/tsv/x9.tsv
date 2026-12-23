@@ -128,3 +128,18 @@ Dieses Ziel gibt es nicht mehr. Bitte neu wählen.	This target no longer exists.
 B:<b>Ziele ansagen:</b> Hat ein Zauber ein Ziel, kannst du es beim Wirken unter „🎯 Ziel ansagen“ wählen. Alle sehen es dann am Stapel, und der Computer kann passend antworten (Schutz oder Gegenzauber wie „Counter target spell that targets …“). Ist das Ziel beim Auflösen nicht mehr zulässig, wird der Zauber nicht aufgelöst (Regel 608.2b). Die Ansage ist freiwillig.	<b>Announcing targets:</b> If a spell has a target, you can choose it while casting under “🎯 Announce target”. Everyone then sees it on the stack, and the computer can answer accordingly (protection, or a counterspell such as “Counter target spell that targets …”). If the target is no longer legal on resolution, the spell doesn’t resolve (rule 608.2b). Announcing is optional.
 Die ganze Hand abwerfen	Discard your whole hand
 Den ganzen Friedhof ins Exil legen	Exile your whole graveyard
+⚡ Fähigkeit ansagen …	⚡ Announce ability …
+Aktivierte oder ausgelöste Fähigkeit auf den Stapel legen	Put an activated or triggered ability on the stack
+Wähle die Fähigkeit. Sie kommt auf den Stapel, die anderen können antworten; die Wirkung führst du danach selbst aus. Manafähigkeiten brauchen den Stapel nicht.	Choose the ability. It goes on the stack and the others can respond; you then carry out the effect yourself. Mana abilities don’t use the stack.
+Andere aktivierte Fähigkeit	Other activated ability
+Andere ausgelöste Fähigkeit	Other triggered ability
+ausgelöste Fähigkeit	triggered ability
+aktivierte Fähigkeit	activated ability
+Text laut Ansage	Text as announced
+⚡ Fähigkeiten der Computer auf den Stapel	⚡ Put the computers’ abilities on the stack
+✓ ⚡ Fähigkeiten der Computer auf den Stapel	✓ ⚡ Put the computers’ abilities on the stack
+Dann kannst du auf jede Fähigkeit des Computers antworten, zum Beispiel mit Stifle. Die Partie wird dadurch langsamer.	You can then respond to every ability of the computer, for example with Stifle. This makes the game slower.
+Nur der Gastgeber kann das ändern.	Only the host can change that.
+Fähigkeiten der Computer kommen jetzt auf den Stapel.	The computers’ abilities now go on the stack.
+Fähigkeiten der Computer werden wieder sofort ausgeführt.	The computers’ abilities are carried out immediately again.
+B:<b>Fähigkeiten auf dem Stapel:</b> Mit „⚡ Fähigkeit ansagen“ legst du eine Fähigkeit deiner Karte auf den Stapel; andere können antworten und sie neutralisieren (Stifle, Disallow). Unter „Mehr → Partie“ schaltet der Gastgeber ein, dass auch die Fähigkeiten der Computer auf den Stapel kommen. Das ist genauer, aber langsamer, und deshalb zuerst aus.	<b>Abilities on the stack:</b> With “⚡ Announce ability” you put an ability of your card on the stack; others can respond and counter it (Stifle, Disallow). Under “More → Game” the host can switch on that the computers’ abilities also go on the stack. That is more precise but slower, so it is off at first.
