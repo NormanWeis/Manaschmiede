@@ -1,3 +1,13 @@
+^(.+?): (.+?) wird wieder auf die Vorderseite gedreht\.$	<n>: <n> is turned back to its front face.
+^(.+?): (.+?) verwandelt sich in (.+?)\.$	<n>: <n> transforms into <n>.
+^(.+?): (.+?) wird bis Zugende eine Kopie von (.+?) \(Regel 707\)\.$	<n>: <n> becomes a copy of <n> until end of turn (rule 707).
+^(.+?): (.+?) wird eine Kopie von (.+?) \(Regel 707\)\.$	<n>: <n> becomes a copy of <n> (rule 707).
+^(.+?): Kopie mit unbekannter Ausnahme – bitte selbst ausführen\.$	<n>: copy with an unknown exception – please do it yourself.
+^(.+?): (.+?) – bis Zugende (.+?)\.$	<n>: <l> – until end of turn <l>.
+^(.+?): (.+?) – (.+?)Kreatur (.+?)\.$	<n>: <l> – <l>creature <l>.
+^(.+?): (.+?) – neuer Typ (.+?)\.$	<n>: <l> – new type <l>.
+^(.+?) ist vorbereitet: eine Kopie von (.+?) darf gewirkt werden\.$	<n> is prepared: a copy of <n> may be cast.
+^(.+?) wirkt für (.+?) eine Kopie von (.+?) \((.+?) ist nicht mehr vorbereitet\)\.$	<n> casts a copy of <n> for <l> (<n> is no longer prepared).
 ^(.+?): (.+?) nimmt (.+?) auf die Hand\.$	<n>: <n> puts <l> into their hand.
 ^(.+?): (.+?) zahlt (.+?)\.$	<n>: <n> pays <l>.
 ^(.+?): (.+?) zahlt ([0-9-]+) Leben, Leben ([0-9-]+)\.$	<n>: <n> pays <z> life, life <z>.

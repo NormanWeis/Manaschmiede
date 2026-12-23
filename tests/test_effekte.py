@@ -554,6 +554,35 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 349: Verwandeln, Kopien, Belebung, vorbereitete Zauber
+code, g = setup(["Island"] * 6)
+q_ = mk_(g, 1, "Test Falter V349 // Test Drache V349", "Creature — Insect // Creature — Dragon", "{U}", "At the beginning of your upkeep, transform this creature." + chr(10) + "//" + chr(10) + "Flying", "bf", "1/1 // 5/5")
+b_ = mk_(g, 1, "Test Bruder V349", "Creature — Giant", "{4}{G}", "Trample", "bf", "7/7")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tu_("Transform this creature.")
+ck(q_["n"] == "Test Drache V349" and M.ot_bot_pt(g, q_) == (5, 5) and "Dragon" in q_["t"], "auf die Rückseite gedreht", (q_["n"], q_["t"], M.ot_bot_pt(g, q_)))
+ev_(g, code, lambda: M.ot_move(g, 1, q_, "bf", "hand"))
+ck(q_["n"].startswith("Test Falter") and "orig" not in q_, "auf der Hand wieder die Vorderseite", q_["n"])
+k_ = mk_(g, 1, "Test Spiegler V349", "Creature — Shapeshifter", "{U}", "", "bf", "1/1")
+tu_("This creature becomes a copy of another target creature you control until end of turn, except it's 1/4 and it has flying.", k_)
+ck(M.ot_bot_pt(g, k_) == (1, 4) and "Giant" in k_["t"] and M.ot_bot_has(g, k_, "Flying"), "Kopie mit Ausnahmen", (k_["n"], k_["t"], M.ot_bot_pt(g, k_)))
+M.ot_ev_formoff(k_, True)
+ck(k_["n"] == "Test Spiegler V349" and M.ot_bot_pt(g, k_) == (1, 1), "am Zugende wieder sie selbst", k_["n"])
+a_ = mk_(g, 1, "Test Kessel V349", "Artifact", "{2}", "", "bf")
+tu_("Target noncreature artifact you control becomes a 3/3 Construct artifact creature until end of turn.", k_)
+ck(M.ot_bot_pt(g, a_) == (3, 3) and "Creature" in a_["t"], "Artefakt belebt", (a_["t"], M.ot_bot_pt(g, a_)))
+v_ = mk_(g, 1, "Test Lehrling V349 // Test Einsicht V349", "Creature — Wizard // Sorcery", "{U} // {1}{U}", "Flying" + chr(10) + "//" + chr(10) + "Draw two cards.", "bf", "1/1")
+for i_ in range(4):
+    mk_(g, 1, f"Test Vorrat 349 {i_}", "Creature — Elf", "{G}", "", "lib", "1/1")
+h_ = len(Z(g, "hand"))
+tu_("This creature becomes prepared.", v_)
+ck(v_.get("prep") is True or len(Z(g, "hand")) == h_ + 2, "vorbereitet")
+ev_(g, code, lambda: M.ot_bot_prepared(g, 1))
+ck(len(Z(g, "hand")) == h_ + 2 and not v_.get("prep"), "Kopie des vorbereiteten Zaubers gewirkt", len(Z(g, "hand")) - h_)
+
+
 # ---- Version 348: Zahlen, die erst beim Ausführen feststehen
 code, g = setup([])
 q_ = mk_(g, 1, "Test Rechner", "Creature — Human", "{U}", "", "bf", "2/2")
