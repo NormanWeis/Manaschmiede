@@ -1,3 +1,21 @@
+^(.+?): Bedingung nicht erfüllt oder freiwillige Kosten nicht bezahlt, keine Wirkung\.$	$1: condition not met or optional cost not paid, no effect.
+^(.+?): (.+?) bekommt ([0-9-]+) \+1/\+1-Marke \((.+?)\)\.$	$1: $2 gets $3 +1/+1 counter ($4).
+^(.+?): (.+?) bekommt ([0-9-]+) \+1/\+1-Marken \((.+?)\)\.$	$1: $2 gets $3 +1/+1 counters ($4).
+^(.+?): (.+?) erhält \+([0-9-]+)/\+([0-9-]+) bis Zugende \((.+?)\)\.$	$1: $2 gets +$3/+$4 until end of turn ($5).
+^(.+?): ([0-9-]+) andere Angreifer erhalten \+1/\+0 bis Zugende \(Battle cry\)\.$	$1: $2 other attackers get +1/+0 until end of turn (Battle cry).
+^(.+?): (.+?) zahlt \{W/B\} mit (.+?) \(Extort\); jeder Gegner verliert 1 Leben, (.+?) gewinnt ([0-9-]+)\.$	$1: $2 pays {W/B} with $3 (Extort); each opponent loses 1 life, $4 gains $5.
+^(.+?) kehrt mit einer (.+?)-Marke aufs Spielfeld zurück \((.+?)\)\.$	$1 returns to the battlefield with a $2 counter ($3).
+^(.+?): (.+?) verliert ([0-9-]+) Leben \(Afflict\), Leben (.+?)\.$	$1: $2 loses $3 life (Afflict), life $4.
+^(.+?): (.+?) erzeugt ([0-9-]+) × angreifenden Krieger 1/1 \(Mobilize\), am Zugende geopfert\.$	$1: $2 creates $3 × attacking Warrior 1/1 (Mobilize), sacrificed at end of turn.
+^(.+?): eine Spielstein-Kopie greift (.+?) an \(([0-9-]+)\) \(Myriad\)\.$	$1: a token copy attacks $2 ($3) (Myriad).
+^(.+?): (.+?) erzeugt ([0-9-]+) × Geist 1/1 mit Flugfähigkeit \(Afterlife\)\.$	$1: $2 creates $3 × Spirit 1/1 with flying (Afterlife).
+^(.+?): (.+?) erzeugt ([0-9-]+) × Servo 1/1 \(Fabricate\)\.$	$1: $2 creates $3 × Servo 1/1 (Fabricate).
+^(.+?): (.+?) erzeugt (.+?) und legt die Ausrüstung daran an \((.+?)\)\.$	$1: $2 creates $3 and attaches the Equipment to it ($4).
+^(.+?): (.+?) sieht sich die obersten ([0-9-]+) Karten der Bibliothek an, legt eine verdeckt ins Exil und den Rest darunter \(Hideaway\)\.$	$1: $2 looks at the top $3 cards of the library, exiles one face down and puts the rest on the bottom (Hideaway).
+^(.+?): noch ([0-9-]+) Zeitmarke \(Vanishing\)\.$	$1: $2 time counter left (Vanishing).
+^(.+?): noch ([0-9-]+) Zeitmarken \(Vanishing\)\.$	$1: $2 time counters left (Vanishing).
+^(.+?): (.+?) bezahlt (.+?) \{(.+?)\.$	$1: $2 pays $3 {$4.
+^(.+?): (.+?) nimmt (.+?) aus der Bibliothek auf die Hand und mischt \(Partner\)\.$	$1: $2 puts $3 from the library into the hand and shuffles (Partner).
 ^(.+?): (.+?) von (.+?) ist gereizt \(Regel 701\.15\)\.$	$1: $2 controlled by $3 is goaded (rule 701.15).
 ^(.+?): (.+?) mahlt ([0-9-]+) Karte\.$	$1: $2 mills $3 card.
 ^(.+?): (.+?) mahlt ([0-9-]+) Karten\.$	$1: $2 mills $3 cards.

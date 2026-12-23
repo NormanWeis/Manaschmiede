@@ -507,6 +507,15 @@ def mk_(g, seat, name, typ, mana, text, zone, pt=""):
     return g["cards"][cid]
 
 
+def cast_(k_, c_, src_="hand"):
+    with M.OT_LOCK:
+        M.ot_move(g, k_, c_, src_, "st")
+        M.ot_cast_triggers(g, k_, c_)
+        M.ot_ev_flush(g)
+        M.ot_resolve(g, c_["id"])
+        M.ot_ev_flush(g)
+
+
 def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beast", mana="{1}{U}{U}", pre=None):
     """Der Mensch wirkt einen Zauber, der Computer hält einen Gegenzauber mit diesem Text -> (Tisch, Zauber, Gegenzauber, neue Logzeilen)."""
     code, g = setup(list(lands))
@@ -545,6 +554,38 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 325: Schlüsselwörter mit Auslösern
+code, g = setup(["Swamp", "Swamp"])
+ex_ = mk_(g, 1, "Test Erpresser", "Creature — Human", "{W}", "Extort\nExalted", "bf", "1/1")
+ev2_ = mk_(g, 1, "Test Wachser", "Creature — Ooze", "{G}", "Flying, evolve", "bf", "1/1")
+un_ = mk_(g, 1, "Test Wiedergänger", "Creature — Zombie", "{B}", "Undying", "bf", "3/2")
+an_ = mk_(g, 1, "Test Vernichter", "Creature — Eldrazi", "{8}", "Annihilator 2", "bf", "8/8")
+l0_, l1_ = g["seats"][0]["life"], g["seats"][1]["life"]
+cast_(1, mk_(g, 1, "Test Riese X", "Creature — Giant", "{G}", "", "hand", "4/4"))
+ck(g["seats"][0]["life"] == l0_ - 1 and g["seats"][1]["life"] == l1_ + 1, "Extort: bezahlt, 1 Leben", (g["seats"][0]["life"] - l0_, g["seats"][1]["life"] - l1_))
+ck(ev2_["cnt"] == 1, "Evolve: größere Kreatur bringt eine Marke", ev2_["cnt"])
+ev_(g, code, lambda: M.ot_move(g, 1, un_, "bf", "gy"))
+ck(un_["id"] in Z(g, "bf") and un_["cnt"] == 1, "Undying: kehrt mit Marke zurück", un_["cnt"])
+ev_(g, code, lambda: M.ot_move(g, 1, un_, "bf", "gy"))
+ck(un_["id"] in Z(g, "gy"), "Undying: mit Marke bleibt sie im Friedhof")
+new(g, 0, "Test Bear", "bf")
+g["active"], g["phase"] = 1, "main1"
+M.ot_act(code, g["seats"][1]["client"], "attack", {"target": 0, "atk": [{"id": an_["id"], "p": 8}]}, None, None)
+L_ = [l_[2] for l_ in g["log"][-8:]]
+ck(any("opfert" in x and "Test Vernichter" in x for x in L_) and [q_ for q_ in g["prompts"] if q_["kind"] == "attack"][-1]["total"] == 9, "Annihilator und Exalted beim Alleinangriff", L_)
+lw_ = mk_(g, 1, "Test Waffe", "Artifact — Equipment", "{2}", "Living weapon\nEquipped creature gets +2/+2.", "hand")
+ev_(g, code, lambda: M.ot_move(g, 1, lw_, "hand", "bf"))
+ck(lw_.get("att") in Z(g, "bf") and "Germ" in g["cards"][lw_["att"]]["n"], "Living weapon: Keim mit Ausrüstung")
+hi_ = mk_(g, 1, "Test Versteck", "Land", "", "Hideaway 4", "hand")
+for k_ in range(5):
+    new(g, 1, "Test Bear", "lib")
+n0_ = len(Z(g, "lib"))
+ev_(g, code, lambda: M.ot_move(g, 1, hi_, "hand", "bf"))
+ck(len(Z(g, "lib")) == n0_ - 1 and any(g["cards"][x].get("hid") == hi_["id"] for x in Z(g, "ex")), "Hideaway: eine Karte verdeckt im Exil")
+etb_, other_ = M.ot_bot_triggers(g, mk_(g, 1, "Test Rätsel", "Enchantment", "{U}", "Whenever you gain life, frobnicate the moon.", "bf"))
+ck(len(other_) == 1, "unbekannte Wirkung wird weiter gemeldet", other_)
+
+
 # ---- Version 324: Auslöser im Kampf
 code, g = setup([])
 a1_ = mk_(g, 1, "Test Vampir A", "Creature — Vampire", "{B}", "", "bf", "2/2")
@@ -576,13 +617,6 @@ p_ = mk_(g, 1, "Test Mastermind", "Creature — Faerie", "{U}", "Whenever an opp
 q_ = mk_(g, 1, "Test Eldrazi", "Creature — Eldrazi", "{8}", "When you cast this spell, draw two cards.", "hand", "8/8")
 for k_ in range(6):
     new(g, 1, "Test Bear", "lib")
-def cast_(k_, c_, src_="hand"):
-    with M.OT_LOCK:
-        M.ot_move(g, k_, c_, src_, "st")
-        M.ot_cast_triggers(g, k_, c_)
-        M.ot_ev_flush(g)
-        M.ot_resolve(g, c_["id"])
-        M.ot_ev_flush(g)
 n0_, l0_ = len(Z(g, "hand")), g["seats"][1]["life"]
 cast_(0, new(g, 0, "Test Bear", "hand"))
 ck(len(Z(g, "hand")) == n0_, "erster Zauber des Gegners: nichts")

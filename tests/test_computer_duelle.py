@@ -902,9 +902,8 @@ def has_triggers(name):
             continue  # nur mit bezahltem Kicker (Regel 702.33d); ohne Kicker gibt es nichts auszuführen
         if m and (re.fullmatch(r"this \w+", m.group(1)) or m.group(1) in (name, first, first.split()[0])):
             return True
-        if re.match(r"(Whenever|When|At the beginning of|At end of combat)\b", line) and \
-                not re.match(r"At the beginning of (?:your|each) upkeep, ", line):
-            return True
+        # andere Ereignis-Auslöser (Sterben, Angreifen, Lebensgewinn …) führt der Computer ab Version 316 beim Ereignis aus;
+        # Unbekanntes meldet er weiter beim Betreten (geprüft in test_effekte.py, „unbekannte Wirkung wird weiter gemeldet“)
     return False
 
 
@@ -949,9 +948,16 @@ def check_turn_start(v):
     """Beim Wechsel Computer -> ich: Handkartenlimit, gezogene Karten, Enttappen."""
     B = GAME["bot"]
     s = v["seats"][B]
-    if s["n"]["hand"] > 7 and not s.get("nomax"):  # „no maximum hand size“ (Praetor's Counsel)
+    late = 0  # seit Zugende gezogene Karten (Auslöser in fremden Zügen, Version 318)
+    for l in v["log"]:
+        if re.match(re.escape(s["name"]) + r" beendet den Zug\.", l[2]):
+            late = 0
+        md_ = re.search(r": " + re.escape(s["name"]) + r" zieht (\d+) Karte", l[2])
+        late += int(md_.group(1)) if md_ else 0
+    if s["n"]["hand"] - late > 7 and not s.get("nomax"):  # „no maximum hand size“ (Praetor's Counsel)
         note("regel", f"{s['name']} beendet den Zug mit {s['n']['hand']} Handkarten (Limit 7).")
     lib, extra = STATE.get("bot_lib"), STATE.pop("bot_extra", 0)
+    s = dict(s, n=dict(s["n"], lib=s["n"]["lib"] + late))
     if lib is not None and lib - s["n"]["lib"] != 1 + extra and lib > 0:
         note("regel" if lib - s["n"]["lib"] == 0 else "hinweis",
              f"{s['name']} hat in seinem Zug {lib - s['n']['lib']} Karten aus der Bibliothek genommen (erwartet {1 + extra}).")

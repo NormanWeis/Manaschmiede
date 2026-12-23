@@ -100,8 +100,8 @@ ck(not any("+1/+1 counter on this creature" in l for l in L), "Auslöser der Rü
 
 # Schlüsselwort-Auslöser nur im Erinnerungstext
 g, c, L = bot_plays("Test Hero Gear", ["Island"] * 2)
-ck(any("Bitte selbst ausführen – Test Hero Gear: Job select: When this Equipment enters, create a 1/1" in l for l in L),
-   "Job select wird gemeldet (Erinnerungstext)", L)
+ck(any("Hero 1/1 und legt die Ausrüstung daran an (Job select)" in l for l in L) and g["cards"].get(c.get("att"), {}).get("n") == "Hero 1/1"
+   and not any("Bitte selbst ausführen – Test Hero Gear" in l for l in L), "Job select wird ausgeführt (Version 325, vorher nur gemeldet)", L)
 g, c, L = bot_plays("Test Hatchling", ["Forest"] * 2)
 ck(c["id"] in g["seats"][1]["z"]["bf"] and not any("Replicate" in l for l in L), "Replicate (Wirken-Auslöser) wird beim Betreten nicht gemeldet", L)
 
