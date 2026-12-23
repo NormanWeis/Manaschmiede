@@ -521,6 +521,23 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 301: Recurring Insight, Traverse Eternity (Karten nach Handkarten bzw. Manawert)
+code, g = setup([])
+for _ in range(3):
+    new(g, 0, "Plains", "hand")
+n_ = len(Z(g, "hand"))
+plan_run(g, S_("Test Insight"), "Draw cards equal to the number of cards in target opponent's hand.")
+ck(len(Z(g, "hand")) == n_ + 3, "Recurring Insight: drei Karten bei drei Handkarten des Gegners", len(Z(g, "hand")) - n_)
+code, g = setup([])
+mk_(g, 1, "Test Relikt", "Artifact", "{4}", "", "bf"); mk_(g, 1, "Test Riese", "Creature — Giant", "{5}{R}", "", "bf", "6/6")
+n_ = len(Z(g, "hand"))
+plan_run(g, S_("Test Eternity"), "Draw cards equal to the greatest mana value among historic permanents you control.")
+ck(len(Z(g, "hand")) == n_ + 4, "Traverse Eternity: nur historische Karten zählen (4, nicht 6)", len(Z(g, "hand")) - n_)
+n_ = len(Z(g, "hand"))
+plan_run(g, S_("Test Temur"), "Target player draws cards equal to the greatest mana value among permanents you control.")
+ck(len(Z(g, "hand")) == n_ + 6, "Will of the Temur: höchster Manawert aller eigenen Karten", len(Z(g, "hand")) - n_)
+
+
 # ---- Version 300: Abenteuer-Hälfte als Gegenzauber (Mesmeric Glare), Zauber zurück auf die Hand (Take It Back)
 def adv_counter(text, foe="{2}{G}", foe_text="Destroy all creatures."):
     code, g = setup(["Island"] * 3)

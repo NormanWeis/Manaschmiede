@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 301: Effektsprache Stufe 195: „Draw cards equal to the number of cards in target opponent's hand“ (Recurring Insight: Gegner mit den meisten Handkarten) und „… equal to the greatest mana value among historic permanents / permanents you control“ (Traverse Eternity, Will of the Temur).
 Version 300: Computer-Gegner: Gegenzauber auf der Abenteuer-Hälfte einer Kreatur (Hypnotic Sprite // Mesmeric Glare) wirkt er als Antwort; die Karte geht ins Exil und die Kreatur bleibt spielbar (Regel 715). „Return target spell to its owner's hand“ (Take It Back, Fatehold Charm) nimmt einen Zauber vom Stapel zurück auf die Hand, ohne ihn aufzulösen.
 Version 299: Computer-Gegner: modale Sprüche mit Gegenzauber-Modus (Cryptic Command, Bant Charm, Dromar's Charm, Obscura Charm, Silumgar's Command, Quandrix Command, Soul Manipulation, Sublime Epiphany, Warping Wail) setzt er jetzt auch als Antwort auf einen Zauber ein; bei „Choose two“ oder „one or both“ wählt er nützliche weitere Modi dazu und sagt sie an (Regel 700.2a). Fehlt bei „Choose two“ ein zweiter möglicher Modus, wirkt er den Spruch nicht.
 Version 298: Computer-Gegner: Gegenzauber mit Grenzen – nach Manawert (Disdainful Stroke, Drown in the Loch), nur gegen Kreaturen und Planeswalker (Launch Mishap) sowie „spell, activated ability, or triggered ability“ (Disallow, Deny the Witch mit Lebensverlust je eigener Kreatur). Bei Zaubern mit {X} zählt das gewählte X mit.
@@ -573,7 +574,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "300"
+APP_VERSION = "301"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7348,7 +7349,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 300)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 301)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8505,7 +8506,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='300';
+const PAGE_VERSION='301';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14946,6 +14947,17 @@ def ot_fx_counting(g, j, c, text):
     text = re.sub(r"(?i)\bThose creatures gain (\w+) until end of turn\.",  # Inspiring Call: die eben gezählten Kreaturen
                   lambda m_: f"Each creature you control with a +1/+1 counter on it gains {m_.group(1)} until end of turn."
                   if re.search(r"for each creature you control with a \+1/\+1 counter on it", text, re.I) else m_.group(0), text)
+    # ---- Version 301: Recurring Insight, Traverse Eternity, Will of the Temur (Karten nach Handkarten bzw. höchstem Manawert ziehen)
+    if re.search(r"(?i)\bdraws? cards equal to the (?:number of cards in target opponent's hand|greatest mana value among )", text):
+        hn_ = max([len(x["z"]["hand"]) for k, x in enumerate(g["seats"]) if k != j and not x["conceded"]] + [0])
+        def mvmax(m_):
+            my_ = [g["cards"][x] for x in g["seats"][j]["z"]["bf"] if not g["cards"][x]["fd"]]
+            if m_.group(1):  # historisch: Artefakte, legendäre Karten und Sagas (Regel 700.6)
+                my_ = [y for y in my_ if re.search(r"Artifact|Legendary|Saga", ot_front(y["t"]))]
+            n_ = max((ot_mv(y) for y in my_), default=0)
+            return f"Draw {n_} cards." if n_ else "Nothing to draw."
+        text = re.sub(r"(?i)\bDraw cards equal to the number of cards in target opponent's hand\.", f"Draw {hn_} cards." if hn_ else "Nothing to draw.", text)
+        text = re.sub(r"(?i)\b(?:Target player draws|Draw) cards equal to the greatest mana value among (historic )?permanents you control\.", mvmax, text)
     # ---- Version 296: Confirm Suspicions, Follow Him (mehrfach ermitteln = Hinweis-Spielsteine)
     text = re.sub(r"\bInvestigate (twice|(\w+) times)\.", lambda m_: "Create %s Clue tokens." % ("two" if m_.group(1).lower() == "twice" else m_.group(2)), text)
     # ---- Version 294: Riveteers Confluence, Prismari Charm
