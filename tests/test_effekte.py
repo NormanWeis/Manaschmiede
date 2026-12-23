@@ -554,6 +554,39 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 336: Exil, bis die Karte geht
+code, g = setup([])
+q_ = mk_(g, 1, "Test Verbanner", "Creature — Human Cleric", "{W}", "When this creature enters, exile target creature an opponent controls until this creature leaves the battlefield.", "bf", "2/2")
+h_ = mk_(g, 0, "Test Opfer U", "Creature — Orc", "{B}", "", "bf", "4/4")
+r_ = mk_(g, 1, "Test Ring U", "Enchantment", "{W}", "When this enchantment enters, exile another target nonland permanent." + chr(10) + "When this enchantment leaves the battlefield, return the exiled card to the battlefield under its owner's control.", "bf")
+i_ = mk_(g, 0, "Test Stein U", "Artifact", "{4}", "", "bf")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+def weg_():
+    with M.OT_LOCK:
+        for x_ in (g["seats"][1].pop("bot_todo", None), *(g["seats"][1].pop("bot_todoq", None) or [])):
+            for t_ in [x_["target"], *x_["rest"]] if x_ else []:
+                y_ = g["cards"][t_]
+                if t_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", "ex")
+        g["prompts"] = []
+tu_("Exile target creature an opponent controls until this creature leaves the battlefield.")
+ck(g["exl"][str(q_["id"])] == {"ids": [h_["id"]], "auto": True}, "Bindung gemerkt", g.get("exl"))
+if h_["id"] in g["seats"][0]["z"]["bf"]:
+    with M.OT_LOCK:
+        M.ot_move(g, 0, h_, "bf", "ex")
+weg_()
+with M.OT_LOCK:
+    M.ot_move(g, 1, q_, "bf", "gy")
+ck(h_["id"] in g["seats"][0]["z"]["bf"], "Opfer kehrt zurück, sobald der Verbanner geht")
+with M.OT_LOCK:
+    g["seats"][1]["bot_todo"] = None
+    M.ot_bot_effect(g, 1, r_, "Exile another target nonland permanent.", {"player": 0})
+l_ = g["exl"].get(str(r_["id"])) or {}
+ck(l_.get("auto") is False and len(l_.get("ids", [])) == 1, "Ring merkt sich die Karte", l_)
+
+
 # ---- Version 335: Friedhof
 code, g = setup([])
 q_ = mk_(g, 1, "Test Totenruferin", "Creature — Human Cleric", "{B}", "", "bf", "2/2")

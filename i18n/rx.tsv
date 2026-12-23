@@ -1,3 +1,8 @@
+^(.+?) hat das Spielfeld verlassen: (.+?) kehrt zu (.+?) zurück \(Regel 610\.3\)\.$	<n> left the battlefield: <n> returns to <n> (rule 610.3).
+^(.+?): (.+?) kehrt aus dem Exil auf die Hand zurück\.$	<n>: <l> returns from exile to hand.
+^(.+?): (.+?) kehren aus dem Exil auf die Hand zurück\.$	<n>: <l> return from exile to hand.
+^(.+?): (.+?) kehrt aus dem Exil ins Spiel zurück\.$	<n>: <l> returns from exile to the battlefield.
+^(.+?): (.+?) kehren aus dem Exil ins Spiel zurück\.$	<n>: <l> return from exile to the battlefield.
 ^(.+?): (.+?) holt (.+?) aus dem Friedhof (.+?)\.$	<n>: <n> returns <l> from the graveyard (<n>).
 ^(.+?): (.+?) aus dem Friedhof ins Exil gelegt\.$	<n>: <l> exiled from the graveyard.
 ^(.+?): Friedhof von (.+?) ins Exil gelegt \(([0-9-]+) Karten\)\.$	<n>: graveyard of <n> exiled (<z> cards).
