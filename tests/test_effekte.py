@@ -554,6 +554,37 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 328: Opfern, Marken, Enttappen als Ereignisse
+code, g = setup([])
+p_ = mk_(g, 1, "Test Korvold", "Creature — Dragon", "{B}", "Whenever you sacrifice another permanent, draw a card.", "bf", "4/4")
+t_ = mk_(g, 1, "Test Mazirek", "Creature — Insect", "{B}", "Whenever a player sacrifices another permanent, each opponent loses 1 life.", "bf", "2/2")
+for k_ in range(4):
+    new(g, 1, "Test Bear", "lib")
+b_ = new(g, 1, "Test Bear", "bf")
+n0_, l0_ = len(Z(g, "hand")), g["seats"][0]["life"]
+ev_(g, code, lambda: M.ot_sac(g, 1, b_, "Test"))
+ck(len(Z(g, "hand")) == n0_ + 1 and g["seats"][0]["life"] == l0_ - 1, "eigenes Opfer: beide Auslöser einmal", (len(Z(g, "hand")) - n0_, l0_ - g["seats"][0]["life"]))
+h_ = new(g, 0, "Test Bear", "bf")
+ev_(g, code, lambda: M.ot_sac(g, 0, h_, "Test"))
+ck(len(Z(g, "hand")) == n0_ + 1 and g["seats"][0]["life"] == l0_ - 2, "fremdes Opfer: nur „a player“", (len(Z(g, "hand")) - n0_, l0_ - g["seats"][0]["life"]))
+b_ = new(g, 1, "Test Bear", "bf")
+ev_(g, code, lambda: M.ot_move(g, 1, b_, "bf", "gy"))
+ck(len(Z(g, "hand")) == n0_ + 1, "gestorben, aber nicht geopfert: kein Auslöser")
+code, g = setup([])
+p_ = mk_(g, 1, "Test Magier Q", "Creature — Wizard", "{U}", "Whenever a +1/+1 counter is put on this creature, draw a card.", "bf", "1/1")
+q_ = mk_(g, 1, "Test Aufstieg Q", "Enchantment", "{G}", "Whenever one or more +1/+1 counters are put on a creature you control, you gain 1 life.", "bf")
+u_ = mk_(g, 1, "Test Schlüssel Q", "Artifact", "{3}", "Whenever this artifact becomes untapped, each opponent loses 1 life.", "bf")
+for k_ in range(4):
+    new(g, 1, "Test Bear", "lib")
+u_["tap"] = True
+ev_(g, code, lambda: None)
+n0_, l0_, l1_ = len(Z(g, "hand")), g["seats"][1]["life"], g["seats"][0]["life"]
+ev_(g, code, lambda: p_.update(cnt=2))
+ck(len(Z(g, "hand")) == n0_ + 2 and g["seats"][1]["life"] == l0_ + 1, "zwei Marken: zweimal ziehen, einmal Leben", (len(Z(g, "hand")) - n0_, g["seats"][1]["life"] - l0_))
+ev_(g, code, lambda: u_.update(tap=False))
+ck(g["seats"][0]["life"] == l1_ - 1, "enttappt: Auslöser", l1_ - g["seats"][0]["life"])
+
+
 # ---- Version 327: „Choose one —“ in Auslösern
 code, g = setup([])
 p_ = mk_(g, 1, "Test Gargaroth", "Creature — Beast", "{G}", "Whenever you gain life, choose one —\n• Create a 3/3 green Beast creature token.\n• You gain 1 life.", "bf", "3/3")

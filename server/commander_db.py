@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 328: Der Computer-Gegner reagiert auf jedes Opfer („Whenever you sacrifice a Clue“, „Whenever a player sacrifices another permanent“), auf gelegte +1/+1- und -1/-1-Marken und darauf, dass eine Karte enttappt oder getappt wird.
 Version 327: Auslöser mit Auswahl („Whenever this creature attacks, choose one —“) führt der Computer-Gegner jetzt selbst aus: Er bewertet jeden Modus und nimmt den nützlichsten; „one that hasn't been chosen this turn“ merkt sich die Karte.
 Version 326: Der Computer-Gegner rechnet „for each …“ in Auslösern aus (Marken auf der gestorbenen Kreatur, Karten in Friedhöfen, Kreaturen, Gegner) und merkt sich den Verlauf des Zuges für Bedingungen wie „if a Phyrexian died under your control this turn“ oder „if a player was dealt combat damage by a Zombie this turn“.
 Version 325: Der Computer-Gegner führt die Auslöser von 29 Schlüsselwörtern selbst aus, darunter Exalted, Extort, Evolve, Prowess, Undying, Persist, Annihilator, Battle cry, Melee, Myriad, Mentor, Training, Mobilize, Afflict, Afterlife, Fabricate, Living weapon, For Mirrodin!, Job select, Backup, Exploit, Hideaway, Echo, Cumulative upkeep und Vanishing.
@@ -600,7 +601,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "327"
+APP_VERSION = "328"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7375,7 +7376,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 327)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 328)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8532,7 +8533,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='327';
+const PAGE_VERSION='328';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -12108,6 +12109,10 @@ def ot_touch(g, text=None, who=None):
     if text:
         g["log"].append([g["ver"], g.get("turn", 0), text, who if who is not None else -1])
         del g["log"][:-300]
+        if g.get("evq") and ("opfert " in text or "geopfert" in text) and "bitte selbst" not in text:  # Version 328: jedes Opfer ist ein Ereignis
+            for e_ in [e_ for e_ in g["evq"] if e_["k"] == "move" and e_["src"] == "bf" and e_["dst"] == "gy" and not e_.get("sacd") and e_["c"]["n"] in text]:
+                e_["sacd"] = True
+                ot_ev(g, "sac", o=e_["o"], c=e_["c"], pt=e_["pt"], att=e_.get("att"))
     OT_DIRTY.add(g["code"])
     OT_LOCK.notify_all()
 
@@ -22483,6 +22488,7 @@ def ot_bot_effect(g, j, c, eff, ctx=None):
 
 def ot_bot_effect_inner(g, j, c, eff, ctx=None):
     """Effekt eines Auslösers ausführen, sonst im Protokoll zum Selbst-Ausführen melden."""
+    g["effby"] = j
     text = re.sub(r"\s*\([^)]*\)", "", eff).strip()
     mc_ = re.match(r"(?is)if you control (an?|one|two|three|four|five|\d+)( or more)? (artifact|creature|land|enchantment|planeswalker)s?"
                    r"( with power \d+ or greater)?, (.+)$", text)
@@ -23542,7 +23548,6 @@ def ot_ev_sacpick(g, j, p, desc):
 def ot_sac(g, k, c, src):
     """Spieler k opfert c (Regel 701.21a): Ereignis „you sacrifice“ und ab in den Friedhof."""
     nm_ = c["n"]
-    ot_ev(g, "sac", o=k, c=dict(c), pt=ot_bot_pt(g, c) if "Creature" in ot_front(c["t"]) else (0, 0))
     ot_move(g, k, c, "bf", "gy")
     ot_touch(g, f"{src}: {g['seats'][k]['name']} opfert {nm_}.", k)
 
@@ -24253,17 +24258,43 @@ def ot_ev_life(g):
             ot_ev(g, "gain" if d > 0 else "loss", o=k, n=abs(d), first=first)
 
 
+def ot_ev_snap(g):
+    """Marken und Tappzustand seit dem letzten Blick (Version 328): „one or more +1/+1 counters are put on …“, „becomes untapped“."""
+    old, new = g.get("evc"), {}
+    by = g.pop("effby", None)
+    for k, x in enumerate(g["seats"]):
+        for cid in x["z"]["bf"]:
+            c = g["cards"].get(cid)
+            if not c:
+                continue
+            n, t = int(c.get("cnt", 0) or 0), 1 if c.get("tap") else 0
+            new[cid] = [n, t]
+            if old is None or "Planeswalker" in c["t"]:
+                continue
+            a = old.get(cid)
+            if n != (a[0] if a else 0) and ("Creature" in ot_front(c["t"]) or c.get("fd")):
+                d = n - (a[0] if a else 0)
+                if d > 0 and n > 0 or d < 0 and n < 0:
+                    ot_ev(g, "ctr", o=k, c=dict(c), d=d, by=by if by is not None else k if d > 0 else g.get("active", 0))
+            if a and t != a[1]:
+                ot_ev(g, "tapch", o=k, c=dict(c), tap=bool(t))
+    g["evc"] = new
+
+
 def ot_ev_flush(g):
     """Gemerkte Ereignisse abarbeiten; Folgen lösen weitere Ereignisse aus (höchstens 250 Runden gegen Endlosschleifen)."""
     if g.get("ev_busy"):
         return
     ot_ev_life(g)
+    if g.get("status") == "play" and any(x.get("bot") for x in g["seats"]):
+        ot_ev_snap(g)
     if not g.get("evq"):
         return
     g["ev_busy"] = True
     try:
         for _ in range(250):
             ot_ev_life(g)
+            ot_ev_snap(g)
             batch = g.pop("evq", None)
             if all(x["life"] <= 0 or x["conceded"] for k_, x in enumerate(g["seats"]) if not x.get("bot")) and len(g["seats"]) > 1:
                 break  # alle Menschen haben verloren: nichts mehr auslösen
@@ -24288,7 +24319,7 @@ def ot_ev_fire(g, ev, batch):
         if ev["k"] == "move" and ev["src"] == "bf":
             here = {y["id"] for y in cand}
             cand += [e["c"] for e in batch if e["k"] == "move" and e["src"] == "bf" and e["o"] == j and e["c"]["id"] not in here]
-        elif ev["k"] in ("move", "disc", "cast") and ev["o"] == j:
+        elif ev["k"] in ("move", "disc", "cast", "sac") and ev["o"] == j:
             cand += [ev["c"]] if ev["c"]["id"] not in {y["id"] for y in cand} else []
         for p in cand:
             if p.get("fd") and not p.get("w2"):
@@ -24610,6 +24641,44 @@ def ot_ev_one(p, m, ev):
         return None
     d[(p["id"], m.string)] = True
     return True
+
+
+# ---- Opfern, Marken, Tappzustand (Version 328)
+@ot_evr(r"(you|an opponent|a player|another player) sacrifices? (SELF|(?:an?|another|one or more) .+?)( for the first time each turn)?", "sac")
+def ot_evr_sac(g, j, p, m, ev):
+    if not ot_ev_who(g, j, p, m.group(1), ev["o"]):
+        return None
+    if m.group(2) == "SELF":
+        if ev["c"]["id"] != p["id"]:
+            return None
+    elif not ot_ev_fits(g, ev["o"], p, m.group(2), ev["c"], ev["o"], ev["pt"]) or m.group(2).startswith("another") and ev["c"]["id"] == p["id"]:
+        return None
+    if m.group(3) and not ot_ev_turn1(g, p, m):
+        return None
+    return {**ot_ev_ctx(ev), "n": 1}
+
+
+@ot_evr(r"you create or sacrifice a token", "sac")
+def ot_evr_toksac(g, j, p, m, ev):
+    return {**ot_ev_ctx(ev), "n": 1} if ev["o"] == j and ev["c"]["tok"] else None
+
+
+@ot_evr(r"(?:(?P<a>an?|one or more) (?P<w>[+]1/[+]1|-1/-1) counters? (?:is|are) put on (?P<d>.+)|(?P<y>you) put (?P<a2>an?|one or more) (?P<w2>[+]1/[+]1 |-1/-1 )?counters? on (?P<d2>.+))", "ctr")
+def ot_evr_ctr(g, j, p, m, ev):
+    w, d = (m.group("w") or m.group("w2") or "").strip(), m.group("d") or m.group("d2")
+    if w and (w[0] == "+") != (ev["d"] > 0) or m.group("y") and ev["by"] != j:
+        return None
+    if not ot_ev_subj(g, j, p, d, ev["c"], ev["o"]):
+        return None
+    base = {"player": ev["o"], "it": ev["c"], "n": abs(ev["d"])}
+    return [base] * min(20, abs(ev["d"])) if (m.group("a") or m.group("a2")) in ("a", "an") else base
+
+
+@ot_evr(r"(SELF|.+?) becomes (tapped|untapped)( during your turn)?", "tapch")
+def ot_evr_tapch(g, j, p, m, ev):
+    if ev["tap"] != (m.group(2) == "tapped") or m.group(3) and g["active"] != j or not ot_ev_subj(g, j, p, m.group(1), ev["c"], ev["o"]):
+        return None
+    return {"player": ev["o"], "it": ev["c"], "n": 1}
 
 
 # ---- Betreten des Spielfelds (Version 322)
