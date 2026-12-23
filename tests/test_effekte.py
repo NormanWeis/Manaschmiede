@@ -554,6 +554,25 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 367: wiederholte Kopien behalten den eigenen Namen (Irma, Part-Time Mutant)
+code, g = setup([])
+ir_ = mk_(g, 1, "Test Irma 367", "Legendary Creature — Mutant", "{1}{U}", "At the beginning of combat on your turn, Test Irma 367 becomes a copy of up to one other target creature you control, except her name is Test Irma 367 and she has this ability. Then put a +1/+1 counter on her.", "bf", "1/1")
+k1_ = mk_(g, 1, "Test Vorbild A367", "Creature — Turtle", "{4}{U}", "Flying", "bf", "5/5")
+k2_ = mk_(g, 1, "Test Vorbild B367", "Creature — Turtle", "{4}{G}", "Trample", "bf", "6/6")
+with M.OT_LOCK:
+    ex_ = "her name is Test Irma 367 and she has this ability"
+    ok1_ = M.ot_ev_become(g, 1, ir_, k1_, ex_, False, "Test")
+    n1_ = ir_["n"]
+    ok2_ = M.ot_ev_become(g, 1, ir_, k2_, ex_, False, "Test")
+    tx_ = M.ot_botx(g, [ir_["n"]])[ir_["n"]]["text"]
+    ck(ok1_ and n1_ == "Test Irma 367 (Kopie von Test Vorbild A367)", "erste Kopie: Name", n1_)
+    ck(ok2_ and ir_["n"] == "Test Irma 367 (Kopie von Test Vorbild B367)", "zweite Kopie: nur das neue Vorbild im Namen", ir_["n"])
+    ck("Trample" in tx_ and "Flying" not in tx_ and tx_.count("becomes a copy") == 1, "zweite Kopie: Fähigkeiten des alten Vorbilds sind weg", tx_)
+    ck(M.ot_bot_pt(g, ir_) == (6, 6), "zweite Kopie: Stärke 6/6", M.ot_bot_pt(g, ir_))
+    M.ot_ev_formoff(ir_)
+    ck(ir_["n"] == "Test Irma 367", "Rückverwandlung: wieder sie selbst", ir_["n"])
+
+
 # ---- Version 366: englische Muster setzen die Werte ein (keine Platzhalter wie <n>)
 rx_en = [l_.split("\t") for l_ in open(os.path.join(ROOT, "i18n", "rx.tsv"), encoding="utf-8").read().split("\n") if "\t" in l_]
 ph_ = [x_[1] for x_ in rx_en if re.search(r"<[a-z]>", x_[1])]

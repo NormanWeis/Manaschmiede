@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 367: Behoben: Wird eine Kreatur mehrmals zur Kopie (Irma, Part-Time Mutant), behielt sie Namen und Fähigkeiten der früheren Vorbilder. Jetzt zählt nur noch das letzte Vorbild.
 Version 366: Behoben: In der englischen Fassung standen seit Version 330 bei 201 Meldungen des Online-Tischs Platzhalter wie „<n>“ statt Namen und Zahlen.
 Version 365: Behoben: Eine tödlich verletzte Kreatur des Computers bekam durch Auslöser des Kampfschadens noch Marken und überlebte dadurch. Jetzt stirbt sie zuerst (Regel 704.3); unzerstörbare Kreaturen bleiben liegen.
 Version 364: Der Computer-Gegner wirkt jetzt auch Gegenzauber mit {X} (Syncopate, Condescend, Spell Blast; X richtet sich nach dem offenen Mana des Mitspielers), mit Zusatzkosten (Land auf die Hand, Leben, Opfer, „or pay {1}“) und nutzt weitere Fähigkeiten (Zauberer tappen, Kreatur opfern). Refuse und Danse Macabre gehen ebenfalls.
@@ -639,7 +640,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "366"
+APP_VERSION = "367"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7414,7 +7415,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 366)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 367)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8571,7 +8572,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='366';
+const PAGE_VERSION='367';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -27470,8 +27471,11 @@ def ot_ev_become(g, j, y, x, exc, bis, src):
     if " // " in x["n"]:
         vn = ot_ev_seite(g, x, 0)
         bx = dict(g["botx"][vn])
-    alt = ot_front(ot_botx(g, [y["n"]])[y["n"]].get("text", "") or "")
-    name, typ, text, kw = x["n"].split(" // ")[0], ot_front(x["t"]).replace("Token ", ""), ot_front(bx.get("text") or ""), []
+    urn = ((y.get("orig") or [y])[0]["n"] or y["n"]).split(" // ")[0]  # eigener Name vor allen Kopien (Irma wird jede Runde neu Kopie, Version 367)
+    urk = (y.get("orig") or [y])[0]["n"] or y["n"]
+    alt = ot_front(ot_botx(g, [urk])[urk].get("text", "") or "")
+    ohnek = lambda n: re.sub(r"(?: \(Kopie(?: von .*)?\)?)+$", "", n.split(" // ")[0])
+    name, typ, text, kw = ohnek(x["n"]) if exc else x["n"].split(" // ")[0], ot_front(x["t"]).replace("Token ", ""), ot_front(bx.get("text") or ""), []
     e = re.sub(r"^(?:except )", "", (exc or "").strip().rstrip("."))
     ohne = re.findall(r'"([^"]+)"', e)
     e = re.sub(r'(?:,? and )?(?:(?:it|he|she) )?(?:has|gains) "[^"]+"', "", e)
@@ -27480,7 +27484,7 @@ def ot_ev_become(g, j, y, x, exc, bis, src):
         if not q:
             continue
         if re.match(r"(?:its|his|her) name is ", q):
-            name = y["n"].split(" // ")[0]
+            name = urn
         elif re.fullmatch(r"(?:has|gains) (?:this ability|these abilities)", q):
             text = text + chr(10) + alt
         elif re.fullmatch(r"(?:isn't|not) legendary", q):
@@ -27500,7 +27504,7 @@ def ot_ev_become(g, j, y, x, exc, bis, src):
         text = (text + chr(10) + chr(10).join(s_[:1].upper() + s_[1:] for s_ in ohne)).strip()
     if kw:
         text = (", ".join(kw) + chr(10) + text).strip()
-    neu = name if not exc and name in g.get("botx", {}) else name if not exc else f"{name} (Kopie von {x['n'].split(' // ')[0]})" if name == y["n"].split(" // ")[0] else name + " (Kopie)"
+    neu = name if not exc and name in g.get("botx", {}) else name if not exc else f"{name} (Kopie von {ohnek(x['n'])})" if name == urn else name + " (Kopie)"
     g.setdefault("botx", {})[neu] = {**bx, "type": typ, "text": text}
     altn = y["n"].split(" // ")[0]
     ot_ev_form(g, y, neu, typ, ot_front(x.get("m") or ""), x.get("i"), bis)

@@ -399,6 +399,8 @@ def check_bot(before, after):
                 tx([cn])
                 if cn == "Charmbreaker Devils" and not any(re.search(r"Instant|Sorcery", x["t"]) for x in after["seats"][B].get("gy", []) + before["seats"][B].get("gy", [])):
                     continue  # leerer Friedhof: nichts zurückzuholen
+                if any(l2[2].startswith(cn.split(" // ")[0] + " ist vorbereitet:") for l2 in after["log"] if l2[0] < ver):
+                    continue  # schon vorbereitet: der Auslöser ändert nichts
                 if re.search(r"(^|\n)At the beginning of (your|each) upkeep", TX.get(cn, {}).get("text", "")):
                     pend.append((cn, "Versorgung"))
         mr = re.match(r"(.+) von " + re.escape(nm) + r" wird aufgelöst und kommt aufs Spielfeld\.", text) or \
@@ -459,7 +461,9 @@ def check_bot(before, after):
                              (TX.get(src_) or {}).get("text", "").lower())
             col_ = "".join({"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}[w]
                            for w in re.findall(r"white|blue|black|red|green", mcol.group(1))) if mcol else None
-            TX[mt.group(1)] = {"type": "Token Creature", "text": "\n".join((mt.group(2) or "").split(", ")), "pt": "", "col": col_}
+            tx([mt.group(1)])
+            if not TX[mt.group(1)].get("type") or mt.group(2):  # Gingerbrute, Tarmogoyf: Spielstein nach einer echten Karte
+                TX[mt.group(1)] = {"type": "Token Creature", "text": "\n".join((mt.group(2) or "").split(", ")), "pt": "", "col": col_}
         md = re.match(r".+: " + re.escape(nm) + r" (?:zieht|legt) (\d+) Karten?(?: aus der Bibliothek in den Friedhof| und verliert \d+ Leben, Leben -?\d+| \(verzögerter Auslöser\)| \(je [^)]+\))?\.$", text) \
             or re.match(r".+: \d+ Kampfschaden – " + re.escape(nm) + r" zieht (\d+) Karten?\.$", text)  # Hunter's Prowess (Version 159)
         if md and on_turn == nm:  # Extra-Karten durch ausgeführte Auslöser (im Zug des Gegners zählt der Zug des Computers nicht)
@@ -1051,6 +1055,8 @@ def check_bot_dead(v):
         c = allc.get(cid)
         if any(f"{n} erhält Indestructible bis Zugende" in l[2] for l in v["log"][-60:]):
             continue  # im Kampf unzerstörbar gemacht (Regel 702.12b)
+        if c and kw(c, "Indestructible"):
+            continue  # Regel 702.12b (Captain Marvel, Apex Avenger)
         if c and c["zone"] == "bf" and (c["seat"], n) not in moved and n not in shd:
             keep.append((cid, n))
     for cid, n in keep:
