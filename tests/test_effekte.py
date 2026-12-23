@@ -521,6 +521,20 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 306: Replenish, Runic Repetition
+code, g = setup([])
+e1_ = mk_(g, 1, "Test Segen", "Enchantment", "{3}{W}", "", "gy"); e2_ = mk_(g, 1, "Test Fluch", "Enchantment", "{4}{W}", "", "gy"); a_ = mk_(g, 1, "Test Relikt", "Artifact", "{6}", "", "gy")
+au_ = mk_(g, 1, "Test Aura", "Enchantment — Aura", "{1}{W}", "Enchant creature", "gy")
+plan_run(g, S_("Test Replenish"), "Return all enchantment cards from your graveyard to the battlefield.")
+ck([x["id"] in Z(g, "bf") for x in (e1_, e2_, a_, au_)] == [True, True, False, False], "Replenish: beide Verzauberungen, kein Artefakt, keine Aura", g["log"][-1][2])
+code, g = setup([])
+f1_ = mk_(g, 1, "Test Rückblende", "Sorcery", "{3}{R}", "Draw a card.\nFlashback {5}{R}", "ex"); f2_ = mk_(g, 1, "Test Ohne", "Sorcery", "{6}{R}", "Draw a card.", "ex")
+plan_run(g, S_("Test Repetition"), "Return target exiled card with flashback you own to your hand.")
+ck(f1_["id"] in Z(g, "hand") and f2_["id"] in Z(g, "ex"), "Runic Repetition: nur die Karte mit Flashback", g["log"][-1][2])
+code, g = setup([])
+ck(plan_run(g, S_("Test Repetition"), "Return target exiled card with flashback you own to your hand.") is None, "Runic Repetition: ohne Ziel nicht")
+
+
 # ---- Version 305: Crux of Fate (nur Drachen), Crisis of Conscience (alles außer Ländern und Spielsteinen)
 code, g = setup([])
 d_ = mk_(g, 0, "Test Drache", "Creature — Dragon", "{4}{R}{R}", "Flying", "bf", "6/6"); d2_ = mk_(g, 0, "Test Drache", "Creature — Dragon", "{4}{R}{R}", "Flying", "bf", "6/6")

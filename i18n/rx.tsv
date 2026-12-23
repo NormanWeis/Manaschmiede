@@ -1,3 +1,5 @@
+^(.+): (.+) holt (\d+) Verzauberungen aus dem Friedhof ins Spiel \((.+)\); Auren bleiben im Friedhof \(nicht umgesetzt\)\.$	$1: $2 returns $3 enchantments from the graveyard to the battlefield ($4); Auras stay in the graveyard (not implemented).
+^(.+): (.+) nimmt (.+) aus dem Exil auf die Hand\.$	$1: $2 returns $3 from exile to their hand.
 ^alle Kreaturen vom Typ ([A-Z][a-z]+)$	all $1 creatures
 ^Endsegment: der Spielstein (.+) von (.+) wird geopfert\.$	End step: $2 sacrifices the token $1.
 ^(.+): (.+) erzeugt einen Spielstein als Kopie von (.+) \(Regel 707\.2\), er ist zusätzlich ein Drache 4/4 mit Flugfähigkeit\.$	$1: $2 creates a token that's a copy of $3 (rule 707.2), except it's also a 4/4 Dragon with flying.
