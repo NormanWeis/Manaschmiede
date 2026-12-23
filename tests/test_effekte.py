@@ -554,6 +554,34 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 365: erst sterben, dann Auslöser des Kampfschadens
+def kampf_(text_, pt_, kw_=""):
+    code, g = setup([])
+    g["active"], g["phase"] = 0, "combat"
+    an_ = mk_(g, 0, "Test Angreifer 365", "Creature — Orc", "{R}", "", "bf", "3/3"); an_["etb"] = -9
+    bl_ = mk_(g, 1, "Test Held 365" + pt_ + kw_, "Creature — Human", "{W}", (kw_ + "\n" if kw_ else "") + text_, "bf", pt_); bl_["etb"] = -9
+    l_ = g["seats"][0]["life"]
+    g["seq"] = g.get("seq", 0)
+    p_ = {"id": 9001, "kind": "attack", "state": "blocked", "from": 0, "to": 1, "atk": [{"id": an_["id"], "n": an_["n"], "p": 3}], "pairs": {an_["id"]: bl_["id"]}, "blocked": [an_["id"]], "ver": g["ver"], "btn": g["tn"], "answers": {}}
+    g.setdefault("prompts", []).append(p_)
+    r_ = act(code, "combat", pid=9001)
+    return g, bl_, l_, r_
+g, bl_, l_, r_ = kampf_("Whenever this creature is dealt damage, put that many +1/+1 counters on it.", "2/3")
+ck(bl_["id"] in Z(g, "gy") and bl_["id"] not in Z(g, "bf"), "tödlicher Schaden: Kreatur stirbt vor ihrer Marke", (r_.get("error"), [l_x[2] for l_x in g["log"][-4:]]))
+g, bl_, l_, r_ = kampf_("Whenever this creature is dealt damage, put that many +1/+1 counters on it.", "2/4")
+ck(bl_["id"] in Z(g, "bf") and bl_["cnt"] == 3, "überlebt sie, bekommt sie drei Marken", bl_["cnt"])
+g, bl_, l_, r_ = kampf_("", "2/2", "Indestructible")
+ck(bl_["id"] in Z(g, "bf"), "unzerstörbar: bleibt liegen")
+code, g = setup([])
+c_ = mk_(g, 1, "Test Spruch 365", "Instant", "{3}{U}", "", "hand")
+with M.OT_LOCK:
+    ck(not M.ot_bot_fx_plan(g, 1, c_, "Move all counters from target nonland permanent you control onto another target nonland permanent you control.", {}), "ohne Marken: Spruch lohnt nicht")
+    y1_ = mk_(g, 1, "Test Ork 365", "Creature — Orc", "{R}", "", "bf", "2/2"); y1_["cnt"] = 2
+    ck(not M.ot_bot_fx_plan(g, 1, c_, "Move all counters from target nonland permanent you control onto another target nonland permanent you control.", {}), "nur eine Karte: lohnt nicht")
+    mk_(g, 1, "Test Elf 365", "Creature — Elf", "{G}", "", "bf", "1/1")
+    ck(M.ot_bot_fx_plan(g, 1, c_, "Move all counters from target nonland permanent you control onto another target nonland permanent you control.", {}), "mit Quelle und Ziel: wirken")
+
+
 # ---- Version 364: Gegenzauber mit X und Zusatzkosten, Zählungen an Ausrüstungen
 code, g = setup(["Island"] * 5)
 def st_(n_, typ_, m_):

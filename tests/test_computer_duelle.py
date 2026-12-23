@@ -397,6 +397,8 @@ def check_bot(before, after):
         if mu:
             for cn in mu.group(1).split(", "):
                 tx([cn])
+                if cn == "Charmbreaker Devils" and not any(re.search(r"Instant|Sorcery", x["t"]) for x in after["seats"][B].get("gy", []) + before["seats"][B].get("gy", [])):
+                    continue  # leerer Friedhof: nichts zurückzuholen
                 if re.search(r"(^|\n)At the beginning of (your|each) upkeep", TX.get(cn, {}).get("text", "")):
                     pend.append((cn, "Versorgung"))
         mr = re.match(r"(.+) von " + re.escape(nm) + r" wird aufgelöst und kommt aufs Spielfeld\.", text) or \
@@ -805,7 +807,7 @@ def check_bot(before, after):
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl sie Verteidiger hat.")
             if not is_creature(c):
                 note("regel", f"{nm} greift mit {c['n']} an, das keine Kreatur ist.")
-            real = pt(c)[0]
+            real = -1 if re.search(r"gets [+]\d+/[+]\d+ for each", front(T(c), "text")) else pt(c)[0]  # Zählungen (Faeburrow Elder) prüft test_effekte.py
             if real >= 0 and x["p"] != real:
                 note("hinweis", f"{nm} meldet für {c['n']} Stärke {x['p']}, laut Karte {real}.")
     # Blocks des Computers gegen meine Angriffe

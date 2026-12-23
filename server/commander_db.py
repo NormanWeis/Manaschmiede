@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 365: Behoben: Eine tödlich verletzte Kreatur des Computers bekam durch Auslöser des Kampfschadens noch Marken und überlebte dadurch. Jetzt stirbt sie zuerst (Regel 704.3); unzerstörbare Kreaturen bleiben liegen.
 Version 364: Der Computer-Gegner wirkt jetzt auch Gegenzauber mit {X} (Syncopate, Condescend, Spell Blast; X richtet sich nach dem offenen Mana des Mitspielers), mit Zusatzkosten (Land auf die Hand, Leben, Opfer, „or pay {1}“) und nutzt weitere Fähigkeiten (Zauberer tappen, Kreatur opfern). Refuse und Danse Macabre gehen ebenfalls.
 Version 363: Behoben: Verdoppelte sich ein Schwarm von Spielsteinen (etwa Scute Swarm mit jedem Land), rechnete der Server minutenlang und der Tisch stand still. Die Berechnung ist jetzt schneller und die Auslöser eines Computers hören bei 120 Spielsteinen auf.
 Version 362: Der Computer-Gegner nutzt jetzt auch Fähigkeiten wie „{U}, Sacrifice this creature: Counter target noncreature spell“, Kreaturen mit Flash und „When this enters, counter target spell“ sowie Force of Will und ähnliche Karten (blaue Karte ins Exil statt Mana, ab Manawert 5 oder gegen Commander).
@@ -637,7 +638,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "364"
+APP_VERSION = "365"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7412,7 +7413,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 364)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 365)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8569,7 +8570,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='364';
+const PAGE_VERSION='365';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -13151,12 +13152,27 @@ def ot_combat(g, p_, powers, dmg_override):
         for a_, b_, n_, o1_, o2_ in ((f_["a"], f_["b"], f_["ap"], p_["from"], t), (f_["b"], f_["a"], f_["bp"], t, p_["from"])):
             if (n_ or 0) > 0 and a_ in g["cards"] and b_ in g["cards"]:
                 ot_ev(g, "dmg", o=o1_, c=dict(g["cards"][a_]), pt=ot_bot_pt(g, g["cards"][a_]), n=n_, to=o2_, tgt=dict(g["cards"][b_]), combat=True)
+    ot_kampf_tote(g)
     if not pwid and dmg + inf_dmg > 0 and g.get("initiative") == t and p_["from"] != t and g.get("status") == "play":  # Regel 725.2
         ot_ev_initiative(g, p_["from"], f"Kampfschaden an {nm}")
     if not pwid and dmg + inf_dmg > 0 and g.get("monarch") == t and p_["from"] != t and g.get("status") == "play":
         ot_monarch_set(g, p_["from"], f" (Kampfschaden an {nm})")  # Regel 724.2
     if not pwid and dmg + inf_dmg > 0 and g["seats"][p_["from"]].get("bot") and g.get("status") == "play":
         ot_damage_triggers(g, p_["from"], t, hit)  # Kampfschaden-Auslöser des Computers (Regel 510.3a)
+
+
+def ot_kampf_tote(g):
+    """Zustandsbasierte Aktion (Regel 704.3): tödlich verletzte Kreaturen der Computer sterben, bevor Auslöser des Kampfschadens abgehandelt werden (Version 365)."""
+    for k, x in enumerate(g["seats"]):
+        if not x.get("bot") or x["conceded"]:
+            continue
+        for _ in range(60):
+            st = ot_bot_cleanup(g, k)
+            c = g["cards"].get(st[1]["id"]) if st else None
+            if not c:
+                break
+            ot_move(g, k, c, "bf", st[1]["to"])
+            ot_touch(g, f"{x['name']}: {c['n'] if not c.get('fd') else 'Verdeckte Karte'} → {'Kommandozone' if st[1]['to'] == 'cz' else 'Friedhof'}.", k)
 
 
 def ot_finale(g, w, out=()):
@@ -16159,9 +16175,6 @@ def ot_bot_scry(g, j, n, src):
 OT_SPR_NEIN = re.compile(r"(?im)as an additional cost|cast this spell only|^counter target|\{x\}|\bX\b|^(?:enchant|equip|when|whenever|at the beginning)\b|^\+ |\|")
 
 
-OT_LEER = [0]  # zählt Sätze ohne Ziel oder Wirkung
-
-
 def ot_bot_fx_plan(g, j, c, text, ctx=None):
     """Effekttext planen; kennt die Effektsprache einen Satz eines Spontanzaubers oder einer Hexerei nicht, helfen ab Version 360 die Regeln der Auslöser."""
     global OT_FX_WHY
@@ -16179,13 +16192,12 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                 OT_FX_WHY = []
                 cx = {**ctx, "ev_": True, "sub": True}
                 t2 = ot_ev_text(g, j, c, " ".join(t.split("\n")), cx)
-                n_ = OT_LEER[0]
                 r = ot_ev_einzeln(g, j, c, t2, cx, 0) if t2 else None
-                if r and OT_LEER[0] - n_ >= len(r):  # Version 364: jeder Satz liefe ins Leere (Nexus Mentality ohne Marken)
-                    r = []
                 why = [] if r else why
     finally:
         OT_FX_WHY = alt
+    if r and all(getattr(f_, "leer", False) for f_ in r):  # jeder Satz liefe ins Leere (Nexus Mentality ohne Marken): nicht wirken
+        r, why = None, ["nothing worth doing"]
     if alt is not None:
         alt += why
     return r
@@ -22125,6 +22137,7 @@ def ot_bot_fx_plan_(g, j, c, text, ctx=None):
             wp_ = s.get("bot_wipe")
             if wp_ and wp_ is not had and "pre" not in wp_:
                 wp_["pre"] = [y for x2 in g["seats"] for y in x2["z"]["bf"]]
+        w_.leer = getattr(f_, "leer", False)
         return w_
     return [mark(f_) for f_ in steps] or None
 
@@ -23613,6 +23626,9 @@ def ot_trg_sentence(g, j, c, q, ctx):
 
 OT_EV_WORT = {v: k for k, v in OT_NUM.items() if k not in ("a", "an")}
 OT_EV_ALIAS = [
+    (re.compile(r"^gain life equal to the power of target creature you control$"), r"gain life equal to the greatest power among creatures you control"),
+    (re.compile(r"^destroy target nonland permanent that one of your opponents controls$"), r"destroy target nonland permanent an opponent controls"),
+    (re.compile(r"^(exile it) with an? (?!time)\w+ counter on it$"), r"\1"),
     (re.compile(r"^you (scry|surveil|investigate|proliferate|mill|discard) "), r"\1 "),
     (re.compile(r"\b(?:each|both) of them\b"), "them"),
     (re.compile(r"^put (.+? counters?) on a creature you control$"), r"put \1 on target creature you control"),
@@ -25090,9 +25106,12 @@ def ot_ev_leer(ctx):
     """Kein Ziel: bei freiwilligen Kosten und Moduswahl „nutzlos“ (None), sonst „nichts zu tun“."""
     if ctx.get("sub") and not ctx.get("probe"):
         return None
-    OT_LEER[0] += 1
     g_, c_ = ctx.get("lg") or (None, None)
-    return (lambda: ot_touch(g_, f"{c_['n']}: kein passendes Ziel.", c_["o"])) if g_ and c_.get("etb") == g_.get("tn", 0) else lambda: None
+    def f():
+        if g_ and c_.get("etb") == g_.get("tn", 0):
+            ot_touch(g_, f"{c_['n']}: kein passendes Ziel.", c_["o"])
+    f.leer = True
+    return f
 
 
 OT_EV_KWL = OT_EOT_KW + r"(?:(?:, and |, | and )" + OT_EOT_KW + r")*"
@@ -27008,6 +27027,9 @@ def ot_ev_fire(g, ev, batch):
         if ev["k"] == "move" and ev["src"] == "bf":
             here = {y["id"] for y in cand}
             cand += [e["c"] for e in batch if e["k"] == "move" and e["src"] == "bf" and e["o"] == j and e["c"]["id"] not in here]
+        elif ev["k"] == "dmg":  # im selben Kampf gestorben: hat trotzdem ausgelöst (Regel 603.10), nur eigene Marken gehen ins Leere
+            here = {y["id"] for y in cand}
+            cand += [dict(e["c"], tot=True) for e in batch if e["k"] == "move" and e["src"] == "bf" and e["o"] == j and e["c"]["id"] not in here]
         elif ev["k"] in ("move", "disc", "cast", "sac") and ev["o"] == j:
             cand += [ev["c"]] if ev["c"]["id"] not in {y["id"] for y in cand} else []
         for d_ in g.get("evtmp") or []:  # Version 359: verzögerte Auslöser bis Zugende (Regel 603.7)
@@ -27022,9 +27044,12 @@ def ot_ev_fire(g, ev, batch):
                         if kind != ev["k"]:
                             continue
                         ctx = fn(g, j, p, m, ev)
-                        if ctx is None or ot_tok_voll(g, j, eff):
+                        if ctx is None or ot_tok_voll(g, j, eff) or p.get("tot") and re.search(r"counters? on (?:it|this|him|her|them)|^(?:it|he|she|this creature) (?:gets|gains)|" + re.escape(p["n"].split(",")[0]) + r" (?:gets|gains)|counters? on " + re.escape(p["n"].split(",")[0]), eff):
                             continue
-                        for cx in ctx if isinstance(ctx, list) else [ctx]:  # mehrere Auslösungen (z. B. je Angreifer)
+                        for cx in ctx if isinstance(ctx, list) else [ctx]:
+                            it_ = cx.get("it")
+                            if ev["k"] == "dmg" and isinstance(it_, dict) and it_.get("id") in g["cards"] and it_["id"] in g["seats"][g["cards"][it_["id"]]["o"]]["z"]["bf"]:
+                                cx = {**cx, "it": g["cards"][it_["id"]]}  # lebt sie noch, ist die Karte selbst gemeint, nicht ihr Abbild (Version 365)  # mehrere Auslösungen (z. B. je Angreifer)
                             ot_ev_run(g, j, p, eff, {"player": j, "self": p, **cx})
 
 
@@ -27115,12 +27140,13 @@ def ot_evr_phase(g, j, p, m, ev):
 @ot_trs(r"move (a|an|one|two|any number of|all|up to \w+) (?:([+]1/[+]1) )?counters? from (.+?) onto (.+)")
 def ot_trs_movecnt(g, j, c, m, ctx):
     n = 99 if m.group(1) in ("all", "any number of") else ot_ev_zahl(m.group(1).replace("up to ", "")) or 1
-    a = ot_ev_grp(g, j, c, m.group(3), ctx, good="you control" in m.group(3) or not "target" in m.group(3))
-    b = ot_ev_grp(g, j, c, re.sub(r"\ba second target\b", "another target", m.group(4)), ctx, good=True)
+    je_ = lambda t: re.sub(r"^(?:another|a second|up to one(?: other)?)? ?target\b", "each", t)  # erst alle erlaubten Karten, dann ein passendes Paar (Version 365)
+    a = ot_ev_grp(g, j, c, je_(m.group(3)), ctx, good="you control" in m.group(3) or not "target" in m.group(3))
+    b = ot_ev_grp(g, j, c, je_(m.group(4)), ctx, good=True)
     if a is None or b is None:
         return None
     quelle = lambda: sorted([y for y in a() if y.get("cnt", 0) > 0], key=lambda y: (y["o"] == j, ot_bot_card_threat(g, y)))
-    ziel = lambda: [y for y in b() if "Creature" in y["t"] or not m.group(2)]
+    ziel = lambda: sorted([y for y in b() if "Creature" in y["t"] or not m.group(2)], key=lambda y: ("Creature" not in y["t"], y["o"] != j, -ot_bot_card_threat(g, y)))
     paar = lambda: [z for z in ziel() if any(y["id"] != z["id"] for y in quelle())]  # Quelle und Ziel müssen verschieden sein (Version 364)
     if not paar():
         return ot_ev_leer(ctx)
@@ -28731,6 +28757,30 @@ def ot_trs_gegenes(g, j, c, m, ctx):
     return f
 
 
+@ot_trs(r"draw cards equal to the difference")
+def ot_trs_auffuellen(g, j, c, m, ctx):
+    """Damia, Kozilek: „If you have fewer than seven cards in hand, draw cards equal to the difference.“"""
+    if len(g["seats"][j]["z"]["hand"]) >= 7:
+        return ot_ev_leer(ctx)
+    def f():
+        n = ot_draw(g, j, max(0, 7 - len(g["seats"][j]["z"]["hand"])))
+        ot_touch(g, f"{c['n'].split(' // ')[0]}: {g['seats'][j]['name']} zieht {n} Karte{'n' if n != 1 else ''}.", j)
+    return f
+
+
+@ot_trs(r"create an? (?!.*\b(?:token that's|with|named|\d+/\d+)\b)([a-z' -]+?) token")
+def ot_trs_kartentoken(g, j, c, m, ctx):
+    """„Create a Tarmogoyf token“: Spielstein, der die gleichnamige Karte ist."""
+    n = next((v for v in (m.group(1).title(), m.group(1).capitalize()) if "Creature" in (ot_botx(g, [v])[v].get("type") or "")), None)
+    if not n:
+        return None
+    x = ot_botx(g, [n])[n]
+    def f():
+        ot_make_token(g, j, n, x["type"], x.get("pt", ""), "".join(q for q in "WUBRG" if q in (x.get("mana") or "")), x.get("text", ""))
+        ot_touch(g, f"{c['n'].split(' // ')[0]}: {g['seats'][j]['name']} erzeugt 1 × Token {n}.", j)
+    return f
+
+
 # ---- Folgesätze der Gegenzauber (Version 361)
 @ot_trs(r"neutralisiere ([0-9a-f]+)")
 def ot_trs_neutralisiere(g, j, c, m, ctx):
@@ -30055,7 +30105,7 @@ def ot_bot_cleanup(g, j):
                 if dmg and ot_shield(g, c, j, "ihr Kampfschaden zuzufügen"):
                     f_["shd"].append(c["id"])
                     continue
-                if dmg >= max(1, ot_bot_pt(g, c)[1]) or (dmg and dt):
+                if (dmg >= max(1, ot_bot_pt(g, c)[1]) or (dmg and dt)) and not ot_bot_has(g, c, "Indestructible"):  # Regel 702.12b
                     return ("move", {"id": c["id"], "to": "cz" if c["cmd"] else "gy"})
         p_["botdone"].append(j)
     return None
