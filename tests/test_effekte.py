@@ -554,6 +554,32 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 377: Karten aus dem Exil nur dann mit Mana beliebiger Farbe, wenn der Text es erlaubt; Brainstorm-Bilanz
+code, g = setup(["Mountain"] * 6)
+g["active"] = 1
+def exil377(name_, text_):
+    c_ = mk_(g, 1, name_, "Creature — Spirit", "{2}{R}", text_, "bf", "2/2")
+    y_ = mk_(g, 1, "Test Weißer " + name_, "Creature — Giant", "{4}{W}{W}", "", "ex", "6/6")
+    with M.OT_LOCK:
+        for f_ in [M.ot_trs_explay(g, 1, c_, M.re.fullmatch(r"exspiel (eot|next|forever)(?: :: (.+))?", "exspiel eot"), {"exd": [y_["id"]], "it": y_})]:
+            f_()
+    return y_
+y_ = exil377("Test Klinge 377", "Whenever this creature attacks, exile the top card of your library. You may play that card this turn.")
+ck(not y_["imp"]["any"] and M.ot_bot_pay(g, 1, y_["m"]) is None, "ohne Erlaubnis keine Farbfreiheit", y_["imp"])
+y_ = exil377("Test Dieb 377", "Whenever this creature attacks, exile the top card of your library. You may play that card this turn, and you may spend mana as though it were mana of any color to cast that spell.")
+ck(y_["imp"]["any"], "mit Erlaubnis Mana jeder Farbe", y_["imp"])
+y_ = exil377("Test Meister 377", "You may play it for as long as it remains exiled. Mana of any type can be spent to cast a spell this way.")
+ck(y_["imp"]["any"], "Mana of any type can be spent", y_["imp"])
+for i_ in range(6):
+    mk_(g, 1, f"Test Buch {i_} 377", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+bs_ = mk_(g, 1, "Brainstorm", "Instant", "{U}", "Draw three cards, then put two cards from your hand on top of your library in any order.", "gy")
+n_, h_ = len(Z(g, "lib")), len(Z(g, "hand"))
+with M.OT_LOCK:
+    for f_ in M.ot_bot_fx_plan(g, 1, bs_, "Draw three cards, then put two cards from your hand on top of your library in any order.") or []:
+        f_()
+ck(len(Z(g, "lib")) == n_ - 1 and len(Z(g, "hand")) == h_ + 1, "Brainstorm: netto eine Karte", (n_, len(Z(g, "lib")), h_, len(Z(g, "hand"))))
+
+
 # ---- Version 376: weitere Karten, bekannte Texte ohne Ziel, tödlich verletzte Kreaturen
 code, g = setup(["Island"] * 4)
 g["active"] = 1

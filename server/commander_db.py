@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 377: Fehler behoben: Der Computer bezahlte Karten, die er aus dem Exil spielen durfte (Laelia, Moonstone), mit Mana beliebiger Farbe, auch wenn der Kartentext das nicht erlaubt.
 Version 376: Rund 65 weitere Karten mit eigener Fassung ihres Auslösers (Curse of Unbinding, Jhoira, Gríma, Smuggler's Share, Cataclysmic Gearhulk, Dark Depths …); eine tödlich verletzte Kreatur stirbt jetzt, bevor ein Auslöser sie stehlen kann (Regel 704.3).
 Version 375: Weitere rund 40 Karten mit eigenem Auslöser (Faerie Artisans, Yedora, The Rani, Green Slime, Hullbreaker Horror …) sowie Spell Snuff, Abstruse Interference, Rites of Refusal, Eventide's Shadow und Calamity of the Titans.
 Version 374: Für 135 einzelne Karten kennt der Computer jetzt eine verständliche Fassung ihres Auslösers, zum Beispiel Animate Dead, Necromancy, Karoo und Terastodon; verliehene Schlüsselwörter wie Melee, Afflict, Annihilator und Mobilize wirken ebenfalls.
@@ -649,7 +650,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "376"
+APP_VERSION = "377"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7424,7 +7425,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 376)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 377)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8584,7 +8585,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='376';
+const PAGE_VERSION='377';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -27505,7 +27506,8 @@ def ot_trs_explay(g, j, c, m, ctx):
                 g["seats"][o]["z"]["ex"].remove(x)
                 g["seats"][j]["z"]["ex"].append(x)
                 y["own"], y["o"] = o if y.get("own") is None else y["own"], j
-            y["imp"] = {"o": j, "tn": g.get("tn", 0), "until": m.group(1), "any": True, "src": c["n"]}
+            y["imp"] = {"o": j, "tn": g.get("tn", 0), "until": m.group(1), "src": c["n"],
+                        "any": bool(re.search(r"(?i)mana as though it were mana of any|mana of any (?:type|color) can be spent", ot_botx(g, [c["n"]])[c["n"]].get("text", "") or ""))}  # Version 377: nur, wenn der Text es erlaubt
             out.append(y)
         if out:
             ot_touch(g, f"{c['n']}: {g['seats'][j]['name']} darf {ot_ev_namen(out)} aus dem Exil spielen ({({'eot': 'bis Zugende', 'next': 'bis zum Ende des nächsten eigenen Zuges', 'forever': 'solange die Karte dort liegt'})[m.group(1)]}).", j)
