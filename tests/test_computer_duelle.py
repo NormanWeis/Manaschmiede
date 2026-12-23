@@ -49,6 +49,9 @@ def tx(names):
 
 
 def T(c):
+    if c["n"].endswith(" (Dragon 4/4)"):  # Will of the Temur: Kopie, zusätzlich Drache 4/4 mit Flugfähigkeit (Regel 707.2, Version 315)
+        o = T({"n": c["n"][:-13]})
+        return {**o, "pt": "4/4", "text": "Flying\n" + o.get("text", "")}
     tx([c["n"]])
     return TX[c["n"]]
 
@@ -195,6 +198,8 @@ def mana_of(c):
     if c.get("tok") and re.search(r"Treasure|Schatz", c["n"] + " " + c["t"]):
         return [(1, "WUBRG")]
     out = []
+    if c["id"] in STATE.get("evc", set()) and is_land(c):  # Everything-Marke (Omo): jede Landart, also jede Farbe (Regel 305.6)
+        out.append((1, "WUBRG"))
     for line in T(c).get("text", "").split("\n"):
         k = line.find("{T}: Add ")
         if k < 0:
@@ -370,6 +375,10 @@ def check_bot(before, after):
     # Zugwechsel nachvollziehen: tn bei jedem Logeintrag
     tn = before["tn"]
     pend = STATE.setdefault("pend", [])
+    for l_ in new_log:
+        mev = re.match(r".+: Everything-Marke auf (.+) \(Land jeder Landart", l_[2])
+        if mev:
+            STATE.setdefault("evc", set()).update(x["id"] for x in all_after.values() if x["seat"] == B and is_land(x) and x["n"] in mev.group(1))
     on_turn = before["seats"][before["active"]]["name"]  # wer gerade am Zug ist, aus dem Protokoll mitgelesen
     for li, (ver, turn, text, who) in enumerate(new_log):
         if re.match(r".+ beendet den Zug\. Runde", text):
@@ -399,7 +408,7 @@ def check_bot(before, after):
             cn = item[0]
             if text.startswith(cn + ":") or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text \
                     or f" mit {cn}:" in text or f"Massenentfernung durch {cn}." in text or f"Massenentfernung durch {cn} (" in text or text == f"{cn} von {nm} wurde neutralisiert (Friedhof)." \
-                    or text.startswith(f"{nm}: {cn} neutralisiert "):
+                    or text.startswith((f"{nm}: {cn} neutralisiert ", f"{nm}: {cn} schickt ")):
                 pend.remove(item)
         ma = who == B and re.match(re.escape(nm) + r" aktiviert (.+?): ([+−]?\d+)\. Loyalität (-?\d+)\.$", text)
         if ma:
@@ -550,6 +559,12 @@ def check_bot(before, after):
         msv = re.match(r".+: " + re.escape(nm) + r" überwacht \d+: (\d+) in den Friedhof", text)
         if msv and on_turn == nm:  # Surveil: Karten in den Friedhof
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(msv.group(1))
+        if on_turn == nm and re.match(r"Steam Augury: " + re.escape(nm) + r" deckt die obersten (\d+) Karten auf", text):  # Version 311
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(re.search(r"obersten (\d+)", text).group(1))
+        if on_turn == nm and text.startswith("Abstract Performance: offen liegen "):
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 8
+        if on_turn == nm and re.match(r".+ von " + re.escape(nm) + r" wird aufgelöst und geht unter die Bibliothek\.$", text):  # Ever After (Version 309)
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1
         akw = alt_note(new_log, li, B)
         mfe = re.match(re.escape(nm) + r" legt eine Karte verdeckt ins Exil(?: \(bezahlt mit (.+)\))?\.$", text)
         if mfe and akw == "Foretell":  # Regel 702.143a: im eigenen Zug {2} zahlen
@@ -804,7 +819,7 @@ def check_bot(before, after):
             untapped_since = any(re.search(r"Runde \d+: " + re.escape(nm) + r" ist am Zug\. Enttappt", l[2]) for l in new_log)
             if bt and bt.get("tap") and not untapped_since:  # Mehrspieler: dazwischen kann sein eigener Zug (Enttappen) liegen
                 note("regel", f"{nm} blockt mit der getappten Kreatur {b_['n']}.")
-            if kw(a_, "Flying") and not (kw(b_, "Flying") or kw(b_, "Reach")):
+            if kw(a_, "Flying") and not any(kw(b_, w_) or lord_kw(b_, w_, all_before.values()) or lord_kw(b_, w_, all_after.values()) for w_ in ("Flying", "Reach")):
                 note("regel", f"{nm} blockt den Flieger {a_['n']} mit {b_['n']} (ohne Fliegen/Reichweite).")
             if kw(a_, "Menace") and sum(1 for v_ in (p.get("pairs") or {}) if v_ == a_id) < 2:
                 note("regel", f"{nm} blockt {a_['n']} (Bedrohlich) mit nur einer Kreatur.")
@@ -974,9 +989,9 @@ def my_fights(v):
                     moved += 1
             # tote Kreaturen des Computers: macht er selbst – prüfen wir später
             STATE.setdefault("bot_should_die", []).extend(
-                [(x["id"], x["n"]) for x, o, pw in ((a_, b_, f.get("bp")), (b_, a_, f["ap"]))
+                [(x["id"], x["n"]) for x, o, pw, tg in ((a_, b_, f.get("bp"), f.get("at")), (b_, a_, f["ap"], f.get("bt")))  # Widerstandskraft beim Kampf (Biomass Mutation, Version 315)
                  if x and o and x["seat"] in (GAME.get("bots") or [GAME["bot"]]) and "*" not in (T(x).get("pt") or "")  # „*/1+*“ hängt vom Spiel ab
-                 and (((pw if pw is not None else pt(o)[0]) >= max(1, pt(x)[1]))
+                 and (((pw if pw is not None else pt(o)[0]) >= max(1, tg if tg is not None else pt(x)[1]))
                                                              or (kw(o, "Deathtouch") and (pw if pw is not None else pt(o)[0])))])
     return moved
 

@@ -521,6 +521,39 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+nv_ = "Whenever you cast your first spell with {X} in its mana cost each turn, put X +1/+1 counters on Nev."
+code, g = setup([])
+n_ = mk_(g, 1, "Nev, the Test Dean", "Legendary Creature — Merfolk", "{2}{G}", nv_, "bf", "2/2")
+x_ = mk_(g, 1, "Test X-Zauber", "Sorcery", "{X}{G}", "Draw a card.", "hand")
+x_["xv"] = 4
+with M.OT_LOCK:
+    M.ot_cast_triggers(g, 1, x_)
+    M.ot_cast_triggers(g, 1, x_)
+ck(n_["cnt"] == 4, "Nev: X Marken beim ersten Zauber mit {X}, beim zweiten keine", n_["cnt"])
+ck(M.ot_bot_triggers(g, n_)[1] == [], "Nev wird nicht mehr zum Selbst-Ausführen gemeldet", M.ot_bot_triggers(g, n_))
+k_ = mk_(g, 1, "Test Clamp", "Artifact — Equipment", "{1}", "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}", "bf")
+ck(M.ot_bot_triggers(g, k_)[1] == [], "Skullclamp: kein falscher Hinweis", M.ot_bot_triggers(g, k_))
+s_ = mk_(g, 1, "Test Netzwerk", "Enchantment", "{2}{U}{U}", "Whenever one or more artifact creatures you control deal combat damage to a player, draw a card.", "bf")
+a_ = mk_(g, 1, "Test Thopter", "Artifact Creature — Thopter", "", "Flying", "bf", "1/1")
+ck(M.ot_bot_triggers(g, s_)[1] == [] and M.ot_dmgtyp_fits(g, a_["id"], "artifact creatures") and not M.ot_dmgtyp_fits(g, n_["id"], "artifact creatures"),
+   "Thopter Spy Network: nur Artefaktkreaturen lösen aus", M.ot_bot_triggers(g, s_))
+
+
+# ---- Version 315: Quandrix Charm, Restore Relic, „creatures target player controls“
+code, g = setup([])
+g["seats"][1]["bot_atk"] = None
+b_ = mk_(g, 1, "Test Zwerg", "Creature — Dwarf", "{R}", "", "bf", "1/1")
+plan_run(g, S_("Test Quandrix"), "Target creature has base power and toughness 5/5 until end of turn.")
+ck(M.ot_bot_pt(g, b_) == (5, 5), "Quandrix Charm: aus 1/1 wird 5/5", (M.ot_bot_pt(g, b_), g["log"][-1][2]))
+code, g = setup([])
+r_ = mk_(g, 1, "Test Relikt", "Artifact", "{4}", "", "gy")
+plan_run(g, S_("Test Relic"), "Exile target artifact or creature card from your graveyard. Create a token that's a copy of it.")
+ck(r_["id"] in Z(g, "ex") and [g["cards"][i_]["n"] for i_ in Z(g, "bf") if g["cards"][i_]["tok"]] == ["Test Relikt"], "Restore Relic: Karte im Exil, Kopie im Spiel", g["log"][-1][2])
+code, g = setup([])
+ck(M.ot_fx_counting(g, 1, S_("Test Shields"), "Creatures target player controls get +0/+1 and gain all creature types until end of turn.") == "Creatures you control get +0/+1 until end of turn.",
+   "Shields of Velis Vel: der Computer wählt die eigenen Kreaturen")
+
+
 # ---- Version 314: X Leben als Zusatzkosten für menschliche Spieler (Toxic Deluge)
 td_ = "As an additional cost to cast this spell, pay X life.\nAll creatures get -X/-X until end of turn."
 code, g = setup([])

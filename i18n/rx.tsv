@@ -1,3 +1,4 @@
+^(.+): (.+) hat bis Zugende die Grundwerte (\d+/\d+) \(Regel 613\.4b\)\.$	$1: $2 has base power and toughness $3 until end of turn (rule 613.4b).
 ^Alle anderen Kreaturen haben bis Zugende −(\d+)/−(\d+)\. Das rechnet der Tisch nicht aus\.$	All other creatures have −$1/−$2 until end of turn. The table doesn't calculate this.
 ^(.+): ☢ (.+): (\d+) Strahlungsmarken\.$	$1: ☢ $2: $3 rad counters.
 ^☢ (.+): (\d+) Strahlungsmarken\.$	☢ $1: $2 rad counters.
