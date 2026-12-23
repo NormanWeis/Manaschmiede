@@ -1,3 +1,4 @@
+^(.+?): (.+?) von (.+?) ist gereizt \(Regel 701\.15\)\.$	$1: $2 controlled by $3 is goaded (rule 701.15).
 ^(.+?): (.+?) mahlt ([0-9-]+) Karte\.$	$1: $2 mills $3 card.
 ^(.+?): (.+?) mahlt ([0-9-]+) Karten\.$	$1: $2 mills $3 cards.
 ^(.+?): (.+?) bezahlt (.+?) mit (.+?)\.$	$1: $2 pays $3 with $4.

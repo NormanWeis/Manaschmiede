@@ -545,6 +545,20 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 322: Betreten des Spielfelds
+code, g = setup([])
+p_ = mk_(g, 1, "Test Priest", "Creature — Cleric", "{W}", "Whenever a creature an opponent controls enters, you may have that player lose 1 life.\nWhenever a token you control enters, you gain 1 life.\nWhenever one or more Elves you control enter, draw a card.", "bf", "1/1")
+l0_, l1_, n0_ = g["seats"][0]["life"], g["seats"][1]["life"], len(Z(g, "hand"))
+a_ = new(g, 0, "Test Bear", "hand")
+e1_, e2_ = mk_(g, 1, "Test Elf A", "Creature — Elf", "{G}", "", "hand", "1/1"), mk_(g, 1, "Test Elf B", "Creature — Elf", "{G}", "", "hand", "1/1")
+n0_ = len(Z(g, "hand"))
+ev_(g, code, lambda: (M.ot_move(g, 0, a_, "hand", "bf"), M.ot_make_token(g, 1, "Food", "Token Artifact — Food"), M.ot_move(g, 1, e1_, "hand", "bf"), M.ot_move(g, 1, e2_, "hand", "bf")))
+ck(g["seats"][0]["life"] == l0_ - 1 and g["seats"][1]["life"] == l1_ + 1 and len(Z(g, "hand")) == n0_ - 2 + 1, "Betreten: Gegner, Spielstein, one or more Elves",
+   (g["seats"][0]["life"] - l0_, g["seats"][1]["life"] - l1_, len(Z(g, "hand")) - n0_))
+T2_ = lambda d: M.ot_ev_target(g, 1, p_, d, {"player": 0})
+ck([y["n"] for y in T2_("target creature defending player controls")] == ["Test Bear"] and T2_("target artifact that player controls") == [] and T2_("target seltsames Ding") is None, "Ziele nach Beschreibung")
+
+
 # ---- Version 321: Karten kommen in den Friedhof oder verlassen ihn
 code, g = setup([])
 p_ = mk_(g, 1, "Test Gitrog", "Creature — Frog", "{G}", "Whenever one or more land cards are put into your graveyard from anywhere, draw a card.\nWhenever one or more cards leave your graveyard, create a 3/2 red and white Spirit creature token.", "bf", "6/6")
