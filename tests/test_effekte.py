@@ -554,6 +554,22 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 347: Bedingungen
+code, g = setup([])
+q_ = mk_(g, 1, "Test Bedinger", "Creature — Human", "{U}", "", "bf", "2/2")
+h_ = mk_(g, 0, "Test Feind V347", "Creature — Orc", "{B}", "", "bf", "4/4")
+def bd_(c_, it_=None, **k_):
+    return M.ot_ev_cond(g, 1, q_, c_, {"player": 0, "it": it_ or q_, **k_})
+q_["cnt"] = 3
+ck(bd_("this creature has three or more +1/+1 counters on it") is True and bd_("it has no counters on it") is False, "Zahl der Marken")
+ck(bd_("its power is 6 or greater") is False and bd_("its power is 4 or greater") is True and bd_("that creature's power is less than this creature's power", h_) is True, "Stärke als Bedingung",
+   (bd_("its power is 6 or greater"), bd_("its power is 4 or greater"), bd_("that creature's power is less than this creature's power", h_)))
+ck(bd_("you cast it from your hand") is False, "nicht gewirkt")
+q_["wz"] = "hand"
+ck(bd_("you cast it from your hand") is True and bd_("you didn't cast it from your hand") is False, "aus der Hand gewirkt")
+ck(bd_("you control fewer creatures than each opponent") is False and bd_("an opponent controls more lands than you") is False, "Vergleich mit Gegnern")
+
+
 # ---- Version 346: freiwillige Kosten
 code, g = setup(["Swamp"] * 5)
 q_ = mk_(g, 1, "Test Zahler", "Creature — Human", "{U}", "", "bf", "2/2")
