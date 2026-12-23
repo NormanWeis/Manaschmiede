@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 297: Computer-Gegner rechnet rund viermal so schnell: Seine Suchmuster für Kartentexte bleiben im Speicher, statt bei jedem Zug neu übersetzt zu werden (Pythons Speicher fasst sonst nur 512 Muster, gebraucht werden rund 2000). Am Spielverhalten ändert sich nichts.
 Version 296: Computer-Gegner: Gegenzauber mit Zusatzwirkung (Absorb, Undermine, Thought Collapse, Didn't Say Please, Confirm Suspicions, Sinister Sabotage, Electrosiphon) – Leben, Lebensverlust, Mahlen und Hinweise werden mit ausgeführt; Zeilen wie Flashback, Cycling und Foretell stören nicht mehr (Fervent Denial, Neutralize, Saw It Coming); Fierce Guardianship wirkt er mit eigenem Commander ohne Manakosten.
 Version 295: Abschlussprüfung der Stufen 176–194: zwei Testrunden mit je 80 Partien. Einziger Befund: der Prüfer der Testpartien kannte Eile von Karten wie Alibou, Ancient Witness („Artifact creatures you control have haste“) nicht und meldete regelgerechte Angriffe als Verstoß; er wertet solche Fähigkeiten jetzt wie der Computer-Gegner (seit Version 253).
 Version 294: Effektsprache Stufe 194: Riveteers Confluence – „You may put a land card from your hand or graveyard onto the battlefield tapped“ (zuerst aus dem Friedhof, sonst von der Hand); Prismari Charm – „deals 1 damage to each of one or two targets“ (der Computer wählt ein Ziel).
@@ -566,7 +567,10 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "296"
+if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
+    re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
+
+APP_VERSION = "297"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7341,7 +7345,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 296)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 297)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8498,7 +8502,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='296';
+const PAGE_VERSION='297';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)

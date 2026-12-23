@@ -497,6 +497,15 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+# ---- Version 297: Suchmuster werden nicht ständig neu übersetzt
+import time
+code, g = setup([])
+tx_ = "Destroy target creature.\nYou gain 3 life."
+for _ in range(2):
+    M.ot_bot_fx_plan(g, 1, S_("Test Tempo"), tx_)
+n_ = len(re._cache)
+M.ot_bot_fx_plan(g, 1, S_("Test Tempo"), tx_)
+ck(re._MAXCACHE >= 8000 and len(re._cache) == n_ and n_ > 512, "Musterspeicher: alle Muster des Satzplaners passen hinein", n_)
 def mk_(g, seat, name, typ, mana, text, zone, pt=""):
     """Testkarte mit eigenem Kartentext (ohne Eintrag in der Test-Datenbank)."""
     g.setdefault("botx", {})[name] = {"type": typ, "text": text, "mana": mana, "pt": pt, "loy": ""}

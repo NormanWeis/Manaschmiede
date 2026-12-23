@@ -54,7 +54,7 @@ r = P("/api/playgroup", commander="Test Unknown Commander")
 ck(r.get("found") is False and not r.get("error"), "unbekannter Commander: keine Statistik, kein Fehler", r)
 r = P("/api/playgroup", commander="")
 ck(r.get("error"), "ohne Commander: Fehlermeldung", r)
-fake.shutdown()
+fake.shutdown(); fake.server_close()  # Anschluss schließen: Verbindung wird sofort abgelehnt statt 20 s zu warten
 r = P("/api/playgroup", commander="Test Gone Offline")
 ck(r.get("error") and "Playgroup" in r["error"], "ohne Verbindung: Hinweis statt Absturz", r)
 sys.exit(1 if ck.done() else 0)
