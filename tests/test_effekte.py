@@ -554,6 +554,26 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 341: Kontrolle und Anlegen
+code, g = setup([])
+q_ = mk_(g, 1, "Test Meisterdieb", "Creature — Human Rogue", "{U}", "", "bf", "2/2")
+i_ = mk_(g, 0, "Test Kleinod Y", "Artifact", "{4}", "", "bf")
+h_ = mk_(g, 0, "Test Feind Y", "Creature — Orc", "{B}", "", "bf", "5/5")
+s_1 = mk_(g, 1, "Test Klinge Y", "Artifact — Equipment", "{1}", "Equipped creature gets +1/+1.", "bf")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tu_("Gain control of target artifact for as long as you control this creature.")
+ck(i_["o"] == 1 and i_["id"] in Z(g, "bf") and i_["own"] == 0, "Artefakt übernommen")
+tu_("Attach this Equipment to target creature you control.", s_1)
+ck(s_1.get("att") == q_["id"], "Ausrüstung angelegt", s_1.get("att"))
+tu_("Gain control of target creature until end of turn. Untap it. It gains haste until end of turn.")
+ck(h_["o"] == 1 and h_.get("back") == 0 and M.ot_bot_has(g, h_, "Haste") and not M.ot_bot_has(g, q_, "Haste"), "Kreatur bis Zugende geliehen", (h_["o"], h_.get("back"), h_.get("eot")))
+with M.OT_LOCK:
+    M.ot_move(g, 1, q_, "bf", "gy")
+ck(i_["o"] == 0 and i_["id"] in g["seats"][0]["z"]["bf"], "Artefakt kehrt zurück, sobald der Dieb geht")
+
+
 # ---- Version 340: Schaden und Kampf
 code, g = setup([])
 q_ = mk_(g, 1, "Test Hitzkopf", "Creature — Giant", "{R}", "", "bf", "4/4")

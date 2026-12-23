@@ -1,3 +1,9 @@
+^(.+?) ist weg: (.+?) geht an (.+?) zurück\.$	<n> is gone: <n> goes back to <n>.
+^(.+?): (.+?) übernimmt (.+?) \(bis Zugende\)\.$	<n>: <n> gains control of <l> (until end of turn).
+^(.+?): (.+?) übernimmt (.+?) \(dauerhaft\)\.$	<n>: <n> gains control of <l> (permanently).
+^(.+?): (.+?) übernimmt (.+?) \(solange (.+?) liegt\)\.$	<n>: <n> gains control of <l> (as long as <n> stays).
+^(.+?): (.+?) erhält die Kontrolle über (.+?)\.$	<n>: <n> gains control of <n>.
+^(.+?): (.+?) an (.+?) angelegt\.$	<n>: <l> attached to <n>.
 ^(.+?): ([0-9-]+) Schaden an (.+?), nichts stirbt\.$	<n>: <z> damage to <l>, nothing dies.
 ^(.+?): (.+?) kämpft gegen (.+?) \(Regel 701\.14\)\.$	<n>: <n> fights <n> (rule 701.14).
 ^(.+?): (.+?) fügt (.+?) ([0-9-]+) Schaden zu\.$	<n>: <n> deals <n> <z> damage.
