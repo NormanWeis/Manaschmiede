@@ -1,3 +1,10 @@
+^(.+?): ⚡ (.+?): ([0-9-]+) Energiemarken\.$	<n>: ⚡ <n>: <z> energy counters.
+^⚡ (.+?): ([0-9-]+) Energiemarken\.$	⚡ <n>: <z> energy counters.
+^(.+?): ✪ (.+?): ([0-9-]+) Erfahrungsmarken\.$	<n>: ✪ <n>: <z> experience counters.
+^✪ (.+?): ([0-9-]+) Erfahrungsmarken\.$	✪ <n>: <z> experience counters.
+^(.+?): ☠ (.+?): ([0-9-]+) Giftmarken\.$	<n>: ☠ <n>: <z> poison counters.
+^Energie: ([0-9-]+)$	Energy: <z>
+^Erfahrung: ([0-9-]+)$	Experience: <z>
 ^(.+?): oberste Karte der Bibliothek von (.+?) ins Exil: (.+?)\.$	<n>: top card of <n>'s library exiled: <l>.
 ^(.+?): oberste Karten der Bibliothek von (.+?) ins Exil: (.+?)\.$	<n>: top cards of <n>'s library exiled: <l>.
 ^(.+?): (.+?) darf (.+?) aus dem Exil spielen \(bis Zugende\)\.$	<n>: <n> may play <l> from exile (until end of turn).

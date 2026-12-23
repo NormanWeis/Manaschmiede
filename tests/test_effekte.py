@@ -554,6 +554,25 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 339: Spielermarken
+code, g = setup([])
+q_ = mk_(g, 1, "Test Dynamo", "Artifact", "{2}", "", "bf")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tu_("You get {E}{E}{E}.")
+ck(g["seats"][1].get("energy") == 3, "drei Energie", g["seats"][1].get("energy"))
+hd_ = len(Z(g, "hand"))
+tu_("You may pay {E}{E}. If you do, draw a card.")
+ck(g["seats"][1]["energy"] == 1 and len(Z(g, "hand")) == hd_ + 1, "zwei Energie bezahlt und gezogen", g["seats"][1]["energy"])
+ck(not M.ot_bot_fx_plan(g, 1, q_, "You may pay {E}{E}. If you do, draw a card.", {"player": 0, "it": q_}), "zu wenig Energie: nichts")
+tu_("That player gets two poison counters.")
+tu_("You get an experience counter.")
+ck(g["seats"][0]["poison"] == 2 and g["seats"][1].get("exp") == 1, "Gift und Erfahrung", (g["seats"][0]["poison"], g["seats"][1].get("exp")))
+act(code, "energy", d=2)
+ck(M.OT[code]["seats"][0].get("energy") == 2, "Energie von Hand", M.OT[code]["seats"][0].get("energy"))
+
+
 # ---- Version 338: aus dem Exil und von der Hand
 code, g = setup(["Mountain"] * 4)
 q_ = mk_(g, 1, "Test Diebin", "Creature — Human Rogue", "{R}", "", "bf", "2/2")
