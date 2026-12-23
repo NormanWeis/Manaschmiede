@@ -1,3 +1,9 @@
+^(.+?): (.+?) kommt bis zum nächsten Endsegment aufs Spielfeld \(danach auf die Hand\)\.$	$1: $2 enters the battlefield until the next end step (then returns to hand).
+^(.+?): (.+?) kommt bis zum nächsten Endsegment aufs Spielfeld \(danach geopfert\)\.$	$1: $2 enters the battlefield until the next end step (then sacrificed).
+^(.+?): (.+?) ist enttappt und gereizt \(Regel 701\.15\)\.$	$1: $2 is untapped and goaded (rule 701.15).
+^(.+?): (.+?) sind enttappt und gereizt \(Regel 701\.15\)\.$	$1: $2 are untapped and goaded (rule 701.15).
+^(.+?): (.+?) hat nach diesem Kampf eine zusätzliche Kampfphase \(Regel 500\.8\)\.$	$1: $2 gets an additional combat phase after this combat (rule 500.8).
+^(.+?): Der Zug endet sofort\. Der Stapel ist im Exil, (.+?) wirft überzählige Handkarten ab \(Regel 724\.1\)\.$	$1: The turn ends immediately. The stack is exiled, $2 discards down to maximum hand size (rule 724.1).
 ^(.+?) von (.+?) regeneriert sich \(Fähigkeit von (.+?)\): getappt statt zerstört \(Regel 701\.19\)\.$	$1 from $2 regenerates (ability of $3): tapped instead of destroyed (rule 701.19).
 ^(.+?) von (.+?) regeneriert sich \((.+?) bezahlt\): getappt statt zerstört \(Regel 701\.19\)\.$	$1 from $2 regenerates ($3 paid): tapped instead of destroyed (rule 701.19).
 ^(.+?) von (.+?) regeneriert sich: getappt statt zerstört \(Regel 701\.19\)\.$	$1 from $2 regenerates: tapped instead of destroyed (rule 701.19).

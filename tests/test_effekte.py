@@ -554,6 +554,48 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 372: Zauber für den Kampf im Zug des Gegners
+def kampf372(name_, kost_, text_, gy_=(), hand_=(), staerke_=9, laender_=12):
+    code, g = setup(["Swamp", "Island", "Mountain", "Forest"] * (laender_ // 4))
+    g["active"] = 0
+    z_ = mk_(g, 1, name_, "Instant", kost_, text_, "hand")
+    ys_ = [mk_(g, 1, n_, "Creature — Giant", "{4}{B}", t_, zn_, "5/5") for zn_, l_ in (("gy", gy_), ("hand", hand_)) for n_, t_ in l_]
+    a_ = mk_(g, 0, "Test Angreifer 372", "Creature — Dragon", "{5}{R}", "", "bf", f"{staerke_}/{staerke_}")
+    n_ = len(g["log"])
+    act(code, "attack", target=1, atk=[{"id": a_["id"], "p": staerke_}])
+    return code, g, z_, ys_, a_, n_
+code, g, z_, ys_, a_, n0_ = kampf372("Test Wecken 372", "{X}{B}{B}", "Cast this spell only during combat on an opponent's turn.\nReturn X target creature cards from your graveyard to the battlefield. Sacrifice those creatures at the beginning of the next end step.", gy_=[("Test Toter A372", ""), ("Test Toter B372", "")])
+drive(g, code)
+tx_ = " | ".join(l_[2] for l_ in g["log"][n0_:])
+ck(z_["id"] in Z(g, "gy") and tx_.count("kommt bis zum nächsten Endsegment aufs Spielfeld") == 2, "Wake the Dead holt zwei Blocker", tx_[:500])
+act(code, "pass", force=True)
+ck(all(y_["id"] in Z(g, "gy") for y_ in ys_), "danach geopfert", [y_["id"] in Z(g, "bf") for y_ in ys_])
+code, g, z_, ys_, a_, n0_ = kampf372("Test Kessel 372", "{4}{B}{R}", "Cast this spell only during combat.\nReturn target creature card from your graveyard to the battlefield. That creature gains haste. Return it to your hand at the beginning of the next end step.\nYou may put a creature card from your hand onto the battlefield. That creature gains haste. Its controller sacrifices it at the beginning of the next end step.",
+    gy_=[("Test Toter C372", "")], hand_=[("Test Gast 372", "When this creature enters, you gain 3 life.")], staerke_=4 + 3)
+drive(g, code)
+ck(all(y_["id"] in Z(g, "bf") + Z(g, "gy") for y_ in ys_) and z_["id"] in Z(g, "gy"), "Cauldron Dance bringt beide ins Spiel", [l_[2] for l_ in g["log"][n0_:]][:8])
+lebt_ = ys_[0]["id"] in Z(g, "bf")
+act(code, "pass", force=True)
+ck((not lebt_ or ys_[0]["id"] in Z(g, "hand") + Z(g, "bf") + Z(g, "st")) and ys_[1]["id"] in Z(g, "gy"), "eine zurück auf die Hand, eine geopfert", (lebt_, [k_ for y_ in ys_ for k_ in ("hand", "gy", "bf", "ex") if y_["id"] in Z(g, k_)]))
+code, g, z_, ys_, a_, n0_ = kampf372("Test Koeder 372", "{2}{R}", "Cast this spell only during combat on an opponent's turn.\nPrevent all combat damage that would be dealt to you and planeswalkers you control this turn. Untap all attacking creatures and goad them. After this phase, there is an additional combat phase.", staerke_=12)
+l0_ = g["seats"][1]["life"]
+drive(g, code)
+ck(g["seats"][1]["life"] == l0_ and not a_["tap"] and a_.get("goad") == [1] and (g["seats"][0].get("xcombat") or {}).get("n") == 1, "Take the Bait: kein Schaden, gereizt, zweiter Kampf", (g["seats"][1]["life"] - l0_, a_["tap"], a_.get("goad")))
+code, g, z_, ys_, a_, n0_ = kampf372("Test Zeitstopp 372", "{4}{U}{U}", "End the turn.", staerke_=15)
+l0_, t0_ = g["seats"][1]["life"], g["tn"]
+drive(g, code)
+tx_ = " | ".join(l_[2] for l_ in g["log"][n0_:])
+ck("Der Zug endet sofort" in tx_ and g["tn"] > t0_ and g["seats"][1]["life"] == l0_, "Time Stop beendet den Zug, kein Kampfschaden", tx_[:500])
+code, g = setup(["Island"] * 6)
+g["active"] = 0
+z_ = mk_(g, 1, "Test Zeitstopp B372", "Instant", "{4}{U}{U}", "End the turn.", "hand")
+gr_ = mk_(g, 0, "Test Riesenzauber 372", "Sorcery", "{7}{G}", "You gain 1 life.", "hand")
+t0_ = g["tn"]
+act(code, "play", id=gr_["id"], pay=[])
+drive(g, code)
+ck(gr_["id"] in g["seats"][0]["z"]["ex"] and g["tn"] > t0_ and not g["stack"], "Time Stop gegen einen starken Zauber: ins Exil", ([k_ for k_, v_ in g["seats"][0]["z"].items() if gr_["id"] in v_], [l_[2] for l_ in g["log"][-6:]]))
+
+
 # ---- Version 371: Regeneration
 code, g = setup(["Swamp"] * 3)
 g["active"] = 0
