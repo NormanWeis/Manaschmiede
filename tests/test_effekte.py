@@ -521,6 +521,28 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 304: Maestro's Gift, Cabaretti Confluence, Will of the Temur
+code, g = setup([])
+b_ = new(g, 1, "Test Bear", "bf")
+plan_run(g, S_("Test Gift"), "Create a token that's a copy of target creature you control. That token gains haste until end of turn.")
+tk_ = [g["cards"][i_] for i_ in Z(g, "bf") if g["cards"][i_]["tok"]]
+ck(len(tk_) == 1 and tk_[0]["n"] == "Test Bear" and M.ot_bot_has(g, tk_[0], "Haste") and not tk_[0].get("exend"), "Maestro's Gift: Kopie mit Eile bleibt", g["log"][-1][2])
+code, g = setup([])
+b_ = new(g, 1, "Test Bear", "bf")
+plan_run(g, S_("Test Cabaretti"), "Create a token that's a copy of target creature you control. It gains haste. Sacrifice it at the beginning of the next end step.")
+ck(sum(1 for i_ in Z(g, "bf") if g["cards"][i_]["tok"]) == 1, "Cabaretti Confluence: Kopie im Spiel", g["log"][-1][2])
+with M.OT_LOCK:
+    M.ot_set_phase(g, "end")
+ck(sum(1 for i_ in Z(g, "bf") if g["cards"][i_]["tok"]) == 0 and b_["id"] in Z(g, "bf") and any("wird geopfert" in l_[2] for l_ in g["log"][-4:]),
+   "Cabaretti Confluence: Kopie wird zum Endsegment geopfert", [l_[2] for l_ in g["log"][-4:]])
+code, g = setup([])
+mk_(g, 0, "Test Relikt", "Artifact", "{6}", "{T}: Draw a card.", "bf"); mk_(g, 0, "Test Legende", "Legendary Creature — God", "{9}", "", "bf", "9/9")
+plan_run(g, S_("Test Temur"), "Create a token that's a copy of target permanent, except it's a 4/4 Dragon creature with flying in addition to its other types.")
+tk_ = [g["cards"][i_] for i_ in Z(g, "bf") if g["cards"][i_]["tok"]]
+ck(len(tk_) == 1 and tk_[0]["n"] == "Test Relikt (Dragon 4/4)" and M.ot_bot_pt(g, tk_[0]) == (4, 4) and M.ot_bot_has(g, tk_[0], "Flying") and "Artifact" in tk_[0]["t"],
+   "Will of the Temur: Artefakt-Kopie als Drache 4/4 mit Flugfähigkeit, keine Legende", (g["log"][-1][2], tk_))
+
+
 # ---- Version 303: Will of the Mardu, Will of the Sultai, Will of the Abzan
 code, g = setup([])
 for _ in range(3):

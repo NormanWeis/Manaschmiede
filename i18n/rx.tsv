@@ -1,3 +1,5 @@
+^Endsegment: der Spielstein (.+) von (.+) wird geopfert\.$	End step: $2 sacrifices the token $1.
+^(.+): (.+) erzeugt einen Spielstein als Kopie von (.+) \(Regel 707\.2\), er ist zusätzlich ein Drache 4/4 mit Flugfähigkeit\.$	$1: $2 creates a token that's a copy of $3 (rule 707.2), except it's also a 4/4 Dragon with flying.
 ^(.+): (.+) erzeugt (\d+) × Token Elf Warrior 1/1 \(überzähliger Schaden\)\.$	$1: $2 creates $3 × Elf Warrior 1/1 token (excess damage).
 ^(.+): (.+) fügt (.+) (\d+) Schaden zu\.$	$1: $2 deals $4 damage to $3.
 ^(.+) von (.+) geht vom Stapel zurück auf die Hand \(nicht aufgelöst\)\.$	$1 (cast by $2) returns from the stack to its owner's hand (not resolved).
