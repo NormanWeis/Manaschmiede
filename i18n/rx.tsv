@@ -1,3 +1,19 @@
+^(.+?) erkundet: (.+?) nimmt (.+?) auf die Hand \(Regel 701\.44\)\.$	<n> explores: <n> puts <n> into hand (rule 701.44).
+^(.+?) erkundet: (.+?) geht in den Friedhof, eine \+1/\+1-Marke \(Regel 701\.44\)\.$	<n> explores: <n> goes to the graveyard, a +1/+1 counter (rule 701.44).
+^(.+?) erkundet: (.+?) bleibt oben, eine \+1/\+1-Marke \(Regel 701\.44\)\.$	<n> explores: <n> stays on top, a +1/+1 counter (rule 701.44).
+^(.+?) konspiriert: (.+?) zieht ([0-9-]+) und wirft ([0-9-]+) ab, ([0-9-]+) \+1/\+1-Marke \(Regel 701\.50\)\.$	<n> connives: <n> draws <z> and discards <z>, <z> +1/+1 counter (rule 701.50).
+^(.+?) konspiriert: (.+?) zieht ([0-9-]+) und wirft ([0-9-]+) ab, ([0-9-]+) \+1/\+1-Marken \(Regel 701\.50\)\.$	<n> connives: <n> draws <z> and discards <z>, <z> +1/+1 counters (rule 701.50).
+^(.+?): (.+?) legt ([0-9-]+) Karte verdeckt als 2/2 ins Spiel \(Manifest\)\.$	<n>: <n> puts <z> card face down onto the battlefield as a 2/2 (manifest).
+^(.+?): (.+?) legt ([0-9-]+) Karten verdeckt als 2/2 ins Spiel \(Manifest\)\.$	<n>: <n> puts <z> cards face down onto the battlefield as 2/2s (manifest).
+^(.+?) von (.+?) ist verdächtig: Bedrohlich, kann nicht blocken \(Regel 701\.60\)\.$	<n> of <n> is suspected: menace, can't block (rule 701.60).
+^(.+?): (.+?) erzeugt einen Incubator mit ([0-9-]+) \+1/\+1-Marke \(Regel 701\.53\)\.$	<n>: <n> creates an Incubator with <z> +1/+1 counter (rule 701.53).
+^(.+?): (.+?) erzeugt einen Incubator mit ([0-9-]+) \+1/\+1-Marken \(Regel 701\.53\)\.$	<n>: <n> creates an Incubator with <z> +1/+1 counters (rule 701.53).
+^(.+?) zahlt \{2\} und verwandelt einen Incubator in ein Artefaktgeschöpf mit ([0-9-]+) \+1/\+1-Marke\.$	<n> pays {2} and transforms an Incubator into an artifact creature with <z> +1/+1 counter.
+^(.+?) zahlt \{2\} und verwandelt einen Incubator in ein Artefaktgeschöpf mit ([0-9-]+) \+1/\+1-Marken\.$	<n> pays {2} and transforms an Incubator into an artifact creature with <z> +1/+1 counters.
+^Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\): Ringträger ist (.+?) \(Regel 701\.54\)\.$	The Ring tempts <n> (level <z>): the Ring-bearer is <n> (rule 701.54).
+^Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\), aber es gibt keinen Ringträger \(Regel 701\.54\)\.$	The Ring tempts <n> (level <z>), but there is no Ring-bearer (rule 701.54).
+^Der Ring: (.+?) zieht eine Karte und wirft (.+?) ab\.$	The Ring: <n> draws a card and discards <n>.
+^Der Ring: (.+?) verliert 3 Leben, Leben ([0-9-]+)\.$	The Ring: <n> loses 3 life, life <z>.
 ^(.+?) ist weg: (.+?) geht an (.+?) zurück\.$	<n> is gone: <n> goes back to <n>.
 ^(.+?): (.+?) übernimmt (.+?) \(bis Zugende\)\.$	<n>: <n> gains control of <l> (until end of turn).
 ^(.+?): (.+?) übernimmt (.+?) \(dauerhaft\)\.$	<n>: <n> gains control of <l> (permanently).

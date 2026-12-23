@@ -554,6 +554,34 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 342: Schlüsselwortaktionen
+code, g = setup(["Swamp", "Swamp"])
+q_ = mk_(g, 1, "Test Kundschafter", "Creature — Merfolk Scout", "{U}", "", "bf", "1/1")
+h_ = mk_(g, 0, "Test Feind Z", "Creature — Orc", "{B}", "", "bf", "4/4")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+mk_(g, 1, "Test Riff Z", "Land", "", "", "lib")
+hd_ = len(Z(g, "hand"))
+tu_("This creature explores.")
+ck(len(Z(g, "hand")) == hd_ + 1 and not q_["cnt"], "Land erkundet: auf die Hand")
+mk_(g, 1, "Test Koloss Z", "Creature — Giant", "{1}{G}", "", "lib", "9/9")
+tu_("Each creature you control explores.")
+ck(q_["cnt"] == 1, "Nichtland erkundet: Marke", q_["cnt"])
+tu_("Suspect target creature an opponent controls.")
+ck(h_.get("susp") and M.ot_bot_has(g, h_, "Menace") and h_.get("noblk"), "verdächtigt")
+tu_("Manifest dread.")
+v_ = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["fd"]]
+ck(len(v_) == 1 and tuple(M.ot_bot_pt(g, v_[0])) == (2, 2), "Manifest dread: eine verdeckte 2/2", v_)
+tu_("The Ring tempts you.")
+ck(g["seats"][1].get("ring") == 1 and sum(bool(g["cards"][x].get("ringb")) for x in Z(g, "bf")) == 1, "Ringträger gewählt")
+tu_("Incubate 3.")
+with M.OT_LOCK:
+    M.ot_bot_incubator(g, 1)
+i_ = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"].startswith("Phyrexian")]
+ck(len(i_) == 1 and tuple(M.ot_bot_pt(g, i_[0])) == (3, 3), "Incubator verwandelt sich in eine 3/3", i_)
+
+
 # ---- Version 341: Kontrolle und Anlegen
 code, g = setup([])
 q_ = mk_(g, 1, "Test Meisterdieb", "Creature — Human Rogue", "{U}", "", "bf", "2/2")
