@@ -1,3 +1,10 @@
+^(.+?) von (.+?) regeneriert sich \(Fähigkeit von (.+?)\): getappt statt zerstört \(Regel 701\.19\)\.$	$1 from $2 regenerates (ability of $3): tapped instead of destroyed (rule 701.19).
+^(.+?) von (.+?) regeneriert sich \((.+?) bezahlt\): getappt statt zerstört \(Regel 701\.19\)\.$	$1 from $2 regenerates ($3 paid): tapped instead of destroyed (rule 701.19).
+^(.+?) von (.+?) regeneriert sich: getappt statt zerstört \(Regel 701\.19\)\.$	$1 from $2 regenerates: tapped instead of destroyed (rule 701.19).
+^(.+?): (.+?) hat bis Zugende einen Regenerationsschild \(Regel 701\.19\)\.$	$1: $2 has a regeneration shield until end of turn (rule 701.19).
+^(.+?): (.+?) hat keinen Regenerationsschild mehr\.$	$1: $2 no longer has a regeneration shield.
+^(.+?): (.+?) bekommt bis Zugende einen Regenerationsschild \(Regel 701\.19\)\.$	$1: $2 gets a regeneration shield until end of turn (rule 701.19).
+^(.+?): (.+?) bekommen bis Zugende einen Regenerationsschild \(Regel 701\.19\)\.$	$1: $2 get a regeneration shield until end of turn (rule 701.19).
 ^Fähigkeit ansagen: (.+?)$	Announce ability: $1
 ^Fähigkeit von (.+?) von (.+?) wurde neutralisiert\.$	Ability of $1 from $2 was countered.
 ^Fähigkeit von (.+?) von (.+?) wird aufgelöst\.$	Ability of $1 from $2 resolves.

@@ -554,6 +554,57 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 371: Regeneration
+code, g = setup(["Swamp"] * 3)
+g["active"] = 0
+sk_ = mk_(g, 1, "Test Skelett 371", "Creature — Skeleton", "{1}{B}", "{B}: Regenerate this creature.", "bf", "1/1")
+ba_ = mk_(g, 1, "Test Baer 371", "Creature — Bear", "{1}{G}", "", "bf", "2/2")
+act(code, "wipe", what=["creature"], act="destroy", src="Test Zorn 371")
+drive(g, code)
+ck(sk_["id"] in Z(g, "bf") and sk_["tap"] and ba_["id"] in Z(g, "gy"), "Massenentfernung: Skelett regeneriert sich und ist getappt", g["log"][-1])
+ck(sum(1 for x_ in Z(g, "bf") if g["cards"][x_]["n"] == "Swamp" and g["cards"][x_]["tap"]) == 1, "ein Sumpf bezahlt")
+g["botx"]["Test Verdammnis 371"] = {"type": "Sorcery", "text": "Destroy all creatures. They can't be regenerated.", "mana": "{2}{B}{B}", "pt": "", "loy": ""}
+act(code, "wipe", what=["creature"], act="destroy", src="Test Verdammnis 371")
+drive(g, code)
+ck(sk_["id"] in Z(g, "gy"), "„can't be regenerated“: Skelett stirbt")
+tr_ = mk_(g, 1, "Test Troll 371", "Creature — Troll", "{2}{G}", "", "bf", "3/3")
+an_ = mk_(g, 1, "Test Helfer 371", "Artifact", "{2}", "{1}, {T}: Regenerate target creature.", "bf")
+for x_ in Z(g, "bf"):
+    g["cards"][x_]["tap"] = False
+act(code, "target", id=tr_["id"], act="destroy", src="Test Mord 371")
+drive(g, code)
+ck(tr_["id"] in Z(g, "bf") and an_["tap"], "einzelnes Ziel: andere Karte regeneriert die Kreatur", g["log"][-1])
+with M.OT_LOCK:
+    ck([M.ot_regen_passt(g, an_, tr_, w_) for w_ in ("target creature", "target Troll", "target black or green creature", "target Zombie", "another target Troll", "this creature", "target creature with power 5 or greater")]
+       == [True, True, True, False, True, False, False], "Beschreibung des Ziels")
+    ck([M.ot_regen_text(t_) for t_ in ("Regenerate target creature.", "Choose one —\n• All creatures get -1/-1 until end of turn.\n• Destroy target enchantment.\n• Regenerate each creature you control.", "Draw a card.")]
+       == ["Target creature gains regeneration until end of turn.", "Creatures you control gain regeneration until end of turn.", "Draw a card."], "Zauber mit Regeneration", )
+# Mensch setzt den Schild selbst
+hu_ = mk_(g, 0, "Test Held 371", "Creature — Human", "{1}{W}", "", "bf", "2/2")
+act(code, "regen", id=hu_["id"])
+with M.OT_LOCK:
+    ck("Regeneration" in hu_["eot"]["kw"] and M.ot_regen(g, hu_) and hu_["tap"] and "Regeneration" not in hu_["eot"]["kw"] and not M.ot_regen(g, hu_), "Schild des Menschen gilt einmal")
+    hu_["tap"] = False
+    M.ot_trg_sentence
+    f_ = M.ot_bot_fx_plan(g, 1, an_, "Regenerate each creature you control.", {"ev_": True, "player": 1, "it": an_})
+    ck(bool(f_), "Auslöser „regenerate“ verstanden")
+    M.ot_bot_effect(g, 1, an_, "Regenerate each creature you control.", {"player": 1, "it": an_, "ev_": True})
+    ck("Regeneration" in (tr_.get("eot") or {}).get("kw", []), "Auslöser gibt den Schild", tr_.get("eot"))
+# Antwort auf Massenentfernung mit Golgari Charm
+code, g = setup(["Swamp", "Forest"])
+g["active"] = 0
+k1_ = mk_(g, 1, "Test Riese 371", "Creature — Giant", "{4}{G}", "", "bf", "5/5")
+ch_ = mk_(g, 1, "Test Amulett 371", "Instant", "{B}{G}", "Choose one —\n• All creatures get -1/-1 until end of turn.\n• Destroy target enchantment.\n• Regenerate each creature you control.", "hand")
+zo_ = mk_(g, 0, "Test Gericht 371", "Sorcery", "{3}{W}", "Destroy all creatures.", "hand")
+act(code, "play", id=zo_["id"], pay=[])
+drive(g, code)
+if zo_["id"] in g["stack"]:
+    act(code, "resolve", id=zo_["id"])
+act(code, "wipe", what=["creature"], act="destroy", src="Test Gericht 371")
+drive(g, code)
+ck(k1_["id"] in Z(g, "bf") and k1_["tap"] and ch_["id"] in Z(g, "gy"), "Antwort mit Golgari Charm: Riese bleibt", [l_[2] for l_ in g["log"][-6:]])
+
+
 # ---- Version 370: Fähigkeiten auf dem Stapel
 code, g = setup(["Island"] * 4)
 g["active"] = 0
