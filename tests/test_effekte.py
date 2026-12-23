@@ -521,6 +521,21 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 305: Crux of Fate (nur Drachen), Crisis of Conscience (alles außer Ländern und Spielsteinen)
+code, g = setup([])
+d_ = mk_(g, 0, "Test Drache", "Creature — Dragon", "{4}{R}{R}", "Flying", "bf", "6/6"); d2_ = mk_(g, 0, "Test Drache", "Creature — Dragon", "{4}{R}{R}", "Flying", "bf", "6/6")
+b_ = new(g, 0, "Test Bear", "bf")
+ck(M.ot_bot_wipe_parse("Destroy all Dragon creatures.") == (["ty_Dragon"], "destroy", False) and M.ot_wipe_hit(d_, ["ty_Dragon"], g) and not M.ot_wipe_hit(b_, ["ty_Dragon"], g),
+   "Crux of Fate: nur Drachen werden getroffen")
+cx_ = "Choose one —\n• Destroy all Dragon creatures.\n• Destroy all non-Dragon creatures."
+mb_ = new(g, 1, "Test Bear", "bf")
+ck((M.ot_fx_modal(g, 1, S_("Test Crux"), cx_) or [""])[0] == "Destroy all Dragon creatures.", "Crux of Fate: der Computer wählt den Modus, der den Gegner trifft")
+tk_ = new(g, 0, "Test Bear", "bf"); tk_["tok"] = True; ld_ = new(g, 0, "Plains", "bf")
+ck([M.ot_wipe_hit(x, ["nonland_nt"], g) for x in (d_, tk_, ld_)] == [True, False, False], "Crisis of Conscience: Spielsteine und Länder bleiben")
+ck(M.ot_bot_wipe_parse("Destroy all nonland, nontoken permanents.") == (["nonland_nt"], "destroy", False), "Crisis of Conscience: Modus wird verstanden")
+ck(M.ot_wipe_label("ty_Dragon") == "alle Kreaturen vom Typ Dragon" and M.ot_wipe_label("nonland_nt").startswith("alle bleibenden"), "Beschriftungen der neuen Massenentfernungen")
+
+
 # ---- Version 304: Maestro's Gift, Cabaretti Confluence, Will of the Temur
 code, g = setup([])
 b_ = new(g, 1, "Test Bear", "bf")
