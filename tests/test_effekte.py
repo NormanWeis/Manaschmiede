@@ -554,6 +554,29 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 344: Blinken, Kopieren, Zusatzkampf
+code, g = setup(["Island"] * 3)
+q_ = mk_(g, 1, "Test Blinzler", "Creature — Human Wizard", "{U}", "", "bf", "2/2")
+e_ = mk_(g, 1, "Test Ankömmling V344", "Creature — Elf", "{1}{G}", "When Test Ankömmling V344 enters, you gain 4 life.", "bf", "1/1")
+k_ = mk_(g, 1, "Test Klotz V344", "Creature — Golem", "{6}", "", "bf", "6/6")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+l_ = g["seats"][1]["life"]
+tu_("You may exile another target creature you control, then return that card to the battlefield under its owner's control.")
+ck(e_["id"] in Z(g, "bf") and e_["etb"] == g["tn"] and k_["etb"] != g["tn"], "Kreatur mit Betreten-Auslöser geblinzelt", (e_["etb"], g["tn"]))
+tu_("Exile target creature you control. Return that card to the battlefield under its owner's control at the beginning of the next end step.")
+ck(e_["id"] in Z(g, "ex") and any(r_["id"] == e_["id"] for r_ in g["returns"]), "Rückkehr im nächsten Endsegment vorgemerkt")
+z_ = mk_(g, 1, "Test Zauber V344", "Instant", "{U}", "You gain 3 life.", "gy")
+l_ = g["seats"][1]["life"]
+tu_("You may copy that spell. You may choose new targets for the copy.", None, it=z_)
+ck(g["seats"][1]["life"] == l_ + 3, "Spruch kopiert", g["seats"][1]["life"] - l_)
+g["active"] = 1
+q_["tap"] = True
+tu_("Untap all creatures you control. After this phase, there is an additional combat phase.")
+ck(not q_["tap"] and (g["seats"][1].get("xcombat") or {}).get("n") == 1, "zusätzliche Kampfphase", g["seats"][1].get("xcombat"))
+
+
 # ---- Version 343: Mitspieler-Sätze, zusammengesetzte Sätze, geopferte Angreifer
 code, g = setup([])
 q_ = mk_(g, 1, "Test Kor V343", "Creature — Human", "{R}", "Whenever Test Kor V343 attacks, you may sacrifice another creature. If you do, draw a card.", "bf", "4/4")

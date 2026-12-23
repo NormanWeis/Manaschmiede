@@ -1,3 +1,12 @@
+^(.+?): (.+?) geht ins Exil und kehrt sofort zurück\.$	<n>: <l> is exiled and returns right away.
+^(.+?): (.+?) gehen ins Exil und kehren sofort zurück\.$	<n>: <l> are exiled and return right away.
+^(.+?): (.+?) geht ins Exil und kehrt im nächsten Endsegment zurück\.$	<n>: <l> is exiled and returns at the next end step.
+^(.+?): (.+?) gehen ins Exil und kehren im nächsten Endsegment zurück\.$	<n>: <l> are exiled and return at the next end step.
+^(.+?): (.+?) kehrt auf die Hand zurück\.$	<n>: <l> returns to hand.
+^(.+?): (.+?) kehren auf die Hand zurück\.$	<n>: <l> return to hand.
+^(.+?): Nach dieser Phase folgt eine zusätzliche Kampfphase \(Regel 500\.8\)\.$	<n>: After this phase there is an additional combat phase (rule 500.8).
+^(.+?): (.+?) kopiert (.+?) \(Regel 707\.10\)\.$	<n>: <n> copies <n> (rule 707.10).
+^(.+?): Die Kopie von (.+?) hätte keinen Nutzen oder kein Ziel\.$	<n>: The copy of <n> would have no use or no target.
 ^Zu viele Auslöser in einer Kette: Der Tisch bricht hier ab \(Regel 732, Schleifen bitte absprechen\)\.$	Too many triggers in one chain: the table stops here (rule 732, please agree on loops).
 ^(.+?): Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\): Ringträger ist (.+?) \(Regel 701\.54\)\.$	<n>: The Ring tempts <n> (level <z>): the Ring-bearer is <n> (rule 701.54).
 ^(.+?): Der Ring führt (.+?) in Versuchung \(Stufe ([0-9-]+)\), aber es gibt keinen Ringträger \(Regel 701\.54\)\.$	<n>: The Ring tempts <n> (level <z>), but there is no Ring-bearer (rule 701.54).
