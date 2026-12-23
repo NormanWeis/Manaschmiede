@@ -521,6 +521,24 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 299: Gegenzauber als Modus (Cryptic Command, Dromar's Charm, Soul Manipulation, Silumgar's Command)
+cc_ = "Choose two —\n• Counter target spell.\n• Return target permanent to its owner's hand.\n• Tap all creatures your opponents control.\n• Draw a card."
+g, w_, c_, L_ = counter_(cc_)
+ck(w_["id"] in H(g, "gy") and any("wählt für Test Konter: Counter target spell. / " in x for x in L_) and c_["id"] in Z(g, "gy"),
+   "Cryptic Command: Gegenzauber und ein zweiter Modus, angesagt", L_[-6:])
+ck(len(Z(g, "hand")) == 1, "Cryptic Command: zweiter Modus zieht eine Karte", L_[-6:])
+dc_ = "Choose one —\n• You gain 5 life.\n• Counter target spell.\n• Target creature gets -2/-2 until end of turn."
+g, w_, c_, L_ = counter_(dc_)
+ck(w_["id"] in H(g, "gy") and g["seats"][1]["life"] == 40, "Dromar's Charm: nur der Gegenzauber-Modus", L_[-6:])
+sm_t = "Choose one or both —\n• Counter target creature spell.\n• Return target creature card from your graveyard to your hand."
+g, w_, c_, L_ = counter_(sm_t, pre=lambda g: new(g, 1, "Test Bear", "gy"))
+ck(w_["id"] in H(g, "gy") and any(g["cards"][x]["n"] == "Test Bear" for x in Z(g, "hand")), "Soul Manipulation: beide Modi", L_[-6:])
+g, w_, c_, L_ = counter_(sm_t, foe_t="Artifact", pre=lambda g: new(g, 1, "Test Bear", "gy"))
+ck(w_["id"] in H(g, "bf"), "Soul Manipulation: Artefakt lässt sich nicht neutralisieren", L_[-6:])
+g, w_, c_, L_ = counter_("Choose two —\n• Counter target noncreature spell.\n• Destroy target planeswalker.", foe_t="Artifact")
+ck(w_["id"] in H(g, "bf") and c_["id"] in Z(g, "hand"), "„Choose two“ ohne zweiten möglichen Modus: nicht wirkbar", L_[-6:])
+
+
 # ---- Version 298: Gegenzauber mit Grenzen (Disdainful Stroke, Drown in the Loch, Launch Mishap, Disallow, Deny the Witch)
 g, w_, c_, L_ = counter_("Counter target spell with mana value 4 or greater.")
 ck(w_["id"] in H(g, "gy"), "Disdainful Stroke: Manawert 5 wird neutralisiert", L_[-5:])

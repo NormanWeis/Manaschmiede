@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 299: Computer-Gegner: modale Sprüche mit Gegenzauber-Modus (Cryptic Command, Bant Charm, Dromar's Charm, Obscura Charm, Silumgar's Command, Quandrix Command, Soul Manipulation, Sublime Epiphany, Warping Wail) setzt er jetzt auch als Antwort auf einen Zauber ein; bei „Choose two“ oder „one or both“ wählt er nützliche weitere Modi dazu und sagt sie an (Regel 700.2a). Fehlt bei „Choose two“ ein zweiter möglicher Modus, wirkt er den Spruch nicht.
 Version 298: Computer-Gegner: Gegenzauber mit Grenzen – nach Manawert (Disdainful Stroke, Drown in the Loch), nur gegen Kreaturen und Planeswalker (Launch Mishap) sowie „spell, activated ability, or triggered ability“ (Disallow, Deny the Witch mit Lebensverlust je eigener Kreatur). Bei Zaubern mit {X} zählt das gewählte X mit.
 Version 297: Computer-Gegner rechnet rund viermal so schnell: Seine Suchmuster für Kartentexte bleiben im Speicher, statt bei jedem Zug neu übersetzt zu werden (Pythons Speicher fasst sonst nur 512 Muster, gebraucht werden rund 2000). Am Spielverhalten ändert sich nichts.
 Version 296: Computer-Gegner: Gegenzauber mit Zusatzwirkung (Absorb, Undermine, Thought Collapse, Didn't Say Please, Confirm Suspicions, Sinister Sabotage, Electrosiphon) – Leben, Lebensverlust, Mahlen und Hinweise werden mit ausgeführt; Zeilen wie Flashback, Cycling und Foretell stören nicht mehr (Fervent Denial, Neutralize, Saw It Coming); Fierce Guardianship wirkt er mit eigenem Commander ohne Manakosten.
@@ -571,7 +572,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "298"
+APP_VERSION = "299"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7346,7 +7347,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 298)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 299)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8503,7 +8504,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='298';
+const PAGE_VERSION='299';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -21443,6 +21444,8 @@ def ot_bot_fx_do_inner(g, i, a):
                 mx = cp_ and cp_["m"]
                 if cp_ and cp_["ctrl"]:  # Undermine, Thought Collapse (Version 296)
                     ot_counter_ctrl(g, i, c, k_, cp_["ctrl"])
+                for tx_ in b.get("then") or []:  # weitere Modi (Version 299)
+                    ot_bot_effect(g, i, c, tx_)
                 if cp_ and cp_["rest"]:  # Absorb, Confirm Suspicions, Sinister Sabotage (Version 296)
                     ot_bot_effect(g, i, c, cp_["rest"])
                 if mx and mx.group(2):  # Dismiss, Exclude: danach eine Karte ziehen
@@ -23424,6 +23427,31 @@ def ot_counter_parse(g, j, c, text):
     return out
 
 
+def ot_counter_modal(g, j, c, text):
+    """Modaler Spruch mit Gegenzauber-Modus (Version 299: Cryptic Command, Bant Charm, Dromar's Charm …) -> zerlegter Gegenzauber mit
+    "then" (Texte der weiteren gewählten Modi) und "log" oder None. Bei „Choose two“ braucht es einen zweiten nützlichen Modus."""
+    lines = [x.strip() for x in OT_FREE_RX.sub("", OT_OPTKW.sub("", text)).strip().split("\n") if x.strip()]
+    if not lines or not OT_MODAL_HEAD.match(lines[0]) or not all(x.startswith("•") for x in lines[1:]):
+        return None
+    w = OT_MODAL_HEAD.match(lines[0]).group(1).lower()
+    modes = [x.lstrip("•").strip() for x in lines[1:]]
+    k = next((i for i, m_ in enumerate(modes) if m_.startswith("Counter target") and ot_counter_parse(g, j, c, m_)), None)
+    if k is None:
+        return None
+    cp = ot_counter_parse(g, j, c, modes[k])
+    vals = sorted([(ot_fx_value(g, j, c, m_) or 0, -i) for i, m_ in enumerate(modes) if i != k], reverse=True) if w != "one" else []
+    good = [-i for v, i in vals if v > 0]
+    need = {"one": 0, "two": 1, "three": 2}.get(w)
+    if need is not None:
+        if len(good) < need:
+            return None
+        good = good[:need]
+    good = sorted(good)
+    cp["then"] = [modes[i] for i in good]
+    cp["log"] = " / ".join([modes[k]] + cp["then"])
+    return cp
+
+
 def ot_counter_fits(g, cp, tc):
     """Darf der zerlegte Gegenzauber cp auf den Zauber tc zielen? (Zauberart und Manawert, Regel 202.3)"""
     kind, typ = cp["kind"], ot_front(tc["t"])
@@ -23575,7 +23603,7 @@ def ot_bot_protect(g, j, p_):
 
 def ot_bot_reactive(g, j, c, text):
     """Hebt sich der Computer diesen Spontanzauber für den Zug des Gegners auf? (Gegenzauber, Schutz, Entfernung für Angreifer)"""
-    if ot_counter_parse(g, j, c, text) or OT_PROTECT_RX.fullmatch(text):
+    if ot_counter_parse(g, j, c, text) or OT_PROTECT_RX.fullmatch(text) or ot_counter_modal(g, j, c, text):
         return True
     return bool(re.search(r"(?i)(?:destroy|exile) (?:up to one )?target (?:attacking |attacking or blocking )?(?:creature|nonland permanent|permanent)\b"
                           r"|deals \w+ damage to target (?:attacking )?creature|put target attacking creature on the bottom", text)) and ot_bot_fx_plan(g, j, c, text) is not None
@@ -23610,7 +23638,7 @@ def ot_bot_counter(g, j, p_):
         return None
     typ = ot_front(tc["t"])
     for c, text in ot_bot_instants(g, j):
-        cp_ = ot_counter_parse(g, j, c, text)
+        cp_ = ot_counter_parse(g, j, c, text) or ot_counter_modal(g, j, c, text)
         if not cp_:
             continue
         if not ot_counter_fits(g, cp_, tc):
@@ -23621,6 +23649,8 @@ def ot_bot_counter(g, j, p_):
             continue
         tc["botcnt"] = True  # nur ein Gegenzauber je Karte
         c["botspell"] = {"kind": "counter", "target": tc["id"]}
+        if cp_.get("log"):  # Modi beim Wirken ansagen (Regel 601.2b, 700.2a)
+            c["botspell"].update(then=cp_["then"], modelog=f"{g['seats'][j]['name']} wählt für {c['n']}: {cp_['log']} (Regel 700.2a).")
         return ("play", dict({"id": c["id"], "pay": pay}, **({"zus": {"free": True}} if free else {})))
     return None
 
