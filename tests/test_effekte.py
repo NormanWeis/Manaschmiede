@@ -521,6 +521,27 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 309: Ever After, Ultimate Nullification (unter die Bibliothek)
+ev_ = "Return up to two target creature cards from your graveyard to the battlefield. Each of those creatures is a black Zombie in addition to its other colors and types. Put Test After on the bottom of its owner's library."
+code, g = setup(["Swamp"] * 6)
+new(g, 1, "Swamp", "lib")
+a_ = mk_(g, 1, "Test After", "Sorcery", "{4}{B}{B}", ev_, "hand")
+k_ = [mk_(g, 1, f"Test Toter {n_}", "Creature — Giant", "{5}{G}", "", "gy", "6/6") for n_ in (1, 2)]
+run(g, code)
+ck(all(x["id"] in Z(g, "bf") for x in k_), "Ever After: zwei Kreaturen kommen zurück", [l_[2] for l_ in g["log"][-6:]])
+ck(Z(g, "lib")[:1] == [a_["id"]], "Ever After: liegt unter der Bibliothek", [l_[2] for l_ in g["log"][-6:]])
+un_ = "As an additional cost to cast this spell, sacrifice a legendary creature.\nExile all creatures and graveyards. Put Test Null on the bottom of its owner's library."
+code, g = setup([])
+u_ = mk_(g, 1, "Test Null", "Sorcery", "{2}{B}{B}", un_, "hand")
+mk_(g, 1, "Test Bär", "Creature — Bear", "{1}{G}", "", "bf", "2/2")
+ck(M.ot_bot_zus(g, 1, u_, un_) is None, "Ultimate Nullification: ohne legendäre Kreatur nicht")
+le_ = mk_(g, 1, "Test Legende", "Legendary Creature — God", "{4}{G}", "", "bf", "4/4")
+ck(M.ot_bot_zus(g, 1, u_, un_) == {"sac": le_["id"]}, "Ultimate Nullification: legendäre Kreatur opfern")
+for x_ in range(4):
+    mk_(g, 0, f"Test Riese {x_}", "Creature — Giant", "{5}{G}", "", "bf", "6/6")
+ck(M.ot_bot_wipe_parse(M.ot_fx_counting(g, 1, u_, un_)) is not None or plan_run(g, u_, un_) is not None, "Ultimate Nullification: Wirkung wird verstanden")
+
+
 # ---- Version 308: Thunderherd Migration, New Blood (Zusatzkosten vorzeigen bzw. tappen), Transpose mit Rebound
 mt_ = "As an additional cost to cast this spell, reveal a Dinosaur card from your hand or pay {1}.\nSearch your library for a basic land card, put it onto the battlefield tapped, then shuffle."
 code, g = setup(["Forest"] * 2)

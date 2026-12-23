@@ -1,3 +1,4 @@
+^(.+) von (.+) wird aufgelöst und geht unter die Bibliothek\.$	$1 from $2 resolves and goes to the bottom of the library.
 ^(.+) zeigt (.+) von der Hand vor \(Zusatzkosten\)\.$	$1 reveals $2 from their hand (additional cost).
 ^(.+) tappt (.+) \(Zusatzkosten\)\.$	$1 taps $2 (additional cost).
 ^Zusatzkosten: eine passende andere Handkarte vorzeigen\.$	Additional cost: reveal another matching card from your hand.
