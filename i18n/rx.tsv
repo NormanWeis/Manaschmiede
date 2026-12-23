@@ -1,3 +1,7 @@
+^(.+) von (.+) geht vom Stapel zurück auf die Hand \(nicht aufgelöst\)\.$	$1 (cast by $2) returns from the stack to its owner's hand (not resolved).
+^(.+): (.+) schickt (.+) zurück auf die Hand\.$	$1: $2 returns $3 to its owner's hand.
+^(.+): (.+) mahlt (\d+) Karten: (.+)\.$	$1: $2 mills $3 cards: $4.
+^(.+): (.+) verliert (\d+) Leben \((-?\d+)\)\.$	$1: $2 loses $3 life ($4).
 ^(.+): (.+) holt (.+) aus dem Friedhof getappt ins Spiel\.$	$1: $2 puts $3 from the graveyard onto the battlefield tapped.
 ^(.+): (.+) legt (.+) getappt aufs Spielfeld \(aus dem Friedhof\)\.$	$1: $2 puts $3 onto the battlefield tapped (from the graveyard).
 ^(.+): (\d+) Kreaturen? mit Stärke (\d+) oder weniger (?:kann|können) in diesem Zug nicht blocken\.$	$1: $2 creature(s) with power $3 or less can't block this turn.

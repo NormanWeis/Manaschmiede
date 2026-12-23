@@ -521,6 +521,29 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 300: Abenteuer-Hälfte als Gegenzauber (Mesmeric Glare), Zauber zurück auf die Hand (Take It Back)
+def adv_counter(text, foe="{2}{G}", foe_text="Destroy all creatures."):
+    code, g = setup(["Island"] * 3)
+    g["active"] = 0
+    for _ in range(3):
+        new(g, 1, "Test Bear", "bf")
+    w_ = mk_(g, 0, "Test Ziel", "Sorcery", foe, foe_text, "hand")
+    c_ = mk_(g, 1, "Test Sprite // Test Glare", "Creature — Faerie // Instant — Adventure", "{U}{U} // {2}{U}", "Flying\n//\n" + text, "hand", "2/1")
+    act(code, "play", id=w_["id"], pay=[])
+    drive(g, code)
+    return g, w_, c_
+g, w_, c_ = adv_counter("Counter target spell with mana value 3 or less. (Then exile this card. You may cast the creature later from exile.)")
+ck(w_["id"] in H(g, "gy") and c_["id"] in Z(g, "ex") and sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Test Bear") == 3,
+   "Mesmeric Glare: Massenentfernung mit Manawert 3 neutralisiert, Karte im Exil", [x[2] for x in g["log"][-6:]])
+ck(M.ot_imp_ok(g, 1, c_), "Mesmeric Glare: Kreatur bleibt aus dem Exil spielbar", c_.get("imp"))
+g, w_, c_ = adv_counter("Return target spell to its owner's hand. (Then exile this card.)")
+ck(w_["id"] in H(g, "hand") and c_["id"] in Z(g, "ex") and sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Test Bear") == 3,
+   "Take It Back: Zauber geht auf die Hand zurück und wirkt nicht", [x[2] for x in g["log"][-6:]])
+fh_ = "Choose one —\n• Draw a card.\n• Return target spell or creature to its owner's hand.\n• Creatures you control get +1/+2 until end of turn."
+g, w_, c_, L_ = counter_(fh_)
+ck(w_["id"] in H(g, "hand") and c_["id"] in Z(g, "gy"), "Fatehold Charm: Zauber zurück auf die Hand", L_[-6:])
+
+
 # ---- Version 299: Gegenzauber als Modus (Cryptic Command, Dromar's Charm, Soul Manipulation, Silumgar's Command)
 cc_ = "Choose two —\n• Counter target spell.\n• Return target permanent to its owner's hand.\n• Tap all creatures your opponents control.\n• Draw a card."
 g, w_, c_, L_ = counter_(cc_)
