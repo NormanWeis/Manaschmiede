@@ -1,3 +1,4 @@
+^👑 (.+?) wird Monarch\.$	👑 <n> becomes the monarch.
 ^(.+?): Bedingung nicht erfüllt oder freiwillige Kosten nicht bezahlt, keine Wirkung\.$	$1: condition not met or optional cost not paid, no effect.
 ^(.+?): (.+?) bekommt ([0-9-]+) \+1/\+1-Marke \((.+?)\)\.$	$1: $2 gets $3 +1/+1 counter ($4).
 ^(.+?): (.+?) bekommt ([0-9-]+) \+1/\+1-Marken \((.+?)\)\.$	$1: $2 gets $3 +1/+1 counters ($4).

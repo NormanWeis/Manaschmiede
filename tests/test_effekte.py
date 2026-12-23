@@ -554,6 +554,33 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 329: Monarch, Ausscheiden, Ziele, Mühlen, Exil, Länder, Spielsteine
+code, g = setup([])
+L_ = lambda n_, t_: mk_(g, 1, n_, "Enchantment", "{B}", t_, "bf")
+L_("Test Hof Q", "Whenever you become the monarch, you gain 1 life.")
+L_("Test Mühle Q", "Whenever one or more nonland cards are milled, you gain 2 life.")
+L_("Test Spross Q", "Whenever an opponent plays a land, you gain 4 life.")
+L_("Test Tokenfest", "Whenever you create a token, you gain 8 life.")
+L_("Test Wächter Q", "Whenever a creature you control becomes the target of a spell or ability an opponent controls, you gain 16 life.")
+L_("Test Hinterlist", "Whenever you scry, you gain 32 life.")
+L_("Test Seelenhirt", "Whenever a creature is exiled from the battlefield, you gain 64 life.")
+def dl_(fn):
+    a_ = g["seats"][1]["life"]
+    ev_(g, code, fn)
+    return g["seats"][1]["life"] - a_
+ck(dl_(lambda: M.ot_monarch_set(g, 1)) == 1, "wird Monarch")
+ls_ = [new(g, 0, "Test Bear", "lib") for _ in range(3)]
+ck(dl_(lambda: [M.ot_move(g, 0, x_, "lib", "gy") for x_ in ls_]) == 2, "drei Karten gemühlt: einmal")
+la_ = new(g, 0, "Forest", "hand")
+ck(dl_(lambda: M.ot_move(g, 0, la_, "hand", "bf")) == 4, "Gegner spielt ein Land")
+ck(dl_(lambda: M.ot_make_token(g, 1, "Goblin 1/1", "Token Creature — Goblin", "1/1", "R", "", 2)) == 16, "zwei Spielsteine: zweimal")
+b_ = new(g, 1, "Test Bear", "bf")
+ck(dl_(lambda: M.ot_act_target(g, 0, b_["id"], "other", "Test", "Test")) == 16, "Kreatur wird Ziel eines Gegners")
+new(g, 1, "Test Bear", "lib")
+ck(dl_(lambda: M.ot_bot_scry(g, 1, 1, "Test")) == 32, "Hellsicht")
+ck(dl_(lambda: M.ot_move(g, 1, b_, "bf", "ex")) == 64, "Kreatur geht ins Exil")
+
+
 # ---- Version 328: Opfern, Marken, Enttappen als Ereignisse
 code, g = setup([])
 p_ = mk_(g, 1, "Test Korvold", "Creature — Dragon", "{B}", "Whenever you sacrifice another permanent, draw a card.", "bf", "4/4")
