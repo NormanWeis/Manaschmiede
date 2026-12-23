@@ -1,3 +1,16 @@
+^(.+?): (.+?) wird enttappt\.$	<n>: <l> untaps.
+^(.+?): (.+?) werden enttappt\.$	<n>: <l> untap.
+^(.+?): (.+?) wird getappt\.$	<n>: <l> is tapped.
+^(.+?): (.+?) werden getappt\.$	<n>: <l> are tapped.
+^(.+?): (.+?) ist gereizt \(Regel 701\.15\)\.$	<n>: <l> is goaded (rule 701.15).
+^(.+?): (.+?) sind gereizt \(Regel 701\.15\)\.$	<n>: <l> are goaded (rule 701.15).
+^(.+?): (.+?) enttappt beim nächsten Mal nicht\.$	<n>: <l> doesn't untap next time.
+^(.+?): (.+?) enttappen beim nächsten Mal nicht\.$	<n>: <l> don't untap next time.
+^(.+?): (.+?) phast aus \(Regel 702\.26\)\.$	<n>: <l> phases out (rule 702.26).
+^(.+?): (.+?) phasen aus \(Regel 702\.26\)\.$	<n>: <l> phase out (rule 702.26).
+^(.+?): (.+?) – zerstört\.$	<n>: <n> – destroyed.
+^(.+?): (.+?) – ins Exil\.$	<n>: <n> – exiled.
+^(.+?): (.+?) – auf die Hand zurück\.$	<n>: <n> – returned to hand.
 ^(.+?) von (.+?) hat Widerstandskraft 0 und stirbt \(Regel 704\.5f\)\.$	<n> of <n> has toughness 0 and dies (rule 704.5f).
 ^(.+?): Stärke und Widerstandskraft von (.+?) verdoppelt bis Zugende\.$	<n>: power and toughness of <l> doubled until end of turn.
 ^(.+?): Stärke von (.+?) verdoppelt bis Zugende\.$	<n>: power of <l> doubled until end of turn.

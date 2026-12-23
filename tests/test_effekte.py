@@ -554,6 +554,31 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 331: Gruppen tappen, zerstören, reizen, phasen
+code, g = setup([])
+q_ = mk_(g, 1, "Test Zauberin", "Creature — Human Wizard", "{U}", "", "bf", "2/2")
+b_ = mk_(g, 1, "Test Samurai", "Creature — Human Samurai", "{R}", "", "bf", "3/3")
+h_ = mk_(g, 0, "Test Feind R", "Creature — Orc", "{B}", "", "bf", "1/1")
+x_ = mk_(g, 0, "Test Riese R", "Creature — Giant", "{B}", "", "bf", "4/4")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tu_("Tap up to two target creatures.")
+ck(h_["tap"] and x_["tap"] and not b_["tap"], "zwei gegnerische Kreaturen getappt")
+tu_("Those creatures don't untap during their controller's next untap step.", grp_ids=[h_["id"], x_["id"]])
+ck(h_.get("nountap") and x_.get("nountap"), "bleiben getappt")
+b_["tap"] = q_["tap"] = True
+tu_("Untap it and all Samurai you control.") if False else tu_("Untap all Samurai you control.")
+ck(not b_["tap"] and q_["tap"], "nur Samurai enttappt")
+tu_("Goad each creature that player controls.")
+ck(h_.get("goad") == [1] and x_.get("goad") == [1], "alle Kreaturen des Spielers gereizt", (h_.get("goad"), x_.get("goad")))
+tu_("Destroy all tapped creatures your opponents control.")
+td_ = [g["seats"][1].get("bot_todo") or {}] + [p_ for p_ in g["prompts"] if p_["kind"] == "target"]
+ck({h_["id"], x_["id"]} <= set(re.findall(r"[0-9]+", str(td_))), "getappte Kreaturen der Gegner werden zerstört", td_)
+tu_("This creature phases out.")
+ck(q_.get("phased") and q_["id"] in Z(g, "ex"), "phast aus")
+
+
 # ---- Version 330: Gruppen und Ziele verstärken
 code, g = setup([])
 q_ = mk_(g, 1, "Test Feldherr", "Creature — Human Warrior", "{R}", "", "bf", "2/2")
