@@ -497,6 +497,48 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
+def mk_(g, seat, name, typ, mana, text, zone, pt=""):
+    """Testkarte mit eigenem Kartentext (ohne Eintrag in der Test-Datenbank)."""
+    g.setdefault("botx", {})[name] = {"type": typ, "text": text, "mana": mana, "pt": pt, "loy": ""}
+    cid = M.ot_newcard(g, seat, {"name": name, "type": typ, "mana": mana}, etb=g["tn"] - 1)
+    g["seats"][seat]["z"][zone].append(cid)
+    return g["cards"][cid]
+
+
+def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beast", mana="{1}{U}{U}", pre=None):
+    """Der Mensch wirkt einen Zauber, der Computer hält einen Gegenzauber mit diesem Text -> (Tisch, Zauber, Gegenzauber, neue Logzeilen)."""
+    code, g = setup(list(lands))
+    g["active"] = 0
+    w_ = mk_(g, 0, "Test Ziel", foe_t, foe, "", "hand", "5/5")
+    c_ = mk_(g, 1, "Test Konter", "Instant", mana, text, "hand")
+    if pre:
+        pre(g)
+    n0_ = len(g["log"])
+    act(code, "play", id=w_["id"], pay=[])
+    drive(g, code)
+    return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
+
+
+# ---- Version 296: Gegenzauber mit Zusatzwirkung (Absorb, Undermine, Thought Collapse, Confirm Suspicions, Saw It Coming, Fierce Guardianship)
+g, w_, c_, L_ = counter_("Counter target spell. You gain 3 life.")
+ck(w_["id"] in H(g, "gy") and any("neutralisiert Test Ziel" in x for x in L_) and g["seats"][1]["life"] == 43, "Absorb: neutralisiert und 3 Leben", L_[-5:])
+g, w_, c_, L_ = counter_("Counter target spell. Its controller loses 3 life.")
+ck(w_["id"] in H(g, "gy") and g["seats"][0]["life"] == 37, "Undermine: Beherrscher verliert 3 Leben", L_[-5:])
+g, w_, c_, L_ = counter_("Counter target spell. Its controller mills three cards.")
+ck(w_["id"] in H(g, "gy") and len(H(g, "gy")) == 4, "Thought Collapse: Beherrscher mahlt drei Karten", L_[-5:])
+g, w_, c_, L_ = counter_("Counter target spell.\nInvestigate three times.")
+ck(sum(1 for x in Z(g, "bf") if g["cards"][x]["tok"]) == 3, "Confirm Suspicions: drei Hinweise", L_[-5:])
+g, w_, c_, L_ = counter_("Counter target spell.\nForetell {1}{U}")
+ck(w_["id"] in H(g, "gy"), "Saw It Coming: Foretell-Zeile stört nicht", L_[-5:])
+g, w_, c_, L_ = counter_("Counter target spell. You win the lottery.")
+ck(c_["id"] in Z(g, "hand") and w_["id"] in H(g, "bf"), "unbekannter Zusatz: der Computer rät nicht", L_[-5:])
+fg_ = "If you control a commander, you may cast this spell without paying its mana cost.\nCounter target noncreature spell."
+def cmd_(g):
+    b_ = new(g, 1, "Test Bear", "bf"); b_["cmd"] = True
+g, w_, c_, L_ = counter_(fg_, lands=(), foe_t="Enchantment", pre=cmd_)
+ck(w_["id"] in H(g, "gy") and c_["id"] in Z(g, "gy"), "Fierce Guardianship: mit Commander ohne Manakosten", L_[-5:])
+g, w_, c_, L_ = counter_(fg_, lands=(), foe_t="Enchantment")
+ck(w_["id"] in H(g, "bf") and c_["id"] in Z(g, "hand"), "Fierce Guardianship: ohne Commander und ohne Mana nicht", L_[-5:])
 # ---- Version 294: Riveteers Confluence – Land aus dem Friedhof getappt; Prismari Charm – 1 Schaden
 code, g = setup([])
 ld_ = new(g, 1, "Test Shockland", "gy")

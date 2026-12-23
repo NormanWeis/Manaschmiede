@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 296: Computer-Gegner: Gegenzauber mit Zusatzwirkung (Absorb, Undermine, Thought Collapse, Didn't Say Please, Confirm Suspicions, Sinister Sabotage, Electrosiphon) – Leben, Lebensverlust, Mahlen und Hinweise werden mit ausgeführt; Zeilen wie Flashback, Cycling und Foretell stören nicht mehr (Fervent Denial, Neutralize, Saw It Coming); Fierce Guardianship wirkt er mit eigenem Commander ohne Manakosten.
 Version 295: Abschlussprüfung der Stufen 176–194: zwei Testrunden mit je 80 Partien. Einziger Befund: der Prüfer der Testpartien kannte Eile von Karten wie Alibou, Ancient Witness („Artifact creatures you control have haste“) nicht und meldete regelgerechte Angriffe als Verstoß; er wertet solche Fähigkeiten jetzt wie der Computer-Gegner (seit Version 253).
 Version 294: Effektsprache Stufe 194: Riveteers Confluence – „You may put a land card from your hand or graveyard onto the battlefield tapped“ (zuerst aus dem Friedhof, sonst von der Hand); Prismari Charm – „deals 1 damage to each of one or two targets“ (der Computer wählt ein Ziel).
 Version 293: Effektsprache Stufe 193: Obscura Charm – „Return target multicolored permanent card with mana value 3 or less from your graveyard to the battlefield tapped“: der Computer holt die beste mehrfarbige bleibende Karte zurück (getappt); einfarbige Karten zählen nicht.
@@ -565,7 +566,7 @@ import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-APP_VERSION = "295"
+APP_VERSION = "296"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7340,7 +7341,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 295)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 296)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8497,7 +8498,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='295';
+const PAGE_VERSION='296';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14567,7 +14568,7 @@ OT_NOFX_RX = re.compile(r"(?m)^(?:Devoid|Reinforce \d+—[^\n]*|Harmonize [^\n]*
                         r"\s*(?:It|They|That creature) can't be regenerated(?: this turn)?\.|\s*A creature dealt damage this way can't be regenerated this turn\.")
 OT_OPTKW = re.compile(r"(?m)^(?:Flashback|Cycling|Buyback|Retrace|Jump-start|Escape|Delve|Convoke|Improvise|Splice onto \w+|"
                       r"Kicker|Overload|Foretell|Split second|Storm|Rebound|Cascade|Demonstrate|Casualty|Cipher|Changeling|Undaunted|Gift|"
-                      r"Replicate|Fuse|Spectacle|Madness|Suspend|Miracle|Surge|Prowl|Entwine|Bargain|Plot|Affinity for \w+|(?:Basic )?\w*cycling)(?![\w'’])[^\n]*$")
+                      r"Replicate|Fuse|Spectacle|Madness|Suspend|Miracle|Surge|Prowl|Entwine|Transmute|Bargain|Plot|Affinity for \w+|(?:Basic )?\w*cycling)(?![\w'’])[^\n]*$")
 # Version 161: „Storm's Wrath deals …“ ist kein Schlüsselwort „Storm“ (kein Apostroph nach dem Wort)
 
 
@@ -14934,6 +14935,8 @@ def ot_fx_counting(g, j, c, text):
     text = re.sub(r"(?i)\bThose creatures gain (\w+) until end of turn\.",  # Inspiring Call: die eben gezählten Kreaturen
                   lambda m_: f"Each creature you control with a +1/+1 counter on it gains {m_.group(1)} until end of turn."
                   if re.search(r"for each creature you control with a \+1/\+1 counter on it", text, re.I) else m_.group(0), text)
+    # ---- Version 296: Confirm Suspicions, Follow Him (mehrfach ermitteln = Hinweis-Spielsteine)
+    text = re.sub(r"\bInvestigate (twice|(\w+) times)\.", lambda m_: "Create %s Clue tokens." % ("two" if m_.group(1).lower() == "twice" else m_.group(2)), text)
     # ---- Version 294: Riveteers Confluence, Prismari Charm
     text = re.sub(r"(?i)\bYou may put a land card from your hand or graveyard onto the battlefield tapped\.", "Put a land card from your hand or graveyard onto the battlefield tapped.", text)
     text = re.sub(r"(?i)\b([A-Z][^.\n]*?) deals 1 damage to each of one or two targets\.", r"\1 deals 1 damage to any target.", text)
@@ -21431,7 +21434,12 @@ def ot_bot_fx_do_inner(g, i, a):
                 ot_touch(g, f"{nm}: {c['n']} neutralisiert {g['cards'][t_]['n']}.", i)
                 k_ = g["cards"][t_]["o"]
                 ot_resolve(g, t_, "counter")
-                mx = re.fullmatch(OT_COUNTER_RX, ot_counter_norm(re.sub(r"\s*\([^)]*\)", "", text).strip()))
+                cp_ = ot_counter_parse(g, i, c, re.sub(r"\s*\([^)]*\)", "", text).strip())
+                mx = cp_ and cp_["m"]
+                if cp_ and cp_["ctrl"]:  # Undermine, Thought Collapse (Version 296)
+                    ot_counter_ctrl(g, i, c, k_, cp_["ctrl"])
+                if cp_ and cp_["rest"]:  # Absorb, Confirm Suspicions, Sinister Sabotage (Version 296)
+                    ot_bot_effect(g, i, c, cp_["rest"])
                 if mx and mx.group(2):  # Dismiss, Exclude: danach eine Karte ziehen
                     ot_bot_effect(g, i, c, mx.group(2))
                 if mx and mx.group(3):  # Swan Song, An Offer You Can't Refuse
@@ -23346,6 +23354,9 @@ def ot_bot_blocks(g, j, p_):
     return pairs
 
 
+OT_COUNTER_HEAD = r"Counter target (spell|noncreature spell|creature spell|instant or sorcery spell|instant spell|sorcery spell)\.(?=\s|$)"
+
+
 def ot_counter_norm(text):
     """Version 188: Gegenzauber-Texte auf die bekannte Form bringen (Counterflux, Long River's Pull).
     Der Computer neutralisiert nur fremde Zauber, verspricht kein Geschenk und nutzt kein Overload."""
@@ -23370,6 +23381,46 @@ OT_COUNTER_RX = (r"Counter target (spell|noncreature spell|creature spell|instan
                  r"(?:\s+Its controller creates (a 2/2 blue Bird creature token with flying|two Treasure tokens|a Treasure token)\.)?"
                  r"(?:\s+(Its controller may draw up to two cards at the beginning of the next turn's upkeep\.\s+"
                  r"You draw a card at the beginning of the next turn's upkeep\.))?")
+
+
+def ot_counter_parse(g, j, c, text):
+    """Gegenzauber-Text zerlegen (Version 296) -> {"kind", "m" (alte Form), "ctrl" (Folgen für den Beherrscher), "rest" (Text für den Computer)} oder None.
+    Freiwillige Zusatzwege (Flashback, Cycling, Foretell …) zählen nicht; unbekannter Zusatztext: None (nicht raten)."""
+    text = OT_FREE_RX.sub("", OT_OPTKW.sub("", ot_counter_norm(text))).strip()
+    text = re.sub(r"\s*\n\s*", " ", text)
+    m = re.fullmatch(OT_COUNTER_RX, text)
+    if m:
+        return {"kind": m.group(1), "m": m, "ctrl": [], "rest": ""}
+    m = re.match(OT_COUNTER_HEAD, text)
+    if not m:
+        return None
+    out, rest = {"kind": m.group(1), "m": None, "ctrl": [], "rest": ""}, text[m.end():].strip()
+    while True:
+        x = re.match(r"Its controller (mills|loses) (\w+) (?:cards?|life)\.\s*", rest)
+        n = (int(x.group(2)) if x.group(2).isdigit() else OT_NUM.get(x.group(2).lower())) if x else None
+        if not n:
+            break
+        out["ctrl"].append((x.group(1), n))
+        rest = rest[x.end():]
+    rest = re.sub(r"\s*You get an amount of \{E\} equal to its mana value\.", "", rest).strip()  # Electrosiphon: Energie verfolgt der Tisch nicht
+    if rest and ot_bot_fx_plan(g, j, c, rest) is None:
+        return None
+    out["rest"] = rest
+    return out
+
+
+def ot_counter_ctrl(g, i, c, k, ctrl):
+    """Folgen eines Gegenzaubers für den Beherrscher k des neutralisierten Zaubers: Karten mahlen, Leben verlieren (Version 296)."""
+    y, z = g["seats"][k], g["seats"][k]["z"]
+    for what, n in ctrl:
+        if what == "mills":
+            got = z["lib"][-n:][::-1]  # oben = Listenende
+            for x in got:
+                ot_move(g, k, g["cards"][x], "lib", "gy")
+            ot_touch(g, f"{c['n']}: {y['name']} mahlt {len(got)} Karten: {', '.join(g['cards'][x]['n'] for x in got) or 'keine'}.", i)
+        else:
+            ot_lose(y, n)
+            ot_touch(g, f"{c['n']}: {y['name']} verliert {n} Leben ({y['life']}).", i)
 
 
 def ot_make_token(g, k, name, typ, pt="", col="", text="", n=1, tapped=False):
@@ -23490,7 +23541,7 @@ def ot_bot_protect(g, j, p_):
 
 def ot_bot_reactive(g, j, c, text):
     """Hebt sich der Computer diesen Spontanzauber für den Zug des Gegners auf? (Gegenzauber, Schutz, Entfernung für Angreifer)"""
-    if re.fullmatch(OT_COUNTER_RX, text) or OT_PROTECT_RX.fullmatch(text):
+    if ot_counter_parse(g, j, c, text) or OT_PROTECT_RX.fullmatch(text):
         return True
     return bool(re.search(r"(?i)(?:destroy|exile) (?:up to one )?target (?:attacking |attacking or blocking )?(?:creature|nonland permanent|permanent)\b"
                           r"|deals \w+ damage to target (?:attacking )?creature|put target attacking creature on the bottom", text)) and ot_bot_fx_plan(g, j, c, text) is not None
@@ -23525,22 +23576,23 @@ def ot_bot_counter(g, j, p_):
         return None
     typ = ot_front(tc["t"])
     for c, text in ot_bot_instants(g, j):
-        m = re.fullmatch(OT_COUNTER_RX, text)
-        if not m:
+        cp_ = ot_counter_parse(g, j, c, text)
+        if not cp_:
             continue
-        kind = m.group(1)
+        kind = cp_["kind"]
         if (kind == "creature spell" and "Creature" not in typ) or (kind == "noncreature spell" and "Creature" in typ) \
                 or (kind == "instant or sorcery spell" and not otspell_type(typ)) or (kind == "instant spell" and "Instant" not in typ) \
                 or (kind == "sorcery spell" and "Sorcery" not in typ) \
                 or (kind == "enchantment, instant, or sorcery spell" and not (otspell_type(typ) or "Enchantment" in typ)) \
                 or (kind == "artifact or enchantment spell" and not ("Artifact" in typ or "Enchantment" in typ)):
             continue
-        pay = ot_bot_pay(g, j, ot_front(c["m"]), -ot_cost_less(g, j, c), skip=c["id"])
+        free = bool(OT_FREE_RX.search(text)) and ot_has_cmd(g, j)  # Fierce Guardianship (Version 296): mit eigenem Commander ohne Manakosten
+        pay = [] if free else ot_bot_pay(g, j, ot_front(c["m"]), -ot_cost_less(g, j, c), skip=c["id"])
         if pay is None:
             continue
         tc["botcnt"] = True  # nur ein Gegenzauber je Karte
         c["botspell"] = {"kind": "counter", "target": tc["id"]}
-        return ("play", {"id": c["id"], "pay": pay})
+        return ("play", dict({"id": c["id"], "pay": pay}, **({"zus": {"free": True}} if free else {})))
     return None
 
 
