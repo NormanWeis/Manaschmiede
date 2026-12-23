@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 303: Effektsprache Stufe 197: Will of the Mardu (Krieger nach der größten Kreaturenzahl eines Spielers), Will of the Sultai (mahlen und alle Länder aus dem Friedhof; +1/+1-Marken je Land und Trampelschaden auf dieselbe Kreatur), Will of the Abzan (Gegner opfern ihre stärkste Kreatur und verlieren 3 Leben). Mit eigenem Commander im Spiel wählt der Computer beide Modi.
 Version 302: Effektsprache Stufe 196: „Target creature you control deals damage equal to its power … Create a number of 1/1 green Elf Warrior creature tokens equal to the amount of excess damage“ (Windswift Slice) und „gets +1/+0 until end of turn. It deals damage equal to its power to target creature or planeswalker“ (Brokers Charm); nur, wenn der Schaden das Ziel tötet.
 Version 301: Effektsprache Stufe 195: „Draw cards equal to the number of cards in target opponent's hand“ (Recurring Insight: Gegner mit den meisten Handkarten) und „… equal to the greatest mana value among historic permanents / permanents you control“ (Traverse Eternity, Will of the Temur).
 Version 300: Computer-Gegner: Gegenzauber auf der Abenteuer-Hälfte einer Kreatur (Hypnotic Sprite // Mesmeric Glare) wirkt er als Antwort; die Karte geht ins Exil und die Kreatur bleibt spielbar (Regel 715). „Return target spell to its owner's hand“ (Take It Back, Fatehold Charm) nimmt einen Zauber vom Stapel zurück auf die Hand, ohne ihn aufzulösen.
@@ -575,7 +576,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "302"
+APP_VERSION = "303"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7350,7 +7351,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 302)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 303)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8507,7 +8508,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='302';
+const PAGE_VERSION='303';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14948,6 +14949,17 @@ def ot_fx_counting(g, j, c, text):
     text = re.sub(r"(?i)\bThose creatures gain (\w+) until end of turn\.",  # Inspiring Call: die eben gezählten Kreaturen
                   lambda m_: f"Each creature you control with a +1/+1 counter on it gains {m_.group(1)} until end of turn."
                   if re.search(r"for each creature you control with a \+1/\+1 counter on it", text, re.I) else m_.group(0), text)
+    # ---- Version 303: Will of the Mardu / Sultai / Abzan (Modi der „Will of the …“-Karten)
+    if re.search(r"(?i)equal to the number of creatures target player controls\.", text):
+        cn_ = max([sum(1 for y in x["z"]["bf"] if "Creature" in ot_front(g["cards"][y]["t"]) or g["cards"][y]["fd"]) for x in g["seats"] if not x["conceded"]] + [0])
+        text = re.sub(r"(?i)\bCreate a number of (\d+/\d+ [a-z]+ [A-Z][a-z]+) creature tokens equal to the number of creatures target player controls\.",
+                      lambda m_: f"Create {cn_} {m_.group(1)} creature tokens." if cn_ else "Nothing to draw.", text)
+    text = re.sub(r"(?i)\bTarget player mills (\w+) cards\. Return all land cards from your graveyard to the battlefield tapped\.",
+                  r"Mill \1 cards. Return all land cards from your graveyard to the battlefield tapped.", text)
+    text = re.sub(r"(?i)\bPut (X|\d+) \+1/\+1 counters on target creature, where X is the number of lands you control\. It gains trample until end of turn\.",
+                  lambda m_: "Grow %d trample." % sum(1 for y in g["seats"][j]["z"]["bf"] if otland_type(g["cards"][y]["t"])), text)
+    text = re.sub(r"(?i)\bAny number of target opponents each sacrifice a creature with the greatest power among creatures that player controls and lose (\d+) life\.",
+                  r"Each opponent sacrifices a creature with the greatest power among creatures that player controls. Each opponent loses \1 life.", text)
     # ---- Version 302: Windswift Slice, Brokers Charm (eigene Kreatur schadet, überzähliger Schaden wird zu Elfen)
     text = re.sub(r"(?i)\bTarget creature you control deals damage equal to its power to target creature you don't control\. Create a number of 1/1 green Elf Warrior "
                   r"creature tokens equal to the amount of excess damage dealt this way\.", "Windswift slice.", text)
@@ -21164,6 +21176,22 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                         if wp_ and ot_wipe_hit(g["cards"][y], wp_["what"], g) and not ot_bot_has(g, g["cards"][y], "Indestructible"))
                 k = ot_draw(g, j, n) if n else 0
                 ot_touch(g, f"{src}: {nm} zieht {k} Karte{'n' if k != 1 else ''} (je zerstörte Kreatur).", j)
+            steps.append(f); continue
+        m = re.fullmatch(r"grow (\d+) trample", q)
+        if m:  # Will of the Sultai (Version 303): Marken und Trampelschaden auf dieselbe Kreatur
+            gr_ = lambda: ot_bot_creatures(g, j) or ot_bot_creatures(g, j, untapped=False)
+            if not int(m.group(1)) or not gr_():
+                return None
+            def f(n_=int(m.group(1)), gr_=gr_):
+                ys = gr_()
+                if not ys:
+                    ot_touch(g, f"{src}: kein passendes Ziel.", j)
+                    return
+                y = max(ys, key=lambda x: (x.get("etb") != tn or ot_bot_has(g, x, "Haste"), ot_bot_has(g, x, "Flying"), ot_bot_pt(g, x)[0]))
+                y["cnt"] = y.get("cnt", 0) + n_
+                e = y.setdefault("eot", {"p": 0, "t": 0, "kw": []}); e["kw"] = list(dict.fromkeys(e["kw"] + ["Trample"]))
+                ot_touch(g, f"{src}: {y['n']} bekommt {n_} +1/+1-Marken.", j)
+                ot_touch(g, f"{src}: {y['n']} erhält Trample bis Zugende.", j)
             steps.append(f); continue
         m = re.fullmatch(r"windswift slice|broker strike (\d+)", q)
         if m:  # Version 302: stärkste passende eigene Kreatur gegen das wertvollste Ziel, das der Schaden tötet (die eigene nimmt keinen Schaden)

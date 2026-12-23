@@ -521,6 +521,26 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 303: Will of the Mardu, Will of the Sultai, Will of the Abzan
+code, g = setup([])
+for _ in range(3):
+    new(g, 0, "Test Bear", "bf")
+plan_run(g, S_("Test Mardu"), "Create a number of 1/1 red Warrior creature tokens equal to the number of creatures target player controls.")
+ck(sum(1 for i_ in Z(g, "bf") if g["cards"][i_]["tok"]) == 3, "Will of the Mardu: drei Krieger bei drei Kreaturen des Gegners", g["log"][-1][2])
+code, g = setup(["Forest"] * 4)
+b_ = new(g, 1, "Test Bear", "bf")
+plan_run(g, S_("Test Sultai"), "Put X +1/+1 counters on target creature, where X is the number of lands you control. It gains trample until end of turn.")
+ck(b_["cnt"] == 4 and M.ot_bot_has(g, b_, "Trample"), "Will of the Sultai: vier Marken und Trampelschaden auf dieselbe Kreatur", g["log"][-1][2])
+code, g = setup([])
+l_ = new(g, 1, "Test Shockland", "gy"); new(g, 1, "Plains", "gy")
+plan_run(g, S_("Test Sultai"), "Target player mills three cards. Return all land cards from your graveyard to the battlefield tapped.")
+ck(l_["id"] in Z(g, "bf") and l_["tap"], "Will of the Sultai: Länder aus dem Friedhof getappt", g["log"][-1][2])
+code, g = setup([])
+new(g, 0, "Test Bear", "bf")
+st_ = plan_run(g, S_("Test Abzan"), "Any number of target opponents each sacrifice a creature with the greatest power among creatures that player controls and lose 3 life.")
+ck(st_ is not None and g["seats"][0]["life"] == 37, "Will of the Abzan: Opfer und 3 Leben", g["log"][-1][2])
+
+
 # ---- Version 302: Windswift Slice (überzähliger Schaden), Brokers Charm (+1/+0 und Schaden)
 code, g = setup([])
 x_ = mk_(g, 1, "Test Riese", "Creature — Giant", "{5}{G}", "", "bf", "6/6"); y_ = mk_(g, 0, "Test Opfer", "Creature — Elf", "{3}{G}", "", "bf", "3/2")
