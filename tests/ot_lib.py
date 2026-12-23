@@ -32,7 +32,15 @@ def start_server():
         return BASE
     tmp = tempfile.mkdtemp(prefix="cdbtest-")
     _make_db(tmp)
-    s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+    for port in ((20000 + (os.getpid() // 4 + k_ * 997) % 20000) for k_ in range(50)):  # je Prozess ein eigener Port: parallel laufende Tests treffen sich nicht
+        s = socket.socket()
+        try:
+            s.setsockopt(socket.SOL_SOCKET, getattr(socket, "SO_EXCLUSIVEADDRUSE", socket.SO_REUSEADDR), 1)
+            s.bind(("127.0.0.1", port)); break
+        except OSError:
+            continue
+        finally:
+            s.close()
     env = dict(os.environ, CDB_DATA_DIR=tmp, NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
     env.pop("CDB_SERVER", None)
     log = open(os.path.join(tmp, "server.log"), "w")

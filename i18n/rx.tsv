@@ -1,3 +1,16 @@
+^(.+?): (.+?) sucht (.+?) aus der Bibliothek \((.+?)\)\.$	<n>: <n> searches the library for <l> (<n>).
+^(.+?): (.+?) findet nichts Passendes in der Bibliothek\.$	<n>: <n> finds nothing suitable in the library.
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf – (.+?)\.$	<n>: <n> reveals <z> cards – <n>.
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf, nichts Passendes\.$	<n>: <n> reveals <z> cards, nothing suitable.
+^(.+?): (.+?) deckt (.+?) auf \((.+?)\)\.$	<n>: <n> reveals <n> (<n>).
+^(.+?): (.+?) deckt (.+?) auf\.$	<n>: <n> reveals <l>.
+^(.+?): (.+?) sieht sich die obersten ([0-9-]+) Karten der Bibliothek von (.+?) an\.$	<n>: <n> looks at the top <z> cards of <n>'s library.
+^(.+?): (.+?) auf die Hand\.$	<n>: <l> to hand.
+^(.+?): (.+?) ins Spiel\.$	<n>: <l> onto the battlefield.
+^(.+?): (.+?) in den Friedhof\.$	<n>: <l> to the graveyard.
+^(.+?): (.+?) unter die Bibliothek\.$	<n>: <l> to the bottom of the library.
+^(.+?): (.+?) oben auf die Bibliothek\.$	<n>: <l> to the top of the library.
+^(.+?): (.+?) ins Exil\.$	<n>: <l> into exile.
 ^(.+?) hat das Spielfeld verlassen: (.+?) kehrt zu (.+?) zurück \(Regel 610\.3\)\.$	<n> left the battlefield: <n> returns to <n> (rule 610.3).
 ^(.+?): (.+?) kehrt aus dem Exil auf die Hand zurück\.$	<n>: <l> returns from exile to hand.
 ^(.+?): (.+?) kehren aus dem Exil auf die Hand zurück\.$	<n>: <l> return from exile to hand.

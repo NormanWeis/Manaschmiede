@@ -554,6 +554,29 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 337: Bibliothek
+code, g = setup([])
+q_ = mk_(g, 1, "Test Sucherin", "Creature — Goblin Wizard", "{R}", "", "bf", "2/2")
+Z(g, "lib").clear()
+ka_ = [mk_(g, 1, f"Test Füllkarte V{i_}", "Sorcery", "{1}{R}", "", "lib") for i_ in range(3)]
+gb_ = mk_(g, 1, "Test Kobold V", "Creature — Goblin", "{1}{R}", "", "lib", "2/2")
+ar_ = mk_(g, 1, "Test Apparat V", "Artifact", "{3}", "", "lib")
+gr_ = mk_(g, 1, "Test Hain V", "Land", "", "", "lib")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tu_("Search your library for an artifact card with mana value 3 or less, reveal that card, put it into your hand, then shuffle.")
+ck(ar_["id"] in Z(g, "hand") and len(Z(g, "lib")) == 5, "Artefakt gesucht")
+tu_("Reveal cards from the top of your library until you reveal a Goblin card. Put that card onto the battlefield and the rest on the bottom of your library in a random order.")
+ck(gb_["id"] in Z(g, "bf") and len(Z(g, "lib")) == 4, "Kobold aufgedeckt und ins Spiel")
+with M.OT_LOCK:
+    Z(g, "lib").remove(gr_["id"]); Z(g, "lib").append(gr_["id"])
+tu_("Reveal the top card of your library. If it's a land card, put it onto the battlefield. Otherwise, put that card into your hand.")
+ck(gr_["id"] in Z(g, "bf") and len(Z(g, "lib")) == 3, "oberste Karte ist ein Land und kommt ins Spiel")
+tu_("Look at the top two cards of your library. Put one of them into your hand and the other on the bottom of your library.")
+ck(len(Z(g, "lib")) == 2 and len(Z(g, "hand")) == 2, "eine auf die Hand, eine nach unten", (len(Z(g, "lib")), len(Z(g, "hand"))))
+
+
 # ---- Version 336: Exil, bis die Karte geht
 code, g = setup([])
 q_ = mk_(g, 1, "Test Verbanner", "Creature — Human Cleric", "{W}", "When this creature enters, exile target creature an opponent controls until this creature leaves the battlefield.", "bf", "2/2")
