@@ -1066,7 +1066,8 @@ ck(card(g, 1, "Test Walker", "hand") is not None and sum(g["cards"][x]["n"] == "
 
 # ------------------------------------------------------------------ unbekannte Muster werden nicht halb ausgeführt
 c_ = {"n": "Probe", "o": 1, "id": "x"}
-ck(M.ot_bot_fx_plan(g, 1, c_, "If you control a Swamp, draw a card") is None, "Bedingungen werden nicht ausgeführt")
+ck(not M.ot_bot_fx_plan(g, 1, c_, "If you control a Swamp, draw a card") and M.ot_bot_fx_plan(g, 1, c_, "If the moon is full, draw a card") is None,
+   "nicht erfüllte und unbekannte Bedingungen werden nicht ausgeführt")
 ck(M.ot_bot_fx_plan(g, 1, c_, "draw a card, then shuffle your hand into your library") is None, "unbekannter Teil: ganz melden")
 ck(M.ot_bot_fx_plan(g, 1, c_, "you draw a card and you lose 1 life") is not None, "zusammengesetzter Satz wird erkannt")
 ck(M.ot_bot_fx_plan(g, 1, c_, "you draw a card and lose 1 life.") is not None, "„and lose“ ohne zweites „you“ (Phyrexian Arena)")

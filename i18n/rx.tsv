@@ -1,3 +1,17 @@
+^(.+?): (.+?) bezahlt (.+?) mit (.+?)\.$	$1: $2 pays $3 with $4.
+^(.+?): (.+?) kehrt auf die Hand von (.+?) zurück\.$	$1: $2 returns to $3's hand.
+^(.+?): (.+?) kehrt zu Beginn des nächsten Endsegments auf die Hand zurück\.$	$1: $2 returns to its owner's hand at the beginning of the next end step.
+^(.+?): (.+?) geht ins Exil\.$	$1: $2 is exiled.
+^(.+?) wird in die Bibliothek von (.+?) gemischt\.$	$1 is shuffled into $2's library.
+^(.+?): ([0-9-]+) Schaden an (.+?), Leben ([0-9-]+)\.$	$1: $2 damage to $3, life $4.
+^(.+?): (.+?) wirft ([0-9-]+) Karte eigener Wahl ab \(Regel 701\.9a\) – bitte selbst ausführen\.$	$1: $2 discards $3 card of their choice (rule 701.9a) – please carry it out yourself.
+^(.+?): (.+?) wirft ([0-9-]+) Karten eigener Wahl ab \(Regel 701\.9a\) – bitte selbst ausführen\.$	$1: $2 discards $3 cards of their choice (rule 701.9a) – please carry it out yourself.
+^(.+?): (.+?) opfert ([0-9-]+) passende Karte eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices $3 matching permanent of their choice (rule 701.21a) – please carry it out yourself.
+^(.+?): (.+?) opfert ([0-9-]+) passende Karten eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices $3 matching permanents of their choice (rule 701.21a) – please carry it out yourself.
+^(.+?): (.+?) bekommt \+([0-9-]+)/\+([0-9-]+) bis zum Ende des Zuges\.$	$1: $2 gets +$3/+$4 until end of turn.
+^(.+?): (.+?) bekommt \+([0-9-]+)/\+([0-9-]+) und (.+?) bis zum Ende des Zuges\.$	$1: $2 gets +$3/+$4 and gains $5 until end of turn.
+^(.+?): (.+?) wird getappt\.$	$1: $2 becomes tapped.
+^(.+?): (.+?) wird enttappt\.$	$1: $2 untaps.
 ^(.+): (.+) hat bis Zugende die Grundwerte (\d+/\d+) \(Regel 613\.4b\)\.$	$1: $2 has base power and toughness $3 until end of turn (rule 613.4b).
 ^Alle anderen Kreaturen haben bis Zugende −(\d+)/−(\d+)\. Das rechnet der Tisch nicht aus\.$	All other creatures have −$1/−$2 until end of turn. The table doesn't calculate this.
 ^(.+): ☢ (.+): (\d+) Strahlungsmarken\.$	$1: ☢ $2: $3 rad counters.

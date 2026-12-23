@@ -545,6 +545,37 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 317: Bedingungen, freiwillige Kosten und Zahlen der Auslöser
+code, g = setup([])
+p_ = mk_(g, 1, "Test Engel", "Creature — Angel", "{W}", "", "bf", "3/4")
+T_ = lambda t, **k: M.ot_ev_text(g, 1, p_, t, {"player": 0, "it": p_, **k})
+ck(T_("If you gained 4 or more life this turn, draw a card.") == "", "Bedingung nicht erfüllt: keine Wirkung", T_("If you gained 4 or more life this turn, draw a card."))
+with M.OT_LOCK:
+    M.ot_lose(g["seats"][1], -5)
+    M.ot_ev_flush(g)
+ck(T_("If you gained 4 or more life this turn, draw a card.") == "Draw a card.", "Bedingung erfüllt")
+ck(T_("Draw cards equal to its power.") == "Draw 3 cards.", "equal to its power", T_("Draw cards equal to its power."))
+ck(T_("You gain X life, where X is this creature's toughness.") == "You gain 4 life.", "where X is", T_("You gain X life, where X is this creature's toughness."))
+ck(T_("Create that many Treasure tokens.", n=2) == "Create 2 Treasure tokens.", "that many", T_("Create that many Treasure tokens.", n=2))
+ck(T_("You may pay {2}. If you do, draw a card.") == "", "freiwillige Kosten ohne Mana: nichts")
+ck(T_("If you control a creature with power 3 or greater, draw a card.") == "Draw a card." and T_("If you control four or more creatures, draw a card.") == "", "you control …")
+code, g = setup([])
+for k_ in range(3):
+    mk_(g, 1, "Swamp", "Basic Land — Swamp", "", "", "bf")
+p_ = mk_(g, 1, "Test Spellbomb", "Artifact", "{1}", "When this artifact is put into a graveyard from the battlefield, you may pay {B}. If you do, draw a card.", "bf")
+n0_ = len(Z(g, "hand"))
+ev_(g, code, lambda: M.ot_move(g, 1, p_, "bf", "gy"))
+ck(len(Z(g, "hand")) == n0_ + 1 and sum(g["cards"][x]["tap"] for x in Z(g, "bf")) == 1, "Kosten bezahlt, Karte gezogen", len(Z(g, "hand")) - n0_)
+p_ = mk_(g, 1, "Test Rancor", "Enchantment — Aura", "{G}", "When this Aura is put into a graveyard from the battlefield, return it to its owner's hand.", "bf")
+ev_(g, code, lambda: M.ot_move(g, 1, p_, "bf", "gy"))
+ck(p_["id"] in Z(g, "hand"), "Aura kehrt auf die Hand zurück")
+w_ = mk_(g, 1, "Test Wurm", "Creature — Wurm", "{G}", "Whenever a creature an opponent controls dies, that player loses 2 life.", "bf", "1/1")
+b_ = mk_(g, 0, "Test Fremde", "Creature — Elf", "{G}", "", "bf", "1/1")
+l0_ = g["seats"][0]["life"]
+ev_(g, code, lambda: M.ot_move(g, 0, b_, "bf", "gy"))
+ck(g["seats"][0]["life"] == l0_ - 2, "that player loses 2 life", g["seats"][0]["life"] - l0_)
+
+
 # ---- Version 316: Ereignisse – Sterben und Verlassen des Spielfelds
 code, g = setup([])
 a_ = mk_(g, 1, "Test Sterber", "Creature — Human", "{B}", "When this creature dies, draw a card.", "bf", "1/1")
