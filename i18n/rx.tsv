@@ -1,3 +1,8 @@
+^(.+?) aktiviert (.+?): (.+?)$	<n> activates <n>: <l>
+^(.+?) wirkt (.+?): (.+?) ins Exil statt der Manakosten\.$	<n> casts <n>: <n> exiled instead of paying the mana cost.
+^(.+?) wirkt (.+?): (.+?) ins Exil statt der Manakosten, ([0-9-]+) Leben\.$	<n> casts <n>: <n> exiled instead of paying the mana cost, <z> life.
+^(.+?): Zauber oder Fähigkeit wird neutralisiert – bitte selbst zurücknehmen\.$	<n>: the spell or ability is countered – please undo it yourself.
+^Der Gegenzauber ist nicht mehr möglich\.$	The counterspell is no longer possible.
 ^(.+?): Das Ziel ist nicht mehr auf dem Stapel\.$	<n>: The target is no longer on the stack.
 ^(.+?): (.+?) wird neutralisiert, wenn (.+?) nicht (.+?) zahlt\.$	<n>: <n> is countered unless <n> pays <l>.
 ^(.+?): (.+?) zahlt (.+?), (.+?) bleibt auf dem Stapel\.$	<n>: <n> pays <l>, <n> stays on the stack.

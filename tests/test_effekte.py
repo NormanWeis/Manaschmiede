@@ -554,6 +554,54 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 362: Gegenzauber auf bleibenden Karten, Force of Will
+code, g = setup([])
+def st_(n_, typ_, m_):
+    y_ = mk_(g, 0, n_, typ_, m_, "", "hand")
+    g["seats"][0]["z"]["hand"].remove(y_["id"]); g["seats"][0]["z"].setdefault("st", []).append(y_["id"])
+    g.setdefault("stack", []).append(y_["id"])
+    y_["dest"] = "gy" if "Instant" in typ_ or "Sorcery" in typ_ else "bf"
+    return y_
+def tuz_(schritt_):
+    with M.OT_LOCK:
+        return M.ot_bot_fx_do(g, 1, schritt_[1])
+g["active"] = 0
+el_ = mk_(g, 1, "Test Erzfee 362", "Creature — Faerie", "{3}{U}", "Flying\n{U}, Sacrifice this creature: Counter target noncreature spell.", "bf", "2/2")
+kr_ = st_("Test Kreaturzauber 362", "Creature — Orc", "{4}{R}")
+with M.OT_LOCK:
+    ck(M.ot_bot_counter2(g, 1, kr_) is None, "Kreaturzauber ist kein erlaubtes Ziel")
+z1_ = st_("Test Hexerei 362", "Sorcery", "{4}{R}")
+with M.OT_LOCK:
+    ck(M.ot_bot_counter2(g, 1, z1_) is None, "ohne blaues Mana keine Fähigkeit")
+is_ = mk_(g, 1, "Island", "Basic Land — Island", "", "", "bf")
+with M.OT_LOCK:
+    sr_ = M.ot_bot_counter2(g, 1, z1_)
+ck(sr_ and sr_[1]["kind"] == "gegen", "Fähigkeit wird gewählt", sr_)
+tuz_(sr_)
+ck(z1_["id"] in H(g, "gy") and el_["id"] in Z(g, "gy") and is_["tap"], "geopfert, bezahlt, neutralisiert")
+fw_ = mk_(g, 1, "Test Willenskraft 362", "Instant", "{3}{U}{U}", "You may pay 1 life and exile a blue card from your hand rather than pay this spell's mana cost.\nCounter target spell.", "hand")
+with M.OT_LOCK:
+    ck(M.ot_bot_counter2(g, 1, kr_) is None, "ohne zweite blaue Karte kein Tausch")
+bl_ = mk_(g, 1, "Test Blaue Karte 362", "Creature — Merfolk", "{U}", "", "hand", "1/1")
+l_ = g["seats"][1]["life"]
+with M.OT_LOCK:
+    sr_ = M.ot_bot_counter2(g, 1, kr_)
+ck(sr_ and sr_[1]["kind"] == "pitch", "Karte ins Exil statt Mana", sr_)
+tuz_(sr_)
+ck(kr_["id"] in H(g, "gy") and bl_["id"] in Z(g, "ex") and fw_["id"] in Z(g, "gy") and g["seats"][1]["life"] == l_ - 1, "Kosten bezahlt und neutralisiert")
+z2_ = st_("Test Hexerei 2 362", "Sorcery", "{4}{R}")
+sn_ = mk_(g, 1, "Test Schlange 362", "Creature — Snake", "{G}", "", "bf", "2/2")
+ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, sn_, "Counter target spell. Put X +1/+1 counters on this creature, where X is that spell's mana value.", {}) or []])
+ck(z2_["id"] in H(g, "gy") and sn_["cnt"] == 5, "Auslöser beim Eintreffen neutralisiert und zählt den Manawert", sn_["cnt"])
+c_ = mk_(g, 1, "Test Hochmut 362", "Instant", "{1}{U}", "", "gy")
+with M.OT_LOCK:
+    cp_ = M.ot_counter_parse(g, 1, c_, "Counter target spell unless its controller pays {1}. If you control a creature with flying, counter that spell unless its controller pays {4} instead.")
+    p1_ = M.ot_counter_preis(g, 1, c_, cp_)
+mk_(g, 1, "Test Falke 362", "Creature — Bird", "{U}", "Flying", "bf", "1/1")
+with M.OT_LOCK:
+    ck((p1_, M.ot_counter_preis(g, 1, c_, cp_)) == (1, 4), "Bedingung erhöht den Preis", (p1_, M.ot_counter_preis(g, 1, c_, cp_)))
+
+
 # ---- Version 361: Gegenzauber allgemein
 code, g = setup([])
 def pa_(t_, n_="Test Gegenzauber 361"):
