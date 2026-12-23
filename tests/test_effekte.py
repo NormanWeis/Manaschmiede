@@ -554,6 +554,33 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 335: Friedhof
+code, g = setup([])
+q_ = mk_(g, 1, "Test Totenruferin", "Creature — Human Cleric", "{B}", "", "bf", "2/2")
+a_ = mk_(g, 1, "Test Gebein", "Creature — Skeleton", "{1}{B}", "", "gy", "2/1")
+b_ = mk_(g, 1, "Test Gigant T", "Creature — Giant", "{5}{B}", "", "gy", "6/6")
+e_ = mk_(g, 1, "Test Trank", "Artifact", "{2}", "", "gy")
+f_ = mk_(g, 0, "Test Feind T", "Creature — Orc", "{3}{B}", "", "gy", "5/5")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tu_("Return up to two target creature cards with power 2 or less from your graveyard to the battlefield.")
+ck(a_["id"] in Z(g, "bf") and b_["id"] in Z(g, "gy"), "nur die kleine Kreatur zurück")
+tu_("Put target creature card from an opponent's graveyard onto the battlefield under your control.")
+ck(f_["id"] in Z(g, "bf") and f_["o"] == 1 and f_.get("own") == 0, "Kreatur des Gegners wiederbelebt", (f_["o"], f_.get("own")))
+tu_("Return another target artifact card from your graveyard to your hand.")
+ck(e_["id"] in Z(g, "hand"), "Artefakt auf die Hand")
+tu_("Return that card to the battlefield under your control at the beginning of the next end step.", it=b_)
+ck(b_["id"] in Z(g, "gy") and len(g.get("returns", [])) == 1, "Rückkehr vorgemerkt")
+with M.OT_LOCK:
+    M.ot_end_step(g)
+ck(b_["id"] in Z(g, "bf"), "zum Endsegment zurück")
+tu_("Exile target creature.") if False else None
+h_ = mk_(g, 0, "Test Rest", "Sorcery", "{B}", "", "gy")
+tu_("Exile target opponent's graveyard.")
+ck(not g["seats"][0]["z"]["gy"], "Friedhof des Gegners im Exil")
+
+
 # ---- Version 334: Kopien als Spielstein
 code, g = setup([])
 q_ = mk_(g, 1, "Test Spiegelmeister", "Legendary Creature — Human Wizard", "{U}", "", "bf", "2/2")

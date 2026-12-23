@@ -1,3 +1,8 @@
+^(.+?): (.+?) holt (.+?) aus dem Friedhof (.+?)\.$	<n>: <n> returns <l> from the graveyard (<n>).
+^(.+?): (.+?) aus dem Friedhof ins Exil gelegt\.$	<n>: <l> exiled from the graveyard.
+^(.+?): Friedhof von (.+?) ins Exil gelegt \(([0-9-]+) Karten\)\.$	<n>: graveyard of <n> exiled (<z> cards).
+^(.+?): (.+?) kehrt zu Beginn des nächsten Endsegments ins Spiel zurück\.$	<n>: <n> returns to the battlefield at the beginning of the next end step.
+^(.+?): (.+?) kehrt ins Spiel zurück\.$	<n>: <n> returns to the battlefield.
 ^(.+?): (.+?) erzeugt ([0-9-]+) × Spielstein-Kopie von (.+?) \(greift an\) \(Regel 707\.2\)\.$	<n>: <n> creates <z> × token copy of <n> (attacking) (rule 707.2).
 ^(.+?): (.+?) erzeugt ([0-9-]+) × Spielstein-Kopie von (.+?) \(Regel 707\.2\)\.$	<n>: <n> creates <z> × token copy of <n> (rule 707.2).
 ^(.+?): (.+?) erzeugt ([0-9-]+) × Token (.+?) \(greift an\)\.$	<n>: <n> creates <z> × <n> token (attacking).
