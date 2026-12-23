@@ -1,3 +1,13 @@
+^(.+?) von (.+?) hat Widerstandskraft 0 und stirbt \(Regel 704\.5f\)\.$	<n> of <n> has toughness 0 and dies (rule 704.5f).
+^(.+?): Stärke und Widerstandskraft von (.+?) verdoppelt bis Zugende\.$	<n>: power and toughness of <l> doubled until end of turn.
+^(.+?): Stärke von (.+?) verdoppelt bis Zugende\.$	<n>: power of <l> doubled until end of turn.
+^(.+?): (.+?) – (.+?) und nicht blockbar bis Zugende\.$	<n>: <l> – <l> and can't be blocked until end of turn.
+^(.+?): (.+?) – (.+?) und (.+?) bis Zugende\.$	<n>: <l> – <l> and <l> until end of turn.
+^(.+?): (.+?) – (.+?) bis Zugende\.$	<n>: <l> – <l> until end of turn.
+^(.+?): (.+?) können in diesem Zug nicht geblockt werden\.$	<n>: <l> can't be blocked this turn.
+^(.+?): (.+?) kann in diesem Zug nicht geblockt werden\.$	<n>: <l> can't be blocked this turn.
+^(.+?): (.+?) können in diesem Zug nicht blocken\.$	<n>: <l> can't block this turn.
+^(.+?): (.+?) kann in diesem Zug nicht blocken\.$	<n>: <l> can't block this turn.
 ^👑 (.+?) wird Monarch\.$	👑 <n> becomes the monarch.
 ^(.+?): Bedingung nicht erfüllt oder freiwillige Kosten nicht bezahlt, keine Wirkung\.$	$1: condition not met or optional cost not paid, no effect.
 ^(.+?): (.+?) bekommt ([0-9-]+) \+1/\+1-Marke \((.+?)\)\.$	$1: $2 gets $3 +1/+1 counter ($4).

@@ -554,6 +554,30 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 330: Gruppen und Ziele verstärken
+code, g = setup([])
+q_ = mk_(g, 1, "Test Feldherr", "Creature — Human Warrior", "{R}", "", "bf", "2/2")
+b_ = mk_(g, 1, "Test Klingone", "Creature — Klingon", "{R}", "", "bf", "3/3")
+h_ = mk_(g, 0, "Test Feind Q", "Creature — Orc", "{B}", "", "bf", "1/1")
+x_ = mk_(g, 0, "Test Riese Q", "Creature — Giant", "{B}", "", "bf", "4/4")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+pt_ = lambda y_: tuple(M.ot_bot_pt(g, y_))
+tu_("Klingons and Warriors you control get +1/+1 and gain trample until end of turn.")
+ck(pt_(q_) == (3, 3) and pt_(b_) == (4, 4) and M.ot_bot_has(g, b_, "Trample") and pt_(h_) == (1, 1), "zwei Typen verstärkt", (pt_(q_), pt_(b_), pt_(h_)))
+tu_("Another target creature you control gains flying until end of turn.")
+ck(M.ot_bot_has(g, b_, "Flying") and not M.ot_bot_has(g, q_, "Flying"), "eine andere Kreatur fliegt")
+tu_("Double the power and toughness of each creature you control until end of turn.")
+ck(pt_(q_) == (6, 6) and pt_(b_) == (8, 8), "Stärke und Widerstandskraft verdoppelt", (pt_(q_), pt_(b_)))
+tu_("Creatures your opponents control get -2/-2 until end of turn.")
+ck(h_["id"] in g["seats"][0]["z"]["gy"] and pt_(x_) == (2, 2), "Gegner -2/-2: kleine Kreatur stirbt", pt_(x_))
+tu_("Creatures without flying your opponents control can't block this turn.")
+ck(x_.get("noblk") == [1], "Gegner kann nicht blocken", x_.get("noblk"))
+tu_("This creature can't be blocked this turn.")
+ck(q_["eot"].get("unbl") is True, "nicht blockbar")
+
+
 # ---- Version 329: Monarch, Ausscheiden, Ziele, Mühlen, Exil, Länder, Spielsteine
 code, g = setup([])
 L_ = lambda n_, t_: mk_(g, 1, n_, "Enchantment", "{B}", t_, "bf")
