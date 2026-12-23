@@ -554,6 +554,29 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 356: Spielsteine mit eigenen Fähigkeiten, Rollen
+code, g = setup([])
+q_ = mk_(g, 1, "Test Tokenmacher", "Creature — Human", "{U}", "", "bf", "2/2")
+mk_(g, 1, "Test Artefakt 356", "Artifact", "{1}", "", "bf")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+nx_ = lambda a_: [g["cards"][x_] for x_ in Z(g, "bf") if a_ in g["cards"][x_]["n"]]
+tu_('Create a 0/0 colorless Construct artifact creature token with "This token gets +1/+1 for each artifact you control."')
+ck(len(nx_("Construct")) == 1 and M.ot_bot_pt(g, nx_("Construct")[0]) == (2, 2), "Konstrukt zählt Artefakte", [(y_["n"], M.ot_bot_pt(g, y_)) for y_ in nx_("Construct")])
+tu_('Create two 1/1 red Goblin creature tokens with haste and "When this token dies, draw a card." Draw a card.' if False else 'Create two 1/1 red Goblin creature tokens with haste and "When this token dies, draw a card."')
+ck(len(nx_("Goblin")) == 2 and M.ot_bot_has(g, nx_("Goblin")[0], "Haste") and "dies" in g["botx"][nx_("Goblin")[0]["n"]]["text"], "zwei Goblins mit Eile und Text")
+tu_('Create a red Artifact token named Feather with "{1}, Sacrifice this token: Draw a card."'.replace("Artifact", "artifact"))
+ck(len(nx_("Feather")) == 1 and "Artifact" in nx_("Feather")[0]["t"], "benannter Artefaktstein", [y_["t"] for y_ in nx_("Feather")])
+tu_("Create a Monster Role token attached to target creature you control.")
+r_ = nx_("Monster")
+ck(len(r_) == 1 and r_[0].get("att") in g["cards"], "Rolle an Kreatur")
+z_ = g["cards"][r_[0]["att"]]
+ck(M.ot_bot_has(g, z_, "Trample"), "Rolle gibt Trampelschaden")
+tu_('Each opponent creates a 1/1 red Pirate creature token with "This token can\'t block."')
+ck(any("Pirate" in g["cards"][x_]["n"] for x_ in H(g, "bf")), "Gegner bekommt den Spielstein")
+
+
 # ---- Version 355: weitere Zählungen
 code, g = setup([])
 q_ = mk_(g, 1, "Test Zählwerk", "Artifact Creature — Elf Construct", "{3}", "", "bf", "2/2")

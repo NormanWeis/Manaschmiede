@@ -1,3 +1,4 @@
+^(.+?): (.+?) erzeugt ([0-9-]+) × Token (.+?) an (.+?)\.$	<n>: <n> creates <z> × token <n> attached to <n>.
 ^(.+?): (.+?) greift an, wenn möglich\.$	<n>: <l> attacks if able.
 ^(.+?): (.+?) greifen an, wenn möglich\.$	<n>: <l> attack if able.
 ^(.+?): (.+?) erhält (.+?) bis Zugende\.$	<n>: <l> gains <l> until end of turn.
