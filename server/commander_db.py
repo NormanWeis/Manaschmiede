@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 324: Der Computer-Gegner führt Auslöser im Kampf nach Beschreibung aus: „Whenever you attack with two or more creatures“, „one or more Vampires you control attack“, „a creature attacks you or a planeswalker you control“, „attacks and isn't blocked“, „becomes blocked“, „deals combat damage to one of your opponents“, „you're dealt damage“ – auch bei Angriffen anderer Spieler.
 Version 323: Der Computer-Gegner führt Auslöser beim Wirken jetzt auch nach Kreaturentyp („a Dragon spell“), Manawert, Anzahl im Zug („your second spell each turn“, „an opponent casts their second spell“), Zeitpunkt („during your turn“) und Herkunft („from anywhere other than your hand“) aus. „When you cast this spell“ wirkt ebenfalls von selbst.
 Version 322: Der Computer-Gegner reagiert auf jedes Betreten des Spielfelds: Kreaturen der Gegner, eigene Spielsteine, Artefakte, Verzauberungen, bestimmte Kreaturentypen, „one or more … enter“ und „enters untapped“ (Suture Priest, Soul Warden, Junk Winder). Dazu wählt er Ziele nach fast jeder Beschreibung („target creature that player controls“, „target nonartifact, nonblack creature“), auch zum Tappen und Reizen.
 Version 321: Der Computer-Gegner führt „Whenever one or more land cards are put into your graveyard from anywhere“, „Whenever one or more cards leave your graveyard“ und „When … is put into a graveyard from anywhere, shuffle it into its owner's library“ selbst aus (The Gitrog Monster, Quintorius, Teval, Serra Avatar, Worldspine Wurm).
@@ -596,7 +597,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "323"
+APP_VERSION = "324"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7371,7 +7372,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 323)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 324)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8528,7 +8529,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='323';
+const PAGE_VERSION='324';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -13074,6 +13075,13 @@ def ot_combat(g, p_, powers, dmg_override):
     ot_touch(g, txt, t)
     for x in after:
         ot_touch(g, x, t)
+    for x in hit:  # Version 324: Kampfschaden als Ereignis, je Quelle
+        if x["p"] > 0 and x["id"] in g["cards"]:
+            ot_ev(g, "dmg", o=p_["from"], c=dict(g["cards"][x["id"]]), pt=ot_bot_pt(g, g["cards"][x["id"]]), n=x["p"], to=t, tgt=None, combat=True)
+    for f_ in fights:
+        for a_, b_, n_, o1_, o2_ in ((f_["a"], f_["b"], f_["ap"], p_["from"], t), (f_["b"], f_["a"], f_["bp"], t, p_["from"])):
+            if (n_ or 0) > 0 and a_ in g["cards"] and b_ in g["cards"]:
+                ot_ev(g, "dmg", o=o1_, c=dict(g["cards"][a_]), pt=ot_bot_pt(g, g["cards"][a_]), n=n_, to=o2_, tgt=dict(g["cards"][b_]), combat=True)
     if not pwid and dmg + inf_dmg > 0 and g.get("monarch") == t and p_["from"] != t and g.get("status") == "play":
         ot_monarch_set(g, p_["from"], f" (Kampfschaden an {nm})")  # Regel 724.2
     if not pwid and dmg + inf_dmg > 0 and g["seats"][p_["from"]].get("bot") and g.get("status") == "play":
@@ -13876,9 +13884,13 @@ def ot_act(code, client, op, a, uid, con_factory):
             if why and not pwc:  # Mehrspieler: warum der Computer diesen Gegner angreift
                 ot_touch(g, f"{nm} wählt {g['seats'][t]['name']} als Angriffsziel: "
                             + ("Angriff ist wohl tödlich." if why == "lethal" else "größte Bedrohung."), i)
+            ot_ev(g, "atk", o=i, to=t, pw=bool(pwc), ids=[x["id"] for x in atk], p_=pa_)  # Version 324: Angriff als Ereignis für alle Computer-Spieler
             if s.get("bot"):  # Tapp-Auslöser der Angreifer, dann Angriffs-Auslöser des Computers (Regel 508.3a)
                 tap0 = ot_tap_triggers(g, tap0)
                 ot_attack_triggers(g, i, pa_)
+            ot_ev_flush(g)
+            if s.get("bot"):
+                ot_atk_total(g, i, pa_)
         elif op == "damage":
             t = int(a.get("to", -1))
             n = max(1, min(999, int(a.get("amount") or 0)))
@@ -13967,6 +13979,8 @@ def ot_act(code, client, op, a, uid, con_factory):
                 ids = {x["id"] for x in p_["atk"]}
                 pairs = {k: v for k, v in pairs.items() if k in ids}
                 blocked &= ids
+                ot_ev(g, "block", o=p_["from"], to=i, ids=sorted(ids), pairs=dict(pairs), bl=sorted(blocked), pw=bool(p_.get("pw")))  # Version 324
+                ot_ev_flush(g)
                 if blocked:  # Blocker stehen fest: erst Reaktionen, dann verrechnet der Angreifer den Kampfschaden
                     p_["state"], p_["pairs"], p_["blocked"] = "blocked", pairs, sorted(blocked)
                     names = []
@@ -22709,7 +22723,8 @@ def ot_draw_triggers(g, i, k):
 OT_EV_SELFW = r"this (?:creature|artifact|enchantment|land|token|Equipment|Vehicle|Aura|permanent|Saga|planeswalker|Class|Case|Room|card|spell)"
 OT_EV_ADJ = {"nontoken", "token", "legendary", "nonlegendary", "artifact", "enchantment", "creature", "land", "planeswalker", "permanent", "nonland",
              "noncreature", "historic", "colorless", "multicolored", "white", "blue", "black", "red", "green", "nonartifact", "basic", "nonbasic",
-             "nonblack", "nonwhite", "nonblue", "nonred", "nongreen", "battle", "card"}
+             "nonblack", "nonwhite", "nonblue", "nonred", "nongreen", "battle", "card", "goaded", "tapped", "untapped", "attacking", "equipped", "enchanted",
+             "modified", "commander", "nonenchantment", "nonattacking"}
 OT_EV_SUB = set(("Abian Adventure Advisor Aenar Aetherborn Ajani Alicorn Alien Ally Aminatou Andorian Android Angel Angrath Antelope Ape Arcane Archer Archon Arlinn Armadillo Armored Art "
                  "Artificer Artist Arzakon Ashiok Assassin Assembly-Worker Astartes Athlete Atog Attraction Aura Aurochs Autobot Avatar Azra Background Badger Bahamut Bajoran Barbarian "
                  "Bard Barnyard Basilisk Basri Bat Bear Beast Beaver Beeble Beholder Berserker Betazoid Bird Bison Blood Boar Bobblehead Bolas Bolian Book Booster Borg Boxer Brainiac "
@@ -22901,6 +22916,22 @@ def ot_ev_parse(desc):
     return res
 
 
+def ot_ev_attackers(g):
+    """IDs der gerade angreifenden Kreaturen."""
+    return {x["id"] for p_ in g.get("prompts", []) if p_["kind"] == "attack" and p_["state"] in ("open", "blocked") for x in p_["atk"]}
+
+
+def ot_ev_subj(g, j, p, subj, y, o, pt=None):
+    """Passt Karte y (Spieler o) zum Subjekt eines Auslösers: SELF, „equipped creature“, „your commander“ oder eine Beschreibung?"""
+    if subj == "SELF":
+        return y["id"] == p["id"]
+    if re.fullmatch(r"(?:equipped|enchanted) (?:creature|permanent)", subj):
+        return p.get("att") == y["id"]
+    subj = re.sub(r"^your commander$", "a commander you control", subj)
+    subj = re.sub(r"^a source you control$", "a permanent you control", re.sub(r"^a source an opponent controls$", "a permanent an opponent controls", subj))
+    return ot_ev_fits(g, j, p, subj, y, o, pt)
+
+
 def ot_ev_fits(g, j, p, desc, y, o, pt=None):
     """Passt Karte y (Spieler o) zur Beschreibung? y darf ein Abbild einer schon gestorbenen Kreatur sein (letzte bekannte Werte, Regel 608.2h)."""
     x = ot_ev_parse(desc)
@@ -22921,6 +22952,18 @@ def ot_ev_fits(g, j, p, desc, y, o, pt=None):
             return bool(y["tok"])
         if w == "nontoken":
             return not y["tok"]
+        if w in ("goaded", "tapped", "untapped", "attacking", "nonattacking", "equipped", "enchanted", "modified", "commander"):  # Zustand (Version 324)
+            y_ = g["cards"].get(y["id"]) or y
+            if w == "commander":
+                return bool(y_.get("cmd"))
+            if w in ("tapped", "untapped"):
+                return bool(y_.get("tap")) == (w == "tapped")
+            if w == "goaded":
+                return bool(y_.get("goad"))
+            if w.endswith("attacking"):
+                return (y["id"] in ot_ev_attackers(g)) == (w == "attacking")
+            at_ = [z_["t"] for z_ in g["cards"].values() if z_.get("att") == y["id"]]
+            return any("Equipment" in t_ for t_ in at_) and w != "enchanted" or any("Aura" in t_ for t_ in at_) and w != "equipped" or w == "modified" and bool(y_.get("cnt"))
         if w == "historic":
             return bool(re.search(r"\b(?:Artifact|Legendary|Saga)\b", t))
         if w == "colorless":
@@ -23781,7 +23824,8 @@ def ot_ev_fire(g, ev, batch):
                         ctx = fn(g, j, p, m, ev)
                         if ctx is None:
                             continue
-                        ot_ev_run(g, j, p, eff, {"player": j, "self": p, **ctx})
+                        for cx in ctx if isinstance(ctx, list) else [ctx]:  # mehrere Auslösungen (z. B. je Angreifer)
+                            ot_ev_run(g, j, p, eff, {"player": j, "self": p, **cx})
 
 
 def ot_ev_run(g, j, p, eff, ctx):
@@ -23849,6 +23893,144 @@ def ot_evr_phase(g, j, p, m, ev):
     if ph == "upkeep" and who == "each" and a == j:  # die eigene Versorgung führt der Computer schon selbst aus
         return None
     return {"player": a}
+
+
+# ---- Kampf (Version 324): angreifen, blocken, Schaden
+OT_EV_ZIEL = r"(?:you|a player|an opponent|a player or planeswalker|one of your opponents|your opponents|enchanted player|enchanted opponent|one or more players|one or more of your opponents|the player with the most life|" \
+             r"the player who has the initiative|the monarch)"
+
+
+def ot_ev_ziel(g, j, p, who, t, pw=False):
+    """Ist Spieler t (oder sein Planeswalker, pw) mit „attacks you / one of your opponents / enchanted player …“ gemeint?"""
+    if who is None:
+        return True
+    a = re.split(r" or (?:a |any )?planeswalkers? ?", who)
+    if pw and len(a) < 2 and who != "a player or planeswalker":
+        return False
+    w = a[0]
+    if w.startswith("the player with the most life"):
+        return g["seats"][t]["life"] >= max(x["life"] for x in g["seats"] if not x["conceded"])
+    if w == "the player who has the initiative":
+        return g.get("initiative") == t
+    if w == "the monarch":
+        return g.get("monarch") == t
+    if w in ("one of your opponents", "your opponents", "one or more of your opponents"):
+        return t != j
+    return ot_ev_who(g, j, p, w, t)
+
+
+def ot_ev_turn1(g, p, m):
+    """„for the first time each turn“: nur beim ersten Mal je Zug."""
+    z_ = p.setdefault("ev1st", {})
+    if z_.get(m.string[:60]) == g.get("tn", 0):
+        return False
+    z_[m.string[:60]] = g.get("tn", 0)
+    return True
+
+
+@ot_evr(r"(.+?) attacks?(?P<al> alone)?(?: (?P<z>" + OT_EV_ZIEL + r"(?: or tied for most life)?(?: or a planeswalker (?:you|they|an opponent) controls?)?))?(?P<f> for the first time each turn)?", "atk")
+def ot_evr_atk(g, j, p, m, ev):
+    subj, i = m.group(1), ev["o"]
+    if m.group("al") and len(ev["ids"]) != 1 or not ot_ev_ziel(g, j, p, m.group("z"), ev["to"], ev["pw"]):
+        return None
+    base = {"player": ev["to"], "defp": ev["to"], "atkp": ev["p_"], "evo": i}
+    if subj in ("you", "an opponent", "another player", "a player"):
+        if not ot_ev_who(g, j, p, subj, i) or m.group("f") and not ot_ev_turn1(g, p, m):
+            return None
+        return {**base, "n": len(ev["ids"]), "player": i if subj != "you" else ev["to"]}
+    mm = re.fullmatch(r"(one|two|three|four|five) or more (.+)", subj)
+    fit = [y for y in (g["cards"].get(x) for x in ev["ids"]) if y and ot_ev_subj(g, j, p, ("one or more " + mm.group(2)) if mm else subj, y, i)]
+    if not fit or mm and len(fit) < OT_NUM[mm.group(1)] or m.group("f") and not ot_ev_turn1(g, p, m):
+        return None
+    if mm:
+        return {**base, "n": len(fit), "it": fit[0]}
+    return [{**base, "it": y, "evpt": ot_bot_pt(g, y), "n": 1} for y in fit]
+
+
+@ot_evr(r"(you|an opponent|another player|a player) attacks? (?:(?P<z>" + OT_EV_ZIEL + r"(?: or a planeswalker they control)?) )?with (?:(?P<n>one|two|three|four|five) or more )?(?P<d>.+)", "atk")
+def ot_evr_atkw(g, j, p, m, ev):
+    if not ot_ev_who(g, j, p, m.group(1), ev["o"]) or not ot_ev_ziel(g, j, p, m.group("z"), ev["to"], ev["pw"]):
+        return None
+    d = "a commander" if m.group("d") == "your commander" else "one or more " + re.sub(r"^an? ", "", m.group("d"))
+    if ot_ev_parse(d) is None:
+        return None
+    n = sum(1 for x in ev["ids"] if x in g["cards"] and ot_ev_fits(g, j, p, d, g["cards"][x], ev["o"]))
+    if n < OT_NUM.get(m.group("n") or "one", 1):
+        return None
+    return {"player": ev["o"] if m.group(1) != "you" else ev["to"], "defp": ev["to"], "atkp": ev["p_"], "evo": ev["o"], "n": n}
+
+
+@ot_evr(r"SELF attacks with another creature with greater power|SELF and at least (one|two|three) other creatures? attack|equipped creature and at least one other creature attack", "atk")
+def ot_evr_atkmore(g, j, p, m, ev):
+    me = p["id"] if m.string.startswith("SELF") else p.get("att")
+    if ev["o"] != j or me not in ev["ids"]:
+        return None
+    if "greater power" in m.string:
+        ok = any(ot_bot_pt(g, g["cards"][x])[0] > ot_bot_pt(g, g["cards"][me])[0] for x in ev["ids"] if x != me and x in g["cards"])
+    else:
+        ok = len(ev["ids"]) > OT_NUM.get(m.group(1) or "one", 1)
+    return {"player": ev["to"], "defp": ev["to"], "atkp": ev["p_"], "it": g["cards"].get(me), "n": len(ev["ids"])} if ok else None
+
+
+@ot_evr(r"(.+?) (blocks|becomes blocked|attacks and isn't blocked|blocks or becomes blocked)(?: by (?:a|one or more) creatures?| an? creature)?", "block")
+def ot_evr_block(g, j, p, m, ev):
+    out = []
+    for a, k in [(x, "a") for x in ev["ids"]] + [(x, "b") for x in dict.fromkeys(ev["pairs"].values())]:
+        y, o = g["cards"].get(a), ev["o"] if k == "a" else ev["to"]
+        w = m.group(2)
+        ok = k == "b" and w.startswith("blocks") or k == "a" and (a in ev["bl"] and "becomes blocked" in w or a not in ev["bl"] and w.endswith("isn't blocked"))
+        if y and ok and ot_ev_subj(g, j, p, m.group(1), y, o):
+            out.append({"player": ev["to"] if k == "a" else ev["o"], "defp": ev["to"], "it": y, "evpt": ot_bot_pt(g, y), "evo": o, "n": 1,
+                        "vs": ev["pairs"].get(a) if k == "a" else next((q for q, b in ev["pairs"].items() if b == a), None)})
+    return out or None
+
+
+@ot_evr(r"(.+?) deals? (?P<k>combat )?(?:(?P<n>\d+) or more )?damage(?: to (?P<z>.+?))?(?P<f> for the first time each turn)?", "dmg")
+def ot_evr_dmg(g, j, p, m, ev):
+    z, subj, c = m.group("z"), m.group(1), ev["c"]
+    if m.group("k") and not ev["combat"] or m.group("n") and ev["n"] < int(m.group("n")):
+        return None
+    if z == "SELF":
+        if not ev["tgt"] or ev["tgt"]["id"] != p["id"]:
+            return None
+    elif z in ("a creature", "another creature", "one or more creatures"):
+        if not ev["tgt"]:
+            return None
+    elif z is not None:
+        if ev["tgt"] or not re.fullmatch(OT_EV_ZIEL, z) or not ot_ev_ziel(g, j, p, z, ev["to"]):
+            return None
+    base = {"player": ev["to"], "evo": ev["o"], "n": ev["n"], "tgt": ev["tgt"]}
+    if subj.startswith("one or more "):
+        if ev["o"] != j and " you control" in subj or not ot_ev_subj(g, j, p, subj, c, ev["o"], ev["pt"]):
+            return None
+        d = ev["b"].setdefault("one", {})
+        if d.get((p["id"], m.string, ev["to"])) or m.group("f") and not ot_ev_turn1(g, p, m):
+            return None
+        d[(p["id"], m.string, ev["to"])] = True
+        fit = [e for e in ev["b"].get("all", []) if e["k"] == "dmg" and e["to"] == ev["to"] and not e["tgt"] and ot_ev_subj(g, j, p, subj, e["c"], e["o"], e["pt"])]
+        return {**base, "it": c, "evpt": ev["pt"], "n": sum(e["n"] for e in fit) or ev["n"], "cntn": len(fit)}
+    if not ot_ev_subj(g, j, p, subj, c, ev["o"], ev["pt"]) or m.group("f") and not ot_ev_turn1(g, p, m):
+        return None
+    return {**base, "it": c, "evpt": ev["pt"]}
+
+
+@ot_evr(r"(.+?) (?:is|are|you're|'re) dealt (combat )?damage( for the first time each turn)?|(you)'re dealt (?:combat )?damage", "dmg")
+def ot_evr_dealt(g, j, p, m, ev):
+    subj = m.group(4) or m.group(1)
+    if m.group(2) and not ev["combat"]:
+        return None
+    if subj in ("you", "your opponents", "an opponent", "a player"):
+        k = ev["to"]
+        if ev["tgt"] or not (k == j if subj == "you" else True if subj == "a player" else k != j):
+            return None
+        d = ev["b"].setdefault("one", {})
+        if d.get((p["id"], m.string, k)):
+            return None
+        d[(p["id"], m.string, k)] = True
+        return {"player": k if subj != "you" else ev["o"], "n": sum(e["n"] for e in ev["b"].get("all", []) if e["k"] == "dmg" and e["to"] == k and not e["tgt"])}
+    if not ev["tgt"] or not ot_ev_subj(g, j, p, subj, ev["tgt"], ev["to"]) or m.group(3) and not ot_ev_turn1(g, p, m):
+        return None
+    return {"player": ev["to"], "it": ev["tgt"], "n": ev["n"], "evo": ev["o"]}
 
 
 # ---- Leben gewinnen und verlieren (Version 319)
@@ -24233,6 +24415,19 @@ def ot_attack_triggers(g, i, p_):
     for x in p_["atk"]:
         ac = g["cards"].get(x["id"])
         if ac and not ac["fd"] and x["id"] in g["seats"][i]["z"]["bf"]:
+            x["p"] = max(0, ot_bot_pt(g, ac)[0])
+    p_["total"] = sum(x["p"] for x in p_["atk"])
+    if p_["total"] != old:
+        ot_touch(g, f"{g['seats'][i]['name']}: Nach den Auslösern greifen die Kreaturen mit zusammen {p_['total']} Schaden an.", i)
+
+
+def ot_atk_total(g, i, p_):
+    """Stärke der Angreifer nach den Auslösern neu berechnen (Version 324: auch nach den Ereignissen)."""
+    old = p_["total"]
+    p_["atk"] = [x for x in p_["atk"] if x["id"] in g["cards"]]
+    for x in p_["atk"]:
+        ac = g["cards"][x["id"]]
+        if not ac["fd"] and x["id"] in g["seats"][i]["z"]["bf"]:
             x["p"] = max(0, ot_bot_pt(g, ac)[0])
     p_["total"] = sum(x["p"] for x in p_["atk"])
     if p_["total"] != old:

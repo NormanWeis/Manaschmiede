@@ -545,6 +545,31 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 324: Auslöser im Kampf
+code, g = setup([])
+a1_ = mk_(g, 1, "Test Vampir A", "Creature — Vampire", "{B}", "", "bf", "2/2")
+a2_ = mk_(g, 1, "Test Vampir B", "Creature — Vampire", "{B}", "Whenever this creature attacks and isn't blocked, you gain 3 life.", "bf", "2/2")
+p_ = mk_(g, 1, "Test Heerführer", "Enchantment", "{B}", "Whenever you attack with two or more creatures, draw a card.\nWhenever one or more Vampires you control attack, you gain 1 life.\nWhenever a creature you control attacks alone, you gain 7 life.", "bf")
+for k_ in range(3):
+    new(g, 1, "Test Bear", "lib")
+g["active"], g["phase"] = 1, "main1"
+n0_, l0_ = len(Z(g, "hand")), g["seats"][1]["life"]
+M.ot_act(code, BOT if "BOT" in globals() else g["seats"][1]["client"], "attack", {"target": 0, "atk": [{"id": a1_["id"], "p": 2}, {"id": a2_["id"], "p": 2}]}, None, None)
+pa_ = [q_ for q_ in g["prompts"] if q_["kind"] == "attack"][-1]
+ck(len(Z(g, "hand")) == n0_ + 1 and g["seats"][1]["life"] == l0_ + 1, "Angriff mit zwei Vampiren: Karte und 1 Leben", (len(Z(g, "hand")) - n0_, g["seats"][1]["life"] - l0_))
+act(code, "answer", pid=pa_["id"], blocks={}, blocked=[])
+ck(g["seats"][1]["life"] == l0_ + 4, "nicht geblockt: 3 Leben", g["seats"][1]["life"] - l0_)
+code, g = setup([])
+m_ = new(g, 0, "Test Bear", "bf")
+p_ = mk_(g, 1, "Test Festung", "Enchantment", "{W}", "Whenever a creature attacks you or a planeswalker you control, you gain 1 life.\nWhenever you're dealt damage, draw that many cards.", "bf")
+for k_ in range(4):
+    new(g, 1, "Test Bear", "lib")
+g["active"], g["phase"] = 0, "main1"
+n0_, l0_ = len(Z(g, "hand")), g["seats"][1]["life"]
+act(code, "attack", target=1, atk=[{"id": m_["id"], "p": 2}])
+ck(g["seats"][1]["life"] == l0_ + 1 - 2 and len(Z(g, "hand")) == n0_ + 2, "Angriff des Menschen: 1 Leben, dann 2 Schaden und 2 Karten", (g["seats"][1]["life"] - l0_, len(Z(g, "hand")) - n0_))
+
+
 # ---- Version 323: Auslöser beim Wirken
 code, g = setup([])
 p_ = mk_(g, 1, "Test Mastermind", "Creature — Faerie", "{U}", "Whenever an opponent casts their second spell each turn, draw a card.\nWhenever you cast a Dragon or Elf spell, you gain 1 life.\nWhenever you cast a spell from anywhere other than your hand, you gain 5 life.", "bf", "1/1")
