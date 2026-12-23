@@ -1,3 +1,6 @@
+^(.+?): gewählt ist (.+?)\.$	<n>: <n> is chosen.
+^(.+?): Münzwurf – (.+?) \(Regel 705\)\.$	<n>: coin flip – <l> (rule 705).
+^(.+?): (.+?) würfelt mit W([0-9-]+): (.+?) \(Regel 706\)\.$	<n>: <n> rolls a d<z>: <l> (rule 706).
 ^(.+?): (.+?) dringt in den Dungeon „(.+?)“ vor, Raum „(.+?)“\.$	<n>: <n> ventures into the dungeon "<n>", room "<n>".
 ^(.+?) schließt den Dungeon „(.+?)“ ab \(([0-9-]+)\)\.$	<n> completes the dungeon "<n>" (<z>).
 ^(.+?): 🏰 (.+?) übernimmt die Initiative\.$	<n>: 🏰 <n> takes the initiative.

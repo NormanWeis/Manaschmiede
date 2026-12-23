@@ -554,6 +554,36 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 352: Zweige, Münzen, Würfel, Wahl eines Ziels
+code, g = setup([])
+q_ = mk_(g, 1, "Test Entscheider", "Creature — Human", "{U}", "", "bf", "2/2")
+b_ = mk_(g, 1, "Test Freund V352", "Creature — Elf", "{U}", "", "bf", "3/3")
+for i_ in range(12):
+    mk_(g, 1, f"Test Vorrat 352 {i_}", "Creature — Elf", "{2}{G}", "", "lib", "1/1")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+h_ = len(Z(g, "hand"))
+tu_("Exile the top card of your library. If it's a land card, you gain 5 life. Otherwise, draw two cards.")
+ck(len(Z(g, "hand")) == h_ + 2 and g["seats"][1]["life"] == 40, "Otherwise-Zweig nach dem Exil", (len(Z(g, "hand")) - h_, g["seats"][1]["life"]))
+tu_("Exile the top card of your library. If it's a creature card, you gain 5 life. Otherwise, draw two cards.")
+ck(len(Z(g, "hand")) == h_ + 2 and g["seats"][1]["life"] == 45, "If-Zweig nach dem Exil", (len(Z(g, "hand")) - h_, g["seats"][1]["life"]))
+tu_("Choose target creature you control. Put two +1/+1 counters on that creature. Draw a card.", None)
+ck(b_["cnt"] + q_["cnt"] == 2 and len(Z(g, "hand")) == h_ + 3, "gewähltes Ziel bekommt die Marken", (b_["cnt"], q_["cnt"]))
+z_ = M.random.random
+M.random.random = lambda: 0.1
+tu_("Flip a coin. If you win the flip, you gain 3 life. If you lose the flip, you lose 3 life.")
+ck(g["seats"][1]["life"] == 48, "Münzwurf gewonnen", g["seats"][1]["life"])
+M.random.random = lambda: 0.9
+tu_("Flip a coin. If you win the flip, you gain 3 life. If you lose the flip, you lose 3 life.")
+ck(g["seats"][1]["life"] == 45, "Münzwurf verloren", g["seats"][1]["life"])
+M.random.random = z_
+tu_("Roll a d6. You gain life equal to the result.")
+ck(46 <= g["seats"][1]["life"] <= 51, "Würfelergebnis als Zahl", g["seats"][1]["life"])
+tu_("Each player loses 2 life.")
+ck(g["seats"][0]["life"] == 38, "jeder Spieler verliert Leben", g["seats"][0]["life"])
+
+
 # ---- Version 351: Dungeons und Initiative
 code, g = setup([])
 q_ = mk_(g, 1, "Test Abenteurer", "Creature — Human", "{U}", "", "bf", "2/2")
