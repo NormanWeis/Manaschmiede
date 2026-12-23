@@ -1,3 +1,10 @@
+^(.+?): im Moment kein lohnendes Ziel, keine Wirkung\.$	$1: no worthwhile target right now, no effect.
+^(.+?): (.+?) ist tödlich verletzt und stirbt vorher \(Regel 704\.3\)\.$	$1: $2 has lethal damage and dies first (rule 704.3).
+^(.+?): (.+?) bekommt den Spielstein Illusion \((.+?)\)\.$	$1: $2 gets an Illusion token ($3).
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf, passend ist keine\.$	$1: $2 reveals $3 cards, none matches.
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf, passend ist (.+?)\.$	$1: $2 reveals $3 cards, the match is $4.
+^(.+?): (.+?) behält je ein Artefakt, eine Kreatur, eine Verzauberung und einen Planeswalker und opfert ([0-9-]+) weitere Karten – bitte selbst ausführen\.$	$1: $2 keeps one artifact, one creature, one enchantment and one planeswalker and sacrifices $3 other cards – please do this yourself.
+^(.+?): Alle Spieler haben jetzt ([0-9-]+) Leben\.$	$1: All players now have $2 life.
 ^(.+?): (.+?) bekommt den Spielstein (.+?)\.$	$1: $2 gets the token $3.
 ^(.+?) fügt sich selbst ([0-9-]+) Schaden zu\.$	$1 deals $2 damage to itself.
 ^(.+?): Eine Kreatur kehrt als Wald unter der Kontrolle von (.+?) zurück\.$	$1: A creature returns as a Forest under the control of $2.

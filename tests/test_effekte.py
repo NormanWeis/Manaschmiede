@@ -554,6 +554,44 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 376: weitere Karten, bekannte Texte ohne Ziel, tödlich verletzte Kreaturen
+code, g = setup(["Island"] * 4)
+g["active"] = 1
+s1_, s0_ = g["seats"][1], g["seats"][0]
+def lauf376(name_, text_, typ_="Creature — Bear", it_=None, c_=None, **kw_):
+    c_ = c_ or mk_(g, 1, name_, typ_, "{2}{U}", text_, "bf", "3/3")
+    n_ = len(g["log"])
+    with M.OT_LOCK:
+        M.ot_ev_run(g, 1, c_, text_, {"player": 0, "it": it_ or c_, **kw_})
+    drive(g, code)
+    return c_, " | ".join(l_[2] for l_ in g["log"][n_:])
+g["seats"][0]["z"]["lib"][:] = []
+for i_, (n_, t_, m_) in enumerate((("Test Unten 376", "Creature — Elf", "{1}"), ("Test Beute 376", "Creature — Giant", "{5}"), ("Test Hexe 376", "Sorcery", "{2}"), ("Test Wald 376", "Land", ""))):
+    mk_(g, 0, n_, t_, m_, "Draw a card." if t_ == "Sorcery" else "", "lib", "5/5" if "Creature" in t_ else "")
+g["seats"][0]["z"]["lib"].sort(key=lambda x_: ["Test Unten 376", "Test Beute 376", "Test Hexe 376", "Test Wald 376"].index(g["cards"][x_]["n"]))
+c_, tx_ = lauf376("Curse of Unbinding", "That player reveals cards from the top of their library until they reveal a creature card. Put that card onto the battlefield under your control. That player puts the rest of the revealed cards into their graveyard.", "Enchantment — Aura Curse")
+ck("Test Beute 376" in [g["cards"][x_]["n"] for x_ in Z(g, "bf")] and len(H(g, "gy")) == 2 and len(H(g, "lib")) == 1, "Curse of Unbinding holt die erste Kreatur", (tx_, len(H(g, "gy"))))
+s0_["life"], s1_["life"] = 33, 12
+lauf376("Arbiter of Knollridge", "Each player's life total becomes the highest life total among all players.")
+ck(s1_["life"] == 33 and s0_["life"] == 33, "Arbiter of Knollridge", (s0_["life"], s1_["life"]))
+c_, tx_ = lauf376("Court Hussar", "Sacrifice it unless {W} was spent to cast it.")
+ck(c_["id"] not in Z(g, "bf"), "Court Hussar ohne Weiß geopfert", tx_)
+c_, tx_ = lauf376("Azorius Herald", "Sacrifice it unless {U} was spent to cast it.")
+ck(c_["id"] in Z(g, "bf"), "Azorius Herald mit Inseln bleibt", tx_)
+with M.OT_LOCK:
+    dr_ = mk_(g, 1, "Test Rückholer 376", "Creature — Dragon", "{4}", "", "bf", "4/4")
+    n_ = len(g["log"])
+    M.ot_bot_effect(g, 1, dr_, "You may return target Dragon permanent card from your graveyard to the battlefield.")
+    tx_ = " | ".join(l_[2] for l_ in g["log"][n_:])
+ck("Bitte selbst" not in tx_ and "kein lohnendes Ziel" in tx_, "bekannter Text ohne Ziel wird nicht zum Selbst-Ausführen gemeldet", tx_)
+with M.OT_LOCK:
+    op_ = mk_(g, 0, "Test Sterbender 376", "Artifact Creature — Golem", "{3}", "", "bf", "2/2")
+    g["phase"], g["kampftot"] = "combat", {"tn": g.get("tn", 0), "ids": [op_["id"]]}
+    ck(not M.ot_ev_steal(g, 1, op_, dr_), "tödlich verletzte Kreatur wird nicht gestohlen")
+    g["kampftot"] = {"tn": g.get("tn", 0), "ids": []}
+    ck(M.ot_ev_steal(g, 1, op_, dr_) is not False, "gesunde Kreatur wird gestohlen")
+
+
 # ---- Version 375: offene Auslöser, dritte Etappe
 code, g = setup(["Island"] * 4)
 g["active"] = 1
