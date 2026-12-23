@@ -119,3 +119,10 @@ Hier liegt kein Begleiter.	There is no companion here.
 Den Begleiter nimmst du nur in deiner Hauptphase bei leerem Stapel auf die Hand (Regel 702.139a).	You can only put your companion into your hand in your main phase with an empty stack (rule 702.139a).
 Du hast keine Handkarten.	You have no cards in hand.
 B:<b>Begleiter und Zufall:</b> Hat dein Deck einen Begleiter (Companion), trägst du ihn nach der Deckwahl unter „Begleiter (optional)“ ein. Er liegt dann neben dem Commander und kommt einmal je Partie in deiner Hauptphase bei leerem Stapel für {3} auf die Hand (Regel 702.139a); die Deckbau-Bedingung prüfst du selbst. Unter „Mehr → Zufall“ wirft „🎲 Zufällig abwerfen“ eine zufällige Handkarte ab.	<b>Companion and randomness:</b> If your deck has a companion, enter it under “Companion (optional)” after choosing your deck. It then sits next to your commander and goes into your hand once per game for {3} during your main phase with an empty stack (rule 702.139a); you check the deckbuilding condition yourself. Under “More → Random”, “🎲 Discard at random” discards a random card from your hand.
+– Ziel wählen –	– choose target –
+🎯 Ziel ansagen (freiwillig):	🎯 Announce target (optional):
+Ziel entfernen	Remove target
+🎯 Ziel:	🎯 Target:
+Spieler	Players
+Dieses Ziel gibt es nicht mehr. Bitte neu wählen.	This target no longer exists. Please choose again.
+B:<b>Ziele ansagen:</b> Hat ein Zauber ein Ziel, kannst du es beim Wirken unter „🎯 Ziel ansagen“ wählen. Alle sehen es dann am Stapel, und der Computer kann passend antworten (Schutz oder Gegenzauber wie „Counter target spell that targets …“). Ist das Ziel beim Auflösen nicht mehr zulässig, wird der Zauber nicht aufgelöst (Regel 608.2b). Die Ansage ist freiwillig.	<b>Announcing targets:</b> If a spell has a target, you can choose it while casting under “🎯 Announce target”. Everyone then sees it on the stack, and the computer can answer accordingly (protection, or a counterspell such as “Counter target spell that targets …”). If the target is no longer legal on resolution, the spell doesn’t resolve (rule 608.2b). Announcing is optional.

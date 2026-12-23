@@ -554,6 +554,65 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 368: Ziele ansagen, Gegenzauber mit Bedingungen, Schutz als Antwort
+def ziel_(text, bed_text, mana="{1}{U}", foe_t="Sorcery", foe_m="{1}{B}", ziel=True, pre=None):
+    code, g = setup(["Island", "Island", "Plains", "Plains", "Forest"])
+    g["active"] = 0
+    kr_ = mk_(g, 1, "Test Eigener 368", "Creature — Beast", "{3}{G}", "", "bf", "4/4")
+    w_ = mk_(g, 0, "Test Mord 368", foe_t, foe_m, bed_text, "hand")
+    c_ = mk_(g, 1, "Test Antwort 368", "Instant", mana, text, "hand")
+    if pre:
+        pre(g, kr_, w_, c_)
+    r_ = act(code, "play", id=w_["id"], pay=[], ziele=[kr_["id"]] if ziel is True else ziel or [])
+    st_ = [x["n"] for x in M.ot_view(g, HUMAN)["stack"]]
+    zn_ = [x["zn"] for x in M.ot_view(g, HUMAN)["stack"]]
+    drive(g, code)
+    return code, g, kr_, w_, c_, r_, zn_
+code, g, kr_, w_, c_, r_, zn_ = ziel_("Counter target spell that targets a permanent you control.\nDraw a card.", "Destroy target creature.")
+ck(["Test Eigener 368 (" + g["seats"][1]["name"] + ")"] in zn_, "Ziel steht am Stapel", zn_)
+ck(any("Test Antwort 368 neutralisiert Test Mord 368" in l_[2] for l_ in g["log"]) and kr_["id"] in Z(g, "bf"), "Keep Safe neutralisiert den Zauber auf die eigene Kreatur", [l_[2] for l_ in g["log"][-6:]])
+code, g, kr_, w_, c_, r_, zn_ = ziel_("Counter target spell that targets a permanent you control.", "Destroy target creature.", ziel=False)
+ck(c_["id"] in Z(g, "hand"), "ohne angesagtes Ziel bleibt der Gegenzauber auf der Hand")
+code, g, kr_, w_, c_, r_, zn_ = ziel_("Target creature you control gains hexproof until end of turn.", "Destroy target creature.")
+ck(w_["id"] in H(g, "gy") and any("kein zulässiges Ziel" in l_[2] for l_ in g["log"]), "Hexproof als Antwort: der Zauber verpufft (Regel 608.2b)", [l_[2] for l_ in g["log"][-6:]])
+ck("Hexproof" in kr_["eot"]["kw"], "Hexproof bis Zugende", kr_.get("eot"))
+code, g, kr_, w_, c_, r_, zn_ = ziel_("Target creature you control gains indestructible until end of turn.", "Return target creature to its owner's hand.")
+ck(c_["id"] in Z(g, "hand"), "Unzerstörbarkeit hilft nicht gegen Zurückschicken")
+code, g, kr_, w_, c_, r_, zn_ = ziel_("Target creature you control gains protection from the color of your choice until end of turn.", "Destroy target creature.", mana="{W}")
+ck("Protection from black" in (kr_.get("eot") or {}).get("kw", []), "Schutz vor der Farbe des Zaubers", kr_.get("eot"))
+def hx_(g, kr_, w_, c_):
+    kr_["kwg"] = ["Hexproof"]
+code, g, kr_, w_, c_, r_, zn_ = ziel_("Draw a card.", "Destroy target creature.", pre=hx_)
+ck("Hexproof" in str(r_.get("error")) and w_["id"] in H(g, "hand"), "auf Hexproof darf man nicht zielen", r_.get("error"))
+code, g, kr_, w_, c_, r_, zn_ = ziel_("Counter target spell that targets you or a permanent you control.", "Target player discards three cards.", foe_m="{3}{B}", ziel=["p1"])
+ck(any("neutralisiert Test Mord 368" in l_[2] for l_ in g["log"]), "Spieler als Ziel (Hindering Light)", [l_[2] for l_ in g["log"][-5:]])
+with M.OT_LOCK:
+    code, g = setup(["Island"] * 4)
+    tc_ = mk_(g, 0, "Test Zauber 368", "Creature — Bear", "{1}{G}", "", "gy", "2/2")
+    c_ = mk_(g, 1, "Test Konter 368", "Instant", "{U}", "", "hand")
+    def pr_(t_, **kw_):
+        cp_ = M.ot_counter_parse(g, 1, c_, t_)
+        for k_ in ("wie", "kicked"):
+            tc_.pop(k_, None)
+        tc_.update(kw_)
+        return cp_ and M.ot_counter_fits(g, cp_, tc_)
+    for t_, ja_, nein_ in (("Counter target spell cast from a graveyard.", {"wie": {"src": "gy"}}, {"wie": {"src": "hand"}}),
+                           ("Counter target spell [that wasn't cast from its owner's hand].", {"wie": {"src": "ex"}}, {"wie": {"src": "hand"}}),
+                           ("Counter target spell if it was kicked.", {"kicked": True}, {}),
+                           ("Counter target spell if no mana was spent to cast it.", {"wie": {"src": "hand", "mana": 0}}, {"wie": {"src": "hand", "mana": None}}),
+                           ("Counter target spell that's the second spell cast this turn.", {"wie": {"src": "hand", "nr": 2}}, {"wie": {"src": "hand", "nr": 1}})):
+        ck(pr_(t_, **ja_) is True and pr_(t_, **nein_) is False, "Bedingung: " + t_, (pr_(t_, **ja_), pr_(t_, **nein_)))
+    ck(pr_("Counter target creature spell with power or toughness 2 or less.") is True and pr_("Counter target creature spell with power or toughness 1 or less.") is False, "Stern Scolding: Stärke oder Widerstand")
+    ck(pr_("Counter target spell if its controller is poisoned.") is False, "Corrupted Resolve ohne Gift")
+    g["seats"][0]["poison"] = 1
+    ck(pr_("Counter target spell if its controller is poisoned.") is True, "Corrupted Resolve mit Gift")
+    ck(pr_("Counter target spell if its mana value is less than or equal to the greatest mana value among permanents you control.") is False, "Dispersal Shield: nur Länder")
+    mk_(g, 1, "Test Grüner 368", "Creature — Elf", "{1}{G}", "", "bf", "1/1")
+    ck(pr_("Counter target spell if its mana value is less than or equal to the greatest mana value among permanents you control.") is True, "Dispersal Shield: Manawert 2 reicht")
+    ck(pr_("Counter target spell if it shares a color with a creature you control.") is True, "Jaded Response: gemeinsame Farbe")
+    ck(pr_("Counter target spell if you control more creatures than that spell's controller.") is True, "Unified Will: mehr Kreaturen")
+
+
 # ---- Version 367: wiederholte Kopien behalten den eigenen Namen (Irma, Part-Time Mutant)
 code, g = setup([])
 ir_ = mk_(g, 1, "Test Irma 367", "Legendary Creature — Mutant", "{1}{U}", "At the beginning of combat on your turn, Test Irma 367 becomes a copy of up to one other target creature you control, except her name is Test Irma 367 and she has this ability. Then put a +1/+1 counter on her.", "bf", "1/1")
@@ -746,7 +805,8 @@ cp_ = pa_("Counter target nonblue spell.")
 ck(cp_ and M.ot_counter_fits(g, cp_, rot_) and not M.ot_counter_fits(g, cp_, blau_), "nonblue")
 cp_ = pa_("Counter target creature or enchantment spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard.")
 ck(cp_ and cp_["weg"] == "ex" and M.ot_counter_fits(g, cp_, rot_), "Exil statt Friedhof erkannt", cp_)
-ck(pa_("Counter target spell that targets a permanent you control.") is None, "Ziel des Zaubers unbekannt: nicht spielen")
+cp_ = pa_("Counter target spell that targets a permanent you control.")
+ck(cp_ and not M.ot_counter_fits(g, cp_, rot_), "Ziel des Zaubers unbekannt: nicht spielen")
 ck(pa_("Counter target spell. Frobnicate it.") is None, "unbekannter Zusatz: nicht spielen")
 c_ = mk_(g, 1, "Test Lapsus 361", "Instant", "{1}{U}", "", "gy")
 l_ = g["seats"][0]["life"]

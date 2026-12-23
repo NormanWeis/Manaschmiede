@@ -1,3 +1,11 @@
+^Ziel von (.+?): (.+?)\.$	Target of $1: $2.
+^(.+?) von (.+?) hat kein zulässiges Ziel mehr und wird nicht aufgelöst \(Regel 608\.2b\)\.$	$1 from $2 has no legal target left and doesn't resolve (rule 608.2b).
+^(.+?) darf nicht das Ziel sein: (.+?)\.$	$1 can't be the target: $2.
+^(.+?): (.+?) bis Zugende für alle eigenen Karten\.$	$1: $2 until end of turn for all own permanents.
+^(.+?): (.+?) bis Zugende für alle eigenen Kreaturen\.$	$1: $2 until end of turn for all own creatures.
+^(.+?): (.+?) bis Zugende für (.+?)\.$	$1: $2 until end of turn for $3.
+^(.+?) – Spielfeld$	$1 – Battlefield
+^(.+?) – Friedhof$	$1 – Graveyard
 ^(.+?) nimmt (.+?) als Kosten auf die Hand zurück\.$	$1 returns $2 to hand as a cost.
 ^(.+?) hat schon ([0-9-]+) Spielsteine: Weitere erzeugt der Tisch in diesem Zug nicht\.$	$1 already has $2 tokens: the table won't create any more this turn.
 ^(.+?) aktiviert (.+?): (.+?)$	$1 activates $2: $3
