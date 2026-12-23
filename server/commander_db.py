@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 354: Rund vierzig weitere „if …“-Bedingungen prüft der Computer-Gegner jetzt selbst: Werte und Marken einer Karte, Karten im Friedhof oder Exil, Hingabe, Segen der Stadt, Vergleich mit anderen Kreaturen, Zahl gleicher oder verschiedener Namen, wer angegriffen wird.
 Version 353: Fähigkeiten bleibender Karten mit mehreren Sätzen plant der Computer-Gegner jetzt notfalls Satz für Satz; dadurch gehen viele einfache Wirkungen, die bisher am Zusammenspiel scheiterten (z. B. Marken auf bis zu zwei Kreaturen).
 Version 352: „If it's a creature card, …. Otherwise, …“ entscheidet der Computer-Gegner jetzt erst, wenn die frühere Wirkung feststeht; „Choose target …“ legt ein Ziel fest, auf das sich der Rest bezieht.
 Version 351: „Venture into the dungeon“ und „you take the initiative“ führt der Computer-Gegner jetzt aus: Er durchläuft die Verlorene Mine von Phandelver bzw. die Unterstadt Raum für Raum mit den Wirkungen der Dungeon-Karten.
@@ -617,7 +618,7 @@ Eine mit Version 1 gebaute cards.db wird beim ersten 'serve' automatisch umgeste
 import urllib.error
 import urllib.parse
 import math
-import base64, functools, getpass, hmac, secrets, struct, time, zlib
+import base64, collections, functools, getpass, hmac, secrets, struct, time, zlib
 import xml.etree.ElementTree as ET
 import argparse, csv, datetime, difflib, io, gzip, hashlib, json, os, random, re, shutil, sqlite3, subprocess, sys, tempfile, threading, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -626,7 +627,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "353"
+APP_VERSION = "354"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7401,7 +7402,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 353)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 354)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8558,7 +8559,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='353';
+const PAGE_VERSION='354';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -27458,6 +27459,287 @@ def ot_trs_markenwahl(g, j, c, m, ctx):
                 y["kwc"] = list(y.get("kwc") or []) + [OT_EV_KWC[wahl]]
             ot_touch(g, f"{c['n'].split(' // ')[0]}: {y['n']} erhält eine Marke ({wahl}).", j)
     return f
+
+
+# ---- Weitere Bedingungen (Version 354)
+def ot_ev_nmehr(n, w, richtung):
+    z = ot_ev_zahl(w) or {"twenty": 20, "thirty": 30, "forty": 40, "eighteen": 18}.get(w)
+    return None if z is None else n >= z if richtung in ("more", "greater") else n <= z if richtung in ("less", "fewer") else n == z
+
+
+def ot_ev_exvon(g, p):
+    """Karten, die mit p ins Exil gelegt wurden."""
+    ids = ((g.get("exl") or {}).get(str(p["id"])) or {}).get("ids") or []
+    return [g["cards"][x] for x in ids if x in g["cards"] and ot_owner(g, x)[1] == "ex"]
+
+
+@ot_evc(r"(.+?) has (power|toughness|mana value) (\d+|\w+) or (greater|less)")
+def ot_evc_haswert(g, j, p, m, ctx):
+    r = ot_ev_wcard(g, p, m.group(1), ctx)
+    if r is None:
+        return None
+    v = r[1][0] if m.group(2) == "power" else r[1][1] if m.group(2) == "toughness" else ot_mv(r[0])
+    return ot_ev_nmehr(v, m.group(3), m.group(4))
+
+
+@ot_evc(r"(\d+) is (\d+) or (more|greater|less)")
+def ot_evc_xzahl(g, j, p, m, ctx):
+    return ot_ev_nmehr(int(m.group(1)), m.group(2), m.group(3))
+
+
+@ot_evc(r"(.+?) (?:has|have) (?:one or more )?counters on (?:it|him|her)")
+def ot_evc_hatmarken(g, j, p, m, ctx):
+    r = ot_ev_wcard(g, p, m.group(1), ctx)
+    return None if r is None else bool(r[0].get("cnt") or any((r[0].get("nc") or {}).values()) or r[0].get("kwc"))
+
+
+@ot_evc(r"(.+?) is (?:exiled|in the command zone|in your graveyard|suspended)|this card is suspended")
+def ot_evc_zone(g, j, p, m, ctx):
+    w = m.group(1) or "this card"
+    if not (ot_ev_self(p, w) or w == "this card"):
+        return None
+    zn = ot_owner(g, p["id"])[1]
+    if "suspended" in m.group(0):
+        return zn == "ex" and bool((p.get("nc") or {}).get("time"))
+    return zn == ("ex" if m.group(0).endswith("exiled") else "cz" if m.group(0).endswith("command zone") else "gy")
+
+
+@ot_evc(r"(?:a card (?:is|has been) exiled with (?:it|this [a-z]+)|there are cards exiled with (?:it|this [a-z]+)|(?:there are )?(\w+) or more (.*?)cards (?:have been )?exiled with (?:it|this [a-z]+))")
+def ot_evc_exmit(g, j, p, m, ctx):
+    ys = ot_ev_exvon(g, p)
+    if not m.group(1):
+        return bool(ys)
+    d = (m.group(2) or "").strip()
+    return ot_ev_nmehr(sum(1 for y in ys if not d or ot_ev_kfit(g, j, p, "a " + d + " card", y, ctx)), m.group(1), "more")
+
+
+@ot_evc(r"(?:an? )?(creature card in your graveyard|creature you control) has (.+)")
+def ot_evc_einehat(g, j, p, m, ctx):
+    zn = "gy" if "graveyard" in m.group(1) else "bf"
+    return any("Creature" in ot_front(g["cards"][x]["t"]) and ot_bot_has(g, g["cards"][x], m.group(2).title()) for x in g["seats"][j]["z"][zn])
+
+
+@ot_evc(r"an opponent is the monarch|you were the monarch as the turn began")
+def ot_evc_monopp(g, j, p, m, ctx):
+    return g.get("monarch") not in (None, j) if "opponent" in m.group(0) else g.get("monarch") == j
+
+
+@ot_evc(r"(a player|an opponent) has (\w+) or (fewer|more) cards in hand")
+def ot_evc_handa(g, j, p, m, ctx):
+    return any(ot_ev_nmehr(len(x["z"]["hand"]), m.group(2), m.group(3)) for k, x in enumerate(g["seats"]) if not x["conceded"] and (k != j or m.group(1) == "a player"))
+
+
+@ot_evc(r"(?:it|that creature) doesn't have the same name as another creature you control or a creature card in your graveyard")
+def ot_evc_name(g, j, p, m, ctx):
+    y = ctx.get("it") or p
+    return not any(g["cards"][x]["n"] == y["n"] and x != y["id"] for zn in ("bf", "gy") for x in g["seats"][j]["z"][zn])
+
+
+@ot_evc(r"(?:it|that creature) has greater power than (.+)|its power is greater than each other creature's power|its power (?:was|is) (different from|greater than) its base power|(?:its|that creature's) (power|toughness|mana value) is less than or equal to (.+)")
+def ot_evc_vergl(g, j, p, m, ctx):
+    y, pt = ot_ev_it(g, p, ctx)
+    if m.group(1):
+        r = ot_ev_wcard(g, p, m.group(1), ctx)
+        return None if r is None else pt[0] > r[1][0]
+    if m.group(2):
+        b = ot_pt_print(g, y)[0]
+        return pt[0] != b if m.group(2).startswith("diff") else pt[0] > b
+    if m.group(3):
+        v = ot_ev_num(g, j, p, m.group(4), ctx)
+        return None if v is None else (pt[0] if m.group(3) == "power" else pt[1] if m.group(3) == "toughness" else ot_mv(y)) <= v
+    return all(ot_bot_pt(g, g["cards"][x])[0] < pt[0] for s in g["seats"] for x in s["z"]["bf"] if x != y["id"] and "Creature" in ot_front(g["cards"][x]["t"]))
+
+
+@ot_evc(r"(?:it|that creature|that card|that permanent|that spell) (has|doesn't have|didn't have|had) (madness|suspend|decayed|flying|defender|trample|cycling|flashback|a cycling ability)")
+def ot_evc_hatkw(g, j, p, m, ctx):
+    y = ctx.get("it") or p
+    return (ot_bot_has(g, y, m.group(2).replace("a cycling ability", "Cycling").title())) == (m.group(1) in ("has", "had"))
+
+
+@ot_evc(r"(?:it|that creature|that permanent|that artifact)(?:'s| is| was| isn't| wasn't|'s not| is not) (?:a )?(token|modified|tapped|untapped|legendary|white|blue|black|red|green|colorless|multicolored)")
+def ot_evc_istadj(g, j, p, m, ctx):
+    y = ctx.get("it") or p
+    y = g["cards"].get(y["id"], y)
+    return ot_ev_fits(g, j, {"id": "", "n": ""}, "a " + m.group(1) + (" creature" if m.group(1) in ("modified",) else " permanent"), y, y["o"]) == (not re.search(r"n't|not", m.group(0)))
+
+
+@ot_evc(r"it(?:'s| is| was) an? (instant or sorcery|permanent) (?:card|spell)")
+def ot_evc_istzauber(g, j, p, m, ctx):
+    y = ctx.get("it") or p
+    return bool(re.search(r"Instant|Sorcery", ot_front(y["t"]))) == (m.group(1) != "permanent")
+
+
+@ot_evc(r"it's (?:your|a) main phase")
+def ot_evc_mainph(g, j, p, m, ctx):
+    return g["active"] == j and g["phase"].startswith("main")
+
+
+@ot_evc(r"(?:its|this creature's|this spell's) (?:madness|prowl|emerge|gift|spectacle|surge|overload) cost was paid|the gift was promised")
+def ot_evc_sonderkosten(g, j, p, m, ctx):
+    return False  # solche Zusatzkosten wählt der Computer beim Wirken nicht
+
+
+@ot_evc(r"there are (\w+) or (more|fewer) (.*?)cards in your graveyard|you have (\w+) or (more|fewer) (.*?)cards in your graveyard|(\w+) or (more) (.*?)cards are in your graveyard")
+def ot_evc_gyzahl(g, j, p, m, ctx):
+    a, b, d = [x for x in m.groups() if x is not None][:3] if None in m.groups() else m.groups()[:3]
+    d = re.sub(r" and/or ", " or ", (d or "").strip())
+    if d and ot_ev_kfit(g, j, p, "a " + d + " card", p, ctx) is None:
+        return None
+    return ot_ev_nmehr(sum(1 for x in g["seats"][j]["z"]["gy"] if not d or ot_ev_kfit(g, j, p, "a " + d + " card", g["cards"][x], ctx)), a, b)
+
+
+@ot_evc(r"that creature is (\d+)/(\d+)")
+def ot_evc_istpt(g, j, p, m, ctx):
+    return ot_ev_it(g, p, ctx)[1] == (int(m.group(1)), int(m.group(2)))
+
+
+@ot_evc(r"(?:that opponent|that player|defending player) has more life than another of your opponents")
+def ot_evc_mehrleben(g, j, p, m, ctx):
+    k = ctx.get("defp", ctx.get("player"))
+    return k is not None and any(x["life"] < g["seats"][k]["life"] for i, x in enumerate(g["seats"]) if i not in (j, k) and not x["conceded"])
+
+
+@ot_evc(r"there are (\w+) or more counters (?:among (.+)|on (?:it|this [a-z]+))")
+def ot_evc_markensumme(g, j, p, m, ctx):
+    ys = ot_ev_all(g, j, p, m.group(2).replace(" and ", " or ")) if m.group(2) else [p]
+    return None if ys is None else ot_ev_nmehr(sum(abs(y.get("cnt") or 0) + sum((y.get("nc") or {}).values()) + len(y.get("kwc") or []) for y in ys), m.group(1), "more")
+
+
+@ot_evc(r"you control (no|\w+ or more|exactly \w+) (.+?)( with different names| with the same name as one another| other than this [a-z]+)?")
+def ot_evc_viele(g, j, p, m, ctx):
+    d = m.group(2)
+    mk = re.search(r" with (decayed|flying|defender|[a-z]+ counters? on (?:it|them))$", d)
+    if mk and mk.group(1) in ("decayed", "defender", "flying"):
+        d = d[:mk.start()]
+    ys = [g["cards"][x] for x in g["seats"][j]["z"]["bf"] if g["cards"][x].get("fd")] if d == "face-down permanents" else ot_ev_all(g, j, p, ot_ev_cap(d.lower()) + " you control")
+    if ys is None:
+        return None
+    if mk and mk.group(1) in ("decayed", "defender", "flying"):
+        ys = [y for y in ys if ot_bot_has(g, y, mk.group(1).title())]
+    if m.group(3) and "other than" in m.group(3):
+        ys = [y for y in ys if y["id"] != p["id"]]
+    n = len({y["n"] for y in ys}) if m.group(3) and "different" in m.group(3) else max(collections.Counter(y["n"] for y in ys).values(), default=0) if m.group(3) and "same" in m.group(3) else len(ys)
+    if m.group(1) == "no":
+        return n == 0
+    w = m.group(1).replace("exactly ", "").split()[0]
+    return ot_ev_nmehr(n, w, "genau" if "exactly" in m.group(1) else "more")
+
+
+@ot_evc(r"you control (?:a|an|the) (creature|artifact|permanent) with the (greatest|highest) (power|toughness|mana value)(?: among .+| or tied for .+)?")
+def ot_evc_groesste(g, j, p, m, ctx):
+    ys = [g["cards"][x] for s in g["seats"] if not s["conceded"] for x in s["z"]["bf"] if m.group(1) == "permanent" or m.group(1).capitalize() in ot_front(g["cards"][x]["t"])]
+    w = lambda y: ot_mv(y) if m.group(3) == "mana value" else ot_bot_pt(g, y)[m.group(3) == "toughness"]
+    return bool(ys) and any(y["o"] == j and w(y) == max(map(w, ys)) for y in ys)
+
+
+@ot_evc(r"you control (?:that|enchanted|equipped) (?:creature|permanent)")
+def ot_evc_deine(g, j, p, m, ctx):
+    y = ctx.get("it") or p
+    return ot_owner(g, y["id"])[0] == j
+
+
+@ot_evc(r"you have at least (\d+|\w+) life more than your starting life total")
+def ot_evc_startplus(g, j, p, m, ctx):
+    return g["seats"][j]["life"] >= (g.get("life0") or 40) + (ot_ev_zahl(m.group(1)) or 0)
+
+
+@ot_evc(r"you have exactly (\w+) cards in (?:your )?hand|you have (\w+) or more cards in (?:your )?hand")
+def ot_evc_hand13(g, j, p, m, ctx):
+    n = len(g["seats"][j]["z"]["hand"])
+    return ot_ev_nmehr(n, m.group(1) or m.group(2), "genau" if m.group(1) else "more")
+
+
+@ot_evc(r"you have the city's blessing")
+def ot_evc_segen(g, j, p, m, ctx):
+    s = g["seats"][j]
+    if len(s["z"]["bf"]) >= 10 and not s.get("segen"):  # Regel 702.131: bleibt für den Rest der Partie
+        s["segen"] = True
+    return bool(s.get("segen"))
+
+
+@ot_evc(r"(two or more of those creatures|it|they) (?:are|is|aren't|attacked|'s|isn't) ?(?:attacking )?(you(?: and/or (?:a planeswalker|planeswalkers) you control)?|one of your opponents|your opponents)")
+def ot_evc_greiftdich(g, j, p, m, ctx):
+    ap = ctx.get("atkp")
+    if not ap:
+        return True if ctx.get("probe") else None
+    r = ap.get("to") == j
+    if m.group(1).startswith("two"):
+        return r and len(ap.get("atk") or []) >= 2
+    if m.group(2).endswith("opponents"):
+        r = not r
+    return r != ("n't" in m.group(0))
+
+
+@ot_evc(r"it's attacking (?:one of your opponents|the player with the most life(?: or tied for most life)?)")
+def ot_evc_greiftreich(g, j, p, m, ctx):
+    k = ctx.get("defp", (ctx.get("atkp") or {}).get("to", ctx.get("player")))
+    if k is None:
+        return None
+    return k != j if "opponents" in m.group(0) else g["seats"][k]["life"] >= max(x["life"] for x in g["seats"] if not x["conceded"])
+
+
+@ot_evc(r"you won (\w+) flips this way|the result is (\d+)(?: or (more|greater|less))?|you rolled (\d+) or higher")
+def ot_evc_ergebnis(g, j, p, m, ctx):
+    if m.group(1):
+        return (ctx.get("mz") or 0) >= (ot_ev_zahl(m.group(1)) or 1)
+    v = ctx.get("w", ctx.get("n")) or 0
+    return v >= int(m.group(4)) if m.group(4) else ot_ev_nmehr(v, m.group(2), m.group(3) or "genau")
+
+
+@ot_evc(r"there are five colors among permanents you control|your devotion to (\w+)(?: and (\w+))? is (\w+) or greater")
+def ot_evc_farben(g, j, p, m, ctx):
+    if not m.group(1):
+        return len(set("".join("".join(ot_card_cols(g, g["cards"][x])) for x in g["seats"][j]["z"]["bf"]))) == 5
+    if any(w and w not in OT_COLW for w in m.groups()[:2]):
+        return None
+    n = 0
+    for x in g["seats"][j]["z"]["bf"]:  # hybride Symbole zählen nur einmal (Regel 700.5)
+        n += sum(1 for q in re.findall(r"\{([^}]+)\}", ot_front(g["cards"][x].get("m") or "")) if any(w and OT_COLW[w] in q for w in m.groups()[:2]))
+    return ot_ev_nmehr(n, m.group(3), "more")
+
+
+@ot_evc(r"(?:the player|that player|they)(?: is|'s| are) (?:your opponent|an opponent)")
+def ot_evc_istgegner(g, j, p, m, ctx):
+    return ctx.get("defp", ctx.get("player")) != j
+
+
+@ot_evc(r"(?:two or more|one or more) players have lost the game")
+def ot_evc_verloren(g, j, p, m, ctx):
+    return sum(bool(x["conceded"]) for x in g["seats"]) >= (2 if m.group(0)[0] == "t" else 1)
+
+
+@ot_evc(r"there are (\w+) or more other creatures on the battlefield")
+def ot_evc_anderekr(g, j, p, m, ctx):
+    return ot_ev_nmehr(sum("Creature" in ot_front(g["cards"][x]["t"]) for s in g["seats"] for x in s["z"]["bf"] if x != p["id"]), m.group(1), "more")
+
+
+@ot_evc(r"(.+?) and at least (\w+) other creatures attacked this combat")
+def ot_evc_mitzwei(g, j, p, m, ctx):
+    ap = (ctx.get("atkp") or {}).get("atk") or []
+    return None if not ot_ev_self(p, m.group(1).lower()) else any(x["id"] == p["id"] for x in ap) and len(ap) > (ot_ev_zahl(m.group(2)) or 1)
+
+
+@ot_evc(r"(equipped creature|enchanted creature|that enchantment|that token|that creature|the sacrificed creature|that artifact) (?:is|was) (an? .+)")
+def ot_evc_istein(g, j, p, m, ctx):
+    r = ot_ev_wcard(g, p, m.group(1), ctx) if m.group(1).startswith("e") else (g["cards"].get((ctx.get("mk") or [None])[0]) or ctx.get("it") or p, None)
+    d = ot_ev_cap(m.group(2).lower())
+    if r is None or ot_ev_parse(d) is None:
+        return None
+    return ot_ev_fits(g, j, {"id": "", "n": ""}, d, r[0], r[0]["o"])
+
+
+@ot_evc(r"(?:an?|one or more|two or more|three or more|four or more) (.+?) (?:is|are) (exiled|milled|destroyed|sacrificed|discarded|returned|revealed) this way|(?:the player|that player|they) mills? (?:at least one|an?) (.+?) this way")
+def ot_evc_diesweg2(g, j, p, m, ctx):
+    n = ot_ev_spaetwert(g, j, p, f"{m.group(1) or m.group(3)} {m.group(2) or 'milled'} this way", ctx)
+    mz = re.match(r"(two|three|four) or more", m.group(0))
+    return n >= (OT_NUM[mz.group(1)] if mz else 1)
+
+
+@ot_evc(r"(.+), and (.+)|(.+) and (there (?:is|are) .+|has .+)")
+def ot_evc_undund(g, j, p, m, ctx):
+    a, b = m.group(1) or m.group(3), m.group(2) or m.group(4)
+    r = [ot_ev_cond(g, j, p, x, ctx) for x in a.split(", ") + ["the player " + b if b.startswith("has ") else b]]
+    return None if None in r else all(r)
 
 
 def ot_ev_steuer(g, j, p, ctx, wer, kosten, folge):

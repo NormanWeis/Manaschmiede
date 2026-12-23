@@ -554,6 +554,25 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 354: weitere Bedingungen
+code, g = setup([])
+q_ = mk_(g, 1, "Test Bedingungen", "Creature — Human Soldier", "{W}{W}", "", "bf", "2/2")
+b_ = mk_(g, 1, "Test Freund V354", "Creature — Elf", "{G/W}", "", "bf", "7/7")
+mk_(g, 1, "Test Alte Eule", "Creature — Bird", "{U}", "Flying", "gy", "1/1")
+def co_(t_, **k_):
+    with M.OT_LOCK:
+        return M.ot_ev_cond(g, 1, q_, t_, {"player": 0, "it": b_, **k_})
+for t_, r_ in [("that creature has power 7 or greater", True), ("this creature has power 3 or greater", False), ("5 is 3 or more", True), ("it has counters on it", False),
+               ("a creature card in your graveyard has flying", True), ("a creature you control has first strike", False), ("an opponent is the monarch", False),
+               ("it has greater power than this creature", True), ("its power is greater than each other creature's power", True), ("it isn't a token", True), ("it's white", True),
+               ("there are two or more creature cards in your graveyard", False), ("there are one or more creature cards in your graveyard", True), ("that creature is 7/7", True),
+               ("you control no Thopters other than this creature", True), ("you control twenty or more artifacts", False), ("you control two or more creatures with different names", True),
+               ("you control the creature with the greatest power or tied for the greatest power", True), ("you control that creature", True), ("you have exactly thirteen cards in your hand", False),
+               ("your devotion to white and black is three or greater", True), ("your devotion to white and black is four or greater", False), ("the gift was promised", False),
+               ("two or more players have lost the game", False), ("that creature is an Elf", True), ("you have the city's blessing", False)]:
+    ck(co_(t_) is r_, "Bedingung: " + t_, co_(t_))
+
+
 # ---- Version 353: Satz für Satz, Angriffspflicht, Marken nach Wahl, Partiegewinn
 code, g = setup([])
 q_ = mk_(g, 1, "Test Satzbauer", "Creature — Human", "{U}", "", "bf", "2/2")
