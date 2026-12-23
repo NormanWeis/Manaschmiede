@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 355: Der Computer-Gegner zählt jetzt auch benannte Marken (Zeit, Quest …), Karten in fremden Friedhöfen und Händen, gestorbene oder neu gekommene Kreaturen dieses Zuges, gemeinsame Kreaturentypen und „whichever is greater“.
 Version 354: Rund vierzig weitere „if …“-Bedingungen prüft der Computer-Gegner jetzt selbst: Werte und Marken einer Karte, Karten im Friedhof oder Exil, Hingabe, Segen der Stadt, Vergleich mit anderen Kreaturen, Zahl gleicher oder verschiedener Namen, wer angegriffen wird.
 Version 353: Fähigkeiten bleibender Karten mit mehreren Sätzen plant der Computer-Gegner jetzt notfalls Satz für Satz; dadurch gehen viele einfache Wirkungen, die bisher am Zusammenspiel scheiterten (z. B. Marken auf bis zu zwei Kreaturen).
 Version 352: „If it's a creature card, …. Otherwise, …“ entscheidet der Computer-Gegner jetzt erst, wenn die frühere Wirkung feststeht; „Choose target …“ legt ein Ziel fest, auf das sich der Rest bezieht.
@@ -627,7 +628,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "354"
+APP_VERSION = "355"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7402,7 +7403,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 354)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 355)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8559,7 +8560,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='354';
+const PAGE_VERSION='355';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -22838,7 +22839,7 @@ OT_EV_SELFW = r"this (?:creature|artifact|enchantment|land|token|Equipment|Vehic
 OT_EV_ADJ = {"nontoken", "token", "legendary", "nonlegendary", "artifact", "enchantment", "creature", "land", "planeswalker", "permanent", "nonland",
              "noncreature", "historic", "colorless", "multicolored", "white", "blue", "black", "red", "green", "nonartifact", "basic", "nonbasic",
              "nonblack", "nonwhite", "nonblue", "nonred", "nongreen", "battle", "card", "goaded", "tapped", "untapped", "attacking", "equipped", "enchanted",
-             "modified", "commander", "nonenchantment", "nonattacking"}
+             "modified", "commander", "nonenchantment", "nonattacking", "instant", "sorcery"}
 OT_EV_SUB = set(("Abian Adventure Advisor Aenar Aetherborn Ajani Alicorn Alien Ally Aminatou Andorian Android Angel Angrath Antelope Ape Arcane Archer Archon Arlinn Armadillo Armored Art "
                  "Artificer Artist Arzakon Ashiok Assassin Assembly-Worker Astartes Athlete Atog Attraction Aura Aurochs Autobot Avatar Azra Background Badger Bahamut Bajoran Barbarian "
                  "Bard Barnyard Basilisk Basri Bat Bear Beast Beaver Beeble Beholder Berserker Betazoid Bird Bison Blood Boar Bobblehead Bolas Bolian Book Booster Borg Boxer Brainiac "
@@ -23414,6 +23415,9 @@ def ot_ev_num(g, j, p, expr, ctx):
     if e in ("that many", "that much", "amount of life you gained", "amount of life lost", "amount of life gained", "damage dealt", "amount of damage dealt", "damage dealt to it",
              "that damage", "amount of damage dealt to it", "amount of life you lost", "amount of that damage"):
         return ctx.get("n")
+    v4_ = ot_ev_num4(g, j, p, re.sub(r"^number of ", "", e), ctx)
+    if v4_ is not None:
+        return v4_
     if e in ("your life total",):
         return max(0, s["life"])
     if e in ("number of cards in that player's hand", "number of cards in their hand"):
@@ -23492,7 +23496,104 @@ def ot_ev_spaetwert(g, j, c, e, ctx):
     return max(0, ot_mv(y) if w == "mana value" else ot_bot_pt(g, y)[0 if w == "power" else 1])
 
 
+def ot_ev_num4(g, j, p, e, ctx):
+    """Noch mehr Zählungen (Version 355)."""
+    s, pl = g["seats"][j], ctx.get("defp", ctx.get("player"))
+    opp = [k for k, x in enumerate(g["seats"]) if k != j and not x["conceded"]]
+    alle = [g["cards"][x] for q in g["seats"] if not q["conceded"] for x in q["z"]["bf"]]
+    kr = [y for y in alle if "Creature" in ot_front(y["t"]) or y.get("fd")]
+    m = re.fullmatch(r"([^ ]+(?: strike)?)? ?counters? on (.+)", e)
+    if m:
+        r = ot_ev_wcard(g, p, {"her": "it", "him": "it"}.get(m.group(2), m.group(2)) if not ot_ev_self(p, m.group(2).lower()) else "SELF", ctx)
+        if r:
+            if m.group(1):
+                return ot_ev_marken(r[0], m.group(1))
+            return abs(r[0].get("cnt") or 0) + sum((r[0].get("nc") or {}).values()) + len(r[0].get("kwc") or [])
+    m = re.fullmatch(r"([^ ]+(?: strike)?)? ?counters? among (.+)", e)
+    if m:
+        d = m.group(2).replace("target player controls", "you control")
+        ys = ot_ev_all(g, j, p, d)
+        return None if ys is None else sum(ot_ev_marken(y, m.group(1)) if m.group(1) else abs(y.get("cnt") or 0) + sum((y.get("nc") or {}).values()) + len(y.get("kwc") or []) for y in ys)
+    if re.fullmatch(r"(?:amount of )?(?:the )?(?:excess )?damage (?:it|this creature|those creatures|they|that creature) (?:dealt|deals)(?: to (?:that player|them|that opponent))?|damage dealt(?: to (?:that player|you))?|that (?:excess )?damage", re.sub(r"^the ", "", e)):
+        return ctx.get("n")
+    m = re.fullmatch(r"(?:the )?(greatest|total) (power|toughness|mana value) (?:among|of) (?:those|the attacking) (?:creatures|cards|permanents)|their total (power|toughness)", e)
+    if m:
+        ids = ctx.get("grp_ids") or ctx.get("exd") or ctx.get("milled") or ctx.get("look") or [x["id"] for x in (ctx.get("atkp") or {}).get("atk") or []]
+        w = m.group(2) or m.group(3)
+        vs = [ot_mv(g["cards"][x]) if w == "mana value" else ot_bot_pt(g, g["cards"][x])[w == "toughness"] for x in ids if x in g["cards"]]
+        return (max(vs) if m.group(1) == "greatest" else sum(vs)) if vs else 0
+    m = re.fullmatch(r"(?:the )?(power|toughness|mana value) of (?:the|that) (?:creature|card|permanent)(?: that died| that left)?|(?:the )?difference between that creature's (power) and its toughness", e)
+    if m:
+        y, pt = ot_ev_it(g, p, ctx)
+        return abs(pt[0] - pt[1]) if m.group(2) else max(0, pt[0]) if m.group(1) == "power" else max(0, pt[1]) if m.group(1) == "toughness" else ot_mv(y)
+    m = re.fullmatch(r"(?:that|the) (?:saga|class|equipment|aura|enchantment|planeswalker|vehicle|instant|sorcery)'s mana value", e, re.I)
+    if m:
+        return ot_mv(ctx.get("it") or p)
+    m = re.fullmatch(r"(.+?) (?:target opponent|that player|defending player|they|its controller|that opponent|enchanted player) controls?", e)
+    if m:
+        d = m.group(1)
+        k = pl if pl is not None else (opp or [None])[0]
+        if "its controller" in e and ctx.get("it"):
+            k = ctx["it"].get("o", k)
+        tp = re.match(r"(un)?tapped ", d)
+        d = d[tp.end():] if tp else d
+        d = ot_ev_cap(d.lower())
+        if k is None or ot_ev_parse("one or more " + d) is None:
+            return None
+        return sum(1 for x in g["seats"][k]["z"]["bf"] if ot_ev_fits(g, k, p, "one or more " + d, g["cards"][x], k) and (not tp or bool(g["cards"][x]["tap"]) == (not tp.group(1))))
+    m = re.fullmatch(r"(.+?) cards? in (?:that player's|defending player's|their|target opponent's|each opponent's|your opponents') graveyards?|(.+?) cards? in your graveyard", e)
+    if m:
+        d = re.sub(r" (?:and|or|and/or) ", " or ", m.group(1) or m.group(2))
+        if ot_ev_kfit(g, j, p, "a " + d + " card", p, ctx) is None:
+            return None
+        ks = [j] if m.group(2) else opp if "opponents" in e or "each" in e else [pl] if pl is not None else opp[:1]
+        return sum(1 for k in ks for x in g["seats"][k]["z"]["gy"] if ot_ev_kfit(g, j, p, "a " + d + " card", g["cards"][x], ctx))
+    if re.fullmatch(r"cards? in (?:defending player's|target opponent's|that opponent's) hand", e):
+        k = pl if pl is not None else (opp or [None])[0]
+        return None if k is None else len(g["seats"][k]["z"]["hand"])
+    if re.fullmatch(r"permanents? you own that your opponents control", e):
+        return sum(1 for y in alle if y["o"] != j and y.get("own") == j)
+    m = re.fullmatch(r"(nontoken )?(creatures?|artifacts?|permanents?|lands?) (?:cards? )?(?:put into your graveyard from the battlefield|that died under your control|that died|you controlled that died|put into a graveyard from the battlefield) this turn", e)
+    if m:
+        t_ = m.group(2).rstrip("s").capitalize()
+        return sum(1 for x in ot_ev_hist(g, "move") if x["src"] == "bf" and x["dst"] == "gy" and (t_ == "Permanent" or t_ in ot_front(x["c"]["t"])) and (not m.group(1) or not x["c"].get("tok")) and ("you" not in e or x["o"] == j))
+    m = re.fullmatch(r"(other )?(attacking )?creatures?( you control)? that shares? (?:at least one|a) creature type with (?:it|that creature|this creature)", e)
+    if m:
+        z = ctx.get("it") or p
+        ty = set(ot_front(z["t"]).split("—")[-1].split()) if "—" in z["t"] else set()
+        atk = ot_ev_attackers(g) if m.group(2) else ()
+        return sum(1 for y in kr if y["id"] != z["id"] and (not m.group(3) or y["o"] == j) and (not m.group(2) or y["id"] in atk) and "—" in y["t"] and ty & set(ot_front(y["t"]).split("—")[-1].split()))
+    m = re.fullmatch(r"creatures? you control with base power and toughness (\d+)/(\d+)", e)
+    if m:
+        return sum(1 for y in kr if y["o"] == j and ot_pt_print(g, y) == (int(m.group(1)), int(m.group(2))))
+    if re.fullmatch(r"(?:of your )?opponents? you attacked (?:this combat|this turn)|opponents? being attacked", e):
+        return len({q["to"] for q in g.get("prompts", []) if q["kind"] == "attack" and q["from"] == j and q.get("tn", g.get("tn")) == g.get("tn")}) or 1
+    if re.fullmatch(r"times? (?:this creature|it|[a-z' ]+) has mutated", e):
+        return 0
+    m = re.fullmatch(r"(?:cards? you've |spells? you've )(discarded|cast|drawn) this turn", e)
+    if m and m.group(1) != "discarded":
+        return ot_turn_n(g, j, "cast_t" if m.group(1) == "cast" else "drawn_t")
+    if m:
+        return sum(1 for x in ot_ev_hist(g, "move") if x["src"] == "hand" and x["dst"] == "gy" and x["o"] == j)
+    m = re.fullmatch(r"(creatures?|(?:creature )?tokens?|lands?|permanents?|nontoken creatures?) (?:you control that entered|that entered (?:the battlefield )?under your control|you had enter the battlefield under your control) this turn", e)
+    if m:
+        d = m.group(1).rstrip("s")
+        return sum(1 for y in alle if y["o"] == j and y.get("etb") == g.get("tn", 0) and ("token" not in d or bool(y["tok"]) == ("nontoken" not in d)) and (d in ("token", "permanent") or ("Land" if d == "land" else "Creature") in ot_front(y["t"])))
+    if re.fullmatch(r"counters? on (?:it|this [a-z]+)", e):
+        return abs(p.get("cnt") or 0) + sum((p.get("nc") or {}).values())
+    m = re.fullmatch(r"(.+?) or (?:the number of )?(.+?), whichever is greater", e)
+    if m:
+        a, b = ot_ev_num(g, j, p, "the number of " + m.group(1), ctx), ot_ev_num(g, j, p, "the number of " + m.group(2), ctx)
+        return None if a is None or b is None else max(a, b)
+    return None
+
+
 def ot_ev_num3(g, j, p, e, ctx):
+    v = ot_ev_num3_(g, j, p, e, ctx)
+    return ot_ev_num4(g, j, p, re.sub(r"^number of ", "", e), ctx) if v is None else v
+
+
+def ot_ev_num3_(g, j, p, e, ctx):
     """Weitere Zählungen (Version 348): Marken aller Art, Erfahrung, Energie, Gruppe, Kartentypen, Vergleiche mit Gegnern."""
     s, pl = g["seats"][j], ctx.get("defp", ctx.get("player"))
     opp = [k for k, x in enumerate(g["seats"]) if k != j and not x["conceded"]]
@@ -24305,6 +24406,15 @@ OT_EV_EXOBJ = r"(?:it|that card|them|those cards|the exiled cards?|cards exiled 
 
 
 OT_EVT += [
+    (re.compile(r"(?i)\bmana value (?:less than or equal to|equal to or less than) (.+?)(?= from | to (?:your|the|its)| onto | without | you control| an opponent controls|[.,]|$)"),
+     lambda g, j, p, m, ctx: m.group(0) if (v_ := ot_ev_num(g, j, p, m.group(1), ctx)) is None else f"mana value {v_} or less"),
+    (re.compile(r"(?i)\b(?<=with )lesser mana value\b"), lambda g, j, p, m, ctx: f"mana value {max(0, ot_mv(ctx.get('it') or p) - 1)} or less"),
+    (re.compile(r"(?i)\b(?<=with )lesser power\b"), lambda g, j, p, m, ctx: f"power {max(0, ot_ev_it(g, p, ctx)[1][0] - 1)} or less"),
+    (re.compile(r"(?i)\b(?<=with )equal or lesser mana value\b"), lambda g, j, p, m, ctx: f"mana value {ot_mv(ctx.get('it') or p)} or less"),
+    (re.compile(r"(?i)\b(distribute|put) a number of (\+1/\+1|[a-z]+) counters equal to ([^.]+?) (among|on) ([^.]+)\."),
+     lambda g, j, p, m, ctx: m.group(0) if (v_ := ot_ev_num(g, j, p, m.group(3), ctx)) is None else f"{m.group(1)} {v_} {m.group(2)} counters {m.group(4)} {m.group(5)}." if v_ else ""),
+    (re.compile(r"(?i)\b(put|exile|manifest) (?:a number of )?cards (?:from the top of your library )?equal to ([^.,]+?) (from the top of [^.,]+)"),
+     lambda g, j, p, m, ctx: m.group(0) if (v_ := ot_ev_num(g, j, p, m.group(2), ctx)) is None else f"exile the top {max(1, v_)} cards {m.group(3).replace('from the top ', '')}"),
     (re.compile(r"(?i)\bput (two|three) \+1/\+1 counters and an? ([a-z]+) counter on ([^.]+)\."), r"Put \1 +1/+1 counters on \3. Put a \2 counter on it."),
     (re.compile(r"(?i)\b(Sacrifice|Discard) (an? [^.]+)\. If you can't, ([^.]+)\."), lambda m: "You may %s %s. If you don't, %s." % (m.group(1).lower(), m.group(2), m.group(3))),
     (re.compile(r"(?i)^([^.]+?) (deals \d+ damage to that player|loses? \d+ life) unless (?:they|that player|its controller) (sacrifices? an? [^.]+?|pays? [^.]+?|discards? a card)(?: of their choice)?\.$"),

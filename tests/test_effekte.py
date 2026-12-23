@@ -554,6 +554,23 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 355: weitere Zählungen
+code, g = setup([])
+q_ = mk_(g, 1, "Test Zählwerk", "Artifact Creature — Elf Construct", "{3}", "", "bf", "2/2")
+b_ = mk_(g, 1, "Test Freund V355", "Creature — Elf", "{G}", "", "bf", "4/1")
+mk_(g, 1, "Test Zauber 355", "Instant", "{U}", "", "gy")
+mk_(g, 0, "Test Zauber 355 b", "Sorcery", "{U}", "", "gy")
+q_["nc"] = {"time": 3, "ribbon": 1}
+def nu_(t_, **k_):
+    with M.OT_LOCK:
+        return M.ot_ev_num(g, 1, q_, t_, {"player": 0, "it": b_, "n": 5, **k_})
+for t_, r_ in [("the number of time counters on this creature", 3), ("the number of counters on this creature", 4), ("the number of instant and sorcery cards in that player's graveyard", 1),
+               ("the amount of damage it dealt to that player", 5), ("the difference between that creature's power and its toughness", 3), ("the power of the creature that died", 4),
+               ("the number of other creatures you control that share a creature type with it", 1), ("the number of creatures you control with base power and toughness 2/2", 1),
+               ("the number of creatures that player controls", 0), ("the number of Elves you control or the number of artifacts you control, whichever is greater", 2)]:
+    ck(nu_(t_) == r_, "Zahl: " + t_, nu_(t_))
+
+
 # ---- Version 354: weitere Bedingungen
 code, g = setup([])
 q_ = mk_(g, 1, "Test Bedingungen", "Creature — Human Soldier", "{W}{W}", "", "bf", "2/2")
