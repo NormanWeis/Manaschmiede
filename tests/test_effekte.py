@@ -554,6 +554,31 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 353: Satz für Satz, Angriffspflicht, Marken nach Wahl, Partiegewinn
+code, g = setup([])
+q_ = mk_(g, 1, "Test Satzbauer", "Creature — Human", "{U}", "", "bf", "2/2")
+b_ = mk_(g, 1, "Test Freund V353", "Creature — Elf", "{U}", "", "bf", "3/3")
+for i_ in range(12):
+    mk_(g, 1, f"Test Vorrat 353 {i_}", "Creature — Elf", "{2}{G}", "", "lib", "1/1")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tu_("Put a +1/+1 counter on each of up to two target creatures.")
+ck(q_["cnt"] == 1 and b_["cnt"] == 1, "Marken auf bis zu zwei Kreaturen", (q_["cnt"], b_["cnt"]))
+tu_("Put a flying, first strike, or trample counter on target creature you control.")
+ck(any(M.ot_bot_has(g, y_, "Flying") for y_ in (q_, b_)), "Marke nach Wahl")
+tu_("This creature attacks that player this combat if able.")
+ck((q_.get("mussan") or {}).get("k") == 0, "Angriffspflicht gemerkt", q_.get("mussan"))
+n_ = len(g["log"])
+with M.OT_LOCK:
+    M.ot_bot_fx_plan(g, 1, q_, "Choose target creature an opponent controls. Destroy that creature.", {"player": 0, "it": q_})
+ck(len(g["log"]) == n_, "Planen schreibt nichts ins Protokoll")
+tu_("Put this creature into its owner's library third from the top.")
+ck(Z(g, "lib")[-3] == q_["id"], "an dritter Stelle in der Bibliothek")
+tu_("You win the game.", b_)
+ck(g["seats"][0].get("altlose") or g["status"] != "play", "Partie gewonnen")
+
+
 # ---- Version 352: Zweige, Münzen, Würfel, Wahl eines Ziels
 code, g = setup([])
 q_ = mk_(g, 1, "Test Entscheider", "Creature — Human", "{U}", "", "bf", "2/2")

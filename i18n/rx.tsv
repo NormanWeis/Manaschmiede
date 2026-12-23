@@ -1,3 +1,11 @@
+^(.+?): (.+?) greift an, wenn möglich\.$	<n>: <l> attacks if able.
+^(.+?): (.+?) greifen an, wenn möglich\.$	<n>: <l> attack if able.
+^(.+?): (.+?) erhält (.+?) bis Zugende\.$	<n>: <l> gains <l> until end of turn.
+^(.+?): (.+?) erhalten (.+?) bis Zugende\.$	<n>: <l> gain <l> until end of turn.
+^(.+?) kommt als ([0-9-]+)\. Karte von oben in die Bibliothek\.$	<n> goes into the library as card <z> from the top.
+^(.+?) wird in die Bibliothek gemischt\.$	<n> is shuffled into the library.
+^(.+?): (.+?) gewinnt die Partie \(Regel 104\.2b\)\.$	<n>: <n> wins the game (rule 104.2b).
+^(.+?): (.+?) erhält eine Marke \((.+?)\)\.$	<n>: <n> gets a counter (<l>).
 ^(.+?): gewählt ist (.+?)\.$	<n>: <n> is chosen.
 ^(.+?): Münzwurf – (.+?) \(Regel 705\)\.$	<n>: coin flip – <l> (rule 705).
 ^(.+?): (.+?) würfelt mit W([0-9-]+): (.+?) \(Regel 706\)\.$	<n>: <n> rolls a d<z>: <l> (rule 706).
