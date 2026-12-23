@@ -1,3 +1,16 @@
+^(.+?): (.+?) wird neutralisiert\. (.+?) kann das verhindern: (.+?)\.$	$1: $2 will be countered. $3 can prevent that: $4.
+^(.+?): (.+?) bezahlt \((.+?)\), (.+?) bleibt auf dem Stapel\.$	$1: $2 pays ($3), $4 stays on the stack.
+^(.+?): (.+?) tappt alle Länder und verliert das übrige Mana\.$	$1: $2 taps all lands and loses all unspent mana.
+^(.+?): Keine Zauber mehr in diesem Zug für (.+?)\.$	$1: No more spells this turn for $2.
+^(.+?): Nur noch Kreaturenzauber in diesem Zug für (.+?)\.$	$1: Only creature spells for the rest of this turn for $2.
+^(.+?): (.+?) muss in der nächsten Versorgungsphase (.+?) zahlen, sonst ist die Partie verloren\.$	$1: $2 must pay $3 in their next upkeep or lose the game.
+^(.+?): (.+?) kann (.+?) nicht zahlen und verliert die Partie\.$	$1: $2 can't pay $3 and loses the game.
+^(.+?): Clash – (.+?) zeigt (.+?), (.+?) zeigt (.+?): gewonnen\.$	$1: Clash – $2 reveals $3, $4 reveals $5: won.
+^(.+?): Clash – (.+?) zeigt (.+?), (.+?) zeigt (.+?): nicht gewonnen\.$	$1: Clash – $2 reveals $3, $4 reveals $5: not won.
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf und findet (.+?)\.$	$1: $2 reveals $3 cards and finds $4.
+^(.+?): (.+?) darf (.+?) aus dem Exil ohne Manakosten wirken\.$	$1: $2 may cast $3 from exile without paying its mana cost.
+^([0-9-]+) Leben zahlen$	Pay $1 life
+^(.+?): (.+?) mahlt ([0-9]+)\.$	$1: $2 mills $3.
 ^Ziel von (.+?): (.+?)\.$	Target of $1: $2.
 ^(.+?) von (.+?) hat kein zulässiges Ziel mehr und wird nicht aufgelöst \(Regel 608\.2b\)\.$	$1 from $2 has no legal target left and doesn't resolve (rule 608.2b).
 ^(.+?) darf nicht das Ziel sein: (.+?)\.$	$1 can't be the target: $2.

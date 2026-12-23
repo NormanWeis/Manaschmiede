@@ -126,3 +126,5 @@ Ziel entfernen	Remove target
 Spieler	Players
 Dieses Ziel gibt es nicht mehr. Bitte neu wählen.	This target no longer exists. Please choose again.
 B:<b>Ziele ansagen:</b> Hat ein Zauber ein Ziel, kannst du es beim Wirken unter „🎯 Ziel ansagen“ wählen. Alle sehen es dann am Stapel, und der Computer kann passend antworten (Schutz oder Gegenzauber wie „Counter target spell that targets …“). Ist das Ziel beim Auflösen nicht mehr zulässig, wird der Zauber nicht aufgelöst (Regel 608.2b). Die Ansage ist freiwillig.	<b>Announcing targets:</b> If a spell has a target, you can choose it while casting under “🎯 Announce target”. Everyone then sees it on the stack, and the computer can answer accordingly (protection, or a counterspell such as “Counter target spell that targets …”). If the target is no longer legal on resolution, the spell doesn’t resolve (rule 608.2b). Announcing is optional.
+Die ganze Hand abwerfen	Discard your whole hand
+Den ganzen Friedhof ins Exil legen	Exile your whole graveyard

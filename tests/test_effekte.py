@@ -554,6 +554,65 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 369: eigene Gegenzauber wirken am Tisch, seltene Folgesätze der Gegenzauber
+code, g = setup(["Forest"] * 3)
+g["active"], g["phase"] = 1, "main1"
+def stz_(seat, n_, typ_, m_, text_=""):
+    y_ = mk_(g, seat, n_, typ_, m_, text_, "hand")
+    g["seats"][seat]["z"]["hand"].remove(y_["id"]); g["seats"][seat]["z"].setdefault("st", []).append(y_["id"])
+    g.setdefault("stack", []).append(y_["id"])
+    y_["dest"] = "gy" if "Instant" in typ_ or "Sorcery" in typ_ else "bf"
+    return y_
+g["react"] = True
+bz_ = stz_(1, "Test Botzauber 369", "Creature — Beast", "{4}{G}")
+k_ = mk_(g, 0, "Test Eigenkonter 369", "Instant", "{U}{U}", "Counter target spell.", "hand")
+act(code, "play", id=k_["id"], pay=[], ziele=[bz_["id"]])
+drive(g, code)
+if k_["id"] in g["stack"]:
+    act(code, "resolve", id=k_["id"])
+ck(bz_["id"] in Z(g, "gy") and not g["stack"], "Gegenzauber des Menschen neutralisiert das angesagte Ziel", [l_[2] for l_ in g["log"][-5:]])
+with M.OT_LOCK:
+    c_ = mk_(g, 1, "Test Konter 369", "Instant", "{U}", "", "gy")
+    P_ = lambda t_: M.ot_counter_parse(g, 1, c_, t_) or M.ot_counter_modal(g, 1, c_, t_)
+    cp_ = P_("Spree\n+ {1}{U} — Counter target spell.\n+ {3} — Create a token that's a copy of target artifact or creature you control.\n+ {2} — Draw two cards, then discard a card.")
+    ck(cp_ and cp_["mehrm"] == "{1}{U}", "Spree: Kosten des Modus", cp_)
+    cp_ = P_("Counter target spell unless its controller discards their hand.")
+    tz_ = stz_(0, "Test Menschzauber 369", "Creature — Beast", "{4}{G}")
+    M.ot_counter_tun(g, 1, c_, tz_["id"], cp_)
+    p_ = [x for x in g["prompts"] if x["kind"] == "choice" and x["state"] == "open"]
+    ck(p_ and p_[-1]["opts"] == ["Die ganze Hand abwerfen", "Nicht zahlen"] and tz_.get("halt"), "Perplex fragt den Mitspieler", p_ and p_[-1]["opts"])
+pid_ = p_[-1]["id"]
+act(code, "answer", pid=pid_, w=0)
+ck(tz_["id"] in g["stack"] and not H(g, "hand"), "Hand abgeworfen, der Zauber bleibt", (len(H(g, "hand")), g["log"][-1]))
+with M.OT_LOCK:
+    cp_ = P_("Counter target spell. Its controller can't cast spells this turn.")
+    M.ot_counter_tun(g, 1, c_, tz_["id"], cp_)
+    ck(tz_["id"] in H(g, "gy") and M.ot_nocast(g, 0) and not M.ot_nocast(g, 1), "Render Silent: keine Zauber mehr für den Mitspieler")
+    tz_ = stz_(0, "Test Legende 369", "Legendary Creature — Beast", "{4}{G}")
+    tz_["wie"] = {"src": "hand", "mana": 2}
+    cp_ = P_("Counter target spell. If the amount of mana spent to cast that spell was less than its mana value, you draw a card.")
+    n_ = len(Z(g, "hand"))
+    M.ot_counter_tun(g, 1, c_, tz_["id"], cp_)
+    ck(len(Z(g, "hand")) == n_ + 1, "Unravel: billiger gewirkt, also Karte ziehen", len(Z(g, "hand")) - n_)
+    cp_ = P_("Counter target spell.\nAt the beginning of your next upkeep, pay {3}{U}{U}. If you don't, you lose the game.")
+    ck(cp_ and "Pakt {3}{U}{U}" in cp_["nach"], "Pact of Negation verstanden", cp_)
+    g["pakt"] = [{"j": 1, "kost": "{3}{U}{U}", "n": "Test Pakt"}]
+    M.ot_pakt_zahlen(g, 1)
+    ck(g["seats"][1].get("altlose"), "Pakt nicht bezahlbar: Partie verloren")
+    g["seats"][1]["altlose"] = False
+    cp_ = P_("Choose three. You may choose the same mode more than once.\n• Counter target spell unless its controller pays {3}.\n• Return target creature to its owner's hand.\n• Draw a card.")
+    ck(cp_ and len(cp_["then"]) == 2, "Mystic Confluence: drei Modi, Wiederholung erlaubt", cp_)
+    for t_ in ("Counter target spell unless its controller pays {2}. Clash with an opponent. If you win, that spell's controller mills four cards.",
+               "Counter target spell. Choose 1, 2, or 3 at random. Its controller mills that many cards, then exiles cards from the top of their library until they exile a nonland card with a different name than that spell. They may cast that card without paying its mana cost. Then they put the exiled cards on the bottom of their library in a random order."):
+        tz_ = stz_(0, "Test Zufall 369", "Creature — Beast", "{4}{G}")
+        b_ = len(H(g, "lib"))
+        cp_ = P_(t_)
+        ck(cp_ is not None, "verstanden: " + t_[:60])
+        for f_ in M.ot_ev_sub_text(g, 1, c_, cp_["nach"], {"player": 0, "evo": 0, "defp": 0, "it": dict(tz_)}):
+            f_()
+        ck(any("Clash" in l_[2] or "deckt" in l_[2] for l_ in g["log"][-6:]), "ausgeführt: " + t_[:60], [l_[2] for l_ in g["log"][-4:]])
+
+
 # ---- Version 368: Ziele ansagen, Gegenzauber mit Bedingungen, Schutz als Antwort
 def ziel_(text, bed_text, mana="{1}{U}", foe_t="Sorcery", foe_m="{1}{B}", ziel=True, pre=None):
     code, g = setup(["Island", "Island", "Plains", "Plains", "Forest"])
