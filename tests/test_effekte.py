@@ -539,6 +539,45 @@ ck(M.ot_bot_triggers(g, s_)[1] == [] and M.ot_dmgtyp_fits(g, a_["id"], "artifact
    "Thopter Spy Network: nur Artefaktkreaturen lösen aus", M.ot_bot_triggers(g, s_))
 
 
+def ev_(g, code, f):
+    with M.OT_LOCK:
+        f()
+        M.ot_ev_flush(g)
+
+
+# ---- Version 316: Ereignisse – Sterben und Verlassen des Spielfelds
+code, g = setup([])
+a_ = mk_(g, 1, "Test Sterber", "Creature — Human", "{B}", "When this creature dies, draw a card.", "bf", "1/1")
+n0_ = len(Z(g, "hand"))
+ev_(g, code, lambda: M.ot_move(g, 1, a_, "bf", "gy"))
+ck(len(Z(g, "hand")) == n0_ + 1, "When this creature dies: Karte gezogen", (n0_, len(Z(g, "hand"))))
+code, g = setup([])
+w_ = mk_(g, 1, "Test Wächter", "Creature — Human", "{B}", "Whenever another nontoken creature you control dies, you gain 2 life.\nWhenever a creature an opponent controls dies, you gain 1 life.", "bf", "1/1")
+a_ = mk_(g, 1, "Test Eigene", "Creature — Elf", "{G}", "", "bf", "1/1")
+b_ = mk_(g, 0, "Test Fremde", "Creature — Elf", "{G}", "", "bf", "1/1")
+l0_ = g["seats"][1]["life"]
+ev_(g, code, lambda: (M.ot_move(g, 1, a_, "bf", "gy"), M.ot_move(g, 0, b_, "bf", "gy")))
+ck(g["seats"][1]["life"] == l0_ + 3, "Eigene (2) und gegnerische (1) Kreatur gestorben", g["seats"][1]["life"] - l0_)
+ck(M.ot_bot_triggers(g, w_)[1] == [], "bekannte Auslöser werden nicht mehr gemeldet", M.ot_bot_triggers(g, w_))
+code, g = setup([])
+w1_ = mk_(g, 1, "Test Wächter A", "Creature — Human", "{B}", "Whenever this creature or another creature you control dies, you gain 1 life.", "bf", "1/1")
+w2_ = mk_(g, 1, "Test Elf B", "Creature — Elf", "{B}", "", "bf", "1/1")
+l0_ = g["seats"][1]["life"]
+ev_(g, code, lambda: (M.ot_move(g, 1, w1_, "bf", "gy"), M.ot_move(g, 1, w2_, "bf", "gy")))
+ck(g["seats"][1]["life"] == l0_ + 2, "Gemeinsam gestorben: beide zählen (Regel 603.10a)", g["seats"][1]["life"] - l0_)
+code, g = setup([])
+w_ = mk_(g, 1, "Test Opportunist", "Creature — Human", "{B}", "Whenever one or more other creatures die, draw a card. This ability triggers only once each turn.", "bf", "1/1")
+xs_ = [mk_(g, 0, "Test Ziel " + k_, "Creature — Elf", "{G}", "", "bf", "1/1") for k_ in "ABC"]
+n0_ = len(Z(g, "hand"))
+ev_(g, code, lambda: [M.ot_move(g, 0, x_, "bf", "gy") for x_ in xs_[:2]])
+ev_(g, code, lambda: M.ot_move(g, 0, xs_[2], "bf", "gy"))
+ck(len(Z(g, "hand")) == n0_ + 1, "one or more, einmal je Zug: genau eine Karte", len(Z(g, "hand")) - n0_)
+fits_ = lambda d, y: M.ot_ev_fits(g, 1, w_, d, y, 0)
+z_ = mk_(g, 0, "Test Zombie", "Legendary Creature — Zombie", "{2}{B}", "", "bf", "4/4")
+ck(fits_("a Zombie", z_) and fits_("a Human or Zombie creature an opponent controls", z_) and fits_("a creature with power 4 or greater", z_)
+   and not fits_("a creature you control", z_) and not fits_("a nonlegendary creature", z_) and not fits_("a white creature", z_), "Beschreibungen der Auslöser")
+
+
 # ---- Version 315: Quandrix Charm, Restore Relic, „creatures target player controls“
 code, g = setup([])
 g["seats"][1]["bot_atk"] = None

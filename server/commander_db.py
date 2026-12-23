@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 316: Der Computer-Gegner führt Auslöser beim Sterben und Verlassen des Spielfelds selbst aus: „When this creature dies“, „Whenever another creature you control dies“, „Whenever a creature an opponent controls dies“, „leaves the battlefield“, auch „one or more“ und „only once each turn“. Gleichzeitig sterbende Karten sehen einander (Regel 603.10a).
 Version 315: Effektsprache Stufe 207: Quandrix Charm („has base power and toughness 5/5“, Regel 613.4b), Restore Relic (Lorehold Archivist: Artefakt oder Kreatur aus dem Friedhof ins Exil, Kopie als Spielstein), Cabaretti Confluence und Shields of Velis Vel („creatures target player controls“ gilt den eigenen Kreaturen). Nev, the Practical Dean bekommt X Marken, Thopter Spy Network zieht Karten, Skullclamp wird nicht mehr fälschlich zum Selbst-Ausführen gemeldet. Abschlussprüfung der Versionen 296 bis 314.
 Version 314: Beim Wirken von Karten mit „pay X life“ als Zusatzkosten (Toxic Deluge, Vicious Rivalry, Fire Covenant u. a.) gibt es jetzt im Kartenfenster ein Feld für X. Der Tisch zieht die Leben beim Wirken ab (höchstens so viele, wie da sind, Regel 119.4) und bietet bei Toxic Deluge nach dem Auflösen die Massenentfernung mit passender Widerstandskraft an.
 Version 313: Neu am Online-Tisch: Strahlungsmarken (Regel 728) für alle Spieler. Zu Beginn der ersten Hauptphase mahlt der Tisch so viele Karten, wie der Spieler Marken hat; je Nichtlandkarte verliert er 1 Leben und eine Marke. Anzeige ☢ neben dem Leben, im Lebensfenster von Hand änderbar. Der Computer versteht „you / each player / each opponent / target player gets N rad counters“ (Contaminated Drink, Karten aus Mutant Menace).
@@ -588,7 +589,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "315"
+APP_VERSION = "316"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7363,7 +7364,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 315)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 316)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8520,7 +8521,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='315';
+const PAGE_VERSION='316';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -12580,6 +12581,9 @@ def ot_move_inner(g, i, c, src, dst, pos="top"):
     if src == "bf" and dst == "gy" and c.get("fin"):
         dst = "ex"  # Finalitätsmarke: statt in den Friedhof ins Exil (Regel 122.1h, Version 187)
         ot_touch(g, f"{c['n']} hat eine Finalitätsmarke und geht ins Exil statt in den Friedhof (Regel 122.1h).", i)
+    if g.get("status") == "play" and src != dst and src not in ("lib", "cz") and any(x.get("bot") for x in g["seats"]):  # Version 316: Ereignis für Auslöser
+        ot_ev(g, "move", o=i, src=src, dst=dst, c={**c, "eot": dict(c.get("eot") or {})}, pt=ot_bot_pt(g, c) if src == "bf" and "Creature" in ot_front(c["t"]) else (0, 0),
+              att=[x["id"] for x in g["cards"].values() if x.get("att") == c["id"]] if src == "bf" else [])
     if src == "bf" and dst == "gy":
         c["gytn"] = g.get("tn", 0)  # Brought Back (Version 195): in diesem Zug vom Spielfeld in den Friedhof
         ot_turn_add(g, i, "gyp_t")  # Gravestorm (Version 201): bleibende Karten (auch Spielsteine) vom Spielfeld in den Friedhof
@@ -14234,6 +14238,7 @@ def ot_act(code, client, op, a, uid, con_factory):
             return {"error": "Unbekannte Aktion."}
         if "save" not in extra and g["status"] == "play":
             ot_tap_triggers(g, tap0)  # „Whenever ~ becomes tapped“ bei jedem Tappen (Mana, Kosten, Effekte)
+            ot_ev_flush(g)  # Version 316: gemerkte Ereignisse (Sterben, Verlassen …)
             ot_track(g, snap0, since=trk0)  # Quelle für Lebens-, Gift- und Bibliotheksverluste (Sieg-Animation)
         if "save" not in extra:
             ot_check_end(g, extra)
@@ -22483,7 +22488,7 @@ def ot_trig_hook(g, c, line):
         m = rx.match(line)
         if m:
             return ot_bot_fx_plan(g, j, c, m.groups()[-1], {"tough": 1}) is not None
-    return ot_combat_hook(g, c, line)
+    return ot_combat_hook(g, c, line) or ot_ev_known(g, c, line)
 
 
 def ot_surveil_triggers(g, j):
@@ -22621,6 +22626,370 @@ def ot_draw_triggers(g, i, k):
                         ot_bot_effect(g, i, p, m.group(1))
     finally:
         g["_drawfx"] = False
+
+
+# ---------------------------------------------------------------- Computer: Ereignisse (Version 316)
+# Vorgänge am Tisch (Sterben, Verlassen, Betreten, Ziehen …) landen in g["evq"] und werden am Ende jeder Aktion abgearbeitet:
+# Jede Karte des Computers, deren Auslöser dazu passt, führt ihre Wirkung aus (Regel 603.2). Karten, die im selben Vorgang
+# das Spielfeld verlassen, sehen einander noch (Regel 603.10a).
+OT_EV_SELFW = r"this (?:creature|artifact|enchantment|land|token|Equipment|Vehicle|Aura|permanent|Saga|planeswalker|Class|Case|Room|card|spell)"
+OT_EV_ADJ = {"nontoken", "token", "legendary", "nonlegendary", "artifact", "enchantment", "creature", "land", "planeswalker", "permanent", "nonland",
+             "noncreature", "historic", "colorless", "multicolored", "white", "blue", "black", "red", "green", "nonartifact", "basic", "nonbasic",
+             "nonblack", "nonwhite", "nonblue", "nonred", "nongreen", "battle", "card"}
+OT_EV_CACHE = {}
+
+
+def ot_ev_selfname(g, p, cond):
+    """Eigenen Namen und „this creature“ im Auslöser durch SELF ersetzen."""
+    n = p["n"].split(" // ")[0]
+    first = n.split(",")[0].strip()
+    w = first.split()[0]
+    for x in dict.fromkeys([n, first] + ([w] if w not in ("The", "A", "An") else [])):
+        cond = re.sub(r"(?<![\w'])" + re.escape(x) + r"(?![\w'])", "SELF", cond, count=1)
+        if "SELF" in cond:
+            break
+    return re.sub(r"\b" + OT_EV_SELFW + r"\b", "SELF", cond)
+
+
+def ot_ev_lines(g, p):
+    """Auslöserzeilen einer Karte: Liste (Bedingungen, Wirkung, einmal je Zug); „SELF or another X“ und „A and whenever B“ werden getrennt."""
+    raw = ot_front(ot_botx(g, [p["n"]])[p["n"]].get("text", "") or "")
+    key = (p["n"], raw)
+    if key in OT_EV_CACHE:
+        return OT_EV_CACHE[key]
+    out = []
+    for ln in ot_lines(g, p):
+        ln = re.sub(r"^(?!Whenever|When|At )[^—]{2,40} — (?=When|At the beginning)", "", ln)
+        if not re.match(r"(?:Whenever|When|At the beginning of|At end of combat)\b", ln):
+            continue
+        n_ = p["n"].split(" // ")[0]
+        if "," in n_:
+            ln = ln.replace(n_, n_.replace(",", "‚"))
+        m = re.match(r"(?:Whenever|When|At)\s+(.+?), (.+)$", ln)
+        if not m:
+            continue
+        cond, eff = m.group(1).replace("‚", ","), m.group(2).replace("‚", ",")
+        # „Whenever a Goblin, Orc, or Elf you control dies, …“: die Aufzählung gehört noch zur Bedingung
+        while re.match(r"(?:[A-Z][a-z]+|(?:and/or|or|and) [^,]+?), ", eff) and not re.search(r"\b(?:dies|enters|attacks|die|enter|attack)$", cond):
+            a_, eff = eff.split(", ", 1)
+            cond += ", " + a_
+        once = bool(re.search(r"(?i)\s*\b(?:This ability triggers|Do this) only once each turn\.", eff))
+        eff = re.sub(r"(?i)\s*\b(?:This ability triggers|Do this) only once each turn\.", "", eff).strip()
+        conds = []
+        for part in re.split(r" and (?:whenever|when|at) ", ot_ev_selfname(g, p, cond)):
+            m2 = re.fullmatch(r"SELF or (another .+)", part)
+            if m2:
+                rest = m2.group(1)
+                verb = re.search(r" (?:you control |an opponent controls )?((?:dies|enters|attacks|leaves the battlefield|deals combat damage to a player|becomes? .+|blocks|is put into .+)(?: .*)?)$", rest)
+                if verb:
+                    conds.append("SELF " + verb.group(1))
+                conds.append(rest)
+                continue
+            m2 = re.fullmatch(r"SELF (enters|attacks|dies|blocks|leaves the battlefield) or (enters|attacks|dies|blocks|becomes blocked|leaves the battlefield|becomes the target .+|is put into exile from the battlefield|is turned face up)", part)
+            if m2:
+                conds += ["SELF " + m2.group(1), "SELF " + m2.group(2)]
+                continue
+            conds.append(part)
+        out.append((conds, eff[:1].upper() + eff[1:], once))
+    if len(OT_EV_CACHE) > 5000:
+        OT_EV_CACHE.clear()
+    OT_EV_CACHE[key] = out
+    return out
+
+
+def ot_ev_parse(desc):
+    """„another nontoken Human or Soldier creature you control with power 4 or greater“ -> Merkmale oder None (unbekannt)."""
+    key = "D:" + desc
+    if key in OT_EV_CACHE:
+        return OT_EV_CACHE[key]
+    d, x = desc, {"other": False, "ctl": None, "alts": [], "pow": None, "cnt": None, "kw": None, "mv": None, "tou": None}
+    m = re.match(r"(?:(?:one or more|a|an) )?(other |another )", d)
+    if m:
+        x["other"] = True
+        d = d[m.end():]
+    d = re.sub(r"^(?:one or more|an?|that) ", "", d)
+    ok = True
+    m = re.search(r" with (.+)$", d)
+    if m:
+        w = m.group(1)
+        mc = re.search(r" (you control|an opponent controls|your opponents control|you don't control)$", w)
+        if mc:
+            d = d[:m.start()] + mc.group(0)
+            w = w[:mc.start()]
+        else:
+            d = d[:m.start()]
+        for part in w.split(" and with "):
+            mp = re.fullmatch(r"(power|toughness|mana value) (\d+) or (greater|less)", part)
+            if mp:
+                x[{"power": "pow", "toughness": "tou", "mana value": "mv"}[mp.group(1)]] = (int(mp.group(2)), mp.group(3))
+            elif re.fullmatch(r"(?:a|one or more) \+1/\+1 counters? on (?:it|them)", part):
+                x["cnt"] = 1
+            elif re.fullmatch(r"(?:a|one or more) -1/-1 counters? on (?:it|them)", part):
+                x["cnt"] = -1
+            elif re.fullmatch(r"(?:a counter|one or more counters|counters) on (?:it|them)", part):
+                x["cnt"] = 0
+            elif re.fullmatch(r"(?:flying|deathtouch|defender|trample|haste|vigilance|lifelink|menace|reach|first strike|toxic)", part):
+                x["kw"] = part
+            else:
+                ok = False
+    m = re.search(r" (you control|an opponent controls|your opponents control|you don't control)$", d)
+    if m:
+        x["ctl"] = "me" if m.group(1) == "you control" else "opp"
+        d = d[:m.start()]
+    glob = set()
+    for alt in re.split(r",? and/or |,? or |, (?:and )?| and ", d):
+        ws = set()
+        for w in alt.split():
+            w0 = w
+            if w.lower() == "outlaws" or w.lower() == "outlaw":
+                ws.add("OUTLAW")
+                continue
+            if w[:1].islower():
+                w = {"creatures": "creature", "tokens": "token", "artifacts": "artifact", "enchantments": "enchantment", "lands": "land",
+                     "permanents": "permanent", "planeswalkers": "planeswalker", "cards": "card"}.get(w, w)
+                if w not in OT_EV_ADJ:
+                    ok = False
+                if w in ("nontoken", "legendary", "nonlegendary"):
+                    glob.add(w)
+                    continue
+                ws.add(w)
+            else:
+                sg = {"Elves": "Elf", "Dwarves": "Dwarf", "Wolves": "Wolf", "Werewolves": "Werewolf", "Allies": "Ally", "Faeries": "Faerie", "Zombies": "Zombie",
+                      "Mercenaries": "Mercenary", "Samurai": "Samurai", "Merfolk": "Merfolk", "Octopuses": "Octopus", "Cyclops": "Cyclops"}.get(w)
+                ws.add(sg or (w[:-1] if w0.endswith("s") and not w0.endswith("ss") and desc.startswith(("one or more", "other")) else w))
+        x["alts"].append(ws)
+    if "creature" in x["alts"][-1]:  # „Human or Soldier creature“: auch der erste Typ meint Kreaturen
+        for ws in x["alts"][:-1]:
+            if all(w[:1].isupper() for w in ws):
+                ws.add("creature")
+    for ws in x["alts"]:
+        ws |= glob
+    res = x if ok and all(x["alts"]) else None
+    OT_EV_CACHE[key] = res
+    return res
+
+
+def ot_ev_fits(g, j, p, desc, y, o, pt=None):
+    """Passt Karte y (Spieler o) zur Beschreibung? y darf ein Abbild einer schon gestorbenen Kreatur sein (letzte bekannte Werte, Regel 608.2h)."""
+    x = ot_ev_parse(desc)
+    if x is None:
+        return False
+    if x["other"] and y["id"] == p["id"] or x["ctl"] == "me" and o != j or x["ctl"] == "opp" and o == j:
+        return False
+    t = "Creature" if y.get("fd") else ot_front(y["t"])
+    col = "" if y.get("fd") else ot_card_cols(g, y)
+    def one(w):
+        if w == "OUTLAW":
+            return any(o_ in t for o_ in OT_OUTLAWS)
+        if w[:1].isupper():
+            return re.search(r"\b" + re.escape(w) + r"\b", t) is not None or "Changeling" in (ot_botx(g, [y["n"]])[y["n"]].get("text") or "") and "Creature" in t
+        if w in ("permanent", "card"):
+            return True
+        if w == "token":
+            return bool(y["tok"])
+        if w == "nontoken":
+            return not y["tok"]
+        if w == "historic":
+            return bool(re.search(r"\b(?:Artifact|Legendary|Saga)\b", t))
+        if w == "colorless":
+            return not col
+        if w == "multicolored":
+            return len(col) >= 2
+        if w in OT_COLW:
+            return OT_COLW[w] in col
+        if w.startswith("non") and w[3:] in OT_COLW:
+            return OT_COLW[w[3:]] not in col
+        if w.startswith("non"):
+            return w[3:].capitalize() not in t
+        return w.capitalize() in t
+    if not any(all(one(w) for w in ws) for ws in x["alts"]):
+        return False
+    if x["pow"] or x["tou"]:
+        pw, to = pt or ot_bot_pt(g, y)
+        for lim, v in ((x["pow"], pw), (x["tou"], to)):
+            if lim and not (v >= lim[0] if lim[1] == "greater" else v <= lim[0]):
+                return False
+    if x["mv"] and not (ot_mv(y) >= x["mv"][0] if x["mv"][1] == "greater" else ot_mv(y) <= x["mv"][0]):
+        return False
+    if x["cnt"] is not None and not (y.get("cnt", 0) > 0 if x["cnt"] > 0 else y.get("cnt", 0) < 0 if x["cnt"] < 0 else y.get("cnt") or y.get("kwc")):
+        return False
+    return not x["kw"] or y["id"] in g["cards"] and ot_bot_has(g, y, x["kw"].title())
+
+
+OT_EVR = []  # Regeln: (Muster der Bedingung, Art des Ereignisses, Funktion -> Angaben für die Wirkung oder None)
+
+
+def ot_evr(rx, kind):
+    def deco(fn):
+        OT_EVR.append((re.compile(rx), kind, fn))
+        return fn
+    return deco
+
+
+def ot_ev(g, kind, **d):
+    """Ereignis merken (nur wenn ein Computer mitspielt); abgearbeitet wird am Ende der Aktion."""
+    if g.get("status") == "play" and any(x.get("bot") and not x["conceded"] for x in g["seats"]):
+        d["k"] = kind
+        g.setdefault("evq", []).append(d)
+
+
+def ot_ev_known(g, p, line):
+    """Kennt der Computer Ereignis und Wirkung dieser Zeile? Dann muss sie beim Betreten nicht gemeldet werden."""
+    j = p["o"]
+    for conds, eff, _ in ot_ev_lines(g, dict(p)):
+        if ot_ev_norm(eff) not in ot_ev_norm(line):
+            continue
+        return any(rx.fullmatch(c_) for c_ in conds for rx, _, _ in OT_EVR) and ot_fx_known(g, j, p, eff)
+    return False
+
+
+def ot_ev_norm(t):
+    return re.sub(r"[^a-z0-9+/-]", "", re.sub(r"(?i)\s*\b(?:This ability triggers|Do this) only once each turn\.", "", t).lower())
+
+
+def ot_fx_known(g, j, p, eff, ctx=None):
+    """Versteht die Effektsprache den Text (auch wenn er sich gerade nicht lohnt)?"""
+    global OT_FX_WHY
+    old, OT_FX_WHY = OT_FX_WHY, []
+    try:
+        cx = {"player": next((k for k in range(len(g["seats"])) if k != j), j), "it": p, "tough": 1, "n": 1, "evpt": (1, 1), "self": p, "atkp": {"atk": []}}
+        cx.update(ctx or {})
+        t_ = ot_ev_text(g, j, p, eff, cx)
+        return t_ is not None and (t_ == "" or ot_bot_fx_plan(g, j, p, t_, cx) is not None or not OT_FX_WHY and not ot_ev_guard(t_))
+    finally:
+        OT_FX_WHY = old
+
+
+def ot_ev_guard(t):
+    """Wörter, bei denen die Effektsprache ohne Meldung abbricht (dann ist die Wirkung nicht sicher bekannt)."""
+    return bool(re.search(r"(?i)\b(if|unless|for each|choose|instead|until|where|otherwise|each player)\b", re.sub(r"(?i)until end of turn", "", t)))
+
+
+def ot_ev_text(g, j, p, eff, ctx):
+    """Wirkung eines Auslösers mit den Angaben des Ereignisses füllen; None = Bedingung nicht erfüllt oder unbekannt."""
+    t = re.sub(r"\s*\([^)]*\)", "", eff).strip()
+    # ---- Einschübe späterer Versionen (Bedingungen, „that many“, „that player“)
+    return t
+
+
+def ot_ev_flush(g):
+    """Gemerkte Ereignisse abarbeiten; Folgen lösen weitere Ereignisse aus (höchstens 40 Runden gegen Endlosschleifen)."""
+    if g.get("ev_busy") or not g.get("evq"):
+        return
+    g["ev_busy"] = True
+    try:
+        for _ in range(40):
+            batch = g.pop("evq", None)
+            if not batch or g.get("status") != "play":
+                break
+            shared = {}  # gemeinsamer Merker des Vorgangs
+            for ev in batch:
+                ev["b"] = shared
+                ot_ev_fire(g, ev, batch)
+    finally:
+        g.pop("ev_busy", None)
+        g.pop("evq", None)
+
+
+def ot_ev_fire(g, ev, batch):
+    n = len(g["seats"])
+    for j in ((g.get("active", 0) + k) % n for k in range(n)):  # Reihenfolge ab dem aktiven Spieler (Regel 603.3b)
+        s = g["seats"][j]
+        if not s.get("bot") or s["conceded"]:
+            continue
+        cand = [g["cards"][cid] for cid in s["z"]["bf"] if cid in g["cards"]]
+        if ev["k"] == "move" and ev["src"] == "bf":
+            here = {y["id"] for y in cand}
+            cand += [e["c"] for e in batch if e["k"] == "move" and e["src"] == "bf" and e["o"] == j and e["c"]["id"] not in here]
+        elif ev["k"] == "move" and ev["o"] == j:
+            cand += [ev["c"]] if ev["c"]["id"] not in {y["id"] for y in cand} else []
+        for p in cand:
+            if p.get("fd") and not p.get("w2"):
+                continue
+            for i_, (conds, eff, once) in enumerate(ot_ev_lines(g, p)):
+                for cond in conds:
+                    for rx, kind, fn in OT_EVR:
+                        if kind != ev["k"]:
+                            continue
+                        m = rx.fullmatch(cond)
+                        if not m:
+                            continue
+                        ctx = fn(g, j, p, m, ev)
+                        if ctx is None:
+                            continue
+                        if once:
+                            live = g["cards"].get(p["id"], p)
+                            if (live.get("evonce") or {}).get(str(i_)) == g.get("tn", 0):
+                                continue
+                        if ot_ev_run(g, j, p, eff, {"player": j, "self": p, **ctx}) and once:
+                            live = g["cards"].get(p["id"], p)
+                            live["evonce"] = {**(live.get("evonce") or {}), str(i_): g.get("tn", 0)}
+
+
+def ot_ev_run(g, j, p, eff, ctx):
+    """Wirkung ausführen. Gestorbene Karten wirken mit ihren letzten bekannten Werten; Verweise auf sich selbst als bleibende Karte entfallen."""
+    if g.get("status") != "play" or g["seats"][j]["conceded"]:
+        return False
+    gone = p["id"] not in g["seats"][j]["z"]["bf"]
+    text = ot_ev_text(g, j, p, eff, ctx)
+    if not text:
+        return False
+    if gone and re.search(r"(?i)\b(?:on|untap|tap|transform|sacrifice|attach|flip) " + OT_EV_SELFW + r"\b|\b" + OT_EV_SELFW + r" (?:gets|gains|becomes|can't)", text):
+        return False
+    c = g["cards"].get(p["id"])
+    ghost = c is None
+    if ghost:
+        c = g["cards"][p["id"]] = dict(p)
+    try:
+        if ot_bot_fx_plan(g, j, c, text, ctx) is None:
+            return False
+        ot_bot_effect(g, j, c, text, ctx)
+        return True
+    finally:
+        if ghost:
+            g["cards"].pop(p["id"], None)
+
+
+# ---- Sterben und Verlassen des Spielfelds
+def ot_ev_dead(ev):
+    return ev["src"] == "bf" and ev["dst"] == "gy"
+
+
+def ot_ev_ctx(ev):
+    return {"it": ev["c"], "tough": ev["pt"][1], "evpt": ev["pt"], "evo": ev["o"], "player": ev["o"]}
+
+
+@ot_evr(r"SELF (dies|is put into a graveyard from the battlefield|leaves the battlefield|is put into a graveyard from anywhere|is put into exile from the battlefield)", "move")
+def ot_evr_selfdies(g, j, p, m, ev):
+    if ev["c"]["id"] != p["id"] or ev["o"] != j:
+        return None
+    w = m.group(1)
+    if w == "is put into a graveyard from anywhere":
+        ok = ev["dst"] == "gy" and not p["tok"]
+    elif ev["src"] != "bf":
+        ok = False
+    elif w == "dies":
+        ok = ev["dst"] == "gy" and "Creature" in ot_front(p["t"])
+    elif w == "leaves the battlefield":
+        ok = True
+    else:
+        ok = ev["dst"] == ("gy" if "graveyard" in w else "ex")
+    return {**ot_ev_ctx(ev), "player": j} if ok else None
+
+
+@ot_evr(r"((?:a|an|another|one or more) .+?) (dies|die|leaves? the battlefield|(?:is|are) put into a graveyard from the battlefield)", "move")
+def ot_evr_dies(g, j, p, m, ev):
+    if not (ot_ev_dead(ev) if "leave" not in m.group(2) else ev["src"] == "bf"):
+        return None
+    if m.group(2) in ("dies", "die") and "Creature" not in ot_front(ev["c"]["t"]) and not ev["c"].get("fd"):
+        return None
+    if not ot_ev_fits(g, j, p, m.group(1), ev["c"], ev["o"], ev["pt"]):
+        return None
+    if m.group(1).startswith("one or more"):  # einmal je Vorgang (Regel 603.2c)
+        if ev["b"].get("one", {}).get((p["id"], m.string)):
+            return None
+        ev["b"].setdefault("one", {})[(p["id"], m.string)] = True
+    return ot_ev_ctx(ev)
 
 
 # ---------------------------------------------------------------- Computer: Auslöser im Kampf und am Zugende (Version 84)
