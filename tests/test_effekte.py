@@ -554,6 +554,62 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 375: offene Auslöser, dritte Etappe
+code, g = setup(["Island"] * 4)
+g["active"] = 1
+s1_, s0_ = g["seats"][1], g["seats"][0]
+def lauf375(name_, text_, typ_="Creature — Bear", it_=None, c_=None, **kw_):
+    c_ = c_ or mk_(g, 1, name_, typ_, "{2}{U}", text_, "bf", "3/3")
+    with M.OT_LOCK:
+        M.ot_ev_run(g, 1, c_, text_, {"player": 0, "it": it_ or c_, **kw_})
+    drive(g, code)
+    return c_
+def namen375(k_, zn_="bf"):
+    return [g["cards"][x_]["n"] for x_ in g["seats"][k_]["z"][zn_]]
+lauf375("Farid, Enterprising Salvager", "Create a colorless artifact token named Scrap.")
+ck("Scrap" in namen375(1), "Farid: Spielstein Scrap", namen375(1))
+lauf375("Setzer, Wandering Gambler", "Create The Blackjack, a legendary 3/3 colorless Vehicle artifact token with flying and crew 2.")
+ck("The Blackjack" in namen375(1), "Setzer: The Blackjack")
+k1_ = mk_(g, 0, "Test Vorbild 375", "Creature — Elf", "{1}", "", "bf", "2/1")
+k2_ = mk_(g, 0, "Test Vorbild zwei 375", "Creature — Elf", "{1}", "", "bf", "2/2")
+tx_ = "Create a token that's a copy of that creature except it's an artifact in addition to its other types. Then exile all other tokens created with this creature."
+fa_ = lauf375("Faerie Artisans", tx_, it_=k1_)
+ck("Test Vorbild 375" in namen375(1), "Faerie Artisans: erste Kopie", namen375(1))
+lauf375("", tx_, it_=k2_, c_=fa_)
+ck("Test Vorbild zwei 375" in namen375(1) and "Test Vorbild 375" not in namen375(1), "Faerie Artisans: nur die neueste Kopie bleibt", namen375(1))
+ye_ = mk_(g, 1, "Test Gefallener 375", "Creature — Ox", "{3}", "", "gy", "3/3")
+lauf375("Yedora, Grave Gardener", "You may return it to the battlefield face down under its owner's control. It's a Forest land.", it_=ye_)
+ck(ye_["id"] in Z(g, "bf") and ye_["n"] == "Forest", "Yedora: Kreatur kehrt als Wald zurück", ye_["n"])
+with M.OT_LOCK:
+    M.ot_move(g, 1, ye_, "bf", "gy")
+ck(ye_["n"] == "Test Gefallener 375", "Yedora: im Friedhof wieder die Kreatur", ye_["n"])
+lauf375("The Rani", "Create a red Aura enchantment token named Mark of the Rani attached to another target creature. That token has enchant creature and \"Enchanted creature gets +2/+2 and is goaded.\"")
+ck("Mark of the Rani" in namen375(1), "The Rani: Aura-Spielstein", namen375(1))
+ta_ = lauf375("Tanazir Quandrix", "You may have the base power and toughness of other creatures you control become equal to Tanazir Quandrix's power and toughness until end of turn.")
+n_ = len(s1_["z"]["bf"])
+lauf375("Zara, Renegade Recruiter", "Look at defending player's hand. You may put a creature card from it onto the battlefield under your control tapped and attacking that player or a planeswalker they control.")
+ck(len(s1_["z"]["bf"]) == n_ + 1, "Zara: der Computer verzichtet")
+with M.OT_LOCK:
+    co_ = mk_(g, 1, "Spell Snuff T375", "Instant", "{1}{U}{U}", "", "hand")
+    for t_ in ("Counter target spell.\nFateful hour — If you have 5 or less life, draw a card.", "Devoid\nCounter target spell unless its controller pays {1}. You create a 1/1 colorless Eldrazi Scion creature token. It has \"Sacrifice this token: Add {C}.\"",
+               "Discard any number of cards. Counter target spell unless its controller pays {3} for each card discarded this way."):
+        ck(M.ot_counter_parse(g, 1, co_, t_), "Gegenzauber verstanden: " + t_[:40])
+    q_ = mk_(g, 0, "Test Quelle 375", "Artifact", "{2}", "{T}: Draw a card.", "bf")
+    fa2_ = M.ot_abil_neu(g, 0, q_, "act", "Draw a card.")
+    st_ = len(g["stack"])
+lauf375("Green Slime", "Counter target activated or triggered ability from an artifact or enchantment source. If a permanent's ability is countered this way, destroy that permanent.")
+ck(len(g["stack"]) < st_ and (q_["id"] not in H(g, "bf") or q_["id"] in str(g["prompts"]) + str(s1_.get("bot_todo")) + str(s1_.get("bot_todoq"))), "Green Slime neutralisiert die Fähigkeit und zerstört die Quelle", (len(g["stack"]), g["log"][-3:]))
+with M.OT_LOCK:
+    ka_ = mk_(g, 1, "Calamity of the Titans", "Sorcery", "{4}{C}{C}", "As an additional cost to cast this spell, reveal a colorless creature card from your hand.\nExile each creature and planeswalker with mana value less than the revealed card's mana value.", "hand")
+    mk_(g, 1, "Test Titan 375", "Creature — Eldrazi", "{10}", "", "hand", "10/10")
+    for i_ in range(6):
+        mk_(g, 0, f"Test Riese {i_}375", "Creature — Giant", "{5}", "", "bf", "7/7")
+    for x_ in list(s1_["z"]["bf"]):
+        if "Creature" in g["cards"][x_]["t"]:
+            M.ot_move(g, 1, g["cards"][x_], "bf", "gy")
+    ck(M.ot_bot_fx_plan(g, 1, ka_, M.ot_botx(g, [ka_["n"]])[ka_["n"]]["text"]), "Calamity of the Titans lohnt sich")
+
+
 # ---- Version 374: offene Auslöser, zweite Etappe
 code, g = setup(["Island"] * 4)
 g["active"] = 1

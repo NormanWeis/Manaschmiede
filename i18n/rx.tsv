@@ -1,3 +1,12 @@
+^(.+?): (.+?) bekommt den Spielstein (.+?)\.$	$1: $2 gets the token $3.
+^(.+?) fügt sich selbst ([0-9-]+) Schaden zu\.$	$1 deals $2 damage to itself.
+^(.+?): Eine Kreatur kehrt als Wald unter der Kontrolle von (.+?) zurück\.$	$1: A creature returns as a Forest under the control of $2.
+^(.+?): Der frühere Spielstein (.+?) geht ins Exil\.$	$1: The previous token $2 is exiled.
+^(.+?): Eine Kreaturenkarte von (.+?) kommt verdeckt unter die Kontrolle von (.+?)\.$	$1: A creature card of $2 enters face down under the control of $3.
+^(.+?): ([0-9-]+) weitere Kreatur ist bis Zugende (.+?)\.$	$1: $2 other creature is $3 until end of turn.
+^(.+?): ([0-9-]+) weitere Kreaturen sind bis Zugende (.+?)\.$	$1: $2 other creatures are $3 until end of turn.
+^(.+?): Der Spielstein Mark of the Rani verzaubert (.+?)\.$	$1: The token Mark of the Rani enchants $2.
+^(.+?): (.+?) zeigt (.+?) \(Manawert ([0-9-]+)\)\.$	$1: $2 reveals $3 (mana value $4).
 ^(.+?): (.+?) bezahlt (.+?)\.$	$1: $2 pays $3.
 ^(.+?): (.+?) geht auf die Hand von (.+?) zurück\.$	$1: $2 returns to the hand of $3.
 ^(.+?): ([0-9-]+) Länder aus der Bibliothek gehen ins Exil, die Kreatur ist jetzt (.+?)\.$	$1: $2 lands from the library are exiled, the creature is now $3.
