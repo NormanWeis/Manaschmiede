@@ -1,3 +1,12 @@
+^(.+?): Zeitreise – (.+?) hat jetzt ([0-9-]+) Zeitmarke\.$	<n>: time travel – <n> now has <z> time counter.
+^(.+?): Zeitreise – (.+?) hat jetzt ([0-9-]+) Zeitmarken\.$	<n>: time travel – <n> now has <z> time counters.
+^(.+?): (.+?) wird verdeckt und ist nur noch eine 2/2-Kreatur \(Regel 708\.2\)\.$	<n>: <n> is turned face down and is now just a 2/2 creature (rule 708.2).
+^(.+?): ([0-9-]+) Marken entfernt\.$	<n>: <z> counters removed.
+^(.+?): (.+?) zieht ([0-9-]+) Karten und verliert ([0-9-]+) Leben\.$	<n>: <n> draws <z> cards and loses <z> life.
+^(.+?): (.+?) deckt auf: (.+?)\.$	<n>: <n> reveals: <l>.
+^(.+?): Die Gegner wählen (.+?) \(angenommen: jeweils die schwächste Karte\)\.$	<n>: The opponents choose <l> (assumed: the weakest card each time).
+^(.+?): Wurf ([0-9-]+) \+ ([0-9-]+) = ([0-9-]+)\.$	<n>: roll <z> + <z> = <z>.
+^(.+?): (.+?) kommt unter die Kontrolle von (.+?)\.$	<n>: <l> comes under the control of <n>.
 ^(.+?): gilt bis Zugende – (.+?)$	<n>: applies until end of turn – <l>
 ^(.+?): Der Tausch würde sich nicht lohnen\.$	<n>: The exchange would not be worthwhile.
 ^(.+?): (.+?) und (.+?) tauschen die Kontrolle\.$	<n>: <n> and <n> exchange control.

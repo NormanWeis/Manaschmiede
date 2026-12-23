@@ -554,6 +554,29 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 360: Sprüche mit den Regeln der Auslöser
+code, g = setup([])
+def sp_(name_, text_, typ_="Sorcery"):
+    y_ = mk_(g, 1, name_, typ_, "{2}", text_, "hand")
+    with M.OT_LOCK:
+        r_ = M.ot_bot_fx_plan(g, 1, y_, text_)
+    if r_:
+        ev_(g, code, lambda: [s_() for s_ in r_])
+    return r_
+for i_ in range(14):
+    mk_(g, 1, f"Test Vorrat 360 {i_}", "Creature — Elf", "{2}{G}", "", "lib", "1/1")
+z_ = mk_(g, 1, "Test Zeitkarte 360", "Creature — Wizard", "{5}{U}", "", "ex", "5/5")
+z_["nc"] = {"time": 3}
+h_ = len(Z(g, "hand"))
+ck(sp_("Test Zeitreise 360", "Time travel.\nDraw a card.") and z_["nc"]["time"] == 2, "Zeitreise nimmt eine Marke von der suspendierten Karte", z_["nc"])
+x_ = mk_(g, 0, "Test Riese V360", "Creature — Giant", "{6}", "", "bf", "8/8")
+ck(sp_("Test Umwandlung 360", "Turn target creature face down. It's a 2/2 Cyberman artifact creature.") and M.ot_bot_pt(g, x_) == (2, 2), "Kreatur wird verdeckt", M.ot_bot_pt(g, x_))
+h_ = len(Z(g, "hand"))
+ck(sp_("Test Einblick 360", "Reveal the top ten cards of your library. Starting with the next opponent in turn order, each opponent chooses a different nonland card from among them. Put the chosen cards into your hand and the rest on the bottom of your library in a random order.") is not None and len(Z(g, "hand")) == h_ + 2, "Gegner wählen eine Karte", len(Z(g, "hand")) - h_)
+ck(sp_("Test Unsinn 360", "Frobnicate target creature. Draw a card.") is None, "unbekannter Satz: weiterhin nicht spielen")
+ck(sp_("Test Unsinn 360 b", "As an additional cost to cast this spell, frobnicate. Draw a card.") is None, "unbekannte Zusatzkosten: nicht spielen")
+
+
 # ---- Version 359: verzögerte Auslöser, Einzelfälle
 code, g = setup([])
 q_ = mk_(g, 1, "Test Merker", "Creature — Human", "{U}", "", "bf", "2/2")
