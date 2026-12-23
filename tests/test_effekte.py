@@ -497,15 +497,8 @@ def plan_run(g, c, txt):
             f()
     return st_
 S_ = lambda n, m="": {"n": n, "id": "0", "t": "Sorcery", "m": m}
-# ---- Version 297: Suchmuster werden nicht ständig neu übersetzt
-import time
-code, g = setup([])
-tx_ = "Destroy target creature.\nYou gain 3 life."
-for _ in range(2):
-    M.ot_bot_fx_plan(g, 1, S_("Test Tempo"), tx_)
-n_ = len(re._cache)
-M.ot_bot_fx_plan(g, 1, S_("Test Tempo"), tx_)
-ck(re._MAXCACHE >= 8000 and len(re._cache) == n_ and n_ > 512, "Musterspeicher: alle Muster des Satzplaners passen hinein", n_)
+
+
 def mk_(g, seat, name, typ, mana, text, zone, pt=""):
     """Testkarte mit eigenem Kartentext (ohne Eintrag in der Test-Datenbank)."""
     g.setdefault("botx", {})[name] = {"type": typ, "text": text, "mana": mana, "pt": pt, "loy": ""}
@@ -528,6 +521,33 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 298: Gegenzauber mit Grenzen (Disdainful Stroke, Drown in the Loch, Launch Mishap, Disallow, Deny the Witch)
+g, w_, c_, L_ = counter_("Counter target spell with mana value 4 or greater.")
+ck(w_["id"] in H(g, "gy"), "Disdainful Stroke: Manawert 5 wird neutralisiert", L_[-5:])
+g, w_, c_, L_ = counter_("Counter target spell with mana value 3 or less.")
+ck(w_["id"] in H(g, "bf") and c_["id"] in Z(g, "hand"), "Manawert 5 ist für „3 or less“ kein Ziel", L_[-5:])
+lo_ = "Counter target spell with mana value less than or equal to the number of cards in its controller's graveyard."
+g, w_, c_, L_ = counter_(lo_)
+ck(w_["id"] in H(g, "bf"), "Drown in the Loch: leerer Friedhof, kein Ziel", L_[-5:])
+g, w_, c_, L_ = counter_(lo_, pre=lambda g: [new(g, 0, "Plains", "gy") for _ in range(5)])
+ck(w_["id"] in H(g, "gy"), "Drown in the Loch: fünf Karten im Friedhof reichen für Manawert 5", L_[-5:])
+lm_ = "Counter target creature or planeswalker spell. Create a 1/1 colorless Thopter artifact creature token with flying."
+g, w_, c_, L_ = counter_(lm_)
+ck(w_["id"] in H(g, "gy") and sum(1 for x in Z(g, "bf") if g["cards"][x]["tok"]) == 1, "Launch Mishap: Kreatur neutralisiert, ein Thopter", L_[-5:])
+g, w_, c_, L_ = counter_(lm_, foe_t="Artifact")
+ck(w_["id"] in H(g, "bf"), "Launch Mishap: Artefakt ist kein Ziel", L_[-5:])
+g, w_, c_, L_ = counter_("Counter target spell, activated ability, or triggered ability. Its controller loses life equal to the number of creatures you control.",
+                         pre=lambda g: [new(g, 1, "Test Bear", "bf") for _ in range(2)])
+ck(w_["id"] in H(g, "gy") and g["seats"][0]["life"] == 38, "Deny the Witch: 2 Leben bei zwei Kreaturen", L_[-5:])
+# ---- Version 297: Suchmuster werden nicht ständig neu übersetzt
+import time
+code, g = setup([])
+tx_ = "Destroy target creature.\nYou gain 3 life."
+for _ in range(2):
+    M.ot_bot_fx_plan(g, 1, S_("Test Tempo"), tx_)
+n_ = len(re._cache)
+M.ot_bot_fx_plan(g, 1, S_("Test Tempo"), tx_)
+ck(re._MAXCACHE >= 8000 and len(re._cache) == n_ and n_ > 512, "Musterspeicher: alle Muster des Satzplaners passen hinein", n_)
 # ---- Version 296: Gegenzauber mit Zusatzwirkung (Absorb, Undermine, Thought Collapse, Confirm Suspicions, Saw It Coming, Fierce Guardianship)
 g, w_, c_, L_ = counter_("Counter target spell. You gain 3 life.")
 ck(w_["id"] in H(g, "gy") and any("neutralisiert Test Ziel" in x for x in L_) and g["seats"][1]["life"] == 43, "Absorb: neutralisiert und 3 Leben", L_[-5:])

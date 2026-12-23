@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 298: Computer-Gegner: Gegenzauber mit Grenzen – nach Manawert (Disdainful Stroke, Drown in the Loch), nur gegen Kreaturen und Planeswalker (Launch Mishap) sowie „spell, activated ability, or triggered ability“ (Disallow, Deny the Witch mit Lebensverlust je eigener Kreatur). Bei Zaubern mit {X} zählt das gewählte X mit.
 Version 297: Computer-Gegner rechnet rund viermal so schnell: Seine Suchmuster für Kartentexte bleiben im Speicher, statt bei jedem Zug neu übersetzt zu werden (Pythons Speicher fasst sonst nur 512 Muster, gebraucht werden rund 2000). Am Spielverhalten ändert sich nichts.
 Version 296: Computer-Gegner: Gegenzauber mit Zusatzwirkung (Absorb, Undermine, Thought Collapse, Didn't Say Please, Confirm Suspicions, Sinister Sabotage, Electrosiphon) – Leben, Lebensverlust, Mahlen und Hinweise werden mit ausgeführt; Zeilen wie Flashback, Cycling und Foretell stören nicht mehr (Fervent Denial, Neutralize, Saw It Coming); Fierce Guardianship wirkt er mit eigenem Commander ohne Manakosten.
 Version 295: Abschlussprüfung der Stufen 176–194: zwei Testrunden mit je 80 Partien. Einziger Befund: der Prüfer der Testpartien kannte Eile von Karten wie Alibou, Ancient Witness („Artifact creatures you control have haste“) nicht und meldete regelgerechte Angriffe als Verstoß; er wertet solche Fähigkeiten jetzt wie der Computer-Gegner (seit Version 253).
@@ -570,7 +571,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "297"
+APP_VERSION = "298"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7345,7 +7346,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 297)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 298)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8502,7 +8503,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='297';
+const PAGE_VERSION='298';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -23358,7 +23359,10 @@ def ot_bot_blocks(g, j, p_):
     return pairs
 
 
-OT_COUNTER_HEAD = r"Counter target (spell|noncreature spell|creature spell|instant or sorcery spell|instant spell|sorcery spell)\.(?=\s|$)"
+OT_COUNTER_HEAD = (r"Counter target (spell|noncreature spell|creature spell|creature or planeswalker spell|instant or sorcery spell|instant spell|sorcery spell"
+                   r"|artifact or enchantment spell)"
+                   r"(?:,? activated ability, or triggered ability| with mana value (\d+) or (greater|less)"
+                   r"| with mana value less than or equal to the number of cards in (its controller's graveyard))?\.(?=\s|$)")  # Version 298: Grenzen
 
 
 def ot_counter_norm(text):
@@ -23399,6 +23403,13 @@ def ot_counter_parse(g, j, c, text):
     if not m:
         return None
     out, rest = {"kind": m.group(1), "m": None, "ctrl": [], "rest": ""}, text[m.end():].strip()
+    if m.group(2):  # Disdainful Stroke, Mesmeric Glare (Version 298)
+        out["mv"] = (m.group(3), int(m.group(2)))
+    if m.group(4):  # Drown in the Loch: höchstens so viel wie Karten im Friedhof des Gegners
+        out["mv"] = ("less", None)
+    rest = re.sub(r"^Its controller loses life equal to the number of creatures you control\.", lambda m_: "Its controller loses %d life." % sum(  # Deny the Witch
+        1 for x in g["seats"][j]["z"]["bf"] if "Creature" in ot_front(g["cards"][x]["t"]) or g["cards"][x]["fd"]), rest)
+    rest = re.sub(r"^Its controller loses 0 life\.\s*", "", rest)
     while True:
         x = re.match(r"Its controller (mills|loses) (\w+) (?:cards?|life)\.\s*", rest)
         n = (int(x.group(2)) if x.group(2).isdigit() else OT_NUM.get(x.group(2).lower())) if x else None
@@ -23411,6 +23422,25 @@ def ot_counter_parse(g, j, c, text):
         return None
     out["rest"] = rest
     return out
+
+
+def ot_counter_fits(g, cp, tc):
+    """Darf der zerlegte Gegenzauber cp auf den Zauber tc zielen? (Zauberart und Manawert, Regel 202.3)"""
+    kind, typ = cp["kind"], ot_front(tc["t"])
+    if (kind == "creature spell" and "Creature" not in typ) or (kind == "noncreature spell" and "Creature" in typ) \
+            or (kind == "creature or planeswalker spell" and not ("Creature" in typ or "Planeswalker" in typ)) \
+            or (kind == "instant or sorcery spell" and not otspell_type(typ)) or (kind == "instant spell" and "Instant" not in typ) \
+            or (kind == "sorcery spell" and "Sorcery" not in typ) \
+            or (kind == "enchantment, instant, or sorcery spell" and not (otspell_type(typ) or "Enchantment" in typ)) \
+            or (kind == "artifact or enchantment spell" and not ("Artifact" in typ or "Enchantment" in typ)):
+        return False
+    if cp.get("mv"):
+        how, n = cp["mv"]
+        mv = ot_mv(tc) + (int(tc.get("xv") or 0) * (tc.get("m") or "").count("{X}"))  # auf dem Stapel zählt das gewählte X (Regel 202.3e)
+        if n is None:
+            n = len(g["seats"][tc["o"]]["z"]["gy"])
+        return mv >= n if how == "greater" else mv <= n
+    return True
 
 
 def ot_counter_ctrl(g, i, c, k, ctrl):
@@ -23583,12 +23613,7 @@ def ot_bot_counter(g, j, p_):
         cp_ = ot_counter_parse(g, j, c, text)
         if not cp_:
             continue
-        kind = cp_["kind"]
-        if (kind == "creature spell" and "Creature" not in typ) or (kind == "noncreature spell" and "Creature" in typ) \
-                or (kind == "instant or sorcery spell" and not otspell_type(typ)) or (kind == "instant spell" and "Instant" not in typ) \
-                or (kind == "sorcery spell" and "Sorcery" not in typ) \
-                or (kind == "enchantment, instant, or sorcery spell" and not (otspell_type(typ) or "Enchantment" in typ)) \
-                or (kind == "artifact or enchantment spell" and not ("Artifact" in typ or "Enchantment" in typ)):
+        if not ot_counter_fits(g, cp_, tc):
             continue
         free = bool(OT_FREE_RX.search(text)) and ot_has_cmd(g, j)  # Fierce Guardianship (Version 296): mit eigenem Commander ohne Manakosten
         pay = [] if free else ot_bot_pay(g, j, ot_front(c["m"]), -ot_cost_less(g, j, c), skip=c["id"])
