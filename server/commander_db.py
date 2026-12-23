@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 312: Effektsprache Stufe 206: Final Act mit dem Modus „Destroy all battles“, Ultimate Magic: Meteor (nach dem Wirken aus dem Exil durch Foretell zerstört es je Gegner das wertvollste Artefakt oder Land) und Tegwyll's Scouring (der Computer wirkt es als Hexerei).
 Version 311: Effektsprache Stufe 205: zwei Stapel, bei denen der Gegner wählt – Steam Augury (der Computer teilt möglichst gleichwertig und bekommt den schwächeren Stapel) und Abstract Performance (offener gegen verdeckten Stapel; aus dem behaltenen Stapel wirkt der Computer eine Karte ohne Manakosten, der Rest kommt auf die Hand). Wie bei Fact or Fiction trifft das Programm die Wahl des Gegners.
 Version 310: Effektsprache Stufe 204: Free the Fae (Abenteuer von Picklock Prankster: vier Karten mahlen, die beste Spontanzauber-, Hexerei- oder Feenkarte davon auf die Hand) und Saheeli's Directive (oberste X Karten aufdecken, Artefakte bis Manawert X ins Spiel, Rest in den Friedhof).
 Version 309: Effektsprache Stufe 203: „Put … on the bottom of its owner's library“ – solche Zauber gehen beim Auflösen bei allen Spielern von selbst unter die Bibliothek (Ever After, Ultimate Nullification). Zusatzkosten „sacrifice a legendary creature“: der Computer opfert seinen Commander nicht.
@@ -584,7 +585,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "311"
+APP_VERSION = "312"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -7359,7 +7360,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 311)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 312)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8516,7 +8517,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='311';
+const PAGE_VERSION='312';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14970,6 +14971,8 @@ def ot_fx_counting(g, j, c, text):
     text = re.sub(r"(?i)\bThose creatures gain (\w+) until end of turn\.",  # Inspiring Call: die eben gezählten Kreaturen
                   lambda m_: f"Each creature you control with a +1/+1 counter on it gains {m_.group(1)} until end of turn."
                   if re.search(r"for each creature you control with a \+1/\+1 counter on it", text, re.I) else m_.group(0), text)
+    # ---- Version 312: Tegwyll's Scouring (als Hexerei gewirkt, die Aufblitz-Zusatzkosten nutzt der Computer nicht)
+    text = re.sub(r"(?im)^You may cast this spell as though it had flash by tapping [^.]+ in addition to paying its other costs\.\s*", "", text)
     # ---- Version 311: Steam Augury, Abstract Performance (zwei Stapel, der Gegner wählt)
     text = re.sub(r"(?i)\bReveal the top five cards of your library and separate them into two piles\. An opponent chooses one of those piles\. "
                   r"Put that pile into your hand and the other into your graveyard\.", "Steam piles.", text)
@@ -15467,6 +15470,8 @@ def ot_zus_check(g, i, c, zus, text):
 def ot_fx_cond(g, j, c, text, ctx):
     """Bedingungen „If …, X“ auswerten (bekannte Fälle); unbekannte bleiben stehen (dann versteht der Computer den Text nicht)."""
     zone = ctx.get("zone") or "hand"
+    text = re.sub(r"(?i)\s*\bIf this spell was cast from exile, for each opponent, choose an artifact or land that player controls\. Destroy the chosen permanents\.",
+                  " Meteor rubble." if zone == "ex" else "", text)  # Ultimate Magic: Meteor (Version 312): nur nach Foretell aus dem Exil
     lines = []
     for line in text.split("\n"):
         out = []
@@ -18403,6 +18408,26 @@ def ot_bot_fx_plan(g, j, c, text, ctx=None):
                 for tk in toks:
                     z["bf"].append(ot_newcard(g, j, {"name": tk["n"], "type": tk["t"]}, tok=True, etb=g.get("tn", 0)))
                 ot_touch(g, f"{src}: {nm} kopiert {len(toks)} Spielstein{'e' if len(toks) != 1 else ''}.", j)
+            steps.append(f); continue
+        if q in ("destroy all battles", "meteor rubble"):  # Final Act, Ultimate Magic: Meteor (Version 312)
+            def pool_ba(bat_=q == "destroy all battles"):
+                if bat_:
+                    return [g["cards"][y] for k in opp for y in g["seats"][k]["z"]["bf"] if "Battle" in ot_front(g["cards"][y]["t"])]
+                out_ = []
+                for k in opp:
+                    cs = [g["cards"][y] for y in g["seats"][k]["z"]["bf"] if not g["cards"][y]["fd"] and re.search(r"Artifact|Land", ot_front(g["cards"][y]["t"]))
+                          and not ot_bot_has(g, g["cards"][y], "Indestructible")]
+                    if cs:
+                        out_.append(max(cs, key=lambda y: (ot_bot_card_threat(g, y), ot_mv(y))))
+                return out_
+            if not pool_ba():
+                return None
+            def f(pool_ba=pool_ba):
+                ys = pool_ba()
+                if ys:
+                    s["bot_todo"] = {"spell": "", "target": ys[0]["id"], "rest": [y["id"] for y in ys[1:]], "act": "destroy", "name": src, "note": ""}
+                else:
+                    ot_touch(g, f"{src}: kein passendes Ziel.", j)
             steps.append(f); continue
         if q == "steam piles":  # Steam Augury (Version 311): der Computer teilt möglichst gleichwertig, der Gegner gibt ihm den schwächeren Stapel
             if len(z["lib"]) < 6 or not opp:

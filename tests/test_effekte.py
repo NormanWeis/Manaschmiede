@@ -521,6 +521,25 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 312: Final Act (Schlachten), Ultimate Magic: Meteor, Tegwyll's Scouring
+code, g = setup([])
+ck(plan_run(g, S_("Test Act"), "Destroy all battles.") is None, "Final Act: ohne Schlacht kein Modus")
+b_ = mk_(g, 0, "Test Invasion", "Battle — Siege", "{3}{R}", "", "bf")
+plan_run(g, S_("Test Act"), "Destroy all battles.")
+ck((g["seats"][1].get("bot_todo") or {}).get("target") == b_["id"], "Final Act: Schlacht des Gegners wird zerstört")
+me_ = "Draw a card. If this spell was cast from exile, for each opponent, choose an artifact or land that player controls. Destroy the chosen permanents."
+for zo_, soll_ in (("hand", None), ("ex", True)):
+    code, g = setup([])
+    r_ = mk_(g, 0, "Test Relikt", "Artifact", "{4}", "{T}: Draw a card.", "bf")
+    t_ = M.ot_fx_cond(g, 1, S_("Test Meteor"), me_, {"zone": zo_})
+    ck(plan_run(g, S_("Test Meteor"), t_) is not None and bool((g["seats"][1].get("bot_todo") or {}).get("target") == r_["id"]) == bool(soll_),
+       f"Meteor: {'nach Foretell mit' if soll_ else 'aus der Hand ohne'} Zerstörung", t_)
+te_ = ("You may cast this spell as though it had flash by tapping three untapped creatures you control with flying in addition to paying its other costs.\n"
+       "Destroy all creatures. Create three 1/1 black Faerie Rogue creature tokens with flying.")
+code, g = setup([])
+ck(M.ot_fx_counting(g, 1, S_("Test Scouring"), te_).startswith("Destroy all creatures."), "Tegwyll's Scouring: Aufblitz-Zeile entfällt")
+
+
 # ---- Version 311: Steam Augury, Abstract Performance
 code, g = setup([])
 n_, l_ = len(Z(g, "hand")), len(Z(g, "lib"))
