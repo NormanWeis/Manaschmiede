@@ -521,6 +521,20 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 310: Free the Fae, Saheeli's Directive
+code, g = setup([])
+f_ = mk_(g, 1, "Test Fee", "Creature — Faerie", "{3}{U}", "", "lib", "3/3")
+for _ in range(3):
+    new(g, 1, "Forest", "lib")
+plan_run(g, S_("Test Fae"), "Mill four cards. Then put an instant, sorcery, or Faerie card from among the milled cards into your hand.")
+ck(f_["id"] in Z(g, "hand") and len(Z(g, "gy")) == 3, "Free the Fae: Fee auf die Hand, drei Karten im Friedhof", g["log"][-1][2])
+code, g = setup([])
+a_ = mk_(g, 1, "Test Relikt", "Artifact", "{3}", "", "lib"); b_ = mk_(g, 1, "Test Koloss", "Artifact Creature — Golem", "{8}", "", "lib", "8/8"); k_ = mk_(g, 1, "Test Elf", "Creature — Elf", "{G}", "", "lib", "1/1")
+plan_run(g, S_("Test Directive"), "Reveal the top 3 cards of your library. You may put any number of artifact cards with mana value 3 or less from among them onto the battlefield. "
+         "Then put all cards revealed this way that weren't put onto the battlefield into your graveyard.")
+ck(a_["id"] in Z(g, "bf") and b_["id"] in Z(g, "gy") and k_["id"] in Z(g, "gy"), "Saheeli's Directive: nur Artefakte bis Manawert X", g["log"][-1][2])
+
+
 # ---- Version 309: Ever After, Ultimate Nullification (unter die Bibliothek)
 ev_ = "Return up to two target creature cards from your graveyard to the battlefield. Each of those creatures is a black Zombie in addition to its other colors and types. Put Test After on the bottom of its owner's library."
 code, g = setup(["Swamp"] * 6)
