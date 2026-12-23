@@ -1,3 +1,9 @@
+^(.+?): gilt bis Zugende – (.+?)$	<n>: applies until end of turn – <l>
+^(.+?): Der Tausch würde sich nicht lohnen\.$	<n>: The exchange would not be worthwhile.
+^(.+?): (.+?) und (.+?) tauschen die Kontrolle\.$	<n>: <n> and <n> exchange control.
+^(.+?): (.+?) deckt (.+?) auf\.$	<n>: <n> reveals <n>.
+^(.+?): (.+?) enttappt\.$	<n>: <n> untapped.
+^(.+?): (.+?) getappt\.$	<n>: <n> tapped.
 ^(.+?): (.+?) darf: „(.+?)“ – bitte selbst ausführen\.$	<n>: <n> may: "<l>" – please do it yourself.
 ^(.+?): ([0-9-]+) Marke von (.+?) entfernt\.$	<n>: <z> counter removed from <n>.
 ^(.+?): ([0-9-]+) Marken von (.+?) entfernt\.$	<n>: <z> counters removed from <n>.

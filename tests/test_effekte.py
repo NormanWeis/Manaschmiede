@@ -554,6 +554,33 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 359: verzögerte Auslöser, Einzelfälle
+code, g = setup([])
+q_ = mk_(g, 1, "Test Merker", "Creature — Human", "{U}", "", "bf", "2/2")
+b_ = mk_(g, 1, "Test Freund V359", "Creature — Elf", "{G}", "", "bf", "3/3")
+x_ = mk_(g, 0, "Test Feind V359", "Creature — Orc", "{B}", "", "bf", "6/6")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+tu_("Whenever a creature dies this turn, you gain 2 life.")
+l_ = g["seats"][1]["life"]
+ck(len(g.get("evtmp") or []) == 1, "Auslöser bis Zugende gemerkt")
+ev_(g, code, lambda: M.ot_sac(g, 1, b_, "Test"))
+ck(g["seats"][1]["life"] == l_ + 2, "verzögerter Auslöser wirkt", g["seats"][1]["life"] - l_)
+g["tn"] = g.get("tn", 0) + 1
+b2_ = mk_(g, 1, "Test Freund 2 V359", "Creature — Elf", "{G}", "", "bf", "1/1")
+l_ = g["seats"][1]["life"]
+ev_(g, code, lambda: M.ot_sac(g, 1, b2_, "Test"))
+ck(g["seats"][1]["life"] == l_, "im nächsten Zug nicht mehr")
+q_["nc"], q_["tap"] = {"time": 1}, True
+tu_("Untap each permanent you control with a counter on it.")
+ck(not q_["tap"], "Karten mit Marken enttappt")
+tu_("This creature gains trample, haste, and annihilator 1 until end of turn.")
+ck(M.ot_bot_has(g, q_, "Trample") and "Annihilator 1" in (q_.get("eot") or {}).get("kw", []), "gemischte Schlüsselwort-Liste", q_.get("eot"))
+tu_("Exchange control of target creature you control and target creature an opponent controls.")
+ck(x_["o"] == 1 and q_["o"] == 0, "Kontrolle getauscht", (x_["o"], q_["o"]))
+
+
 # ---- Version 358: eigener Name im Satz, X beim Eintreffen, Zusatzmana
 code, g = setup([])
 q_ = mk_(g, 1, "Traxxos, Prüfstein", "Legendary Creature — Golem", "{4}", "", "bf", "3/3")
