@@ -521,6 +521,23 @@ def counter_(text, lands=("Island",) * 4, foe="{4}{G}", foe_t="Creature — Beas
     return g, w_, c_, [l_[2] for l_ in g["log"][n0_:]]
 
 
+# ---- Version 302: Windswift Slice (überzähliger Schaden), Brokers Charm (+1/+0 und Schaden)
+code, g = setup([])
+x_ = mk_(g, 1, "Test Riese", "Creature — Giant", "{5}{G}", "", "bf", "6/6"); y_ = mk_(g, 0, "Test Opfer", "Creature — Elf", "{3}{G}", "", "bf", "3/2")
+st_ = plan_run(g, S_("Test Slice"), "Target creature you control deals damage equal to its power to target creature you don't control. "
+               "Create a number of 1/1 green Elf Warrior creature tokens equal to the amount of excess damage dealt this way.")
+ck(st_ is not None and g["seats"][1]["bot_todo"]["target"] == y_["id"] and sum(1 for i_ in Z(g, "bf") if g["cards"][i_]["n"] == "Elf Warrior 1/1") == 4,
+   "Windswift Slice: 6 Schaden auf Widerstand 2 ergibt vier Elfen", g["log"][-1][2])
+bt_ = "Target creature you control gets +1/+0 until end of turn. It deals damage equal to its power to target creature or planeswalker an opponent controls."
+code, g = setup([])
+x_ = mk_(g, 1, "Test Riese", "Creature — Giant", "{5}{G}", "", "bf", "2/2"); y_ = mk_(g, 0, "Test Opfer", "Creature — Elf", "{3}{G}", "", "bf", "3/3")
+st_ = plan_run(g, S_("Test Brokers"), bt_)
+ck(st_ is not None and g["seats"][1]["bot_todo"]["target"] == y_["id"] and M.ot_bot_pt(g, x_)[0] == 3, "Brokers Charm: +1/+0 macht den Schaden tödlich", g["log"][-1][2])
+code, g = setup([])
+x_ = mk_(g, 1, "Test Riese", "Creature — Giant", "{5}{G}", "", "bf", "2/2"); y_ = mk_(g, 0, "Test Opfer", "Creature — Elf", "{3}{G}", "", "bf", "3/4")
+ck(plan_run(g, S_("Test Brokers"), bt_) is None, "Brokers Charm: ohne tödlichen Schaden nicht")
+
+
 # ---- Version 301: Recurring Insight, Traverse Eternity (Karten nach Handkarten bzw. Manawert)
 code, g = setup([])
 for _ in range(3):
