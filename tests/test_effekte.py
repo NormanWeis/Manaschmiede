@@ -554,6 +554,27 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 363: Schwärme und Endsegment
+import time as time_
+code, g = setup(["Forest"] * 7)
+M.ot_make_token(g, 1, "Test Schwarm 363", "Creature — Insect", "1/1", "G", "Landfall — Whenever a land you control enters, create a 1/1 green Insect creature token. If you control six or more lands, create a token that's a copy of this creature instead.", 3)
+wa_ = mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "bf")
+t0_ = time_.time()
+for _ in range(9):
+    ev_(g, code, lambda: M.ot_landfall(g, 1, wa_))
+n_ = sum(1 for x in Z(g, "bf") if g["cards"][x]["tok"])
+ck(M.OT_TOK_MAX <= n_ <= M.OT_TOK_MAX + 1, "Schwarm wächst bis zur Obergrenze", n_)
+ck(time_.time() - t0_ < 12, "Schwarm bleibt schnell", round(time_.time() - t0_, 1))
+ck(any("Weitere erzeugt der Tisch" in l_[2] for l_ in g["log"]), "Hinweis auf die Obergrenze")
+code, g = setup([])
+for k_ in range(7):
+    mk_(g, 1, f"Test Handkarte {k_} 363", "Creature — Golem", "{9}{9}", "", "hand", "1/1")
+mk_(g, 1, "Test Fieber 363", "Enchantment", "{1}{U}{R}", "At the beginning of each player's end step, that player draws a card.", "bf")
+g["phase"] = "main2"; g["seats"][1]["bot_end"] = None
+act(code, "dice", sides=2)
+ck(len(Z(g, "hand")) <= 7, "im Endsegment erst ziehen, dann auf sieben abwerfen", len(Z(g, "hand")))
+
+
 # ---- Version 362: Gegenzauber auf bleibenden Karten, Force of Will
 code, g = setup([])
 def st_(n_, typ_, m_):

@@ -12,7 +12,7 @@ Aufruf:  python tests/test_computer_duelle.py                 (3 Partien mit der
 Rückgabewert 0, wenn keine Regelverstöße oder Fehler gefunden wurden. Hinweise werden nur ausgegeben.
 Mit DUELLE_LOG=/ordner werden Protokolle je Partie und ergebnis.json dort abgelegt.
 """
-import json, os, random, re, sys, time
+import json, random, os, random, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ot_lib import start_server, P, G  # noqa: E402
@@ -504,6 +504,9 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + min(int(mje.group(1)), STATE.get("bot_lib") or int(mje.group(1)))
         if re.match(r".+: " + re.escape(nm) + r" sieht die obersten \d+ Karten von .+ an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\)", text):
             STATE["imp_any"] = STATE.get("imp_any", 0) + 1  # Siphon Insight: verdeckte fremde Karte, beliebig später spielbar
+        mla = re.match(r".+: " + re.escape(nm) + r" darf (.+) aus dem Exil (?:spielen|wirken)(?: \(|\.)", text)
+        if mla:  # Laelia und andere Auslöser (Version 348): Karte aus dem Exil spielbar
+            STATE.setdefault("imp", set()).add(mla.group(1))
         mru = re.match(r".+: " + re.escape(nm) + r" legt (.+) von der Bibliothek von .+ ins Exil \(zufällig gewählt; bis Zugende spielbar, Mana jeder Farbe\)\.$", text)
         if mru:  # The Ruinous Powers: fremde Karte bis Zugende spielbar, Mana jeder Farbe
             STATE.setdefault("imp", set()).add(mru.group(1))
@@ -545,6 +548,12 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + len(mfs.group(1).split(", "))
         if re.match(r".+: " + re.escape(nm) + r" deckt .+ auf; .+ legt .+ in den Friedhof, der Rest kommt auf die Hand\.$", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 3  # Murmurs from Beyond (Version 228): drei Karten
+        mko = re.match(r".+ konspiriert: " + re.escape(nm) + r" zieht (\d+) und wirft \d+ ab", text)
+        if mko and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mko.group(1))
+        mob = re.match(r".+: oberste Karte der Bibliothek von " + re.escape(nm) + r" ins Exil:", text)
+        if mob and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
         if re.match(r".+ konspiriert – " + re.escape(nm) + r" zieht eine Karte und wirft .+ ab", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Connive (Version 237): eine Karte
         mrg = re.match(r".+: " + re.escape(nm) + r" wirft (?!die Hand ab).+ ab und zieht (\d+) Karten?\.$", text)
@@ -854,8 +863,24 @@ def paid_sources(paid, before, after, B):
             continue
         cand = [c for s_ in (before, after) for c in s_["seats"][B]["bf"] if c["n"] == pn.replace("🗑 ", "")]
         ms = mana_of(cand[0]) if cand and not pn.startswith("🗑 ") else [(1, "WUBRG")]
-        out.append(max(ms or [(0, "")], key=lambda o: (o[0], len(o[1]))))
+        n_, cols_ = max(ms or [(0, "")], key=lambda o: (o[0], len(o[1])))
+        if n_ and cand:
+            n_ = extra_mana(n_, cand[0], before["seats"][B]["bf"])
+        out.append((n_, cols_))
     return out
+
+
+def extra_mana(n, src, bf):
+    """Mana Reflection, Nyxbloom Ancient, Mirari's Wake …: Zusatzmana beim Tappen (Version 358) auch in der Prüfung zählen."""
+    for c in bf:
+        t = "" if c["fd"] else front(T(c), "text")
+        if re.search(r"If you tap a permanent for mana, it produces twice as much", t):
+            n *= 2
+        elif re.search(r"If you tap a permanent for mana, it produces three times as much", t):
+            n *= 3
+        elif re.search(r"Whenever (?:you tap|a player taps) a (?:land|permanent|creature|nontoken creature|basic land|Swamp|Island|Forest|Plains|Mountain|Gate)[^.,]* for mana, (?:add|that player adds) ", t):
+            n += 1
+    return n
 
 
 def front(info, key):
@@ -1037,6 +1062,11 @@ def answer_prompts(v):
             act("answer", pid=p["id"]); n += 1
         elif p.get("to") == me and p["kind"] == "attack":
             act("answer", pid=p["id"], blocks=my_blocks(v, p)); n += 1
+        elif p.get("to") == me and p["kind"] == "choice":  # Auswahlfragen (Version 350): beide Antworten vorkommen lassen
+            r = act("answer", pid=p["id"], w=random.randrange(len(p["opts"])))
+            if r.get("error"):  # nicht bezahlbar: letzte Antwort („Nicht zahlen“)
+                act("answer", pid=p["id"], w=len(p["opts"]) - 1)
+            n += 1
     return n
 
 
