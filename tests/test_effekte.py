@@ -554,6 +554,37 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 350: Rückfrage mit Auswahl
+code, g = setup([])
+q_ = mk_(g, 1, "Test Frager", "Creature — Human", "{U}", "", "bf", "2/2")
+for i_ in range(4):
+    mk_(g, 1, f"Test Vorrat 350 {i_}", "Creature — Elf", "{G}", "", "lib", "1/1")
+for i_ in range(4):
+    mk_(g, 0, "Island", "Basic Land — Island", "", "", "bf")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+h_ = len(Z(g, "hand"))
+tu_("Draw a card unless that player pays {4}.")
+f_ = [p_ for p_ in g["prompts"] if p_["kind"] == "choice"][-1]
+ck(f_["to"] == 0 and len(Z(g, "hand")) == h_ and f_["opts"][0] == "Zahlen: {4}", "Mensch wird gefragt", f_["opts"])
+act(code, "answer", pid=f_["id"], act="do", w=0)
+ck(len(Z(g, "hand")) == h_ and f_["state"] == "done", "bezahlt: keine Karte", f_["state"])
+for x_ in H(g, "bf"):
+    g["cards"][x_]["tap"] = True
+tu_("Draw a card unless that player pays {4}.")
+f_ = [p_ for p_ in g["prompts"] if p_["kind"] == "choice"][-1]
+r_ = act(code, "answer", pid=f_["id"], act="do", w=0)
+ck(f_["state"] == "open", "ohne Mana nicht bezahlbar", f_["state"])
+act(code, "answer", pid=f_["id"], act="do", w=1)
+ck(len(Z(g, "hand")) == h_ + 1, "nicht bezahlt: Karte gezogen", len(Z(g, "hand")) - h_)
+l_ = g["seats"][0]["life"]
+tu_("Each opponent faces a villainous choice — That player loses 2 life, or you draw a card.")
+f_ = [p_ for p_ in g["prompts"] if p_["kind"] == "choice"][-1]
+act(code, "answer", pid=f_["id"], act="do", w=0)
+ck(g["seats"][0]["life"] == l_ - 2, "schurkische Wahl", l_ - g["seats"][0]["life"])
+
+
 # ---- Version 349: Verwandeln, Kopien, Belebung, vorbereitete Zauber
 code, g = setup(["Island"] * 6)
 q_ = mk_(g, 1, "Test Falter V349 // Test Drache V349", "Creature — Insect // Creature — Dragon", "{U}", "At the beginning of your upkeep, transform this creature." + chr(10) + "//" + chr(10) + "Flying", "bf", "1/1 // 5/5")
@@ -634,7 +665,7 @@ ck(g["seats"][1]["life"] == l_ - 3 and len(Z(g, "hand")) == h_ + 7, "Leben in H�
 tu_("You may put a land card from your hand onto the battlefield. If you don't, draw a card.")
 ck(len(Z(g, "hand")) in (h_ + 6, h_ + 8), "Land legen oder ziehen")
 tu_("You may draw a card unless that player pays {4}.")
-ck(len(Z(g, "hand")) in (h_ + 7, h_ + 9), "ziehen, weil nicht bezahlt wird")
+ck(any(p_["kind"] == "choice" and p_["state"] == "open" for p_ in g["prompts"]), "Mitspieler wird gefragt, ob er zahlt")
 
 
 # ---- Version 345: Marken verschieben, tappen, abwerfen, opfern
