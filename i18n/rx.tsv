@@ -1,3 +1,6 @@
+^(.+?): (.+?) zahlt (.+?)\.$	<n>: <n> pays <l>.
+^(.+?): (.+?) zahlt ([0-9-]+) Leben, Leben ([0-9-]+)\.$	<n>: <n> pays <z> life, life <z>.
+^(.+?): (.+?) zahlt nicht \((.+?)\)\. Wer zahlen möchte, nimmt die Wirkung nach Absprache zurück\.$	<n>: <n> does not pay (<l>). If you want to pay, undo the effect by agreement.
 ^(.+?): ([0-9-]+) Marke auf (.+?) verschoben\.$	<n>: <z> counter moved onto <n>.
 ^(.+?): ([0-9-]+) Marken auf (.+?) verschoben\.$	<n>: <z> counters moved onto <n>.
 ^(.+?): (.+?) tappt (.+?)\.$	<n>: <n> taps <l>.

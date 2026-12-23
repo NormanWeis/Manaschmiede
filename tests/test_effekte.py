@@ -554,6 +554,26 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 346: freiwillige Kosten
+code, g = setup(["Swamp"] * 5)
+q_ = mk_(g, 1, "Test Zahler", "Creature — Human", "{U}", "", "bf", "2/2")
+for i_ in range(12):
+    mk_(g, 1, f"Test Vorrat 346 {i_}", "Creature — Elf", "{G}", "", "lib", "1/1")
+def tu_(t_, c_=None, **k_):
+    c_ = c_ or q_
+    ev_(g, code, lambda: [s_() for s_ in M.ot_bot_fx_plan(g, 1, c_, t_, {"player": 0, "it": c_, **k_}) or [lambda: ck(False, "Satz verstanden: " + t_)]])
+h_ = len(Z(g, "hand"))
+tu_("You may pay {X}{B}. If you do, draw X cards.")
+ck(len(Z(g, "hand")) == h_ + 4 and all(g["cards"][x]["tap"] for x in Z(g, "bf") if x != q_["id"]), "X mit allem übrigen Mana bezahlt", len(Z(g, "hand")) - h_)
+l_ = g["seats"][1]["life"]
+tu_("You may pay that much life. If you do, draw that many cards.", None, n=3)
+ck(g["seats"][1]["life"] == l_ - 3 and len(Z(g, "hand")) == h_ + 7, "Leben in Höhe des Wertes bezahlt", (g["seats"][1]["life"], len(Z(g, "hand"))))
+tu_("You may put a land card from your hand onto the battlefield. If you don't, draw a card.")
+ck(len(Z(g, "hand")) in (h_ + 6, h_ + 8), "Land legen oder ziehen")
+tu_("You may draw a card unless that player pays {4}.")
+ck(len(Z(g, "hand")) in (h_ + 7, h_ + 9), "ziehen, weil nicht bezahlt wird")
+
+
 # ---- Version 345: Marken verschieben, tappen, abwerfen, opfern
 code, g = setup([])
 q_ = mk_(g, 1, "Test Tidus", "Creature — Human", "{U}", "", "bf", "2/2")
