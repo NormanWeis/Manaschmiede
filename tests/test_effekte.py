@@ -554,6 +554,10 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 387: Deckliste am Handy
+ck("body.mob #mydecks tr:first-child{display:none}" in M.PAGE and "td.dkz::before" in M.PAGE, "Deckliste am Handy: keine leere Kopfzeile, Kartenzahl beschriftet")
+
+
 # ---- Version 386: Protokoll fasst gleiche Zeilen zusammen, The Horus Heresy
 code, g = setup(["Island"] * 30)
 g["active"] = 1

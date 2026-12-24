@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 387: Am Handy steht über den gespeicherten Decks kein leerer Kasten mehr, und die Kartenzahl ist beschriftet.
 Version 386: Bei vielen Spielsteinen fasst das Protokoll gleiche Zeilen zusammen („20× Pegasus 1/1 bekommt +1/+1 bis Zugende. (20×)“); vorher verdrängten sie ältere Einträge. Der Computer führt The Horus Heresy jetzt selbst aus. Das Prüfprogramm der Testpartien meldet mehrere Fehlalarme nicht mehr.
 Version 385: Auren, die Kreaturen alle Fähigkeiten nehmen (Darksteel Mutation, Kenrith's Transformation), wirken jetzt: neue Grundwerte, keine Auslöser, kein Fliegen. Der Computer legt sie auf Kreaturen der Gegner statt auf eigene. Anstachelnde Auren (Shiny Impetus) gelten, solange sie hängen. Neu verstanden: Furious Rise, Day of the Dragons, Dazzling Sphinx, Master of Predicaments, Digsite Engineer, Witch of the Moors, Unification, Niko Defies Destiny und Lifestream's Blessing.
 Version 384: Zwei eigene Decks lassen sich nebeneinander vergleichen. Hat ein Deck zu viele Karten, schlägt „✂ Auf 100 kürzen“ mit Begründung vor, was raus kann. Ausgewählte Karten lassen sich als Paket speichern und in andere Decks einfügen. Die Sammlung zeigt eine Tauschliste (übrig und gesucht), die Taste ? alle Tastenkürzel. Unter „Meine Decks“ liegen seltene Knöpfe jetzt hinter „Mehr“.
@@ -659,7 +660,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "386"
+APP_VERSION = "387"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -8081,7 +8082,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 386)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 387)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -8685,7 +8686,8 @@ body.mob table:not(.gtab){display:block;overflow-x:auto;max-width:100%;-webkit-o
 body.mob img,body.mob svg{max-width:100%}body.mob svg{height:auto}
 body.mob #out button,body.mob #cmp button{min-height:30px;padding:2px 7px;font-size:.85em;margin:1px}
 body.mob #mydecks table,body.mob #mydecks tbody,body.mob #mydecks tr,body.mob #mydecks td{display:block;width:auto}
-body.mob #mydecks thead,body.mob #mydecks tr:first-child th{display:none}
+body.mob #mydecks thead,body.mob #mydecks tr:first-child{display:none}
+body.mob #mydecks td.dkz::before{content:attr(data-k) ': ';color:var(--mut,#a89a80)}
 body.mob #mydecks tr{border:1px solid rgba(168,132,58,.5);border-radius:10px;padding:6px 8px;margin:8px 0}
 body.mob #mydecks td{border:0;padding:1px 0}body.mob #mydecks td:first-child{font-weight:bold;font-size:1.05em}
 body.mob #mydecks td:last-child{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}body.mob #mydecks td:last-child button{min-height:34px;padding:2px 8px;font-size:.88em}
@@ -9298,7 +9300,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='386';
+const PAGE_VERSION='387';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -10814,7 +10816,7 @@ async function myDecks(list){list=list||await J('/api/decks');
  c.append($('span','Eigene Decks als Gegner: '));
  const t=$('table');o.append(t);
  const hr=t.insertRow();['Deck','Commander','Karten','Bracket','Gespeichert',''].forEach(x=>hr.append($('th',x)));
- for(const d of list){const tr=t.insertRow();[d.name,d.commander||'–',d.count].forEach(x=>tr.insertCell().textContent=x);
+ for(const d of list){const tr=t.insertRow();[d.name,d.commander||'–',d.count].forEach((x,k)=>{const c=tr.insertCell();c.textContent=x;if(k==2){c.className='dkz';c.dataset.k=LANG=='en'?'Cards':'Karten'}});
   const bcell=tr.insertCell();bcell.className='dbr';bcell.append(brBadge(d.bracket,d.bracket_est));tr.insertCell().textContent=d.saved_at;
   const a=tr.insertCell();const get=()=>J('/api/deck_get?id='+d.id);
   const b1=$('button','Mein Deck');b1.type='button';b1.onclick=async()=>useMine(await get());
