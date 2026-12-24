@@ -554,6 +554,71 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 385: Auren und offene Karten
+code, g = setup(["Island"] * 30)
+g["active"] = 1
+DM_ = "Enchant creature\nEnchanted creature is an Insect artifact creature with base power and toughness 0/1 and has indestructible, and it loses all other abilities, card types, and creature types."
+SI_ = "Enchant creature\nEnchanted creature gets +2/+2 and is goaded. (It attacks each combat if able and attacks a player other than you if able.)\nWhenever enchanted creature attacks, you create a Treasure token."
+eig_ = mk_(g, 1, "Test Eigen 385", "Creature — Bear", "{1}{G}", "", "bf", "2/2")
+dra_ = mk_(g, 0, "Test Drache 385", "Creature — Dragon", "{5}{R}", "Flying, trample\nThis creature can't be blocked.", "bf", "6/6")
+mu_ = mk_(g, 1, "Darksteel Mutation", "Enchantment — Aura", "{1}{W}", DM_, "bf")
+with M.OT_LOCK:
+    ck(M.ot_bot_aura_target(g, 1, mu_, DM_) == dra_["id"], "Darksteel Mutation zielt auf die Kreatur des Gegners")
+    mu_["att"] = dra_["id"]; M.ot_aura_an(g, mu_)
+    ck(M.ot_bot_pt(g, dra_) == (0, 1) and not M.ot_bot_has(g, dra_, "Flying") and M.ot_bot_has(g, dra_, "Indestructible"), "Aura: 0/1, kein Fliegen, unzerstörbar", M.ot_bot_pt(g, dra_))
+    ck(M.ot_ev_lines(g, dict(dra_)) == [] and not M.ot_bot_noblock(g, dra_), "Aura: keine Auslöser, blockbar")
+    M.ot_move(g, 1, mu_, "bf", "gy")
+    ck(M.ot_bot_pt(g, dra_) == (6, 6) and M.ot_bot_has(g, dra_, "Flying"), "Aura weg: Fähigkeiten zurück", M.ot_bot_pt(g, dra_))
+    im_ = mk_(g, 1, "Shiny Impetus", "Enchantment — Aura", "{2}{R}", SI_, "bf")
+    im_["att"] = dra_["id"]; M.ot_aura_an(g, im_)
+    M.ot_goad_expire(g, 1)
+    ck(dra_.get("goad") == [1] and M.ot_bot_pt(g, dra_) == (8, 8), "Shiny Impetus: bleibt über den Zug hinaus angestachelt", dra_.get("goad"))
+    M.ot_move(g, 1, im_, "bf", "gy")
+    ck(not dra_.get("goad"), "Shiny Impetus weg: nicht mehr angestachelt")
+def lauf385(name_, text_, typ_="Enchantment", **kw_):
+    c_ = mk_(g, 1, name_, typ_, "{3}", text_, "bf")
+    n_ = len(g["log"])
+    with M.OT_LOCK:
+        M.ot_bot_effect(g, 1, c_, text_, {"player": 0, "it": c_, **kw_} if kw_ else None)
+    drive(g, code)
+    return c_, " | ".join(l_[2] for l_ in g["log"][n_:])
+Z(g, "lib").extend(mk_(g, 1, f"Test Oben {i_}", "Sorcery", "{9}{B}", "Draw a card.", "lib")["id"] for i_ in ())
+for i_ in (1, 2, 3):
+    mk_(g, 1, f"Test Oben {i_}", "Sorcery", "{9}{B}", "Draw a card.", "lib")
+c_, tx_ = lauf385("Furious Rise", "Exile the top card of your library. You may play that card until you exile another card with this enchantment.")
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, c_, "Exile the top card of your library. You may play that card until you exile another card with this enchantment.")
+wu_ = [g["cards"][x_]["n"] for x_ in Z(g, "ex") if (g["cards"][x_].get("imp") or {}).get("wut")]
+ck(len(wu_) == 1 and "selbst" not in tx_, "Furious Rise: nur die letzte Karte ist spielbar", (wu_, tx_))
+mk_(g, 1, "Test Weissager 385", "Sorcery", "{2}{U}", "Draw two cards.\nForetell {U}", "gy")
+c_, tx_ = lauf385("Niko Defies Destiny", "Return target card with foretell from your graveyard to your hand.", "Enchantment — Saga")
+ck(any(g["cards"][x_]["n"] == "Test Weissager 385" for x_ in Z(g, "hand") + Z(g, "ex") + Z(g, "gy")) and "auf die Hand" in tx_, "Niko III: Karte mit Foretell zurück", tx_)
+mk_(g, 1, "Test Raumschiff 385", "Artifact — Spacecraft", "{7}", "", "hand")
+c_, tx_ = lauf385("Unification", "You may put a Spacecraft card from your hand or graveyard onto the battlefield.", "Enchantment — Saga")
+ck(any(g["cards"][x_]["n"] == "Test Raumschiff 385" for x_ in Z(g, "bf")), "Unification II: Raumschiff aufs Feld", tx_)
+c_, tx_ = lauf385("Digsite Engineer", "You may pay {2}. If you do, create a 0/0 colorless Construct artifact creature token with \"This token gets +1/+1 for each artifact you control.\"", "Creature — Dwarf")
+ck("selbst" not in tx_, "Digsite Engineer: verstanden", tx_)
+c_, tx_ = lauf385("Witch of the Moors", "Each opponent sacrifices a creature of their choice and you return up to one target creature card from your graveyard to your hand.", "Creature — Human Warlock")
+ck("Bitte selbst" not in tx_, "Witch of the Moors: verstanden", tx_)
+mk_(g, 0, "Test Blitz 385", "Instant", "{R}", "You gain 3 life.", "lib")
+c_, tx_ = lauf385("Dazzling Sphinx", "That player exiles cards from the top of their library until they exile an instant or sorcery card. You may cast that card without paying its mana cost. Then that player puts the exiled cards that weren't cast this way on the bottom of their library in a random order.", "Creature — Sphinx", tough=1)
+ck("Test Blitz 385" in tx_ and "selbst" not in tx_, "Dazzling Sphinx: Zauber des Gegners gewirkt", tx_)
+mk_(g, 1, "Test Riese 385", "Creature — Giant", "{8}", "", "hand", "8/8")
+c_, tx_ = lauf385("Master of Predicaments", "Choose a card in your hand. That player guesses whether the card's mana value is greater than 4. If the player guessed wrong, you may cast the card without paying its mana cost.", "Creature — Sphinx", tough=1)
+ck("rät (per Zufall)" in tx_ and ("falsch" in tx_) == any(g["cards"][x_]["n"] == "Test Riese 385" for x_ in Z(g, "bf")), "Master of Predicaments: geraten und gewirkt", tx_)
+kr_ = [x_ for x_ in Z(g, "bf") if "Creature" in g["cards"][x_]["t"]]
+c_, tx_ = lauf385("Day of the Dragons", "exile all creatures you control. Then create that many 5/5 red Dragon creature tokens with flying.")
+ck(sum(1 for x_ in Z(g, "bf") if g["cards"][x_]["n"] == "Dragon 5/5") == len(kr_), "Day of the Dragons: ebenso viele Drachen", tx_)
+for i_ in range(12):
+    mk_(g, 1, f"Test Nachschub {i_}", "Sorcery", "{9}{B}", "Draw a card.", "lib")
+with M.OT_LOCK:
+    t_ = M.ot_alt_text("Draw X cards, where X is the greatest power among creatures you controlled as you cast this spell. If this spell was cast from exile, you gain twice X life.\nForetell {4}{G}", {"foretold": True})
+    lb_ = mk_(g, 1, "Lifestream's Blessing", "Instant", "{4}{G}{G}", t_, "gy")
+    l0_, n_ = g["seats"][1]["life"], len(g["log"])
+    M.ot_bot_effect(g, 1, lb_, t_.split("\n")[0])
+ck(g["seats"][1]["life"] == l0_ + 10, "Lifestream's Blessing aus dem Exil: Karten und doppelt Leben", (g["seats"][1]["life"], l0_, " | ".join(l_[2] for l_ in g["log"][n_:])))
+
+
 # ---- Version 384: Decks vergleichen, auf 100 kürzen, Kartenpakete, Tauschliste
 con_ = M.db(); con_.row_factory = M.sqlite3.Row
 nm_ = [r_[0] for r_ in con_.execute("SELECT name FROM cards WHERE commander_legal = 1 AND type_line NOT LIKE '%Land%' AND name NOT LIKE '%//%' ORDER BY type_line LIKE '%Creature%' DESC, name LIMIT 110")]

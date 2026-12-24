@@ -1,3 +1,16 @@
+^(.+?): (.+?) darf (.+?) aus dem Exil spielen, bis die nächste Karte so ins Exil geht\.$	$1: $2 may play $3 from exile until the next card is exiled this way.
+^(.+?): ([0-9-]+) Kreaturen gehen ins Exil, dafür kommen ebenso viele 5/5-Drachen mit Flugfähigkeit\.$	$1: $2 creatures are exiled and replaced by as many 5/5 Dragons with flying.
+^(.+?): (.+?) erzeugt einen Konstrukt-Spielstein \(\+1/\+1 je eigenes Artefakt\)\.$	$1: $2 creates a Construct token (+1/+1 for each artifact they control).
+^(.+?): (.+?) bringt (.+?) direkt aufs Spielfeld\.$	$1: $2 puts $3 directly onto the battlefield.
+^(.+?): (.+?) rät \(per Zufall\) „größer als ([0-9-]+)“ und liegt falsch\.$	$1: $2 guesses (at random) “greater than $3” and is wrong.
+^(.+?): (.+?) rät \(per Zufall\) „größer als ([0-9-]+)“ und liegt richtig\.$	$1: $2 guesses (at random) “greater than $3” and is right.
+^(.+?): (.+?) rät \(per Zufall\) „höchstens ([0-9-]+)“ und liegt falsch\.$	$1: $2 guesses (at random) “at most $3” and is wrong.
+^(.+?): (.+?) rät \(per Zufall\) „höchstens ([0-9-]+)“ und liegt richtig\.$	$1: $2 guesses (at random) “at most $3” and is right.
+^(.+?): (.+?) ist angestachelt, solange die Aura hängt\.$	$1: $2 is goaded as long as the Aura is attached.
+^(.+?): (.+?) verliert alle Fähigkeiten\.$	$1: $2 loses all abilities.
+^(.+?): (.+?) verliert alle Fähigkeiten und hat die Grundwerte (.+?)\.$	$1: $2 loses all abilities and has base power and toughness $3.
+^([0-9-]+) Länder, 36 bis 37 reichen meist$	$1 lands, 36 to 37 are usually enough
+^(.+?): ([0-9-]+) Karten, ([0-9-]+) reichen meist$	$1: $2 cards, $3 are usually enough
 ^Nur in „(.+?)“ \(([0-9-]+)\)$	Only in “$1” ($2)
 ^In beiden Decks \(([0-9-]+)\)$	In both decks ($1)
 ^Dein Deck hat ([0-9-]+) Karten, ([0-9-]+) müssen raus\. Stand: ([0-9-]+) Länder, ([0-9-]+) Ramp, ([0-9-]+) Kartenvorteil, ([0-9-]+) Entfernung, ([0-9-]+) Massenentfernung\.$	Your deck has $1 cards, $2 must go. Now: $3 lands, $4 ramp, $5 card advantage, $6 removal, $7 board wipes.
