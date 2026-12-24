@@ -1,3 +1,11 @@
+^(.+?) hat ([0-9-]+) Charge-Marken und ist jetzt eine Kreatur \(Regel 702\.184b\)\.$	$1 has $2 charge counters and is now a creature (rule 702.184b).
+^(.+?) legt (.+?) an (.+?) an \(Reconfigure (.+?), Regel 702\.151\)(.+?)\.$	$1 attaches $2 to $3 (Reconfigure $4, rule 702.151)$5.
+^(.+?) tappt (.+?) für Station: (.+?) bekommt ([0-9-]+) Charge-Marken, jetzt ([0-9-]+) \(Regel 702\.184\)\.$	$1 taps $2 for Station: $3 gets $4 charge counters, now $5 (rule 702.184).
+^(.+?) bemannt (.+?) mit (.+?) \(Crew ([0-9-]+), Regel 702\.122\)\.$	$1 crews $2 with $3 (Crew $4, rule 702.122).
+^(.+?) hat jetzt ([0-9-]+) Level-Marke, (.+?) \(Regel 711\)\.$	$1 now has $2 level counter, $3 (rule 711).
+^(.+?) hat jetzt ([0-9-]+) Level-Marken, (.+?) \(Regel 711\)\.$	$1 now has $2 level counters, $3 (rule 711).
+^(.+?) geht stattdessen ins Exil \(Regel 614\.1a\)\.$	$1 is exiled instead (rule 614.1a).
+^(.+?) aktiviert (.+?): (.+?)\. \(bezahlt mit (.+?)\)$	$1 activates $2: $3. (paid with $4)
 ^(.+?): (.+?) kopiert die Fähigkeit von (.+?) \(bezahlt (.+?)\)\.$	$1: $2 copies the ability of $3 (paid $4).
 ^(.+?): (.+?) kopiert die Fähigkeit von (.+?)\.$	$1: $2 copies the ability of $3.
 ^(.+?) hat jetzt Stufe ([0-9-]+) \(Regel 717\.2\)\.$	$1 is now level $2 (rule 717.2).

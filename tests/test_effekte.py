@@ -554,7 +554,7 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
-# ---- Version 391: aktivierte Fähigkeiten des Computers
+# ---- Version 392: Fahrzeuge, Raumschiffe, belebte Länder, Friedhofsfähigkeiten, Level
 def akt391(name_, text_, typ_="Creature — Bear", laender_=6, bf_=(), gy_=(), phase_="main2", hand_=(), pt_="1/1", life_=40, foe_=()):
     code, g = setup(["Plains", "Island", "Swamp", "Mountain", "Forest", "Forest"][:laender_])
     g["active"], g["phase"] = 1, phase_
@@ -580,6 +580,63 @@ def akt391(name_, text_, typ_="Creature — Bear", laender_=6, bf_=(), gy_=(), p
     return g, y_, z_, [str(l[2]) for l in g["log"][a_:]]
 
 
+def nochmal392(g):
+    a_ = len(g["log"])
+    with M.OT_LOCK:
+        z_ = M.ot_bot_akt(g, 1)
+        if z_:
+            M.ot_akt_tun(g, 1, z_[1])
+            M.ot_ev_flush(g)
+    return z_, [str(l[2]) for l in g["log"][a_:]]
+
+
+g, y, z_, L = akt391("Test Wagen 392", "Trample\nWhenever this Vehicle becomes crewed, you gain 2 life.\nCrew 2", "Artifact — Vehicle", 0, bf_=[("Test Fahrer 392", "Creature — Human", "1/3"), ("Test Pilot 392", "Creature — Human", "1/2"), ("Test Riese 392", "Creature — Giant", "6/6")], phase_="main1", pt_="5/5")
+ck(z_ and "Creature" in y["t"] and not y["tap"] and sum(g["cards"][x]["tap"] for x in Z(g, "bf")) == 2 and g["seats"][1]["life"] == 42, "Crew: zwei schwache Kreaturen bemannen das Fahrzeug, Auslöser läuft", (z_, L, y))
+ck(M.ot_bot_pt(g, y) == (5, 5) and any(q["id"] == y["id"] for q in M.ot_bot_attackers(g, 1)), "Bemanntes Fahrzeug kann angreifen")
+g, y, z_, L = akt391("Test Karren 392", "Crew 4", "Artifact — Vehicle", 0, bf_=[("Test Riese 392", "Creature — Giant", "6/6")], phase_="main1", pt_="3/3")
+ck(not z_, "Crew: keine starke Kreatur für ein schwaches Fahrzeug", z_)
+g, y, z_, L = akt391("Test Schiff 392", "Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 6+.)\n6+ | Flying\nWhenever this Spacecraft attacks, draw a card.", "Artifact — Spacecraft", 0, bf_=[("Test Techniker 392", "Creature — Human", "4/1")], pt_="7/7")
+ck(z_ and M.ot_ladung(y) == 4 and "Creature" not in y["t"] and not M.ot_bot_has(g, y, "Flying") and not any("attacks" in l for l in M.ot_lines(g, y)), "Station: 4 Charge-Marken, Fähigkeiten ab 6 gelten noch nicht", (z_, L))
+mk_(g, 1, "Test Ingenieur 392", "Creature — Human", "{2}", "", "bf", "3/1")
+z_, L = nochmal392(g)
+ck(z_ and M.ot_ladung(y) == 7 and "Creature" in y["t"] and M.ot_bot_has(g, y, "Flying") and M.ot_bot_pt(g, y) == (7, 7), "Station: ab 6 Marken eine fliegende 7/7-Kreatur, Marken erhöhen die Stärke nicht", (L, y, M.ot_bot_pt(g, y)))
+y["cnt"] += 1
+ck(M.ot_bot_pt(g, y) == (8, 8) and M.ot_ladung(y) == 7, "Station: +1/+1-Marken zählen getrennt von Charge-Marken", y)
+g, y, z_, L = akt391("Test Sumpfland 392", "{T}: Add {B}.\n{1}{B}: Until end of turn, this land becomes a 3/2 blue and black Elemental creature with flying. It's still a land.", "Land", 4, phase_="main1", pt_="")
+ck(z_ and "Creature" in y["t"] and not y["tap"] and M.ot_bot_pt(g, y) == (3, 2) and M.ot_bot_has(g, y, "Flying"), "Land wird zur Kreatur und bezahlt sich nicht selbst", (z_, L, y))
+g, y, z_, L = akt391("Test Nichts 392", "", gy_=[])
+u_ = mk_(g, 1, "Test Wiederkehrer 392", "Creature — Zombie", "{2}{B}", "Unearth {2}{B}", "gy", "4/4")
+z_, L = nochmal392(g)
+ck(z_ and u_["id"] in Z(g, "bf") and M.ot_bot_has(g, u_, "Haste") and any("Unearth {2}{B}" in l for l in L), "Unearth: zurück mit Haste", (z_, L))
+ck(repr(u_["id"]) in str([v_ for k_, v_ in g.items() if k_ not in ("cards", "seats", "log")]), "Unearth: Exil im nächsten Endsegment ist vorgemerkt", {k_: v_ for k_, v_ in g.items() if k_ not in ("cards", "seats", "log")})
+with M.OT_LOCK:
+    M.ot_move(g, 1, u_, "bf", "gy")
+ck(u_["id"] in Z(g, "ex"), "Unearth: verlässt es das Spielfeld, geht es ins Exil (Regel 702.84a)", [str(l[2]) for l in g["log"][-3:]])
+g, y, z_, L = akt391("Test Nichts 392", "", phase_="main1")
+u_ = mk_(g, 1, "Test Zugabe 392", "Creature — Elemental", "{2}{R}", "Encore {3}{R}", "gy", "3/3")
+z_, L = nochmal392(g)
+ck(z_ and u_["id"] in Z(g, "ex") and sum(1 for x in Z(g, "bf") if g["cards"][x]["tok"] and M.ot_bot_has(g, g["cards"][x], "Haste")) == 1, "Encore: eine Kopie je Gegner mit Haste", (z_, L))
+g, y, z_, L = akt391("Test Nichts 392", "")
+u_ = mk_(g, 1, "Test Mumie 392", "Creature — Human", "{2}{W}", "Eternalize {4}{W}", "gy", "1/1")
+z_, L = nochmal392(g)
+ck(z_ and any(g["cards"][x]["tok"] and M.ot_bot_pt(g, g["cards"][x]) == (4, 4) for x in Z(g, "bf")), "Eternalize: 4/4-Kopie", (z_, L))
+g, y, z_, L = akt391("Test Schüler 392", "Level up {1}\nLEVEL 1-2\n3/3\nFlying\nLEVEL 3+\n6/6\nFlying, trample", pt_="1/1")
+ck(z_ and M.ot_bot_pt(g, y) == (3, 3) and M.ot_bot_has(g, y, "Flying"), "Level up: Stufe 1 ist eine fliegende 3/3", (L, y))
+z_, L = nochmal392(g); z_, L = nochmal392(g)
+ck(M.ot_bot_pt(g, y) == (6, 6) and M.ot_bot_has(g, y, "trample") and nochmal392(g)[0] is None, "Level up: ab Stufe 3 eine 6/6, dann Schluss", (L, y))
+g, y, z_, L = akt391("Test Nichts 392", "", foe_=[("Test Feind 392", "Artifact", "")])
+k_ = mk_(g, 1, "Test Kanal 392", "Legendary Land", "", "{T}: Add {G}.\nChannel — {1}{G}, Discard this card: Destroy target artifact an opponent controls.", "hand")
+z_, L = nochmal392(g)
+ck(z_ and k_["id"] in Z(g, "gy") and (g["seats"][1].get("bot_todo") or {}).get("act") == "destroy", "Channel aus der Hand", (z_, L))
+g, y, z_, L = akt391("Test Klinge 392", "Equipped creature gets +2/+2.\nReconfigure {1}", "Artifact Creature — Equipment Cat", bf_=[("Test Held 392", "Creature — Human", "4/4")], phase_="main1", pt_="1/1")
+h_ = next(g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"] == "Test Held 392")
+ck(z_ and y["att"] == h_["id"] and "Creature" not in y["t"] and M.ot_bot_pt(g, h_) == (6, 6), "Reconfigure: angelegt und keine Kreatur mehr", (z_, L, y))
+with M.OT_LOCK:
+    M.ot_move(g, 1, h_, "bf", "gy"); M.ot_schwellen(g, 1)
+ck("Creature" in y["t"] and not y.get("att"), "Reconfigure: ohne Träger wieder eine Kreatur", y)
+
+
+# ---- Version 391: aktivierte Fähigkeiten des Computers
 g, y, z_, L = akt391("Test Zieher 391", "{2}, {T}: Draw a card.")
 ck(z_ and y["tap"] and len(Z(g, "hand")) == 1 and any("Computer aktiviert Test Zieher 391: {2}, {T}: Draw a card. (bezahlt mit" in l for l in L), "Aktivierte Fähigkeit: Mana und Tappen bezahlt, Karte gezogen", (z_, L))
 g, y, z_, L = akt391("Test Opferer 391", "{1}, Sacrifice another creature: Draw two cards.", bf_=[("Test Kleiner 391", "Creature — Bear", "1/1"), ("Test Grosser 391", "Creature — Bear", "7/7")])

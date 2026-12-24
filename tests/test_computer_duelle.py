@@ -55,6 +55,9 @@ def T(c):
     mt_ = re.fullmatch(r"(.+) \[(.+)\]", c["n"])
     if mt_:  # Exchange of Words (Version 390): Textfeld einer anderen Karte
         return {**T({"n": mt_.group(1)}), "text": front(T({"n": mt_.group(2)}), "text")}
+    mk_ = re.fullmatch(r"(.+) [(](\d+/\d+)[)]", c["n"])
+    if mk_ and c.get("tok"):  # Kopie mit anderen Werten (Eternalize, Version 392)
+        return {**T({"n": mk_.group(1)}), "pt": mk_.group(2)}
     if re.search(r" [(](?:Land|Forest|Aura)[)]$", c["n"]) and c.get("t"):  # Imprisoned in the Moon, Song of the Dryads, Harold and Bob
         return {"type": c["t"], "text": "{T}: Add {C}." if c["n"].endswith("(Land)") else "", "mana": "", "pt": "", "loy": ""}
     tx([c["n"]])
@@ -85,6 +88,9 @@ def kw(c, word):
         return True  # dauerhaft verliehene Schlüsselwörter und Schlüsselwortmarken (Storm of Souls, Version 262)
     if not c.get("fd") and re.search(r"(^|\n|, )" + word + r"\b", T(c).get("text", ""), re.I):
         return True
+    for m in re.finditer(r"(?m)^(\d+)\+ \| (.+)$", T(c).get("text", "") or ""):  # Station (Version 392): Schlüsselwörter ab N Charge-Marken
+        if max(0, c.get("cnt") or 0) + ((c.get("nc") or {}).get("charge") or 0) >= int(m.group(1)) and re.search(r"\b" + word + r"\b", m.group(2), re.I):
+            return True
     return any(re.search(r"\b" + word + r"\b", m.group(1), re.I) for a in attached(c)
                for m in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature (?:gets [+-]\d+/[+-]\d+ and )?has ([^\n.]+)", T(a).get("text", "")))
 
@@ -208,6 +214,8 @@ def mana_of(c):
     if c["id"] in STATE.get("evc", set()) and is_land(c):  # Everything-Marke (Omo): jede Landart, also jede Farbe (Regel 305.6)
         out.append((1, "WUBRG"))
     out += [(n_, "WUBRG") for n_ in STATE.get("amana", {}).get(c["id"], [])]  # Mana durch eine Aura (Settlement, Harold and Bob)
+    if c["n"] == "Replicated Ring" and c.get("tok"):
+        return [(1, "WUBRG")]  # Spielstein von Replicating Ring
     for line in T(c).get("text", "").split("\n"):
         k = line.find("{T}: Add ")
         if k < 0:
@@ -738,7 +746,7 @@ def check_bot(before, after):
             cand = [c for c in list(bb.values()) + [x for x in all_after.values() if x["seat"] == B] if c["n"] == pn.replace("🗑 ", "")]
             c = cand[0] if cand else {"n": pn, "t": "", "id": "?"}
             if pn.startswith("🗑 ") or (not cand and after["seats"][B].get("conceded")):
-                sources.append((1, "WUBRG"))  # Schatz, oder: Computer schied danach aus, seine Karten verließen das Spiel
+                sources.append((extra_mana(1, {"id": "?", "n": pn, "t": "Artifact"}, before["seats"][B]["bf"] + after["seats"][B]["bf"]), "WUBRG"))  # Schatz (auch er zählt für Mana Reflection), oder: Computer schied danach aus, seine Karten verließen das Spiel
                 continue
             ms = mana_of(c)
             if not ms and alt_help and cand and (is_creature(c) if alt_help == "Convoke" else "Artifact" in (c.get("t") or "")):
@@ -844,7 +852,7 @@ def check_bot(before, after):
             if not c or x.get("drop"):
                 continue  # drop: getappt und angreifend ins Spiel gebracht (Kaalia, Regel 508.4), nicht angegriffen
             recast = any(l[0] > p.get("ver", 0) and l[2].startswith(f"{c['n']} von {nm} wird aufgelöst") for l in new_log)
-            if c.get("etb") == ptn and not kw(c, "Haste") and not lord_kw(c, "Haste", all_after.values()) and not recast \
+            if c.get("etb") == ptn and (all_before.get(x["id"]) or c).get("etb") == ptn and not kw(c, "Haste") and not lord_kw(c, "Haste", all_after.values()) and not recast \
                     and not ("(Kopie von " in c["n"] and re.search(r"\bhaste\b", (tx([c["n"].split("(Kopie von ")[1][:-1]]) or TX.get(c["n"].split("(Kopie von ")[1][:-1]) or {}).get("text", ""), re.I)):  # nach dem Angriff gestorben und neu gewirkt
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl die Kreatur erst in diesem Zug ins Spiel kam.")
             if kw(c, "Defender"):
