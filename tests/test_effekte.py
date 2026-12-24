@@ -554,6 +554,10 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 388: Wertungszahl
+ck("eloText(e)" in M.PAGE and "elohint" in M.PAGE, "Wertung: Spalte und Erklärung in der Statistik")
+
+
 # ---- Version 387: Deckliste am Handy
 ck("body.mob #mydecks tr:first-child{display:none}" in M.PAGE and "td.dkz::before" in M.PAGE, "Deckliste am Handy: keine leere Kopfzeile, Kartenzahl beschriftet")
 
