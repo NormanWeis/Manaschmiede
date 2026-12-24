@@ -1,3 +1,51 @@
+^(.+?): (.+?) geht mit ([0-9-]+) Zeitmarken ins Exil \(Suspend\)\.$	$1: $2 is exiled with $3 time counters (suspend).
+^(.+?): gilt bis zum nächsten Zug von (.+?) – (.+?)$	$1: applies until $2's next turn – $3
+^(.+?): (.+?) geht ins Exil, bis ein Gegner von (.+?) Monarch wird\.$	$1: $2 is exiled until an opponent of $3 becomes the monarch.
+^(.+?): Jace von (.+?) hat ([0-9-]+) Loyalitätsmarke\.$	$1: $2's Jace has $3 loyalty counter.
+^(.+?): Jace von (.+?) hat ([0-9-]+) Loyalitätsmarken\.$	$1: $2's Jace has $3 loyalty counters.
+^(.+?): ([0-9-]+) von ([0-9-]+) Marken \((.+?)\)\.$	$1: $2 of $3 counters ($4).
+^(.+?) geht an (.+?) zurück\.$	$1 goes back to $2.
+^(.+?): letzte Zeitmarke entfernt\. (.+?) darf die Karte jetzt ohne Manakosten wirken \(Suspend, Regel 702\.62\)\.$	$1: last time counter removed. $2 may now cast the card without paying its mana cost (suspend, rule 702.62).
+^(.+?): letzte Zeitmarke entfernt, (.+?) wirkt die Karte ohne Manakosten \(Suspend, Regel 702\.62\)\.$	$1: last time counter removed, $2 casts the card without paying its mana cost (suspend, rule 702.62).
+^(.+?): letzte Zeitmarke entfernt, (.+?) wirkt die Karte nicht \(Suspend, Regel 702\.62\)\.$	$1: last time counter removed, $2 doesn't cast the card (suspend, rule 702.62).
+^(.+?): eine Zeitmarke weniger, noch ([0-9-]+) \(Suspend, Regel 702\.62\)\.$	$1: one time counter removed, $2 left (suspend, rule 702.62).
+^(.+?): (.+?) assimiliert (.+?) von (.+?) \(mit einer \+1/\+1-Marke, Borg-Artefaktkreatur\)\.$	$1: $2 assimilates $3 from $4 (with a +1/+1 counter, Borg artifact creature).
+^(.+?): keine Kreaturenkarte zum Assimilieren\.$	$1: no creature card to assimilate.
+^(.+?): (.+?) übernimmt (.+?) bis zum Ende des nächsten eigenen Zuges\.$	$1: $2 gains control of $3 until the end of their next turn.
+^(.+?): (.+?) übernimmt (.+?)\.$	$1: $2 gains control of $3.
+^(.+?): (.+?) kehrt zu (.+?) zurück\.$	$1: $2 returns to $3.
+^Level Up: (.+?) hat jetzt ([0-9-]+) \+1/\+1-Marke\.$	Level Up: $1 now has $2 +1/+1 counter.
+^Level Up: (.+?) hat jetzt ([0-9-]+) \+1/\+1-Marken\.$	Level Up: $1 now has $2 +1/+1 counters.
+^(.+?): (.+?) nimmt (.+?) aus dem Friedhof auf die Hand\.$	$1: $2 returns $3 from their graveyard to their hand.
+^(.+?): (.+?) darf jetzt eine Karte eigener Wahl aus dem Friedhof auf die Hand nehmen\.$	$1: $2 may now return a card of their choice from their graveyard to their hand.
+^(.+?): (.+?) wählt zwei eigene Kreaturen \(keine Spielsteine, keine Fahrzeuge\) und legt sie ins Exil, bis das Fahrzeug das Spielfeld verlässt\.$	$1: $2 chooses two creatures they control (no tokens, no Vehicles) and exiles them until the Vehicle leaves the battlefield.
+^(.+?): (.+?) legt (.+?) ins Exil\.$	$1: $2 exiles $3.
+^(.+?): (.+?) erhält (.+?) von (.+?)\.$	$1: $2 gains control of $3 from $4.
+^(.+?): (.+?) kehren zurück\.$	$1: $2 return.
+^Grothama: (.+?) zieht ([0-9-]+) Karte\.$	Grothama: $1 draws $2 card.
+^Grothama: (.+?) zieht ([0-9-]+) Karten\.$	Grothama: $1 draws $2 cards.
+^(.+?): (.+?) zieht eine Karte und erhält 2 Leben, Leben ([0-9-]+)\.$	$1: $2 draws a card and gains 2 life, life $3.
+^(.+?): (.+?) zieht eine Karte \(bitte selbst ziehen\) und erhält 2 Leben, Leben ([0-9-]+)\.$	$1: $2 draws a card (please draw it yourself) and gains 2 life, life $3.
+^(.+?): (.+?) zeigt (.+?)\.$	$1: $2 reveals $3.
+^(.+?): (.+?) legt ([0-9-]+) Karte aus der Bibliothek in den Friedhof\.$	$1: $2 mills $3 card.
+^(.+?): (.+?) legt ([0-9-]+) Karten aus der Bibliothek in den Friedhof\.$	$1: $2 mills $3 cards.
+^(.+?): (.+?) wirkt (.+?) ohne Manakosten\.$	$1: $2 casts $3 without paying its mana cost.
+^(.+?): (.+?) darf (.+?) in diesem Kampf nur angreifen, wenn (.+?) \{([0-9-]+)\} bezahlt\.$	$1: $2 can attack $3 this combat only if $4 pays {$5}.
+^(.+?): ([0-9-]+) Länder sind eine Primzahl, (.+?) erhält Primo, the Indivisible mit ([0-9-]+) \+1/\+1-Marken\.$	$1: $2 lands is a prime number, $3 creates Primo, the Indivisible with $4 +1/+1 counters.
+^(.+?): (.+?) wird getappt und angestachelt\.$	$1: $2 is tapped and goaded.
+^(.+?): (.+?) erhält (.+?) \(für den Rest der Partie angestachelt\)\.$	$1: $2 receives $3 (goaded for the rest of the game).
+^(.+?): (.+?) wählt eine bleibende Nichtlandkarte für eine Unheilsmarke \(bitte ansagen\)\.$	$1: $2 chooses a nonland permanent for a doom counter (please announce it).
+^(.+?): (.+?) legt eine Unheilsmarke auf (.+?)\.$	$1: $2 puts a doom counter on $3.
+^(.+?): (.+?) zieht zwei Karten, (.+?) wird in die Bibliothek gemischt\.$	$1: $2 draws two cards, $3 is shuffled into the library.
+^(.+?): (.+?) zieht zwei Karten \(bitte selbst ziehen\), (.+?) wird in die Bibliothek gemischt\.$	$1: $2 draws two cards (please draw them yourself), $3 is shuffled into the library.
+^(.+?): (.+?) darf eine Karte abwerfen und dafür eine ziehen\.$	$1: $2 may discard a card to draw a card.
+^(.+?): (.+?) darf eine bleibende Karte eigener Wahl tappen oder enttappen\.$	$1: $2 may tap or untap a permanent of their choice.
+^(.+?): (.+?) wirft (.+?) ab und zieht eine Karte\.$	$1: $2 discards $3 and draws a card.
+^(.+?): (.+?) wählt Ziehsegment, Hauptphase oder Kampfphase und lässt diesen Teil in diesem Zug aus \(bitte ansagen\)\.$	$1: $2 chooses draw step, main phase or combat phase and skips it this turn (please announce it).
+^(.+?): (.+?) hat weniger Kreaturen und darf Karten aufdecken, bis eine Kreatur kommt: Sie kommt ins Spiel, der Rest in den Friedhof\.$	$1: $2 has fewer creatures and may reveal cards until a creature appears: it enters the battlefield, the rest go to the graveyard.
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf und bringt (.+?) ins Spiel, der Rest geht in den Friedhof\.$	$1: $2 reveals $3 cards and puts $4 onto the battlefield, the rest go to the graveyard.
+^(.+?): (.+?) erhält ([0-9-]+) \+1/\+1-Marke \(Sunburst\)\.$	$1: $2 gets $3 +1/+1 counter (sunburst).
+^(.+?): (.+?) erhält ([0-9-]+) \+1/\+1-Marken \(Sunburst\)\.$	$1: $2 gets $3 +1/+1 counters (sunburst).
 ^([0-9-]+) aktiv$	$1 active
 ^([0-9-]+) Karten gefunden$	$1 cards found
 ^angezeigt: ([0-9-]+) bis ([0-9-]+)$	showing $1 to $2

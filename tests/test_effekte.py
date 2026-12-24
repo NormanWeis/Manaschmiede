@@ -554,6 +554,135 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 382: Kopierschleife (Venser)
+code, g = setup(["Island"] * 4)
+g["active"] = 1
+TXV_ = "When Venser enters, choose one —\n• Copy target instant or sorcery spell an opponent controls twice. You may choose new targets for the copies.\n• Create two tokens that are copies of target permanent an opponent controls. They gain haste. At the beginning of the next end step, sacrifice them."
+mk_(g, 0, "Venser, Fervent Forger", "Legendary Creature — Human Sorcerer", "{4}{R}", TXV_, "bf", "5/3")
+v_ = mk_(g, 1, "Venser, Fervent Forger", "Legendary Creature — Human Sorcerer", "{4}{R}", TXV_, "bf", "5/3")
+v_["etb"] = g.get("tn", 0)
+baer_ = mk_(g, 0, "Test Kopierbär 382", "Creature — Bear", "{1}{G}", "", "bf", "2/2")
+import time
+t0_ = time.time()
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, v_, TXV_.split("enters, ")[1])
+drive(g, code)
+tk_ = [g["cards"][x_]["n"] for x_ in Z(g, "bf") if g["cards"][x_]["tok"]]
+ck(tk_ == ["Test Kopierbär 382"] * 2 and time.time() - t0_ < 5, "Venser kopiert keine Legende, keine Endlosschleife", (len(tk_), tk_[:4], round(time.time() - t0_, 1)))
+
+
+# ---- Version 382: Suspend zählt herunter, neue Ereignisse und Einzelkarten
+code, g = setup(["Island"] * 4)
+g["active"] = 1
+s1_, s0_ = g["seats"][1], g["seats"][0]
+def bf382(k_, name_, typ_="Creature — Bear", text_="", pt_="3/3", mana_="{2}{U}"):
+    return mk_(g, k_, name_, typ_, mana_, text_, "bf", pt_ if "Creature" in typ_ else "")
+def lauf382(name_, text_, typ_="Creature — Bear", c_=None, **kw_):
+    c_ = c_ or bf382(1, name_, typ_, text_)
+    n_ = len(g["log"])
+    with M.OT_LOCK:
+        M.ot_ev_run(g, 1, c_, text_, {"player": 0, "it": c_, **kw_})
+    drive(g, code)
+    return c_, " | ".join(l_[2] for l_ in g["log"][n_:])
+# Suspend
+zeit_ = mk_(g, 1, "Test Zeitbär 382", "Creature — Bear", "{5}", "Suspend 3—{G}", "ex", "5/5")
+zeit_["nc"] = {"time": 2}
+with M.OT_LOCK:
+    M.ot_zeitmarken(g, 1)
+ck(zeit_["nc"].get("time") == 1 and zeit_["id"] in Z(g, "ex"), "Suspend: eine Zeitmarke weniger", zeit_.get("nc"))
+with M.OT_LOCK:
+    M.ot_zeitmarken(g, 0)
+ck(zeit_["nc"].get("time") == 1, "Suspend: nur in der eigenen Versorgung")
+with M.OT_LOCK:
+    M.ot_zeitmarken(g, 1)
+drive(g, code)
+ck(zeit_["id"] in Z(g, "bf") and "Haste" in ((zeit_.get("eot") or {}).get("kw") or []), "Suspend: letzte Marke, Kreatur kommt mit Eile", (Z(g, "ex"), zeit_.get("eot")))
+mz_ = mk_(g, 0, "Test Menschzeit 382", "Creature — Bear", "{5}", "Suspend 3—{G}", "ex", "5/5")
+mz_["nc"] = {"time": 1}
+with M.OT_LOCK:
+    M.ot_zeitmarken(g, 0)
+ck(mz_["id"] in H(g, "ex") and "darf die Karte jetzt ohne Manakosten wirken" in g["log"][-1][2], "Suspend: Mensch bekommt eine Ansage")
+# Ereignisse: Bedingung erkannt und Wirkung ausgeführt
+def feuer382(name_, text_, typ_, kind_, **ev_):
+    c_ = bf382(1, name_, typ_, text_)
+    n_ = len(g["log"])
+    with M.OT_LOCK:
+        M.ot_ev(g, kind_, **{k_: (v_(c_) if callable(v_) else v_) for k_, v_ in ev_.items()})
+        M.ot_ev_flush(g)
+    drive(g, code)
+    return c_, " | ".join(l_[2] for l_ in g["log"][n_:])
+L0_ = s1_["life"]
+opf_ = bf382(0, "Test Opfer 382")
+c_, tx_ = feuer382("Test Gauner 382", "Whenever you commit a crime, you gain 3 life.", "Enchantment", "target", by=1, o=0, c=dict(opf_))
+ck(s1_["life"] == L0_ + 3, "Verbrechen: fremde Karte als Ziel", (L0_, s1_["life"], tx_))
+with M.OT_LOCK:
+    M.ot_ev(g, "target", by=1, o=1, c=dict(c_)); M.ot_ev_flush(g)
+drive(g, code)
+ck(s1_["life"] == L0_ + 3, "Verbrechen: eigene Karte zählt nicht")
+c_, tx_ = feuer382("Test Verschwörer 382", "Whenever a creature you control connives, you gain 1 life.", "Enchantment", "connive", o=1, c=lambda c_: dict(zeit_))
+ck(s1_["life"] == L0_ + 4, "Konspirieren als Ereignis", tx_)
+c_, tx_ = feuer382("Test Kräfte 382", "Whenever you win a clash, you gain 1 life.", "Enchantment", "clash", o=1)
+ck(s1_["life"] == L0_ + 5, "Kräftemessen gewonnen", tx_)
+hist_ = bf382(1, "Test Geschichte 382", "Enchantment", "Whenever you cast a historic spell, you gain 1 life.")
+ck(M.ot_bot_triggers(g, hist_)[1] == [], "historischer Zauber wird nicht mehr zum Selbst-Ausführen gemeldet", M.ot_bot_triggers(g, hist_)[1])
+# Jace: bis zum nächsten eigenen Zug
+with M.OT_LOCK:
+    j_ = bf382(1, "Jace, Architect of Thought", "Legendary Planeswalker — Jace", "+1: Until your next turn, whenever a creature an opponent controls attacks, it gets -1/-0 until end of turn.")
+    M.ot_ev_run(g, 1, j_, "Until your next turn, whenever a creature an opponent controls attacks, it gets -1/-0 until end of turn.", {"player": 1})
+ck([x_ for x_ in g.get("evtmp") or [] if x_.get("bis")], "Jace: Auslöser bis zum nächsten eigenen Zug gemerkt")
+# Palace Jailer
+gross_ = bf382(0, "Test Riese 382", "Creature — Giant", "", "9/9", "{7}")
+c_, tx_ = lauf382("Palace Jailer", "Exile target creature an opponent controls until an opponent becomes the monarch.")
+ck(gross_["id"] in H(g, "ex"), "Palace Jailer: Kreatur im Exil", tx_)
+with M.OT_LOCK:
+    M.ot_monarch_set(g, 1)
+ck(gross_["id"] in H(g, "ex"), "Palace Jailer: bleibt, solange ich Monarch bin")
+with M.OT_LOCK:
+    M.ot_monarch_set(g, 0)
+drive(g, code)
+ck(gross_["id"] in H(g, "bf"), "Palace Jailer: Gegner wird Monarch, Kreatur kehrt zurück")
+# Replicating Ring
+r_ = bf382(1, "Replicating Ring", "Snow Artifact", "")
+r_["nc"] = {"night": 7}
+lauf382("Replicating Ring", "Put a night counter on this artifact. Then if it has eight or more night counters on it, remove all of them and create eight colorless snow artifact tokens named Replicated Ring with \"{T}: Add one mana of any color.\"", c_=r_)
+ck(sum(1 for x_ in Z(g, "bf") if g["cards"][x_]["n"] == "Replicated Ring") == 8 and not r_["nc"].get("night"), "Replicating Ring: acht Kopien", r_["nc"])
+# Leihe: Kontrolle bis zum Ende des nächsten eigenen Zuges
+ding_ = bf382(0, "Test Ding 382", "Artifact", "{T}: Add {C}.")
+c_, tx_ = lauf382("Treasure Nabber", "Gain control of that artifact until the end of your next turn.", it=ding_)
+ck(ding_["id"] in Z(g, "bf"), "Treasure Nabber übernimmt das Artefakt", tx_)
+with M.OT_LOCK:
+    M.ot_leihe_ende(g)
+ck(ding_["id"] in Z(g, "bf"), "Leihe: am Ende dieses Zuges noch nicht zurück")
+with M.OT_LOCK:
+    g["tn"] = g.get("tn", 0) + 2
+    M.ot_leihe_ende(g)
+ck(ding_["id"] in H(g, "bf") and ding_["o"] == 0, "Leihe: am Ende des nächsten eigenen Zuges zurück", ding_["o"])
+# Borg Queen
+g["seats"][0]["z"]["lib"][:] = []
+beute_ = mk_(g, 0, "Test Beute 382", "Creature — Elf", "{3}", "", "lib", "2/2")
+mk_(g, 0, "Test Hexe 382", "Sorcery", "{2}", "Draw a card.", "lib")
+c_, tx_ = lauf382("The Borg Queen", "Target opponent exiles cards from the top of their library until they exile a creature card. Assimilate that card.")
+ck(beute_["id"] in Z(g, "bf") and beute_["t"] == "Artifact Creature — Borg" and beute_["cnt"] == 1, "Borg Queen assimiliert", (tx_, beute_["t"]))
+# Oath of Druids: aktiver Computer hat weniger Kreaturen
+for i_ in range(16):
+    mk_(g, 1, f"Test Füller {i_} 382", "Sorcery", "{2}", "", "lib")
+wurm_ = mk_(g, 1, "Test Wurm 382", "Creature — Wurm", "{8}", "", "lib", "9/9")
+for x_ in [x_ for x_ in Z(g, "bf") if "Creature" in g["cards"][x_]["t"]]:
+    Z(g, "bf").remove(x_)
+c_, tx_ = lauf382("Oath of Druids", "That player chooses target player who controls more creatures than they do and is their opponent. The first player may reveal cards from the top of their library until they reveal a creature card.", "Enchantment", player=1)
+ck(wurm_["id"] in Z(g, "bf"), "Oath of Druids bringt die Kreatur", tx_)
+c_, tx_ = lauf382("Oath of Druids", "That player chooses target player who controls more creatures than they do and is their opponent. The first player may reveal cards from the top of their library until they reveal a creature card.", "Enchantment", player=1)
+# Jace stärken, Fluch der Trägheit, Epochrasite
+for _ in (1, 2):
+    lauf382("Plan for All Outcomes", "Empower Jace 1.", "Enchantment")
+jt_ = [g["cards"][x_] for x_ in Z(g, "bf") if g["cards"][x_]["tok"] and "Jace" in g["cards"][x_]["t"]]
+ck(len(jt_) == 1 and jt_[0]["cnt"] == 2, "Empower Jace: ein Spielstein mit zwei Marken", [(x_["n"], x_["cnt"]) for x_ in jt_])
+ep_ = mk_(g, 1, "Epochrasite", "Artifact Creature — Construct", "{2}", "", "gy", "1/1")
+lauf382("Epochrasite", "Exile it with three time counters on it and it gains suspend.", c_=ep_)
+ck(ep_["id"] in Z(g, "ex") and ep_["nc"]["time"] == 3, "Epochrasite geht mit drei Zeitmarken ins Exil", ep_.get("nc"))
+ck("body.mob #f .sgrp input[size" in M.PAGE, "Suche am Handy: von/bis nebeneinander")
+
+
 # ---- Version 380: Kartenanzeige ruft keine Funktion auf, die es dort nicht gibt
 i_ = M.PAGE.index("function otCard(")
 teil_ = M.PAGE[i_:M.PAGE.index(chr(10) + "function ", i_ + 20)]
