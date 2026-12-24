@@ -554,6 +554,33 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 386: Protokoll fasst gleiche Zeilen zusammen, The Horus Heresy
+code, g = setup(["Island"] * 30)
+g["active"] = 1
+for i_ in range(20):
+    mk_(g, 1, "Pegasus 1/1", "Token Creature — Pegasus", "", "Flying", "bf", "1/1")
+go_ = mk_(g, 1, "Goldnight Commander", "Creature — Human", "{3}{W}", "", "bf", "2/2")
+n_ = len(g["log"])
+with M.OT_LOCK:
+    for i_ in range(20):
+        M.ot_bot_effect(g, 1, go_, "Creatures you control get +1/+1 until end of turn.")
+neu_ = [l_[2] for l_ in g["log"][n_:]]
+ck(len(neu_) <= 3 and any("20× Pegasus 1/1" in x_ and x_.endswith("(20×)") for x_ in neu_), "Protokoll: 20 Auslöser auf 20 Spielsteine in höchstens drei Zeilen", neu_[:4])
+ck(M.ot_bot_pt(g, go_)[0] == 22, "Protokoll gekürzt, Wirkung vollständig", M.ot_bot_pt(g, go_))
+hh_ = mk_(g, 1, "The Horus Heresy", "Enchantment — Saga", "{3}{U}{B}{R}", "", "bf")
+bg_ = mk_(g, 1, "Test Beute 386", "Creature — Bear", "{1}{G}", "", "bf", "2/2"); bg_["own"] = 0
+op_ = mk_(g, 0, "Test Opfer 386", "Creature — Giant", "{7}", "", "bf", "9/9")
+for i_ in range(5):
+    mk_(g, 1, f"Test Zieh 386 {i_}", "Sorcery", "{9}{B}", "Draw a card.", "lib")
+h_, n_ = len(Z(g, "hand")), len(g["log"])
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, hh_, "Draw a card for each creature you control but don't own.")
+ck(len(Z(g, "hand")) == h_ + 1, "The Horus Heresy II: eine Karte je fremde Kreatur", [l_[2] for l_ in g["log"][n_:]])
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, hh_, "Starting with you, each player chooses a creature. Destroy each creature chosen this way.")
+ck(op_["id"] in g["seats"][0]["z"]["gy"], "The Horus Heresy III: gewählte Kreatur zerstört", [l_[2] for l_ in g["log"][n_:]])
+
+
 # ---- Version 385: Auren und offene Karten
 code, g = setup(["Island"] * 30)
 g["active"] = 1

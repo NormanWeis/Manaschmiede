@@ -1,3 +1,8 @@
+^(.+?): (.+?) bekommt (.+?) bis Zugende\. \(([0-9-]+)×\)$	$1: $2 gets $3 until end of turn. ($4×)
+^(.+?): (.+?) erhält (.+?) bis Zugende\. \(([0-9-]+)×\)$	$1: $2 gains $3 until end of turn. ($4×)
+^(.+?): (.+?) schickt ([0-9-]+) eigene Kreaturen ins Exil\.$	$1: $2 exiles $3 of their own creatures.
+^(.+?): (.+?) wählt eine Kreatur, sie wird zerstört – bitte selbst ausführen\.$	$1: $2 chooses a creature, it is destroyed – please carry this out yourself.
+^(.+?): (.+?) wird zerstört\.$	$1: $2 is destroyed.
 ^(.+?): (.+?) darf (.+?) aus dem Exil spielen, bis die nächste Karte so ins Exil geht\.$	$1: $2 may play $3 from exile until the next card is exiled this way.
 ^(.+?): ([0-9-]+) Kreaturen gehen ins Exil, dafür kommen ebenso viele 5/5-Drachen mit Flugfähigkeit\.$	$1: $2 creatures are exiled and replaced by as many 5/5 Dragons with flying.
 ^(.+?): (.+?) erzeugt einen Konstrukt-Spielstein \(\+1/\+1 je eigenes Artefakt\)\.$	$1: $2 creates a Construct token (+1/+1 for each artifact they control).

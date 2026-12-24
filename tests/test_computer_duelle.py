@@ -514,9 +514,15 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + min(int(mje.group(1)), STATE.get("bot_lib") or int(mje.group(1)))
         if re.match(r".+: " + re.escape(nm) + r" sieht die obersten \d+ Karten von .+ an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\)", text):
             STATE["imp_any"] = STATE.get("imp_any", 0) + 1  # Siphon Insight: verdeckte fremde Karte, beliebig später spielbar
-        mla = re.match(r".+: " + re.escape(nm) + r" darf (.+) aus dem Exil (?:spielen|wirken)(?: \(|\.)", text)
+        mla = re.match(r".+: " + re.escape(nm) + r" darf (.+) aus dem Exil (?:spielen|wirken)(?: \(|\.|, bis )", text)
         if mla:  # Laelia und andere Auslöser (Version 348): Karte aus dem Exil spielbar
             STATE.setdefault("imp", set()).add(mla.group(1))
+            q_ = text.split(": ")[0]
+            tx([q_])
+            if re.search(r"(?i)mana of any (?:type|color) can be spent|as though it were mana of any", TX[q_].get("text", "") or ""):
+                STATE.setdefault("anycol", set()).add(mla.group(1))  # Klaw, Thief of Sanity (Version 386): Mana jeder Art
+        if on_turn == nm and re.search(r"(?:wird|werden) enttappt\.$", text):
+            STATE["taplands"] = {}  # Sphinx of the Second Sun (Version 386): Länder wieder enttappt
         mru = re.match(r".+: " + re.escape(nm) + r" legt (.+) von der Bibliothek von .+ ins Exil \(zufällig gewählt; bis Zugende spielbar, Mana jeder Farbe\)\.$", text)
         if mru:  # The Ruinous Powers: fremde Karte bis Zugende spielbar, Mana jeder Farbe
             STATE.setdefault("imp", set()).add(mru.group(1))
