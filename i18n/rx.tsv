@@ -1,3 +1,24 @@
+^(.+?) möchte den letzten Schritt zurücknehmen und wartet auf die Zustimmung der anderen\.$	$1 wants to take back the last step and waits for the others to agree.
+^(.+?) nimmt den letzten Schritt zurück\.$	$1 takes back the last step.
+^(.+?) hat das Zurücknehmen abgelehnt\.$	$1 declined the take-back.
+^(.+?) hat die Anfrage zurückgezogen\.$	$1 withdrew the request.
+^(.+?) möchte den letzten Schritt zurücknehmen\.$	$1 wants to take back the last step.
+^Du möchtest deinen letzten Schritt zurücknehmen\. Warte auf: (.+?)$	You want to take back your last step. Waiting for: $1
+^⏱ Die Zugzeit von ([0-9-]+) Minuten ist um\. Bitte beende deinen Zug\.$	⏱ The turn time of $1 minutes is over. Please end your turn.
+^Wiedergabe · (.+?)$	Replay · $1
+^Schritt ([0-9-]+) von ([0-9-]+)$	Step $1 of $2
+^Runde ([0-9-]+)$	Round $1
+^([0-9-]+) Zuschauer$	$1 watching
+^· ([0-9-]+) von ([0-9-]+) Plätzen · wartet auf Mitspieler$	· $1 of $2 seats · waiting for players
+^· ([0-9-]+) von ([0-9-]+) Plätzen · Runde ([0-9-]+)$	· $1 of $2 seats · round $3
+^· (.+?) · ([0-9-]+) Runden$	· $1 · $2 rounds
+^Dauer dieses Zuges \(vereinbart: ([0-9-]+) Minuten\)$	Length of this turn (agreed: $1 minutes)
+^(.+?) \(([0-9-]+) Partien\)$	$1 ($2 games)
+^(.+?) \(([0-9-]+) Partie\)$	$1 ($2 game)
+^([0-9-]+) Partien, ([0-9-]+) gewonnen \(([0-9-]+) %\)\.$	$1 games, $2 won ($3 %).
+^([0-9-]+) Partien, ([0-9-]+) gewonnen \(([0-9-]+) %\)\. Unter 10 Partien sind die Zahlen nur ein erster Eindruck\.$	$1 games, $2 won ($3 %). With fewer than 10 games these numbers are only a first impression.
+^([0-9-]+) Partie, ([0-9-]+) gewonnen \(([0-9-]+) %\)\. Unter 10 Partien sind die Zahlen nur ein erster Eindruck\.$	$1 game, $2 won ($3 %). With fewer than 10 games these numbers are only a first impression.
+^(.+?) · Karte der Partie: (.+?)$	$1 · card of the game: $2
 ^(.+?): (.+?) geht mit ([0-9-]+) Zeitmarken ins Exil \(Suspend\)\.$	$1: $2 is exiled with $3 time counters (suspend).
 ^(.+?): gilt bis zum nächsten Zug von (.+?) – (.+?)$	$1: applies until $2's next turn – $3
 ^(.+?): (.+?) geht ins Exil, bis ein Gegner von (.+?) Monarch wird\.$	$1: $2 is exiled until an opponent of $3 becomes the monarch.

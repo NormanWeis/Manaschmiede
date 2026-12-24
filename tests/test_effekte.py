@@ -554,6 +554,63 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 383: Zurücknehmen, Zuschauen, offene Tische, Zuguhr, Aufzeichnung
+import time
+def at383(code, op, client=None, **a):
+    return M.ot_act_tisch(code, client or HUMAN, op, a, 0, M.db)
+code, g = table()
+g["active"] = 0
+M.OT_UNDO.clear()
+l0_, n0_ = g["seats"][0]["life"], len(g["seats"][0]["z"]["lib"])
+r_ = at383(code, "undo")
+ck("keinen Schritt" in r_.get("error", ""), "Zurücknehmen ohne Schritt: Hinweis", r_.get("error"))
+at383(code, "life", d=-5); at383(code, "draw", n=1)
+g = M.OT[code]
+ck(g["seats"][0]["life"] == l0_ - 5 and len(g["seats"][0]["z"]["hand"]) == 1, "zwei Aktionen ausgeführt")
+v_ = g["ver"]
+r_ = at383(code, "undo"); g = M.OT[code]
+ck(len(g["seats"][0]["z"]["hand"]) == 0 and len(g["seats"][0]["z"]["lib"]) == n0_ and g["seats"][0]["life"] == l0_ - 5, "Ziehen zurückgenommen, Rest bleibt")
+ck(g["ver"] > v_ and r_["ver"] == g["ver"] and g["seats"][0]["client"] == HUMAN and g["seats"][0].get("deckdata"), "Stand läuft weiter, Deck und Platz bleiben")
+at383(code, "undo"); g = M.OT[code]
+ck(g["seats"][0]["life"] == l0_ and not M.ot_view(g, HUMAN)["undo"], "zweites Zurücknehmen: Leben wieder da, nichts mehr übrig")
+at383(code, "chat", text="Hallo")
+ck(not M.ot_view(g, HUMAN)["undo"], "Chat zählt nicht als Schritt")
+# mit einem zweiten Menschen: Zustimmung nötig
+M.OT[code]["seats"][1].update(bot=False, client="b" * 32, seen=time.time())
+at383(code, "life", d=-3)
+at383(code, "undo"); g = M.OT[code]
+ck(g["seats"][0]["life"] == l0_ - 3 and g["undoq"]["offen"] == [1], "Zustimmung des Mitspielers nötig", g.get("undoq"))
+at383(code, "undo_ok", client="b" * 32, ja=False); g = M.OT[code]
+ck(g["seats"][0]["life"] == l0_ - 3 and not g.get("undoq") and "abgelehnt" in g["log"][-1][2], "abgelehnt: nichts ändert sich")
+at383(code, "undo"); at383(code, "undo_ok", client="b" * 32, ja=True); g = M.OT[code]
+ck(g["seats"][0]["life"] == l0_, "zugestimmt: Schritt zurückgenommen")
+# Zuschauen und Liste
+z_ = M.ot_get(code, "c" * 32, 0, wait=False)
+ck(z_["me"] is None and all(not s_["hand"] for s_ in z_["seats"]) and z_["seher"] == 1, "Zuschauer sieht keine Handkarten und wird gezählt", z_.get("seher"))
+g["seats"][0]["seen"] = time.time()
+ck(not any(t_["code"] == code for t_ in M.ot_liste("c" * 32)["tische"]), "Tisch steht ohne Freigabe nicht in der Liste")
+g["offen"] = True
+ck(any(t_["code"] == code for t_ in M.ot_liste("c" * 32)["tische"]), "freigegebener Tisch steht in der Liste")
+# Zuguhr
+g["zt"] = time.time() - 100; j_ = g["zk"][0]
+with M.OT_LOCK:
+    g["tn"] += 1; g["active"] = 1 - j_
+    M.ot_touch(g)
+ck(99 <= g["seats"][j_]["zeit"] <= 103 and M.ot_view(g, HUMAN)["zugs"] <= 1, "Bedenkzeit dem richtigen Spieler gutgeschrieben", g["seats"][j_].get("zeit"))
+# Aufzeichnung
+for k_ in range(6):
+    at383(code, "life", d=-1)
+at383(code, "end", winner=1); g = M.OT[code]
+ck(g["status"] == "done" and g.get("film") and code not in M.OT_FILM, "Aufzeichnung gespeichert", g.get("film"))
+fl_ = M.ot_filme(0)["filme"]; f_ = M.ot_film(0, g["film"])
+ck(fl_[0]["id"] == g["film"] and len(f_["b"]) >= 6 and f_["meta"]["winner"] == 1 and "uid" not in f_["meta"]["p"][0], "Aufzeichnung lesbar", len(f_.get("b", [])))
+ck("error" in M.ot_film(77, g["film"]), "fremde Benutzer sehen die Aufzeichnung nicht")
+at383(code, "wertung", spass=4); at383(code, "wertung", karte="Gibt es nicht")
+ck(M.ot_film(0, g["film"])["wert"]["0"] == {"spass": 4, "karte": ""}, "Bewertung gespeichert", M.ot_film(0, g["film"])["wert"])
+e_ = M.ot_einblick(0, g["seats"][0]["deck"]["name"])
+ck(e_["n"] >= 1 and isinstance(e_["karten"], list), "Karten-Einblick", e_["n"])
+
+
 # ---- Version 382: Kopierschleife (Venser)
 code, g = setup(["Island"] * 4)
 g["active"] = 1
