@@ -554,6 +554,85 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 391: aktivierte Fähigkeiten des Computers
+def akt391(name_, text_, typ_="Creature — Bear", laender_=6, bf_=(), gy_=(), phase_="main2", hand_=(), pt_="1/1", life_=40, foe_=()):
+    code, g = setup(["Plains", "Island", "Swamp", "Mountain", "Forest", "Forest"][:laender_])
+    g["active"], g["phase"] = 1, phase_
+    g["tn"] = g.get("tn", 0) + 5
+    for s_ in g["seats"]:
+        s_["z"]["hand"].clear()
+    g["seats"][1]["life"] = life_
+    y_ = mk_(g, 1, name_, typ_, "{1}{G}", text_, "bf", pt_)
+    for n_, t_, p_ in bf_:
+        mk_(g, 1, n_, t_, "{1}{G}", "", "bf", p_)
+    for n_, t_, p_ in foe_:
+        mk_(g, 0, n_, t_, "{4}{G}", "", "bf", p_)
+    for n_ in gy_:
+        mk_(g, 1, n_, "Creature — Giant", "{5}{G}", "", "gy", "6/6")
+    for n_ in hand_:
+        mk_(g, 1, n_, "Sorcery", "{9}{G}", "Test.", "hand")
+    a_ = len(g["log"])
+    with M.OT_LOCK:
+        z_ = M.ot_bot_akt(g, 1)
+        if z_:
+            M.ot_akt_tun(g, 1, z_[1])
+            M.ot_ev_flush(g)
+    return g, y_, z_, [str(l[2]) for l in g["log"][a_:]]
+
+
+g, y, z_, L = akt391("Test Zieher 391", "{2}, {T}: Draw a card.")
+ck(z_ and y["tap"] and len(Z(g, "hand")) == 1 and any("Computer aktiviert Test Zieher 391: {2}, {T}: Draw a card. (bezahlt mit" in l for l in L), "Aktivierte Fähigkeit: Mana und Tappen bezahlt, Karte gezogen", (z_, L))
+g, y, z_, L = akt391("Test Opferer 391", "{1}, Sacrifice another creature: Draw two cards.", bf_=[("Test Kleiner 391", "Creature — Bear", "1/1"), ("Test Grosser 391", "Creature — Bear", "7/7")])
+ck(z_ and len(Z(g, "hand")) == 2 and any("opfert Test Kleiner 391" in l for l in L), "Opferkosten: die schwächste Kreatur", (z_, L))
+g, y, z_, L = akt391("Test Weiser 391", "{1}, Sacrifice another creature: Scry 1.", bf_=[("Test Grosser 391", "Creature — Bear", "7/7")])
+ck(not z_, "Kein Opfer für eine kleine Wirkung", z_)
+g, y, z_, L = akt391("Test Mörder 391", "{T}, Sacrifice this creature: Destroy target creature.", foe_=[("Test Feind 391", "Creature — Dragon", "9/9")])
+ck(z_ and y["id"] in Z(g, "gy") and (g["seats"][1].get("bot_todo") or {}).get("act") == "destroy", "Opfer der Karte selbst: Ziel wird gewählt", (z_, L))
+g, y, z_, L = akt391("Test Schläfer 391", "{T}: Draw a card. Activate only during your upkeep.")
+ck(not z_, "Falscher Zeitpunkt: nicht aktiviert", z_)
+g, y, z_, L = akt391("Test Neuling 391", "{T}: Draw a card.")
+y["tap"] = False; y["etb"] = g["tn"]; g["seats"][1].pop("bot_akt", None)
+with M.OT_LOCK:
+    ck(M.ot_bot_akt(g, 1) is None, "Einsatzverzögerung: {T} erst im nächsten Zug (Regel 302.6)")
+g, y, z_, L = akt391("Test Blut 391", "Pay 5 life: Draw a card.", life_=14)
+ck(not z_, "Leben wird knapp: nicht aktiviert", z_)
+g, y, z_, L = akt391("Test Totem 391", "{T}: Draw a card.")
+mk_(g, 0, "Cursed Totem", "Artifact", "{2}", "Activated abilities of creatures can't be activated.", "bf")
+y["tap"] = False; g["seats"][1].pop("bot_akt", None)
+with M.OT_LOCK:
+    ck(M.ot_bot_akt(g, 1) is None, "Cursed Totem sperrt die Fähigkeit")
+g, y, z_, L = akt391("Test Hydra 391", "{X}{G}: Put X +1/+1 counters on this creature. Activate only once.")
+ck(z_ and z_[1]["x"] == 5 and y["cnt"] == 5, "{X}: das ganze übrige Mana", (z_, y))
+g["tn"] += 1
+for x in Z(g, "bf"):
+    g["cards"][x]["tap"] = False
+with M.OT_LOCK:
+    ck(M.ot_bot_akt(g, 1) is None, "„Activate only once“ gilt für die ganze Partie")
+g, y, z_, L = akt391("Test Koloss 391", "{3}{G}{G}: Monstrosity 3.\nWhen this creature becomes monstrous, you gain 7 life.")
+ck(z_ and y["cnt"] == 3 and g["seats"][1]["life"] == 47, "Monstrosity mit Auslöser", (z_, L, y))
+g, y, z_, L = akt391("Test Schmaus 391", "{1}, Sacrifice another creature: You gain life equal to the sacrificed creature's toughness. Draw a card.", bf_=[("Test Braten 391", "Creature — Bear", "0/3")])
+ck(z_ and g["seats"][1]["life"] == 43, "Werte der geopferten Kreatur", (z_, L))
+g, y, z_, L = akt391("Test Gruft 391", "{2}{B}, Exile this card from your graveyard: Draw a card.")
+ck(not z_, "Friedhofsfähigkeit nicht vom Spielfeld aus", z_)
+M.ot_move(g, 1, y, "bf", "gy")
+with M.OT_LOCK:
+    z_ = M.ot_bot_akt(g, 1)
+    z_ and M.ot_akt_tun(g, 1, z_[1])
+ck(z_ and y["id"] in Z(g, "ex") and len(Z(g, "hand")) == 1, "Friedhofsfähigkeit: Karte ins Exil, Karte gezogen", z_)
+g, y, z_, L = akt391("Test Lehrling 391", "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, you gain 1 life.\n{1}{W}: Level 2\nWhen this Class becomes level 2, draw a card.\nWhenever you gain life, draw a card.\n{4}{W}: Level 3\nWhenever you draw a card, you gain 9 life.", "Enchantment — Class")
+ck(z_ and y.get("lvl") == 2 and len(Z(g, "hand")) == 1 and g["seats"][1]["life"] == 40, "Class: Stufe 2 bezahlt, Stufe 3 gilt noch nicht", (z_, L, y))
+ck(any("Whenever you gain life" in l for l in M.ot_lines(g, y)) and not any("Whenever you draw" in l for l in M.ot_lines(g, y)), "Class: nur erreichte Stufen", M.ot_lines(g, y))
+code, g = setup(["Island"] * 6)
+g["active"], g["phase"], g["tn"] = 1, "main2", g["tn"] + 5
+for s_ in g["seats"]:
+    s_["z"]["hand"].clear()
+y = mk_(g, 1, "Test Tüftler 391", "Creature — Human", "{1}{U}", "{T}: Draw a card.", "bf", "0/1")
+br_ = mk_(g, 1, "Battlemage's Bracers", "Artifact — Equipment", "{2}{R}", "", "bf"); br_["att"] = y["id"]
+with M.OT_LOCK:
+    z_ = M.ot_bot_akt(g, 1); M.ot_akt_tun(g, 1, z_[1])
+ck(len(Z(g, "hand")) == 2, "Battlemage's Bracers: Fähigkeit für {1} kopiert", [str(l[2]) for l in g["log"][-5:]])
+
+
 # ---- Version 390: Kontrollwechsel ist kein Betreten
 code, g = setup(["Swamp"] * 4)
 g["active"] = 1

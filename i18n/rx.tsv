@@ -1,3 +1,8 @@
+^(.+?): (.+?) kopiert die Fähigkeit von (.+?) \(bezahlt (.+?)\)\.$	$1: $2 copies the ability of $3 (paid $4).
+^(.+?): (.+?) kopiert die Fähigkeit von (.+?)\.$	$1: $2 copies the ability of $3.
+^(.+?) hat jetzt Stufe ([0-9-]+) \(Regel 717\.2\)\.$	$1 is now level $2 (rule 717.2).
+^(.+?): kein passendes Ziel mehr, keine Wirkung\.$	$1: no legal target left, no effect.
+^(.+?) aktiviert (.+?): (.+?) X = ([0-9-]+)\. \(bezahlt mit (.+?)\)$	$1 activates $2: $3 X = $4. (paid with $5)
 ^(.+?): (.+?) geht in die Kommandozone\.$	$1: $2 goes to the command zone.
 ^(.+?): Der nächste Spontanzauber oder die nächste Hexerei von (.+?) hat in diesem Zug Storm\.$	$1: The next instant or sorcery spell $2 casts this turn has storm.
 ^(.+?): (.+?) im Friedhof hat bis Zugende Escape \(Manakosten und zwei andere Karten ins Exil\)\.$	$1: $2 in the graveyard has escape until end of turn (mana cost plus exile two other cards).
