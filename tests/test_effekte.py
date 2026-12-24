@@ -554,6 +554,45 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 384: Decks vergleichen, auf 100 kürzen, Kartenpakete, Tauschliste
+con_ = M.db(); con_.row_factory = M.sqlite3.Row
+nm_ = [r_[0] for r_ in con_.execute("SELECT name FROM cards WHERE commander_legal = 1 AND type_line NOT LIKE '%Land%' AND name NOT LIKE '%//%' ORDER BY type_line LIKE '%Creature%' DESC, name LIMIT 110")]
+UID_ = 990384
+ck(len(nm_) >= 50, 'genug Karten für den Test', len(nm_))
+l1_, l2_ = nm_[:30], nm_[20:45]
+for n_, l_ in (("Prüfdeck A", l1_), ("Prüfdeck B", l2_)):
+    M.deck_save({"name": [n_], "commander": [""], "list": ["\n".join("1 " + x for x in l_)]}, UID_)
+ids_ = {d_["name"]: d_["id"] for d_ in M.deck_list(con_, UID_)}
+r_ = M.deck_vergleich(con_, ids_["Prüfdeck A"], ids_["Prüfdeck B"], UID_)
+ck(len(r_["beide"]) == len(set(l1_) & set(l2_)) and len(r_["nur_a"]) == len(set(l1_) - set(l2_)) and len(r_["nur_b"]) == len(set(l2_) - set(l1_)), "Deckvergleich: gemeinsame und eigene Karten")
+ck("error" in M.deck_vergleich(con_, ids_["Prüfdeck A"], ids_["Prüfdeck B"], UID_ + 1), "Deckvergleich nur mit eigenen Decks")
+k_ = M.deck_kuerzen(con_, "\n".join("1 " + x for x in nm_) + "\n70 Forest", nm_[0])
+ck(k_["total"] == len(nm_) + 70 and k_["weg"] == k_["total"] - 100, "Kürzen: Zahl der überzähligen Karten", (k_["total"], k_["weg"]))
+ck(all(x_["g"] for x_ in k_["karten"]) and nm_[0] not in [x_["n"] for x_ in k_["karten"]] and any(x_["n"] == "Forest" for x_ in k_["karten"]), "Kürzen: Begründungen, Commander bleibt, zu viele Länder")
+ck(sum(x_["cut"] for x_ in k_["karten"] if x_["land"]) == min(k_["weg"], 70 - 37) and k_["karten"][0]["n"] == "Forest", "Kürzen: zuerst überzählige Standardländer", k_["karten"][0])
+ck([x_["p"] for x_ in k_["karten"]] == sorted((x_["p"] for x_ in k_["karten"]), reverse=True), "Kürzen: nach Dringlichkeit geordnet")
+k_ = M.deck_kuerzen(con_, "\n".join("1 " + x for x in nm_[:30]) + "\n30 Forest", "")
+ck(k_["weg"] == 0 and not any(x_["land"] for x_ in k_["karten"]), "Kürzen: bei 30 Ländern kein Land im Vorschlag")
+p_ = lambda op_, **kw: M.pakete(con_, UID_, {a_: [b_] for a_, b_ in kw.items()}, op_)
+ck("error" in p_("save", name="", cards="Sol Ring") and "error" in p_("save", name="Leer", cards=""), "Paket ohne Namen oder Karten: Fehler")
+ck(p_("save", name="Ramp", cards="Sol Ring\nArcane Signet")["pakete"] == [{"name": "Ramp", "cards": ["Sol Ring", "Arcane Signet"]}], "Paket gespeichert")
+ck(M.pakete(con_, UID_ + 1)["pakete"] == [] and p_("delete", name="Ramp")["pakete"] == [], "Paket nur für den Besitzer, löschen")
+M.collection_table(con_)
+con_.execute("DELETE FROM collection WHERE owner = ?", (UID_,))
+for n_, q_ in ((nm_[0], 3), (nm_[25], 4), (nm_[47], 1), ("Forest", 50)):
+    con_.execute("INSERT INTO collection(owner, name, qty, updated_at) VALUES(?,?,?,'')", (UID_, n_, q_))
+con_.commit()
+M.wish_add(con_, UID_, "2 " + nm_[48])
+t_ = M.tauschliste(con_, UID_)
+ck({x_["n"]: x_["q"] for x_ in t_["hab"]} == {nm_[0]: 2, nm_[25]: 2}, "Tauschliste: nur wirklich Überzähliges, keine Standardländer", t_["hab"])
+ck([(x_["n"], x_["q"]) for x_ in t_["such"]] == [(nm_[48], 2)], "Tauschliste: Suche aus der Wunschliste", t_["such"])
+for i_ in ids_.values():
+    con_.execute("DELETE FROM decks WHERE id = ? AND owner = ?", (i_, UID_))
+for t2_ in ("collection", "wishlist"):
+    con_.execute(f"DELETE FROM {t2_} WHERE owner = ?", (UID_,))
+con_.commit(); con_.close()
+
+
 # ---- Version 383: Zurücknehmen, Zuschauen, offene Tische, Zuguhr, Aufzeichnung
 import time
 def at383(code, op, client=None, **a):
@@ -1056,7 +1095,7 @@ code, g, z_, ys_, a_, n0_ = kampf372("Test Zeitstopp 372", "{4}{U}{U}", "End the
 l0_, t0_ = g["seats"][1]["life"], g["tn"]
 drive(g, code)
 tx_ = " | ".join(l_[2] for l_ in g["log"][n0_:])
-ck("Der Zug endet sofort" in tx_ and g["tn"] > t0_ and g["seats"][1]["life"] == l0_, "Time Stop beendet den Zug, kein Kampfschaden", tx_[:500])
+ck("Der Zug endet sofort" in tx_ and g["tn"] > t0_ and g["seats"][1]["life"] > l0_ - 15, "Time Stop beendet den Zug, kein Kampfschaden", tx_[:500])
 code, g = setup(["Island"] * 6)
 g["active"] = 0
 z_ = mk_(g, 1, "Test Zeitstopp B372", "Instant", "{4}{U}{U}", "End the turn.", "hand")

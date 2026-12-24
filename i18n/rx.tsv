@@ -1,3 +1,23 @@
+^Nur in „(.+?)“ \(([0-9-]+)\)$	Only in “$1” ($2)
+^In beiden Decks \(([0-9-]+)\)$	In both decks ($1)
+^Dein Deck hat ([0-9-]+) Karten, ([0-9-]+) müssen raus\. Stand: ([0-9-]+) Länder, ([0-9-]+) Ramp, ([0-9-]+) Kartenvorteil, ([0-9-]+) Entfernung, ([0-9-]+) Massenentfernung\.$	Your deck has $1 cards, $2 must go. Now: $3 lands, $4 ramp, $5 card advantage, $6 removal, $7 board wipes.
+^([0-9-]+) von ([0-9-]+) ausgewählt$	$1 of $2 selected
+^([0-9-]+) von ([0-9-]+) ausgewählt ✓$	$1 of $2 selected ✓
+^([0-9-]+) von ([0-9-]+) ausgewählt \(zu viele\)$	$1 of $2 selected (too many)
+^(.+?) \(([0-9-]+) von ([0-9-]+)\)$	$1 ($2 of $3)
+^([0-9-]+) Karten ins Maybeboard gelegt\. Mit ↶ Rückgängig kommen sie zurück\.$	$1 cards moved to the maybeboard. ↶ Undo brings them back.
+^([0-9-]+) Karten entfernt\. Mit ↶ Rückgängig kommen sie zurück\.$	$1 cards removed. ↶ Undo brings them back.
+^([0-9-]+) Karten\. Ein Paket lässt sich später in jedes Deck einfügen, zum Beispiel „Mein Standard-Ramp“\.$	$1 cards. A package can later be inserted into any deck, for example “My standard ramp”.
+^([0-9-]+) Karten aus „(.+?)“ eingefügt\.$	$1 cards from “$2” inserted.
+^([0-9-]+) Karten aus „(.+?)“ eingefügt\. Ausgelassen \(schon im Deck oder nicht erlaubt\): (.+?)\.$	$1 cards from “$2” inserted. Left out (already in the deck or not allowed): $3.
+^Biete \(([0-9-]+)\)$	Have ($1)
+^Suche \(([0-9-]+)\)$	Want ($1)
+^… und ([0-9-]+) weitere \(in der kopierten Liste enthalten\)$	… and $1 more (included in the copied list)
+^Wert der überzähligen Karten: ca\. (.+?) · gesuchte Karten: ca\. (.+?)$	Value of the spare cards: approx. $1 · wanted cards: approx. $2
+^([0-9-]+) Karte ins Maybeboard gelegt\. Mit ↶ Rückgängig kommen sie zurück\.$	$1 card moved to the maybeboard. ↶ Undo brings them back.
+^([0-9-]+) Karte entfernt\. Mit ↶ Rückgängig kommen sie zurück\.$	$1 card removed. ↶ Undo brings them back.
+^([0-9-]+) Karte aus „(.+?)“ eingefügt\.$	$1 card from “$2” inserted.
+^([0-9-]+) Karte aus „(.+?)“ eingefügt\. Ausgelassen \(schon im Deck oder nicht erlaubt\): (.+?)\.$	$1 card from “$2” inserted. Left out (already in the deck or not allowed): $3.
 ^(.+?) möchte den letzten Schritt zurücknehmen und wartet auf die Zustimmung der anderen\.$	$1 wants to take back the last step and waits for the others to agree.
 ^(.+?) nimmt den letzten Schritt zurück\.$	$1 takes back the last step.
 ^(.+?) hat das Zurücknehmen abgelehnt\.$	$1 declined the take-back.
