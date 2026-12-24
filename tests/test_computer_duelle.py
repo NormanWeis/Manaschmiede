@@ -27,7 +27,7 @@ ME = "7465737465720000aaaa"  # gültige Kennung (hex)
 
 def act(op, **a):
     r = P("/api/ot_act", code=CODE, client=ME, op=op, args=json.dumps(a))
-    if r.get("error") and not r.get("wait") and "Partie läuft gerade nicht" not in r["error"]:  # nach Spielende: keine Rückfrage mehr offen
+    if r.get("error") and not r.get("wait") and "Partie läuft gerade nicht" not in r["error"] and "Mirri, Weatherlight Duelist" not in r["error"]:  # nach Spielende: keine Rückfrage mehr offen
         note("tester", f"Eigene Aktion {op} abgelehnt: {r['error']}", a)
     return r
 
@@ -52,6 +52,11 @@ def T(c):
     if c["n"].endswith(" (Dragon 4/4)"):  # Will of the Temur: Kopie, zusätzlich Drache 4/4 mit Flugfähigkeit (Regel 707.2, Version 315)
         o = T({"n": c["n"][:-13]})
         return {**o, "pt": "4/4", "text": "Flying\n" + o.get("text", "")}
+    mt_ = re.fullmatch(r"(.+) \[(.+)\]", c["n"])
+    if mt_:  # Exchange of Words (Version 390): Textfeld einer anderen Karte
+        return {**T({"n": mt_.group(1)}), "text": front(T({"n": mt_.group(2)}), "text")}
+    if re.search(r" [(](?:Land|Forest|Aura)[)]$", c["n"]) and c.get("t"):  # Imprisoned in the Moon, Song of the Dryads, Harold and Bob
+        return {"type": c["t"], "text": "{T}: Add {C}." if c["n"].endswith("(Land)") else "", "mana": "", "pt": "", "loy": ""}
     tx([c["n"]])
     return TX[c["n"]]
 
@@ -202,6 +207,7 @@ def mana_of(c):
     out = []
     if c["id"] in STATE.get("evc", set()) and is_land(c):  # Everything-Marke (Omo): jede Landart, also jede Farbe (Regel 305.6)
         out.append((1, "WUBRG"))
+    out += [(n_, "WUBRG") for n_ in STATE.get("amana", {}).get(c["id"], [])]  # Mana durch eine Aura (Settlement, Harold and Bob)
     for line in T(c).get("text", "").split("\n"):
         k = line.find("{T}: Add ")
         if k < 0:
@@ -218,8 +224,8 @@ def mana_of(c):
             n -= sum(int(x) if x.isdigit() else 1 for x in re.findall(r"\{([0-9]+|[WUBRGC])\}", line[:k]))  # Filterland
             if n > 0:
                 out.append((n, "".join(dict.fromkeys(sym))))
-    if not out and is_land(c):
-        out = [(1, v) for k, v in BASIC.items() if k in c["t"]]
+    if (not out or len(out) == len(STATE.get("amana", {}).get(c["id"], []))) and is_land(c):
+        out += [(1, v) for k, v in BASIC.items() if k in c["t"]]
     if c.get("evc") and is_land(c):  # Everything-Marke (Omo, Version 253): jede Landart, also jede Farbe
         out = [(max([n for n, _ in out] or [1]), "WUBRG")]
     return out
@@ -373,6 +379,12 @@ def check_bot(before, after):
     bb = {c["id"]: c for c in before["seats"][B]["bf"]}
     all_before = cards_by_id(before)
     all_after = cards_by_id(after)
+    STATE["amana"] = {}
+    for x_ in {**all_before, **all_after}.values():  # Auren, die dem Land eine Manafähigkeit geben (Version 389)
+        ma_ = re.search(r"Enchanted (?:land|Forest) has .?[{]T[}]: Add (one|two|three) mana of any (?:one )?color", T(x_).get("text", "") or "") if x_.get("att") else None
+        n_ = 3 if x_["n"].endswith("Numens (Aura)") else 1 if x_["n"] == "Settlement" else {"one": 1, "two": 2, "three": 3}[ma_.group(1)] if ma_ else 0
+        if x_.get("att") and n_:
+            STATE["amana"].setdefault(x_["att"], []).append(n_)
     new_log = [l for l in after["log"] if l[0] > before["ver"]]
     # Zugwechsel nachvollziehen: tn bei jedem Logeintrag
     tn = before["tn"]
@@ -413,7 +425,10 @@ def check_bot(before, after):
             pend.append((ms.group(1), "Zauber"))
         for item in list(pend):
             cn = item[0]
-            if text.startswith(cn + ":") or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text \
+            if text.startswith(f"Lady Loki, Agent of Chaos: {cn.split(' // ')[0]}") and " geht ins Exil, dazu " in text:
+                pend.remove(item)  # der Zauber wurde ersetzt (Version 389)
+                continue
+            if text.startswith((cn + ":", cn.split(" // ")[0] + " ist vorbereitet:")) or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text \
                     or f" mit {cn}:" in text or f"Massenentfernung durch {cn}." in text or f"Massenentfernung durch {cn} (" in text or text == f"{cn} von {nm} wurde neutralisiert (Friedhof)." \
                     or text.startswith((f"{nm}: {cn} neutralisiert ", f"{nm}: {cn} schickt ")) \
                     or cn == "Goblin Dark-Dwellers" and text.endswith(" ohne Manakosten.") or cn == "Oversimplify" and re.match(r".+ räumt ab \(", text):
@@ -433,7 +448,9 @@ def check_bot(before, after):
             for pn in split_paid(me.group(3), before, after, B):
                 cand = [c for c in all_after.values() if c["seat"] == B and c["n"] == pn.replace("🗑 ", "")]
                 srcs.append((1, "WUBRG") if pn.startswith("🗑 ") or not cand else max(mana_of(cand[0]) or [(0, "")], key=lambda o: (o[0], len(o[1]))))
-            if not mq or not can_pay(mq.group(1), 0, srcs):
+            hojo = STATE.get("hojo_tn") != tn and any(c["n"] == "Professor Hojo" and c["seat"] == B for c in all_after.values())  # erste Fähigkeit des Zuges {2} billiger
+            STATE["hojo_tn"] = tn
+            if not mq or not can_pay(mq.group(1), -2 if hojo else 0, srcs):
                 note("regel", f"{nm} rüstet mit {me.group(2)} aus, ohne die Ausrüsten-Kosten zu bezahlen ({me.group(3) or 'nichts'}).")
             if STATE.get("bot_combat") == tn:
                 note("regel", f"{nm} rüstet während des Kampfes aus (nur in einer Hauptphase erlaubt).")
@@ -598,6 +615,17 @@ def check_bot(before, after):
             if not can_pay("{2}", 0, paid_sources(mfe.group(1), before, after, B)):
                 note("regel", f"{nm} legt eine Karte mit Foretell ins Exil, ohne {{2}} zu bezahlen ({mfe.group(1) or 'nichts'}).")
             STATE.setdefault("foretold", []).append(tn)
+        if text.endswith(" ist vorhergesagt (Foretell, Regel 702.143).") and text.startswith("The Foretold Soldier"):
+            STATE.setdefault("foretold", []).append(tn)  # Version 390
+        if re.fullmatch(r"Spellbinding Soprano: .* kosten in diesem Zug [{]([0-9]+)[}] weniger[.]", text) and nm in text:
+            STATE["sopran"] = (on_turn, tn, int(re.search(r"[{]([0-9]+)[}]", text).group(1)))
+        if re.match(r"Weeping Angel: .+ wird in die Bibliothek von " + re.escape(nm) + r" gemischt[.]", text) and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1
+        if re.match(r"Mystic Sanctuary: " + re.escape(nm) + r" holt .+ aus dem Friedhof auf die Bibliothek[.]", text) and on_turn == nm:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1
+        mse_ = re.match(r".+: (.+) im Friedhof hat bis Zugende Escape ", text)
+        if mse_:
+            STATE.setdefault("escape", {})[mse_.group(1)] = on_turn
             continue
         mcy = re.match(re.escape(nm) + r": (.+) → Friedhof(?: \(bezahlt mit (.+)\))?\.$", text)
         if mcy and akw == "Cycling":  # Regel 702.29a
@@ -644,6 +672,8 @@ def check_bot(before, after):
             fb_all_ = akw == "Flashback" and STATE.get("fb_all") == on_turn == nm and re.search(r"Instant|Sorcery", front(info, "type"))
             if fb_all_ and not re.search(r"(?m)^Flashback\b", ftext):
                 ftext = ftext + "\nFlashback " + (info.get("mana", "") or "").split(" // ")[0]
+            if akw == "Escape" and (STATE.get("escape") or {}).get(name) == on_turn and not re.search(r"(?m)^Escape\b", ftext):  # Desdemona
+                ftext += "\nEscape—" + (info.get("mana", "") or "").split(" // ")[0] + ", Exile two other cards from your graveyard."
             if akw and not re.search(r"(?m)^" + akw + r"\b", ftext):
                 note("regel", f"{nm} nutzt {akw} für {name}, die Karte hat das Schlüsselwort nicht.")
             elif zone_ == "ex" and not akw and name in STATE.get("imp", set()):
@@ -770,6 +800,8 @@ def check_bot(before, after):
             less += sum(1 for k_, s_ in enumerate(before["seats"]) if k_ != B and not s_.get("conceded"))
         cost = (info.get("mana", "") or "").split(" // ")[0]
         less += alt_less
+        if (STATE.get("sopran") or ("", -1, 0))[1] == tn and re.search(r"Instant|Sorcery", typ):
+            less += STATE["sopran"][2]
         if "{X}" in cost:  # X-Zauber (Version 110): das angesagte X muss bezahlt sein (Regel 107.3a)
             mxl = next((re.match(re.escape(nm) + r" wählt für " + re.escape(name) + r" X = (\d+) ", l[2]) for l in new_log
                         if l[2].startswith(f"{nm} wählt für {name} X = ")), None)
@@ -1001,7 +1033,7 @@ def check_turn_start(v):
         note("regel", f"{s['name']} beendet den Zug mit {s['n']['hand']} Handkarten (Limit 7).")
     lib, extra = STATE.get("bot_lib"), STATE.pop("bot_extra", 0)
     s = dict(s, n=dict(s["n"], lib=s["n"]["lib"] + late))
-    if lib is not None and lib - s["n"]["lib"] != 1 + extra and lib > 0:
+    if lib is not None and lib - s["n"]["lib"] != 1 + extra and lib > 0 and not (v.get("status") == "done" and lib - s["n"]["lib"] == extra):  # Partie schon in der Versorgungsphase entschieden
         note("regel" if lib - s["n"]["lib"] == 0 else "hinweis",
              f"{s['name']} hat in seinem Zug {lib - s['n']['lib']} Karten aus der Bibliothek genommen (erwartet {1 + extra}).")
     if s["n"]["lib"] == 0 and lib == 0:
@@ -1065,6 +1097,8 @@ def check_bot_dead(v):
             continue  # Regel 702.12b (Captain Marvel, Apex Avenger)
         if c and c["zone"] == "bf" and (c["seat"], n) not in moved and n not in shd:
             keep.append((cid, n))
+    keep = [(cid, n) for cid, n in keep if not n.endswith(" (Aura)")  # Harold and Bob ist schon als Aura zurück
+            and not any(n + " von " in l[2] and " regeneriert sich" in l[2] for l in v["log"][-60:])]
     for cid, n in keep:
         k = STATE.setdefault("dead_warned", set())
         if cid not in k:
@@ -1083,7 +1117,10 @@ def answer_prompts(v):
         elif p.get("to") == me and p["kind"] in ("target", "damage", "wipe"):
             act("answer", pid=p["id"]); n += 1
         elif p.get("to") == me and p["kind"] == "attack":
-            act("answer", pid=p["id"], blocks=my_blocks(v, p)); n += 1
+            bl_ = my_blocks(v, p)
+            r_ = act("answer", pid=p["id"], blocks=bl_); n += 1
+            if "nur mit einer Kreatur blocken" in str(r_.get("error")):  # Mirri (Version 389)
+                act("answer", pid=p["id"], blocks=dict(list(bl_.items())[:1]))
         elif p.get("to") == me and p["kind"] == "choice":  # Auswahlfragen (Version 350): beide Antworten vorkommen lassen
             r = act("answer", pid=p["id"], w=random.randrange(len(p["opts"])))
             if r.get("error"):  # nicht bezahlbar: letzte Antwort („Nicht zahlen“)
@@ -1187,7 +1224,8 @@ def my_turn(v):
             if pws:  # besiegbaren Planeswalker des Computers angreifen (prüft den Angriff auf Planeswalker, Version 81)
                 act("attack", target=B, pw=pws[0]["id"], atk=atk)
             else:
-                act("attack", target=B, atk=atk)
+                if "darf nur eine Kreatur angreifen" in str(act("attack", target=B, atk=atk).get("error")):  # Mirri getappt
+                    act("attack", target=B, atk=[max(atk, key=lambda x: x["p"])])
             return True
     # Kampf verrechnen, wenn der Computer geblockt hat
     for p in v.get("prompts", []):

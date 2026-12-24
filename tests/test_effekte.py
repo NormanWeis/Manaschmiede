@@ -554,6 +554,43 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 390: Kontrollwechsel ist kein Betreten
+code, g = setup(["Swamp"] * 4)
+g["active"] = 1
+ch_ = mk_(g, 0, "Test Beisser 390", "Creature — Beast", "{2}{B}{B}", "When this creature enters, destroy target creature an opponent controls.", "bf", "2/2")
+zi_ = mk_(g, 0, "Test Ziel 390", "Creature — Beast", "{2}{B}{B}", "", "bf", "2/2")
+ch_["etb"] = zi_["etb"] = -5
+with M.OT_LOCK:
+    M.ot_ev_steal(g, 1, ch_, dict(ch_))
+    n_ = M.ot_bot_next(g, 1)
+ck(ch_["o"] == 1 and not (n_ and n_[0] == "botfx" and n_[1].get("kind") == "etb"), "Übernommene Kreatur löst nicht noch einmal beim Betreten aus", n_)
+g["seats"][1]["bot_todo"] = {"spell": "", "target": ch_["id"], "act": "destroy", "name": "Test Beisser 390"}
+with M.OT_LOCK:
+    n_ = M.ot_bot_next(g, 1)
+ck(not (n_ and n_[0] == "target"), "Ziel gehört inzwischen dem Computer: keine Zielansage", n_)
+mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "bf")
+pg_ = mk_(g, 1, "Preston Garvey, Minuteman", "Legendary Creature — Human Soldier", "{2}{R}{G}{W}", "", "bf", "4/4")
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, pg_, "Create a green Aura enchantment token named Settlement attached to up to one target land you control. It has enchant land and \"Enchanted land has '{T}: Add one mana of any color.'\"")
+se_ = next(g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"] == "Settlement")
+ck(M.ot_bot_mana(g, se_) == [] and (1, "WUBRG") in M.ot_bot_mana(g, g["cards"][se_["att"]]), "Settlement: nur das Land gibt Mana, nicht die Aura", M.ot_bot_mana(g, se_))
+a_ = mk_(g, 1, "Test Leer 390", "Creature — Bear", "{1}{U}", "", "bf", "2/2")
+b_ = mk_(g, 0, "Test Flug 390", "Creature — Bird", "{3}{U}", "Flying\nThis creature can't be countered by anything at all.", "bf", "9/9")
+for x in list(Z(g, "bf")):
+    if x != a_["id"]:
+        Z(g, "bf").remove(x)
+for x in list(g["seats"][0]["z"]["bf"]):
+    if x != b_["id"]:
+        g["seats"][0]["z"]["bf"].remove(x)
+ew1_, ew2_ = (mk_(g, 1, "Exchange of Words", "Enchantment", "{1}{U}{U}", "", "bf") for _ in range(2))
+with M.OT_LOCK:
+    for e_ in (ew1_, ew2_):
+        M.ot_bot_effect(g, 1, e_, "Choose two target creatures. For as long as this enchantment remains on the battlefield, exchange the text boxes of those creatures.")
+    n1_ = (a_["n"], b_["n"], M.ot_bot_has(g, b_, "Flying"))
+    M.ot_move(g, 1, ew1_, "bf", "gy"); M.ot_move(g, 1, ew2_, "bf", "gy")
+ck(n1_ == ("Test Leer 390 [Test Leer 390]", "Test Flug 390 [Test Flug 390]", True) and (a_["n"], b_["n"]) == ("Test Leer 390", "Test Flug 390") and "orig" not in b_, "Zweimal Exchange of Words: Texte zurückgetauscht, danach alles wie vorher", (n1_, a_, b_))
+
+
 # ---- Version 389: seltene Karten
 code, g = setup(["Forest"] * 6)
 g["active"] = 1
