@@ -1,0 +1,148 @@
+B:Suche nach Name oder Regeltext; deutsche Namen und Sonderdruck-Namen (z. B. „He-Man“) gehen auch. Unter <b>„⚙ Filter“</b> grenzt du ein, aktive Filter stehen als Knöpfe über dem Ergebnis und lassen sich dort einzeln entfernen.	Search by name or rules text; German names and special print names (e.g. “He-Man”) work too. Use <b>“⚙ Filters”</b> to narrow things down; active filters appear as buttons above the results and can be removed there one by one.
+B:<b>Karte:</b> Typ, Stichwort, Manawert, Stärke, Widerstand, Farbidentität und <b>Funktion</b> (z. B. Mana beschleunigen, Massenentfernung, Gegenzauber).	<b>Card:</b> type, keyword, mana value, power, toughness, color identity and <b>function</b> (e.g. ramp, board wipe, counterspell).
+B:<b>Edition und Druck:</b> Edition, <b>Quelle</b> (Secret Lair, Universes Beyond, Commander-Sets, The List, Promos …), Druckmerkmal (Foil, randlos, Retro-Rahmen, Erstdruck …), Seltenheit, Künstler und Jahr. Bild und Preis gehören dann zum gefundenen Druck.	<b>Set and printing:</b> set, <b>source</b> (Secret Lair, Universes Beyond, Commander sets, The List, promos …), print feature (foil, borderless, retro frame, first printing …), rarity, artist and year. Image and price then belong to the printing found.
+B:<b>Preis, Status und Sammlung:</b> Preisspanne, Game Changer, Bannliste, Reserved List und ob du die Karte schon besitzt.	<b>Price, status and collection:</b> price range, Game Changers, ban list, Reserved List and whether you already own the card.
+B:☰ und ▦ wechseln zwischen Liste und Bildern. Ein Klick auf die Karte öffnet die <b>Kartenseite</b> mit Regeltext, Regelhinweisen, allen Drucken und Knöpfen für Deck, Wunschliste und Sammlung.	☰ and ▦ switch between list and images. Clicking a card opens its <b>card page</b> with rules text, rulings, all printings and buttons for deck, wishlist and collection.
+Suchbefehle (für Geübte)	Search commands (for experienced users)
+Suchbefehle	Search commands
+B:Alle Filter gehen auch als Text im Suchfeld, ähnlich wie bei Scryfall: <code>t:creature id:wu mv&lt;=3 fn:draw</code>. Ein Minus davor heißt „nicht“, <code>OR</code> und Klammern verbinden Alternativen, Anführungszeichen halten Wörter zusammen, <code>!Name</code> sucht genau diese Karte.	All filters also work as text in the search field, similar to Scryfall: <code>t:creature id:wu mv&lt;=3 fn:draw</code>. A leading minus means “not”, <code>OR</code> and parentheses combine alternatives, quotation marks keep words together, <code>!name</code> finds exactly that card.
+B:<code>t:</code> Typ, <code>o:</code> Regeltext, <code>kw:</code> Stichwort, <code>c:</code> Farbe, <code>id:</code> Farbidentität, <code>mv</code> Manawert, <code>pow</code> Stärke, <code>tou</code> Widerstand, <code>m:</code> Manakosten	<code>t:</code> type, <code>o:</code> rules text, <code>kw:</code> keyword, <code>c:</code> color, <code>id:</code> color identity, <code>mv</code> mana value, <code>pow</code> power, <code>tou</code> toughness, <code>m:</code> mana cost
+B:<code>set:</code> Edition, <code>quelle:</code> z. B. sld, ub, precon, promo, <code>r:</code> Seltenheit, <code>a:</code> Künstler, <code>jahr</code>, <code>eur</code>, <code>cn:</code> Nummer	<code>set:</code> set, <code>source:</code> e.g. sld, ub, precon, promo, <code>r:</code> rarity, <code>a:</code> artist, <code>year</code>, <code>eur</code>, <code>cn:</code> number
+B:<code>is:</code> z. B. foil, borderless, showcase, retro, reprint, firstprint, commander, gc, reserved, partner; <code>fn:</code> Funktion, auch mit den Schlagwörtern des Scryfall-Taggers	<code>is:</code> e.g. foil, borderless, showcase, retro, reprint, firstprint, commander, gc, reserved, partner; <code>fn:</code> function, including the tags of the Scryfall tagger
+Name, Regeltext oder Suchbefehl	Name, rules text or search command
+Sortierung	Sort order
+Name A–Z	Name A–Z
+Manawert aufsteigend	Mana value ascending
+Manawert absteigend	Mana value descending
+zuletzt gedruckt	most recently printed
+neueste Karten	newest cards
+älteste Karten	oldest cards
+Als Liste	As list
+Als Bilder	As images
+⚙ Filter	⚙ Filters
+Karte	Card
+Kartentyp	Card type
+Stichwort	Keyword
+Funktion	Function
+Manawert	Mana value
+Stärke	Power
+Widerstand	Toughness
+Farbidentität	Color identity
+von	from
+bis	to
+egal	any
+z. B. Creature	e.g. Creature
+z. B. Flying	e.g. Flying
+Edition und Druck	Set and printing
+Edition	Set
+Name oder Kürzel	Name or code
+Quelle	Source
+Druckmerkmal	Print feature
+Seltenheit	Rarity
+gewöhnlich (Common)	Common
+ungewöhnlich (Uncommon)	Uncommon
+selten (Rare)	Rare
+sagenhaft (Mythic)	Mythic
+Künstler	Artist
+Jahr	Year
+Preis, Status und Sammlung	Price, status and collection
+Preis in €	Price in €
+Status	Status
+Reserved List (kein Nachdruck)	Reserved List (no reprints)
+Meine Sammlung	My collection
+besitze ich	I own it
+fehlt mir	I don't own it
+Commander-legal	Commander legal
+nicht Commander-legal	not Commander legal
+Filter zurücksetzen	Reset filters
+Filter entfernen	Remove filter
+Manawert ab	Mana value from
+Manawert bis	Mana value to
+Stärke ab	Power from
+Stärke bis	Power to
+Widerstand ab	Toughness from
+Widerstand bis	Toughness to
+Jahr ab	Year from
+Jahr bis	Year to
+Preis ab	Price from
+Preis bis	Price to
+in deiner Sammlung	in your collection
+1 Karte gefunden	1 card found
+Keine Karte passt zu diesen Filtern.	No card matches these filters.
+◀ vorige 100	◀ previous 100
+nächste 100 ▶	next 100 ▶
+Lade …	Loading …
+Weitere Karten mit dieser Funktion suchen	Search for more cards with this function
+➕ Ins Deck	➕ Add to deck
+✓ im Deck	✓ in deck
+⭐ Auf die Wunschliste	⭐ Add to wishlist
+✓ auf der Wunschliste	✓ on the wishlist
+📦 In die Sammlung	📦 Add to collection
+💶 Preise	💶 Prices
+Preis	Price
+🖼 Alle Drucke	🖼 All printings
+Editionen und Drucke	Sets and printings
+Weitere Karten	Other cards
+Die Daten zu Editionen und Quellen werden mit der nächsten Aktualisierung geladen.	Set and source data will be loaded with the next update.
+Universes Beyond (Marvel, Final Fantasy …)	Universes Beyond (Marvel, Final Fantasy …)
+Erweiterungen und Hauptsets	Expansions and core sets
+Commander-Sets	Commander sets
+in einem Commander-Precon enthalten	included in a Commander precon
+Masters-Sets (Commander Masters, Double Masters …)	Masters sets (Commander Masters, Double Masters …)
+Ergänzungssets (Modern Horizons, Conspiracy, Jumpstart …)	Supplemental sets (Modern Horizons, Conspiracy, Jumpstart …)
+Bonuskarten in Boostern (Special Guests, Masterpieces …)	Bonus cards in boosters (Special Guests, Masterpieces …)
+The List und Mystery Booster	The List and Mystery Booster
+Sonderboxen (From the Vault, Duel Decks, Signature Spellbook …)	Special boxes (From the Vault, Duel Decks, Signature Spellbook …)
+Einsteigerprodukte (Starter Kit, Beginner Box …)	Beginner products (Starter Kit, Beginner Box …)
+Promokarten (alle)	Promo cards (all)
+Prerelease-Promos	Prerelease promos
+Judge-Promos	Judge promos
+Laden-Promos (FNM, Game Day, Buy-a-Box …)	Store promos (FNM, Game Day, Buy-a-Box …)
+Scherz-Sets (Unfinity, Unstable …)	Un-sets (Unfinity, Unstable …)
+als Foil erhältlich	available in foil
+ohne Foil erhältlich	available in nonfoil
+Etched Foil	Etched foil
+randlos (Borderless)	Borderless
+Showcase-Rahmen	Showcase frame
+Vollbild (Full Art)	Full art
+alter Kartenrahmen (Retro)	Old frame (retro)
+ohne Regeltext (Textless)	Textless
+nummeriert (Serialized)	Serialized
+Erstdruck	First printing
+Nachdruck	Reprint
+Mana beschleunigen (Ramp)	Ramp
+Manasteine	Mana rocks
+Manakreaturen	Mana creatures
+Karten ziehen	Card draw
+Kartenvorteil (alles)	Card advantage (all)
+Karten suchen (Tutor)	Tutors
+Einzelentfernung	Spot removal
+Massenentfernung	Board wipes
+Gegenzauber	Counterspells
+Direktschaden	Burn
+Zurück auf die Hand	Bounce
+Hand angreifen	Hand disruption
+Aus dem Friedhof zurückholen	Recursion
+Kreaturen wiederbeleben	Reanimation
+Friedhöfe bekämpfen	Graveyard hate
+Bibliothek abwerfen (Mill)	Mill
+Opfermöglichkeit	Sacrifice outlets
+Spielsteine erzeugen	Token makers
++1/+1-Marken	+1/+1 counters
+Kreaturen verstärken	Creature pumps
+Schwer zu blocken machen	Evasion
+Eile geben	Give haste
+Eigene Karten schützen	Protect your cards
+Verlassen und zurückkehren (Flicker)	Flicker
+Kopieren	Copy effects
+Kontrolle übernehmen	Steal effects
+Leben gewinnen	Life gain
+Allen Gegnern schaden	Drain all opponents
+Allen helfen (Group Hug)	Group hug
+Gegner ausbremsen (Steuer)	Tax effects
+Zauber billiger machen	Cost reducers
+Enttappen	Untap effects
+Zusätzliche Länder	Extra lands
+Landung und Länderthemen	Landfall and land themes
+Kampftricks	Combat tricks
+Commander unterstützen	Commander support

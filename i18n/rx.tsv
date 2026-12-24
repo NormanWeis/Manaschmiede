@@ -1,3 +1,17 @@
+^([0-9-]+) aktiv$	$1 active
+^([0-9-]+) Karten gefunden$	$1 cards found
+^angezeigt: ([0-9-]+) bis ([0-9-]+)$	showing $1 to $2
+^EDHREC-Rang ([0-9-]+)$	EDHREC rank $1
+^1 Druck \(([0-9-]+)\)$	1 printing ($1)
+^([0-9-]+)× in deiner Sammlung$	$1× in your collection
+^📜 Regelhinweise \(([0-9-]+)\)$	📜 Rulings ($1)
+^🎁 In Commander-Precons \(([0-9-]+)\)$	🎁 In Commander precons ($1)
+^Keine Edition gefunden: (.+?)\.$	No set found: $1.
+^Unbekannte Funktion: (.+?)\.$	Unknown function: $1.
+^Unbekanntes Merkmal: (.+?)\.$	Unknown feature: $1.
+^Unbekannte Farbe: (.+?)\.$	Unknown color: $1.
+^Unbekannte Seltenheit: (.+?)\.$	Unknown rarity: $1.
+^Zahl erwartet: (.+?)\.$	Number expected: $1.
 ^(.+?): im Moment kein lohnendes Ziel, keine Wirkung\.$	$1: no worthwhile target right now, no effect.
 ^(.+?): (.+?) ist tödlich verletzt und stirbt vorher \(Regel 704\.3\)\.$	$1: $2 has lethal damage and dies first (rule 704.3).
 ^(.+?): (.+?) bekommt den Spielstein Illusion \((.+?)\)\.$	$1: $2 gets an Illusion token ($3).
