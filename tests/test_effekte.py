@@ -554,7 +554,7 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
-# ---- Version 392: Fahrzeuge, Raumschiffe, belebte Länder, Friedhofsfähigkeiten, Level
+# ---- Version 393: weitere Wirkungen aktivierter Fähigkeiten
 def akt391(name_, text_, typ_="Creature — Bear", laender_=6, bf_=(), gy_=(), phase_="main2", hand_=(), pt_="1/1", life_=40, foe_=()):
     code, g = setup(["Plains", "Island", "Swamp", "Mountain", "Forest", "Forest"][:laender_])
     g["active"], g["phase"] = 1, phase_
@@ -590,6 +590,72 @@ def nochmal392(g):
     return z_, [str(l[2]) for l in g["log"][a_:]]
 
 
+g, y, z_, L = akt391("Test Lähmer 393", "{1}, {T}: Tap target creature an opponent controls. Put a stun counter on it.", foe_=[("Test Riese 393", "Creature — Giant", "6/6")])
+f_ = next(g["cards"][x] for x in g["seats"][0]["z"]["bf"] if g["cards"][x]["n"] == "Test Riese 393")
+ck(z_ and not y.get("nountap") and f_.get("nountap"), "Betäubungsmarke auf dem getappten Ziel, nicht auf der Quelle", (z_, L))
+g, y, z_, L = akt391("Test Prophet 393", "{4}: Scry 1, then reveal the top card of your library. If it's a land card, put it onto the battlefield tapped. Otherwise, draw a card.")
+ck(z_ and (len(Z(g, "hand")) == 1 or any("getappt aufs Spielfeld" in l for l in L)), "Thrasios: Land aufs Spielfeld oder Karte ziehen", (z_, L))
+g, y, z_, L = akt391("Test Landschaft 393", "{T}: Add {C}.\n{2}, {T}, Sacrifice this land: Search your library for up to two basic land cards that share a land type, put them onto the battlefield tapped, then shuffle.", "Land", pt_="")
+neu_ = [l.split(" legt ")[1].split(" aus ")[0] for l in L if "getappt aufs Spielfeld" in l]
+ck(z_ and len(neu_) == 2 and neu_[0] == neu_[1], "Myriad Landscape: zwei Länder mit gemeinsamem Typ", (z_, L))
+g, y, z_, L = akt391("Test Baum 393", "Defender\n{T}: Exchange target opponent's life total with this creature's toughness.", "Creature — Plant", pt_="0/13")
+ck(z_ and g["seats"][0]["life"] == 13 and M.ot_bot_pt(g, y) == (0, 40), "Tree of Perdition: Leben gegen Widerstandskraft", (z_, L, y))
+g, y, z_, L = akt391("Test Stein 393", "{5}, {T}, Sacrifice this artifact: Destroy each nonland permanent without a fate counter on it, then remove all fate counters from all permanents.", "Artifact", pt_="", foe_=[("Test Riese 393", "Creature — Giant", "6/6"), ("Test Drache 393", "Creature — Dragon", "7/7")])
+bw_ = g["seats"][1].get("bot_wipe") or {}
+f_ = [g["cards"][x] for x in g["seats"][0]["z"]["bf"] if g["cards"][x]["n"] == "Test Riese 393"][0]
+ck(z_ and y["id"] in Z(g, "gy") and bw_.get("what") == ["nofate"] and M.ot_wipe_hit(f_, ["nofate"], g) and not M.ot_wipe_hit(dict(f_, nc={"fate": 1}), ["nofate"], g), "Oblivion Stone räumt den Tisch, wenn es sich lohnt", (z_, L, bw_))
+g, y, z_, L = akt391("Test Stein 393", "{5}, {T}, Sacrifice this artifact: Destroy each nonland permanent without a fate counter on it, then remove all fate counters from all permanents.", "Artifact", pt_="", bf_=[("Test Riese 393", "Creature — Giant", "6/6")])
+ck(not z_, "Oblivion Stone: nicht, wenn nur eigene Karten getroffen würden", z_)
+g, y, z_, L = akt391("Test Nichts 393", "", foe_=[("Test Fund 393", "Artifact", "")])
+k_ = mk_(g, 1, "Test Boseiju 393", "Legendary Land", "", "{T}: Add {G}.\nChannel — {1}{G}, Discard this card: Destroy target artifact, enchantment, or nonbasic land an opponent controls. That player may search their library for a land card with a basic land type, put it onto the battlefield, then shuffle. This ability costs {1} less to activate for each legendary creature you control.", "hand")
+z_, L = nochmal392(g)
+td_ = g["seats"][1].get("bot_todo") or {}
+ck(z_ and k_["id"] in Z(g, "gy") and td_.get("act") == "destroy" and "basic land type" in td_.get("note", "") and not any("Computer sucht" in l for l in L), "Boseiju: zerstören, der Beherrscher darf ein Land suchen", (z_, L, td_))
+g, y, z_, L = akt391("Test Nichts 393", "")
+k_ = mk_(g, 1, "Test Krallentor 393", "Land — Gate", "", "{T}: Add {C}.\n{4}: Put this card from your hand onto the battlefield.", "hand")
+z_, L = nochmal392(g)
+ck(z_ and k_["id"] in Z(g, "bf"), "Von der Hand aufs Spielfeld", (z_, L))
+g, y, z_, L = akt391("Test Nichts 393", "", foe_=[])
+k_ = mk_(g, 1, "Test Derevi 393", "Legendary Creature — Bird Wizard", "{G}{W}{U}", "Flying\n{1}{G}{W}{U}: Put Test Derevi 393 onto the battlefield from the command zone.", "cz", "2/3")
+z_, L = nochmal392(g)
+ck(z_ and k_["id"] in Z(g, "bf"), "Derevi: aus der Kommandozone aufs Spielfeld", (z_, L))
+g, y, z_, L = akt391("Test Felder 393", "{2}{R}, {T}: Create a token that's a copy of target creature card in your graveyard, except it's an artifact in addition to its other types. It gains haste. Sacrifice it at the beginning of the next end step.", gy_=["Test Koloss 393"], phase_="main1")
+ck(z_ and any(g["cards"][x]["tok"] and "Artifact" in g["cards"][x]["t"] and M.ot_bot_has(g, g["cards"][x], "Haste") for x in Z(g, "bf")), "Feldon: Kopie einer Kreaturenkarte im Friedhof", (z_, L))
+g, y, z_, L = akt391("Test Stab 393", "{4}, {T}: Target opponent exiles cards from the top of their library until they exile an instant or sorcery card. You may cast that card without paying its mana cost. Then put the exiled cards that weren't cast this way on the bottom of that library in a random order.", "Artifact", pt_="")
+ck(z_ and any("deckt" in l and "auf, zuletzt" in l for l in L) and not g["seats"][0]["z"]["ex"], "Chaos Wand: Karten des Gegners aufdecken, Rest unter die Bibliothek", (z_, L))
+g, y, z_, L = akt391("Test Buch 393", "{3}, {T}: Exile cards from the top of your library until you exile a nonland card. You may cast that card without paying its mana cost.", "Artifact", pt_="")
+ck(z_ and any("deckt" in l for l in L), "Sarevok's Tome: bis zur ersten Nichtland-Karte", (z_, L))
+g, y, z_, L = akt391("Test Nin 393", "{X}{U}{R}, {T}: Test Nin 393 deals X damage to target creature. That creature's controller draws X cards.", "Legendary Creature — Wizard", foe_=[("Test Riese 393", "Creature — Giant", "2/2")])
+ck(not any("Computer zieht" in l for l in L), "Nin: nicht der Computer zieht die Karten", (z_, L))
+g, y, z_, L = akt391("Test Boss 393", "{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.", "Creature — Goblin")
+ck(z_ and sum(g["cards"][x]["tok"] for x in Z(g, "bf")) == 1, "Krenko: X wird ausgezählt", (z_, L))
+g, y, z_, L = akt391("Test Brücke 393", "{T}: Add {G}.\n{G}, {T}: You may play the exiled card without paying its mana cost if creatures you control have total power 10 or greater.", "Land", pt_="", bf_=[("Test Riese 393", "Creature — Giant", "10/10")])
+ck(not z_, "Hideaway: ohne versteckte Karte nichts", z_)
+k_ = mk_(g, 1, "Test Schatz 393", "Creature — Beast", "{6}{G}", "", "ex", "7/7")
+k_["fd"], k_["hid"] = True, y["id"]
+z_, L = nochmal392(g)
+ck(z_ and k_["id"] in Z(g, "bf") and not k_["fd"], "Mosswort Bridge: versteckte Karte ins Spiel bei Gesamtstärke 10", (z_, L))
+g, y, z_, L = akt391("Test Bottich 393", "{3}, {T}: Create a token that's a copy of a card exiled with this artifact. It gains haste. Exile it at the beginning of the next end step.", "Artifact", pt_="")
+ck(not z_, "Mimic Vat: leer keine Kopie", z_)
+k_ = mk_(g, 1, "Test Schatz 393", "Creature — Beast", "{6}{G}", "", "ex", "7/7")
+M.ot_ev_link(g, y, [k_["id"]], False)
+z_, L = nochmal392(g)
+ck(z_ and any(g["cards"][x]["tok"] and g["cards"][x]["n"].startswith("Test Schatz") for x in Z(g, "bf")), "Mimic Vat: Kopie der Karte im Exil", (z_, L))
+g, y, z_, L = akt391("Test Karte 393", "{1}, {T}: Scry 1. Put a landmark counter on this artifact. Then if there are three or more landmark counters on it, remove those counters, transform this artifact, and create three Treasure tokens.", "Artifact", pt_="")
+ck(z_ and (y.get("nc") or {}).get("landmark") == 1, "Treasure Map: Landmark-Marke", (z_, L))
+g, y, z_, L = akt391("Test Tor 393", "{1}: This land becomes a 2/2 creature with all creature types until end of turn. It's still a land.", "Land", pt_="", phase_="main1", foe_=[])
+ck(z_ and "Creature" in y["t"] and M.ot_bot_pt(g, y) == (2, 2), "Mutavault: 2/2 Kreatur ohne genannten Typ", (z_, L, y["t"]))
+g, y, z_, L = akt391("Test Lonis 393", "{T}: Target opponent reveals the top three cards of their library. You may put a nonland permanent card with mana value 3 or less from among them onto the battlefield under your control. That player puts the rest on the bottom of their library in a random order.")
+ck(z_ and any("Mensch deckt 3 Karten auf" in l for l in L) and not g["seats"][0]["z"]["ex"], "Lonis: Karten des Gegners aufdecken", (z_, L))
+g, y, z_, L = akt391("Test Geralf 393", "{2}{U}, {T}: Each player mills three cards. Exile up to two creature cards put into graveyards this way. Create an X/X blue Zombie creature token, where X is the total power of the cards exiled this way.")
+ck(z_ and sum("Friedhof (noch" in l or "legt 3 Karten" in l for l in L) >= 2, "Stitcher Geralf: alle legen drei Karten ab", (z_, L))
+g, y, z_, L = akt391("Test Tasigur 393", "{2}{G/U}{G/U}: Mill two cards, then return a nonland card of an opponent's choice from your graveyard to your hand.", gy_=["Test Koloss 393"])
+ck(z_ and any("nonland card of an opponent's choice" in l for l in L) and not any("Gegner wählt" in l for l in L), "Im Protokoll steht der Kartentext, nicht die Kurzform", (z_, L))
+g, y, z_, L = akt391("Test Opferer 393", "Sacrifice a creature: Draw cards equal to the sacrificed creature's power, then discard three cards.", "Enchantment", pt_="", bf_=[("Test Riese 393", "Creature — Giant", "4/4")])
+ck(not z_, "Greater Good: kein Opfer für eine einzige Karte", (z_, L))
+
+
+# ---- Version 392: Fahrzeuge, Raumschiffe, belebte Länder, Friedhofsfähigkeiten, Level
 g, y, z_, L = akt391("Test Wagen 392", "Trample\nWhenever this Vehicle becomes crewed, you gain 2 life.\nCrew 2", "Artifact — Vehicle", 0, bf_=[("Test Fahrer 392", "Creature — Human", "1/3"), ("Test Pilot 392", "Creature — Human", "1/2"), ("Test Riese 392", "Creature — Giant", "6/6")], phase_="main1", pt_="5/5")
 ck(z_ and "Creature" in y["t"] and not y["tap"] and sum(g["cards"][x]["tap"] for x in Z(g, "bf")) == 2 and g["seats"][1]["life"] == 42, "Crew: zwei schwache Kreaturen bemannen das Fahrzeug, Auslöser läuft", (z_, L, y))
 ck(M.ot_bot_pt(g, y) == (5, 5) and any(q["id"] == y["id"] for q in M.ot_bot_attackers(g, 1)), "Bemanntes Fahrzeug kann angreifen")

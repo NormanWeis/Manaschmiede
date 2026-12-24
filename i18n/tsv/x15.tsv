@@ -4,3 +4,6 @@ B:<b>Wertung:</b> Die Zahl zeigt, wie stark ein Spieler oder ein Deck in deiner 
 Quote	Win %
 Mirri, Weatherlight Duelist ist getappt: Diesen Spieler darf nur eine Kreatur angreifen.	Mirri, Weatherlight Duelist is tapped: only one creature can attack this player.
 Mirri, Weatherlight Duelist greift an: Du darfst nur mit einer Kreatur blocken.	Mirri, Weatherlight Duelist is attacking: you can block with only one creature.
+bleibende Karten außer Ländern ohne Fate-Marke	nonland permanents without a fate counter
+bleibende Karten mit Doom-Marke	permanents with a doom counter
+bleibende Karten außer Artefakten und Ländern	permanents except artifacts and lands

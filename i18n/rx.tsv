@@ -1,3 +1,31 @@
+^(.+?): Leben von (.+?) und Widerstandskraft werden getauscht – (.+?) hat ([0-9-]+) Leben, (.+?) ist (.+?)/(.+?) \(Regel 701\.12g\)\.$	$1: the life total of $2 and toughness are exchanged – $3 is at $4 life, $5 is $6/$7 (rule 701.12g).
+^(.+?): (.+?) deckt ([0-9-]+) Karte auf, zuletzt nichts Passendes\.$	$1: $2 reveals $3 card, nothing suitable.
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf, zuletzt nichts Passendes\.$	$1: $2 reveals $3 cards, nothing suitable.
+^(.+?): (.+?) deckt ([0-9-]+) Karte auf, zuletzt (.+?)\.$	$1: $2 reveals $3 card, the last one $4.
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf, zuletzt (.+?)\.$	$1: $2 reveals $3 cards, the last one $4.
+^(.+?): (.+?) wird nicht gewirkt\.$	$1: $2 isn't cast.
+^(.+?): (.+?) legt die Karte aus der Kommandozone aufs Spielfeld\.$	$1: $2 puts the card from the command zone onto the battlefield.
+^(.+?): (.+?) legt die Karte von der Hand aufs Spielfeld\.$	$1: $2 puts the card from their hand onto the battlefield.
+^(.+?): ([0-9-]+) Landmark-Marke\.$	$1: $2 landmark counter.
+^(.+?): ([0-9-]+) Landmark-Marken\.$	$1: $2 landmark counters.
+^(.+?): Der nächste passende Zauber von (.+?) hat in diesem Zug Cascade\.$	$1: The next matching spell $2 casts this turn has cascade.
+^(.+?): (.+?) bekommt (.+?) aus dem Friedhof auf die Hand \(vom Gegner gewählt\)\.$	$1: $2 returns $3 from the graveyard to their hand (chosen by an opponent).
+^(.+?): (.+?) aus dem Friedhof von (.+?) ins Exil gelegt\.$	$1: $2 exiled from the graveyard of $3.
+^(.+?): (.+?) bleibt im Exil\.$	$1: $2 stays in exile.
+^(.+?): (.+?) legt (.+?) von der Hand ins Exil\.$	$1: $2 exiles $3 from their hand.
+^(.+?) kommt aus dem Friedhof oben auf die Bibliothek\.$	$1 goes from the graveyard to the top of the library.
+^(.+?): (.+?) bringt (.+?) aus dem Exil ins Spiel\.$	$1: $2 puts $3 from exile onto the battlefield.
+^(.+?): (.+?) bringt (.+?) aus dem Friedhof ins Spiel\.$	$1: $2 puts $3 from the graveyard onto the battlefield.
+^(.+?): (.+?) verdoppelt die eigenen Kreaturenspielsteine \(([0-9-]+)\)\.$	$1: $2 doubles their creature tokens ($3).
+^(.+?): gewählte Farbe (.+?); oberste Karte der Bibliothek von (.+?) ins Exil: (.+?)\.$	$1: chosen color $2; top card of $3's library exiled: $4.
+^(.+?): gewählte Farbe (.+?); oberste Karten der Bibliothek von (.+?) ins Exil: (.+?)\.$	$1: chosen color $2; top cards of $3's library exiled: $4.
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf und bringt ins Spiel: nichts\.$	$1: $2 reveals $3 cards and puts nothing onto the battlefield.
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf und bringt ins Spiel: (.+?)\.$	$1: $2 reveals $3 cards and puts onto the battlefield: $4.
+^(.+?): (.+?) würfelt (.+?)\.$	$1: $2 rolls $3.
+^(.+?): (.+?) deckt ([0-9-]+) Karte auf: (.+?)\.$	$1: $2 reveals $3 card: $4.
+^(.+?): (.+?) deckt ([0-9-]+) Karten auf: (.+?)\.$	$1: $2 reveals $3 cards: $4.
+^(.+?): (.+?) bringt (.+?) ins Spiel\.$	$1: $2 puts $3 onto the battlefield.
+^bleibende Karten außer Ländern mit Manawert ([0-9-]+)$	nonland permanents with mana value $1
 ^(.+?) hat ([0-9-]+) Charge-Marken und ist jetzt eine Kreatur \(Regel 702\.184b\)\.$	$1 has $2 charge counters and is now a creature (rule 702.184b).
 ^(.+?) legt (.+?) an (.+?) an \(Reconfigure (.+?), Regel 702\.151\)(.+?)\.$	$1 attaches $2 to $3 (Reconfigure $4, rule 702.151)$5.
 ^(.+?) tappt (.+?) für Station: (.+?) bekommt ([0-9-]+) Charge-Marken, jetzt ([0-9-]+) \(Regel 702\.184\)\.$	$1 taps $2 for Station: $3 gets $4 charge counters, now $5 (rule 702.184).
