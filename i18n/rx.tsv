@@ -1,3 +1,35 @@
+^(.+?): Der nächste Spontanzauber oder die nächste Hexerei von (.+?) hat in diesem Zug Storm\.$	$1: The next instant or sorcery spell $2 casts this turn has storm.
+^(.+?): (.+?) im Friedhof hat bis Zugende Escape \(Manakosten und zwei andere Karten ins Exil\)\.$	$1: $2 in the graveyard has escape until end of turn (mana cost plus exile two other cards).
+^(.+?) kehrt auf die Hand zurück\.$	$1 returns to its owner's hand.
+^(.+?): (.+?) und (.+?) tauschen ihre Textfelder\.$	$1: $2 and $3 exchange their text boxes.
+^(.+?) hat wieder den ursprünglichen Kartentext\.$	$1 has its original card text again.
+^(.+?) kehrt als Aura zurück und verzaubert (.+?)\.$	$1 returns as an Aura and enchants $2.
+^(.+?): (.+?) ist nur noch ein farbloses Land, solange die Aura hängt\.$	$1: $2 is just a colorless land for as long as the Aura is attached.
+^(.+?): Münzwurf für (.+?) – verloren, der nächste Kampfschaden wird verhindert\.$	$1: Coin flip for $2 – lost, the next combat damage is prevented.
+^(.+?): Münzwurf für (.+?) – gewonnen, der nächste Kampfschaden ist doppelt\.$	$1: Coin flip for $2 – won, the next combat damage is doubled.
+^(.+?) fügt jedem Gegner ([0-9-]+) Schaden zu \(Unterschied der Manawerte\)\.$	$1 deals $2 damage to each opponent (difference of the mana values).
+^(.+?): (.+?) geht ins Exil, dazu ([0-9-]+) Karte der Bibliothek bis zum Ende\.$	$1: $2 is exiled, along with $3 card of the library to its end.
+^(.+?): (.+?) geht ins Exil, dazu ([0-9-]+) Karten der Bibliothek bis zum Ende\.$	$1: $2 is exiled, along with $3 cards of the library to its end.
+^(.+?): (.+?) geht ins Exil, dazu ([0-9-]+) Karte der Bibliothek bis (.+?)\.$	$1: $2 is exiled, along with $3 card of the library up to $4.
+^(.+?): (.+?) geht ins Exil, dazu ([0-9-]+) Karten der Bibliothek bis (.+?)\.$	$1: $2 is exiled, along with $3 cards of the library up to $4.
+^(.+?) ist Monarch: Der Schaden kostet kein Leben \(Archon of Coronation\)\.$	$1 is the monarch: the damage costs no life (Archon of Coronation).
+^(.+?): (.+?) erzeugt den Aura-Spielstein Settlement an (.+?) \(Mana jeder Farbe\)\.$	$1: $2 creates the Aura token Settlement attached to $3 (mana of any color).
+^(.+?): Spontanzauber und Hexereien von (.+?) kosten in diesem Zug (.+?) weniger\.$	$1: Instant and sorcery spells $2 casts this turn cost $3 less.
+^(.+?): X = ([0-9-]+), kommt mit ([0-9-]+) \+1/\+1-Marken\.$	$1: X = $2, enters with $3 +1/+1 counters.
+^(.+?): (.+?) zieht eine Karte und wirft (.+?) ab, dafür kommt ein Human Soldier 1/1 \(Recruit\)\.$	$1: $2 draws a card and discards $3, creating a 1/1 Human Soldier (recruit).
+^(.+?): (.+?) zieht eine Karte und wirft (.+?) ab \(Recruit\)\.$	$1: $2 draws a card and discards $3 (recruit).
+^(.+?): (.+?) assimiliert (.+?) von (.+?) \(\+1/\+1-Marke, Borg-Artefaktkreatur\)\.$	$1: $2 assimilates $3 controlled by $4 (+1/+1 counter, Borg artifact creature).
+^(.+?): (.+?) geht ins Exil und kehrt zu (.+?) zurück\.$	$1: $2 is exiled and returns to $3.
+^(.+?) geht verdeckt ins Exil und ist vorhergesagt \(Foretell, Regel 702\.143\)\.$	$1 is exiled face down and is foretold (foretell, rule 702.143).
+^(.+?) ist bis Zugende keine Kreatur\.$	$1 isn't a creature until end of turn.
+^(.+?): Zauber aus der Hand von (.+?) haben in diesem Zug Cascade\.$	$1: Spells $2 casts from their hand this turn have cascade.
+^(.+?): (.+?) hat Schutz vor (.+?) bis Zugende\.$	$1: $2 has protection from $3 until end of turn.
+^(.+?): Jeder Gegner darf in diesem Kampf nur mit einer Kreatur blocken\.$	$1: Each opponent can block with only one creature this combat.
+^(.+?): (.+?) erhält -1/-1 bis Zugende \(Flanking, Regel 702\.25a\)\.$	$1: $2 gets -1/-1 until end of turn (flanking, rule 702.25a).
+^(.+?): (.+?) wird in die Bibliothek von (.+?) gemischt\.$	$1: $2 is shuffled into $3's library.
+^(.+?): (.+?) bringt ([0-9-]+) verdeckte Karten aus der Bibliothek von (.+?) als 2/2 Cyberman ins Spiel\.$	$1: $2 puts $3 face-down cards from $4's library onto the battlefield as 2/2 Cybermen.
+^(.+?): (.+?) tappt (.+?) und übernimmt (.+?) von (.+?)\.$	$1: $2 taps $3 and gains control of $4 from $5.
+^(.+?): (.+?) zahlt ([0-9-]+)× (.+?) und kopiert (.+?) \(Replicate, Regel 702\.56a\)\.$	$1: $2 pays $3× $4 and copies $5 (replicate, rule 702.56a).
 ^(.+?): (.+?) bekommt (.+?) bis Zugende\. \(([0-9-]+)×\)$	$1: $2 gets $3 until end of turn. ($4×)
 ^(.+?): (.+?) erhält (.+?) bis Zugende\. \(([0-9-]+)×\)$	$1: $2 gains $3 until end of turn. ($4×)
 ^(.+?): (.+?) schickt ([0-9-]+) eigene Kreaturen ins Exil\.$	$1: $2 exiles $3 of their own creatures.

@@ -554,6 +554,250 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 389: seltene Karten
+code, g = setup(["Forest"] * 6)
+g["active"] = 1
+P1 = lambda: [l_[2] for l_ in g["log"][-8:]]
+ge_ = mk_(g, 0, "Test Riese 389", "Legendary Creature — Giant", "{5}{R}{R}", "Flying", "bf", "7/7"); ge_["cnt"] = 1
+im_ = mk_(g, 1, "Imprisoned in the Moon", "Enchantment — Aura", "{2}{U}", "Enchant creature, land, or planeswalker\nEnchanted permanent is a colorless land with \"{T}: Add {C}\" and loses all other card types and abilities.", "bf")
+with M.OT_LOCK:
+    ck(M.ot_bot_aura_target(g, 1, im_, g["botx"][im_["n"]]["text"]) == ge_["id"], "Imprisoned in the Moon: Ziel ist die gefährlichste fremde Karte")
+    im_["att"] = ge_["id"]; M.ot_aura_an(g, im_)
+ck(ge_["t"] == "Legendary Land" and M.ot_bot_mana(g, ge_) == [(1, "C")] and not M.ot_bot_has(g, ge_, "Flying"), "Imprisoned in the Moon: nur noch ein farbloses Land", (ge_, M.ot_bot_mana(g, ge_)))
+with M.OT_LOCK:
+    M.ot_move(g, 1, im_, "bf", "gy")
+ck(ge_["n"] == "Test Riese 389" and "Creature" in ge_["t"] and M.ot_bot_pt(g, ge_) == (8, 8) and "orig" not in ge_, "Imprisoned in the Moon weg: Karte ist wieder sie selbst", ge_)
+so_ = mk_(g, 1, "Song of the Dryads", "Enchantment — Aura", "{2}{G}", "Enchant permanent\nEnchanted permanent is a colorless Forest land.", "bf")
+with M.OT_LOCK:
+    so_["att"] = ge_["id"]; M.ot_aura_an(g, so_)
+ck(ge_["t"] == "Legendary Land — Forest" and M.ot_bot_mana(g, ge_) == [(1, "G")], "Song of the Dryads: farbloser Wald", (ge_["t"], M.ot_bot_mana(g, ge_)))
+with M.OT_LOCK:
+    M.ot_move(g, 0, ge_, "bf", "gy")
+ck(ge_["n"] == "Test Riese 389" and "Creature" in ge_["t"], "Song of the Dryads: im Friedhof wieder eine Kreaturenkarte", ge_)
+
+# Harold and Bob, Settlement
+hb_ = mk_(g, 1, "Harold and Bob, First Numens", "Legendary Creature — Treefolk Mutant", "{2}{G}", "Reach, vigilance\nWhen Harold and Bob dies, if it was a creature, return it to the battlefield. It's an Aura enchantment with enchant Forest you control and \"Enchanted Forest has '{T}: Add three mana of any one color. You get two rad counters.'\" Harold and Bob loses all other abilities.", "bf", "2/3")
+with M.OT_LOCK:
+    M.ot_move(g, 1, hb_, "bf", "gy"); M.ot_ev_flush(g)
+wa_ = g["cards"].get(hb_.get("att"))
+ck(hb_["id"] in Z(g, "bf") and "Aura" in hb_["t"] and wa_ and (3, "WUBRG") in M.ot_bot_mana(g, wa_), "Harold and Bob: kehrt als Aura zurück, Wald gibt drei Mana", (hb_, P1()))
+with M.OT_LOCK:
+    M.ot_move(g, 1, hb_, "bf", "gy"); M.ot_ev_flush(g)
+ck(hb_["id"] in Z(g, "gy") and hb_["n"] == "Harold and Bob, First Numens" and (3, "WUBRG") not in M.ot_bot_mana(g, wa_), "Harold and Bob: als Aura kommt er nicht noch einmal wieder", hb_)
+pg_ = mk_(g, 1, "Preston Garvey, Minuteman", "Legendary Creature — Human Soldier", "{2}{R}{G}{W}", "", "bf", "4/4")
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, pg_, "Create a green Aura enchantment token named Settlement attached to up to one target land you control. It has enchant land and \"Enchanted land has '{T}: Add one mana of any color.'\"")
+ck(any(g["cards"][x]["n"] == "Settlement" and g["cards"][x].get("att") for x in Z(g, "bf")) and any((1, "WUBRG") in M.ot_bot_mana(g, g["cards"][x]) for x in Z(g, "bf")), "Preston Garvey: Settlement gibt Mana jeder Farbe", P1())
+
+# Exchange of Words
+code, g = setup(["Island"] * 4)
+g["active"] = 1
+a_ = mk_(g, 1, "Test Leer 389", "Creature — Bear", "{1}{U}", "", "bf", "2/2")
+b_ = mk_(g, 0, "Test Text 389", "Creature — Bird", "{3}{U}", "Flying\nWhenever this creature attacks, draw a card.", "bf", "3/3")
+ew_ = mk_(g, 1, "Exchange of Words", "Enchantment", "{1}{U}{U}", "", "bf")
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, ew_, "Choose two target creatures. For as long as this enchantment remains on the battlefield, exchange the text boxes of those creatures.")
+ck(M.ot_bot_has(g, a_, "Flying") and not M.ot_bot_has(g, b_, "Flying") and M.ot_bot_pt(g, a_) == (2, 2), "Exchange of Words: Textfelder getauscht", (a_["n"], b_["n"], P1()))
+with M.OT_LOCK:
+    M.ot_move(g, 1, ew_, "bf", "gy")
+ck(M.ot_bot_has(g, b_, "Flying") and not M.ot_bot_has(g, a_, "Flying") and a_["n"] == "Test Leer 389", "Exchange of Words weg: alles wie vorher", (a_, b_))
+
+# Merker für Zauber: Yidris, Crackling Spellslinger, Soprano
+yi_ = mk_(g, 1, "Yidris, Maelstrom Wielder", "Legendary Creature — Ogre Wizard", "{U}{B}{R}{G}", "", "bf", "5/4")
+cs_ = mk_(g, 1, "Crackling Spellslinger", "Creature — Human Wizard", "{3}{R}{R}", "", "bf", "3/3"); cs_["wz"] = "hand"
+sb_ = mk_(g, 1, "Spellbinding Soprano", "Creature — Human Bard", "{1}{R}", "", "bf", "2/1")
+zz_ = mk_(g, 1, "Test Zug 389", "Sorcery", "{5}{U}", "Draw a card.", "hand")
+mk_(g, 1, "Test Klein 389", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, yi_, "As you cast spells from your hand this turn, they gain cascade.")
+    M.ot_bot_effect(g, 1, cs_, "If you cast it, the next instant or sorcery spell you cast this turn has storm.")
+    M.ot_bot_effect(g, 1, sb_, "Instant and sorcery spells you cast this turn cost {1} less to cast.")
+    ck(M.ot_cost_less(g, 1, zz_) == 1, "Spellbinding Soprano: Hexerei {1} billiger", M.ot_cost_less(g, 1, zz_))
+    M.ot_spell_cast(g); M.ot_spell_cast(g); M.ot_spell_cast(g)
+    M.ot_cast_kw(g, 1, zz_, "hand", "Draw a card.")
+ck(zz_.get("storm") == 2 and any(g["cards"][x]["n"] == "Test Klein 389" for x in Z(g, "bf")), "Yidris und Crackling Spellslinger: Cascade und Storm", (zz_, P1()))
+with M.OT_LOCK:
+    zz_.pop("storm"); g["seats"][1]["handkask"] = -1; M.ot_cast_kw(g, 1, zz_, "hand", "Draw a card.")
+ck("storm" not in zz_, "Crackling Spellslinger: nur der nächste Zauber hat Storm", zz_)
+
+# Hugh
+code, g = setup(["Island"] * 7)
+g["active"] = 1
+hu_ = mk_(g, 1, "Hugh, First of Many", "Legendary Artifact Creature — Borg", "{1}{W}{U}{B}", "Artifact spells you cast have replicate {2}{U}. (Whenever you cast an artifact spell, copy it for each time you paid its replicate cost. Each copy becomes a token.)", "bf", "3/3")
+ar_ = mk_(g, 1, "Test Ding 389", "Artifact Creature — Golem", "{3}", "", "hand", "3/3")
+with M.OT_LOCK:
+    ck(M.ot_bot_triggers(g, hu_)[1] == [], "Hugh: keine Meldung mehr", M.ot_bot_triggers(g, hu_))
+    M.ot_cast_kw(g, 1, ar_, "hand", "")
+ck(sum(1 for x in Z(g, "bf") if g["cards"][x]["n"] == "Test Ding 389") == 2, "Hugh: zweimal Replicate mit sechs Mana", P1())
+
+# Diabolic Servitude
+code, g = setup(["Swamp"] * 4)
+g["active"] = 1
+DS_ = "When this enchantment enters, return target creature card from your graveyard to the battlefield.\nWhen the creature put onto the battlefield with this enchantment dies, exile it and return this enchantment to its owner's hand.\nWhen this enchantment leaves the battlefield, exile the creature put onto the battlefield with this enchantment."
+ds_ = mk_(g, 1, "Diabolic Servitude", "Enchantment", "{3}{B}", DS_, "bf")
+g1_ = mk_(g, 1, "Test Zombie 389", "Creature — Zombie", "{4}{B}", "", "gy", "5/5")
+with M.OT_LOCK:
+    ck(M.ot_bot_triggers(g, ds_)[1] == [], "Diabolic Servitude: keine Meldung", M.ot_bot_triggers(g, ds_))
+    M.ot_bot_effect(g, 1, ds_, M.ot_bot_triggers(g, ds_)[0][0])
+    ck(g1_["id"] in Z(g, "bf"), "Diabolic Servitude: Kreatur zurück", P1())
+    M.ot_ev_flush(g); M.ot_move(g, 1, g1_, "bf", "gy"); M.ot_ev_flush(g)
+ck(g1_["id"] in Z(g, "ex") and ds_["id"] in Z(g, "hand"), "Diabolic Servitude: Kreatur stirbt, Exil und Verzauberung auf die Hand", P1())
+g2_ = mk_(g, 1, "Test Ghul 389", "Creature — Zombie", "{4}{B}", "", "gy", "5/5")
+with M.OT_LOCK:
+    M.ot_move(g, 1, ds_, "hand", "bf"); M.ot_ev_flush(g)
+    M.ot_bot_effect(g, 1, ds_, M.ot_bot_triggers(g, ds_)[0][0]); M.ot_ev_flush(g)
+    M.ot_move(g, 1, ds_, "bf", "gy"); M.ot_ev_flush(g)
+ck(g2_["id"] in Z(g, "ex") and ds_["id"] in Z(g, "gy"), "Diabolic Servitude geht: Kreatur ins Exil", P1())
+
+# Nihiloor, Best of Both Worlds, Cybership, Foretold Soldier, Weeping Angel
+code, g = setup(["Island"] * 4)
+g["active"] = 1
+gr_ = mk_(g, 1, "Test Gross 389", "Creature — Giant", "{4}{U}", "", "bf", "4/4")
+op_ = mk_(g, 0, "Test Beute 389", "Creature — Elf", "{3}{G}", "", "bf", "3/3")
+o2_ = mk_(g, 0, "Test Zu Stark 389", "Creature — Wurm", "{6}{G}", "", "bf", "9/9")
+nh_ = mk_(g, 1, "Nihiloor", "Legendary Creature — Horror", "{2}{W}{U}{B}", "", "bf", "3/5")
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, nh_, "For each opponent, tap up to one untapped creature you control. When you do, gain control of target creature that player controls with power less than or equal to the tapped creature's power for as long as you control Nihiloor.")
+ck(op_["o"] == 1 and o2_["o"] == 0 and nh_["tap"] and not gr_["tap"], "Nihiloor: übernimmt mit der kleinsten passenden Kreatur", P1())
+with M.OT_LOCK:
+    M.ot_move(g, 1, nh_, "bf", "gy")
+ck(op_["o"] == 0, "Nihiloor weg: Kreatur geht zurück", P1())
+bb_ = mk_(g, 1, "The Best of Both Worlds", "Enchantment — Saga", "{4}{W}{U}", "", "bf")
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, bb_, "Assimilate target nonartifact creature an opponent controls.")
+ck(o2_["o"] == 1 and o2_["cnt"] == 1 and o2_["t"] == "Artifact Creature — Borg", "Best of Both Worlds I: assimiliert", (o2_, P1()))
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, bb_, "Exile the Borg assimilated with this Saga, then return it to the battlefield under its owner's control.")
+ck(o2_["id"] in g["seats"][0]["z"]["bf"] and o2_["t"] == "Creature — Wurm" and o2_["cnt"] == 0, "Best of Both Worlds III: zurück zum Besitzer", (o2_, P1()))
+cy_ = mk_(g, 1, "Cybership", "Artifact — Vehicle", "{6}", "", "bf", "4/4")
+for i_ in range(3):
+    mk_(g, 0, f"Test Lib 389 {i_}", "Sorcery", "{9}", "", "lib")
+n_ = len(g["seats"][0]["z"]["lib"])
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, cy_, "Put the top two cards of that player's library onto the battlefield face down under your control. They're 2/2 Cyberman artifact creatures.", {"player": 0, "it": cy_})
+vd_ = [g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["fd"]]
+ck(len(vd_) == 2 and all(M.ot_bot_pt(g, y) == (2, 2) and y["own"] == 0 for y in vd_) and len(g["seats"][0]["z"]["lib"]) == n_ - 2, "Cybership: zwei verdeckte 2/2", P1())
+fs_ = mk_(g, 1, "The Foretold Soldier", "Creature — Alien Zombie Soldier", "{2}{G}{G}", "Foretell {1}{G}", "bf", "6/6")
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, fs_, "Exile it face down. It becomes foretold.")
+ck(fs_["id"] in Z(g, "ex") and fs_["foretold"] == g["tn"] and fs_["fd"], "The Foretold Soldier: verdeckt vorhergesagt", fs_)
+WA_ = "Flash\nFirst strike, vigilance\nWhenever an opponent casts a creature spell, this creature isn't a creature until end of turn.\nIf this creature would deal combat damage to a creature, prevent that damage and that creature's owner shuffles it into their library."
+we_ = mk_(g, 1, "Weeping Angel", "Artifact Creature — Alien Angel", "{1}{U}{B}", WA_, "bf", "2/2")
+bl_ = mk_(g, 0, "Test Block 389", "Creature — Wall", "{3}", "", "bf", "0/9")
+with M.OT_LOCK:
+    pa_ = M.ot_prompt(g, kind="attack", **{"from": 1}, to=0, atk=[{"id": we_["id"], "n": we_["n"], "p": 2, "cmd": False}], total=2, pw=None, pwn=None)
+    pa_["pairs"], pa_["blocked"] = {we_["id"]: bl_["id"]}, [we_["id"]]
+    M.ot_combat(g, pa_, {}, None)
+ck(bl_["id"] in g["seats"][0]["z"]["lib"], "Weeping Angel: Blocker wird in die Bibliothek gemischt", P1())
+el_ = mk_(g, 0, "Test Elf 389", "Creature — Elf", "{G}", "", "hand", "1/1")
+with M.OT_LOCK:
+    ck(M.ot_bot_triggers(g, we_)[1] == [], "Weeping Angel: keine Meldung", M.ot_bot_triggers(g, we_))
+    M.ot_ev_flush(g); M.ot_move(g, 0, el_, "hand", "st"); M.ot_cast_triggers(g, 0, el_); M.ot_ev_flush(g)
+ck("Creature" not in we_["t"], "Weeping Angel: bis Zugende keine Kreatur", (we_["t"], P1()))
+
+# Shredder, Mirri, Archon, Sidar, Impulsive Maneuvers
+sh_ = mk_(g, 1, "Shredder, Shadow Master", "Legendary Creature — Human Ninja", "{3}{B}{B}", "Whenever Shredder attacks a player, for each other opponent, create a token that's a copy of Shredder tapped and attacking that player, except it isn't legendary. Sacrifice those tokens at end of combat.", "bf", "4/4")
+with M.OT_LOCK:
+    ck(M.ot_bot_triggers(g, sh_)[1] == [] and M.ot_fx_known(g, 1, sh_, "schattenkopien."), "Shredder: Auslöser bekannt", M.ot_bot_triggers(g, sh_))
+mi_ = mk_(g, 0, "Mirri, Weatherlight Duelist", "Legendary Creature — Cat Warrior", "{1}{G}{W}", "First strike\nWhenever Mirri attacks, each opponent can't block with more than one creature this combat.\nAs long as Mirri is tapped, no more than one creature can attack you each combat.", "bf", "3/2")
+ck(not M.ot_ein_angreifer(g, 0), "Mirri ungetappt: freier Angriff")
+mi_["tap"] = True
+with M.OT_LOCK:
+    g["seats"][1]["bot_atk"] = None
+    for c_ in (gr_, sh_):
+        c_["tap"] = False; c_["etb"] = g["tn"] - 1
+    at_ = M.ot_bot_attack(g, 1, [0])
+ck(M.ot_ein_angreifer(g, 0) and (at_ is None or len(at_[1]["atk"]) == 1), "Mirri getappt: höchstens ein Angreifer", at_)
+ar_ = mk_(g, 0, "Archon of Coronation", "Creature — Archon", "{4}{W}{W}", "Flying\nWhen this creature enters, you become the monarch.\nAs long as you're the monarch, damage doesn't cause you to lose life.", "bf", "5/5")
+g["monarch"] = 0
+l0_ = g["seats"][0]["life"]
+with M.OT_LOCK:
+    pa_ = M.ot_prompt(g, kind="attack", **{"from": 1}, to=0, atk=[{"id": gr_["id"], "n": gr_["n"], "p": 4, "cmd": False}], total=4, pw=None, pwn=None)
+    M.ot_combat(g, pa_, {}, None)
+ck(g["seats"][0]["life"] == l0_ and g["monarch"] == 1, "Archon of Coronation: kein Lebensverlust, Krone wechselt trotzdem", (g["seats"][0]["life"], P1()))
+sk_ = mk_(g, 1, "Sidar Kondo of Jamuraa", "Legendary Creature — Human Knight", "{2}{G}{W}", "Flanking\nCreatures your opponents control without flying or reach can't block creatures with power 2 or less.", "bf", "2/5")
+ck(not M.ot_evade_ok(g, mi_, sk_) and M.ot_evade_ok(g, ar_, sk_) and M.ot_evade_ok(g, mi_, gr_), "Sidar Kondo: kleine Kreaturen nur mit Flying oder Reach blockbar")
+with M.OT_LOCK:
+    im2_ = mk_(g, 1, "Impulsive Maneuvers", "Enchantment", "{2}{R}{R}", "", "bf")
+    pa_ = {"atk": [{"id": gr_["id"], "n": gr_["n"], "p": 4}]}
+    M.ot_bot_effect(g, 1, im2_, "Flip a coin. If you win the flip, the next time that creature would deal combat damage this turn, it deals double that damage instead. If you lose the flip, the next time that creature would deal combat damage this turn, prevent that damage.", {"player": 0, "it": gr_, "atkp": pa_})
+ck(pa_["atk"][0]["p"] in (0, 8), "Impulsive Maneuvers: doppelter oder kein Schaden", pa_)
+
+# Desdemona, Hojo, Glorious Purpose, Loki
+code, g = setup(["Plains"] * 3 + ["Mountain"] * 3)
+g["active"] = 1
+de_ = mk_(g, 1, "Desdemona, Freedom's Edge", "Legendary Creature — Human Rogue", "{2}{R}{W}", "", "bf", "3/3")
+es_ = mk_(g, 1, "Test Flucht 389", "Creature — Human", "{1}{W}", "", "gy", "2/2")
+for i_ in range(2):
+    mk_(g, 1, f"Test Rest 389 {i_}", "Sorcery", "{9}{B}", "", "gy")
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, de_, "Target creature card in your graveyard that's an artifact or that has mana value 3 or less gains escape until end of turn. The escape cost is equal to its mana cost plus exile two other cards from your graveyard.")
+    we2_ = [w_ for w_ in M.ot_bot_ways(g, 1, set()) if w_["c"]["id"] == es_["id"]]
+ck(we2_ and we2_[0]["args"].get("alt") == "Escape", "Desdemona: Kreatur aus dem Friedhof mit Escape wirkbar", (we2_, P1()))
+ho_ = mk_(g, 1, "Professor Hojo", "Legendary Creature — Human Scientist", "{1}{G}", "The first activated ability you activate during your turn that targets a creature you control costs {2} less to activate.\nWhenever one or more creatures you control become the target of an activated ability, draw a card. This ability triggers only once each turn.", "bf", "2/2")
+eq_ = mk_(g, 1, "Test Schwert 389", "Artifact — Equipment", "{2}", "Equipped creature gets +2/+2.\nEquip {4}", "bf")
+for i_ in range(3):
+    mk_(g, 1, f"Test Bib 389 {i_}", "Sorcery", "{9}{B}", "", "lib")
+with M.OT_LOCK:
+    st_ = M.ot_bot_equip(g, 1)
+    ck(st_ and len(st_[1]["pay"]) == 2, "Professor Hojo: Ausrüsten {2} billiger", st_)
+    h_ = len(Z(g, "hand"))
+    M.ot_ev(g, "akziel", o=1, c=dict(de_)); M.ot_ev_flush(g); M.ot_ev(g, "akziel", o=1, c=dict(de_)); M.ot_ev_flush(g)
+ck(len(Z(g, "hand")) == h_ + 1, "Professor Hojo: eine Karte, nur einmal je Zug", P1())
+gp_ = mk_(g, 1, "Glorious Purpose", "Enchantment — Plan", "{1}{U}", "Whenever a creature you control connives, put a +1/+1 counter on that creature and a plan counter on this enchantment.\nWhen the sixth plan counter is put on this enchantment, sacrifice it. If you do, exile the top four cards of your library.", "bf")
+for i_ in range(4):
+    mk_(g, 1, f"Test Plan 389 {i_}", "Creature — Bear" if i_ % 2 else "Basic Land — Island", "{3}{G}" if i_ % 2 else "", "", "lib", "2/2")
+gp_["nc"] = {"plan": 4}
+with M.OT_LOCK:
+    ck(M.ot_bot_triggers(g, gp_)[1] == [], "Glorious Purpose: keine Meldung", M.ot_bot_triggers(g, gp_))
+    for _ in range(2):
+        M.ot_ev(g, "connive", o=1, c=de_); M.ot_ev_flush(g)
+nn_ = lambda zn: sorted(g["cards"][x]["n"] for x in Z(g, zn) if g["cards"][x]["n"].startswith("Test Plan 389"))
+ck(de_["cnt"] == 2 and gp_["id"] in Z(g, "gy") and len(nn_("bf")) == 2 and len(nn_("hand")) == 2, "Glorious Purpose: sechste Planmarke, zwei gewirkt, zwei auf die Hand", (de_["cnt"], nn_("bf"), nn_("hand"), P1()))
+lo_ = mk_(g, 1, "Lady Loki, Agent of Chaos", "Legendary Creature — God Sorcerer Villain", "{5}{R}", "Whenever you cast your first instant, sorcery, or Villain spell each turn, exile it, then exile cards from the top of your library until you exile a nonland card. Lady Loki deals damage to each opponent equal to the difference between that spell's mana value and that nonland card's mana value. You may cast that card without paying its mana cost.", "bf", "6/6")
+mk_(g, 1, "Test Loki 389", "Creature — Giant", "{6}{G}", "", "lib", "7/7")
+sp_ = mk_(g, 1, "Test Funke 389", "Instant", "{R}", "Draw a card.", "hand")
+l0_ = g["seats"][0]["life"]
+with M.OT_LOCK:
+    ck(M.ot_bot_triggers(g, lo_)[1] == [], "Lady Loki: keine Meldung", M.ot_bot_triggers(g, lo_))
+    M.ot_ev_flush(g); M.ot_move(g, 1, sp_, "hand", "st"); M.ot_cast_triggers(g, 1, sp_); M.ot_ev_flush(g)
+ck(sp_["id"] in Z(g, "ex") and any(g["cards"][x]["n"] == "Test Loki 389" for x in Z(g, "bf")) and g["seats"][0]["life"] == l0_ - 6 and not g.get("stack"), "Lady Loki: Zauber ersetzt, 6 Schaden", (g["seats"][0]["life"], P1()))
+
+# Gegenzauber: Dash Hopes, Sound the Trumpets, Thassa's Intervention; X-Kreaturen
+code, g = setup(["Island"] * 7)
+g["active"] = 1
+dh_ = mk_(g, 1, "Dash Hopes", "Instant", "{B}{B}", "When you cast this spell, any player may pay 5 life. If a player does, counter Dash Hopes.\nCounter target spell.", "hand")
+st_ = mk_(g, 1, "Sound the Trumpets", "Instant", "{1}{U}{U}", "Counter target spell. If that spell's mana value was 2 or less, recruit.", "hand")
+ti_ = mk_(g, 1, "Thassa's Intervention", "Instant", "{X}{U}{U}", "Choose one —\n• Look at the top X cards of your library. Put up to two of them into your hand and the rest on the bottom of your library in a random order.\n• Counter target spell unless its controller pays twice {X}.", "hand")
+tx_ = lambda c_: g["botx"][c_["n"]]["text"]
+with M.OT_LOCK:
+    ck((M.ot_counter_parse(g, 1, dh_, tx_(dh_)) or {}).get("kostt") == "pay 5 life", "Dash Hopes: Gegenzauber gegen 5 Leben")
+    ck((M.ot_counter_parse(g, 1, st_, tx_(st_)) or {}).get("rest") == "Recruit klein.", "Sound the Trumpets: Gegenzauber mit Recruit", M.ot_counter_parse(g, 1, st_, tx_(st_)))
+    ti_["xv"] = 3
+    ck((M.ot_counter_modal(g, 1, ti_, tx_(ti_)) or {}).get("zahl") == "{6}", "Thassa's Intervention: doppeltes X", M.ot_counter_modal(g, 1, ti_, tx_(ti_)))
+    n_ = len(Z(g, "bf"))
+    mk_(g, 1, "Test Bib2 389", "Sorcery", "{9}{B}", "", "lib")
+    M.ot_bot_effect(g, 1, mk_(g, 1, "Test Recruit 389", "Enchantment", "{U}", "", "bf"), "Recruit.")
+ck(any(g["cards"][x]["n"] == "Human Soldier 1/1" for x in Z(g, "bf")), "Recruit: Human Soldier", P1())
+for x in list(Z(g, "hand")):
+    with M.OT_LOCK:
+        M.ot_move(g, 1, g["cards"][x], "hand", "ex")
+hy_ = mk_(g, 1, "Test Hydra 389", "Creature — Hydra", "{X}{U}{U}", "This creature enters with X +1/+1 counters on it.", "hand", "0/0")
+mk_(g, 1, "Unbound Flourishing", "Enchantment", "{2}{G}", "Whenever you cast a permanent spell with a mana cost that contains {X}, double the value of X.\nWhenever you cast an instant or sorcery spell or activate an ability, if that spell's mana cost or that ability's activation cost contains {X}, copy that spell or ability. You may choose new targets for the copy.", "bf")
+with M.OT_LOCK:
+    r_ = M.ot_bot_cast_(g, 1, [0])
+    ck(r_ and r_[1]["id"] == hy_["id"] and hy_["xv"] == 5, "X-Kreatur: X = 5 mit sieben Ländern", (r_, hy_.get("xv")))
+    M.ot_move(g, 1, hy_, "hand", "st"); hy_["dest"] = "bf"; M.ot_resolve(g, hy_["id"])
+ck(hy_["cnt"] == 10 and M.ot_bot_pt(g, hy_) == (10, 10), "Unbound Flourishing verdoppelt X: zehn Marken", (hy_, P1()))
+ck([c_ for c_, _ in M.ot_ev_lines(g, next(g["cards"][x] for x in Z(g, "bf") if g["cards"][x]["n"] == "Unbound Flourishing"))] == [["you cast an instant or sorcery spell with {X} in its mana cost"]], "Unbound Flourishing: X-Zauber werden kopiert")
+ow_ = mk_(g, 1, "Owlin Spiralmancer", "Creature — Bird Wizard", "{3}{U}", "Flying\nWhenever you cast your first spell with {X} in its mana cost each turn, you may copy it. You may choose new targets for the copy.", "bf", "2/3")
+hz_ = mk_(g, 1, "Test Hydra2 389", "Creature — Hydra", "{X}{U}", "This creature enters with X +1/+1 counters on it.", "hand", "0/0"); hz_["xv"] = 3
+with M.OT_LOCK:
+    ck(M.ot_bot_triggers(g, ow_)[1] == [], "Owlin Spiralmancer: keine Meldung", M.ot_bot_triggers(g, ow_))
+    M.ot_ev_flush(g); M.ot_move(g, 1, hz_, "hand", "st"); M.ot_cast_triggers(g, 1, hz_); M.ot_ev_flush(g)
+ck([g["cards"][x]["cnt"] for x in Z(g, "bf") if g["cards"][x]["n"] == "Test Hydra2 389"] == [3], "Owlin Spiralmancer: Kopie mit demselben X", P1())
+
+
 # ---- Version 388: Wertungszahl
 ck("eloText(e)" in M.PAGE and "elohint" in M.PAGE, "Wertung: Spalte und Erklärung in der Statistik")
 
