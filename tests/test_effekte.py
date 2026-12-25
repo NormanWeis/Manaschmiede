@@ -554,6 +554,37 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 415: weitere Ersatzeffekte für Schaden
+code, g = setup(["Forest"])
+with M.OT_LOCK:
+    tu_ = mk_(g, 1, "Charging Tuskodon", "Creature — Dinosaur", "{3}{R}{R}", "Trample\nIf this creature would deal combat damage to a player, it deals double that damage to that player instead.", "bf", "4/4")
+    a_ = mk_(g, 1, "Test Echse 415", "Creature — Lizard", "{2}{R}", "", "bf", "3/3")
+    b_ = mk_(g, 1, "Test Wolf 415", "Creature — Wolf", "{1}{G}", "", "bf", "2/2")
+    S415 = lambda y, n, **k: M.ot_ers_schaden(g, y, n, 0, **k)
+    ck((S415(tu_, 4), S415(tu_, 4, spieler=False), S415(tu_, 4, kampf=False)) == (8, 4, 4), "Charging Tuskodon verdoppelt nur Kampfschaden an Spielern")
+    f_ = mk_(g, 1, "Inquisitor's Flail", "Artifact — Equipment", "{2}", "If equipped creature would deal combat damage, it deals double that damage instead.", "bf", None)
+    f_["att"] = b_["id"]
+    ck((S415(b_, 2), S415(b_, 2, kampf=False), S415(a_, 3, spieler=False, opfer=b_["id"]), S415(a_, 3)) == (4, 2, 6, 3), "Inquisitor's Flail verdoppelt in beide Richtungen")
+    f_["att"] = None
+    o_ = mk_(g, 1, "Obosh, the Preypiercer", "Legendary Creature — Hellion Horror", "{3}{B/R}{B/R}", "If a source you control with an odd mana value would deal damage to a permanent or player, it deals double that damage to that permanent or player instead.", "bf", "3/5")
+    ck((S415(a_, 3), S415(b_, 2)) == (6, 2), "Obosh verdoppelt nur bei ungeradem Manawert")
+    g["seats"][1]["z"]["bf"].remove(o_["id"])
+    u_ = mk_(g, 1, "Uncivil Unrest", "Enchantment", "{4}{R}", "If a creature you control with a +1/+1 counter on it would deal damage to a permanent or player, it deals double that damage instead.", "bf", None)
+    vor_ = S415(b_, 2)
+    b_["cnt"] = 1
+    ck((vor_, S415(b_, 3)) == (2, 6), "Uncivil Unrest verdoppelt nur mit Marke", (vor_, S415(b_, 3)))
+    b_["cnt"] = 0
+    w_ = mk_(g, 1, "Fated Firepower", "Enchantment", "{X}{R}{R}", "If a source you control would deal damage to an opponent or a permanent an opponent controls, it deals that much damage plus an amount of damage equal to the number of fire counters on this enchantment instead.", "bf", None)
+    w_["cnt"] = 2
+    ck((S415(a_, 3), M.ot_ers_schaden(g, a_, 3, 1)) == (5, 3), "Fated Firepower: zwei Schaden mehr, nur gegen Gegner")
+    mk_(g, 1, "Mauhúr, Uruk-hai Captain", "Legendary Creature — Orc Soldier", "{B}{R}", "If one or more +1/+1 counters would be put on an Army, Goblin, or Orc you control, that many plus one +1/+1 counters are put on it instead.", "bf", "2/2")
+    k_ = mk_(g, 1, "Test Goblin 415", "Creature — Goblin", "{R}", "", "bf", "1/1")
+    M.ot_ersatz(g)
+    k_["cnt"], a_["cnt"] = 2, 2
+    M.ot_ersatz(g)
+    ck((k_["cnt"], a_["cnt"]) == (3, 2), "Mauhúr: eine Marke mehr nur für Army, Goblin und Orc", (k_["cnt"], a_["cnt"]))
+
+
 # ---- Version 414: Spirit Guide gibt Mana aus der Hand
 code, g = setup(["Forest", "Forest"])
 SG_ = "Exile this card from your hand: Add {G}."

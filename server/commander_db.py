@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 415: Charging Tuskodon, Obosh, the Preypiercer, Uncivil Unrest, Fated Firepower und Inquisitor’s Flail verdoppeln oder erhöhen den Schaden jetzt von selbst, im Kampf und bei Schaden durch Zauber und Fähigkeiten, je nach Kartentext.
 Version 414: Der Computer schickt Simian Spirit Guide und Elvish Spirit Guide ins Exil, wenn er mit dem einen Mana mehr sofort eine starke Karte ausspielen kann; sonst bleiben sie als Kreaturen auf der Hand. Mit dieser Version wird freigegeben, was seit Version 405 dazugekommen ist: Combos aus Turnierdecks, Marken beim Betreten, Verdoppler, Abstimmungen und mehr.
 Version 413: Der Computer zieht mit Vilis und Sheoldred oder Bolas’s Citadel auch ohne Thassa’s Oracle, solange es sich lohnt, und kennt die Schleife mit zwei Smothering Tithes. Incubation Druid (mit Marke drei Mana) und Selvala, Heart of the Wilds zählen als Manaquelle; „kosten bis zu deinem nächsten Zug weniger“ (Ral, Leyline Prodigy) wirkt. Im Vergleich mit 110 Combos aus Turnierdecks führt der Computer jetzt rund 40 am Tisch aus, vor Version 406 keine.
 Version 412: Devour, Riot, Unleash, Amplify und Modular wirken jetzt von selbst: der Computer entscheidet nach Wert, Menschen werden bei Riot und Unleash mit Knöpfen gefragt. Springleaf Drum, Jaspera Sentinel und verwandte Karten geben dem Computer Mana und tappen dafür eine Kreatur, die gerade nicht angreift.
@@ -687,7 +688,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "414"
+APP_VERSION = "415"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -8159,7 +8160,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 414)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 415)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -9385,7 +9386,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='414';
+const PAGE_VERSION='415';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -14515,8 +14516,8 @@ def ot_combat(g, p_, powers, dmg_override):
         vor_ = sum(x["p"] for x in hit)
         hit = [dict(x, p=ot_ers_schaden(g, g["cards"].get(x["id"]), x["p"], t)) for x in hit]
         for f_ in fights:
-            f_["ap"] = ot_ers_schaden(g, g["cards"].get(f_["a"]), f_.get("ap") or 0, t, False)
-            f_["bp"] = ot_ers_schaden(g, g["cards"].get(f_["b"]), f_.get("bp") or 0, p_["from"], False)
+            f_["ap"] = ot_ers_schaden(g, g["cards"].get(f_["a"]), f_.get("ap") or 0, t, False, True, f_["b"])
+            f_["bp"] = ot_ers_schaden(g, g["cards"].get(f_["b"]), f_.get("bp") or 0, p_["from"], False, True, f_["a"])
         if sum(x["p"] for x in hit) != vor_:
             ot_touch(g, f"Ersatzeffekt: {sum(x['p'] for x in hit)} statt {vor_} Kampfschaden (Regel 614).", p_["from"])
     dmg = sum(x["p"] for x in hit)
@@ -44984,7 +44985,7 @@ def ot_ers_karten(g, art):
             if c and not c["fd"] for a, m in ot_ers_regeln(g, c["n"]) if a == art]
 
 
-def ot_ers_schaden(g, y, n, ziel, spieler=True, kampf=True):
+def ot_ers_schaden(g, y, n, ziel, spieler=True, kampf=True, opfer=None):
     """Schaden n der Quelle y (Kartendaten) an Platz ziel oder einer bleibenden Karte dort: verdoppelt, verdreifacht oder erhöht (Regel 614.1a)."""
     if n <= 0 or not y or g.get("status") != "play":
         return n
@@ -45002,6 +45003,7 @@ def ot_ers_schaden(g, y, n, ziel, spieler=True, kampf=True):
                   (t in ("a permanent", "permanent", "a creature", "any target") or "opponent controls" in t and ziel != k or t.endswith("they control") and False) for t in teile)
         if gut:
             n = 2 * n if "double" in m.group(6) else 3 * n if "triple" in m.group(6) else n + int(m.group(7))
+    n = ot_ers_eigen(g, y, n, ziel, spieler, kampf, opfer)  # Version 415
     return min(n, 99999)
 
 
@@ -45644,6 +45646,33 @@ def ot_guide_tun(g, i, a):
     s["pool"][m.group(1)] = s["pool"].get(m.group(1), 0) + 1
     ot_touch(g, f"{s['name']} schickt {c['n']} aus der Hand ins Exil und erhält {{{m.group(1)}}}.", i)
     return None
+
+
+# ---- Version 415: weitere Ersatzeffekte für Schaden (Charging Tuskodon, Fated Firepower, Obosh, Uncivil Unrest, Inquisitor's Flail)
+def ot_ers_eigen(g, y, n, ziel, spieler, kampf, opfer=None):
+    """Schaden n der Quelle y nach Karten, deren Wortlaut das allgemeine Muster nicht trifft: erst erhöhen, dann verdoppeln."""
+    j, mal, plus = y.get("o"), 1, 0
+    kre = "Creature" in ot_front(y.get("t") or "")
+    for k, s in enumerate(g["seats"]):
+        if s["conceded"]:
+            continue
+        for x in s["z"]["bf"]:
+            p = g["cards"].get(x)
+            if not p or p["fd"]:
+                continue
+            nm = p["n"].split(" (")[0]
+            if nm == "Charging Tuskodon" and x == y.get("id") and spieler and kampf:
+                mal *= 2
+            elif nm == "Fated Firepower" and k == j and ziel != k:
+                plus += max(0, p.get("cnt", 0))
+            elif nm == "Obosh, the Preypiercer" and k == j and ot_mv(y) % 2 == 1:
+                mal *= 2
+            elif nm == "Uncivil Unrest" and k == j and kre and (g["cards"].get(y.get("id")) or y).get("cnt", 0) > 0:
+                mal *= 2
+            elif nm == "Inquisitor's Flail" and kampf and p.get("att"):
+                if p["att"] == y.get("id") or opfer and p["att"] == opfer:
+                    mal *= 2
+    return (n + plus) * mal
 
 
 def ot_akt_text(g, c, eff, kosten, x):

@@ -502,7 +502,7 @@ def check_bot(before, after):
             srcs = []
             for pn in split_paid(me.group(3), before, after, B):
                 cand = [c for c in all_after.values() if c["seat"] == B and c["n"] == pn.replace("🗑 ", "")]
-                srcs.append((1, "WUBRG") if pn.startswith("🗑 ") or not cand or pn in ("Chrome Mox", "Mox Diamond", "Mox Amber", "Mox Opal", "Mana Confluence") else max(mana_of(cand[0]) or [(0, "")], key=lambda o: (o[0], len(o[1]))))
+                srcs.append((1, "WUBRG") if pn.startswith("🗑 ") or not cand or pn in ("Chrome Mox", "Mox Diamond", "Mox Amber", "Mox Opal", "Mana Confluence", "Faeburrow Elder", "Bloom Tender") else max(mana_of(cand[0]) or [(0, "")], key=lambda o: (o[0], len(o[1]))))
             hojo = STATE.get("hojo_tn") != tn and any(c["n"] == "Professor Hojo" and c["seat"] == B for c in all_after.values())  # erste Fähigkeit des Zuges {2} billiger
             STATE["hojo_tn"] = tn
             if not mq or not can_pay(mq.group(1), -2 if hojo else 0, srcs):
