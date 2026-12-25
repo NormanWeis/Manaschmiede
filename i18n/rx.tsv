@@ -1,3 +1,10 @@
+^Food Chain: (.+?) hat jetzt beliebig viel Mana jeder Farbe, aber nur für Kreaturen\.$	Food Chain: $1 now has any amount of mana of every color, but only for creatures.
+^Food Chain: (.+?) geht ins Exil und von dort in die Kommandozone\.$	Food Chain: $1 is exiled and goes to the command zone.
+^(.+?): (.+?) darf (.+?) in diesem Zug aus dem Friedhof wirken\.$	$1: $2 may cast $3 from the graveyard this turn.
+^(.+?) hat Eile und kehrt auf die Hand zurück, wenn sie stirbt\.$	$1 has haste and returns to its owner's hand when it dies.
+^(.+?) kehrt auf die Hand von (.+?) zurück\.$	$1 returns to $2's hand.
+^Lion's Eye Diamond: (.+?) wirft die Hand ab, opfert das Artefakt und erhält (.+?)\.$	Lion's Eye Diamond: $1 discards their hand, sacrifices the artifact and gets $2.
+^So läuft sie: Food Chain schickt die Kreatur ins Exil und gibt mehr Mana, als sie von dort wieder kostet; das Mana reicht nur für Kreaturen\.$	How it works: Food Chain exiles the creature and gives more mana than casting it again from exile costs; the mana only pays for creatures.
 ^(.+?) muss weiterziehen, aber die Bibliothek ist leer \(Regel 704\.5b\)\.$	$1 must keep drawing, but the library is empty (rule 704.5b).
 ^(.+?): Tribut bezahlt, (.+?) \+1/\+1-Marke \(Regel 702\.104\)\.$	$1: Tribute paid, $2 +1/+1 counter (rule 702.104).
 ^(.+?): Tribut bezahlt, (.+?) \+1/\+1-Marken \(Regel 702\.104\)\.$	$1: Tribute paid, $2 +1/+1 counters (rule 702.104).

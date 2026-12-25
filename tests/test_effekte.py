@@ -554,6 +554,62 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 422: Food Chain, Silas Renn, Flame-Wreathed Phoenix, Lion's Eye Diamond
+def tisch422(laender, *karten):
+    code, g = setup(laender)
+    cs = {}
+    with M.OT_LOCK:
+        g["seats"][1]["z"]["hand"], g["seats"][1]["z"]["cz"], g["prompts"] = [], [], []
+        for n, t, m, tx, z, pt in karten:
+            cs[n] = mk_(g, 1, n, t, m, tx, z, pt)
+            cs[n]["etb"] = -5
+        for k_ in range(60):
+            mk_(g, 1, f"Test Bib {k_}", "Sorcery", "{4}", "", "lib", None)
+        g["phase"], g["active"] = "main1", 1
+        M.ot_ev_flush(g)
+    return code, g, cs
+
+
+code, g, c_ = tisch422(["Forest"], ("Food Chain", "Enchantment", "{2}{G}", "", "bf", None), ("Squee, the Immortal", "Legendary Creature — Goblin", "{1}{R}{R}", "", "bf", "3/2"), ("Test Riese 422", "Creature — Giant", "{6}{R}{U}", "", "hand", "8/8"), ("Test Blitz 422", "Sorcery", "{5}{R}", "", "hand", None))
+with M.OT_LOCK:
+    r_ = M.ot_bot_combo(g, 1)
+    ck(r_ and r_[0] == "botfx" and M.OT_COMBOS[r_[1]["k"]]["k"] == "kette2", "Food Chain und Squee: Combo erkannt", r_)
+    ck(M.ot_kette_wirken(g, 1) is None, "Food Chain: vor der Schleife kein Mana")
+    M.ot_ko_e_kette(g, 1, c_["Food Chain"], {}, M.ot_ko_lage(g, 1))
+    a_ = M.ot_kette_wirken(g, 1)
+    ck(a_ and a_[1]["id"] == c_["Test Riese 422"]["id"], "Food Chain: bezahlt die Kreatur, nicht die Hexerei", a_)
+    M.ot_bot_run(g, code)
+    ck(g["seats"][0]["life"] <= 40 and any("Test Riese 422" in x[2] and ("spielt" in x[2] or "wirkt" in x[2]) for x in g["log"]), "Food Chain: Kreatur wird wirklich gewirkt", [x[2] for x in g["log"][-4:]])
+    ck(not any("Test Blitz 422" in x[2] and ("spielt" in x[2] or "wirkt" in x[2]) for x in g["log"]), "Food Chain: das Mana gilt nicht für andere Zauber")
+code, g, c_ = tisch422(["Island", "Swamp", "Island"], ("Silas Renn, Seeker Adept", "Legendary Artifact Creature — Human", "{1}{U}{B}", "Deathtouch\nWhenever Silas Renn deals combat damage to a player, choose target artifact card in your graveyard. You may cast that card this turn.", "bf", "2/2"),
+                          ("Test Ring 422", "Artifact", "{2}", "", "gy", None), ("Test Koloss 422", "Artifact", "{9}", "", "gy", None))
+with M.OT_LOCK:
+    M.ot_tf_silas(g, 1, c_["Silas Renn, Seeker Adept"], {}, "")
+    ck((g["seats"][1].get("silas") or {}).get("id") == c_["Test Ring 422"]["id"], "Silas Renn wählt das bezahlbare Artefakt", g["seats"][1].get("silas"))
+    M.ot_silas_wirken(g, 1)
+    ck(c_["Test Ring 422"]["id"] in Z(g, "gy"), "Silas Renn: erst in der zweiten Hauptphase")
+    g["phase"] = "main2"
+    M.ot_silas_wirken(g, 1)
+    ck(c_["Test Ring 422"]["id"] not in Z(g, "gy") and sum(1 for x in Z(g, "bf") if g["cards"][x]["tap"]) >= 2, "Silas Renn: Artefakt aus dem Friedhof bezahlt gewirkt", [x[2] for x in g["log"][-3:]])
+code, g, c_ = tisch422(["Mountain"], ("Flame-Wreathed Phoenix", "Creature — Phoenix", "{2}{R}{R}", "Flying\nTribute 2\nWhen this creature enters, if tribute wasn't paid, it gains haste and \"When this creature dies, return it to its owner's hand.\"", "bf", "3/3"))
+with M.OT_LOCK:
+    c_ = c_["Flame-Wreathed Phoenix"]
+    M.ot_tf_phoenix(g, 1, c_, {}, "")
+    ck(M.ot_bot_has(g, c_, "Haste") and c_.get("phoenix"), "Flame-Wreathed Phoenix: Eile ohne Tribut", [x[2] for x in g["log"][-3:]])
+    M.ot_move(g, 1, c_, "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(c_["id"] in g["seats"][1]["z"]["hand"], "Flame-Wreathed Phoenix kehrt auf die Hand zurück", [x[2] for x in g["log"][-3:]])
+code, g, c_ = tisch422(["Mountain", "Mountain"], ("Lion's Eye Diamond", "Artifact", "{0}", "", "bf", None))
+with M.OT_LOCK:
+    s_ = g["seats"][1]
+    s_["z"]["cz"] = []
+    k_ = mk_(g, 1, "Test Anführer 422", "Legendary Creature — Dragon", "{3}{R}{R}", "", "cz", "5/5")
+    k_["cmd"] = True
+    M.ot_ev_flush(g)
+    r_ = M.ot_led(g, 1)
+    ck(r_ and r_[1]["id"] == k_["id"] and c_["Lion's Eye Diamond"]["id"] in Z(g, "gy"), "Lion's Eye Diamond: drei Mana für den Commander", r_)
+
+
 # ---- Version 421: Faerie Mastermind und Smothering Tithe: die abgekürzte Schleife löst nicht noch einmal aus
 code, g = setup(["Island", "Island", "Island"])
 with M.OT_LOCK:
