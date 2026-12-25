@@ -58,6 +58,14 @@ def T(c):
     mk_ = re.fullmatch(r"(.+) [(](\d+/\d+)[)]", c["n"])
     if mk_ and c.get("tok"):  # Kopie mit anderen Werten (Eternalize, Version 392)
         return {**T({"n": mk_.group(1)}), "pt": mk_.group(2)}
+    mv_ = re.fullmatch(r"(.+?) [(]verschmolzen: (.+)[)]", c["n"])
+    if mv_:  # Mutate (Version 399): oben liegt die erste Karte, alle Texte gelten
+        teile_ = [mv_.group(1)] + mv_.group(2).split(" + ")
+        o = T({"n": teile_[0]})
+        return {**o, "text": chr(10).join(front(T({"n": q}), "text") for q in teile_)}
+    if c["n"].endswith(" (beide Türen)"):  # Raum mit zwei offenen Türen (Regel 709.5)
+        o = T({"n": c["n"][:-len(" (beide Türen)")]})
+        return {**o, "text": o.get("text", "").replace(chr(10) + "//" + chr(10), chr(10))}
     if re.search(r" [(](?:Land|Forest|Aura)[)]$", c["n"]) and c.get("t"):  # Imprisoned in the Moon, Song of the Dryads, Harold and Bob
         return {"type": c["t"], "text": "{T}: Add {C}." if c["n"].endswith("(Land)") else "", "mana": "", "pt": "", "loy": ""}
     tx([c["n"]])
@@ -473,6 +481,8 @@ def check_bot(before, after):
         if mo and on_turn != "Tester":  # Mehrspieler: ein anderer Computer fräst diesen Computer
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mo.group(1))
         mg2 = re.match(r".+: .+ erzeugt [0-9]+ × Token ([^(]+?)(?: [(](.+)[)])?[.]$", text)
+        if mg2:
+            tx([mg2.group(1)])  # Gingerbrute: Spielstein nach einer echten Karte behält deren Text (Version 399)
         if mg2 and TX.get(mg2.group(1), {}).get("type") in (None, "", "Token Creature"):  # auch Spielsteine anderer Spieler (Forbidden Orchard)
             TX[mg2.group(1)] = {"type": "Token Creature", "text": chr(10).join((mg2.group(2) or "").split(", ")), "pt": "", "col": None}
         mgt = re.match(r".+: .+ erhält einen Spielstein (.+?)(?: \((.+)\))?\.$", text)
@@ -698,7 +708,7 @@ def check_bot(before, after):
                 base_ = (info.get("mana", "") or "").split(" // ")[0]
                 k = kw_cost(ftext, akw)
                 follow = [l[2] for l in new_log[li + 1:li + 5] if l[3] == B]
-                if akw in ("Flashback", "Escape", "Overload", "Foretell"):
+                if akw in ("Flashback", "Escape", "Overload", "Foretell", "Mutate"):
                     info = dict(info, mana=k or "")
                 elif akw in ("Kicker", "Buyback"):
                     info = dict(info, mana=base_ + (k or ""))
@@ -899,7 +909,7 @@ def check_bot(before, after):
                 note("regel", f"{nm} blockt {a_['n']} (Bedrohlich) mit nur einer Kreatur.")
 
 
-ALT_ZONE = {"gy": ("Flashback", "Retrace", "Jump-start", "Escape"), "ex": ("Foretell",)}
+ALT_ZONE = {"gy": ("Flashback", "Retrace", "Jump-start", "Escape", "Mutate"), "ex": ("Foretell",)}
 NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 
 

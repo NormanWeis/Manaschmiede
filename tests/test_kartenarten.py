@@ -89,7 +89,7 @@ def bot_plays(name, lands):
 g, c, L = bot_plays("Test Pool // Test Locker", ["Island"] * 6)
 ck(c["id"] in g["seats"][1]["z"]["bf"], "Computer wirkt den Raum", L)
 ck(any(l.startswith("Computer spielt Test Pool // Test Locker (bezahlt mit Island).") for l in L), "nur die erste Tür bezahlt ({U})", L)
-ck(any("When you unlock this door, draw a card" in l for l in L), "Auslöser der gewirkten Tür gemeldet", L)
+ck(any(l.startswith("Test Pool // Test Locker: Computer zieht") for l in L), "Auslöser der gewirkten Tür ausgeführt (seit Version 399)", L)
 ck(not any("Whenever you attack" in l for l in L), "verschlossene zweite Tür wird nicht gemeldet", L)
 
 # Schlacht: Betreten-Auslöser der Vorderseite ausgeführt, Rückseite nicht gemeldet

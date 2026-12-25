@@ -554,6 +554,78 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 399: Mutate und Räume
+def lage399(bf_=(), hand_=(), gy_=(), lib_=(), foe_=(), laender_=10):
+    code, g = setup((["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)[:laender_])
+    g["tn"] = g.get("tn", 0) + 5
+    g["seats"][1]["bot_land"] = g["seats"][1]["bot_atk"] = g["tn"]
+    for s_ in g["seats"]:
+        s_["z"]["hand"].clear()
+        s_["z"]["cz"].clear()
+    r_ = []
+    for i_, z_, l_ in ((1, "bf", bf_), (1, "hand", hand_), (1, "gy", gy_), (1, "lib", lib_), (0, "bf", foe_)):
+        r_ += [mk_(g, i_, q_[0], q_[1], q_[2], q_[3], z_, *q_[4:]) for q_ in l_]
+    with M.OT_LOCK:
+        M.ot_ev_flush(g)
+    return code, g, r_
+
+
+def lauf399(code, g):
+    a_ = len(g["log"])
+    with M.OT_LOCK:
+        M.ot_bot_run(g, code)
+    drive(g, code)
+    return [str(l[2]) for l in g["log"][a_:]]
+
+
+GEM399 = ("Test Gemrazer 399", "Creature — Beast", "{12}{G}{G}", "Mutate {1}{G}{G}\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.", "4/4")
+BAT399 = ("Test Baer 399", "Creature — Bear", "{1}{G}", "Flying", "2/2")
+CAT399 = ("Test Cubwarden 399", "Creature — Cat", "{12}{W}{W}", "Mutate {2}{W}{W}\nLifelink\nWhenever this creature mutates, create two 1/1 white Cat creature tokens with lifelink.", "3/5")
+code, g, r_ = lage399([BAT399], [GEM399], foe_=[("Test Ding 399", "Artifact", "{3}", "")])
+L = lauf399(code, g)
+b_ = r_[0]
+ck(b_["n"] == "Test Gemrazer 399 (verschmolzen: Test Baer 399)" and b_["mut"] == [r_[1]["id"]] and M.ot_bot_pt(g, b_)[0] == 4, "Mutate: verschmilzt, stärkere Karte liegt oben", (b_["n"], L))
+ck(M.ot_bot_has(g, b_, "Flying") and M.ot_bot_has(g, b_, "Trample"), "Mutate: alle Fähigkeiten beider Karten")
+ck(r_[2]["id"] in g["seats"][0]["z"]["gy"], "Mutate-Auslöser zerstört das Artefakt", L)
+ck(sum(r_[1]["id"] in z_ for z_ in g["seats"][1]["z"].values()) == 0, "die verschmolzene Karte liegt in keiner Zone")
+c_ = mk_(g, 1, *CAT399[:4], "hand", CAT399[4])
+g["tn"] += 2
+g["seats"][1]["bot_land"] = g["seats"][1]["bot_atk"] = g["tn"]
+g["phase"], g["active"] = "main1", 1
+for x_ in Z(g, "bf"):
+    g["cards"][x_]["tap"] = False
+L = lauf399(code, g)
+ck(b_.get("mutn") == 2 and sum("Cat" in g["cards"][x_]["n"] and g["cards"][x_]["tok"] for x_ in Z(g, "bf")) == 2, "zweites Mutate: Auslöser und Zähler", (b_["n"], L))
+with M.OT_LOCK:
+    M.ot_move(g, 1, b_, "bf", "gy")
+    M.ot_ev_flush(g)
+ck(all(x_["id"] in Z(g, "gy") for x_ in (b_, r_[1], c_)) and b_["n"] == "Test Baer 399" and not b_.get("mut"), "stirbt die Kreatur, gehen alle Karten in den Friedhof", (b_["n"], Z(g, "gy")))
+code, g, r_ = lage399([("Test Mensch 399", "Creature — Human Soldier", "{W}", "", "2/2")], [GEM399])
+L = lauf399(code, g)
+ck(r_[1]["id"] in Z(g, "hand"), "Mutate nicht auf Menschen", L)
+
+RAUM399 = ("Test Werk 399 // Test Hof 399", "Enchantment — Room // Enchantment — Room", "{2}{R} // {4}{R}",
+           "When you unlock this door, this Room deals 4 damage to target creature an opponent controls.\n//\nAt the beginning of your end step, this Room deals 1 damage to each opponent.")
+code, g, r_ = lage399([], [RAUM399], foe_=[BAT399])
+L = lauf399(code, g)
+c_ = r_[0]
+ck(r_[1]["id"] in g["seats"][0]["z"]["gy"], "Raum: Auslöser der gewirkten Tür ausgeführt", L)
+ck(c_.get("tueren") == 2 and c_["n"].endswith("(beide Türen)") and any("öffnet die zweite Tür" in l for l in L), "Raum: zweite Tür für {4}{R} geöffnet", L)
+ck("end step" in g["botx"][c_["n"]]["text"] and "unlock" not in g["botx"][c_["n"]]["text"], "Raum: beide Hälften gelten, benutzter Auslöser nicht mehr", g["botx"][c_["n"]])
+ck(sum(g["cards"][x_]["tap"] for x_ in Z(g, "bf") if x_ != c_["id"]) == 8, "Raum: 3 + 5 Mana bezahlt")
+code, g, r_ = lage399([("Test Waechter 399", "Enchantment Creature — Spirit", "{1}{W}", "Eerie — Whenever an enchantment you control enters and whenever you fully unlock a Room, put a +1/+1 counter on this creature.", "1/1"), RAUM399], laender_=10)
+L = lauf399(code, g)
+ck(r_[0].get("cnt") == 1, "Eerie: Raum ganz geöffnet", (r_[0].get("cnt"), L))
+r = M.card_texts({"names": [M.json.dumps([r_[1]["n"]])], "code": [code]})["cards"]
+ck(r.get(r_[1]["n"], {}).get("text"), "Kartentext der geöffneten Karte für die Seite")
+
+c_ = mk_(g, 1, "Test Geheim 399", "Creature — Elf", "{1}{G}", "", "bf", "2/2")
+c_["fd"] = True
+with M.OT_LOCK:
+    M.ot_touch(g, "Test Quelle: Test Geheim 399 bekommt 1 +1/+1-Marke.", 1)
+ck(g["log"][-1][2] == "Test Quelle: eine verdeckte Karte bekommt 1 +1/+1-Marke.", "verdeckte Karte steht nicht mit Namen im Protokoll", g["log"][-1])
+
+
 # ---- Version 398: seltene Auslöser (Einzelwirkungen und neue Ereignisse)
 def lage398(karten_, foe_=(), hand_=(), gy_=(), lib_=(), aktiv_=1, phase_="main1", laender_=10):
     """Tisch mit echten Kartentexten als Testkarten: [(Name, Typ, Kosten, Text, P/T)]."""

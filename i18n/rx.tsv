@@ -1,3 +1,18 @@
+^(.+?) von (.+?) verschmilzt mit (.+?): oben liegt (.+?), die Kreatur hat alle Fähigkeiten beider Karten \(Regel 702\.140\)\.$	$1 of $2 merges with $3: $4 is on top, the creature has all abilities of both cards (rule 702.140).
+^(.+?) zielt mit Mutate auf (.+?)\.$	$1 targets $2 with mutate.
+^(.+?): Das Mutate-Ziel ist nicht mehr zulässig, die Karte kommt als normale Kreatur ins Spiel \(Regel 702\.140b\)\.$	$1: the mutate target is no longer legal, the card enters as a normal creature (rule 702.140b).
+^(.+?): (.+?) → (.+?) \(war verschmolzen\)\.$	$1: $2 → $3 (was merged).
+^(.+?) öffnet die zweite Tür: (.+?) \(Regel 709\.5\)\.$	$1 unlocks the second door: $2 (rule 709.5).
+^(.+?) zahlt (.+?) für die Tür von (.+?) \(bezahlt mit (.+?)\)\.$	$1 pays $2 to unlock the door of $3 (paid with $4).
+^(.+?) zahlt (.+?) für die Tür von (.+?)\.$	$1 pays $2 to unlock the door of $3.
+^(.+?): (.+?) verschiedene offene Türen\.$	$1: $2 different unlocked doors.
+^(.+?): (.+?) erhält RR nur für Räume und Türen\.$	$1: $2 gets RR for Rooms and doors only.
+^(.+?): (.+?) zeigt (.+?) aus der Bibliothek vor und nimmt die Karte auf die Hand\.$	$1: $2 reveals $3 from the library and puts it into their hand.
+^(.+?): (.+?) findet keinen passenden Raum\.$	$1: $2 finds no matching Room.
+^(.+?): (.+?) legt (.+?) aus der Bibliothek aufs Spielfeld\.$	$1: $2 puts $3 from the library onto the battlefield.
+^(.+?): (.+?) nimmt (.+?) aus dem Friedhof auf die Hand\.$	$1: $2 returns $3 from the graveyard to their hand.
+^(.+?): eine verdeckte Karte bekommt (.+?) \+1/\+1-Marke\.$	$1: a face-down card gets $2 +1/+1 counter.
+^(.+?): eine verdeckte Karte bekommt (.+?) \+1/\+1-Marken\.$	$1: a face-down card gets $2 +1/+1 counters.
 ^(.+?): Farbe (.+?); (.+?) zeigt die Hand und wirft (.+?) ab\.$	$1: color $2; $3 reveals their hand and discards $4.
 ^(.+?): (.+?) stimmt zweimal für „evidence“\.$	$1: $2 votes for "evidence" twice.
 ^(.+?): jeder Spieler verliert 1 Leben\.$	$1: each player loses 1 life.
@@ -104,7 +119,6 @@
 ^(.+?) erhält ebenso viele Marken: (.+?)\.$	$1 gets the same number of counters: $2.
 ^(.+?) kehrt aus dem Friedhof ins Spiel zurück\.$	$1 returns from the graveyard to the battlefield.
 ^(.+?): (.+?) zieht 3 Karten und übernimmt das Juwel\.$	$1: $2 draws three cards and gains control of the jewel.
-^(.+?) zahlen$	Pay $1
 ^Kreaturen können in diesem Kampf nicht angreifen$	Creatures can't attack this combat
 ^(.+?): (.+?) enttappt im nächsten Enttappsegment nicht\.$	$1: $2 doesn't untap during its next untap step.
 ^(.+?): (.+?) aus dem Friedhof auf die Hand\.$	$1: $2 from the graveyard to hand.
