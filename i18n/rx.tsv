@@ -1,3 +1,137 @@
+^(.+?): Farbe (.+?); (.+?) zeigt die Hand und wirft (.+?) ab\.$	$1: color $2; $3 reveals their hand and discards $4.
+^(.+?): (.+?) stimmt zweimal für „evidence“\.$	$1: $2 votes for "evidence" twice.
+^(.+?): jeder Spieler verliert 1 Leben\.$	$1: each player loses 1 life.
+^(.+?): (.+?) Kopie von (.+?) \(Regel 707\.10\)\.$	$1: $2 copy of $3 (rule 707.10).
+^(.+?): (.+?) Kopien von (.+?) \(Regel 707\.10\)\.$	$1: $2 copies of $3 (rule 707.10).
+^(.+?): Jeder Zauber des angegriffenen Spielers bringt ihm bis zu seinem nächsten Zugende zwei Strahlungsmarken\.$	$1: each spell the attacked player casts gives them two rad counters until the end of their next turn.
+^Tipp: (.+?)$	Guess: $1
+^(.+?): (.+?) rät (.+?), gewählt war (.+?)\.$	$1: $2 guesses $3, the chosen number was $4.
+^(.+?): (.+?) Münzwürfe, (.+?) gewonnen\.$	$1: $2 coin flips, $3 won.
+^(.+?): (.+?) zieht 1 Karte\.$	$1: $2 draws a card.
+^(.+?): Bis Zugende bringt jede sterbende eigene Kreaturenkarte Saprolinge in Höhe ihrer Stärke\.$	$1: until end of turn, each nontoken creature of yours that dies creates Saprolings equal to its power.
+^(.+?) bleibende Karte opfern$	Sacrifice $1 permanent
+^(.+?) bleibende Karten opfern$	Sacrifice $1 permanents
+^(.+?) Leben verlieren$	Lose $1 life
+^(.+?): je drei \+1/\+1-Marken auf (.+?)\.$	$1: three +1/+1 counters on each of $2.
+^(.+?): Wurf (.+?) \(W12\)\.$	$1: rolled $2 (d12).
+^(.+?): Wurf (.+?) \(W4\)\.$	$1: rolled $2 (d4).
+^(.+?): gerade\. Kreaturen mit geradem Manawert können in diesem Zug nicht blocken\.$	$1: even. Creatures with even mana value can't block this turn.
+^(.+?): ungerade\. Kreaturen mit ungeradem Manawert können in diesem Zug nicht blocken\.$	$1: odd. Creatures with odd mana value can't block this turn.
+^(.+?): (.+?) bestimmt die Blocks und lässt in diesem Kampf keinen zu\.$	$1: $2 chooses the blocks and allows none this combat.
+^(.+?): Die Kreaturen von (.+?) können in diesem Kampf nicht angreifen\.$	$1: $2's creatures can't attack this combat.
+^(.+?) kann in diesem Kampf nicht angreifen\.$	$1 can't attack this combat.
+^(.+?): (.+?) erhält (.+?) Mana \((.+?)\)\.$	$1: $2 gets $3 mana ($4).
+^(.+?): (.+?) greift ebenfalls an und erhält dasselbe\.$	$1: $2 is attacking too and gets the same.
+^(.+?): (.+?) kommt getappt ins Spiel\.$	$1: $2 enters tapped.
+^(.+?): drei \+1/\+1-Marken auf (.+?)\.$	$1: three +1/+1 counters on $2.
+^(.+?): (.+?) Marke auf (.+?) verschoben\.$	$1: moved $2 counter onto $3.
+^(.+?): (.+?) Marken auf (.+?) verschoben\.$	$1: moved $2 counters onto $3.
+^(.+?) Leben zahlen, (.+?) bleibt im Exil$	Pay $1 life, $2 stays exiled
+^(.+?) geht auf die Hand$	$1 goes to hand
+^(.+?): (.+?) wählt heimlich einen Gegner\.$	$1: $2 secretly chooses an opponent.
+^(.+?): (.+?) erhält Rebound\.$	$1: $2 gains rebound.
+^Evidence: Hinweis für den Computer$	Evidence: a Clue for the computer
+^Bribery: Schatz für den Computer$	Bribery: a Treasure for the computer
+^(.+?) muss (.+?) angreifen, ist unzerstörbar und erhält \+(.+?)/\+(.+?) bis Zugende\.$	$1 must attack $2, gains indestructible and gets +$3/+$4 until end of turn.
+^(.+?): (.+?) kommt ins Spiel und wird an (.+?) angelegt\.$	$1: $2 enters and is attached to $3.
+^(.+?): (.+?) zeigt (.+?) und nimmt die Karte auf die Hand\.$	$1: $2 reveals $3 and puts it into their hand.
+^(.+?): (.+?) legt (.+?) Karte aus der Bibliothek in den Friedhof\.$	$1: $2 mills $3 card.
+^(.+?): (.+?) legt (.+?) Karten aus der Bibliothek in den Friedhof\.$	$1: $2 mills $3 cards.
+^(.+?): (.+?) geht aus dem Exil auf die Hand\.$	$1: $2 goes from exile to hand.
+^(.+?): (.+?) erhält von jeder Markenart eine weitere\.$	$1: $2 gets another counter of each kind.
+^Kreatur opfern$	Sacrifice a creature
+^Artefakt opfern$	Sacrifice an artifact
+^Verzauberung opfern$	Sacrifice an enchantment
+^Land opfern$	Sacrifice a land
+^Planeswalker opfern$	Sacrifice a planeswalker
+^(.+?): (.+?) erhält Eile und \+(.+?)/\+(.+?) bis Zugende\.$	$1: $2 gains haste and gets +$3/+$4 until end of turn.
+^(.+?): (.+?) kommt ins Spiel\.$	$1: $2 enters.
+^(.+?) erhält zwei \+1/\+1-Marken\.$	$1 gets two +1/+1 counters.
+^(.+?): für (.+?) genannt: (.+?); aufgedeckt: (.+?)\.$	$1: named for $2: $3; revealed: $4.
+^(.+?): Schildmarke auf (.+?)\.$	$1: shield counter on $2.
+^(.+?): Schildmarke entfernt, (.+?) zieht 1 Karte\.$	$1: shield counter removed, $2 draws a card.
+^(.+?): (.+?) muss (.+?) blocken, wenn möglich\.$	$1: $2 must block $3 if able.
+^(.+?): (.+?) × Storm Crow 1/2 mit Fliegen\.$	$1: $2 × Storm Crow 1/2 with flying.
+^(.+?) und (.+?) tauschen ihre Stärke: (.+?) und (.+?)\.$	$1 and $2 exchange their power: $3 and $4.
+^(.+?): (.+?) kommt angreifend ins Spiel\.$	$1: $2 enters attacking.
+^Schatz nehmen \(der Computer bekommt auch einen\)$	Take a Treasure (the computer gets one too)
+^Ablehnen$	Decline
+^(.+?): mit den obersten sechs Karten gemischt und wieder auf die Bibliothek gelegt\.$	$1: shuffled with the top six cards and put back on top of the library.
+^(.+?): (.+?) ins Exil, (.+?) \+1/\+1-Marke auf (.+?)\.$	$1: $2 exiled, $3 +1/+1 counter on $4.
+^(.+?): (.+?) ins Exil, (.+?) \+1/\+1-Marken auf (.+?)\.$	$1: $2 exiled, $3 +1/+1 counters on $4.
+^(.+?): (.+?) × (.+?) getappt ins Spiel\.$	$1: $2 × $3 onto the battlefield tapped.
+^(.+?): (.+?) spielt (.+?)\.$	$1: $2 plays $3.
+^(.+?): eine Loyalitätsmarke auf (.+?) verschoben\.$	$1: moved a loyalty counter onto $2.
+^(.+?) Leben zahlen$	Pay $1 life
+^Der Computer zieht eine Karte$	The computer draws a card
+^(.+?): (.+?) kommt aus der Hand ins Spiel\.$	$1: $2 enters from hand.
+^(.+?): (.+?) zahlt (.+?) Mana, \+(.+?)/\+0 bis Zugende\.$	$1: $2 pays $3 mana, +$4/+0 until end of turn.
+^(.+?): (.+?) Schaden auf (.+?), dafür (.+?) Schaden zurück\.$	$1: $2 damage to $3, $4 damage in return.
+^(.+?): (.+?) aufgedeckt\.$	$1: $2 revealed.
+^(.+?): (.+?) ins Exil, ein Geist mit Fliegen und \+1/\+1-Marke\.$	$1: $2 exiled, a Spirit with flying and a +1/+1 counter.
+^(.+?): (.+?) ins Exil, ein Geist mit Fliegen\.$	$1: $2 exiled, a Spirit with flying.
+^(.+?): Flutmarke, (.+?) zieht 1 Karte\.$	$1: flood counter, $2 draws a card.
+^(.+?): (.+?) zufällig aus dem Friedhof ins Spiel\.$	$1: $2 at random from the graveyard onto the battlefield.
+^(.+?): (.+?) zufällig aus dem Friedhof auf die Hand\.$	$1: $2 at random from the graveyard to hand.
+^(.+?): Ein Gegner wählt (.+?) \(angenommen: die stärkste Karte\)\.$	$1: an opponent chooses $2 (assumed: the strongest card).
+^(.+?): (.+?) übernimmt (.+?) bis Zugende\.$	$1: $2 gains control of $3 until end of turn.
+^(.+?): (.+?) verliert (.+?) Leben, Leben (.+?)\.$	$1: $2 loses $3 life, life $4.
+^(.+?): (.+?) Karten in den Friedhof, (.+?) auf die Hand\.$	$1: $2 cards into the graveyard, $3 to hand.
+^(.+?): (.+?) Karten in den Friedhof\.$	$1: $2 cards into the graveyard.
+^2 Leben verlieren, der Computer zieht$	Lose 2 life, the computer draws
+^(.+?) Schaden selbst nehmen$	Take $1 damage yourself
+^(.+?) Schaden an (.+?)$	$1 damage to $2
+^(.+?) Schaden nehmen$	Take $1 damage
+^(.+?) opfern$	Sacrifice $1
+^(.+?): (.+?) \((.+?) Erfahrungsmarken\) kommt ins Spiel\.$	$1: $2 ($3 experience counters) enters.
+^(.+?): (.+?) \((.+?) Erfahrungsmarken\) geht auf die Hand\.$	$1: $2 ($3 experience counters) goes to hand.
+^(.+?): \+1/\+1-Marke auf (.+?)\.$	$1: +1/+1 counter on $2.
+^(.+?): Katzendrache 3/3 mit Fliegen\.$	$1: Cat Dragon 3/3 with flying.
+^(.+?) hängt jetzt an (.+?); alle eigenen Kreaturen werden enttappt\.$	$1 is now attached to $2; all your creatures untap.
+^(.+?): (.+?) legt eine von (.+?) Karten nach oben, den Rest unter die Bibliothek\.$	$1: $2 puts one of $3 cards on top and the rest on the bottom of the library.
+^(.+?): (.+?) geht auf die Hand\.$	$1: $2 goes to hand.
+^(.+?): (.+?) erhält \+(.+?)/\+0 und kann in diesem Zug nicht geblockt werden\.$	$1: $2 gets +$3/+0 and can't be blocked this turn.
+^(.+?): (.+?) ins Exil geprägt\.$	$1: $2 exiled (imprint).
+^(.+?): (.+?) erhalten \+(.+?)/\+(.+?) und Wachsamkeit bis Zugende\.$	$1: $2 get +$3/+$4 and gain vigilance until end of turn.
+^(.+?): (.+?) ins Exil, dafür eine Fledermaus 1/1 mit Fliegen\.$	$1: $2 exiled, a 1/1 Bat with flying instead.
+^(.+?): (.+?) Markenart, ebenso viele \+1/\+1-Marken\.$	$1: $2 kind of counter, that many +1/+1 counters.
+^(.+?): (.+?) Markenarten, ebenso viele \+1/\+1-Marken\.$	$1: $2 kinds of counters, that many +1/+1 counters.
+^(.+?): \+1/\+1-Marke und eine Karte\.$	$1: a +1/+1 counter and a card.
+^(.+?): Contract an (.+?)\.$	$1: Contract on $2.
+^Der Computer bekommt eine Kopie von (.+?)$	The computer gets a copy of $1
+^(.+?): (.+?) geht beim Auflösen ins Exil\.$	$1: $2 is exiled as it resolves.
+^(.+?): (.+?) Kreaturen phasen aus, bis die Verzauberung das Spielfeld verlässt; ebenso viele Zeitmarken\.$	$1: $2 creatures phase out until the enchantment leaves the battlefield; that many time counters.
+^(.+?) erhält ebenso viele Marken: (.+?)\.$	$1 gets the same number of counters: $2.
+^(.+?) kehrt aus dem Friedhof ins Spiel zurück\.$	$1 returns from the graveyard to the battlefield.
+^(.+?): (.+?) zieht 3 Karten und übernimmt das Juwel\.$	$1: $2 draws three cards and gains control of the jewel.
+^(.+?) zahlen$	Pay $1
+^Kreaturen können in diesem Kampf nicht angreifen$	Creatures can't attack this combat
+^(.+?): (.+?) enttappt im nächsten Enttappsegment nicht\.$	$1: $2 doesn't untap during its next untap step.
+^(.+?): (.+?) aus dem Friedhof auf die Hand\.$	$1: $2 from the graveyard to hand.
+^(.+?) erhält zufällig eine Marke: (.+?)\.$	$1 gets a counter at random: $2.
+^(.+?): (.+?) kopiert (.+?) für jede andere eigene Kreatur – bitte selbst ausführen\.$	$1: $2 copies $3 for each other creature they control – please do this yourself.
+^(.+?): Kopie von (.+?) als Spielstein \(Regel 608\.3f\)\.$	$1: copy of $2 as a token (rule 608.3f).
+^(.+?): Kopie von (.+?)\.$	$1: copy of $2.
+^Karte abwerfen, Standardland suchen$	Discard a card, search for a basic land
+^(.+?): (.+?) und (.+?) kehren zu ihren Besitzern ins Spiel zurück\.$	$1: $2 and $3 return to the battlefield under their owners' control.
+^(.+?): (.+?) kommt an (.+?) ins Spiel\.$	$1: $2 enters attached to $3.
+^(.+?) muss (.+?) angreifen\.$	$1 must attack $2.
+^(.+?) hat zuletzt jeden Gegner angegriffen und wird getappt\.$	$1 has attacked every opponent and is tapped.
+^(.+?): (.+?) nimmt (.+?) \((.+?)\) auf die Hand\.$	$1: $2 returns $3 ($4) to hand.
+^(.+?): (.+?) sucht (.+?) und legt sie getappt ins Spiel\.$	$1: $2 searches for $3 and puts them onto the battlefield tapped.
+^(.+?) kehrt getappt ins Spiel zurück\.$	$1 returns to the battlefield tapped.
+^(.+?): drei Schleifenmarken entfernt und enttappt\.$	$1: three ribbon counters removed and untapped.
+^(.+?) geht mit drei Zeitmarken ins Exil \(Suspend, Regel 702\.62\)\.$	$1 is exiled with three time counters (suspend, rule 702.62).
+^(.+?) von (.+?) phast wieder ein\.$	$1 of $2 phases back in.
+^(.+?): (.+?) zahlt noch einmal (.+?) Leben und kopiert die Fähigkeit von (.+?)\.$	$1: $2 pays another $3 life and copies the ability of $4.
+^(.+?): Marke auf (.+?) von (.+?)\.$	$1: counter on $2 of $3.
+^(.+?): (.+?) legt (.+?) in den Friedhof\.$	$1: $2 puts $3 into the graveyard.
+^(.+?): (.+?) ins Exil\.$	$1: $2 exiled.
+^(.+?): (.+?) muss (.+?) opfern \((.+?)\)\.$	$1: $2 must sacrifice $3 ($4).
+^Manawert größer als (.+?)$	Mana value greater than $1
+^Manawert höchstens (.+?)$	Mana value at most $1
+^Fledermaus von Timothar$	Timothar's Bat
+^(.+?): Auslöser ohne Wirkung\.$	$1: trigger has no effect.
 ^(.+?) antwortet auf (.+?) mit (.+?)\.$	$1 responds to $2 with $3.
 ^(.+?) kann laut Kartentext gerade nicht verlieren \(0 Leben\)\.$	$1 can't lose the game right now because of a card's text (0 life).
 ^(.+?) kann laut Kartentext gerade nicht verlieren \(10 Giftmarken\)\.$	$1 can't lose the game right now because of a card's text (10 poison counters).

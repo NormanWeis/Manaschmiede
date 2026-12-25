@@ -554,6 +554,197 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 398: seltene Auslöser (Einzelwirkungen und neue Ereignisse)
+def lage398(karten_, foe_=(), hand_=(), gy_=(), lib_=(), aktiv_=1, phase_="main1", laender_=10):
+    """Tisch mit echten Kartentexten als Testkarten: [(Name, Typ, Kosten, Text, P/T)]."""
+    code, g = setup((["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)[:laender_])
+    g["active"], g["phase"] = aktiv_, phase_
+    g["tn"] = g.get("tn", 0) + 5
+    g["seats"][1]["bot_land"] = g["seats"][1]["bot_atk"] = g["tn"]
+    for s_ in g["seats"]:
+        s_["z"]["hand"].clear()
+    r_ = []
+    for i_, z_, l_ in ((1, "bf", karten_), (0, "bf", foe_), (1, "hand", hand_), (1, "gy", gy_), (1, "lib", lib_)):
+        r_ += [mk_(g, i_, q_[0], q_[1], q_[2], q_[3], z_, *q_[4:]) for q_ in l_]
+    with M.OT_LOCK:
+        M.ot_ev_flush(g)
+    return code, g, r_
+
+
+def los398(g, kind=None, **d):
+    """Ereignis auslösen und abarbeiten; Rückgabe: neue Protokollzeilen."""
+    a_ = len(g["log"])
+    with M.OT_LOCK:
+        if kind:
+            M.ot_ev(g, kind, **d)
+        M.ot_ev_flush(g)
+    return [str(l[2]) for l in g["log"][a_:]]
+
+
+def bei398(g, i, name):
+    return [g["cards"][x] for x in g["seats"][i]["z"]["bf"] if name in g["cards"][x]["n"]]
+
+
+B398 = ("Test Baer 398", "Creature — Bear", "{1}{G}", "", "2/2")
+def vers398(g, c):
+    """Versorgungssegment: Auslöser der Karte wie beim Zugbeginn ausführen."""
+    a_ = len(g["log"])
+    with M.OT_LOCK:
+        for m_ in M.OT_UPKEEP.finditer(M.ot_botx(g, [c["n"]])[c["n"]]["text"]):
+            M.ot_bot_effect(g, c["o"], c, m_.group(1))
+        M.ot_ev_flush(g)
+    return [str(l[2]) for l in g["log"][a_:]]
+
+
+R398 = ("Test Riese 398", "Creature — Giant", "{5}{G}", "", "6/6")
+
+# Bedingungen mit „and at least“
+code, g, r_ = lage398([("Test Medic 398", "Creature — Human Soldier", "{2}{W}", "Whenever this creature and at least two other creatures attack, draw a card.", "3/3"), B398, B398])
+n_ = len(Z(g, "hand"))
+L = los398(g, "atk", o=1, to=0, pw=None, ids=[k["id"] for k in r_], p_={"kind": "attack", "state": "open", "from": 1, "to": 0, "atk": [{"id": k["id"], "p": 2} for k in r_]})
+ck(len(Z(g, "hand")) == n_ + 1, "„and at least two other creatures attack“ löst bei drei Angreifern aus", L)
+L = los398(g, "atk", o=1, to=0, pw=None, ids=[r_[0]["id"]], p_={"kind": "attack", "state": "open", "from": 1, "to": 0, "atk": [{"id": r_[0]["id"], "p": 2}]})
+ck(len(Z(g, "hand")) == n_ + 1, "… allein nicht", L)
+
+# aufgedeckt
+code, g, r_ = lage398([("Test Plans 398", "Enchantment", "{G}{U}", "Whenever a permanent you control is turned face up, draw a card."), B398])
+r_[1]["fd"] = True
+los398(g); n_ = len(Z(g, "hand")); r_[1]["fd"] = False
+L = los398(g)
+ck(len(Z(g, "hand")) == n_ + 1, "Secret Plans: Aufdecken einer eigenen Karte zieht eine Karte", L)
+
+# Marken-Zustand
+code, g, r_ = lage398([("Test Reaktor 398", "Artifact", "{4}", "Indestructible\nWhen this artifact has twenty or more charge counters on it, you win the game.")])
+r_[0]["nc"] = {"charge": 19}; los398(g)
+ck(g["status"] == "play" and not g["seats"][0]["conceded"], "Darksteel Reactor: mit 19 Marken noch nichts")
+r_[0]["nc"]["charge"] = 20; L = los398(g)
+ck(any("gewinnt die Partie" in t for t in L), "… mit 20 Marken gewonnen", L)
+code, g, r_ = lage398([("Test Uhr 398", "Artifact", "{2}{U}", "When the twelfth hour counter is put on Test Uhr 398, draw seven cards.")], lib_=[B398] * 9)
+r_[0]["nc"] = {"hour": 12}; n_ = len(Z(g, "hand")); L = los398(g); los398(g)
+ck(len(Z(g, "hand")) == n_ + 7, "Midnight Clock: zwölfte Marke, genau einmal", (L, len(Z(g, "hand"))))
+
+# Zeitmarken im Exil
+code, g, r_ = lage398([], lib_=[B398] * 3)
+y = mk_(g, 1, "Test Chronik 398", "Creature — Avatar", "{3}{U}{U}", "Suspend X—{X}{3}{U}\nWhenever a time counter is removed from this card while it's exiled, draw a card.", "ex", "4/4")
+y["nc"] = {"time": 3}; n_ = len(Z(g, "hand"))
+with M.OT_LOCK:
+    M.ot_zeitmarken(g, 1)
+ck(y["nc"]["time"] == 2 and len(Z(g, "hand")) == n_ + 1, "Aeon Chronicler: Karte für jede entfernte Zeitmarke")
+
+# Fluch
+code, g, r_ = lage398([("Test Fluch 398", "Enchantment — Aura Curse", "{1}{G}", "Enchant player\nWhenever enchanted player is attacked, create a Gold token. Each opponent attacking that player does the same.")])
+r_[0]["attp"] = 0
+L = los398(g, "atk", o=1, to=0, pw=None, ids=[], p_={"kind": "attack", "state": "open", "from": 1, "to": 0, "atk": []})
+ck(len(bei398(g, 1, "Gold")) == 1, "Curse of Opulence: Angriff auf den verfluchten Spieler bringt Gold", L)
+
+# expend
+code, g, r_ = lage398([("Test Habicht 398", "Creature — Bird", "{2}{R}", "Whenever you expend 4, draw a card.", "2/2")])
+los398(g); n_ = len(Z(g, "hand"))
+for i_, x_ in enumerate([x for x in Z(g, "bf") if "Land" in g["cards"][x]["t"]][:6]):
+    g["cards"][x_]["tap"] = True
+    L = los398(g)
+    ck(len(Z(g, "hand")) == n_ + (1 if i_ >= 3 else 0), f"Expend 4: nach {i_ + 1} Mana", L)
+
+# Einzelwirkungen
+def text398(name_, sitz_=1):
+    return M.OT_TF_KARTE[name_][0][1]
+
+
+def wirke398(g, c, satz_, **k_):
+    a_ = len(g["log"])
+    with M.OT_LOCK:
+        M.ot_bot_effect(g, c["o"], c, satz_, {"player": 0, "defp": 0, "evo": 1, "self": c, "it": c, "ev_": True, **k_})
+        M.ot_ev_flush(g)
+    return [str(l[2]) for l in g["log"][a_:]]
+
+
+code, g, r_ = lage398([("Archfiend of Depravity", "Creature — Demon", "{3}{B}{B}", "Flying\nAt the beginning of each opponent's end step, that player chooses up to two creatures they control, then sacrifices the rest.", "5/4")], foe_=[B398, B398, B398, R398])
+L = los398(g, "phase", o=0, ph="end")
+ck(any("Mensch" in t and "2" in t and "opfern" in t for t in L), "Archfiend of Depravity: der Mensch muss auf zwei Kreaturen herunter", L)
+
+code, g, r_ = lage398([("Descendants' Path", "Enchantment", "{2}{G}", "At the beginning of your upkeep, reveal the top card of your library. If it's a creature card that shares a creature type with a creature you control, you may cast it without paying its mana cost. If you don't cast it, put it on the bottom of your library."), B398], lib_=[B398])
+g["seats"][1]["z"]["lib"].remove(r_[-1]["id"]); g["seats"][1]["z"]["lib"].append(r_[-1]["id"])
+L = vers398(g, r_[0])
+ck(r_[-1]["id"] in Z(g, "bf"), "Descendants' Path: Bär wird umsonst gewirkt", L)
+
+code, g, r_ = lage398([("Brooding Saurian", "Creature — Dinosaur", "{2}{G}{G}", "At the beginning of each end step, each player gains control of all nontoken permanents they own.", "4/4"), R398])
+g["seats"][1]["z"]["bf"].remove(r_[1]["id"]); g["seats"][0]["z"]["bf"].append(r_[1]["id"]); r_[1].update(o=0, own=1)
+L = los398(g, "phase", o=1, ph="end")
+ck(r_[1]["id"] in Z(g, "bf") and r_[1]["o"] == 1, "Brooding Saurian: die übernommene Kreatur kehrt zum Besitzer zurück", L)
+
+code, g, r_ = lage398([("Out of Time", "Enchantment", "{1}{W}{W}", "When this enchantment enters, untap all creatures, then phase them out until this enchantment leaves the battlefield. Put a time counter on this enchantment for each creature phased out this way.\nVanishing"), B398], foe_=[R398])
+L = wirke398(g, r_[0], "Ausl auszeit.")
+ck(r_[1]["id"] not in Z(g, "bf") and r_[2]["id"] not in g["seats"][0]["z"]["bf"] and r_[0]["van"] == 2, "Out of Time: alle Kreaturen phasen aus, zwei Zeitmarken", L)
+with M.OT_LOCK:
+    M.ot_move(g, 1, r_[0], "bf", "gy"); M.ot_ev_flush(g)
+ck(r_[1]["id"] in Z(g, "bf") and r_[2]["id"] in g["seats"][0]["z"]["bf"], "… und kommen zurück, wenn die Verzauberung geht")
+
+code, g, r_ = lage398([("Xathrid Demon", "Creature — Demon", "{3}{B}{B}{B}", "Flying, trample\nAt the beginning of your upkeep, sacrifice a creature other than this creature, then each opponent loses life equal to the sacrificed creature's power. If you can't sacrifice a creature, tap this creature and you lose 7 life.", "7/7"), B398])
+l_ = [s_["life"] for s_ in g["seats"]]; vers398(g, r_[0])
+ck(g["seats"][0]["life"] == l_[0] - 2 and r_[1]["id"] not in Z(g, "bf"), "Xathrid Demon: Bär geopfert, Gegner verliert 2")
+L = vers398(g, r_[0])
+ck(g["seats"][1]["life"] == l_[1] - 7 and r_[0]["tap"], "… ohne andere Kreatur: getappt und 7 Leben weniger", L)
+
+code, g, r_ = lage398([("Zada, Hedron Grinder", "Legendary Creature — Goblin Ally", "{3}{R}", "Whenever you cast an instant or sorcery spell that targets only Zada, copy that spell for each other creature you control that the spell could target. Each copy targets a different one of those creatures.", "3/3"), B398, B398])
+q_ = mk_(g, 1, "Test Wuchs 398", "Instant", "{G}", "Target creature gets +3/+3 until end of turn.", "gy")
+L = wirke398(g, r_[0], "Ausl zada.", it=q_)
+ck([M.ot_bot_pt(g, k)[0] for k in r_[1:]] == [5, 5], "Zada: Zauber für jede andere eigene Kreatur kopiert", L)
+
+code, g, r_ = lage398([("Tempting Contract", "Artifact", "{4}", "At the beginning of your upkeep, each opponent may create a Treasure token. For each opponent who does, you create a Treasure token.")])
+L = vers398(g, r_[0])
+p_ = next((p for p in g["prompts"] if p["kind"] == "choice" and p["state"] == "open"), None)
+ck(p_ and p_["to"] == 0 and len(p_["opts"]) == 2, "Tempting Contract: der Mensch wird gefragt", (L, g["prompts"]))
+
+code, g, r_ = lage398([("Verrak, Warped Sengir", "Legendary Creature — Vampire", "{2}{B}{B}", "Whenever you activate an ability that isn't a mana ability, if life was paid to activate it, you may pay that much life again. If you do, copy that ability.", "4/4")])
+c_ = g["cards"][r_[0]["id"]]; l_ = g["seats"][1]["life"]
+with M.OT_LOCK:
+    ck(M.ot_tfkopie(g, 1, c_, {"opf": [], "weg": None, "teile": [["leben", 2]]}) == 1 and g["seats"][1]["life"] == l_ - 2, "Verrak: Leben noch einmal gezahlt, Fähigkeit kopiert")
+    ck(M.ot_tfkopie(g, 1, c_, {"opf": [], "weg": None, "teile": []}) == 0, "… ohne Lebenskosten nicht")
+
+# Kommandozone
+code, g, r_ = lage398([])
+y = mk_(g, 1, "Edgar Markov", "Legendary Creature — Vampire Knight", "{3}{R}{W}{B}", "Eminence — Whenever you cast another Vampire spell, if Edgar is in the command zone or on the battlefield, create a 1/1 black Vampire creature token.\nFirst strike, haste\nWhenever Edgar Markov attacks, put a +1/+1 counter on each Vampire you control.", "cz", "4/4")
+v_ = mk_(g, 1, "Test Vampir 398", "Creature — Vampire", "{B}", "", "hand", "1/1")
+L = los398(g, "cast", o=1, c=v_, prev=[], zone="hand")
+ck(len(bei398(g, 1, "Vampire")) == 1, "Edgar Markov: Eminence aus der Kommandozone", L)
+L = los398(g, "cast", o=1, c=mk_(g, 1, *B398[:4], "hand", "2/2"), prev=[], zone="hand")
+ck(len(bei398(g, 1, "Vampire")) == 1, "… nur für Vampire", L)
+
+code, g, r_ = lage398([])
+y = mk_(g, 1, "Oloro, Ageless Ascetic", "Legendary Creature — Giant Soldier", "{3}{W}{U}{B}", "At the beginning of your upkeep, you gain 2 life.\nAt the beginning of your upkeep, if Oloro is in the command zone, you gain 2 life.", "cz", "4/5")
+l_ = g["seats"][1]["life"]; L = los398(g, "phase", o=1, ph="upkeep")
+ck(g["seats"][1]["life"] == l_ + 2, "Oloro: 2 Leben aus der Kommandozone", (g["seats"][1]["life"] - l_, L))
+
+# jede Einzelwirkung läuft ohne Fehler durch
+f_ = []
+for n_, l_ in sorted(M.OT_TF_KARTE.items()):
+    for a_, b_ in l_:
+        code, g, r_ = lage398([(n_, "Legendary Creature — Dragon Warrior", "{3}{R}", "Flying", "4/4"), B398, R398], foe_=[B398, R398], hand_=[B398, R398], gy_=[B398], lib_=[B398, R398] * 6)
+        g["react"] = False
+        for it_ in (r_[0], r_[1], r_[3]):
+            try:
+                wirke398(g, r_[0], b_, it=it_, n=3, atkp={"kind": "attack", "state": "open", "from": 1, "to": 0, "atk": [{"id": r_[0]["id"], "p": 4}]})
+            except Exception as e_:
+                f_.append((n_, b_, repr(e_)))
+ck(not f_ and len(M.OT_TF_KARTE) > 140, f"Alle {len(M.OT_TF_KARTE)} neuen Karten laufen ohne Fehler durch", f_[:4])
+
+code, g, r_ = lage398([("Bounty of the Luxa", "Enchantment", "{2}{G}{U}", "")])
+g["seats"][1]["pool"].update({"G": 2, "U": 1})
+g["phase"] = "main1"
+with M.OT_LOCK:
+    M.ot_set_phase(g, "combat")
+ck(not any(g["seats"][1]["pool"].values()), "Mana im Vorrat des Computers verfällt beim Phasenwechsel (Regel 500.5)")
+
+code, g, r_ = lage398([("Test Walker 398", "Legendary Planeswalker — Jace", "{2}{U}", ""), B398])
+r_[0]["cnt"] = 5
+los398(g)
+fn_ = M.ot_bot_fx_plan(g, 1, r_[1], "Move all counters from target nonland permanent you control onto another target nonland permanent you control.", {"player": 1})
+with M.OT_LOCK:
+    for f_ in (fn_ if isinstance(fn_, list) else [fn_] if callable(fn_) else []):
+        f_()
+ck(r_[0]["cnt"] == 5 and not r_[1].get("cnt"), "Loyalitätsmarken werden nicht als +1/+1-Marken verschoben")
+
+
 # ---- Version 397: Fähigkeiten als Reaktion, im Kampf und im Zug der Gegner
 def akt397(name_, text_, typ_="Creature — Bear", laender_=10, bf_=(), gy_=(), hand_=(), foe_=(), foehand_=(), phase_="main2", pt_="1/1", zone_="bf", vor_=None, sitz_=1, kost_="{1}{G}"):
     code, g = setup((["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)[:laender_])

@@ -446,7 +446,7 @@ def check_bot(before, after):
             k = STATE.setdefault("pw_used", {})
             key = (ma.group(1), tn)
             k[key] = k.get(key, 0) + 1
-            if k[key] > 1:
+            if k[key] > 1 and not any(x["n"].startswith("The Chain Veil") for x in before["seats"][B]["bf"] + after["seats"][B]["bf"]):  # The Chain Veil erlaubt eine weitere Aktivierung
                 note("regel", f"{nm} aktiviert {ma.group(1)} mehr als einmal im selben Zug (Regel 606.3).")
         me = who == B and re.match(re.escape(nm) + r" rüstet (.+?) mit (.+?) aus(?: \(bezahlt mit (.+)\))?\.$", text)
         if me:
@@ -472,6 +472,9 @@ def check_bot(before, after):
             re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? aus der Bibliothek in den Friedhof( \(noch \d+\))?\.$", text)
         if mo and on_turn != "Tester":  # Mehrspieler: ein anderer Computer fräst diesen Computer
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mo.group(1))
+        mg2 = re.match(r".+: .+ erzeugt [0-9]+ × Token ([^(]+?)(?: [(](.+)[)])?[.]$", text)
+        if mg2 and TX.get(mg2.group(1), {}).get("type") in (None, "", "Token Creature"):  # auch Spielsteine anderer Spieler (Forbidden Orchard)
+            TX[mg2.group(1)] = {"type": "Token Creature", "text": chr(10).join((mg2.group(2) or "").split(", ")), "pt": "", "col": None}
         mgt = re.match(r".+: .+ erhält einen Spielstein (.+?)(?: \((.+)\))?\.$", text)
         if mgt and mgt.group(1) not in TX:  # Death by Dragons: Spielstein für einen anderen Spieler, Fähigkeiten aus dem Protokoll
             TX[mgt.group(1)] = {"type": "Token Creature", "text": "\n".join((mgt.group(2) or "").split(", ")), "pt": "", "col": None}
@@ -487,7 +490,7 @@ def check_bot(before, after):
             col_ = "".join({"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}[w]
                            for w in re.findall(r"white|blue|black|red|green", mcol.group(1))) if mcol else None
             tx([mt.group(1)])
-            if not TX[mt.group(1)].get("type") or mt.group(2):  # Gingerbrute, Tarmogoyf: Spielstein nach einer echten Karte
+            if not TX[mt.group(1)].get("type") or mt.group(2) or TX[mt.group(1)]["type"] == "Token Creature":  # Gingerbrute, Tarmogoyf: Spielstein nach einer echten Karte
                 TX[mt.group(1)] = {"type": "Token Creature", "text": "\n".join((mt.group(2) or "").split(", ")), "pt": "", "col": col_}
         md = re.match(r".+: " + re.escape(nm) + r" (?:zieht|legt) (\d+) Karten?(?: aus der Bibliothek in den Friedhof| und verliert \d+ Leben, Leben -?\d+| \(verzögerter Auslöser\)| \(je [^)]+\))?\.$", text) \
             or re.match(r".+: \d+ Kampfschaden – " + re.escape(nm) + r" zieht (\d+) Karten?\.$", text)  # Hunter's Prowess (Version 159)
@@ -808,7 +811,8 @@ def check_bot(before, after):
             less += sum(1 for k_, s_ in enumerate(before["seats"]) if k_ != B and not s_.get("conceded"))
         cost = (info.get("mana", "") or "").split(" // ")[0]
         less += alt_less
-        for l_ in new_log:  # Version 396: Kaza, Wand of the Worldsoul
+        ab_ = max([i_ for i_, l_ in enumerate(after['log']) if ' ist am Zug.' in l_[2]] or [0])
+        for l_ in after['log'][ab_:]:  # Version 396: Kaza, Wand of the Worldsoul (auch vor dem Kampf aktiviert)
             mn_ = re.search(r"Der nächste passende Zauber von " + re.escape(nm) + r" kostet in diesem Zug [{]([0-9]+)[}] weniger", l_[2])
             less += int(mn_.group(1)) if mn_ else 0
         if (STATE.get("sopran") or ("", -1, 0))[1] == tn and re.search(r"Instant|Sorcery", typ):
@@ -1022,7 +1026,7 @@ def split_paid(paid, before, after, B):
         buf = p if not buf else buf + ", " + p
         m = re.match(r"(\d+)× (.+)", buf)
         n, name = (int(m.group(1)), m.group(2)) if m else (1, buf)
-        if name in known or name.replace("🗑 ", "") in known or name.startswith("🗑 "):
+        if name in known or name.replace("🗑 ", "") in known or name.startswith("🗑 ") or re.fullmatch(r"\d+ [WUBRGC] [(]Pool[)]", name):
             out += [name] * n
             buf = ""
     if buf:
@@ -1102,7 +1106,7 @@ def check_bot_dead(v):
     shd = {l[2].split(" von ")[0] for l in v["log"][-60:] if "Eine Schildmarke wird entfernt" in l[2]}  # Schildmarke (Regel 122.1c)
     for cid, n in lst:
         c = allc.get(cid)
-        if any(f"{n} erhält Indestructible bis Zugende" in l[2] for l in v["log"][-60:]):
+        if any(f"{n} erhält Indestructible bis Zugende" in l[2] or f"{n} – Indestructible bis Zugende" in l[2] for l in v["log"][-60:]):
             continue  # im Kampf unzerstörbar gemacht (Regel 702.12b)
         if c and kw(c, "Indestructible"):
             continue  # Regel 702.12b (Captain Marvel, Apex Avenger)
