@@ -554,6 +554,36 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 394: Probe mit enttappten Ländern lässt das X anderer Karten in Ruhe
+code, g = setup(["Island"])
+s_ = g["seats"][1]
+for x in list(s_["z"]["hand"]) + list(s_["z"]["bf"]):
+    for k_ in ("hand", "bf"):
+        if x in s_["z"][k_]: s_["z"][k_].remove(x)
+W_ = [mk_(g, 1, "Test Ebene 394", "Basic Land — Plains", "", "{T}: Add {W}.", "bf") for _ in range(5)]
+W_ += [mk_(g, 1, "Test Insel 394", "Basic Land — Island", "", "{T}: Add {U}.", "bf") for _ in range(6)]
+for x in W_: x["tap"] = False
+for x in W_[5:]: x["tap"] = True
+x_ = mk_(g, 1, "Test Crescendo 394", "Instant", "{X}{W}{W}", "Create X 1/1 green and white Citizen creature tokens.", "hand")
+e_ = mk_(g, 1, "Test Suche 394", "Instant", "{2}{W}", "Draw two cards, then discard two cards. Untap up to three lands.", "hand")
+r_ = M.ot_bot_cast(g, 1, [0])
+bs_ = x_.get("botspell") or {}
+ck(r_ and r_[1]["id"] == x_["id"] and x_.get("xv") == 3 and "X = 3 " in bs_.get("xlog", "") and len(r_[1]["pay"]) == 5, "X bleibt, was bezahlt ist, auch mit einem Enttapp-Zauber auf der Hand", (r_, x_, bs_))
+x_["xv"] = 2; x_.pop("botspell", None); vor_ = dict(x_)
+M.ot_bot_cast(g, 1, [0], dry=True)
+ck(dict(x_) == vor_ and "probe" not in s_, "Probe lässt gemerkte Werte unverändert", (x_, vor_))
+s_["probe"] = True
+ck(M.ot_bot_cast(g, 1, [0], dry=True) is None, "Keine Probe in der Probe", "")
+s_.pop("probe")
+import time as zeit_
+rh_ = [mk_(g, k, "Test Rat 394", "Creature — Human", "{2}{U}", "At the beginning of combat on your turn, draw a card.", "bf") for k in (0, 1) for _ in range(90)]
+fl_ = mk_(g, 1, "Test Flamme 394", "Sorcery", "{X}{W}", "Put X +1/+1 counters on target creature you control. It deals damage equal to its power to each other creature.", "hand")
+t0_ = zeit_.time()
+M.ot_bot_xpick(g, 1, fl_, "Put X +1/+1 counters on target creature you control. It deals damage equal to its power to each other creature.", 0, fl_["id"])
+ck(zeit_.time() - t0_ < 8, "Nova Flame bleibt auch bei 180 Kreaturen schnell", zeit_.time() - t0_)
+print("Zeit", round(zeit_.time() - t0_, 2))
+
+
 # ---- Version 393: weitere Wirkungen aktivierter Fähigkeiten
 def akt391(name_, text_, typ_="Creature — Bear", laender_=6, bf_=(), gy_=(), phase_="main2", hand_=(), pt_="1/1", life_=40, foe_=()):
     code, g = setup(["Plains", "Island", "Swamp", "Mountain", "Forest", "Forest"][:laender_])

@@ -627,9 +627,9 @@ def check_bot(before, after):
             STATE.setdefault("foretold", []).append(tn)  # Version 390
         if re.fullmatch(r"Spellbinding Soprano: .* kosten in diesem Zug [{]([0-9]+)[}] weniger[.]", text) and nm in text:
             STATE["sopran"] = (on_turn, tn, int(re.search(r"[{]([0-9]+)[}]", text).group(1)))
-        if re.match(r"Weeping Angel: .+ wird in die Bibliothek von " + re.escape(nm) + r" gemischt[.]", text) and on_turn == nm:
+        if re.match(r".+ wird in die Bibliothek von " + re.escape(nm) + r" gemischt[.]", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1
-        if re.match(r"Mystic Sanctuary: " + re.escape(nm) + r" holt .+ aus dem Friedhof auf die Bibliothek[.]", text) and on_turn == nm:
+        if re.match(r".+: " + re.escape(nm) + r" holt .+ aus dem Friedhof auf die Bibliothek[.]", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1
         mse_ = re.match(r".+: (.+) im Friedhof hat bis Zugende Escape ", text)
         if mse_:

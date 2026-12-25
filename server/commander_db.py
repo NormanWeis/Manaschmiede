@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 394: Der Computer-Gegner konnte in seltenen Fällen einen Zauber mit X größer wirken, als er bezahlt hatte (aufgefallen bei Grand Crescendo mit Frantic Search auf der Hand). Das ist behoben. Außerdem überlegt er bei Nova Flame und sehr vielen Spielstein-Kopien nicht mehr minutenlang.
 Version 393: Der Computer-Gegner nutzt rund 120 weitere aktivierte Fähigkeiten, darunter Myriad Landscape, Thrasios, Tasigur, Oblivion Stone, Blast Zone, Mimic Vat, Chaos Wand, Sunforger, Boseiju, Tree of Perdition und Länder mit versteckter Karte wie Mosswort Bridge. Behoben: Eine Betäubungsmarke nach „Tappe eine Zielkreatur“ landete auf der eigenen Karte statt auf dem Ziel, und bei Nin zog der Computer die Karten statt des Beherrschers der getroffenen Kreatur.
 Version 392: Der Computer-Gegner bemannt jetzt Fahrzeuge (Crew), lädt Raumschiffe auf (Station) und lässt Länder wie Mishra's Factory als Kreaturen angreifen. Aus dem Friedhof nutzt er Unearth, Encore, Embalm, Eternalize und Scavenge, dazu Level up, Outlast, Reconfigure, Transmute, Reinforce und Channel. Vorher prüft er, ob sich der Angriff lohnt.
 Version 391: Der Computer-Gegner aktiviert jetzt Fähigkeiten seiner Karten wie „{2}, {T}: Draw a card“ oder „Sacrifice this land: Search your library …“. Er zahlt Mana, Tappen, Opfer, Leben, Abwerfen und Marken, beachtet Einschränkungen wie „only once each turn“ und verzichtet, wenn die Kosten mehr wert sind als die Wirkung. Bracers kopieren die Fähigkeit, Class-Karten steigen Stufe für Stufe auf.
@@ -666,7 +667,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "393"
+APP_VERSION = "394"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -8124,7 +8125,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 393)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 394)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -9343,7 +9344,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='393';
+const PAGE_VERSION='394';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -21318,12 +21319,15 @@ def ot_bot_fx_plan_(g, j, c, text, ctx=None):
             steps.append(f); continue
         m = re.fullmatch(r"nova flame (\d+)", q)
         if m:  # Nova Flame (Version 197): X Marken auf die eigene Kreatur, die das meiste bringt; ihr Schaden trifft jede andere Kreatur
-            n_ = int(m.group(1))
+            n_, wert_ = int(m.group(1)), {}
+            def merk_(x):  # Version 394: Bedrohung je Karte nur einmal ausrechnen (0 = unzerstörbar)
+                if x not in wert_:
+                    wert_[x] = 0 if ot_bot_has(g, g["cards"][x], "Indestructible") else ot_bot_card_threat(g, g["cards"][x])
+                return wert_[x]
             def score_(y):
                 p_ = ot_bot_pt(g, y)[0] + n_
-                hit_ = lambda k: sum(ot_bot_card_threat(g, g["cards"][x]) for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["id"] != y["id"]
-                                     and ("Creature" in ot_front(g["cards"][x]["t"]) or g["cards"][x]["fd"]) and ot_wipe_hit(g["cards"][x], [f"t{min(p_, 99)}"], g)
-                                     and not ot_bot_has(g, g["cards"][x], "Indestructible"))
+                hit_ = lambda k: sum(merk_(x) for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["id"] != y["id"]
+                                     and ("Creature" in ot_front(g["cards"][x]["t"]) or g["cards"][x]["fd"]) and ot_wipe_hit(g["cards"][x], [f"t{min(p_, 99)}"], g))
                 return sum(hit_(k) for k in opp) - hit_(j) - (ot_bot_card_threat(g, y) if ot_bot_pt(g, y)[1] + n_ <= 0 else 0)
             mine_ = lambda: [g["cards"][x] for x in z["bf"] if "Creature" in ot_front(g["cards"][x]["t"]) and not g["cards"][x]["fd"]]
             if not mine_() or max(score_(y) for y in mine_()) < 12:
@@ -21332,6 +21336,7 @@ def ot_bot_fx_plan_(g, j, c, text, ctx=None):
                 if not mine_():
                     ot_touch(g, f"{src}: kein passendes Ziel.", j)
                     return
+                wert_.clear()
                 y = max(mine_(), key=score_)
                 y["cnt"] = y.get("cnt", 0) + n_
                 p_ = ot_bot_pt(g, y)[0]
@@ -35072,6 +35077,20 @@ def ot_bot_cast(g, j, opp, dry=False):
     """Zaubern in der Hauptphase; Render Silent und Permission Denied halten den Computer auf (Version 369)."""
     if ot_nocast(g, j):
         return None
+    if dry:  # Version 394: nur zur Probe – gewähltes X und Zusatzkosten der anderen Karten bleiben, wie sie sind
+        s_, felder_ = g["seats"][j], ("xv", "xlife", "xsac", "xdisc", "botspell")
+        if s_.get("probe"):
+            return None  # keine Probe in der Probe
+        alt_ = [(g["cards"][x], {k: g["cards"][x][k] for k in felder_ if k in g["cards"][x]}) for zn in ("cz", "hand", "ex") for x in s_["z"][zn]]
+        s_["probe"] = True
+        try:
+            return ot_bot_cast_(g, j, opp, dry)
+        finally:
+            s_.pop("probe", None)
+            for y, w in alt_:
+                for k in felder_:
+                    y.pop(k, None)
+                y.update(w)
     r = ot_bot_cast_(g, j, opp, dry)
     if isinstance(r, tuple) and r[0] == "play" and ot_nocast(g, j, g["cards"][r[1]["id"]]):
         g["cards"][r[1]["id"]].pop("botspell", None)
