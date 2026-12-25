@@ -28,7 +28,7 @@ ME = "7465737465720000aaaa"  # gültige Kennung (hex)
 def act(op, **a):
     r = P("/api/ot_act", code=CODE, client=ME, op=op, args=json.dumps(a))
     if r.get("error") and not r.get("wait") and "Partie läuft gerade nicht" not in r["error"] and "Mirri, Weatherlight Duelist" not in r["error"]:  # nach Spielende: keine Rückfrage mehr offen
-        note("tester", f"Eigene Aktion {op} abgelehnt: {r['error']}", a)
+        note("fehler" if str(r["error"]).startswith(("Fehler:", "Interner Fehler")) else "tester", f"Eigene Aktion {op} abgelehnt: {r['error']}", a)
     return r
 
 

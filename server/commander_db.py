@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 395: Der Computer-Gegner brach seinen Zug ab, wenn er einen Auslöser beim Wirken mit einem Schatz bezahlte (aufgefallen bei Digsite Engineer). Der gewirkte Zauber blieb dadurch ohne Wirkung beim Betreten, und der Angriff fiel aus. Das ist behoben.
 Version 394: Der Computer-Gegner konnte in seltenen Fällen einen Zauber mit X größer wirken, als er bezahlt hatte (aufgefallen bei Grand Crescendo mit Frantic Search auf der Hand). Das ist behoben. Außerdem überlegt er bei Nova Flame und sehr vielen Spielstein-Kopien nicht mehr minutenlang.
 Version 393: Der Computer-Gegner nutzt rund 120 weitere aktivierte Fähigkeiten, darunter Myriad Landscape, Thrasios, Tasigur, Oblivion Stone, Blast Zone, Mimic Vat, Chaos Wand, Sunforger, Boseiju, Tree of Perdition und Länder mit versteckter Karte wie Mosswort Bridge. Behoben: Eine Betäubungsmarke nach „Tappe eine Zielkreatur“ landete auf der eigenen Karte statt auf dem Ziel, und bei Nin zog der Computer die Karten statt des Beherrschers der getroffenen Kreatur.
 Version 392: Der Computer-Gegner bemannt jetzt Fahrzeuge (Crew), lädt Raumschiffe auf (Station) und lässt Länder wie Mishra's Factory als Kreaturen angreifen. Aus dem Friedhof nutzt er Unearth, Encore, Embalm, Eternalize und Scavenge, dazu Level up, Outlast, Reconfigure, Transmute, Reinforce und Channel. Vorher prüft er, ob sich der Angriff lohnt.
@@ -667,7 +668,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "394"
+APP_VERSION = "395"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -8125,7 +8126,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 394)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 395)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -9344,7 +9345,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='394';
+const PAGE_VERSION='395';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -13366,6 +13367,8 @@ def ot_pw_damage(g, i, n, foes_only, src):
         if x["conceded"] or (foes_only and k == i):
             continue
         for cid in list(x["z"]["bf"]):
+            if cid not in g["cards"]:
+                continue  # Version 395: Spielstein inzwischen verschwunden
             pw = g["cards"][cid]
             if pw["fd"] or "Planeswalker" not in ot_front(pw["t"]):
                 continue
@@ -13611,6 +13614,8 @@ def ot_discard_flush(g):
     q_ = g.pop("disc_q", None) or set()
     for k_ in sorted(q_):
         for cid in list(g["seats"][k_]["z"]["bf"]):
+            if cid not in g["cards"]:
+                continue  # Version 395: Spielstein inzwischen verschwunden
             p = g["cards"][cid]
             if p["fd"]:
                 continue
@@ -13909,6 +13914,8 @@ def ot_end_step(g):
     g["returns"] = keep_
     for k_, x_ in enumerate(g["seats"]):  # Nemesis Trap (Version 233): Spielstein-Kopie zum Endsegment ins Exil
         for cid in list(x_["z"]["bf"]):
+            if cid not in g["cards"]:
+                continue  # Version 395: Spielstein inzwischen verschwunden
             if g["cards"][cid].get("exend"):
                 n_ = g["cards"][cid]["n"]
                 sac_ = g["cards"][cid]["exend"] == "sac"  # Cabaretti Confluence (Version 304): opfern statt Exil
@@ -17938,6 +17945,8 @@ def ot_regen(g, c, src=""):
         c["eot"]["kw"] = kw
     elif g["seats"][j].get("bot"):
         for x in list(g["seats"][j]["z"]["bf"]):
+            if x not in g["cards"]:
+                continue  # Version 395: Spielstein inzwischen verschwunden
             p = g["cards"][x]
             if p["fd"]:
                 continue
@@ -21922,6 +21931,8 @@ def ot_bot_fx_plan_(g, j, c, text, ctx=None):
             def f(k_=k_):
                 got = []
                 for x in list(g["seats"][k_]["z"]["bf"]):
+                    if x not in g["cards"]:
+                        continue  # Version 395: Spielstein inzwischen verschwunden
                     y = g["cards"][x]
                     if "Creature" not in ot_front(y["t"]) and not y["fd"]:
                         continue
@@ -21968,6 +21979,8 @@ def ot_bot_fx_plan_(g, j, c, text, ctx=None):
                 got = []
                 for k_ in opp:
                     for x in list(g["seats"][k_]["z"]["bf"]):
+                        if x not in g["cards"]:
+                            continue  # Version 395: Spielstein inzwischen verschwunden
                         y = g["cards"][x]
                         if ("Creature" not in ot_front(y["t"]) and not y["fd"]) or not okp_(y):
                             continue
@@ -22099,6 +22112,8 @@ def ot_bot_fx_plan_(g, j, c, text, ctx=None):
                 gone = 0
                 for k, x in enumerate(g["seats"]):
                     for y in list(x["z"]["bf"]):
+                        if y not in g["cards"]:
+                            continue  # Version 395: Spielstein inzwischen verschwunden
                         cy = g["cards"][y]
                         if cy["tok"]:
                             ot_move(g, k, cy, "bf", "ex"); gone += 1
@@ -24819,6 +24834,8 @@ def ot_surveil_triggers(g, j):
     g["_survfx"] = True
     try:
         for cid in list(g["seats"][j]["z"]["bf"]):
+            if cid not in g["cards"]:
+                continue  # Version 395: Spielstein inzwischen verschwunden
             p = g["cards"][cid]
             if p["fd"]:
                 continue
@@ -24858,6 +24875,8 @@ def ot_cast_triggers(g, i, c, fd=False):
         if not x.get("bot") or x["conceded"]:
             continue
         for cid in list(x["z"]["bf"]):
+            if cid not in g["cards"]:
+                continue  # Version 395: Spielstein inzwischen verschwunden
             p = g["cards"][cid]
             if p["fd"] or cid == c["id"]:
                 continue
@@ -24901,6 +24920,8 @@ def ot_landfall(g, i, c):
     """Computer auf Platz i hat das Land c gespielt: Landfall-Auslöser (Hedron Crab …)."""
     ok = {}  # gleiche Karten nur einmal prüfen
     for cid in list(g["seats"][i]["z"]["bf"]):
+        if cid not in g["cards"]:
+            continue  # Version 395: Spielstein inzwischen verschwunden
         p = g["cards"][cid]
         if p["fd"]:
             continue
@@ -24918,6 +24939,8 @@ def ot_landfall(g, i, c):
 def ot_enter_triggers(g, i, c):
     """Kreatur c des Computers ist ins Spiel gekommen: „Whenever (another) creature you control enters“ (Trostani, Cathars' Crusade …)."""
     for cid in list(g["seats"][i]["z"]["bf"]):
+        if cid not in g["cards"]:
+            continue  # Version 395: Spielstein inzwischen verschwunden
         p = g["cards"][cid]
         if p["fd"]:
             continue
@@ -24942,6 +24965,8 @@ def ot_perm_enter_triggers(g, i, c):
     """Version 245: „Whenever another historic permanent you control with mana value 3 or greater enters, …“ für jede bleibende Karte."""
     t_ = ot_front(c["t"])
     for cid in list(g["seats"][i]["z"]["bf"]):
+        if cid not in g["cards"]:
+            continue  # Version 395: Spielstein inzwischen verschwunden
         p = g["cards"][cid]
         if p["fd"] or p.get("seq", 0) > c.get("seq", 0):
             continue
@@ -24971,6 +24996,8 @@ def ot_draw_triggers(g, i, k):
     g["_drawfx"] = True  # Ziehen innerhalb dieser Auslöser löst nicht erneut aus (keine Endlosschleife)
     try:
         for cid in list(g["seats"][i]["z"]["bf"]):
+            if cid not in g["cards"]:
+                continue  # Version 395: Spielstein inzwischen verschwunden
             p = g["cards"][cid]
             if p["fd"]:
                 continue
@@ -28758,6 +28785,8 @@ def ot_leihe_ende(g):
     """Geliehene Karten am Ende des nächsten eigenen Zuges zurückgeben (Version 382)."""
     for k, s in enumerate(g["seats"]):
         for x in list(s["z"]["bf"]):
+            if x not in g["cards"]:
+                continue  # Version 395: Spielstein inzwischen verschwunden
             y = g["cards"][x]
             l_ = y.get("leihe")
             if l_ and (l_["j"] != k or g.get("active") == k and g.get("tn", 0) > l_["tn"]):
@@ -34516,6 +34545,8 @@ def ot_damage_triggers(g, i, t, hit):
             n_ = ot_draw(g, i, x["p"])
             ot_touch(g, f"{hc['n']}: {x['p']} Kampfschaden – {g['seats'][i]['name']} zieht {n_} Karte{'n' if n_ != 1 else ''}.", i)
     for cid in list(g["seats"][i]["z"]["bf"]):
+        if cid not in g["cards"]:
+            continue  # Version 395: Spielstein inzwischen verschwunden
         p = g["cards"][cid]
         if p["fd"]:
             continue
@@ -36697,6 +36728,8 @@ def ot_akt_kopien(g, i, c, wert):
     """Kopien der Fähigkeit: Illusionist's Bracers, Battlemage's Bracers ({1}), Rings of Brighthearth ({2}); Regel 707.10."""
     n = 0
     for cid in list(g["seats"][i]["z"]["bf"]):
+        if cid not in g["cards"]:
+            continue  # Version 395: Spielstein inzwischen verschwunden
         y = g["cards"][cid]
         kost = {"Illusionist's Bracers": "", "Battlemage's Bracers": "{1}", "Rings of Brighthearth": "{2}"}.get(y["n"].split(" // ")[0])
         if y["fd"] or kost is None or "Bracers" in y["n"] and y.get("att") != c["id"] or wert < 1:

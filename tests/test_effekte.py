@@ -554,6 +554,28 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 395: Schatz wird beim Bezahlen eines Auslösers verbraucht
+code, g = setup(["Plains"] * 2 + ["Mountain"] * 6)
+s_ = g["seats"][1]
+s_["z"]["hand"].clear()
+for x in s_["z"]["bf"]:
+    g["cards"][x]["etb"] = -5
+e_ = mk_(g, 1, "Digsite Engineer", "Creature — Dwarf Artificer", "{2}{R}", 'Whenever you cast an artifact spell, you may pay {2}. If you do, create a 0/0 colorless Construct artifact creature token with "This token gets +1/+1 for each artifact you control."', "bf", "3/3")
+e_["etb"] = -5
+M.ot_make_token(g, 1, "Treasure", "Token Artifact — Treasure", text="{T}, Sacrifice this token: Add one mana of any color.")
+b_ = mk_(g, 1, "Test Kugel 395", "Artifact Creature — Myr Construct", "{7}", "When this creature enters, create four 1/1 colorless Myr artifact creature tokens.", "hand", "4/7")
+try:
+    with M.OT_LOCK:
+        M.ot_bot_run(g, code)
+    drive(g, code)
+    fehl_ = None
+except KeyError as x:
+    fehl_ = x
+N_ = [g["cards"][x]["n"] for x in s_["z"]["bf"]]
+ck(fehl_ is None and "Treasure" not in N_ and "Test Kugel 395" in N_, "Auslöser mit einem Schatz bezahlt: kein Abbruch", (fehl_, N_, [l[2] for l in g["log"][-6:]]))
+ck(sum("Myr" in n for n in N_) == 4, "danach kommen die vier Myr-Spielsteine", N_)
+
+
 # ---- Version 394: Probe mit enttappten Ländern lässt das X anderer Karten in Ruhe
 code, g = setup(["Island"])
 s_ = g["seats"][1]
