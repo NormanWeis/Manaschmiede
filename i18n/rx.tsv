@@ -1,3 +1,17 @@
+^Umstellen lassen: (.+?)$	Let others rework: $1
+^Umstellen: (.+?)$	Rework: $1
+^Deck von (.+?) · Commander: (.+?)\. Du bearbeitest eine eigene Fassung\. Das Original bleibt unverändert; (.+?) entscheidet, ob die Fassung übernommen wird\.$	Deck by $1 · Commander: $2. You are editing your own version. The original stays unchanged; $3 decides whether to accept it.
+^Deck von (.+?)\. Du bearbeitest eine eigene Fassung\. Das Original bleibt unverändert; (.+?) entscheidet, ob die Fassung übernommen wird\.$	Deck by $1. You are editing your own version. The original stays unchanged; $2 decides whether to accept it.
+^Du arbeitest an deiner Fassung vom (.+?) weiter\.$	You are continuing your version from $1.
+^✏ Umgestellte Fassungen deiner Decks \((.+?)\)$	✏ Reworked versions of your decks ($1)
+^✏ Decks anderer, die du umstellen darfst \((.+?)\)$	✏ Other people's decks you may rework ($1)
+^✓ Gespeichert\. (.+?) sieht deine Fassung unter Meine Decks\.$	✓ Saved. $1 sees your version under My decks.
+^✓ „(.+?)“ ist umgestellt\. Das Original liegt unter „Versionen“\.$	✓ "$1" has been reworked. The original is under "Versions".
+^✓ „(.+?)“ ist jetzt ein eigenes Deck\. Dein Original ist unverändert\.$	✓ "$1" is now a separate deck. Your original is unchanged.
+^Eine weniger: (.+?)$	One less: $1
+^Eine mehr: (.+?)$	One more: $1
+^Original vor der Umstellung durch (.+?)$	Original before the rework by $1
+^Umgestellt von (.+?)$	Reworked by $1
 ^(.+?) von (.+?) verschmilzt mit (.+?): oben liegt (.+?), die Kreatur hat alle Fähigkeiten beider Karten \(Regel 702\.140\)\.$	$1 of $2 merges with $3: $4 is on top, the creature has all abilities of both cards (rule 702.140).
 ^(.+?) zielt mit Mutate auf (.+?)\.$	$1 targets $2 with mutate.
 ^(.+?): Das Mutate-Ziel ist nicht mehr zulässig, die Karte kommt als normale Kreatur ins Spiel \(Regel 702\.140b\)\.$	$1: the mutate target is no longer legal, the card enters as a normal creature (rule 702.140b).
