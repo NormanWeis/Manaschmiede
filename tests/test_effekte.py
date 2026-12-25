@@ -554,6 +554,93 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 411: Abstimmungen
+def vot411(name, text, typ="Sorcery", zone="hand"):
+    code, g = setup(["Forest"])
+    c_ = mk_(g, 1, name, typ, "{3}{G}", text, zone, "2/2")
+    return code, g, c_
+
+
+def ab411(g, c_, wahl):
+    """Abstimmung starten und die Stimme des Menschen abgeben."""
+    with M.OT_LOCK:
+        M.ot_tfe(g, 1, c_, "Ausl votum.")
+    fr_ = [p for p in g["prompts"] if p["state"] == "open" and p["kind"] == "choice"]
+    r_ = [act(g["code"], "answer", pid=p["id"], w=wahl) for p in fr_]
+    return fr_, r_
+
+
+code, g, c_ = vot411("Tivit, Seller of Secrets", "x", "Legendary Creature — Sphinx", "bf")
+fr_, r_ = ab411(g, c_, 1)
+ck(len(fr_) == 1 and "Schatz" in fr_[0]["opts"][1], "Der Mensch wird gefragt", fr_ and fr_[0]["opts"])
+tk_ = [g["cards"][x]["n"] for x in Z(g, "bf") if g["cards"][x]["tok"]]
+ck(len(tk_) == 2 and any("Treasure" in x for x in tk_) and not g["votum"], "Je Stimme eine Wirkung", (tk_, r_[0].get("error"), [x[2] for x in g["log"][-4:]]))
+
+code, g, c_ = vot411("Plea for Power", "Will of the council — Starting with you, each player votes for time or knowledge. If time gets more votes, take an extra turn after this one. If knowledge gets more votes or the vote is tied, draw three cards.")
+with M.OT_LOCK:
+    g["seats"][1]["z"]["lib"][:0] = [mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib", None)["id"] for _ in range(0)]
+    ck(M.ot_bot_fx_plan(g, 1, c_, M.ot_botx(g, [c_["n"]])[c_["n"]]["text"]) is not None, "Der Zauberspruch ist lesbar")
+h_ = len(Z(g, "hand"))
+ab411(g, c_, 1)
+ck(len(Z(g, "hand")) == h_ + 3, "Gleichstand: drei Karten", (len(Z(g, "hand")) - h_, [x[2] for x in g["log"][-4:]]))
+
+code, g, c_ = vot411("Council's Judgment", "Will of the council — Starting with you, each player votes for a nonland permanent you don't control. Exile each permanent with the most votes or tied for most votes.")
+a_ = mk_(g, 0, "Test Riese 411", "Creature — Giant", "{5}{G}", "", "bf", "6/6")
+b_ = mk_(g, 0, "Test Maus 411", "Creature — Mouse", "{G}", "", "bf", "1/1")
+fr_, r_ = ab411(g, c_, 1)
+for p_ in [p for p in g["prompts"] if p["state"] == "open"]:
+    act(code, "answer", pid=p_["id"], act="accept")
+ck(not {a_["id"], b_["id"]} & set(H(g, "bf")) and len(H(g, "ex")) >= 2, "Gleichstand: beide Karten gehen ins Exil", ([x[2] for x in g["log"][-5:]], [(p["kind"], p["state"]) for p in g["prompts"]]))
+
+code, g, c_ = vot411("Trap the Trespassers", "x", "Instant")
+a_ = mk_(g, 0, "Test Riese 411", "Creature — Giant", "{5}{G}", "", "bf", "6/6")
+fr_, r_ = ab411(g, c_, 0)
+ck(any('erhält 2 Betäubungsmarken' in x[2] for x in g['log']), "Zwei Stimmen, zwei Betäubungsmarken", (a_['tap'], a_.get('nountap'), [x[2] for x in g['log'][-4:]]))
+
+code, g, c_ = vot411("Elrond of the White Council", "x", "Legendary Creature — Elf", "bf")
+a_ = mk_(g, 0, "Test Maus 411", "Creature — Mouse", "{G}", "", "bf", "1/1")
+fr_, r_ = ab411(g, c_, 0)
+ck(a_["id"] in Z(g, "bf"), "Fellowship: Kontrolle über die Kreatur des Abstimmenden", [x[2] for x in g["log"][-4:]])
+
+code, g, c_ = vot411("Tivit, Seller of Secrets", "x", "Legendary Creature — Sphinx", "bf")
+mk_(g, 1, "Test Broker 411", "Creature — Human", "{G}", "While voting, you may vote an additional time. (The votes can be for different choices or for the same choice.)", "bf", "1/1")
+gk_ = mk_(g, 1, "Grudge Keeper", "Creature — Zombie", "{B}", "Whenever players finish voting, each opponent who voted for a choice you didn't vote for loses 2 life.", "bf", "2/1")
+l_ = g["seats"][0]["life"]
+with M.OT_LOCK:
+    M.ot_tfe(g, 1, c_, "Ausl votum.")
+bot_ = [x[1] for x in g["votum"][0]["st"]]
+ck(len(bot_) == 2, "Zusätzliche Stimme", bot_)
+p_ = [p for p in g["prompts"] if p["state"] == "open"][-1]
+act(code, "answer", pid=p_["id"], w=0 if bot_[0] == "bribery" else 1)
+with M.OT_LOCK:
+    M.ot_ev_flush(g)
+ck(g["seats"][0]["life"] == l_ - 2, "Grudge Keeper: andere Stimme kostet 2 Leben", (l_ - g["seats"][0]["life"], [x[2] for x in g["log"][-5:]]))
+
+code, g, c_ = vot411("Path of the Enigma", "Target player draws four cards.\nWill of the Planeswalkers — Starting with you, each player votes for planeswalk or chaos. If planeswalk gets more votes, planeswalk. If chaos gets more votes or the vote is tied, chaos ensues.")
+with M.OT_LOCK:
+    ck(M.ot_bot_fx_plan(g, 1, c_, M.ot_botx(g, [c_["n"]])[c_["n"]]["text"]) is not None, "Ohne Weltenkarten zählt nur der erste Satz")
+code, g, c_ = vot411("Sail into the West", "x")
+ab411(g, c_, 0)
+ck(not g["votum"], "Sail into the West läuft durch", [x[2] for x in g["log"][-4:]])
+
+# Jede Möglichkeit jeder Abstimmung muss die Effektsprache verstehen
+code, g, c_ = vot411("Test Sprecher 411", "x", "Creature — Human", "bf")
+with M.OT_LOCK:
+    un_ = [(n_, x_[0]) for n_, v_ in M.OT_VOTUM.items() for x_ in v_[1] if M.ot_bot_fx_plan(g, 1, c_, x_[2], {"player": 0, "evo": 0, "self": c_, "it": c_, "ev_": True, "probe": True}) is None]
+ck(not un_, "Alle Möglichkeiten sind lesbar", un_)
+with M.OT_LOCK:
+    au_ = []
+    for n_, v_ in M.OT_VOTUM.items():
+        try:
+            g["cards"][c_["id"]]["n"] = n_
+            M.ot_tfe(g, 1, c_, "Ausl votum.")
+            for p in [p for p in g["prompts"] if p["state"] == "open" and p["kind"] == "choice"]:
+                M.ot_ev_wahl(g, p, 0); p["state"] = "done"
+        except Exception as e_:
+            au_.append((n_, repr(e_)))
+ck(not au_, "Alle Abstimmungen laufen ohne Fehler", au_)
+
+
 # ---- Version 410: Ersatzeffekte für Marken, Spielsteine und Lebensgewinn
 def ers410(*karten, sitz=1):
     code, g = setup(["Forest"])

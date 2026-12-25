@@ -1,3 +1,50 @@
+^(.+?): Alle Spieler stimmen ab\.$	$1: All players vote.
+^(.+?): Ergebnis der Abstimmung: (.+?)\.$	$1: Result of the vote: $2.
+^(.+?): (.+?) stimmt für „(.+?)“\.$	$1: $2 votes for “$3”.
+^(.+?): (.+?) wird gemahlen\.$	$1: $2 is milled.
+^(.+?): (.+?) darf bis zu zwei Karten aus dem eigenen Friedhof auf die Hand nehmen\.$	$1: $2 may return up to two cards from their graveyard to their hand.
+^(.+?): (.+?) hat keine Stimme erhalten und darf eine bleibende Karte aus der Hand ins Spiel bringen\.$	$1: $2 received no votes and may put a permanent card from their hand onto the battlefield.
+^(.+?): (.+?) deckt auf bis (.+?) und bringt die Kreatur ins Spiel\.$	$1: $2 reveals cards until $3 and puts the creature onto the battlefield.
+^(.+?): (.+?) wirft die Hand ab und zieht sieben Karten\.$	$1: $2 discards their hand and draws seven cards.
+^(.+?): (.+?) wird getappt und erhält (.+?) Betäubungsmarke\.$	$1: $2 becomes tapped and gets $3 stun counter.
+^(.+?): (.+?) wird getappt und erhält (.+?) Betäubungsmarken\.$	$1: $2 becomes tapped and gets $3 stun counters.
+^„(.+?)“: 3 Leben$	“$1”: 3 life
+^„(.+?)“: 3 Schaden an einem Gegner$	“$1”: 3 damage to an opponent
+^„(.+?)“: Hinweis$	“$1”: Clue
+^„(.+?)“: Karte aus dem Friedhof auf die Hand$	“$1”: card from the graveyard to the hand
+^„(.+?)“: Karte mahlen, Schaden nach Manawert$	“$1”: mill a card, damage equal to its mana value
+^„(.+?)“: Karte ziehen$	“$1”: draw a card
+^„(.+?)“: Karte ziehen und abwerfen$	“$1”: draw a card, then discard one
+^„(.+?)“: Karte ziehen, 1 Leben verlieren$	“$1”: draw a card, lose 1 life
+^„(.+?)“: Kontrolle über eine deiner Karten$	“$1”: control of one of your permanents
+^„(.+?)“: Kontrolle über eine deiner Kreaturen$	“$1”: control of one of your creatures
+^„(.+?)“: Kreatur aus der Bibliothek ins Spiel$	“$1”: creature from the library onto the battlefield
+^„(.+?)“: Kreaturen der Gegner erhalten -2/-2$	“$1”: opponents' creatures get -2/-2
+^„(.+?)“: Schatz$	“$1”: Treasure
+^„(.+?)“: Soldat 1/1$	“$1”: 1/1 Soldier
+^„(.+?)“: Standardland ins Spiel$	“$1”: basic land onto the battlefield
+^„(.+?)“: alle Kreaturen kehren aus den Friedhöfen zurück$	“$1”: all creatures return from the graveyards
+^„(.+?)“: alle anderen Kreaturen werden zerstört$	“$1”: all other creatures are destroyed
+^„(.+?)“: alle bleibenden Karten außer Ländern werden zerstört$	“$1”: all nonland permanents are destroyed
+^„(.+?)“: bleibende Karte aus der Hand ins Spiel$	“$1”: permanent card from hand onto the battlefield
+^„(.+?)“: der Ring verführt, Marke auf den Ringträger$	“$1”: the Ring tempts, a counter on the Ring-bearer
+^„(.+?)“: drei Karten ziehen$	“$1”: draw three cards
+^„(.+?)“: jeder Gegner opfert eine Kreatur$	“$1”: each opponent sacrifices a creature
+^„(.+?)“: jeder Gegner verliert 4 Leben$	“$1”: each opponent loses 4 life
+^„(.+?)“: jeder Gegner wirft eine Karte ab$	“$1”: each opponent discards a card
+^„(.+?)“: jeder Gegner wirft zwei Karten ab$	“$1”: each opponent discards two cards
+^„(.+?)“: jeder darf sieben neue Karten nehmen$	“$1”: each player may take seven new cards
+^„(.+?)“: jeder holt zwei Karten aus dem Friedhof$	“$1”: each player returns two cards from their graveyard
+^„(.+?)“: oberste Karte ins Exil und spielbar$	“$1”: exile the top card, it may be played
+^„(.+?)“: zusätzlicher Zug$	“$1”: extra turn
+^„(.+?)“: zwei Marken auf die Kreatur$	“$1”: two counters on the creature
+^„(.+?)“: zwei Schätze$	“$1”: two Treasures
+^Hand abwerfen und sieben Karten ziehen$	Discard your hand and draw seven cards
+^Hand behalten$	Keep your hand
+^(.+?): Abstimmung$	$1: vote
+^❓ (.+?): Abstimmung \((.+?)\)$	❓ $1: vote ($2)
+^(.+?): (.+?) kehren für (.+?) ins Spiel zurück\.$	$1: $2 return to the battlefield for $3.
+^(.+?): (.+?) kehrt für (.+?) ins Spiel zurück\.$	$1: $2 returns to the battlefield for $3.
 ^(.+?): (.+?) erhält (.+?) \+1/\+1-Marke zusätzlich \(Regel 614\)\.$	$1: $2 gets $3 additional +1/+1 counter (rule 614).
 ^(.+?): (.+?) erhält (.+?) \+1/\+1-Marken zusätzlich \(Regel 614\)\.$	$1: $2 gets $3 additional +1/+1 counters (rule 614).
 ^(.+?): (.+?) erzeugt (.+?) Spielstein zusätzlich \(Regel 614\)\.$	$1: $2 creates $3 additional token (rule 614).
