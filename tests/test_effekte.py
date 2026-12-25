@@ -554,6 +554,89 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 420: Tribut, Mutalith Vortex Beast, Glint-Horn Buccaneer, Methods of the Mighty
+def rein420(g, code, c):
+    """Kreatur des Computers aus der Hand ins Spiel bringen und ihren Auslöser verrechnen lassen."""
+    s = g["seats"][1]
+    g["active"], g["phase"], c["etb"], g["prompts"] = 1, "main1", g["tn"], []
+    s["z"]["hand"] = [c["id"]]
+    for f in ("bot_todo", "bot_todoq", "bot_passed"):
+        s.pop(f, None)
+    for x in s["z"]["bf"]:
+        g["cards"][x]["tap"] = True
+    M.ot_move(g, 1, c, "hand", "bf")
+    M.ot_ev_flush(g)
+    M.ot_bot_run(g, code)
+    M.ot_ev_flush(g)
+
+
+def trib420(n, pt, trib, fx, wahl):
+    """Tribut-Kreatur des Computers kommt ins Spiel, der Mensch zahlt (0) oder nicht (1)."""
+    code, g = setup(["Mountain"])
+    with M.OT_LOCK:
+        c = mk_(g, 1, n, "Creature — Beast", "{4}{G}", f"Tribute {trib} (As this creature enters, an opponent of your choice may put {trib} +1/+1 counters on it.){chr(10)}When this creature enters, if tribute wasn't paid, {fx}", "hand", pt)
+        z = mk_(g, 0, "Test Ziel 420", "Creature — Bear", "{1}{G}", "", "bf", "2/2")
+        M.ot_ev_flush(g)
+        rein420(g, code, c)
+        p = next((p for p in g["prompts"] if p["state"] == "open" and p["kind"] == "choice"), None)
+        ck(p and p["to"] == 0 and len(p["opts"]) == 2, f"{n}: Frage an den Gegner", [x[2] for x in g["log"][-3:]])
+        if p:
+            M.ot_ev_wahl(g, p, wahl)
+            p["state"] = "done"
+            M.ot_ev_flush(g)
+    return g, c, z
+
+
+g, c_, z_ = trib420("Snake of the Golden Grove", "4/4", 3, "you gain 4 life.", 0)
+ck(c_["cnt"] == 3 and g["seats"][1]["life"] == 40, "Tribut bezahlt: 3 Marken, keine Wirkung", (c_["cnt"], g["seats"][1]["life"]))
+g, c_, z_ = trib420("Snake of the Golden Grove", "4/4", 3, "you gain 4 life.", 1)
+ck(c_["cnt"] == 0 and g["seats"][1]["life"] == 44, "Tribut nicht bezahlt: Wirkung", (c_["cnt"], g["seats"][1]["life"]))
+g, c_, z_ = trib420("Pharagax Giant", "3/3", 2, "this creature deals 5 damage to each opponent.", 1)
+ck(g["seats"][0]["life"] == 35, "Pharagax Giant: 5 Schaden nur ohne Tribut", g["seats"][0]["life"])
+g, c_, z_ = trib420("Pharagax Giant", "3/3", 2, "this creature deals 5 damage to each opponent.", 0)
+ck(g["seats"][0]["life"] == 40 and c_["cnt"] == 2, "Pharagax Giant: mit Tribut kein Schaden", g["seats"][0]["life"])
+g, c_, z_ = trib420("Fanatic of Xenagos", "3/3", 1, "it gets +1/+1 and gains haste until end of turn.", 1)
+ck(M.ot_bot_pt(g, c_) == (4, 4) and M.ot_bot_has(g, c_, "Haste"), "Fanatic of Xenagos: +1/+1 und Eile", M.ot_bot_pt(g, c_))
+g, c_, z_ = trib420("Siren of the Fanged Coast", "1/1", 3, "gain control of target creature.", 1)
+ck(z_["id"] in g["seats"][1]["z"]["bf"], "Siren of the Fanged Coast: Kontrolle über eine Kreatur", [x[2] for x in g["log"][-3:]])
+g, c_, z_ = trib420("Nessian Wilds Ravager", "6/6", 6, "you may have this creature fight another target creature.", 1)
+ck(z_["id"] in g["seats"][0]["z"]["gy"] or any("kämpft gegen Test Ziel 420" in x[2] for x in g["log"][-4:]), "Nessian Wilds Ravager: Zweikampf", [x[2] for x in g["log"][-3:]])
+code, g = setup(["Mountain"])
+with M.OT_LOCK:
+    c_ = mk_(g, 1, "Mutalith Vortex Beast", "Creature — Mutant Beast", "{4}{U}{R}", "Trample\nWarp Vortex — When this creature enters, flip a coin for each opponent you have. For each flip you win, draw a card. For each flip you lose, this creature deals 3 damage to that player.", "hand", "6/6")
+    for k_ in range(3):
+        mk_(g, 1, f"Test Bib {k_}", "Sorcery", "{4}", "", "lib", None)
+    M.ot_ev_flush(g)
+    h_, l_ = 1, g["seats"][0]["life"]
+    rein420(g, code, c_)
+    ck((len(Z(g, "hand")) - (h_ - 1), l_ - g["seats"][0]["life"]) in ((1, 0), (0, 3)), "Mutalith Vortex Beast: Karte oder 3 Schaden", [x[2] for x in g["log"][-3:]])
+    e_ = mk_(g, 1, "Methods of the Mighty", "Instant", "{3}{W}", "Choose one or more —\n• Destroy target artifact.\n• Destroy target tapped creature.\n• Put a +1/+1 counter on each creature you control.", "hand", None)
+    ck(not M.ot_leerlauf(g, 1, e_), "Methods of the Mighty: mit eigener Kreatur erlaubt")
+    for x_ in list(Z(g, "bf")):
+        if "Creature" in g["cards"][x_]["t"]:
+            M.ot_move(g, 1, g["cards"][x_], "bf", "gy")
+    for x_ in list(g["seats"][0]["z"]["bf"]):
+        g["cards"][x_]["tap"] = False
+    ck(M.ot_leerlauf(g, 1, e_) and M.ot_nocast(g, 1, e_), "Methods of the Mighty: ohne Wirkung nicht wirken")
+code, g = setup(["Mountain", "Mountain", "Island"])
+with M.OT_LOCK:
+    c_ = {n: mk_(g, 1, n, a, m, "", z, pt) for n, a, m, z, pt in (("Malcolm, Keen-Eyed Navigator", "Legendary Creature — Siren Pirate", "{2}{U}", "bf", "2/2"), ("Glint-Horn Buccaneer", "Creature — Minotaur Pirate", "{1}{R}{R}", "bf", "2/4"), ("Test Karte 420", "Sorcery", "{9}", "hand", None))}
+    for k_ in range(60):
+        mk_(g, 1, f"Test Bib {k_}", "Sorcery", "{4}", "", "lib", None)
+    g["phase"], g["active"] = "main1", 1
+    ang_ = {"atk": [{"id": c_["Glint-Horn Buccaneer"]["id"], "n": "Glint-Horn Buccaneer", "p": 2}], "to": 0, "total": 2}
+    M.ot_ko_angriff(g, 1, ang_)
+    ck(not g.get("stack"), "Glint-Horn Buccaneer: gegen einen Gegner keine Schleife")
+    alt_ = M.ot_ko_gegner
+    M.ot_ko_gegner = lambda g, j: [0, 0]
+    try:
+        M.ot_ko_angriff(g, 1, ang_)
+    finally:
+        M.ot_ko_gegner = alt_
+    ck(any("kündigt eine Schleife an" in x[2] for x in g["log"][-6:]), "Glint-Horn Buccaneer und Malcolm: Schleife im Angriff", [x[2] for x in g["log"][-3:]])
+    ck(not any(M.OT_COMBOS[r_[1].get("k", 0)]["k"] == "glinthorn" for r_ in [M.ot_bot_combo(g, 1)] if r_ and r_[0] == "botfx"), "Glint-Horn Buccaneer: nicht in der Hauptphase")
+
+
 # ---- Version 419: weitere Turnier-Combos
 K419 = lambda k: next(e for e in M.OT_COMBOS if e["k"] == k)
 

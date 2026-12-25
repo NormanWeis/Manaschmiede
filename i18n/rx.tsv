@@ -1,3 +1,13 @@
+^(.+?): Tribut bezahlt, (.+?) \+1/\+1-Marke \(Regel 702\.104\)\.$	$1: Tribute paid, $2 +1/+1 counter (rule 702.104).
+^(.+?): Tribut bezahlt, (.+?) \+1/\+1-Marken \(Regel 702\.104\)\.$	$1: Tribute paid, $2 +1/+1 counters (rule 702.104).
+^Tribut zahlen: (.+?) \+1/\+1-Marke$	Pay tribute: $1 +1/+1 counter
+^Tribut zahlen: (.+?) \+1/\+1-Marken$	Pay tribute: $1 +1/+1 counters
+^Tribut nicht zahlen$	Don't pay tribute
+^(.+?): (.+?) wählt „Tribut nicht zahlen“\.$	$1: $2 chooses “Don't pay tribute”.
+^(.+?): (.+?) wählt „Tribut zahlen: (.+?)“\.$	$1: $2 chooses “Pay tribute: $3”.
+^(.+?): Münzwurf gegen (.+?) gewonnen \(Regel 705\)\.$	$1: coin flip against $2 won (rule 705).
+^(.+?): Münzwurf gegen (.+?) verloren \(Regel 705\)\.$	$1: coin flip against $2 lost (rule 705).
+^So läuft sie: Glint-Horn Buccaneer wirft im Angriff eine Karte ab und schadet jedem Gegner, Malcolm macht daraus die Schätze für das nächste Mal\.$	How it works: while attacking, Glint-Horn Buccaneer discards a card and damages each opponent, and Malcolm turns that into the Treasures for the next round.
 ^So läuft sie: Ob Nixilis nimmt mit der Fähigkeit von Walking Ballista eine Marke für 1 Schaden weg und erhält sie sofort wieder\.$	How it works: Ob Nixilis uses the ability of Walking Ballista to remove a counter for 1 damage and gets it right back.
 ^So läuft sie: Sensei's Divining Top kommt immer wieder aus dem Exil, Prosper bezahlt es mit einem Schatz, und Reckless Fireweaver schadet jedes Mal allen Gegnern\.$	How it works: Sensei's Divining Top keeps coming back from exile, Prosper pays for it with a Treasure, and Reckless Fireweaver damages every opponent each time.
 ^So läuft sie: Weftstalker Ardent ist mit Trickery Charm ein Pirat, Malcolm macht aus jedem Schaden Schätze, und jeder Schatz löst Weftstalker Ardent wieder aus\.$	How it works: With Trickery Charm Weftstalker Ardent is a Pirate, Malcolm turns every damage into Treasures, and every Treasure triggers Weftstalker Ardent again.
