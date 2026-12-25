@@ -1,3 +1,48 @@
+^(.+?) \(zweite Hälfte von (.+?)\)$	$1 (second half of $2)
+^Ends: (.+?) opfert zwei angreifende Kreaturen eigener Wahl\.$	Ends: $1 sacrifices two attacking creatures of their choice.
+^Trial: (.+?) im Kampf mit (.+?) geht auf die Hand des Besitzers zurück\.$	Trial: $1, in combat with $2, returns to its owner's hand.
+^Psychic Trance: Zauberer von (.+?) können bis Zugende getappt werden, um einen Zauber zu neutralisieren\.$	Psychic Trance: Until end of turn, $1's Wizards can be tapped to counter a spell.
+^Odds: Der Münzwurf zeigt Kopf \(Regel 705\)\.$	Odds: The coin comes up heads (rule 705).
+^Odds: Der Münzwurf zeigt Zahl \(Regel 705\)\.$	Odds: The coin comes up tails (rule 705).
+^(.+?): Schaden an (.+?) wird in diesem Zug zu \+1/\+1-Marken\.$	$1: Damage to $2 becomes +1/+1 counters this turn.
+^(.+?): (.+?) Schaden an (.+?) verhindert, dafür (.+?) \+1/\+1-Marken\.$	$1: $2 damage to $3 prevented, $4 +1/+1 counters instead.
+^Risky Move: (.+?) erhält die Kontrolle über (.+?)\.$	Risky Move: $1 gains control of $2.
+^Risky Move: (.+?) wählt eine eigene Kreatur und einen Gegner und wirft eine Münze\. Verloren: Der Gegner erhält die Kreatur\.$	Risky Move: $1 chooses a creature they control and an opponent and flips a coin. If lost, the opponent gains control of the creature.
+^Risky Move: (.+?) wählt (.+?) und (.+?); Münzwurf gewonnen \(Regel 705\)\.$	Risky Move: $1 chooses $2 and $3; coin flip won (rule 705).
+^Risky Move: (.+?) wählt (.+?) und (.+?); Münzwurf verloren \(Regel 705\)\.$	Risky Move: $1 chooses $2 and $3; coin flip lost (rule 705).
+^(.+?): (.+?) erhält bis Zugende die aktivierten Fähigkeiten von (.+?)\.$	$1: $2 gains the activated abilities of $3 until end of turn.
+^(.+?): (.+?) erhalten bis Zugende die aktivierten Fähigkeiten von (.+?)\.$	$1: $2 gain the activated abilities of $3 until end of turn.
+^(.+?): (.+?) legt eine Handkarte oben auf die Bibliothek, wenn ein eigener Zauber oder eine eigene Fähigkeit das Mischen verlangt hat\.$	$1: $2 puts a card from their hand on top of their library if one of their own spells or abilities caused the shuffle.
+^(.+?): (.+?) legt eine Handkarte oben auf die Bibliothek\.$	$1: $2 puts a card from their hand on top of their library.
+^Psychic Battle: Gleichstand, die Ziele bleiben\.$	Psychic Battle: Tie, the targets stay the same.
+^Psychic Battle: (.+?) darf die Ziele von (.+?) ändern \(bitte am Tisch ansagen\)\.$	Psychic Battle: $1 may change the targets of $2 (please announce it at the table).
+^Psychic Battle: (.+?) ändert das Ziel von (.+?) auf (.+?) \(Regel 115\.7\)\.$	Psychic Battle: $1 changes the target of $2 to $3 (rule 115.7).
+^Psychic Battle: (.+?) lässt die Ziele unverändert\.$	Psychic Battle: $1 leaves the targets unchanged.
+^Psychic Battle: (.+?) deckt (.+?) auf\.$	Psychic Battle: $1 reveals $2.
+^Psychic Battle: (.+?) deckt (.+?) auf, (.+?) deckt (.+?) auf\.$	Psychic Battle: $1 reveals $2, $3 reveals $4.
+^Psychic Battle: (.+?) deckt (.+?) auf, (.+?) deckt (.+?) auf, (.+?) deckt (.+?) auf\.$	Psychic Battle: $1 reveals $2, $3 reveals $4, $5 reveals $6.
+^Psychic Battle: (.+?) deckt (.+?) auf, (.+?) deckt (.+?) auf, (.+?) deckt (.+?) auf, (.+?) deckt (.+?) auf\.$	Psychic Battle: $1 reveals $2, $3 reveals $4, $5 reveals $6, $7 reveals $8.
+^Space Beleren: Sektor für (.+?)$	Space Beleren: sector for $1
+^Space Beleren: (.+?) verteilt (.+?)\.$	Space Beleren: $1 assigns $2.
+^Space Beleren: (.+?) steht im Sektor (.+?)\.$	Space Beleren: $1 is in sector $2.
+^(.+?): Kreaturen können in diesem Zug nur von Kreaturen im selben Sektor geblockt werden\.$	$1: Creatures can be blocked this turn only by creatures in the same sector.
+^(.+?): \+1/\+1-Marke auf jede Kreatur im Sektor (.+?): (.+?)\.$	$1: +1/+1 counter on each creature in sector $2: $3.
+^(.+?): Alle Kreaturen im Sektor (.+?) werden zerstört: (.+?)\.$	$1: All creatures in sector $2 are destroyed: $3.
+^Finality: zwei \+1/\+1-Marken auf (.+?)\.$	Finality: two +1/+1 counters on $1.
+^Ago: (.+?) geht oben auf die Bibliothek von (.+?)\.$	Ago: $1 goes on top of $2's library.
+^Memory: Alle mischen Hand und Friedhof in die Bibliothek\.$	Memory: Everyone shuffles their hand and graveyard into their library.
+^Done: (.+?) getappt, im nächsten Enttappsegment kein Enttappen\.$	Done: $1 tapped, won't untap during the next untap step.
+^Seek: (.+?) aus der Bibliothek von (.+?) geht ins Exil\.$	Seek: $1 from $2's library is exiled.
+^Take: (.+?) \+1/\+1-Marken von (.+?) entfernt\.$	Take: $1 +1/+1 counters removed from $2.
+^Fall: (.+?) deckt zufällig (.+?) auf und wirft davon ab, was kein Land ist\.$	Fall: $1 reveals $2 at random and discards the nonland cards among them.
+^Dispersal: (.+?) geht auf die Hand des Besitzers zurück\.$	Dispersal: $1 returns to its owner's hand.
+^Return: (.+?) aus dem Friedhof von (.+?) geht ins Exil\.$	Return: $1 from $2's graveyard is exiled.
+^(.+?) abgeben$	Give up $1
+^Riches: (.+?) erhält die Kontrolle über (.+?)\.$	Riches: $1 gains control of $2.
+^Simple: Alle Auren und Ausrüstungen werden zerstört: (.+?)\.$	Simple: All Auras and Equipment are destroyed: $1.
+^Believe: (.+?) bringt (.+?) ins Spiel\.$	Believe: $1 puts $2 onto the battlefield.
+^Believe: (.+?) nimmt die oberste Karte auf die Hand\.$	Believe: $1 puts the top card into their hand.
+^(.+?): (.+?) muss nichts opfern\.$	$1: $2 has nothing to sacrifice.
 ^(.+?): Schaden an (.+?) wird in diesem Zug verhindert\.$	$1: damage to $2 is prevented this turn.
 ^(.+?): Charge-Marke für (.+?)\.$	$1: charge counter on $2.
 ^(.+?): (.+?) zahlt \{3\} für Unearth von (.+?)\.$	$1: $2 pays {3} to unearth $3.

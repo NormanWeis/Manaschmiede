@@ -629,6 +629,8 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 8
         if on_turn == nm and re.match(r".+ von " + re.escape(nm) + r" wird aufgelöst und geht unter die Bibliothek\.$", text):  # Ever After (Version 309)
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1
+        if text.startswith("Memory: Alle mischen") and on_turn == nm:  # Version 402: Hand und Friedhof zurück in die Bibliothek
+            STATE["bot_lib"] = None
         akw = alt_note(new_log, li, B)
         mfe = re.match(re.escape(nm) + r" legt eine Karte verdeckt ins Exil(?: \(bezahlt mit (.+)\))?\.$", text)
         if mfe and akw == "Foretell":  # Regel 702.143a: im eigenen Zug {2} zahlen
@@ -682,12 +684,24 @@ def check_bot(before, after):
         mad = re.fullmatch(r"(.+?) als Abenteuer „(.+)“", name)
         if mad:  # Version 255: Abenteuer-Hälfte gewirkt (Regel 715.3)
             name = f"{mad.group(1)} // {mad.group(2)}"
+        mh2 = re.fullmatch(r"(.+?) \(zweite Hälfte von (.+)\)", name)
+        if mh2:  # Version 402: zweite Hälfte einer geteilten Karte (Regel 709.3), Aftermath nur aus dem Friedhof (702.127)
+            name = mh2.group(2)
         tx([name])
         info = TX.get(name, {})
         if mad:
             info = dict(info, mana=(info.get("mana", "") or "").split(" // ")[-1], type=(info.get("type", "") or "").split(" // ")[-1],
                         text=(info.get("text", "") or "").split("\n//\n")[-1])
             STATE.setdefault("imp", set()).add(name)  # danach als Kreatur aus dem Exil spielbar
+        if mh2:
+            info = dict(info, mana=(info.get("mana", "") or "").split(" // ")[-1], type=(info.get("type", "") or "").split(" // ")[-1],
+                        text=(info.get("text", "") or "").split("\n//\n")[-1])
+            after_ = bool(re.search(r"(?m)^Aftermath", info["text"]))
+            if after_ != (zone_ == "gy"):
+                note("regel", f"{nm} wirkt {mh2.group(1)} aus der falschen Zone.")
+            if re.search(r"additional cost to cast this spell, sacrifice a creature", info["text"]) and not any("opfert" in l_[2] and "(Zusatzkosten)" in l_[2] for l_ in new_log[max(0, li - 3):li + 4]):
+                note("regel", f"{nm} wirkt {mh2.group(1)} ohne die Zusatzkosten zu bezahlen.")
+            zone_ = "hand"
         alt_less, alt_help = 0, ""
         if ((mc and not mc.group(1)) or m) and not ("Land" in front(info, "type") and "Creature" not in front(info, "type")):
             ftext = front(info, "text")

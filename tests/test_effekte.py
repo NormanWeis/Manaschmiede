@@ -554,6 +554,273 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 402: zweite Hälften und offene Einzelkarten
+def lage402(bf_=(), hand_=(), gy_=(), lib_=(), foe_=(), laender_=10):
+    code, g = setup((["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)[:laender_])
+    g["tn"] = g.get("tn", 0) + 5
+    g["seats"][1]["bot_land"] = g["seats"][1]["bot_atk"] = g["tn"]
+    for s_ in g["seats"]:
+        s_["z"]["hand"].clear()
+        s_["z"]["cz"].clear()
+    r_ = []
+    for i_, z_, l_ in ((1, "bf", bf_), (1, "hand", hand_), (1, "gy", gy_), (1, "lib", lib_), (0, "bf", foe_)):
+        r_ += [mk_(g, i_, q_[0], q_[1], q_[2], q_[3], z_, *q_[4:]) for q_ in l_]
+    with M.OT_LOCK:
+        M.ot_ev_flush(g)
+    return code, g, r_
+
+
+def lauf402(code, g):
+    a_ = len(g["log"])
+    with M.OT_LOCK:
+        M.ot_bot_run(g, code)
+    drive(g, code)
+    return [str(l[2]) for l in g["log"][a_:]]
+
+
+B402 = ("Test Baer 402", "Creature — Bear", "{1}{G}", "", "2/2")
+R402 = ("Test Riese 402", "Creature — Giant", "{5}{R}", "", "6/6")
+
+
+def stapel402(g, code, name_, typ_, mana_, text_, ziele_=()):
+    """Der Mensch wirkt einen Zauber mit angesagten Zielen; der Computer antwortet."""
+    a_ = len(g["log"])
+    g["active"], g["phase"] = 0, "main1"
+    y_ = mk_(g, 0, name_, typ_, mana_, text_, "hand")
+    r_ = act(code, "play", id=y_["id"], to="bf", ziele=list(ziele_))
+    drive(g, code)
+    return y_, [str(l[2]) for l in g["log"][a_:]]
+
+
+# zweite Hälften
+code, g, r_ = lage402([], [("Assure // Assemble", "Instant // Instant", "{G/W}{G/W} // {4}{G}{W}", "Target creature gets +2/+2 until end of turn.\n//\nCreate three 2/2 green and white Elf Knight creature tokens with vigilance.")])
+L = lauf402(code, g)
+ck(sum("Elf Knight" in g["cards"][x]["n"] for x in Z(g, "bf")) == 3 and r_[0]["id"] in Z(g, "gy") and any("zweite Hälfte von Assure" in l for l in L), "Assemble: zweite Hälfte aus der Hand, danach Friedhof", L)
+code, g, r_ = lage402([], gy_=[("Spring // Mind", "Sorcery // Instant", "{2}{G} // {4}{U}{U}", "Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\n//\nAftermath (Cast this spell only from your graveyard. Then exile it.)\nDraw two cards.")], lib_=[R402] * 6)
+n_ = len(Z(g, "hand"))
+L = lauf402(code, g)
+ck(len(Z(g, "hand")) == n_ + 2 and r_[0]["id"] in Z(g, "ex") and not r_[0].get("imp"), "Mind: Aftermath aus dem Friedhof, danach Exil", (len(Z(g, "hand")), L))
+code, g, r_ = lage402([], [("Spring // Mind", "Instant // Instant", "{14}{G} // {4}{U}{U}", "Investigate.\n//\nAftermath\nDraw two cards.")], lib_=[R402] * 6)
+lauf402(code, g)
+ck(r_[0]["id"] in Z(g, "hand"), "Aftermath geht nicht aus der Hand")
+
+def halb402(name_, kosten_, text_, gy_=False, bf_=(B402,), foe_=(R402,), hand_=(), lib_=(R402,) * 12, fgy_=0, fhand_=0, laender_=10):
+    """Der Computer kann nur die zweite Hälfte bezahlen oder sinnvoll wirken."""
+    k_ = ("Leer402 // " + name_, "Sorcery // Sorcery", "{15}{G} // " + kosten_, "Investigate.\n//\n" + ("Aftermath\n" if gy_ else "") + text_)
+    code, g, r_ = lage402(bf_, [k_][gy_:] + list(hand_), gy_=[k_][:gy_], lib_=lib_, foe_=foe_, laender_=laender_)
+    for n_, z_ in ((fgy_, "gy"), (fhand_, "hand"), (12, "lib")):
+        for _ in range(n_):
+            mk_(g, 0, "Test Ork 402", "Creature — Orc", "{2}{R}", "", z_)
+    return code, g, r_, next(g["cards"][x] for z_ in ("hand", "gy") for x in Z(g, z_) if g["cards"][x]["n"].startswith("Leer402"))
+
+
+code, g, r_, k_ = halb402("Consume", "{2}{W}{B}", "x")
+l_ = g["seats"][1]["life"]
+L = lauf402(code, g)
+ck(r_[-1]["id"] in H(g, "gy") and g["seats"][1]["life"] == l_ + 6 and k_["id"] in Z(g, "gy"), "Consume: stärkste Kreatur opfern, Leben gewinnen", L)
+code, g, r_, k_ = halb402("Finality", "{4}{B}{G}", "x", foe_=[("Test Troll 402", "Creature — Troll", "{4}{G}", "", "6/4")] * 2)
+L = lauf402(code, g)
+ck(r_[-1]["id"] in H(g, "gy") and r_[-2]["id"] in H(g, "gy") and any("zwei +1/+1-Marken auf Test Baer" in l for l in L), "Finality: −4/−4 für alle", L)
+code, g, r_, k_ = halb402("Killer", "{2}{R}{R}", "x", foe_=[("Test Ork 402", "Creature — Orc", "{2}{R}", "", "5/3"), ("Test Orkin 402", "Creature — Orc", "{2}{R}", "", "4/2")])
+L = lauf402(code, g)
+ck(r_[-1]["id"] in H(g, "gy") and r_[-2]["id"] in H(g, "gy") and r_[0]["id"] in Z(g, "bf"), "Killer trifft den ganzen Kreaturentyp", L)
+code, g, r_, k_ = halb402("Ago", "{3}{U}", "x", foe_=[("Test Wal 402", "Creature — Whale", "{7}{U}", "Flying", "9/9")])
+L = lauf402(code, g)
+ck(any("geht oben auf die Bibliothek von Mensch" in l for l in L) and r_[-1]["id"] not in H(g, "bf"), "Ago: oben auf die Bibliothek", L)
+code, g, r_, k_ = halb402("Memory", "{4}{U}{U}", "x", gy_=True, lib_=(R402,) * 25)
+L = lauf402(code, g)
+ck(any("Computer zieht 7 Karten" in l for l in L) and len(H(g, "hand")) in (7, 8) and k_["id"] in Z(g, "ex"), "Memory: alle mischen und ziehen sieben", (len(Z(g, "hand")), len(H(g, "hand")), L))
+code, g, r_, k_ = halb402("Seek", "{W}{B}", "x")
+l_ = g["seats"][1]["life"]
+L = lauf402(code, g)
+ck(g["seats"][1]["life"] > l_ and any("aus der Bibliothek von Mensch geht ins Exil" in l for l in L), "Seek: Karte ins Exil, Leben gewinnen", L)
+code, g, r_, k_ = halb402("Take", "{2}{U}", "x")
+r_[0]["cnt"] = 3
+n_ = len(Z(g, "hand"))
+L = lauf402(code, g)
+ck(any("Take: 3 +1/+1-Marken von" in l for l in L) and any("Computer zieht 3 Karten" in l for l in L), "Take: Marken weg, Karten ziehen", L)
+code, g, r_, k_ = halb402("Fall", "{B}{R}", "x", fhand_=3)
+L = lauf402(code, g)
+ck(len(H(g, "gy")) == 2, "Fall: zwei Karten zufällig abwerfen", L)
+code, g, r_, k_ = halb402("Revenge", "{4}{W}{B}", "x")
+a_, b_ = g["seats"][1]["life"], g["seats"][0]["life"]
+L = lauf402(code, g)
+ck(g["seats"][1]["life"] == 2 * a_ and g["seats"][0]["life"] == b_ - (b_ + 1) // 2, "Revenge: Leben verdoppeln und halbieren", L)
+code, g, r_, k_ = halb402("Trouble", "{2}{R}", "x", fhand_=5)
+b_ = g["seats"][0]["life"]
+L = lauf402(code, g)
+ck(g["seats"][0]["life"] == b_ - 5, "Trouble: Schaden je Handkarte", L)
+code, g, r_, k_ = halb402("Loathing", "{1}{B}", "x")
+a_, b_ = g["seats"][1]["life"], g["seats"][0]["life"]
+L = lauf402(code, g)
+ck((g["seats"][1]["life"], g["seats"][0]["life"]) == (a_ - 2, b_ - 2), "Loathing: jeder verliert zwei Leben", L)
+code, g, r_, k_ = halb402("Return", "{3}{B}", "x", gy_=True, fgy_=1)
+L = lauf402(code, g)
+ck(len(H(g, "ex")) == 1 and any("Zombie" in g["cards"][x]["n"] for x in Z(g, "bf")) and k_["id"] in Z(g, "ex"), "Return: Karte ins Exil, Zombie ins Spiel", L)
+code, g, r_, k_ = halb402("Riches", "{5}{U}{U}", "x", gy_=True, foe_=[R402, ("Test Ork 402", "Creature — Orc", "{2}{R}", "", "3/3")])
+with M.OT_LOCK:
+    M.ot_bot_run(g, code)
+for _ in range(6):
+    fr_ = [p for p in g["prompts"] if p["state"] == "open" and p["kind"] == "choice" and p["to"] == 0]
+    if fr_:
+        break
+    p_ = next((p for p in g["prompts"] if p["state"] == "open"), None)
+    if p_:
+        act(code, "reply", pid=p_["id"], r="pass")
+act(code, "answer", pid=fr_[0]["id"], w=1)
+ck(r_[-1]["id"] in Z(g, "bf") and r_[-2]["id"] in H(g, "bf"), "Riches: der Mensch wählt die Kreatur", [l[2] for l in g["log"][-6:]])
+code, g, r_, k_ = halb402("Simple", "{1}{G}{W}", "x", foe_=[("Test Schwert 402", "Artifact — Equipment", "{2}", ""), ("Test Schild 402", "Artifact — Equipment", "{2}", ""), ("Test Ding 402", "Artifact", "{2}", "")])
+L = lauf402(code, g)
+ck(len(H(g, "gy")) == 2 and r_[-1]["id"] in H(g, "bf"), "Simple: Auren und Ausrüstungen", L)
+code, g, r_, k_ = halb402("Believe", "{4}{G}", "x", gy_=True)
+L = lauf402(code, g)
+ck(sum(g["cards"][x]["n"] == "Test Riese 402" for x in Z(g, "bf")) == 1, "Believe: Kreatur von oben ins Spiel", L)
+code, g, r_, k_ = halb402("Dispersal", "{3}{U}{B}", "x", fhand_=1)
+L = lauf402(code, g)
+ck(r_[-1]["id"] not in H(g, "bf"), "Dispersal: teuerste Karte auf die Hand", L)
+code, g, r_, k_ = halb402("Release", "{4}{R}{W}", "x", bf_=(), foe_=[R402, ("Test Ding 402", "Artifact", "{2}", ""), ("Test Zeug 402", "Enchantment", "{3}", ""), ("Plains", "Basic Land — Plains", "", "")])
+L = lauf402(code, g)
+ck(len(H(g, "gy")) == 4, "Release: je eine Karte jeder Art opfern", (len(H(g, "gy")), L))
+code, g, r_, k_ = halb402("Carnage", "{2}{B}{R}", "x", fhand_=3)
+b_ = g["seats"][0]["life"]
+L = lauf402(code, g)
+ck(g["seats"][0]["life"] == b_ - 3, "Carnage: drei Schaden und abwerfen", L)
+code, g, r_, k_ = halb402("Done", "{3}{U}", "x")
+g["seats"][1]["bot_atk"] = 0
+L = lauf402(code, g)
+ck(any("Done: Test Riese 402 getappt" in l for l in L), "Done: Blocker tappen", L)
+code, g, r_, k_ = halb402("Finish", "{2}{B}", "As an additional cost to cast this spell, sacrifice a creature.\nDestroy target creature.", gy_=True, bf_=(B402, ("Test Kobold 402", "Creature — Kobold", "{R}", "", "1/1")))
+L = lauf402(code, g)
+ck(r_[-1]["id"] in H(g, "gy") and r_[1]["id"] in Z(g, "gy") and r_[0]["id"] in Z(g, "bf") and k_["id"] in Z(g, "ex"), "Finish: Kreatur als Zusatzkosten geopfert", L)
+code, g, r_, k_ = halb402("Ribbons", "{X}{B}{B}", "Each opponent loses X life.", gy_=True)
+b_ = g["seats"][0]["life"]
+L = lauf402(code, g)
+ck(g["seats"][0]["life"] == b_ - 8 and k_["id"] in Z(g, "ex"), "Ribbons: X = 8 aus zehn Ländern", (g["seats"][0]["life"], L))
+
+TE402 = ("Trial // Error", "Instant // Instant", "{W}{U} // {U}{B}", "Return all creatures blocking or blocked by target creature to their owner's hand.\n//\nCounter target multicolored spell.")
+for mana_, soll_ in (("{3}{R}{G}", "gy"), ("{4}{R}", "bf")):
+    code, g, r_ = lage402([], [TE402])
+    y_, L = stapel402(g, code, "Test Drache 402", "Creature — Dragon", mana_, "")
+    ck(y_["id"] in H(g, soll_), f"Error gegen {mana_}: {soll_}", L)
+
+OE402 = ("Odds // Ends", "Instant // Instant", "{U}{R} // {3}{R}{W}", "Flip a coin. If it comes up heads, counter target instant or sorcery spell. If it comes up tails, copy that spell and you may choose new targets for the copy.\n//\nTarget player sacrifices two attacking creatures of their choice.")
+alt_ = M.secrets.randbelow
+for kopf_ in (1, 0):
+    code, g, r_ = lage402([], [OE402], lib_=[R402] * 6)
+    n0_, n1_ = len(H(g, "hand")), len(Z(g, "hand"))
+    M.secrets.randbelow = lambda n, k=kopf_: k
+    try:
+        y_, L = stapel402(g, code, "Test Wissen 402", "Sorcery", "{4}{U}", "Draw three cards.")
+    finally:
+        M.secrets.randbelow = alt_
+    ck(any("neutralisiert Test Wissen" in l for l in L) if kopf_ else len(Z(g, "hand")) == n1_ - 1 + 3, f"Odds: {'Kopf neutralisiert' if kopf_ else 'Zahl kopiert'}", L)
+
+code, g, r_ = lage402([], [OE402], foe_=[R402, ("Test Ork 402", "Creature — Orc", "{2}{R}", "", "3/3"), B402])
+g["active"], g["phase"] = 0, "main1"
+for y_ in r_[1:]:
+    y_["etb"] = 0
+act(code, "attack", target=1, atk=[{"id": y_["id"], "p": int(M.ot_bot_pt(g, y_)[0])} for y_ in r_[1:]])
+L = [str(l[2]) for l in g["log"][-8:]]
+for _ in range(8):
+    fr_ = [p for p in g["prompts"] if p["state"] == "open" and p["kind"] == "choice" and p["to"] == 0]
+    if fr_:
+        act(code, "answer", pid=fr_[0]["id"], w=len(fr_[0]["do"]) - 1)
+    else:
+        drive(g, code)
+ck(len([1 for y_ in r_[1:] if y_["id"] in H(g, "gy")]) == 2 and r_[1]["id"] in H(g, "bf"), "Ends: der Mensch opfert zwei Angreifer eigener Wahl", [l[2] for l in g["log"][-14:]])
+
+code, g, r_ = lage402([B402], [TE402], foe_=[R402])
+p_ = M.ot_prompt(g, kind="attack", **{"from": 1}, to=0, atk=[{"id": r_[0]["id"], "n": r_[0]["n"], "p": 2, "cmd": False}], pairs={r_[0]["id"]: r_[2]["id"]}, blocked=[r_[0]["id"]], total=2)
+p_["state"] = "blocked"
+g["phase"] = "combat"
+L = lauf402(code, g)
+ck(r_[2]["id"] in H(g, "hand") and r_[0]["id"] in Z(g, "bf"), "Trial: der Blocker geht vor dem Schaden auf die Hand", L)
+
+# Psychic Trance
+PT402 = ("Psychic Trance", "Instant", "{2}{U}{U}", 'Until end of turn, Wizards you control gain "{T}: Counter target spell."')
+code, g, r_ = lage402([("Test Magier 402", "Creature — Human Wizard", "{1}{U}", "", "1/1"), ("Test Lehrling 402", "Creature — Human Wizard", "{U}", "", "1/2")], [PT402])
+g["cards"][Z(g, "bf")[0]]
+for x_ in Z(g, "bf"):
+    if "Island" in g["cards"][x_]["n"]:
+        g["cards"][x_]["tap"] = False
+y_, L = stapel402(g, code, "Test Drache 402", "Creature — Dragon", "{5}{R}", "")
+z_, L2 = stapel402(g, code, "Test Wurm 402", "Creature — Wurm", "{5}{G}", "")
+L2.append(g["seats"][1].get("boterr"))
+ck(y_["id"] in H(g, "gy") and z_["id"] in H(g, "gy") and r_[0]["tap"] and r_[1]["tap"], "Psychic Trance: zwei Zauberer neutralisieren zwei Zauber", L + L2)
+
+# Gatta and Luzzu
+code, g, r_ = lage402([B402], [("Gatta and Luzzu", "Legendary Creature — Human Soldier", "{2}{W}", "Flash\nWhen Gatta and Luzzu enters, choose target creature you control. If damage would be dealt to that creature this turn, prevent that damage and put that many +1/+1 counters on it.", "3/3")])
+L = lauf402(code, g)
+ck(any("wird in diesem Zug zu +1/+1-Marken" in l for l in L) and not any("selbst ausführen" in l for l in L), "Gatta and Luzzu wählen eine eigene Kreatur", L)
+r_[0]["eot"] = {"p": 0, "t": 0, "kw": [], "wandel": "Gatta and Luzzu"}
+f_ = [{"a": r_[1]["id"], "b": r_[0]["id"], "ap": 5, "bp": 2}]
+with M.OT_LOCK:
+    M.ot_wandel_kampf(g, f_)
+    tot_ = M.ot_ev_kill(g, 1, r_[1], [r_[0]], 9, "9 Schaden")
+ck(r_[0]["cnt"] == 14 and f_[0]["ap"] == 0 and f_[0]["bp"] == 2 and not tot_, "Gatta and Luzzu: Schaden wird zu Marken", (r_[0]["cnt"], f_))
+
+# Risky Move
+RM402 = ("Risky Move", "Enchantment", "{3}{R}{R}{R}", "At the beginning of each player's upkeep, that player gains control of this enchantment.\nWhen you gain control of this enchantment from another player, choose a creature you control and an opponent. Flip a coin. If you lose the flip, that opponent gains control of that creature.")
+for w_ in (0, 1):
+    code, g, r_ = lage402([B402], foe_=[RM402])
+    M.secrets.randbelow = lambda n, k=w_: k
+    try:
+        with M.OT_LOCK:
+            g["active"] = 1
+            M.ot_riskant(g)
+    finally:
+        M.secrets.randbelow = alt_
+    ck(r_[1]["id"] in Z(g, "bf") and (r_[0]["id"] in Z(g, "bf")) == bool(w_), f"Risky Move wandert, Münzwurf {w_}", [l[2] for l in g["log"][-4:]])
+
+# Grell Philosopher
+GP402 = ("Grell Philosopher", "Creature — Horror Wizard", "{2}{U}", "Aberrant Tinkering — When this creature enters and at the beginning of your upkeep, each Horror you control gains all activated abilities of target artifact an opponent controls until end of turn. You may spend blue mana as though it were mana of any color to activate those abilities.", "1/4")
+code, g, r_ = lage402([("Test Grauen 402", "Creature — Horror", "{1}{U}", "", "2/2")], [GP402], foe_=[("Test Buch 402", "Artifact", "{4}", "{1}{R}, {T}: Draw a card."), ("Test Stein 402", "Artifact", "{2}", "{T}: Add {C}.")], lib_=[R402] * 6)
+L = lauf402(code, g)
+ck(any("die aktivierten Fähigkeiten von Test Buch 402" in l for l in L), "Grell Philosopher sucht das nützliche Artefakt", L)
+code, g, r_ = lage402([("Test Grauen 402", "Creature — Horror", "{1}{U}", "", "2/2")], foe_=[("Test Buch 402", "Artifact", "{4}", "{1}{R}, {T}: Draw a card.")], lib_=[R402] * 6, laender_=2)
+with M.OT_LOCK:
+    M.ot_tfe(g, 1, r_[0], "Ausl grell.")
+n_ = len(Z(g, "hand"))
+ck("{1}{U/R}, {T}: Draw a card." in M.ot_lines(g, r_[0]), "Horror bekommt die Fähigkeit, blaues Mana zählt als rotes", M.ot_lines(g, r_[0]))
+L = lauf402(code, g)
+ck(len(Z(g, "hand")) == n_ + 1 and r_[0]["tap"], "Horror nutzt die Fähigkeit mit Plains und Island", L)
+
+# Widespread Panic
+WP402 = ("Widespread Panic", "Enchantment", "{2}{R}", "Whenever a spell or ability causes its controller to shuffle their library, that player puts a card from their hand on top of their library.")
+code, g, r_ = lage402([WP402], [R402], lib_=[B402] * 4)
+with M.OT_LOCK:
+    M.ot_mischen(g, g["seats"][1]["z"]["lib"], 1)
+    M.ot_ev_flush(g)
+ck(Z(g, "lib")[-1] == r_[1]["id"], "Widespread Panic: Handkarte oben auf die Bibliothek", [l[2] for l in g["log"][-3:]])
+
+# Psychic Battle
+PB402 = ("Psychic Battle", "Enchantment", "{3}{U}{U}", "Whenever a player chooses one or more targets, each player reveals the top card of their library. The player who reveals the card with the greatest mana value may change the target or targets.")
+for oben_, soll_ in ((R402, "ab"), (B402, "bleibt")):
+    code, g, r_ = lage402([PB402, B402], lib_=[oben_], foe_=[R402])
+    mk_(g, 0, "Test Wurm 402", "Creature — Wurm", "{3}{G}", "", "lib")
+    y_, L = stapel402(g, code, "Test Mord 402", "Instant", "{1}{B}", "Destroy target creature.", [r_[1]["id"]])
+    ck(any("ändert das Ziel von Test Mord 402 auf Test Riese 402" in l for l in L) == (soll_ == "ab"), f"Psychic Battle: Ziel {soll_}", L)
+
+# Space Beleren
+SB402 = ("Space Beleren", "Legendary Planeswalker — Jace", "{2}{W}{U}", "Space sculptor (Space Beleren divides the battlefield into alpha, beta, and gamma sectors.)\n+1: Creatures in each sector can be blocked this turn only by creatures in the same sector.\n−1: Put a +1/+1 counter on each creature in the sector of your choice.\n−5: Destroy all creatures in the sector of your choice.")
+code, g, r_ = lage402([SB402, B402], foe_=[R402])
+r_[0]["cnt"] = 3
+a_ = len(g["log"])
+with M.OT_LOCK:
+    M.ot_bot_run(g, code)
+fr_ = [p for p in g["prompts"] if p["state"] == "open" and p["kind"] == "choice" and p["to"] == 0]
+ck(len(fr_) == 1 and fr_[0]["opts"] == ["Alpha", "Beta", "Gamma"] and "sektor" not in r_[1], "Space Beleren: der Gegner wählt zuerst seinen Sektor", fr_)
+act(code, "answer", pid=fr_[0]["id"], w=1)
+drive(g, code)
+L = [str(l[2]) for l in g["log"][a_:]]
+ck(r_[2]["sektor"] == 1 and r_[1].get("sektor") in (0, 2) and r_[1]["cnt"] == 1 and r_[2]["cnt"] == 0 and r_[0]["cnt"] == 2, "Space Beleren: −1 stärkt den eigenen Sektor", (r_[1].get("sektor"), L))
+with M.OT_LOCK:
+    M.OT_SONDER["sekblock"][1](g, 1, r_[0], None, {})
+    ck(not M.ot_evade_ok(g, r_[2], r_[1]), "Space Beleren: Blocken nur im selben Sektor")
+    M.OT_SONDER["sektod"][1](g, 1, r_[0], None, {})
+ck(r_[2]["id"] in H(g, "gy") and r_[1]["id"] in Z(g, "bf"), "Space Beleren: −5 zerstört den Sektor des Gegners")
+
+
 # ---- Version 401: letzte Einzelfälle
 def lage401(bf_=(), hand_=(), gy_=(), lib_=(), foe_=(), laender_=10):
     code, g = setup((["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)[:laender_])
