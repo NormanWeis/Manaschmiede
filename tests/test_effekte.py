@@ -554,6 +554,52 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 425: Opfern, Abwerfen und Exil nach eigener Wahl per Dialog
+def wahl425(zeile, fuell, k=0):
+    code, g = setup(["Forest"])
+    with M.OT_LOCK:
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        q_ = mk_(g, 1, "Test Zwang 425", "Creature — Human", "{B}", "", "bf", "1/1")
+        ys_ = fuell(g)
+        M.ot_ev_flush(g)
+        f_ = zeile(g, q_)
+        if callable(f_):
+            f_()
+        M.ot_ev_flush(g)
+    return code, g, q_, ys_
+
+
+def paar425(g):
+    return [mk_(g, 0, "Test Klein 425", "Creature — Rat", "{B}", "", "bf", "1/1"), mk_(g, 0, "Test Groß 425", "Creature — Dragon", "{5}{R}", "", "bf", "6/6")]
+
+
+code, g, q_, (kl_, gr_) = wahl425(lambda g, q: M.ot_ev_makesac(g, 1, q, 0, "creature", 1), paar425)
+p_ = [p for p in g["prompts"] if p["kind"] == "wipe" and p.get("pick")][-1:]
+ck(bool(p_) and p_[0]["to"] == 0 and set(p_[0]["ids"]) >= {kl_["id"], gr_["id"]}, "Opfern: Dialog für den Menschen", p_)
+r_ = M.ot_act(code, g["seats"][0]["client"], "answer", {"pid": p_[0]["id"], "act": "do", "sac": [gr_["id"]]}, None, None)
+ck("error" not in r_ and gr_["id"] in g["seats"][0]["z"]["gy"] and kl_["id"] in g["seats"][0]["z"]["bf"], "Opfern: die gewählte Kreatur geht", r_.get("error"))
+ck(not any("bitte selbst" in l[2] for l in g["log"][-6:]), "Opfern: keine Aufforderung zur Handarbeit", [l[2] for l in g["log"][-6:]])
+
+
+def hand425(g):
+    g["seats"][0]["z"]["hand"].clear()
+    return [mk_(g, 0, f"Test Hand {n_} 425", "Sorcery", "{%d}" % n_, "", "hand") for n_ in (1, 2, 3)]
+
+
+code, g, q_, ys_ = wahl425(lambda g, q: M.ot_hand_weg(g, 1, 0, 2, q["n"]), hand425)
+p_ = [p for p in g["prompts"] if p["kind"] == "wipe" and p.get("zn") == "hand"][-1]
+ck(M.ot_frage_sicht(g, p_, 1)["names"] == [] and len(M.ot_frage_sicht(g, p_, 0)["names"]) == 3, "Abwerfen: Mitspieler sehen die Handkarten nicht")
+r_ = M.ot_act(code, g["seats"][0]["client"], "answer", {"pid": p_["id"], "act": "do", "sac": [ys_[0]["id"], ys_[2]["id"]]}, None, None)
+ck("error" not in r_ and [y["id"] for y in ys_ if y["id"] in g["seats"][0]["z"]["hand"]] == [ys_[1]["id"]], "Abwerfen: genau die gewählten Karten", (r_.get("error"), g["seats"][0]["z"]["hand"]))
+code, g, q_, ys_ = wahl425(lambda g, q: M.ot_hand_weg(g, 1, 0, 1, q["n"]), hand425)
+p_ = [p for p in g["prompts"] if p["kind"] == "wipe" and p.get("zn") == "hand"][-1]
+with M.OT_LOCK:
+    M.ot_move(g, 0, ys_[0], "hand", "gy")
+ck(len(M.ot_frage_sicht(g, p_, 0)["ids"]) == 2, "Abwerfen: verschwundene Karten stehen nicht mehr zur Wahl")
+M.ot_act(code, g["seats"][0]["client"], "answer", {"pid": p_["id"], "act": "do"}, None, None)
+ck(len([1 for y in ys_ if y["id"] in g["seats"][0]["z"]["hand"]]) == 1, "Abwerfen ohne Auswahl: der Tisch wählt", g["seats"][0]["z"]["hand"])
+
+
 # ---- Version 424: Mutate für Menschen mit eigener Wahl von Ziel und Lage
 for ob_, name_, pt_ in ((1, "Test Neu 424", 3), (0, "Test Bär 424", 2)):
     code, g = setup(["Forest"])
@@ -3973,7 +4019,7 @@ c_, tx_ = lauf385("Dazzling Sphinx", "That player exiles cards from the top of t
 ck("Test Blitz 385" in tx_ and "selbst" not in tx_, "Dazzling Sphinx: Zauber des Gegners gewirkt", tx_)
 mk_(g, 1, "Test Riese 385", "Creature — Giant", "{8}", "", "hand", "8/8")
 c_, tx_ = lauf385("Master of Predicaments", "Choose a card in your hand. That player guesses whether the card's mana value is greater than 4. If the player guessed wrong, you may cast the card without paying its mana cost.", "Creature — Sphinx", tough=1)
-ck("rät (per Zufall)" in tx_ and ("falsch" in tx_) == any(g["cards"][x_]["n"] == "Test Riese 385" for x_ in Z(g, "bf")), "Master of Predicaments: geraten und gewirkt", tx_)
+ck("rät (per Zufall)" in tx_ and ("falsch" in tx_) == ("ohne Manakosten" in tx_), "Master of Predicaments: geraten und gewirkt", tx_)
 kr_ = [x_ for x_ in Z(g, "bf") if "Creature" in g["cards"][x_]["t"]]
 c_, tx_ = lauf385("Day of the Dragons", "exile all creatures you control. Then create that many 5/5 red Dragon creature tokens with flying.")
 ck(sum(1 for x_ in Z(g, "bf") if g["cards"][x_]["n"] == "Dragon 5/5") == len(kr_), "Day of the Dragons: ebenso viele Drachen", tx_)
@@ -10330,7 +10376,7 @@ code, g = setup(["Forest"] * 3)
 new(g, 0, "Test Golem", "bf")
 new(g, 1, "Test Gift Ritual", "hand")
 L = run(g, code)
-ck(any("opfert ein Artefakt oder eine Verzauberung eigener Wahl (Regel 701.21a) – bitte selbst ausführen." in l for l in L),
+ck(any("opfert ein Artefakt oder eine Verzauberung eigener Wahl (Regel 701.21a)." in l for l in L),
    "Edikt „artifact or enchantment of their choice“", L)
 
 # ---- Version 107: Aufdecken und Graben, freiwillige Zusatzwege, „For each …, create“, Kreaturentyp wählen
@@ -10435,7 +10481,7 @@ EN = json.loads(zlib.decompress(base64.b64decode(re.search(r'I18N_Z = "([^"]*)"'
 rx = [re.compile(p) for p, _ in EN["r"]]
 for t in ("Test Extra Land: Computer darf in diesem Zug 1 zusätzliches Land spielen.",
           "Test Extra Land: Computer darf in diesem Zug 2 zusätzliche Länder spielen.",
-          "Test Mutual: Mensch opfert 2 Kreaturen eigener Wahl (Regel 701.21a) – bitte selbst ausführen.",
+          "Test Mutual: Mensch opfert 2 Kreaturen eigener Wahl (Regel 701.21a).",
           "Test Legacy: 2 Kopien, so oft wie der Commander aus der Kommandozone gewirkt wurde.",
           "Test Legacy: 1 Kopie, so oft wie der Commander aus der Kommandozone gewirkt wurde – bitte selbst ausführen.",
           "Test Goblins: Die neuen Spielsteine erhalten Haste bis Zugende.", "Test Bite: Test Ogre (3) fügt Test Bear 3 Schaden zu.", "Test Fight: Test Ogre (3) kämpft gegen Test Bear (Regel 701.14).",
@@ -10453,7 +10499,7 @@ for t in ("Test Extra Land: Computer darf in diesem Zug 1 zusätzliches Land spi
           "Test Explore: Computer legt Forest von der Hand getappt aufs Spielfeld.", "Test Explore: keine Landkarte auf der Hand.",
           "Test Raise: Computer nimmt Test Dragon aus dem Friedhof auf die Hand.", "Test Zombify: Computer holt Test Herald aus dem Friedhof aufs Spielfeld.",
           "Test Ramp: Computer legt Island aus der Bibliothek getappt aufs Spielfeld.", "Test Cultivate: Computer nimmt Plains aus der Bibliothek auf die Hand.",
-          "Test Ramp: Computer mischt die Bibliothek.", "Test Edict: Mensch opfert eine Kreatur eigener Wahl (Regel 701.21a) – bitte selbst ausführen.",
+          "Test Ramp: Computer mischt die Bibliothek.", "Test Edict: Mensch opfert eine Kreatur eigener Wahl (Regel 701.21a).",
           "Test Edict: Computer opfert Test Bear.", "Test Surveil: Computer überwacht 2: 0 in den Friedhof, 2 bleiben oben.",
           "Test Bloom: Computer vermehrt Marken: Test Bear.", "Test Ramp: kein Grundland in der Bibliothek.", "Test Edict: kein Gegner mit passender Karte.",
           "Test Pump: Test Bear bekommt +3/+3 bis Zugende.", "+3/+3 bis Zugende", "Trample bis Zugende", "Computer wählt für Test Charm: Draw a card. (Regel 700.2a)."):

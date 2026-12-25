@@ -1,3 +1,16 @@
+^Ohne Auswahl nimmt der Tisch die Karte mit dem geringsten Wert\.$	Without a choice, the table takes the card with the lowest value.
+^Ohne Auswahl nimmt der Tisch die schwächste\. Commander gehen in die Kommandozone\.$	Without a choice, the table takes the weakest. Commanders go to the command zone.
+^Abwerfen$	Discard
+^Ins Exil schicken$	Exile
+^Opfern$	Sacrifice
+^Wähle (.+?) Karte zum Opfern:$	Choose § card to sacrifice:
+^Wähle (.+?) Karten zum Opfern:$	Choose § cards to sacrifice:
+^Wähle (.+?) Karte zum Abwerfen:$	Choose § card to discard:
+^Wähle (.+?) Karten zum Abwerfen:$	Choose § cards to discard:
+^Wähle (.+?) Karte für das Exil:$	Choose § card to exile:
+^Wähle (.+?) Karten für das Exil:$	Choose § cards to exile:
+^Opfere (.+?): Länder deiner Wahl$	Sacrifice §: lands of your choice
+^Opfere (.+?): Kreaturen deiner Wahl$	Sacrifice §: creatures of your choice
 ^Mutate braucht eine eigene Kreatur, die kein Mensch ist\.$	Mutate needs a creature of your own that isn't a Human.
 ^Mutate: verschmelzen mit$	Mutate: merge with
 ^neue Karte liegt oben$	new card goes on top
@@ -898,7 +911,7 @@
 ^(.+?): Kosten (.+?) bezahlt mit (.+?)\.$	$1: cost $2 paid with $3.
 ^(.+?): (.+?) kommt aus der Kommandozone ins Spiel\.$	$1: $2 enters from the command zone.
 ^(.+?): eine Karte kommt verdeckt als 2/2 zurück\.$	$1: a card returns face down as a 2/2.
-^(.+?): (.+?) schickt eine Karte eigener Wahl ins Exil – bitte selbst ausführen\.$	$1: $2 exiles a card of their choice – please do it yourself.
+^(.+?): (.+?) schickt eine Karte eigener Wahl ins Exil\.$	$1: $2 exiles a card of their choice.
 ^(.+?): (.+?) schickt (.+?) ins Exil\.$	$1: $2 exiles $3.
 ^(.+?): (.+?) erhält (.+?)\.$	$1: $2 gets $3.
 ^(.+?): (.+?) deckt (.+?) auf, verliert ([0-9-]+) Leben und nimmt die Karte auf die Hand\.$	$1: $2 reveals $3, loses $4 life and puts the card into their hand.
@@ -961,8 +974,8 @@
 ^(.+?): (.+?) millt ([0-9-]+) Karten\.$	$1: $2 mills $3 cards.
 ^(.+?): (.+?) wirft (.+?) ab\.$	$1: $2 discards $3.
 ^(.+?): (.+?) schickt (.+?) ins Exil\.$	$1: $2 exiles $3.
-^(.+?): (.+?) schickt ([0-9-]+) passende Karte eigener Wahl ins Exil – bitte selbst ausführen\.$	$1: $2 exiles $3 matching card of their choice – please do it yourself.
-^(.+?): (.+?) schickt ([0-9-]+) passende Karten eigener Wahl ins Exil – bitte selbst ausführen\.$	$1: $2 exiles $3 matching cards of their choice – please do it yourself.
+^(.+?): (.+?) schickt ([0-9-]+) passende Karte eigener Wahl ins Exil\.$	$1: $2 exiles $3 matching card of their choice.
+^(.+?): (.+?) schickt ([0-9-]+) passende Karten eigener Wahl ins Exil\.$	$1: $2 exiles $3 matching cards of their choice.
 ^(.+?) erkundet: (.+?) nimmt (.+?) auf die Hand \(Regel 701\.44\)\.$	$1 explores: $2 puts $3 into hand (rule 701.44).
 ^(.+?) erkundet: (.+?) geht in den Friedhof, eine \+1/\+1-Marke \(Regel 701\.44\)\.$	$1 explores: $2 goes to the graveyard, a +1/+1 counter (rule 701.44).
 ^(.+?) erkundet: (.+?) bleibt oben, eine \+1/\+1-Marke \(Regel 701\.44\)\.$	$1 explores: $2 stays on top, a +1/+1 counter (rule 701.44).
@@ -1089,10 +1102,10 @@
 ^(.+?): (.+?) geht ins Exil\.$	$1: $2 is exiled.
 ^(.+?) wird in die Bibliothek von (.+?) gemischt\.$	$1 is shuffled into $2's library.
 ^(.+?): ([0-9-]+) Schaden an (.+?), Leben ([0-9-]+)\.$	$1: $2 damage to $3, life $4.
-^(.+?): (.+?) wirft ([0-9-]+) Karte eigener Wahl ab \(Regel 701\.9a\) – bitte selbst ausführen\.$	$1: $2 discards $3 card of their choice (rule 701.9a) – please carry it out yourself.
-^(.+?): (.+?) wirft ([0-9-]+) Karten eigener Wahl ab \(Regel 701\.9a\) – bitte selbst ausführen\.$	$1: $2 discards $3 cards of their choice (rule 701.9a) – please carry it out yourself.
-^(.+?): (.+?) opfert ([0-9-]+) passende Karte eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices $3 matching permanent of their choice (rule 701.21a) – please carry it out yourself.
-^(.+?): (.+?) opfert ([0-9-]+) passende Karten eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices $3 matching permanents of their choice (rule 701.21a) – please carry it out yourself.
+^(.+?): (.+?) wirft ([0-9-]+) Karte eigener Wahl ab \(Regel 701\.9a\)\.$	$1: $2 discards $3 card of their choice (rule 701.9a).
+^(.+?): (.+?) wirft ([0-9-]+) Karten eigener Wahl ab \(Regel 701\.9a\)\.$	$1: $2 discards $3 cards of their choice (rule 701.9a).
+^(.+?): (.+?) opfert ([0-9-]+) passende Karte eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices $3 matching permanent of their choice (rule 701.21a).
+^(.+?): (.+?) opfert ([0-9-]+) passende Karten eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices $3 matching permanents of their choice (rule 701.21a).
 ^(.+?): (.+?) bekommt \+([0-9-]+)/\+([0-9-]+) bis zum Ende des Zuges\.$	$1: $2 gets +$3/+$4 until end of turn.
 ^(.+?): (.+?) bekommt \+([0-9-]+)/\+([0-9-]+) und (.+?) bis zum Ende des Zuges\.$	$1: $2 gets +$3/+$4 and gains $5 until end of turn.
 ^(.+?): (.+?) wird getappt\.$	$1: $2 becomes tapped.
@@ -1414,7 +1427,7 @@
 ^(.+): (.+) legt (.+) aus der Bibliothek in den Friedhof und mischt\.$	$1: $2 puts $3 from their library into their graveyard and shuffles.
 ^(.+): (.+) erzeugt (\d+) × Token (.+) \(getappt\)\.$	$1: $2 creates $3 × token $4 (tapped).
 ^(.+): Jede Kreatur fügt sich selbst Schaden in Höhe ihrer Stärke zu\.$	$1: Each creature deals damage to itself equal to its power.
-^(.+): (.+) opfert eine Kreatur oder eine Verzauberung eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a creature or enchantment of their choice (rule 701.21a) – please do it yourself.
+^(.+): (.+) opfert eine Kreatur oder eine Verzauberung eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices a creature or enchantment of their choice (rule 701.21a).
 ^(.+): (.+) holt (\d+) Kreaturen? aus allen Friedhöfen ins Spiel: (.+)\.$	$1: $2 puts $3 creature card(s) from all graveyards onto the battlefield: $4.
 ^(.+): (.+) kopiert (\d+) Spielsteine?\.$	$1: $2 copies $3 token(s).
 ^(.+): (.+) deckt die obersten (\d+) Karten auf: (.+)\. (.+) teilt in zwei Stapel \((.+)\); (.+) nimmt (.+) auf die Hand, der Rest kommt in den Friedhof\.$	$1: $2 reveals the top $3 cards: $4. $5 separates them into two piles ($6); $7 puts $8 into their hand and the rest into the graveyard.
@@ -1481,15 +1494,15 @@
 ^(.+): (.+) nutzt das zusätzliche Mana nicht \(es verfällt\)\.$	$1: $2 doesn't use the extra mana (it empties).
 ^(.+): (.+) gewinnt (\d+) Leben, Leben (-?\d+)\.$	$1: $2 gains $3 life, life $4.
 ^(.+): (.+) verliert (\d+) Leben, Leben (-?\d+)\.$	$1: $2 loses $3 life, life $4.
-^(.+): (.+) opfert (.+) \(größte Stärke, Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices $3 (greatest power, rule 701.21a) – please do it yourself.
-^(.+): (.+) opfert eine Kreatur mit Stärke (\d+) eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a creature with power $3 of their choice (rule 701.21a) – please do it yourself.
+^(.+): (.+) opfert (.+) \(größte Stärke, Regel 701\.21a\)\.$	$1: $2 sacrifices $3 (greatest power, rule 701.21a).
+^(.+): (.+) opfert eine Kreatur mit Stärke (\d+) eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices a creature with power $3 of their choice (rule 701.21a).
 ^(.+): (.+) erzeugt einen Spielstein als Kopie von (.+) \(Regel 707\.2\)\.$	$1: $2 creates a token that's a copy of $3 (rule 707.2).
 ^(.+): (.+) zieht (\d+) Karten? \(je zerstörte Kreatur\)\.$	$1: $2 draws $3 card(s) (one per destroyed creature).
 ^Kreaturen ohne Flugfähigkeit mit Widerstandskraft (\d+) oder weniger$	Creatures without flying with toughness $1 or less
 ^(.+) von (.+) ist unzerstörbar und bleibt liegen \(Regel 702\.12b\)\.$	$1 of $2 is indestructible and stays (rule 702.12b).
 ^(.+) antwortet auf (.+) mit (.+)\.$	$1 responds to $2 with $3.
 ^(.+): (.+) nimmt (.+) auf die Hand zurück\.$	$1: $2 returns $3 to hand.
-^(.+): (.+) wirft (\d+) Karten? eigener Wahl ab \(Regel 701\.9a\) – bitte selbst ausführen\.$	$1: $2 discards $3 card(s) of their choice (rule 701.9a) – please do it yourself.
+^(.+): (.+) wirft (\d+) Karten? eigener Wahl ab \(Regel 701\.9a\)\.$	$1: $2 discards $3 card(s) of their choice (rule 701.9a).
 ^(.+): kein Gegner hat Handkarten\.$	$1: no opponent has cards in hand.
 ^(.+): (.+) erhält (\d+) × Token (.+) \(Ausgleich laut Karte\)\.$	$1: $2 gets $3 × token $4 (compensation per card).
 ^(.+) wählt für (.+) X = (\d+) \(Regel 107\.3a\)\.$	$1 chooses X = $3 for $2 (rule 107.3a).
@@ -1498,8 +1511,8 @@
 ^(.+) zielt auf (.+) von (.+) mit (.+): in die Bibliothek mischen, dann zieht der Besitzer zwei Karten\.$	$1 targets $2 of $3 with $4: shuffle into the library, then the owner draws two cards.
 ^(.+): (.+) sieht sich die obersten (\d+) Karten der Bibliothek an und lässt sie oben\.$	$1: $2 looks at the top $3 cards of the library and leaves them on top.
 ^(.+) zielt auf (.+) von (.+) mit (.+): unter die Bibliothek legen; Ausgleich laut Karte: (.+)\.$	$1 targets $2 of $3 with $4: put on the bottom of the library; compensation per card: $5.
-^(.+): (.+) opfert ein Artefakt oder eine Verzauberung eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices an artifact or enchantment of their choice (rule 701.21a) – please do it yourself.
-^(.+): (.+) opfert ein Artefakt oder eine Kreatur eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices an artifact or creature of their choice (rule 701.21a) – please do it yourself.
+^(.+): (.+) opfert ein Artefakt oder eine Verzauberung eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices an artifact or enchantment of their choice (rule 701.21a).
+^(.+): (.+) opfert ein Artefakt oder eine Kreatur eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices an artifact or creature of their choice (rule 701.21a).
 ^(.+): (.+) verliert (\d+) Leben \(Manawert von (.+)\), Leben (-?\d+)\.$	$1: $2 loses $3 life (mana value of $4), life $5.
 ^(.+): (.+) zieht (\d+) Karten?, (.+) zieht (\d+)\.$	$1: $2 draws $3 cards, $4 draws $5.
 ^(.+): kein passendes Land \((.+)\) in der Bibliothek\.$	$1: no matching land ($2) in the library.
@@ -1510,7 +1523,7 @@
 ^Normales Risiko \((\d+)\)$	Normal risk ($1)
 ^(.+): (.+) darf in diesem Zug (\d+) zusätzliches Land spielen\.$	$1: $2 may play $3 additional land this turn.
 ^(.+): (.+) darf in diesem Zug (\d+) zusätzliche Länder spielen\.$	$1: $2 may play $3 additional lands this turn.
-^(.+): (.+) opfert (\d+) Kreaturen? eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices $3 creature(s) of their choice (rule 701.21a) – please do it yourself.
+^(.+): (.+) opfert (\d+) Kreaturen? eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices $3 creature(s) of their choice (rule 701.21a).
 ^(.+): (\d+) Kopien?, so oft wie der Commander aus der Kommandozone gewirkt wurde – bitte selbst ausführen\.$	$1: $2 cop(ies), once for each time the commander was cast from the command zone – please carry out yourself.
 ^(.+): (\d+) Kopien?, so oft wie der Commander aus der Kommandozone gewirkt wurde\.$	$1: $2 cop(ies), once for each time the commander was cast from the command zone.
 ^(.+): Die neuen Spielsteine erhalten Haste bis Zugende\.$	$1: The new tokens gain haste until end of turn.
@@ -1544,15 +1557,15 @@
 ^(.+): (.+) nimmt (.+) aus der Bibliothek auf die Hand\.$	$1: $2 puts $3 from the library into hand.
 ^(.+): (.+) mischt die Bibliothek\.$	$1: $2 shuffles the library.
 ^(.+): kein Grundland in der Bibliothek\.$	$1: no basic land in the library.
-^(.+): (.+) opfert eine Kreatur eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a creature of their choice (rule 701.21a) – please do it yourself.
-^(.+): (.+) opfert eine bleibende Karte eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a permanent of their choice (rule 701.21a) – please do it yourself.
-^(.+): (.+) opfert eine bleibende Karte außer einem Land eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a nonland permanent of their choice (rule 701.21a) – please do it yourself.
-^(.+): (.+) opfert ein Artefakt eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices an artifact of their choice (rule 701.21a) – please do it yourself.
-^(.+): (.+) opfert eine Verzauberung eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices an enchantment of their choice (rule 701.21a) – please do it yourself.
-^(.+): (.+) opfert einen Planeswalker eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a planeswalker of their choice (rule 701.21a) – please do it yourself.
-^(.+): (.+) opfert eine Kreatur oder einen Planeswalker eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a creature or planeswalker of their choice (rule 701.21a) – please do it yourself.
-^(.+): (.+) opfert eine Kreatur \(kein Spielstein\) eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a nontoken creature of their choice (rule 701.21a) – please do it yourself.
-^(.+): (.+) opfert ein Land eigener Wahl \(Regel 701\.21a\) – bitte selbst ausführen\.$	$1: $2 sacrifices a land of their choice (rule 701.21a) – please do it yourself.
+^(.+): (.+) opfert eine Kreatur eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices a creature of their choice (rule 701.21a).
+^(.+): (.+) opfert eine bleibende Karte eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices a permanent of their choice (rule 701.21a).
+^(.+): (.+) opfert eine bleibende Karte außer einem Land eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices a nonland permanent of their choice (rule 701.21a).
+^(.+): (.+) opfert ein Artefakt eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices an artifact of their choice (rule 701.21a).
+^(.+): (.+) opfert eine Verzauberung eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices an enchantment of their choice (rule 701.21a).
+^(.+): (.+) opfert einen Planeswalker eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices a planeswalker of their choice (rule 701.21a).
+^(.+): (.+) opfert eine Kreatur oder einen Planeswalker eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices a creature or planeswalker of their choice (rule 701.21a).
+^(.+): (.+) opfert eine Kreatur \(kein Spielstein\) eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices a nontoken creature of their choice (rule 701.21a).
+^(.+): (.+) opfert ein Land eigener Wahl \(Regel 701\.21a\)\.$	$1: $2 sacrifices a land of their choice (rule 701.21a).
 ^(.+): (.+) opfert (.+)\.$	$1: $2 sacrifices $3.
 ^(.+): kein Gegner mit passender Karte\.$	$1: no opponent with a matching card.
 ^(.+): (.+) überwacht (\d+): (\d+) in den Friedhof, (\d+) bleiben oben\.$	$1: $2 surveils $3: $4 into the graveyard, $5 stay on top.
