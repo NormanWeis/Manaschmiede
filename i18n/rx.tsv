@@ -1,3 +1,43 @@
+^(.+?) antwortet auf (.+?) mit (.+?)\.$	$1 responds to $2 with $3.
+^(.+?) kann laut Kartentext gerade nicht verlieren \(0 Leben\)\.$	$1 can't lose the game right now because of a card's text (0 life).
+^(.+?) kann laut Kartentext gerade nicht verlieren \(10 Giftmarken\)\.$	$1 can't lose the game right now because of a card's text (10 poison counters).
+^(.+?) kann laut Kartentext gerade nicht verlieren \(21 Commander-Schaden\)\.$	$1 can't lose the game right now because of a card's text (21 commander damage).
+^(.+?) kann laut Kartentext gerade nicht verlieren \(leere Bibliothek\)\.$	$1 can't lose the game right now because of a card's text (empty library).
+^(.+?) kann laut Kartentext gerade nicht verlieren \(Sieg durch Kartentext\)\.$	$1 can't lose the game right now because of a card's text (win by card text).
+^(.+?): (.+?) hat bis Zugende Schutz vor Weiß \(Regel 702\.16b\)\.$	$1: $2 has protection from white until end of turn (rule 702.16b).
+^(.+?): (.+?) hat bis Zugende Schutz vor allen Gegnern \(Regel 702\.16b\)\.$	$1: $2 has protection from all opponents until end of turn (rule 702.16b).
+^(.+?): (.+?) greift in diesem Zug an, wenn möglich \(Regel 508\.1d\)\.$	$1: $2 attacks this turn if able (rule 508.1d).
+^(.+?): (.+?) greift in diesem Zug (.+?) an, wenn möglich \(Regel 508\.1d\)\.$	$1: $2 attacks $3 this turn if able (rule 508.1d).
+^(.+?): (.+?) bekommt eine Erleuchtungsmarke\. (.+?) kann nicht verlieren, solange (.+?) im Spiel ist\.$	$1: $2 gets an enlightened counter. $3 can't lose the game while $4 is on the battlefield.
+^(.+?): (.+?) haben bis Zugende die Grundwerte 4/1\.$	$1: $2 have base power and toughness 4/1 until end of turn.
+^(.+?): (.+?) hat bis Zugende die Grundwerte (.+?)\.$	$1: $2 has base power and toughness $3 until end of turn.
+^(.+?): (.+?) wird aufgedeckt \(Regel 708\.8\)\.$	$1: $2 is turned face up (rule 708.8).
+^(.+?): (.+?) kehrt aus dem Friedhof aufs Spielfeld zurück \(mit einer -1/-1-Marke, Regel 702\.79a\)\.$	$1: $2 returns from the graveyard to the battlefield (with a -1/-1 counter, rule 702.79a).
+^(.+?): (.+?) kehrt aus dem Friedhof aufs Spielfeld zurück\.$	$1: $2 returns from the graveyard to the battlefield.
+^(.+?): (.+?) geht ins Exil und kann mit dem Land zurückgeholt werden\.$	$1: $2 is exiled and can be brought back with the land.
+^(.+?): (.+?) zielt jetzt auf (.+?) statt auf (.+?) \(Regel 115\.7a\)\.$	$1: $2 now targets $3 instead of $4 (rule 115.7a).
+^(.+?): (.+?) hat keinen Zauber auf der Hand\.$	$1: $2 has no spell in hand.
+^(.+?): Stirbt (.+?) in diesem Zug, kommt die Karte unter der Kontrolle von (.+?) zurück\.$	$1: If $2 dies this turn, the card returns under $3's control.
+^(.+?): Münzwurf gewonnen\.$	$1: Coin flip won.
+^(.+?): Münzwurf verloren\.$	$1: Coin flip lost.
+^(.+?): (.+?) stirbt an 1 Schaden\.$	$1: $2 dies from 1 damage.
+^(.+?): 1 Schaden an (.+?)\.$	$1: 1 damage to $2.
+^(.+?): (.+?) erhält Persist bis Zugende\.$	$1: $2 gains persist until end of turn.
+^(.+?): (.+?) erhalten Persist bis Zugende\.$	$1: $2 gain persist until end of turn.
+^(.+?): (.+?) ist bis Zugende unzerstörbar\.$	$1: $2 is indestructible until end of turn.
+^(.+?): (.+?) ist bis Zugende unzerstörbar und bekommt (.+?) \+1/\+1-Marke\.$	$1: $2 is indestructible until end of turn and gets $3 +1/+1 counter.
+^(.+?): (.+?) ist bis Zugende unzerstörbar und bekommt (.+?) \+1/\+1-Marken\.$	$1: $2 is indestructible until end of turn and gets $3 +1/+1 counters.
+^(.+?): (.+?) ist bis Zugende unzerstörbar und bekommt (.+?) \+1/\+1-Marke, dazu (.+?)\.$	$1: $2 is indestructible until end of turn and gets $3 +1/+1 counter, plus $4.
+^(.+?): (.+?) ist bis Zugende unzerstörbar und bekommt (.+?) \+1/\+1-Marken, dazu (.+?)\.$	$1: $2 is indestructible until end of turn and gets $3 +1/+1 counters, plus $4.
+^(.+?): (.+?) geht mit allen Auren bis zum nächsten Endsegment ins Exil\.$	$1: $2 is exiled with all its Auras until the next end step.
+^(.+?): (.+?) geht bis zum nächsten Endsegment ins Exil und kommt getappt zurück\.$	$1: $2 is exiled until the next end step and returns tapped.
+^(.+?): (.+?) kehren auf die Hand von (.+?) zurück\.$	$1: $2 return to $3's hand.
+^(.+?) bekommt eine \+1/\+1-Marke und greift jetzt (.+?) an\.$	$1 gets a +1/+1 counter and is now attacking $2.
+^(.+?): (.+?) ist aus dem Kampf entfernt und enttappt \(am Ende des Kampfes, je einmal aktiviert\)\.$	$1: $2 is removed from combat and untapped (at end of combat, activated once each).
+^(.+?): (.+?) sind aus dem Kampf entfernt und enttappt \(am Ende des Kampfes, je einmal aktiviert\)\.$	$1: $2 are removed from combat and untapped (at end of combat, activated once each).
+^(.+?): (.+?) ist aus dem Kampf entfernt und enttappt \(Regel 506\.4\)\.$	$1: $2 is removed from combat and untapped (rule 506.4).
+^(.+?): (.+?) kommt unter die Kontrolle von (.+?), hat Eile, ist gereizt \(Regel 701\.15\) und geht im nächsten Endsegment ins Exil\.$	$1: $2 comes under $3's control, has haste, is goaded (rule 701.15) and is exiled at the next end step.
+^(.+?): Kopie von (.+?) als Spielstein \(Regel 707\.10f\)\.$	$1: Copy of $2 as a token (rule 707.10f).
 ^(.+?) ist wieder eine eigene Kreatur\.$	$1 is its own creature again.
 ^(.+?) hat seine Fähigkeiten wieder\.$	$1 has its abilities back.
 ^(.+?) von (.+?) phast wieder ein\.$	$1 ($2) phases in again.

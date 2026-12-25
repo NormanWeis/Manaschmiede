@@ -554,6 +554,314 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 397: Fähigkeiten als Reaktion, im Kampf und im Zug der Gegner
+def akt397(name_, text_, typ_="Creature — Bear", laender_=10, bf_=(), gy_=(), hand_=(), foe_=(), foehand_=(), phase_="main2", pt_="1/1", zone_="bf", vor_=None, sitz_=1, kost_="{1}{G}"):
+    code, g = setup((["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)[:laender_])
+    g["active"], g["phase"] = 1, phase_
+    g["tn"] = g.get("tn", 0) + 5
+    g["seats"][1]["bot_land"] = g["tn"]
+    if phase_ == "main1":
+        g["seats"][1].pop("bot_atk", None)
+    for s_ in g["seats"]:
+        s_["z"]["hand"].clear()
+    y_ = mk_(g, sitz_, name_, typ_, kost_, text_, zone_, pt_ if "Creature" in typ_ else "")
+    for i_, z_, l_ in ((1, "bf", bf_), (1, "gy", gy_), (1, "hand", hand_), (0, "bf", foe_), (0, "hand", foehand_)):
+        for q_ in l_:
+            mk_(g, i_, q_[0], q_[1], q_[2], q_[3], z_, *q_[4:])
+    if vor_:
+        with M.OT_LOCK:
+            vor_(g, y_)
+    return g, y_, *noch397(g)
+
+
+def noch397(g):
+    a_ = len(g["log"])
+    with M.OT_LOCK:
+        z_ = M.ot_bot_akt(g, 1)
+        if z_:
+            M.ot_akt_tun(g, 1, z_[1])
+            M.ot_ev_flush(g)
+    return z_, [str(l[2]) for l in g["log"][a_:]]
+
+
+from_ = lambda k: {"from": k}
+
+
+def tisch397(name_, text_, typ_="Artifact", pt_="", laender_=10, bf_=(), gy_=(), foe_=(), fgy_=(), aktiv_=0, phase_="main1", kost_="{2}{W}"):
+    code, g = setup((["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)[:laender_])
+    g["active"], g["phase"] = aktiv_, phase_
+    g["tn"] = g.get("tn", 0) + 5
+    g["seats"][1]["bot_land"] = g["seats"][1]["bot_atk"] = g["tn"]
+    for s_ in g["seats"]:
+        s_["z"]["hand"].clear()
+    y_ = mk_(g, 1, name_, typ_, kost_, text_, "bf", pt_)
+    r_ = []
+    for i_, z_, l_ in ((1, "bf", bf_), (1, "gy", gy_), (0, "bf", foe_), (0, "gy", fgy_)):
+        r_ += [mk_(g, i_, q_[0], q_[1], q_[2], q_[3], z_, *q_[4:]) for q_ in l_]
+    return code, g, y_, r_
+
+
+def tun397(g, step_):
+    """Schritt des Computers ausführen; Rückgabe: Protokollzeilen."""
+    a_ = len(g["log"])
+    with M.OT_LOCK:
+        if step_ and step_[0] == "botfx":
+            M.ot_akt_tun(g, 1, step_[1])
+        M.ot_ev_flush(g)
+    return [str(l[2]) for l in g["log"][a_:]]
+
+
+def zauber397(g, name_, text_, ziel_=None, typ_="Instant", kost_="{1}{B}"):
+    """Gegnerischer Zauber auf dem Stapel mit angesagtem Ziel -> Schritt des Computers als Antwort."""
+    q_ = mk_(g, 0, name_, typ_, kost_, text_, "gy")
+    g["seats"][0]["z"]["gy"].remove(q_["id"])
+    g.setdefault("stack", []).append(q_["id"])
+    if ziel_:
+        q_["ziele"] = [{"id": ziel_["id"], "z": "bf"}]
+    with M.OT_LOCK:
+        p_ = M.ot_prompt(g, kind="react", stack=q_["id"], answers={}, **from_(0))
+        return q_, M.ot_bot_next(g, 1)
+
+
+def griff397(g, ks_, state_="open", paare_=None, von_=0):
+    with M.OT_LOCK:
+        p_ = M.ot_prompt(g, kind="attack", to=1 - von_, atk=[{"id": k["id"], "n": k["n"], "p": M.ot_bot_pt(g, k)[0], "cmd": False} for k in ks_], total=0, pw=None, pwn=None, **from_(von_))
+        for k in ks_:
+            k["tap"], k["atkd"] = True, g["tn"]
+        g["phase"] = "combat"
+        if state_ == "blocked":
+            p_["state"], p_["pairs"], p_["blocked"] = "blocked", {a["id"]: b["id"] for a, b in (paare_ or [])}, [a["id"] for a, b in (paare_ or [])]
+    return p_
+
+
+bei397 = lambda g, k, n: [g["cards"][x] for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n)]
+R397 = ("Test Riese 397", "Creature — Giant", "{5}{G}", "", "8/8")
+B397 = ("Test Baer 397", "Creature — Bear", "{1}{G}", "", "2/2")
+S397 = ("Test Geist 397", "Creature — Spirit", "{3}{W}", "", "3/3")
+ist = lambda st_, y: bool(st_) and st_[0] == "botfx" and st_[1].get("id") == y["id"]
+
+TOD = "Destroy target creature."
+ZORN = "Destroy all creatures."
+KESSEL = "{T}: Choose any number of target creatures. Each of those creatures gains persist until end of turn. (When it dies, if it had no -1/-1 counters on it, return it to the battlefield under its owner's control with a -1/-1 counter on it.)"
+code, g, y, (r_, s_) = tisch397("Test Kessel 397", KESSEL, bf_=[R397, S397])
+q_, st_ = zauber397(g, "Test Zorn 397", ZORN, typ_="Sorcery")
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and y["tap"] and r_["eot"].get("beitod") and s_["eot"].get("beitod"), "Cauldron of Souls: Antwort auf Massenentfernung", L)
+with M.OT_LOCK:
+    M.ot_move(g, 1, r_, "bf", "gy"); M.ot_ev_flush(g)
+ck(r_["id"] in Z(g, "bf") and r_["cnt"] == -1, "… die Kreatur kommt mit einer -1/-1-Marke zurück", [str(l[2]) for l in g["log"][-3:]])
+with M.OT_LOCK:
+    M.ot_move(g, 1, r_, "bf", "gy"); M.ot_ev_flush(g)
+ck(r_["id"] in Z(g, "gy"), "… aber nur einmal")
+ck(q_.get("botprot"), "… eine Antwort je Zauber")
+
+code, g, y, (r_,) = tisch397("Test Walküre 397", "Flying, vigilance\n{T}: When target creature other than this creature dies this turn, return that card to the battlefield under your control.", "Creature — Angel", "4/5", bf_=[R397])
+q_, st_ = zauber397(g, "Test Mord 397", TOD, r_)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+with M.OT_LOCK:
+    M.ot_move(g, 1, r_, "bf", "gy"); M.ot_ev_flush(g)
+ck(ist(st_, y) and r_["id"] in Z(g, "bf") and not r_["cnt"], "Adarkar Valkyrie: rettet das Ziel", L)
+
+code, g, y, (r_,) = tisch397("Test Sand 397", "{T}: Add {C}.\n{2}, {T}: Exile target creature you control.\n{4}, {T}, Sacrifice this land: Return each creature card exiled with this land to the battlefield under its owner's control.", "Land — Desert", bf_=[R397], kost_="")
+q_, st_ = zauber397(g, "Test Mord 397", TOD, r_)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and r_["id"] in Z(g, "ex"), "Endless Sands: ins Exil gerettet", L)
+g["prompts"], g["stack"] = [], []
+g["active"], g["phase"], g["tn"] = 1, "main2", g["tn"] + 1
+for x in Z(g, "bf"):
+    g["cards"][x]["tap"] = False
+z_, L = noch397(g)
+ck(z_ and r_["id"] in Z(g, "bf") and y["id"] in Z(g, "gy"), "… und im eigenen Zug zurückgeholt", (z_, L))
+
+for nm_, tx_, karte_ in (("Decoction Module", "{4}, {T}: Return target creature you control to its owner's hand.", R397), ("Spectral Shepherd", "{1}{U}: Return target Spirit you control to its owner's hand.", S397)):
+    code, g, y, (r_,) = tisch397("Test Modul 397", tx_, bf_=[karte_])
+    q_, st_ = zauber397(g, "Test Mord 397", TOD, r_)
+    L = tun397(g, st_) if ist(st_, y) else [st_]
+    ck(ist(st_, y) and r_["id"] in Z(g, "hand"), nm_ + ": auf die Hand gerettet", L)
+code, g, y, (r_,) = tisch397("Test Modul 397", "{1}{U}: Return target Spirit you control to its owner's hand.", bf_=[R397])
+q_, st_ = zauber397(g, "Test Mord 397", TOD, r_)
+ck(st_ and st_[0] == "reply", "Spectral Shepherd: Riese ist kein Geist", st_)
+
+code, g, y, (r_,) = tisch397("Test Heiligtum 397", "{T}: Add {C}.\n{2}, {T}: Return target commander you own from the battlefield to your hand. Activate only during your turn.", "Land", bf_=[R397], kost_="")
+r_["cmd"] = True
+q_, st_ = zauber397(g, "Test Mord 397", TOD, r_)
+ck(st_ and st_[0] == "reply", "Sanctum of Eternity: nicht im Zug des Gegners", st_)
+g["prompts"], g["stack"], g["active"] = [], [], 1
+q_, st_ = zauber397(g, "Test Mord 397", TOD, r_)
+ck(ist(st_, y), "… im eigenen Zug schon", st_)
+
+code, g, y, (r_,) = tisch397("Test Retter 397", "Vigilance\n{T}, Sacrifice this creature: Target permanent you control gains protection from each of your opponents until end of turn.", "Creature — Kor", "2/2", bf_=[R397])
+q_, st_ = zauber397(g, "Test Mord 397", TOD, r_)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and M.ot_ziel_weg(g, q_, 0) and y["id"] in Z(g, "gy"), "Cliffside Rescuer: Zauber hat kein Ziel mehr", L)
+
+code, g, y, (r_,) = tisch397("Eight-and-a-Half-Tails", "{1}{W}: Target permanent you control gains protection from white until end of turn.\n{1}: Target spell or permanent becomes white until end of turn.", "Legendary Creature — Fox Cleric", "2/2", bf_=[R397])
+q_, st_ = zauber397(g, "Test Mord 397", TOD, r_)
+ck(st_ and st_[0] == "reply", "Eight-and-a-Half-Tails: hilft nicht gegen Schwarz", st_)
+g["prompts"], g["stack"] = [], []
+q_, st_ = zauber397(g, "Test Licht 397", "Exile target creature.", r_, kost_="{W}")
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and M.ot_ziel_weg(g, q_, 0), "… gegen Weiß schon", L)
+
+code, g, y, (r_, e_) = tisch397("Zack Fair", "Zack Fair enters with a +1/+1 counter on it.\n{1}, Sacrifice Zack Fair: Target creature you control gains indestructible until end of turn. Put Zack Fair's counters on that creature and attach an Equipment that was attached to Zack Fair to that creature.", "Legendary Creature — Human Soldier", "0/1", bf_=[R397, ("Test Schwert 397", "Artifact — Equipment", "{2}", "Equipped creature gets +1/+1.\nEquip {2}")])
+y["cnt"], e_["att"] = 1, y["id"]
+q_, st_ = zauber397(g, "Test Zorn 397", ZORN, typ_="Sorcery")
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and M.ot_bot_has(g, r_, "Indestructible") and r_["cnt"] == 1 and e_["att"] == r_["id"], "Zack Fair: unzerstörbar, Marke und Ausrüstung", L)
+
+code, g, y, (r_,) = tisch397("Test Flackern 397", "Enchant creature\n{2}{W}{W}: Exile enchanted creature and all Auras attached to it. At the beginning of the next end step, return that card to the battlefield under its owner's control. If you do, return the other cards exiled this way to the battlefield under their owners' control attached to that creature.", "Enchantment — Aura", bf_=[R397])
+y["att"] = r_["id"]
+q_, st_ = zauber397(g, "Test Mord 397", TOD, r_)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and r_["id"] in Z(g, "ex") and y["id"] in Z(g, "ex"), "Flickerform: Kreatur und Aura im Exil", L)
+g["prompts"], g["stack"] = [], []
+M.ot_act(code, g["seats"][0]["client"], "phase", {"p": "end"}, g["seats"][0]["uid"], None)
+ck(r_["id"] in Z(g, "bf") and y["id"] in Z(g, "bf") and y.get("att") == r_["id"], "… beide kommen zurück, Aura liegt wieder an", ([str(l[2]) for l in g["log"][-4:]], y.get("att")))
+
+code, g, y, (r_,) = tisch397("Test Spieß 397", "{U/P}: Change a target of target spell or ability to this creature.", "Artifact Creature — Phyrexian Horror", "0/4", laender_=0, bf_=[R397], kost_="{2}")
+q_, st_ = zauber397(g, "Test Mord 397", TOD, r_)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and q_["ziele"][0]["id"] == y["id"] and g["seats"][1]["life"] == 38, "Spellskite: Ziel umgelenkt, 2 Leben statt Blau", L)
+
+# Angriff auf den Computer
+LAB = "{T}: Add {C}.\n{4}, {T}: Remove target attacking or blocking creature from combat."
+code, g, y, (r_,) = tisch397("Test Labyrinth 397", LAB, "Land", foe_=[R397], kost_="")
+p_ = griff397(g, [r_])
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and p_["atk"][0]["p"] == 0 and r_["id"] in H(g, "bf"), "Labyrinth of Skophos: Angreifer aus dem Kampf", L)
+code, g, y, (r_,) = tisch397("Test Labyrinth 397", LAB, "Land", foe_=[B397], kost_="")
+griff397(g, [r_])
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+ck(st_ and st_[0] == "answer", "… nicht gegen einen kleinen Bären", st_)
+
+code, g, y, (r_,) = tisch397("Test Irrgarten 397", "{T}: Add {C}.\n{4}, {T}: Exile target attacking creature an opponent controls. At the beginning of the next end step, return it to the battlefield tapped under its owner's control.", "Land", foe_=[R397], kost_="")
+griff397(g, [r_])
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and r_["id"] in H(g, "ex"), "Mystifying Maze: Angreifer im Exil", L)
+g["prompts"] = []
+M.ot_act(code, g["seats"][0]["client"], "phase", {"p": "end"}, g["seats"][0]["uid"], None)
+ck(r_["id"] in H(g, "bf") and r_["tap"], "… im Endsegment getappt zurück")
+
+for nm_, tx_, art_ in (("Soul Snare", "{W}, Sacrifice this enchantment: Exile target creature that's attacking you or a planeswalker you control.", "exile"),
+                       ("Spurnmage Advocate", "{T}: Return two target cards from an opponent's graveyard to their hand. Destroy target attacking creature.", "destroy")):
+    code, g, y, (r_, *_g) = tisch397(nm_, tx_, "Enchantment" if art_ == "exile" else "Creature — Human", "" if art_ == "exile" else "1/1", foe_=[R397], fgy_=[B397, S397, B397], kost_="{W}")
+    griff397(g, [r_])
+    with M.OT_LOCK:
+        st_ = M.ot_bot_next(g, 1)
+    L = tun397(g, st_) if ist(st_, y) else [st_]
+    ck(ist(st_, y) and (g["seats"][1].get("bot_todo") or {}).get("act") == art_ and len(H(g, "gy")) == (3 if art_ == "exile" else 1), nm_ + ": Angreifer als Ziel", L)
+
+code, g, y, (r_,) = tisch397("Test Zauberer 397", "{T}: Target creature other than this creature has base power and toughness 0/2 until end of turn.", "Creature — Human Wizard", "1/1", foe_=[R397])
+p_ = griff397(g, [r_])
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and M.ot_bot_pt(g, r_) == (0, 2) and p_["atk"][0]["p"] == 0, "Serendib Sorcerer: Angreifer ist 0/2", (L, M.ot_bot_pt(g, r_)))
+
+code, g, y, (r_,) = tisch397("Test Qualle 397", "Defender, flying\n{T}: Put this creature and each creature it's blocking on top of their owners' libraries, then those players shuffle.", "Creature — Jellyfish", "0/3", foe_=[R397])
+p_ = griff397(g, [r_], "blocked", [(r_, y)])
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and r_["id"] in H(g, "lib") and y["id"] in Z(g, "lib"), "Gomazoa: beide in die Bibliotheken", L)
+
+# eigener Angriff
+code, g, y, (r_, s_) = tisch397("Test Hexe 397", "Fear\n{2}{U}{B}: Each unblocked creature has base power and toughness 4/1 until end of turn.", "Creature — Merfolk", "1/1", bf_=[B397, B397], aktiv_=1)
+p_ = griff397(g, [r_, s_, y], "blocked", [], von_=1)
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and [a["p"] for a in p_["atk"]] == [4, 4, 4], "Inkfathom Witch: ungeblockte Angreifer 4/1", (L, p_["atk"]))
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+ck(st_ and st_[0] == "combat", "… danach wird der Kampf verrechnet", st_)
+
+code, g, y, (r_, w_) = tisch397("Test Aufklärung 397", "{0}: Remove target attacking creature you control from combat and untap it.", "Enchantment", bf_=[S397], foe_=[R397], aktiv_=1)
+p_ = griff397(g, [r_], "blocked", [(r_, w_)], von_=1)
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and not r_["tap"] and not p_["blocked"] and p_["atk"][0]["p"] == 0, "Reconnaissance: Angreifer gerettet", L)
+p_["state"] = "done"
+r_["tap"] = True
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and not r_["tap"], "… nach dem Kampf enttappt", L)
+
+code, g, y, (r_, w_) = tisch397("Test Werfer 397", "Equipped creature gets +1/+1.\nWhenever equipped creature attacks, you get {E}{E}.\nPay {E}{E}: Choose target creature that's blocking equipped creature. Flip a coin. If you win the flip, exile the chosen creature. Otherwise, this Equipment deals 1 damage to it.\nEquip {2}", "Artifact — Equipment", bf_=[S397], foe_=[("Test Wicht 397", "Creature — Goblin", "{4}{R}", "", "5/1")], aktiv_=1)
+y["att"], g["seats"][1]["energy"] = r_["id"], 2
+p_ = griff397(g, [r_], "blocked", [(r_, w_)], von_=1)
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and not g["seats"][1]["energy"] and w_["id"] not in H(g, "bf"), "Plasma Caster: Blocker weg (Exil oder 1 Schaden)", L)
+
+code, g, y, (r_, w_) = tisch397("Test Kaust 397", "{T}: Turn target face-down attacking creature you control face up.", "Legendary Creature — Dryad", "2/2", bf_=[R397], foe_=[B397], aktiv_=1)
+r_["fd"], r_["fdk"] = True, "manifest"
+p_ = griff397(g, [r_], "blocked", [], von_=1)
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and not r_["fd"] and p_["atk"][0]["p"] == 8, "Kaust: verdeckter Angreifer wird zum 8/8", L)
+
+# Zug des Gegners
+code, g, y, (e_, r_) = tisch397("Test Basandra 397", "Flying\n{R}: Target creature attacks this turn if able.", "Legendary Creature — Angel", "4/4", bf_=[R397], foe_=[B397])
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and (r_.get("mussan") or {}).get("tn") == g["tn"], "Basandra: treibt den Bären in die Blocker", L)
+with M.OT_LOCK:
+    ck(M.ot_bot_next(g, 1) is None, "… einmal je Zug")
+
+code, g, y, (r_,) = tisch397("Test Eskorte 397", "Flash\n{1}{W}, {T}, Remove a charge counter from this creature: Destroy target creature that dealt damage to you this turn.", "Creature — Spirit Detective", "3/3", foe_=[R397], phase_="main2")
+y["nc"] = {"charge": 4}
+with M.OT_LOCK:
+    ck(M.ot_bot_next(g, 1) is None, "Otherworldly Escort: ohne Schaden kein Ziel")
+    M.ot_ev(g, "dmg", o=0, c=dict(r_), pt=(8, 8), n=8, to=1, tgt=None, combat=True); M.ot_ev_flush(g)
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and y["nc"]["charge"] == 3 and (g["seats"][1].get("bot_todo") or {}).get("target") == r_["id"], "… nach dem Schaden schon", L)
+
+code, g, y, _ = tisch397("Test Troi 397", "Vigilance\n{T}: Target opponent whose turn it is may cast a spell from their hand without paying its mana cost. If they do, you copy that spell. You may choose new targets for the copy. If they don't, you draw a card.", "Legendary Creature — Human", "2/2")
+n_ = len(Z(g, "hand"))
+mk_(g, 1, "Test Baer 397", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+for _i in range(6):
+    mk_(g, 1, "Test Baer 397", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+with M.OT_LOCK:
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and len(Z(g, "hand")) == n_ + 1, "Cmdr. Troi: Gegner ohne Handkarten, Computer zieht", L)
+
+# nicht verlieren können
+code, g, y, _ = tisch397("Platinum Angel", "Flying\nYou can't lose the game and your opponents can't win the game.", "Artifact Creature — Angel", "4/4")
+g["seats"][1]["life"] = -3
+with M.OT_LOCK:
+    M.ot_check_end(g, {})
+ck(g["status"] == "play" and not g["seats"][1]["conceded"], "Platinum Angel: bei -3 Leben noch im Spiel", [str(l[2]) for l in g["log"][-2:]])
+with M.OT_LOCK:
+    M.ot_move(g, 1, y, "bf", "gy"); M.ot_check_end(g, {})
+ck(g["seats"][1]["conceded"], "… ohne den Engel ausgeschieden")
+
+g, y, z_, L = akt397("Test Buch 397", "{W}{W}{W}, {T}, Exile this artifact: Put an enlightened counter on target Angel. It gains \"You can't lose the game and your opponents can't win the game.\"", "Legendary Artifact", bf_=[("Test Engel 397", "Creature — Angel", "{3}{W}{W}", "Flying", "4/4")], laender_=0,
+                     vor_=lambda g, y: [mk_(g, 1, "Plains", "Basic Land — Plains", "", "({T}: Add {W}.)", "bf") for _ in range(4)])
+ck(z_ and M.ot_nieverl(g, 1) == "alles", "The Book of Exalted Deeds: Engel mit Erleuchtungsmarke", (z_, L))
+
+code, g, y, _ = tisch397("Test Maschine 397", "{4}, {T}: Copy target permanent spell you control. (The copy becomes a token.)", aktiv_=1)
+q_ = mk_(g, 1, "Test Riese 397", "Creature — Giant", "{5}{G}", "", "gy", "8/8")
+g["seats"][1]["z"]["gy"].remove(q_["id"]); g["stack"] = [q_["id"]]
+with M.OT_LOCK:
+    M.ot_prompt(g, kind="react", stack=q_["id"], answers={}, **from_(1))
+    st_ = M.ot_bot_next(g, 1)
+L = tun397(g, st_) if ist(st_, y) else [st_]
+ck(ist(st_, y) and sum(1 for k in bei397(g, 1, "Test Riese") if k["tok"]) == 1, "Lithoform Engine: Spielstein-Kopie des eigenen Kreaturenzaubers", L)
+
+
 # ---- Version 396: Einzelfälle aktivierter Fähigkeiten
 def akt396(name_, text_, typ_="Creature — Bear", laender_=10, bf_=(), gy_=(), hand_=(), foe_=(), foehand_=(), phase_="main2", pt_="1/1", zone_="bf", vor_=None, sitz_=1, kost_="{1}{G}"):
     code, g = setup((["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)[:laender_])
