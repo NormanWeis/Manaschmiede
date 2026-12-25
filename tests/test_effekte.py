@@ -554,6 +554,75 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 419: weitere Turnier-Combos
+K419 = lambda k: next(e for e in M.OT_COMBOS if e["k"] == k)
+
+
+def lage419(*karten):
+    """Frischer Tisch mit diesen Karten: (Name, Art, Kosten, Zone, Stärke)."""
+    code, g = setup(["Mountain", "Forest", "Island", "Swamp", "Mountain", "Forest", "Mountain", "Forest"])
+    with M.OT_LOCK:
+        cs = {}
+        for n, t, m, z, pt in karten:
+            cs[n] = mk_(g, 1, n, t, m, "", z, pt)
+            cs[n]["etb"] = -5
+        for k_ in range(60):
+            mk_(g, 1, f"Test Bib {k_}", "Sorcery", "{4}", "", "lib", None)
+        g["phase"], g["active"] = "main1", 1
+        g["seats"][1].pop("bot_land", None)
+        g["seats"][1]["z"]["hand"] = [x for x in g["seats"][1]["z"]["hand"] if g["cards"][x]["n"] in cs]
+    return code, g, cs
+
+
+code, g, c_ = lage419(("Ob Nixilis, Captive Kingpin", "Legendary Creature — Demon", "{2}{B}{R}", "bf", "4/3"), ("Agatha's Soul Cauldron", "Legendary Artifact", "{2}", "bf", None), ("Walking Ballista", "Artifact Creature — Construct", "{X}{X}", "gy", "0/0"))
+with M.OT_LOCK:
+    r_ = M.ot_bot_combo(g, 1)
+    ck(r_ and r_[0] == "botfx" and M.OT_COMBOS[r_[1]["k"]]["k"] == "obballista", "Ob Nixilis und Walking Ballista: Combo erkannt", r_)
+    M.OT_KO_ERG["obballista"](g, 1, c_["Ob Nixilis, Captive Kingpin"], K419("obballista"), M.ot_ko_lage(g, 1))
+    ck(g["seats"][0]["life"] <= 0 and c_["Walking Ballista"]["id"] in g["seats"][1]["z"]["ex"], "Ob Nixilis: Schaden bis zum Sieg", g["seats"][0]["life"])
+code, g, c_ = lage419(("Ob Nixilis, Captive Kingpin", "Legendary Creature — Demon", "{2}{B}{R}", "bf", "4/3"), ("Prosper, Tome-Bound", "Legendary Creature — Tiefling", "{2}{B}{R}", "bf", "1/4"), ("Reckless Fireweaver", "Creature — Human", "{1}{R}", "bf", "1/3"), ("Sensei's Divining Top", "Artifact", "{1}", "hand", None))
+with M.OT_LOCK:
+    r_ = M.ot_bot_combo(g, 1)
+    ck(r_ and r_[0] == "botfx" and M.OT_COMBOS[r_[1]["k"]]["k"] == "topfeuer", "Sensei's Divining Top mit Prosper: Combo erkannt", r_)
+    n_ = len(g["seats"][1]["z"]["hand"])
+    M.OT_KO_ERG["topfeuer"](g, 1, c_["Prosper, Tome-Bound"], K419("topfeuer"), M.ot_ko_lage(g, 1))
+    ck(g["seats"][0]["life"] == 0 and len(g["seats"][1]["z"]["hand"]) == n_ + 40, "Sensei's Divining Top: je Schaden eine Karte", (g["seats"][0]["life"], len(g["seats"][1]["z"]["hand"]) - n_))
+code, g, c_ = lage419(("Malcolm, Keen-Eyed Navigator", "Legendary Creature — Siren Pirate", "{2}{U}", "bf", "2/2"), ("Weftstalker Ardent", "Creature — Drix Artificer", "{2}{R}", "bf", "2/3"), ("Trickery Charm", "Instant", "{U}", "hand", None), ("Test Stein 419", "Artifact", "{1}", "hand", None))
+with M.OT_LOCK:
+    r_ = M.ot_bot_combo(g, 1)
+    ck(r_ and r_[0] == "play" and r_[1]["id"] == c_["Trickery Charm"]["id"], "Malcolm und Weftstalker Ardent: Combo erkannt", r_)
+    M.OT_KO_ERG["ardent"](g, 1, c_["Malcolm, Keen-Eyed Navigator"], K419("ardent"), M.ot_ko_lage(g, 1))
+    ck(g["seats"][0]["life"] <= 0 and c_["Test Stein 419"]["id"] in g["seats"][1]["z"]["bf"], "Weftstalker Ardent: Artefakt gewirkt, Gegner besiegt", g["seats"][0]["life"])
+code, g, c_ = lage419(("Lumra, Bellow of the Woods", "Legendary Creature — Elemental Bear", "{4}{G}{G}", "bf", "6/6"), ("Springheart Nantuko", "Enchantment Creature — Insect Monk", "{1}{G}", "bf", "1/1"), ("Zuran Orb", "Artifact", "{0}", "bf", None), ("Lotus Cobra", "Creature — Snake", "{1}{G}", "bf", "2/1"), ("Test Wald 419", "Land", "", "hand", None))
+with M.OT_LOCK:
+    r_ = M.ot_bot_combo(g, 1)
+    ck(not (r_ and r_[0] == "botfx" and M.OT_COMBOS[r_[1]["k"]]["k"] == "lumra"), "Lumra: Springheart Nantuko muss an Lumra liegen")
+    c_["Springheart Nantuko"]["att"] = c_["Lumra, Bellow of the Woods"]["id"]
+    r_ = M.ot_bot_combo(g, 1)
+    ck(r_ and r_[0] == "botfx" and M.OT_COMBOS[r_[1]["k"]]["k"] == "lumra", "Lumra und Springheart Nantuko: Combo erkannt", (r_, g["seats"][1].get("bot_land"), g["tn"], [ot for ot in [M.ot_ko_passt(g, 1, K419("lumra"), M.ot_ko_lage(g, 1))]], len(M.ot_ko_laender(g, 1)), M.ot_bot_pay(g, 1, "{1}{G}", 0, pool=True)))
+    l_ = g["seats"][1]["life"]
+    M.OT_KO_ERG["lumra"](g, 1, c_["Lumra, Bellow of the Woods"], K419("lumra"), M.ot_ko_lage(g, 1))
+    ck(g["seats"][1]["life"] == l_ + 1000 and sum(1 for x in g["seats"][1]["z"]["bf"] if "Insect" in g["cards"][x]["n"]) >= 20 and g["seats"][1]["pool"].get("G") == 99, "Lumra: Leben, Insekten und Mana")
+code, g, c_ = lage419(("Lumra, Bellow of the Woods", "Legendary Creature — Elemental Bear", "{4}{G}{G}", "bf", "6/6"), ("Springheart Nantuko", "Enchantment Creature — Insect Monk", "{1}{G}", "hand", "1/1"), ("Zuran Orb", "Artifact", "{0}", "bf", None), ("Lotus Cobra", "Creature — Snake", "{1}{G}", "bf", "2/1"), ("Test Wald 419", "Land", "", "hand", None))
+with M.OT_LOCK:
+    r_ = M.ot_bot_combo(g, 1)
+    ck(r_ and r_[0] == "play" and r_[1]["id"] == c_["Springheart Nantuko"]["id"], "Springheart Nantuko wird an Lumra gewirkt", r_)
+    l_ = g["seats"][1]["life"]
+    M.ot_ko_weiter(g, 1, (M.ot_move(g, 1, c_["Springheart Nantuko"], "hand", "bf"), c_["Springheart Nantuko"])[1], {"k": next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == "lumra2"), "s": 0})
+    ck(c_["Springheart Nantuko"]["att"] == c_["Lumra, Bellow of the Woods"]["id"] and g["seats"][1]["life"] == l_ + 1000, "Springheart Nantuko liegt an Lumra, die Schleife läuft", (c_["Springheart Nantuko"]["att"], g["seats"][1]["life"]))
+    e_ = mk_(g, 1, "Trickery Charm", "Instant", "{U}", "", "hand", None)
+    ck(not M.ot_ko_halten(g, 1, e_), "Trickery Charm: ohne Partnerkarten im Deck nicht zurückhalten")
+code, g, c_ = lage419(("Agatha's Soul Cauldron", "Legendary Artifact", "{2}", "bf", None), ("Incubation Druid", "Creature — Elf Druid", "{1}{G}", "bf", "0/2"), ("Devoted Druid", "Creature — Elf Druid", "{1}{G}", "gy", "0/2"), ("Exsanguinate", "Sorcery", "{X}{B}{B}", "hand", None))
+with M.OT_LOCK:
+    r_ = M.ot_bot_combo(g, 1)
+    ck(r_ and r_[0] == "botfx" and M.OT_COMBOS[r_[1]["k"]]["k"] == "adapt", "Incubation Druid und Devoted Druid: Combo erkannt", r_)
+code, g, c_ = lage419(("Clock of Omens", "Artifact", "{4}", "bf", None), ("Staff of Domination", "Artifact", "{3}", "bf", None), ("Test Riese 419", "Artifact Creature — Golem", "{9}", "bf", "9/9"))
+with M.OT_LOCK:
+    st_ = mk_(g, 1, "Test Stahl 419", "Artifact", "{3}", "You may have this artifact enter as a copy of any artifact on the battlefield.", "hand", None)
+    M.ot_move(g, 1, st_, "hand", "bf")
+    ck(st_["n"] == "Staff of Domination", "Sculpting Steel wählt das fehlende Combo-Teil statt der größten Kreatur", st_["n"])
+
+
 # ---- Version 418: bezahlte Farben, Suchen als Ereignis, verzögertes Abwerfen, Einzelkarten
 code, g = setup(["Mountain", "Mountain", "Forest", "Forest", "Island"])
 with M.OT_LOCK:

@@ -1,3 +1,13 @@
+^So läuft sie: Ob Nixilis nimmt mit der Fähigkeit von Walking Ballista eine Marke für 1 Schaden weg und erhält sie sofort wieder\.$	How it works: Ob Nixilis uses the ability of Walking Ballista to remove a counter for 1 damage and gets it right back.
+^So läuft sie: Sensei's Divining Top kommt immer wieder aus dem Exil, Prosper bezahlt es mit einem Schatz, und Reckless Fireweaver schadet jedes Mal allen Gegnern\.$	How it works: Sensei's Divining Top keeps coming back from exile, Prosper pays for it with a Treasure, and Reckless Fireweaver damages every opponent each time.
+^So läuft sie: Weftstalker Ardent ist mit Trickery Charm ein Pirat, Malcolm macht aus jedem Schaden Schätze, und jeder Schatz löst Weftstalker Ardent wieder aus\.$	How it works: With Trickery Charm Weftstalker Ardent is a Pirate, Malcolm turns every damage into Treasures, and every Treasure triggers Weftstalker Ardent again.
+^So läuft sie: Zuran Orb opfert alle Länder, Springheart Nantuko kopiert Lumra, und Lumra bringt die Länder zurück\.$	How it works: Zuran Orb sacrifices all lands, Springheart Nantuko copies Lumra, and Lumra brings the lands back.
+^So läuft sie: Esper Terra kopiert Mirrormade, die Kopie wird selbst zu Esper Terra mit bis zu vier Marken und erzeugt Mana und die nächste Kopie\.$	How it works: Esper Terra copies Mirrormade, the copy becomes Esper Terra itself with up to four counters and makes mana and the next copy.
+^So läuft sie: Incubation Druid enttappt sich mit der Fähigkeit von Devoted Druid und erneuert die Marken mit Adapt\.$	How it works: Incubation Druid untaps itself with the ability of Devoted Druid and renews the counters with adapt.
+^Agatha's Soul Cauldron: (.+?) geht aus dem Friedhof ins Exil, (.+?) erhält eine \+1/\+1-Marke\.$	Agatha's Soul Cauldron: $1 is exiled from the graveyard, $2 gets a +1/+1 counter.
+^(.+?): (.+?) × 1 Schaden an (.+?), Leben (.+?); dafür gehen ebenso viele Karten von (.+?) ins Exil\.$	$1: $2 × 1 damage to $3, life $4; the same number of cards of $5 are exiled for it.
+^Reckless Fireweaver: (.+?) × 1 Schaden an (.+?), Leben (.+?)\.$	Reckless Fireweaver: $1 × 1 damage to $2, life $3.
+^(.+?) wirkt (.+?), Weftstalker Ardent und Malcolm lösen immer wieder aus\.$	$1 casts $2, Weftstalker Ardent and Malcolm keep triggering.
 ^(.+?): (.+?) wirft zufällig ab: (.+?)\.$	$1: $2 discards at random: $3.
 ^(.+?): (.+?) geht vom Stapel oben auf die Bibliothek von (.+?)\.$	$1: $2 goes from the stack to the top of $3's library.
 ^(.+?): (.+?) sucht (.+?) und legt die Aura an (.+?) an\.$	$1: $2 searches for $3 and attaches the Aura to $4.
