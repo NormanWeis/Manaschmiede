@@ -554,6 +554,32 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 413: Kostensenkung bis zum nächsten Zug, Manakreaturen, Combos ohne Orakel
+code, g = setup(["Forest", "Island"])
+r_ = mk_(g, 1, "Test Ral 413", "Legendary Planeswalker — Ral", "{2}", "x", "bf", None)
+z_ = mk_(g, 1, "Test Blitz 413", "Instant", "{2}{R}", "Test Blitz 413 deals 2 damage to any target.", "hand", None)
+with M.OT_LOCK:
+    M.ot_tfe(g, 1, r_, "Until your next turn, instant and sorcery spells you cast cost {1} less to cast.")
+    ck(M.ot_cost_less(g, 1, z_) == 1 and M.ot_cost_less(g, 1, r_) == 0, "Spontanzauber kosten {1} weniger", [x[2] for x in g["log"][-2:]])
+    M.ot_goad_expire(g, 1)
+    ck(M.ot_cost_less(g, 1, z_) == 0, "Mit dem nächsten eigenen Zug endet das")
+    d_ = mk_(g, 1, "Incubation Druid", "Creature — Elf Druid", "{1}{G}", "{T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.", "bf", "0/2")
+    a_ = M.ot_bot_mana(g, d_)
+    d_["cnt"] = 3
+    b_ = M.ot_bot_mana(g, d_)
+    ck(a_ and a_[0][0] == 1 and "G" in a_[0][1] and b_[0][0] == 3, "Incubation Druid: ein Mana, mit Marke drei", (a_, b_))
+    e_ = mk_(g, 1, "Selvala, Heart of the Wilds", "Legendary Creature — Elf Scout", "{1}{G}{G}", "{G}, {T}: Add X mana in any combination of colors, where X is the greatest power among creatures you control.", "bf", "2/3")
+    mk_(g, 1, "Test Riese 413", "Creature — Giant", "{5}{G}", "", "bf", "7/7")
+    for x_ in Z(g, "bf"):
+        if "Forest" in g["cards"][x_]["n"]:
+            g["cards"][x_]["tap"] = False
+    ck(M.ot_bot_mana(g, e_) == [(6, "WUBRG")], "Selvala: größte Stärke, ein Mana bezahlt", M.ot_bot_mana(g, e_))
+    ck(not M.OT_KO_TITHE(g, 1), "Smothering Tithe wird gezählt")
+    e413 = next(e for e in M.OT_COMBOS if e["k"] == "vilis")
+    g["seats"][1]["z"]["lib"] = [mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib", None)["id"] for _ in range(60)] and list(dict.fromkeys(g["seats"][1]["z"]["lib"]))
+    ck(e413["bed"](g, 1, M.ot_ko_lage(g, 1)), "Vilis und Sheoldred lohnen sich auch ohne Thassa's Oracle", len(g["seats"][1]["z"]["lib"]))
+
+
 # ---- Version 412: Wahl beim Betreten, Modular, Springleaf Drum
 def rein412(sitz, name, text, typ="Creature — Beast", pt="2/2", extra=()):
     code, g = setup(["Forest"])

@@ -260,6 +260,10 @@ def mana_feld(c, bf, hand):
         return [(len(f), "".join(sorted(f)))]
     if "Reveal any number of artifact cards in your hand. Add {C}{C} for each" in t:
         return [(2 * sum(1 for y in hand if "Artifact" in (y.get("t") or "")), "C")]
+    if c["n"] == "Selvala, Heart of the Wilds":
+        return [(max([int(y.get("pw") or 0) if str(y.get("pw") or "").isdigit() else 12 for y in z if is_creature(y)] or [1]), "WUBRG")]
+    if c["n"] == "Incubation Druid":
+        return [(3 if (c.get("cnt") or 0) > 0 else 1, "WUBRGC")]
     if "any type that a land you control could produce" in t:
         return [(1, "WUBRGC")] if any("Land" in (y.get("t") or "") and y["n"] != c["n"] for y in z) else None
     if "Creature" in (c.get("t") or "") and "{T}: Add" not in t:
@@ -888,6 +892,12 @@ def check_bot(before, after):
             less += sum(1 for k_, s_ in enumerate(before["seats"]) if k_ != B and not s_.get("conceded"))
         cost = (info.get("mana", "") or "").split(" // ")[0]
         less += alt_less
+        eig_ = max([i_ for i_, l_ in enumerate(after['log']) if ' ist am Zug.' in l_[2] and nm + " ist am Zug" in l_[2]] or [0])
+        for l_ in after['log'][eig_:]:  # Version 413: „until your next turn“ (Ral, Leyline Prodigy)
+            mb_ = re.search(r": (Spontanzauber und Hexereien|Artefaktzauber|Kreaturenzauber) von " + re.escape(nm) + r" kosten bis zum nächsten eigenen Zug [{]([0-9]+)[}] weniger", l_[2])
+            tz_ = (info.get("type") or "").split(" // ")[0]
+            if mb_ and re.search({"S": "Instant|Sorcery", "A": "Artifact", "K": "Creature"}[mb_.group(1)[0]], tz_):
+                less += int(mb_.group(2))
         ab_ = max([i_ for i_, l_ in enumerate(after['log']) if ' ist am Zug.' in l_[2]] or [0])
         for l_ in after['log'][ab_:]:  # Version 396: Kaza, Wand of the Worldsoul (auch vor dem Kampf aktiviert)
             mn_ = re.search(r"Der nächste passende Zauber von " + re.escape(nm) + r" kostet in diesem Zug [{]([0-9]+)[}] weniger", l_[2])

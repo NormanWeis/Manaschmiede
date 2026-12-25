@@ -1,3 +1,8 @@
+^(.+?): Spontanzauber und Hexereien von (.+?) kosten bis zum nächsten eigenen Zug (.+?) weniger\.$	$1: Instants and sorceries of $2 cost $3 less until their next turn.
+^(.+?): Artefaktzauber von (.+?) kosten bis zum nächsten eigenen Zug (.+?) weniger\.$	$1: Artifact spells of $2 cost $3 less until their next turn.
+^(.+?): Kreaturenzauber von (.+?) kosten bis zum nächsten eigenen Zug (.+?) weniger\.$	$1: Creature spells of $2 cost $3 less until their next turn.
+^(.+?): Zauber außer Kreaturen von (.+?) kosten bis zum nächsten eigenen Zug (.+?) weniger\.$	$1: Noncreature spells of $2 cost $3 less until their next turn.
+^So läuft sie: Faerie Mastermind lässt alle ziehen, zwei Smothering Tithe machen daraus mehr Schätze, als es kostet\.$	How it works: Faerie Mastermind makes everyone draw, two Smothering Tithes turn that into more Treasures than it costs.
 ^(.+?): (.+?) tappt dafür (.+?)\.$	$1: $2 taps $3 for it.
 ^(.+?): (.+?) darf jetzt Karten verschlingen \(Devour (.+?)\): bitte opfern und je Opfer (.+?) Marke auflegen\.$	$1: $2 may devour now (Devour $3): please sacrifice and put $4 counter for each.
 ^(.+?): (.+?) darf jetzt Karten verschlingen \(Devour (.+?)\): bitte opfern und je Opfer (.+?) Marken auflegen\.$	$1: $2 may devour now (Devour $3): please sacrifice and put $4 counters for each.
