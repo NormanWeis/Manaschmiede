@@ -43,7 +43,7 @@ TX = {}
 def tx(names):
     need = [n for n in dict.fromkeys(names) if n and n not in TX]
     for i in range(0, len(need), 300):
-        r = P("/api/card_texts", names=json.dumps(need[i:i + 300])).get("cards", {})
+        r = P("/api/card_texts", code=CODE or "", names=json.dumps(need[i:i + 300])).get("cards", {})
         for n in need[i:i + 300]:
             TX[n] = r.get(n) or {"type": "", "text": "", "mana": "", "pt": "", "loy": ""}
 
@@ -233,7 +233,7 @@ def mana_of(c):
         if "Spend this mana only" in line:
             continue
         rest = line[k + 9:].split(".")[0]
-        if "any color" in rest or "any one color" in rest:
+        if "any color" in rest or "any one color" in rest or "of any type that" in rest:
             out.append((2 if "two mana" in rest else 3 if "three mana" in rest else 1, "WUBRG"))
             continue
         sym = re.findall(r"\{([WUBRGC])\}", rest)

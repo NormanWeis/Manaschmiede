@@ -1,3 +1,10 @@
+^Kopie von (.+?) \((.+?)\)$	Copy of $1 ($2)
+^Nicht kopieren$	Do not copy
+^(.+?): Diese Karte lässt sich nicht mehr kopieren\.$	$1: This card can no longer be copied.
+^The Mimeoplasm legt (.+?) und (.+?) aus Friedhöfen ins Exil\.$	The Mimeoplasm exiles $1 and $2 from graveyards.
+^(.+?) kommt mit (.+?) \+1/\+1-Marke ins Spiel\.$	$1 enters with $2 +1/+1 counter.
+^(.+?) kommt mit (.+?) \+1/\+1-Marken ins Spiel\.$	$1 enters with $2 +1/+1 counters.
+^(.+?): (.+?) erzeugt eine Spielstein-Kopie\.$	$1: $2 creates a token copy.
 ^(.+?) kündigt an: Time Sieve opfert fünf Artefakt-Spielsteine für einen Zusatzzug\.$	$1 announces: Time Sieve sacrifices five artifact tokens for an extra turn.
 ^(.+?) kündigt an(.+?): Teferi nimmt The One Ring zurück, das erneute Wirken gibt wieder Schutz vor allem und setzt Teferi mit Displacer Kitten zurück\.$	$1 announces$2: Teferi returns The One Ring; casting it again gives protection from everything and resets Teferi with Displacer Kitten.
 ^So läuft sie: Badgermole Cub macht Gaea's Cradle zur Kreatur, Emiel schickt erst Gaea's Cradle und dann Badgermole Cub ins Exil und zurück\.$	How it works: Badgermole Cub turns Gaea's Cradle into a creature, Emiel exiles and returns first Gaea's Cradle and then Badgermole Cub.
