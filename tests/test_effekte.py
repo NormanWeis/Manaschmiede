@@ -554,6 +554,226 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 404: Kampfschaden nach Regel, Tod der Kreaturen von Menschen, Wirkungen für Menschen
+def lage404(**k):
+    code, g = setup(["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)
+    g["tn"] = g.get("tn", 0) + 5
+    g["seats"][1]["bot_land"] = g["seats"][1]["bot_atk"] = g["tn"]
+    for s_ in g["seats"]:
+        s_["z"]["hand"].clear()
+        s_["z"]["cz"].clear()
+        s_["z"]["bf"].clear()
+    g["active"], g["phase"] = 0, "main1"
+    return code, g
+
+
+def log404(g, a_):
+    return [str(l[2]) for l in g["log"][a_:]]
+
+
+def offen404(g, art):
+    return [p_ for p_ in g["prompts"] if p_["kind"] == art and p_["state"] == "open"]
+
+
+def angriff404(code, g, *ks):
+    with M.OT_LOCK:
+        g["active"] = 1
+        M.ot_prompt(g, kind="attack", **{"from": 1}, to=0, atk=[{"id": c["id"], "n": c["n"], "p": M.ot_bot_pt(g, c)[0], "cmd": False} for c in ks])
+    return g["prompts"][-1]
+
+
+def drive404(g, code):
+    zu_ = []
+    for _ in range(40):
+        for p_ in g["prompts"]:
+            if p_["state"] == "open" and p_["kind"] in ("wirkung", "feld", "suche", "ziele"):
+                p_["state"] = "halt"
+                zu_.append(p_)
+        t_ = [p_ for p_ in g["prompts"] if p_["state"] == "open" and p_.get("to") == 0]
+        if not t_:
+            break
+        act(code, "answer", pid=t_[0]["id"])
+    for p_ in zu_:
+        p_["state"] = "open"
+
+
+def kampf404(a, b, zwei=None, leben=40):
+    """Computer greift mit a an, der Mensch blockt mit b (Text, Stärke/Widerstand)."""
+    code, g = lage404()
+    x_ = mk_(g, 1, "Test Angreifer 404 " + str(abs(hash(a)) % 9999), "Creature — Beast", "{2}{R}", a[0], "bf", a[1])
+    ys_ = [mk_(g, 0, "Test Blocker 404 " + str(abs(hash(q)) % 9999), "Creature — Wall", "{2}{G}", q[0], "bf", q[1]) for q in (b, zwei) if q]
+    p_ = angriff404(code, g, x_)
+    r_ = act(code, "answer", pid=p_["id"], act="take", blocks={x_["id"]: ",".join(y["id"] for y in ys_)})
+    drive404(g, code)
+    ck(not r_.get("error") and p_["state"] == "done", "Kampf verrechnet", r_.get("error"))
+    return code, g, x_, ys_, p_
+
+
+tot404 = lambda g, c: c["id"] in g["seats"][c["o"]]["z"]["gy"]
+# 1. Normans Fall: 3/3 blockt 4/4
+code, g, x_, ys_, p_ = kampf404(("", "4/4"), ("", "3/3"))
+ck(tot404(g, ys_[0]) and not tot404(g, x_), "3/3 stirbt beim Blocken einer 4/4 von selbst", p_["fights"])
+ck([q["id"] for q in p_.get("tot") or []] == [ys_[0]["id"]], "Die Zweikampf-Meldung nennt die gestorbene Kreatur", p_.get("tot"))
+r_ = act(code, "lebt", id=ys_[0]["id"])
+ck(not r_.get("error") and ys_[0]["id"] in H(g, "bf") and ys_[0]["id"] not in H(g, "gy") and not p_["tot"], "„Hat doch überlebt“ holt sie zurück", r_.get("error"))
+ck("error" in act(code, "lebt", id=ys_[0]["id"]) and H(g, "bf").count(ys_[0]["id"]) == 1, "Zurückholen geht nur einmal")
+code, g, x_, ys_, p_ = kampf404(("", "2/2"), ("", "3/3"))
+ck(not tot404(g, ys_[0]) and tot404(g, x_), "Überlebende bleiben liegen")
+code, g, x_, ys_, p_ = kampf404(("", "9/9"), ("Indestructible", "3/3"))
+ck(not tot404(g, ys_[0]), "Unzerstörbar überlebt")
+code, g, x_, ys_, p_ = kampf404(("Deathtouch", "1/1"), ("", "3/8"))
+ck(tot404(g, ys_[0]) and tot404(g, x_), "Deathtouch tötet auch die Kreatur des Menschen")
+# 2. First Strike, Double Strike, Trample, Lifelink
+code, g, x_, ys_, p_ = kampf404(("First strike", "3/2"), ("", "3/3"))
+ck(tot404(g, ys_[0]) and not tot404(g, x_), "First Strike: Blocker stirbt, bevor er zuschlägt", p_["fights"])
+code, g, x_, ys_, p_ = kampf404(("First strike", "3/2"), ("First strike", "3/3"))
+ck(tot404(g, ys_[0]) and tot404(g, x_), "Beide mit First Strike sterben")
+code, g, x_, ys_, p_ = kampf404(("First strike", "2/2"), ("", "3/3"))
+ck(not tot404(g, ys_[0]) and tot404(g, x_), "First Strike ohne tödlichen Schaden: Blocker schlägt zurück")
+code, g, x_, ys_, p_ = kampf404(("Double strike", "2/2"), ("", "3/4"))
+ck(tot404(g, ys_[0]) and tot404(g, x_) and p_["fights"][0]["ap"] == 4, "Double Strike macht zweimal Schaden", p_["fights"])
+code, g, x_, ys_, p_ = kampf404(("Trample", "7/7"), ("", "3/3"))
+ck(tot404(g, ys_[0]) and g["seats"][0]["life"] == 36, "Trample: 4 Schaden gehen durch", g["seats"][0]["life"])
+code, g, x_, ys_, p_ = kampf404(("Trample, deathtouch", "7/7"), ("", "3/3"))
+ck(tot404(g, ys_[0]) and g["seats"][0]["life"] == 34, "Trample mit Deathtouch: 1 reicht je Blocker", g["seats"][0]["life"])
+code, g, x_, ys_, p_ = kampf404(("Trample", "7/7"), ("", "3/3"), ("", "2/2"))
+ck(all(tot404(g, y) for y in ys_) and g["seats"][0]["life"] == 38, "Trample gegen zwei Blocker", (g["seats"][0]["life"], p_["fights"]))
+code, g, x_, ys_, p_ = kampf404(("", "7/7"), ("", "3/3"))
+ck(g["seats"][0]["life"] == 40, "Ohne Trample kommt nichts durch")
+code, g, x_, ys_, p_ = kampf404(("Lifelink", "2/2"), ("Lifelink", "3/3"))
+ck((g["seats"][0]["life"], g["seats"][1]["life"]) == (43, 42), "Lifelink für beide Seiten", [s_["life"] for s_ in g["seats"]])
+code, g = lage404()
+x_ = mk_(g, 1, "Test Doppel 404", "Creature — Beast", "{2}{R}", "Double strike", "bf", "3/3")
+p_ = angriff404(code, g, x_)
+ck(M.ot_view(g, g["seats"][0]["client"])["prompts"][-1].get("dop") == [x_["id"]], "Angriffsmeldung nennt Double Strike")
+act(code, "answer", pid=p_["id"], act="take", blocks={})
+drive404(g, code)
+ck(g["seats"][0]["life"] == 34, "Ungeblockt trifft Double Strike doppelt", g["seats"][0]["life"])
+# Commander des Menschen
+code, g = lage404()
+x_ = mk_(g, 1, "Test Riese 404", "Creature — Giant", "{2}{R}", "", "bf", "8/8")
+c_ = mk_(g, 0, "Test Chef 404", "Legendary Creature — Human", "{2}{G}", "", "bf", "3/3")
+c_["cmd"] = True
+p_ = angriff404(code, g, x_)
+act(code, "answer", pid=p_["id"], act="take", blocks={x_["id"]: c_["id"]})
+drive404(g, code)
+ck(c_["id"] in H(g, "cz") and p_["tot"][0]["cmd"], "Gefallener Commander geht in die Kommandozone", p_.get("tot"))
+# alte Kämpfe wirken nicht nach
+code, g, x_, ys_, p_ = kampf404(("", "4/4"), ("", "3/3"))
+act(code, "lebt", id=ys_[0]["id"])
+act(code, "life", n=-1)
+ck(ys_[0]["id"] in H(g, "bf"), "Zurückgeholte Kreatur stirbt nicht noch einmal")
+
+# 3. Widerstandskraft 0
+code, g = lage404()
+c_ = mk_(g, 0, "Test Null 404", "Creature — Tyranid", "{X}{G}", "Ravenous", "bf", "0/0")
+c_["etb"] = g["tn"] - 1
+d_ = mk_(g, 0, "Test Zaehler 404", "Creature — Ooze", "{X}{G}", "This creature gets +1/+1 for each land you control.", "bf", "0/0")
+d_["etb"] = g["tn"] - 1
+e_ = mk_(g, 0, "Test Welk 404", "Creature — Elf", "{G}", "", "bf", "2/2")
+e_["cnt"] = -2
+f_ = mk_(g, 0, "Test Marke 404", "Creature — Elf", "{G}", "", "bf", "0/0")
+f_["cnt"], f_["etb"] = 1, g["tn"] - 1
+with M.OT_LOCK:
+    M.ot_zustand(g)
+ck(c_["id"] in H(g, "gy") and e_["id"] in H(g, "gy"), "0/0 ohne Marken und 2/2 mit zwei −1/−1 sterben", H(g, "gy"))
+ck(d_["id"] in H(g, "bf") and f_["id"] in H(g, "bf"), "Unklare Werte und Marken bleiben liegen", H(g, "bf"))
+
+# 4. Wirkungen für Menschen
+def wirkung404(karte, vor=None, **k):
+    code, g = lage404()
+    m_ = vor(g) if vor else None
+    y_ = mk_(g, 0, *karte[:4], "hand", karte[4] if len(karte) > 4 else "")
+    r_ = act(code, "play", id=y_["id"], to="bf", **k)
+    drive404(g, code)
+    f_ = offen404(g, "wirkung")
+    return code, g, y_, (f_[0] if f_ else None), m_
+
+
+feind404 = lambda g: [mk_(g, 1, "Test Feind 404", "Creature — Ogre", "{3}{R}", "", "bf", "3/3"), mk_(g, 0, "Test Freund 404", "Creature — Elf", "{G}", "", "bf", "2/2")]
+code, g, y_, p_, m_ = wirkung404(("Test Tor 404", "Land", "", "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {G} or {U}."))
+ck(g["seats"][0]["life"] == 41 and p_ is None, "Land mit Lebensgewinn (Thornwood Falls) geschieht von selbst", (g["seats"][0]["life"], p_))
+code, g, y_, p_, m_ = wirkung404(("Test Exo 404", "Creature — Tyranid", "{X}{G}", "When this creature enters, it deals X damage to each player and each other creature.", "4/4"), feind404, xw=3)
+ck(p_ and p_["schritte"][0]["n"] == y_.get("xv"), "Exocrine: X aus dem Ausspielen", (p_, y_.get("xv")))
+if p_:
+    n_ = y_["xv"]
+    act(code, "answer", pid=p_["id"], act="do")
+    ck([s_["life"] for s_ in g["seats"]] == [40 - n_] * len(g["seats"]), "Exocrine trifft alle Spieler", [s_["life"] for s_ in g["seats"]])
+    ck(tot404(g, m_[0]) and tot404(g, m_[1]) and y_["id"] in H(g, "bf") if n_ >= 3 else True, "und alle anderen Kreaturen")
+code, g, y_, p_, m_ = wirkung404(("Test Loc 404", "Creature — Tyranid", "{3}{G}", "When this creature enters, it fights up to one target creature you don't control. If that creature would die this turn, exile it instead.", "5/5"), feind404)
+ck(p_ and p_["schritte"][0]["art"] == "kampf" and [w["id"] for w in p_["schritte"][0]["wahl"]] == [m_[0]["id"]], "Mawloc bietet nur fremde Kreaturen an", p_)
+if p_:
+    ck("error" in act(code, "answer", pid=p_["id"], act="do", ziele=[m_[1]["id"]]) and p_["state"] == "open", "Eigenes Ziel wird abgelehnt")
+    act(code, "answer", pid=p_["id"], act="do", ziele=[m_[0]["id"]])
+    ck(m_[0]["id"] in g["seats"][1]["z"]["ex"] and y_["id"] in H(g, "bf"), "Kampf: Gegner ins Exil, Mawloc überlebt", log404(g, -5))
+def friedhof404(g):
+    return [mk_(g, 1, f"Test Leiche 404 {q}", t_, "{1}", "", "gy", "1/1") for q, t_ in enumerate(("Creature — Rat", "Creature — Rat", "Sorcery"))]
+code, g, y_, p_, m_ = wirkung404(("Test Malan 404", "Creature — Tyranid", "{3}{B}", "When this creature enters, exile target player's graveyard. Put a +1/+1 counter on this creature for each creature card exiled this way.", "3/3"), friedhof404)
+ck(p_ and p_["schritte"][0]["art"] == "friedhof" and p_["schritte"][0]["marken"], "Malanthrope: Friedhof wählen", p_)
+if p_:
+    ck("error" in act(code, "answer", pid=p_["id"], act="do"), "Ohne Ziel kommt ein Hinweis")
+    act(code, "answer", pid=p_["id"], act="do", ziele=["p1"])
+    ck(not g["seats"][1]["z"]["gy"] and y_["cnt"] == 2, "Friedhof im Exil, je Kreaturenkarte eine Marke", (g["seats"][1]["z"]["gy"], y_["cnt"]))
+code, g, y_, p_, m_ = wirkung404(("Test Zieher 404", "Creature — Bird", "{3}{U}", "When this creature enters, draw a card.", "2/2"))
+h_ = len(H(g, "hand"))
+ck(p_ and p_["schritte"][0]["art"] == "fest", "Karte ziehen wird angeboten", p_)
+if p_:
+    act(code, "answer", pid=p_["id"], act="do")
+    ck(len(H(g, "hand")) == h_ + 1, "Ausführen zieht eine Karte")
+code, g, y_, p_, m_ = wirkung404(("Test Selbst 404", "Creature — Bird", "{3}{U}", "When this creature enters, draw a card.", "2/2"))
+if p_:
+    h_ = len(H(g, "hand"))
+    act(code, "answer", pid=p_["id"], act="decline")
+    ck(len(H(g, "hand")) == h_ and p_["state"] == "done", "„Selbst machen“ ändert nichts")
+code, g, y_, p_, m_ = wirkung404(("Test Leer 404", "Creature — Bird", "{3}{U}", "Flying", "2/2"))
+ck(p_ is None, "Ohne Auslöser keine Frage")
+# Marken verdoppeln
+code, g = lage404()
+c_ = mk_(g, 0, "Test Krieg 404", "Enchantment — Saga", "{1}{G}", "", "bf")
+t_ = mk_(g, 0, "Test Tyra 404", "Creature — Tyranid", "{G}", "", "bf", "2/2")
+t_["cnt"] = 3
+with M.OT_LOCK:
+    ck(M.ot_mw_frage(g, 0, c_, "Double the number of each kind of counter on target creature you control."), "Verdoppeln wird angeboten")
+p_ = offen404(g, "wirkung")[0]
+act(code, "answer", pid=p_["id"], act="do", ziele=[t_["id"]])
+ck(t_["cnt"] == 6, "Marken verdoppelt", t_["cnt"])
+# unbekannte Sätze bleiben beim Spieler
+with M.OT_LOCK:
+    s1_, r1_ = M.ot_mw_plan(g, 0, c_, "You gain 2 life. Scry 2, then sing a song.")
+ck(len(s1_) == 1 and "sing a song" in r1_, "Unbekannte Sätze werden als Rest genannt", (s1_, r1_))
+
+# 5. Computer
+code, g = lage404()
+c_ = mk_(g, 1, "Test Skelett 404", "Creature — Skeleton", "{1}{B}", "{1}{B}: Return this card from your graveyard to the battlefield tapped.", "bf", "1/1")
+for _ in range(4):
+    mk_(g, 1, "Swamp", "Basic Land — Swamp", "", "{T}: Add {B}.", "bf")
+g["active"] = 1
+a_ = len(g["log"])
+with M.OT_LOCK:
+    ck(M.ot_bot_akt(g, 1) is None, "Skelett auf dem Spielfeld: keine Rückkehr aktiviert")
+code, g = lage404()
+c_ = mk_(g, 1, "Test Ob 404", "Legendary Creature — Demon", "{3}{B}{B}", "Landfall — Whenever a land you control enters, you may have target player lose 3 life. If you do, put three +1/+1 counters on this creature.", "bf", "3/3")
+l_ = mk_(g, 1, "Swamp", "Basic Land — Swamp", "", "{T}: Add {B}.", "bf")
+with M.OT_LOCK:
+    M.ot_landfall(g, 1, l_)
+    M.ot_ev_flush(g)
+drive404(g, code)
+ck(g["seats"][0]["life"] == 37 and c_["cnt"] == 3, "Ob Nixilis: Landfall kostet 3 Leben und bringt drei Marken", (g["seats"][0]["life"], c_["cnt"], log404(g, -4)))
+code, g = lage404()
+c_ = mk_(g, 0, "Test Woe 404", "Creature — Goat", "{2}{B}", "Escape—{3}{B}{B}, Exile four other cards from your graveyard. (You may cast this card from your graveyard for its escape cost.)\nThis creature escapes with two +1/+1 counters on it.", "gy", "3/2")
+ex_ = [mk_(g, 0, f"Test Rest 404 {q}", "Sorcery", "{B}", "", "gy") for q in range(4)]
+r_ = act(code, "play", id=c_["id"], to="bf", alt="Escape", exil=[y["id"] for y in ex_])
+drive404(g, code)
+ck(not r_.get("error") and c_["id"] in H(g, "bf") and c_["cnt"] == 2, "Escape bringt zwei Marken mit", (r_.get("error"), c_["cnt"], log404(g, -4)))
+with M.OT_LOCK:
+    s1_, r1_ = M.ot_mw_plan(g, 0, c_, "This spell can't be countered.\nDraw two cards.\nFlashback {3}{U} (You may cast this card from your graveyard for its flashback cost.)")
+    s2_, r2_ = M.ot_mw_plan(g, 0, c_, "You may put a +1/+1 counter on a creature.")
+ck([x["satz"] for x in s1_] == ["Draw two cards."] and not r1_, "Schlüsselwort-Zeilen zählen nicht als Wirkung", (s1_, r1_))
+ck(not s2_ and r2_, "Eigene Wahl trifft der Spieler", (s2_, r2_))
+code, g, y_, p_, m_ = wirkung404(("Test Zug 404", "Creature — Bird", "{3}{U}", "When this creature enters, draw a card.", "2/2"))
+ck(p_ and "abwarten" not in (act(code, "pass").get("error") or ""), "Ein offenes eigenes Angebot hält den Zug nicht auf")
+
+
 # ---- Version 403: Vermerke aus Normans Partie (Menace, gewählter Typ, Suche, Modi und Ziele, X)
 def lage403(**k):
     code, g = setup(["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)

@@ -1172,6 +1172,11 @@ def answer_prompts(v):
             else:
                 act("answer", pid=p["id"], act="no")
             n += 1
+        elif p.get("to") == me and p["kind"] == "wirkung":  # Version 404: Wirkungen über den Tisch ausführen
+            r = act("answer", pid=p["id"], act="do", ziele=[(x["wahl"][0]["id"] if x.get("wahl") else "") for x in p["schritte"]])
+            if r.get("error"):
+                act("answer", pid=p["id"], act="decline")
+            n += 1
         elif p.get("to") == me and p["kind"] == "choice":  # Auswahlfragen (Version 350): beide Antworten vorkommen lassen
             r = act("answer", pid=p["id"], w=random.randrange(len(p["opts"])))
             if r.get("error"):  # nicht bezahlbar: letzte Antwort („Nicht zahlen“)

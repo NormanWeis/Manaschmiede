@@ -1,3 +1,21 @@
+^Trample: (.+?) Schaden gehen an den Blockern vorbei \(Regel 702\.19b\)\.$	Trample: $1 damage goes past the blockers (rule 702.19b).
+^(.+?): (.+?) gewinnt (.+?) Leben, Leben (.+?) \(Lifelink\)\.$	$1: $2 gains $3 life, life $4 (lifelink).
+^(.+?): (.+?) hat den Kampf überlebt und bleibt auf dem Spielfeld\.$	$1: $2 survived the fight and stays on the battlefield.
+^(.+?) von (.+?) hat Widerstandskraft 0 → Kommandozone \(Regel 704\.5f\)\.$	$1 of $2 has 0 toughness → command zone (rule 704.5f).
+^(.+?) von (.+?) hat Widerstandskraft 0 → Friedhof \(Regel 704\.5f\)\.$	$1 of $2 has 0 toughness → graveyard (rule 704.5f).
+^(.+?): (.+?) nimmt (.+?) Schaden, Leben (.+?)\.$	$1: $2 takes $3 damage, life $4.
+^(.+?): (.+?) Schaden an (.+?), nichts stirbt\.$	$1: $2 damage to $3, nothing dies.
+^(.+?): (.+?) Schaden an (.+?) Kreatur, (.+?) stirbt\.$	$1: $2 damage to $3 creature, $4 dies.
+^(.+?): (.+?) Schaden an (.+?) Kreatur, (.+?) sterben\.$	$1: $2 damage to $3 creature, $4 die.
+^(.+?): (.+?) Schaden an (.+?) Kreaturen, (.+?) stirbt\.$	$1: $2 damage to $3 creatures, $4 dies.
+^(.+?): (.+?) Schaden an (.+?) Kreaturen, (.+?) sterben\.$	$1: $2 damage to $3 creatures, $4 die.
+^(.+?): Der Friedhof von (.+?) geht ins Exil \((.+?) Karten\)\.$	$1: $2's graveyard is exiled ($3 cards).
+^(.+?): (.+?) verliert (.+?) Loyalität, jetzt (.+?)\.$	$1: $2 loses $3 loyalty, now $4.
+^(.+?): (.+?) bekommt (.+?) \+1/\+1-Marke\.$	$1: $2 gets $3 +1/+1 counter.
+^(.+?): (.+?) bekommt (.+?) \+1/\+1-Marken\.$	$1: $2 gets $3 +1/+1 counters.
+^(.+?) kommt mit (.+?) \+1/\+1-Marke ins Spiel \(Escape\)\.$	$1 enters with $2 +1/+1 counter (escape).
+^(.+?) kommt mit (.+?) \+1/\+1-Marken ins Spiel \(Escape\)\.$	$1 enters with $2 +1/+1 counters (escape).
+^(.+?), Kapitel (.+?): (.+?) – der Tisch bietet die Wirkung an\.$	$1, chapter $2: $3 – the table offers the effect.
 ^(.+?) wählt für (.+?): Weiß\.$	$1 chooses for $2: White.
 ^(.+?) wählt für (.+?): Blau\.$	$1 chooses for $2: Blue.
 ^(.+?) wählt für (.+?): Schwarz\.$	$1 chooses for $2: Black.

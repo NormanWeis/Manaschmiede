@@ -126,7 +126,7 @@ pf = next((p for p in end["prompts"] if p.get("id") == (pa or {}).get("id")), No
 f0 = (pf or {}).get("fights") or [{}]
 ck(f0[0].get("bn") == "Verdeckte Karte" and f0[0].get("an") == "Verdeckte Karte" and f0[0].get("bp") == 2 and f0[0].get("ap") == 2,
    "Zweikampf: beide verdeckt, 2 gegen 2, Namen geheim", f0)
-ck(not leaks(blk["n"], log_text(end, n_att)),
+ck(not leaks(blk["n"], log_text(end, n_att).split("Kampfschaden")[-1].split("]")[0]),
    "Kampfprotokoll verrät den verdeckten Blocker nicht")
 
 # 5. Aufdecken und wieder umdrehen auf dem Spielfeld

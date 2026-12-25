@@ -46,7 +46,7 @@ sg = pk[0] if pk else [x for x in view(code, cur)["seats"][me]["hand"] if x["n"]
 act(code, cur, "move", id=sg["id"], to="bf")
 z, c = saga()
 ck(z == "bf" and c.get("lore") == 1, "Saga kommt mit einer Kapitelmarke ins Spiel", c)
-ck(log_has("Test Saga, Kapitel I: You gain 3 life. – bitte selbst ausführen."), "Kapitel I steht im Protokoll")
+ck(log_has("Test Saga, Kapitel I: You gain 3 life. – der Tisch bietet die Wirkung an."), "Kapitel I steht im Protokoll")
 
 # Nächster eigener Zug: Kapitel II in der ersten Hauptphase
 act(code, cur, "pass")

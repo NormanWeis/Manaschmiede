@@ -252,3 +252,18 @@ Für diese Karte gibt es nichts zu wählen.	There is nothing to choose for this 
 B:<b>Blocken:</b> Zur Wahl stehen nur Kreaturen, die den Angreifer blocken dürfen. Hat er Menace, brauchst du zwei Blocker; hast du nur eine passende Kreatur, sagt der Tisch das.	<b>Blocking:</b> You can only choose creatures that may block the attacker. If it has menace you need two blockers; if you have only one suitable creature, the table tells you.
 B:<b>Rückfragen beim Ausspielen:</b> Bei Karten wie Icon of Ancestry fragt der Tisch nach Kreaturentyp oder Farbe und rechnet den Bonus ein; „Wahl ändern“ steht im Kartenfenster. Suchzauber wie Farseek zeigen gleich die passenden Karten und mischen danach. Bei „Choose one“ wählst du den Modus, für jedes Ziel gibt es ein eigenes Feld. Bei {X} stellst du X ein, die Kostenhilfe rechnet mit.	<b>Prompts when playing cards:</b> For cards like Icon of Ancestry the table asks for a creature type or color and includes the bonus; “Change choice” is in the card window. Search spells like Farseek show the matching cards right away and shuffle afterwards. For “Choose one” you pick the mode, and each target has its own field. For {X} you set X, and the cost helper includes it.
 größtmöglich	as large as possible
+Dafür gibt es gerade kein erlaubtes Ziel.	There is no legal target for this right now.
+kein Ziel	no target
+Ziel wählen	Choose a target
+ausführen (freiwillig)	do this (optional)
+Bitte selbst ausführen:	Please do this yourself:
+ist gestorben	died
+Hat doch überlebt	It survived after all
+Lieber in den Friedhof	Graveyard instead
+Tödlich verletzte Kreaturen legt der Tisch selbst weg. Fehlt eine Wirkung, die er nicht kennt (z. B. ein Pump-Zauber), holst du deine Kreatur mit „Hat doch überlebt“ zurück.	The table puts lethally damaged creatures away itself. If it missed an effect it doesn’t know (e.g. a pump spell), bring your creature back with “It survived after all”.
+Diese Kreatur lässt sich nicht mehr zurückholen.	This creature can no longer be brought back.
+Diese Karte ist nicht mehr da.	This card is no longer there.
+Dieses Ziel ist nicht erlaubt.	This target is not allowed.
+Bitte ein Ziel wählen.	Please choose a target.
+B:<b>Kampfschaden:</b> Der Tisch rechnet First Strike, Double Strike, Trample, Deathtouch und Lifelink mit ein. Hat eine Kreatur durch eine Wirkung überlebt, die er nicht kennt, holst du sie mit „Hat doch überlebt“ zurück.	<b>Combat damage:</b> The table takes first strike, double strike, trample, deathtouch and lifelink into account. If a creature survived through an effect the table doesn’t know, bring it back with “It survived after all”.
+B:<b>Wirkungen ausführen:</b> Kommt eine Karte ins Spiel oder wird ein Zauber aufgelöst, bietet der Tisch bekannte Wirkungen an (Schaden, Kampf gegen eine Kreatur, Marken, Spielsteine, Leben, Karten ziehen). Du wählst das Ziel und tippst „Ausführen“; mit „Selbst machen“ bleibt alles wie bisher.	<b>Carrying out effects:</b> When a card enters or a spell resolves, the table offers the effects it knows (damage, fighting a creature, counters, tokens, life, drawing cards). You choose the target and tap “Do it”; with “Do it myself” everything stays as before.
