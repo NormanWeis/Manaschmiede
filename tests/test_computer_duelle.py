@@ -819,6 +819,8 @@ def check_bot(before, after):
             if any("beginnt die Partie mit Gemstone Caverns" in l_[2] for l_ in after["log"]):
                 STATE["glueck"] = True
             ms = mana_feld(c, list({x["id"]: x for x in before["seats"][B]["bf"] + after["seats"][B]["bf"]}.values()), before["seats"][B].get("hand") or [])
+            if not ms and c["n"] == "Mox Amber" and any(l_[2].startswith(f"{nm} wirkt den Commander") for l_ in after["log"]):
+                ms = [(1, "WUBRG")]  # die legendäre Kreatur kam und ging zwischen zwei Beobachtungen (Ral, Monsoon Mage)
             if ms is None:
                 ms = mana_of(c)
             if not ms and alt_help and cand and (is_creature(c) if alt_help == "Convoke" else "Artifact" in (c.get("t") or "")):

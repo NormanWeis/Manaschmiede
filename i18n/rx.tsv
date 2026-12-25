@@ -1,3 +1,10 @@
+^(.+?): (.+?) erhält (.+?) \+1/\+1-Marke zusätzlich \(Regel 614\)\.$	$1: $2 gets $3 additional +1/+1 counter (rule 614).
+^(.+?): (.+?) erhält (.+?) \+1/\+1-Marken zusätzlich \(Regel 614\)\.$	$1: $2 gets $3 additional +1/+1 counters (rule 614).
+^(.+?): (.+?) erzeugt (.+?) Spielstein zusätzlich \(Regel 614\)\.$	$1: $2 creates $3 additional token (rule 614).
+^(.+?): (.+?) erzeugt (.+?) Spielsteine zusätzlich \(Regel 614\)\.$	$1: $2 creates $3 additional tokens (rule 614).
+^(.+?): (.+?) gewinnt stattdessen (.+?) Leben, Leben (.+?) \(Regel 614\)\.$	$1: $2 gains $3 life instead, life $4 (rule 614).
+^(.+?): (.+?) verliert stattdessen (.+?) Leben, Leben (.+?) \(Regel 614\)\.$	$1: $2 loses $3 life instead, life $4 (rule 614).
+^Ersatzeffekt: (.+?) statt (.+?) Kampfschaden \(Regel 614\)\.$	Replacement effect: $1 instead of $2 combat damage (rule 614).
 ^(.+?) kommt mit (.+?) (.+?)-Marke ins Spiel\.$	$1 enters with $2 $3 counter.
 ^(.+?) kommt mit (.+?) (.+?)-Marken ins Spiel\.$	$1 enters with $2 $3 counters.
 ^(.+?) kommt mit (.+?) (.+?)-Marke ins Spiel \((.+?)\)\.$	$1 enters with $2 $3 counter ($4).

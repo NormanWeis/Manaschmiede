@@ -554,6 +554,75 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 410: Ersatzeffekte für Marken, Spielsteine und Lebensgewinn
+def ers410(*karten, sitz=1):
+    code, g = setup(["Forest"])
+    r_ = [mk_(g, sitz, n_, t_, "{3}{G}", x_, "bf", "2/2") for n_, t_, x_ in karten]
+    with M.OT_LOCK:
+        M.ot_ersatz(g)
+    return code, g, r_
+
+
+def tok410(g, sitz=1):
+    return [g["cards"][x]["n"] for x in g["seats"][sitz]["z"]["bf"] if g["cards"][x]["tok"]]
+
+
+DS_ = ("Test Season 410", "Enchantment", "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.\nIf an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead.")
+HS_ = ("Test Scales 410", "Enchantment", "If one or more +1/+1 counters would be put on a creature you control, that many plus one +1/+1 counters are put on it instead.")
+BR_ = ("Test Bär 410", "Creature — Bear", "")
+code, g, r_ = ers410(DS_, HS_, BR_)
+with M.OT_LOCK:
+    M.ot_ev_run(g, 1, r_[0], "Create two 1/1 green Saproling creature tokens.", {"player": 1, "self": r_[0], "it": r_[0]})
+    ck(len(tok410(g)) == 4, "Doubling Season: vier statt zwei Spielsteine", tok410(g))
+    M.ot_ev_run(g, 1, r_[2], "Put a +1/+1 counter on target creature you control.", {"player": 1, "self": r_[2], "it": r_[2], "tapziel": False})
+    summe_ = sum(g["cards"][x]["cnt"] for x in Z(g, "bf"))
+    ck(summe_ == 4, "Eine Marke: erst plus eins, dann verdoppelt", (summe_, [x[2] for x in g["log"][-3:]]))
+    M.ot_ersatz(g)
+    ck(sum(g["cards"][x]["cnt"] for x in Z(g, "bf")) == 4 and len(tok410(g)) == 4, "Danach bleibt es dabei")
+    c_ = mk_(g, 1, "Test Hydra 410", "Creature — Hydra", "{G}", "This creature enters with two +1/+1 counters on it.", "hand", "0/0")
+    M.ot_move(g, 1, c_, "hand", "bf"); M.ot_ersatz(g)
+    ck(c_["cnt"] == 6, "Auch Marken beim Betreten", c_["cnt"])
+    h_ = mk_(g, 0, "Test Gegner 410", "Creature — Bear", "{G}", "", "bf", "2/2")
+    h_["cnt"] = 1; M.ot_ersatz(g)
+    ck(h_["cnt"] == 1, "Kreaturen der Gegner bleiben unberührt")
+r_ = act(code, "cnt", id=h_["id"], d=1)
+ck(h_["cnt"] == 2, "Von Hand gelegt zählt genau einmal")
+
+code, g, r_ = ers410(("Test Eichhorn 410", "Creature — Squirrel", "If one or more tokens would be created under your control, those tokens plus that many 1/1 green Squirrel creature tokens are created instead."),
+                     ("Test Xorn 410", "Creature — Elemental", "If you would create one or more Treasure tokens, instead create those tokens plus an additional Treasure token."))
+with M.OT_LOCK:
+    M.ot_ev_run(g, 1, r_[1], "Create a Treasure token.", {"player": 1, "self": r_[1], "it": r_[1]})
+    ck(sum("Treasure" in x for x in tok410(g)) == 2 and sum("Squirrel" in x for x in tok410(g)) >= 1, "Zusätzliche Spielsteine anderer Art", tok410(g))
+    vor_ = len(tok410(g, 0))
+    M.ot_ev_run(g, 0, r_[1], "Create a Treasure token.", {"player": 0, "self": r_[1], "it": r_[1]})
+    ck(len(tok410(g, 0)) == vor_ + 1, "Beim Gegner nur ein Schatz", tok410(g, 0))
+
+code, g, r_ = ers410(("Test Faithmender 410", "Creature — Rhox", "Lifelink\nIf you would gain life, you gain twice that much life instead."),
+                     ("Test Remedy 410", "Enchantment", "If an opponent would gain life, that player loses that much life instead."))
+with M.OT_LOCK:
+    a_, b_ = g["seats"][0]["life"], g["seats"][1]["life"]
+    M.ot_lose(g["seats"][1], -3); M.ot_ersatz(g)
+    M.ot_lose(g["seats"][0], -2); M.ot_ersatz(g)
+    ck(g["seats"][1]["life"] == b_ + 6 and g["seats"][0]["life"] == a_ - 2, "Doppeltes Leben für mich, Verlust statt Gewinn für den Gegner", (g["seats"][1]["life"] - b_, g["seats"][0]["life"] - a_))
+    M.ot_lose(g["seats"][1], 4); M.ot_ersatz(g)
+    ck(g["seats"][1]["life"] == b_ + 2, "Lebensverlust bleibt unverändert")
+r_ = act(code, "life", d=5)
+ck(g["seats"][0]["life"] == a_ + 3, "Von Hand gesetztes Leben bleibt", g["seats"][0]["life"] - a_)
+
+code, g, r_ = ers410(("Test Furnace 410", "Enchantment", "If a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead."),
+                     ("Test Tyrann 410", "Creature — Dragon", "If a source you control would deal damage to an opponent or a permanent an opponent controls, it deals double that damage instead."), BR_)
+with M.OT_LOCK:
+    y_ = r_[2]
+    ck([M.ot_ers_schaden(g, y_, 3, 0), M.ot_ers_schaden(g, y_, 3, 1), M.ot_ers_schaden(g, y_, 3, 0, False)] == [12, 6, 12], "Schaden verdoppelt sich je Ersatzeffekt",
+       [M.ot_ers_schaden(g, y_, 3, 0), M.ot_ers_schaden(g, y_, 3, 1), M.ot_ers_schaden(g, y_, 3, 0, False)])
+    a_ = g["seats"][0]["life"]
+    M.ot_ev_burn(g, 1, y_, 0, 2)
+    ck(g["seats"][0]["life"] == a_ - 8, "Auslöser mit Schaden: 2 werden 8", a_ - g["seats"][0]["life"])
+    a_ = g["seats"][0]["life"]
+    M.ot_combat(g, {"id": 99, "kind": "attack", "from": 1, "to": 0, "state": "open", "atk": [{"id": y_["id"], "n": y_["n"], "p": 2, "cmd": False}], "answers": {}}, {}, None)
+    ck(g["seats"][0]["life"] == a_ - 8, "Kampfschaden: 2 werden 8", (a_ - g["seats"][0]["life"], [x[2] for x in g["log"][-3:]]))
+
+
 # ---- Version 409: Karten kommen mit ihren Marken ins Spiel
 def rein409(text, typ="Creature — Hydra", pt="0/0", sitz=1, vorher=(), von="hand", wie=None, **mehr):
     code, g = setup(["Forest"])
