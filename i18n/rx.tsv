@@ -1,3 +1,75 @@
+^(.+?) ist wieder eine eigene Kreatur\.$	$1 is its own creature again.
+^(.+?) hat seine Fähigkeiten wieder\.$	$1 has its abilities back.
+^(.+?) von (.+?) phast wieder ein\.$	$1 ($2) phases in again.
+^(.+?) ist wieder (.+?)\.$	$1 is $2 again.
+^(.+?): (.+?) hat (.+?) Arten von Marken\.$	$1: $2 has $3 kinds of counters.
+^(.+?): (.+?) hat 1 Art von Marken\.$	$1: $2 has 1 kind of counter.
+^(.+?) geht unter die Kontrolle von (.+?)\.$	$1 comes under $2's control.
+^(.+?): (.+?) schickt (.+?) aus dem Friedhof ins Exil \(Escape, Regel 702\.138\)\.$	$1: $2 exiles $3 from the graveyard (escape, rule 702.138).
+^(.+?): (.+?) wählt (.+?), für (.+?) entscheidet der Zufall: (.+?)\.$	$1: $2 chooses $3, chance decides for $4: $5.
+^(.+?): (.+?) Karten gehen auf die Hand\.$	$1: $2 cards go to hand.
+^(.+?): Eine Karte geht verdeckt ins Exil\.$	$1: a card is exiled face down.
+^(.+?): (.+?) legt (.+?) aus der Bibliothek in den Friedhof\.$	$1: $2 puts $3 from the library into the graveyard.
+^(.+?): (.+?) ist bis Zugende eine (.+?)-Artefaktkreatur\.$	$1: $2 is a $3 artifact creature until end of turn.
+^(.+?): (.+?) von (.+?) phast aus, solange (.+?) getappt bleibt \(Regel 702\.26\)\.$	$1: $2 ($3) phases out for as long as $4 remains tapped (rule 702.26).
+^(.+?): (.+?) von (.+?) verliert alle Fähigkeiten und kann nicht angreifen oder blocken, solange (.+?) getappt bleibt\.$	$1: $2 ($3) loses all abilities and can't attack or block for as long as $4 remains tapped.
+^(.+?): (.+?) von (.+?) wird getappt und bekommt eine Betäubungsmarke\.$	$1: $2 ($3) is tapped and gets a stun counter.
+^(.+?): (.+?) zieht eine Karte, (.+?) bekommt einen Roboter 4/4, der nicht blocken kann\.$	$1: $2 draws a card, $3 gets a 4/4 Robot that can't block.
+^(.+?) kommt aus dem Friedhof zurück und verzaubert (.+?)\.$	$1 returns from the graveyard and enchants $2.
+^(.+?): (.+?) mischt und legt (.+?) ins Exil\.$	$1: $2 shuffles and exiles $3.
+^(.+?): (.+?) wirft (.+?) Karte ab\.$	$1: $2 discards $3 card.
+^(.+?): (.+?) wirft (.+?) Karten ab\.$	$1: $2 discards $3 cards.
+^(.+?): (.+?) wirft (.+?) Karte ab – bitte selbst ausführen\.$	$1: $2 discards $3 card – please do it yourself.
+^(.+?): (.+?) wirft (.+?) Karten ab – bitte selbst ausführen\.$	$1: $2 discards $3 cards – please do it yourself.
+^(.+?): (.+?) muss (.+?) opfern \(Länder\)\.$	$1: $2 must sacrifice $3 (lands).
+^(.+?): (.+?) muss (.+?) opfern \(Kreaturen\)\.$	$1: $2 must sacrifice $3 (creatures).
+^(.+?): (.+?) muss (.+?) opfern \(Kreaturen mit der größten Stärke\)\.$	$1: $2 must sacrifice $3 (creatures with the greatest power).
+^Opfere (.+?): Länder deiner Wahl$	Sacrifice $1: lands of your choice
+^Opfere (.+?): Kreaturen deiner Wahl$	Sacrifice $1: creatures of your choice
+^Opfere (.+?): Kreaturen mit der größten Stärke deiner Wahl$	Sacrifice $1: creatures with the greatest power of your choice
+^(.+?): (.+?) und (.+?) \(vom Gegner gewählt\) werden getappt und kämpfen gegeneinander \(Regel 701\.14\)\.$	$1: $2 and $3 (chosen by the opponent) are tapped and fight each other (rule 701.14).
+^(.+?) dreht sich um und ist jetzt eine verdeckte 2/2-Kreatur \(Regel 708\.2\)\.$	$1 turns face down and is now a face-down 2/2 creature (rule 708.2).
+^(.+?): Der nächste passende Zauber von (.+?) kostet in diesem Zug (.+?) weniger\.$	$1: the next matching spell $2 casts this turn costs $3 less.
+^(.+?): (.+?) wirkt eine Karte verdeckt für (.+?) statt (.+?) \(Regel 702\.37c\)\.$	$1: $2 casts a card face down for $3 instead of $4 (rule 702.37c).
+^(.+?): (.+?) hilft beim Bezahlen \(Convoke, Regel 702\.51\)\.$	$1: $2 helps to pay (convoke, rule 702.51).
+^(.+?): (.+?) helfen beim Bezahlen \(Convoke, Regel 702\.51\)\.$	$1: $2 help to pay (convoke, rule 702.51).
+^(.+?) hat jetzt 1 Pestmarke\.$	$1 now has 1 plague counter.
+^(.+?) hat jetzt (.+?) Pestmarken\.$	$1 now has $2 plague counters.
+^(.+?) geht oben auf die Bibliothek\.$	$1 goes on top of the library.
+^(.+?): (.+?) legt (.+?) mit (.+?) zusätzlichen Marken aufs Spielfeld\.$	$1: $2 puts $3 onto the battlefield with $4 additional counters.
+^(.+?): (.+?) kommt getappt zurück, (.+?) geht unter die Bibliothek \(vom Gegner gewählt\)\.$	$1: $2 returns tapped, $3 goes to the bottom of the library (chosen by the opponent).
+^(.+?): (.+?) kommt getappt zurück\.$	$1: $2 returns tapped.
+^(.+?): (.+?) und (.+?) tauschen (.+?) gegen (.+?) \(Regel 701\.12b\)\.$	$1: $2 and $3 exchange $4 for $5 (rule 701.12b).
+^(.+?): (.+?) kommen getappt zurück\.$	$1: $2 return tapped.
+^(.+?): (.+?) aus dem Friedhof von (.+?) kommt unter die Kontrolle von (.+?)\.$	$1: $2 from $3's graveyard comes under $4's control.
+^(.+?): (.+?) bekommt zwei Spielsteine als Kopie von (.+?)\.$	$1: $2 gets two tokens that are copies of $3.
+^(.+?): (.+?) kommt aus dem Friedhof von (.+?) aufs Spielfeld zurück\.$	$1: $2 returns from $3's graveyard to the battlefield.
+^(.+?) wirkt (.+?) für (.+?) Leben statt der Manakosten\.$	$1 casts $2 for $3 life instead of its mana cost.
+^(.+?) wirkt (.+?) für die Suspend-Kosten (.+?) \(bezahlt mit (.+?)\)\.$	$1 casts $2 for its suspend cost $3 (paid with $4).
+^(.+?): Bleibende Karten der Gegner verlieren bis Zugende Hexproof und Unzerstörbarkeit\.$	$1: the opponents' permanents lose hexproof and indestructible until end of turn.
+^(.+?): (.+?) wählt (.+?)\.$	$1: $2 chooses $3.
+^(.+?): (.+?) darf in diesem Zug noch eine Loyalitätsfähigkeit aktivieren\.$	$1: $2 may activate another loyalty ability this turn.
+^(.+?): Das Mana bleibt ungenutzt; (.+?) füllt den Friedhof\.$	$1: the mana goes unused; $2 fills the graveyard.
+^(.+?): (.+?) gewinnt den Münzwurf \(Regel 705\)\.$	$1: $2 wins the coin flip (rule 705).
+^(.+?): (.+?) verliert den Münzwurf \(Regel 705\)\.$	$1: $2 loses the coin flip (rule 705).
+^(.+?): (.+?) zeigt zufällig (.+?)\.$	$1: $2 reveals $3 at random.
+^(.+?): (.+?) bleibt auf der Hand, (.+?) kann damit nichts anfangen\.$	$1: $2 stays in hand, $3 has no use for it.
+^(.+?): (.+?) auf die Hand von (.+?)\.$	$1: $2 to $3's hand.
+^(.+?): Verteidiger von (.+?) können in diesem Zug angreifen\.$	$1: $2's defenders can attack this turn.
+^(.+?): (.+?) kann in diesem Zug nichts mehr wirken\.$	$1: $2 can't cast anything else this turn.
+^(.+?): (.+?) zahlt (.+?) und wirft noch einmal \(bezahlt mit (.+?)\)\.$	$1: $2 pays $3 and flips again (paid with $4).
+^(.+?): Die Schildmarke geht auf (.+?) über\.$	$1: the shield counter moves to $2.
+^(.+?): (.+?) bekommt eine \+1/\+1-Marke\.$	$1: $2 gets a +1/+1 counter.
+^(.+?): (.+?) bekommt eine Loyalitätsmarke\.$	$1: $2 gets a loyalty counter.
+^(.+?): (.+?) bekommt eine Göttlichkeitsmarke und ist unzerstörbar\.$	$1: $2 gets a divinity counter and is indestructible.
+^(.+?): (.+?) legt eine Handkarte verdeckt als 2/2-Kreatur aufs Spielfeld \(Regel 701\.40a\)\.$	$1: $2 puts a card from hand onto the battlefield face down as a 2/2 creature (rule 701.40a).
+^(.+?) fügt sich selbst 1 Schaden zu\.$	$1 deals 1 damage to itself.
+^(.+?): Gewinnt (.+?) in diesem Zug Leben, verliert jeder Gegner ebenso viel\.$	$1: whenever $2 gains life this turn, each opponent loses that much life.
+^(.+?): Blocken kostet in diesem Zug (.+?) je Kreatur; so viel Mana hat kein Gegner offen\.$	$1: blocking costs $2 per creature this turn; no opponent has that much open mana.
+^(.+?) zieht eine Karte und übernimmt (.+?) mit einer -1/-1-Marke\.$	$1 draws a card and takes control of $2 with a -1/-1 counter.
+^(.+?) kann nicht angreifen \(Immovable Rod\)\.$	$1 can't attack (Immovable Rod).
+^Dauthi Voidwalker: (.+?) geht mit einer Void-Marke ins Exil statt in den Friedhof \(Regel 614\.1a\)\.$	Dauthi Voidwalker: $1 is exiled with a void counter instead of going to the graveyard (rule 614.1a).
+^(.+?) ist bis Zugende (.+?)/(.+?)\.$	$1 is $2/$3 until end of turn.
 ^(.+?): Leben von (.+?) und Widerstandskraft werden getauscht – (.+?) hat ([0-9-]+) Leben, (.+?) ist (.+?)/(.+?) \(Regel 701\.12g\)\.$	$1: the life total of $2 and toughness are exchanged – $3 is at $4 life, $5 is $6/$7 (rule 701.12g).
 ^(.+?): (.+?) deckt ([0-9-]+) Karte auf, zuletzt nichts Passendes\.$	$1: $2 reveals $3 card, nothing suitable.
 ^(.+?): (.+?) deckt ([0-9-]+) Karten auf, zuletzt nichts Passendes\.$	$1: $2 reveals $3 cards, nothing suitable.

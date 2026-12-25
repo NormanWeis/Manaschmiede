@@ -210,7 +210,7 @@ def mana_of(c):
     """Manafähigkeiten {T}: Add … -> Liste (Menge, Farben)."""
     if c.get("tok") and re.search(r"Treasure|Schatz", c["n"] + " " + c["t"]):
         return [(1, "WUBRG")]
-    out = []
+    out = [(1, f) for n_, f in (("Victory Chimes", "C"), ("Spectral Searchlight", "WUBRG")) if c["n"] == n_]  # Version 396: „adds“ statt „Add“
     if c["id"] in STATE.get("evc", set()) and is_land(c):  # Everything-Marke (Omo): jede Landart, also jede Farbe (Regel 305.6)
         out.append((1, "WUBRG"))
     out += [(n_, "WUBRG") for n_ in STATE.get("amana", {}).get(c["id"], [])]  # Mana durch eine Aura (Settlement, Harold and Bob)
@@ -436,7 +436,7 @@ def check_bot(before, after):
             if text.startswith(f"Lady Loki, Agent of Chaos: {cn.split(' // ')[0]}") and " geht ins Exil, dazu " in text:
                 pend.remove(item)  # der Zauber wurde ersetzt (Version 389)
                 continue
-            if text.startswith((cn + ":", cn.split(" // ")[0] + " ist vorbereitet:")) or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text \
+            if text.startswith((cn + ":", cn.split(" // ")[0] + " ist vorbereitet:", cn.split(" // ")[0] + ": ")) or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text \
                     or f" mit {cn}:" in text or f"Massenentfernung durch {cn}." in text or f"Massenentfernung durch {cn} (" in text or text == f"{cn} von {nm} wurde neutralisiert (Friedhof)." \
                     or text.startswith((f"{nm}: {cn} neutralisiert ", f"{nm}: {cn} schickt ")) \
                     or cn == "Goblin Dark-Dwellers" and text.endswith(" ohne Manakosten.") or cn == "Oversimplify" and re.match(r".+ räumt ab \(", text):
@@ -808,6 +808,9 @@ def check_bot(before, after):
             less += sum(1 for k_, s_ in enumerate(before["seats"]) if k_ != B and not s_.get("conceded"))
         cost = (info.get("mana", "") or "").split(" // ")[0]
         less += alt_less
+        for l_ in new_log:  # Version 396: Kaza, Wand of the Worldsoul
+            mn_ = re.search(r"Der nächste passende Zauber von " + re.escape(nm) + r" kostet in diesem Zug [{]([0-9]+)[}] weniger", l_[2])
+            less += int(mn_.group(1)) if mn_ else 0
         if (STATE.get("sopran") or ("", -1, 0))[1] == tn and re.search(r"Instant|Sorcery", typ):
             less += STATE["sopran"][2]
         if "{X}" in cost:  # X-Zauber (Version 110): das angesagte X muss bezahlt sein (Regel 107.3a)
@@ -855,7 +858,7 @@ def check_bot(before, after):
             if c.get("etb") == ptn and (all_before.get(x["id"]) or c).get("etb") == ptn and not kw(c, "Haste") and not lord_kw(c, "Haste", all_after.values()) and not recast \
                     and not ("(Kopie von " in c["n"] and re.search(r"\bhaste\b", (tx([c["n"].split("(Kopie von ")[1][:-1]]) or TX.get(c["n"].split("(Kopie von ")[1][:-1]) or {}).get("text", ""), re.I)):  # nach dem Angriff gestorben und neu gewirkt
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl die Kreatur erst in diesem Zug ins Spiel kam.")
-            if kw(c, "Defender"):
+            if kw(c, "Defender") and not any("Verteidiger von " + nm + " können in diesem Zug angreifen" in str(l[2]) for l in after["log"][-60:]):
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl sie Verteidiger hat.")
             if not is_creature(c):
                 note("regel", f"{nm} greift mit {c['n']} an, das keine Kreatur ist.")

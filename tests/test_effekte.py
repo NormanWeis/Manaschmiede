@@ -554,6 +554,157 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 396: Einzelfälle aktivierter Fähigkeiten
+def akt396(name_, text_, typ_="Creature — Bear", laender_=10, bf_=(), gy_=(), hand_=(), foe_=(), foehand_=(), phase_="main2", pt_="1/1", zone_="bf", vor_=None, sitz_=1, kost_="{1}{G}"):
+    code, g = setup((["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)[:laender_])
+    g["active"], g["phase"] = 1, phase_
+    g["tn"] = g.get("tn", 0) + 5
+    g["seats"][1]["bot_land"] = g["tn"]
+    if phase_ == "main1":
+        g["seats"][1].pop("bot_atk", None)
+    for s_ in g["seats"]:
+        s_["z"]["hand"].clear()
+    y_ = mk_(g, sitz_, name_, typ_, kost_, text_, zone_, pt_ if "Creature" in typ_ else "")
+    for i_, z_, l_ in ((1, "bf", bf_), (1, "gy", gy_), (1, "hand", hand_), (0, "bf", foe_), (0, "hand", foehand_)):
+        for q_ in l_:
+            mk_(g, i_, q_[0], q_[1], q_[2], q_[3], z_, *q_[4:])
+    if vor_:
+        with M.OT_LOCK:
+            vor_(g, y_)
+    return g, y_, *noch396(g)
+
+
+def noch396(g):
+    a_ = len(g["log"])
+    with M.OT_LOCK:
+        z_ = M.ot_bot_akt(g, 1)
+        if z_:
+            M.ot_akt_tun(g, 1, z_[1])
+            M.ot_ev_flush(g)
+    return z_, [str(l[2]) for l in g["log"][a_:]]
+
+
+def zug396(g, wer_):
+    """Zug beenden, bis wer_ am Zug ist (nur Enttapp- und Rundenwechsel, ohne Computerzüge)."""
+    with M.OT_LOCK:
+        M.ot_ev_flush(g)
+
+
+R396 = ("Test Riese 396", "Creature — Giant", "{5}{G}", "", "8/8")
+B396 = ("Test Baer 396", "Creature — Bear", "{1}{G}", "", "2/2")
+D396 = ("Test Drache 396", "Creature — Dragon", "{4}{R}{R}", "Flying", "7/7")
+bei = lambda g, k, n: [g["cards"][x] for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n)]
+
+g, y, z_, L = akt396("Test Zeitkiste 396", "You may choose not to untap Test Zeitkiste 396 during your untap step.\n{1}{W}, {T}: Untap another target nonland permanent, then it phases out. It can't phase in for as long as Test Zeitkiste 396 remains tapped. When Test Zeitkiste 396 becomes untapped or leaves the battlefield, that permanent phases in. Activate only as a sorcery.", "Artifact", foe_=[D396])
+ck(z_ and not bei(g, 0, "Test Drache") and y.get("haelt"), "The Pandorica: Drache phast aus", (z_, L))
+with M.OT_LOCK:
+    M.ot_phase_in(g, 0); M.ot_ev_flush(g)
+ck(not bei(g, 0, "Test Drache"), "… und bleibt weg, solange die Karte getappt ist")
+with M.OT_LOCK:
+    M.ot_move(g, 1, y, "bf", "gy"); M.ot_ev_flush(g)
+ck(bei(g, 0, "Test Drache") and not bei(g, 0, "Test Drache")[0].get("phased"), "… verlässt sie das Spielfeld, phast er wieder ein", [str(l[2]) for l in g["log"][-3:]])
+
+g, y, z_, L = akt396("Test Stange 396", "{3}{W}, {T}: For as long as this artifact remains tapped, another target permanent loses all abilities and can't attack or block.", "Artifact", foe_=[D396])
+d_ = bei(g, 0, "Test Drache")[0]
+ck(z_ and d_.get("starr") and not M.ot_bot_has(g, d_, "Flying") and M.ot_cant_block(g, d_), "Immovable Rod: keine Fähigkeiten, kein Blocken", (z_, L))
+with M.OT_LOCK:
+    y["tap"] = False; M.ot_ev_flush(g)
+ck(not d_.get("starr") and M.ot_bot_has(g, d_, "Flying"), "… bis die Karte enttappt")
+
+g, y, z_, L = akt396("Test Zwilling 396", "{2}{U}: Tap another target creature and put a stun counter on it. This creature becomes a copy of that creature for as long as that creature remains tapped. Activate only as a sorcery.", foe_=[D396])
+ck(z_ and y["n"].startswith("Test Drache 396") and bei(g, 0, "Test Drache")[0]["tap"], "Zygon Infiltrator: Kopie des getappten Drachen", (z_, L))
+with M.OT_LOCK:
+    bei(g, 0, "Test Drache")[0]["tap"] = False; M.ot_ev_flush(g)
+ck(y["n"] == "Test Zwilling 396", "… nur solange dieser getappt bleibt", y["n"])
+
+g, y, z_, L = akt396("Test Wandler 396", "Changeling\n{2}{U}: Target Shapeshifter becomes a copy of target creature until your next turn.", "Creature — Shapeshifter", foe_=[D396])
+ck(z_ and y["n"].startswith("Test Drache 396"), "Shapesharer: Kopie", (z_, L))
+with M.OT_LOCK:
+    M.ot_ev_formoff(y, True)
+ck(y["n"].startswith("Test Drache 396"), "… hält über das Zugende hinaus", y["n"])
+with M.OT_LOCK:
+    M.ot_ev_formnext(g, 1)
+ck(y["n"] == "Test Wandler 396", "… und endet mit dem nächsten eigenen Zug", y["n"])
+
+g, y, z_, L = akt396("Test Beichte 396", "{T}: Target legendary creature card in your graveyard gains escape until end of turn. The escape cost is equal to its mana cost plus exile three other cards from your graveyard.", "Artifact", gy_=[("Test Gott 396", "Legendary Creature — God", "{6}", "", "9/9"), B396, B396, B396])
+ck(bei(g, 1, "Test Gott") and len(g["seats"][1]["z"]["ex"]) == 3 and any(l.startswith("Computer wirkt Test Gott 396 für {6} (bezahlt mit") for l in L), "Confession Dial: Escape bezahlt, drei Karten im Exil", L)
+
+g, y, z_, L = akt396("Test Hellkite 396", "{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn. Activate only once each turn.", foe_=[D396],
+                     vor_=lambda g, y: g.update(evh={"tn": g["tn"], "l": [{"k": "dmg", "o": 1, "n": y["n"], "t": "", "id": y["id"], "src": "", "dst": "", "to": 0, "own": 1, "tok": False, "mod": None, "tgt": None, "z": 5}]}))
+ck(z_ and any("X = 6." in l for l in L), "Steel Hellkite: X passt zum Drachen", L)
+g, y, z_, L = akt396("Test Hellkite 396", "{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn. Activate only once each turn.", foe_=[D396])
+ck(not z_, "Steel Hellkite: ohne Kampfschaden nicht", L)
+
+g, y, z_, L = akt396("Test Sydri 396", "{U}: Target noncreature artifact becomes an artifact creature with power and toughness each equal to its mana value until end of turn.", "Creature — Human", bf_=[("Test Block 396", "Artifact", "{5}", "")], phase_="main1")
+ck(z_ and "Creature" in bei(g, 1, "Test Block")[0]["t"] and M.ot_bot_pt(g, bei(g, 1, "Test Block")[0]) == (5, 5), "Sydri: Artefakt wird 5/5", (z_, L))
+
+g, y, z_, L = akt396("Test Fass 396", "At the beginning of your upkeep, put a plague counter on this artifact.\n{1}{B}{G}: Put a plague counter on this artifact or remove a plague counter from it.", "Artifact", bf_=[R396], vor_=lambda g, y: y.update(nc={"plague": 2}))
+ck(z_ and y["nc"]["plague"] == 1, "Plague Boiler: eigene Karten schützen, Marke weg", (z_, L))
+g, y, z_, L = akt396("Test Fass 396", "At the beginning of your upkeep, put a plague counter on this artifact.\n{1}{B}{G}: Put a plague counter on this artifact or remove a plague counter from it.", "Artifact", foe_=[D396, R396], vor_=lambda g, y: y.update(nc={"plague": 2}))
+ck(z_ and y["nc"]["plague"] == 3, "Plague Boiler: Gegner hat mehr, Marke dazu", (z_, L))
+
+g, y, z_, L = akt396("Test Dschinn 396", "{T}: Exchange control of two target nonlegendary creatures. You can't activate this ability during combat.", bf_=[B396], foe_=[R396])
+ck(bei(g, 1, "Test Riese") and bei(g, 0, "Test Baer"), "Djinn of Infinite Deceits: Tausch", L)
+g, y, z_, L = akt396("Test Dschinn 396", "{T}: Exchange control of two target nonlegendary creatures. You can't activate this ability during combat.", bf_=[R396], foe_=[B396])
+ck(not z_, "… aber nicht zum eigenen Nachteil", L)
+
+g, y, z_, L = akt396("Test Schläferin 396", "{3}: Test Schläferin 396's controller loses 2 life and you draw a card. Any player may activate this ability.", sitz_=0, laender_=4)
+z2_, L2 = noch396(g)
+ck(bool(M.OT_SONDER["xantcha"][0](g, 1, y, None) > 0), "Xantcha: fremde Karte lohnt sich")
+g, y, z_, L = akt396("Oft-Nabbed Goat", "{1}: Draw a card. Gain control of this creature and put a -1/-1 counter on it. Only your opponents may activate this ability and only as a sorcery.", sitz_=0, pt_="4/5")
+ck(z_ and y["o"] == 1 and y["cnt"] == -1 and len(Z(g, "hand")) == 1, "Oft-Nabbed Goat: fremde Ziege aktiviert, bezahlt und übernommen", (z_, L))
+z_, L = noch396(g)
+ck(not z_, "… die eigene Ziege nicht", L)
+
+g, y, z_, L = akt396("Dauthi Voidwalker", "Shadow\nIf a card would be put into an opponent's graveyard from anywhere, instead exile it with a void counter on it.\n{T}, Sacrifice this creature: Choose an exiled card an opponent owns with a void counter on it. You may play it this turn without paying its mana cost.", "Creature — Dauthi Rogue",
+                     foe_=[R396], vor_=lambda g, y: M.ot_move(g, 0, bei(g, 0, "Test Riese")[0], "bf", "gy"))
+ck(z_ and bei(g, 1, "Test Riese") and y["id"] in Z(g, "gy"), "Dauthi Voidwalker: Void-Marke statt Friedhof, dann kostenlos gespielt", L)
+
+g, y, z_, L = akt396("Test Schweißer 396", "{T}: Choose target artifact a player controls and target artifact card in that player's graveyard. If both targets are still legal as this ability resolves, that player simultaneously sacrifices the artifact and returns the artifact card to the battlefield.",
+                     bf_=[("Test Tand 396", "Artifact", "{0}", "")], gy_=[("Test Koloss 396", "Artifact Creature — Golem", "{11}", "", "11/11")])
+ck(bei(g, 1, "Test Koloss") and not bei(g, 1, "Test Tand"), "Goblin Welder: Tand gegen Koloss", L)
+
+g, y, z_, L = akt396("Test Blutzoll 396", "{1}{B}, {T}: Rather than pay the mana cost of the next spell you cast this turn, you may pay life equal to that spell's mana value.", hand_=[("Test Titan 396", "Creature — Giant", "{9}", "", "9/9")], laender_=5)
+ck(bei(g, 1, "Test Titan") and g["seats"][1]["life"] == 31 and any("für 9 Leben statt der Manakosten" in l for l in L), "Marshland Bloodcaster: Leben statt Mana", (g["seats"][1]["life"], L))
+
+g, y, z_, L = akt396("Test Skaab 396", "{3}, {T}, Sacrifice another Zombie: Create two tokens that are copies of the sacrificed creature.", "Creature — Zombie", bf_=[("Test Zombie 396", "Creature — Zombie", "{3}{B}", "", "4/4")])
+ck(len(bei(g, 1, "Test Zombie")) == 2, "Cleaver Skaab: zwei Kopien des Opfers", (z_, L))
+
+g, y, z_, L = akt396("Test Medkit 396", "{1}, {T}: Choose one that hasn't been chosen —\n• Stimpak — Draw a card.\n• Fancy Lads Snack Cakes — Create a Food token.\n• RadAway — Target player loses all rad counters. Sacrifice this artifact.", "Artifact")
+for _ in range(2):
+    y["tap"] = False; g["tn"] += 2
+    z_, L = noch396(g)
+ck(y["id"] in Z(g, "gy") and len(Z(g, "hand")) == 1 and bei(g, 1, "Food"), "Survivor's Med Kit: jede Wahl einmal, am Ende geopfert", ([str(l[2]) for l in g["log"][-9:]]))
+
+g, y, z_, L = akt396("Test Prozessor 396", "As this artifact enters, pay any amount of life.\n{4}, {T}: Create an X/X black Phyrexian Minion creature token, where X is the life paid as this artifact entered.", "Artifact", vor_=lambda g, y: y.update(bezahlt=7))
+ck(any(M.ot_bot_pt(g, q) == (7, 7) for q in bei(g, 1, "Phyrexian Minion")), "Phyrexian Processor: 7/7", L)
+
+g, y, z_, L = akt396("Test Wächter 396", "{1}{W}: Creatures you control with defender can attack this turn as though they didn't have defender.", bf_=[("Test Mauer 396", "Creature — Wall", "{1}{W}", "Defender", "4/6")], phase_="main1")
+ck(z_ and not M.s_wach_(g, 1), "Wakestone Gargoyle: Mauern dürfen angreifen", (z_, L))
+g["tn"] += 1
+ck(M.s_wach_(g, 1), "… nur in diesem Zug")
+
+g, y, z_, L = akt396("Test Fächer 396", "{T}: The next spell you cast this turn has convoke.", "Artifact", bf_=[B396] * 3, hand_=[R396], laender_=5)
+ck(z_ and sum(1 for q in bei(g, 1, "Test Baer") if q["tap"]) == 1 and M.ot_cost_less(g, 1, g["cards"][Z(g, "hand")[0]]) == 1, "Wand of the Worldsoul: eine Kreatur hilft bezahlen", L)
+
+g, y, z_, L = akt396("Stuffy Doll", "Indestructible\nAs this creature enters, choose a player.\nWhenever this creature is dealt damage, it deals that much damage to the chosen player.\n{T}: This creature deals 1 damage to itself.", "Artifact Creature — Construct", pt_="0/1")
+ck(z_ and g["seats"][0]["life"] == 39 and g["seats"][1]["life"] == 40, "Stuffy Doll: Schaden beim Gegner", L)
+
+g, y, z_, L = akt396("Aether Refinery", "If you would get one or more {E} (energy counters), you get twice that many {E} instead.\n{T}: You get {E}, then you may pay one or more {E}. If you do, create an X/X black Aetherborn creature token, where X is the amount of {E} paid this way.", "Artifact", vor_=lambda g, y: g["seats"][1].update(energy=3))
+ck(any(M.ot_bot_pt(g, q) == (5, 5) for q in bei(g, 1, "Aetherborn")) and not g["seats"][1]["energy"], "Aether Refinery: verdoppelte Energie, Spielstein 5/5", L)
+
+g, y, z_, L = akt396("Test Kadenz 396", "{X}{R}: This turn, creatures can't block unless their controller pays {X} for each blocking creature they control.", "Enchantment", bf_=[R396], foe_=[B396], phase_="main1")
+ck(z_ and M.ot_cant_block(g, bei(g, 0, "Test Baer")[0]), "War Cadence: Gegner ohne Mana kann nicht blocken", L)
+
+g, y, z_, L = akt396("Test Umkehrer 396", "{T}: Reverse the game's turn order.", "Artifact")
+ck(not z_, "Ohne Nutzen: bekannt, aber nicht aktiviert", L)
+
+g, y, z_, L = akt396("Test Mehrer 396", "{T}: Proliferate.", "Artifact")
+ck(not z_, "Vermehren ohne Marken: nicht aktiviert", L)
+g, y, z_, L = akt396("Test Mehrer 396", "{T}: Proliferate.", "Artifact", vor_=lambda g, y: g["seats"][0].update(poison=4))
+ck(z_ and g["seats"][0]["poison"] == 5, "Vermehren: Giftmarke des Gegners", L)
+
+
 # ---- Version 395: Schatz wird beim Bezahlen eines Auslösers verbraucht
 code, g = setup(["Plains"] * 2 + ["Mountain"] * 6)
 s_ = g["seats"][1]
