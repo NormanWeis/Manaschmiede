@@ -554,6 +554,28 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 424: Mutate für Menschen mit eigener Wahl von Ziel und Lage
+for ob_, name_, pt_ in ((1, "Test Neu 424", 3), (0, "Test Bär 424", 2)):
+    code, g = setup(["Forest"])
+    with M.OT_LOCK:
+        g["active"], g["phase"], g["prompts"], g["stack"] = 0, "main1", [], []
+        b_ = mk_(g, 0, "Test Bär 424", "Creature — Bear", "{1}{G}", "Flying", "bf", "2/2")
+        h_ = mk_(g, 0, "Test Mensch 424", "Creature — Human Cleric", "{1}{G}", "", "bf", "2/2")
+        n_ = mk_(g, 0, "Test Neu 424", "Creature — Beast", "{3}{G}", "Mutate {1}{G}{G}\nTrample", "hand", "3/3")
+        M.ot_ev_flush(g)
+    r_ = M.ot_act(code, g["seats"][0]["client"], "play", {"id": n_["id"], "alt": "Mutate", "mut": h_["id"], "mutob": ob_}, None, None)
+    ck("error" in r_, "Mutate: Menschen sind kein Ziel", list(r_)[:3])
+    r_ = M.ot_act(code, g["seats"][0]["client"], "play", {"id": n_["id"], "alt": "Mutate", "mut": b_["id"], "mutob": ob_}, None, None)
+    ck("error" not in r_, "Mutate: eigener Bär ist ein Ziel", r_.get("error"))
+    with M.OT_LOCK:
+        if n_["id"] in g.get("stack", []):
+            M.ot_resolve(g, n_["id"], "resolve")
+        M.ot_ev_flush(g)
+    ck(b_["n"].startswith(name_) and M.ot_bot_pt(g, b_)[0] == pt_ and n_["id"] not in g["seats"][0]["z"]["bf"], f"Mutate: gewählte Karte liegt oben ({name_})", (b_["n"], M.ot_bot_pt(g, b_)))
+    ck(M.ot_bot_has(g, b_, "Trample") and M.ot_bot_has(g, b_, "Flying"), "Mutate: Fähigkeiten beider Karten", b_["n"])
+ck("id='otmutz'" in M.PAGE and "alt:'Mutate'" in M.PAGE, "Mutate: Auswahl im Kartenfenster")
+
+
 # ---- Version 423: Split Decision, The Horus Heresy, Commander Spock, T'Pring, Age of Ultron, Cyberdrive Awakener
 def tisch423(*karten):
     code, g = setup(["Forest", "Island", "Swamp"])

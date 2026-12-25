@@ -1,3 +1,12 @@
+^Mutate braucht eine eigene Kreatur, die kein Mensch ist\.$	Mutate needs a creature of your own that isn't a Human.
+^Mutate: verschmelzen mit$	Mutate: merge with
+^neue Karte liegt oben$	new card goes on top
+^neue Karte liegt unten$	new card goes underneath
+^Name, Stärke und Widerstandskraft kommen von der oberen Karte, die Fähigkeiten von beiden\.$	Name, power and toughness come from the card on top, the abilities from both.
+^Mit Mutate wirken$	Cast with mutate
+^Mit Mutate wirken \+ bezahlen$	Cast with mutate + pay
+^Mit Mutate wirken \(selbst bezahlen\)$	Cast with mutate (pay yourself)
+^Hinweis: Für „Mit Mutate wirken“ fehlt Mana\.$	Note: Not enough mana for “Cast with mutate”.
 ^(.+?) erhält eine Kopie von (.+?) und darf neue Ziele wählen \(Regel 707\.10\)\.$	$1 gets a copy of $2 and may choose new targets (rule 707.10).
 ^(.+?): (.+?) ist unzerstörbar und bleibt\.$	$1: $2 is indestructible and stays.
 ^(.+?): (.+?) zeigt (.+?) \(Manawert (.+?), (.+?) verschiedene Länder\)\.$	$1: $2 reveals $3 (mana value $4, $5 different lands).
