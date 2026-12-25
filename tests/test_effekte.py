@@ -554,6 +554,98 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 407: Fähigkeitswörter und Turnierkarten
+def kan407_(g, n, typ, text, zone="bf", mana="{2}", pt="2/2"):
+    c = mk_(g, 1, n, typ, mana, text, zone, pt)
+    return c, lambda eff, ctx=None: M.ot_ev_run(g, 1, c, eff, {"player": 0, "self": c, **(ctx or {})})
+
+
+code, g = setup(["Island"] * 4)
+g["status"] = "play"
+with M.OT_LOCK:
+    c, run407_ = kan407_(g, "Test Vivid", "Creature — Bear", "", mana="{W}{U}")
+    mk_(g, 1, "Test Rot", "Creature — Bear", "{1}{R}{R}", "", "bf", "2/2")
+    l_ = g["seats"][1]["life"]
+    run407_("you gain life equal to the number of colors among permanents you control.")
+    ck(g["seats"][1]["life"] == l_ + 3, "Vivid zählt drei Farben", g["seats"][1]["life"])
+    ck(M.ot_ev_num(g, 1, c, "the number of red mana symbols in the mana costs of permanents you control", {}) == 2, "Rote Manasymbole gezählt")
+    ck(M.ot_ev_cond(g, 1, c, "a permanent left the battlefield under your control this turn", {}) is False, "Revolt: noch nichts gegangen")
+    opfer_ = mk_(g, 1, "Test Opfer", "Creature — Bear", "{G}", "", "bf", "1/1")
+    M.ot_move(g, 1, opfer_, "bf", "gy")
+    ck(M.ot_ev_cond(g, 1, c, "a permanent left the battlefield under your control this turn", {}) is True, "Revolt: eigenes Permanent gegangen", g.get("evh"))
+    ck(M.ot_ev_cond(g, 0, c, "a permanent left the battlefield under your control this turn", {}) is False, "Revolt gilt nur für den Besitzer des Spielfelds")
+    ck(M.ot_ev_cond(g, 1, c, "there are four or more card types among cards in your graveyard", {}) is False, "Delirium: eine Kartenart reicht nicht")
+    mk_(g, 1, "Test Art", "Artifact Land", "", "", "gy"); mk_(g, 1, "Test Spruch", "Instant", "{U}", "", "gy")
+    ck(M.ot_ev_cond(g, 1, c, "there are four or more card types among cards in your graveyard", {}) is True, "Delirium: vier Kartenarten")
+    ring_, run407_ = kan407_(g, "The One Ring", "Legendary Artifact", "Indestructible\nWhen The One Ring enters, if you cast it, you gain protection from everything until your next turn.")
+    ck(M.ot_fx_known(g, 1, ring_, "you gain protection from everything until your next turn."), "The One Ring wird verstanden")
+    run407_("you gain protection from everything until your next turn.")
+    ck(M.ot_schutz(g, 1) and M.ot_schadenlos(g, 1), "The One Ring schützt")
+    akt_, tn_ = g["active"], g["tn"]
+    g["active"], g["tn"] = 0, tn_ + 1
+    ck(M.ot_schutz(g, 1), "The One Ring schützt im Zug des Gegners")
+    ang_ = mk_(g, 0, "Test Angreifer", "Creature — Bear", "{1}{G}", "", "bf", "5/5")
+    l_ = g["seats"][1]["life"]
+    M.ot_combat(g, {"id": 9999, "kind": "attack", "state": "done", "to": 1, "from": 0, "atk": [{"id": ang_["id"], "n": ang_["n"], "p": 5, "cmd": False}], "total": 5, "pw": None}, {}, None)
+    ck(g["seats"][1]["life"] == l_, "Kampfschaden gegen den Schutz verhindert", [x[2] for x in g["log"][-3:]])
+    g["active"], g["tn"] = 1, tn_ + 2
+    ck(not M.ot_schutz(g, 1), "Der Schutz endet mit dem eigenen nächsten Zug")
+    g["active"], g["tn"] = akt_, tn_
+
+code, g = setup(["Forest"] * 3)
+with M.OT_LOCK:
+    c, run407_ = kan407_(g, "Badgermole Cub", "Creature — Badger Mole", "When this creature enters, earthbend 1.\nWhenever you tap a creature for mana, add an additional {G}.", mana="{1}{G}")
+    ck(run407_("earthbend 1."), "Earthbend wird ausgeführt")
+    lan_ = next((g["cards"][x] for x in Z(g, "bf") if g["cards"][x].get("erdb")), None)
+    ck(lan_ and "Creature" in lan_["t"] and M.ot_bot_pt(g, lan_) == (1, 1), "Land ist eine 1/1-Kreatur", lan_)
+    ck(M.ot_trig_hook(g, c, "Whenever you tap a creature for mana, add an additional {G}."), "Zusatzmana wird nicht mehr als offene Aufgabe gemeldet")
+    M.ot_move(g, 1, lan_, "bf", "gy")
+    M.ot_ev_flush(g) if hasattr(M, "ot_ev_flush") else M.ot_ev_drain(g)
+    ck(lan_["id"] in Z(g, "bf") and lan_["tap"] and "Creature" not in lan_["t"], "Earthbend: das Land kehrt getappt zurück", ([x[2] for x in g["log"][-4:]], lan_))
+    vit_, run407_ = kan407_(g, "Enduring Vitality", "Enchantment Creature — Elk Glimmer", "Vigilance\nWhen Enduring Vitality dies, if it was a creature, return it to the battlefield under its owner's control. It's an enchantment.", mana="{1}{G}{G}", pt="3/3")
+    for erwartet, wort in ((True, "kehrt als Verzauberung zurück"), (False, "bleibt beim zweiten Mal im Friedhof")):
+        M.ot_move(g, 1, vit_, "bf", "gy")
+        M.ot_ev_flush(g) if hasattr(M, "ot_ev_flush") else M.ot_ev_drain(g)
+        ck((vit_["id"] in Z(g, "bf") and "Creature" not in vit_["t"]) == erwartet, f"Enduring Vitality {wort}", ([x[2] for x in g["log"][-3:]], vit_["t"]))
+    et_, run407_ = kan407_(g, "Etali, Primal Conqueror // Etali, Primal Sickness", "Legendary Creature — Elder Dinosaur // Legendary Creature", "Trample\nWhen Etali enters, each player exiles cards from the top of their library until they exile a nonland card. You may cast any number of spells from among the nonland cards exiled this way without paying their mana costs.", mana="{5}{R}{R}", pt="7/7")
+    for k_ in (0, 1):
+        x_ = mk_(g, k_, f"Test Fund {k_}", "Creature — Bear", "{3}{G}", "", "lib", "4/4")
+        g["seats"][k_]["z"]["lib"].remove(x_["id"]); g["seats"][k_]["z"]["lib"].append(x_["id"])
+    run407_("each player exiles cards from the top of their library until they exile a nonland card. You may cast any number of spells from among the nonland cards exiled this way without paying their mana costs.")
+    ck(sum("Test Fund" in g["cards"][x]["n"] for x in Z(g, "bf") + list(g["stack"])if not isinstance(x, dict)) == 2, "Etali wirkt die Karten beider Bibliotheken", [x[2] for x in g["log"][-6:]])
+    nec_, run407_ = kan407_(g, "Necropotence", "Enchantment", "Whenever you discard a card, exile that card from your graveyard.")
+    wurf_ = mk_(g, 1, "Test Wurf", "Sorcery", "{B}", "", "gy")
+    run407_("exile that card from your graveyard.", {"it": wurf_})
+    ck(wurf_["id"] in Z(g, "ex"), "Necropotence: abgeworfene Karte ins Exil")
+    ral_, run407_ = kan407_(g, "Ral, Monsoon Mage // Ral, Leyline Prodigy", "Legendary Creature — Human Wizard // Legendary Planeswalker — Ral", "Whenever you cast an instant or sorcery spell during your turn, flip a coin. If you lose the flip, Ral deals 1 damage to you. If you win the flip, you may exile Ral. If you do, return him to the battlefield transformed under his owner's control.")
+    ck(M.ot_fx_known(g, 1, ral_, "flip a coin. If you lose the flip, Ral deals 1 damage to you. If you win the flip, you may exile Ral. If you do, return him to the battlefield transformed under his owner's control."), "Ral, Monsoon Mage wird verstanden")
+
+for mana_, erwartet in ((0, True), (2, False)):
+    code, g = setup(["Island"])
+    with M.OT_LOCK:
+        b_ = mk_(g, 1, "Vexing Bauble", "Artifact", "{1}", "Whenever a player casts a spell, if no mana was spent to cast it, counter that spell.\n{1}, {T}, Sacrifice this artifact: Draw a card.", "bf")
+        z_ = mk_(g, 0, "Test Gratis", "Sorcery", "{2}", "", "hand")
+        z_["wie"] = {"src": "hand", "mana": mana_, "nr": 1}
+        ck(M.ot_ev_cond(g, 1, b_, "no mana was spent to cast it", {"it": z_}) is erwartet, f"Vexing Bauble bei {mana_} ausgegebenem Mana")
+
+code, g = setup(["Island"] * 4)
+with M.OT_LOCK:
+    sag_ = mk_(g, 1, "Urza's Saga", "Enchantment Land — Urza's Saga", "", "I — This Saga gains \"{T}: Add {C}.\"\nII — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"\nIII — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.", "bf", "")
+    ring_ = mk_(g, 1, "Sol Ring", "Artifact", "{1}", "{T}: Add {C}{C}.", "lib")
+    ck(M.ot_bot_mana(g, sag_) == [], "Urza's Saga ohne Kapitelmarke gibt kein Mana")
+    M.ot_saga_enter(g, sag_, 1)
+    ck(M.ot_bot_mana(g, sag_) == [(1, "C")], "Kapitel I: Mana")
+    M.ot_saga_lore(g, sag_, 1, 1)
+    ck(any("konstrukt" in z_[3] for z_ in M.ot_akt_zeilen(g, sag_)), "Kapitel II: Konstrukt-Fähigkeit", M.ot_akt_zeilen(g, sag_))
+    r_ = M.ot_akt_plan(g, 1, sag_, "bf")
+    ck(r_ is not None, "Die Konstrukt-Fähigkeit lohnt sich", r_)
+    M.ot_ev_run(g, 1, sag_, "Sonder konstrukt.", {"player": 1, "self": sag_, "it": sag_})
+    kon_ = [g["cards"][x] for x in Z(g, "bf") if "Construct" in g["cards"][x]["t"]]
+    ck(kon_ and M.ot_bot_pt(g, kon_[0]) == (1, 1), "Konstrukt zählt die eigenen Artefakte", kon_)
+    M.ot_saga_lore(g, sag_, 1, 1)
+    ck(ring_["id"] in Z(g, "bf") and sag_["id"] in Z(g, "gy"), "Kapitel III: Sol Ring gesucht, Saga geopfert", [x[2] for x in g["log"][-4:]])
+
+
 # ---- Version 406: Combos des Computers
 def ko_(hand, bf=(), laender=("Island",) * 12, lib=30, namen=None):
     """Tisch mit Combo-Teilen für den Computer; Kartentexte wie auf den Karten."""

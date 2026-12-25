@@ -1,3 +1,17 @@
+^(.+?): (.+?) hat Schutz vor allem bis zum eigenen nächsten Zug \(Regel 702\.16j\)\.$	$1: $2 has protection from everything until their next turn (rule 702.16j).
+^(.+?) kehrt als Verzauberung ins Spiel zurück \(keine Kreatur mehr\)\.$	$1 returns to the battlefield as an enchantment (no longer a creature).
+^(.+?): (.+?) legt (.+?) Karte ins Exil, zuletzt (.+?)\.$	$1: $2 exiles $3 card, last $4.
+^(.+?): (.+?) legt (.+?) Karten ins Exil, zuletzt (.+?)\.$	$1: $2 exiles $3 cards, last $4.
+^(.+?): (.+?) geht aus dem Friedhof ins Exil\.$	$1: $2 is exiled from the graveyard.
+^(.+?): (.+?) eigene Vögel, Frösche, Otter und Ratten bekommen \+1/\+1 bis Zugende und werden enttappt\.$	$1: $2 own Birds, Frogs, Otters and Rats get +1/+1 until end of turn and untap.
+^(.+?): (.+?) bekommen \+(.+?)/\+(.+?) bis Zugende\.$	$1: $2 get +$3/+$4 until end of turn.
+^(.+?): Würfel (.+?); (.+?) ungerade, (.+?) gerade\.$	$1: dice $2; $3 odd, $4 even.
+^(.+?): kein eigenes Land als Ziel für Earthbend\.$	$1: no own land as a target for earthbend.
+^(.+?): Earthbend (.+?) – (.+?) ist jetzt auch eine Kreatur mit Eile und (.+?) \+1/\+1-Marke\.$	$1: Earthbend $2 – $3 is now also a creature with haste and $4 +1/+1 counter.
+^(.+?): Earthbend (.+?) – (.+?) ist jetzt auch eine Kreatur mit Eile und (.+?) \+1/\+1-Marken\.$	$1: Earthbend $2 – $3 is now also a creature with haste and $4 +1/+1 counters.
+^Earthbend: (.+?) kehrt getappt ins Spiel zurück\.$	Earthbend: $1 returns to the battlefield tapped.
+^(.+?): (.+?) sucht kein passendes Artefakt und mischt die Bibliothek\.$	$1: $2 finds no suitable artifact and shuffles the library.
+^(.+?): (.+?) sucht (.+?), legt es ins Spiel und mischt die Bibliothek\.$	$1: $2 searches for $3, puts it onto the battlefield and shuffles the library.
 ^(.+?) kündigt eine Schleife an\. Wer sie aufhalten will, antwortet jetzt \(Regel 732\.2\)\.$	$1 announces a loop. Anyone who wants to stop it responds now (rule 732.2).
 ^(.+?) kündigt eine Schleife an(.+?)\. Wer sie aufhalten will, antwortet jetzt \(Regel 732\.2\)\.$	$1 announces a loop$2. Anyone who wants to stop it responds now (rule 732.2).
 ^(.+?) führt die Schleife vor\. Der Tisch kürzt sie ab \(Regel 732\.2\)\.$	$1 demonstrates the loop. The table shortcuts it (rule 732.2).

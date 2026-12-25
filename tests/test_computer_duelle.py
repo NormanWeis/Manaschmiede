@@ -260,6 +260,8 @@ def mana_feld(c, bf, hand):
         return [(2 * sum(1 for y in hand if "Artifact" in (y.get("t") or "")), "C")]
     if "any type that a land you control could produce" in t:
         return [(1, "WUBRGC")] if any("Land" in (y.get("t") or "") and y["n"] != c["n"] for y in z) else None
+    if c["n"] == "Urza's Saga":
+        return [(1, "C")]
     if c["n"] == "Gemstone Caverns" and STATE.get("glueck"):
         return [(1, "WUBRG")]  # mit Glücksmarke
     if c["n"] == "Chrome Mox":
@@ -748,6 +750,8 @@ def check_bot(before, after):
             elif zone_ == "ex" and not akw and STATE.get("imp_any", 0) > 0:
                 STATE["imp_any"] -= 1  # Siphon Insight (Version 252): verdeckt exilierte Karte eines Gegners
                 STATE.setdefault("anycol", set()).add(name)
+            elif zone_ == "gy" and not akw and any(l_[2].startswith(f"{name}: drei andere Karten aus dem Friedhof gehen für Escape") for l_ in after["log"]):
+                pass  # Schleife mit Underworld Breach (Version 406): Escape-Kosten stehen in der nächsten Zeile
             elif zone_ in ("gy", "ex") and akw not in ALT_ZONE.get(zone_, ()):
                 note("regel", f"{nm} wirkt {name} {mzn.group(2)} ohne passende Kostenregel ({akw or 'keine'}).")
             elif akw:
