@@ -554,6 +554,84 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 409: Karten kommen mit ihren Marken ins Spiel
+def rein409(text, typ="Creature — Hydra", pt="0/0", sitz=1, vorher=(), von="hand", wie=None, **mehr):
+    code, g = setup(["Forest"])
+    for i_, (t_, x_) in enumerate(vorher):
+        mk_(g, sitz, f"Test Vorher {i_} 409", t_, "{1}{G}", x_, "bf", "3/3")
+    c = mk_(g, sitz, "Test Marke 409", typ, "{2}{G}", text, von, pt)
+    c.update(mehr)
+    with M.OT_LOCK:
+        if wie:
+            Z(g, von).remove(c["id"]); g["seats"][sitz]["z"]["st"].append(c["id"]); g.setdefault("stack", []).append(c["id"]); c["wie"] = wie
+            g["stack"].remove(c["id"])
+            von = "st"
+        M.ot_move(g, sitz, c, von, "bf")
+        M.ot_ev_flush(g)
+    return g, c
+
+
+for sitz_ in (0, 1):
+    g, c = rein409("This creature enters with two +1/+1 counters on it.", sitz=sitz_)
+    ck(c["cnt"] == 2 and any("kommt mit 2 +1/+1-Marken ins Spiel." in x[2] for x in g["log"]), f"Zwei +1/+1-Marken beim Betreten (Platz {sitz_})", c)
+g, c = rein409("This artifact enters with three charge counters on it.\n{T}, Remove a charge counter from this artifact: Tap target creature.", "Artifact", "")
+ck(c["cnt"] == 3, "Drei Lademarken", c)
+g, c = rein409("This creature enters with a shield counter on it.", pt="2/2")
+ck("Schild" in (c.get("kwc") or []), "Schildmarke", c)
+g, c = rein409("This creature enters with two -1/-1 counters on it.", pt="4/4")
+ck(M.ot_bot_pt(g, c)[0] == 2, "Zwei -1/-1-Marken", M.ot_bot_pt(g, c))
+g, c = rein409("If this creature was kicked, it enters with two +1/+1 counters on it and with flying.", pt="2/2")
+ck(c["cnt"] == 0, "Ohne Kicker keine Marken")
+g, c = rein409("If this creature was kicked, it enters with two +1/+1 counters on it and with flying.", pt="2/2", kicked=True)
+ck(c["cnt"] == 2 and M.ot_bot_has(g, c, "Flying"), "Mit Kicker Marken und Flugfähigkeit", c)
+g, c = rein409("This creature enters with a +1/+1 counter on it for each creature you control.", vorher=[("Creature — Bear", ""), ("Creature — Bear", "")])
+ck(c["cnt"] in (2, 3), "Marken je Kreatur", c["cnt"])
+g, c = rein409("This creature enters with a divinity counter on it if you cast it from your hand.", pt="5/5")
+ck(not c.get("nc"), "Nicht gewirkt: keine Göttlichkeitsmarke")
+g, c = rein409("Modular 3 (This creature enters with three +1/+1 counters on it.)", "Artifact Creature — Beast", vorher=[("Creature — Bear", "Each other creature you control enters with an additional +1/+1 counter on it.")])
+ck(c["cnt"] == 4, "Modular 3 und eine zusätzliche Marke durch eine andere Karte", (c["cnt"], [x[2] for x in g["log"][-3:]]))
+g, c = rein409("", "Creature — Human", "1/1", vorher=[("Creature — Bear", "Other creatures you control enter with an additional +1/+1 counter on them."), ("Creature — Bear", "Each other Warrior creature you control enters with an additional +1/+1 counter on it.")])
+ck(c["cnt"] == 1, "Zusätzliche Marken nur für passende Kreaturen", c["cnt"])
+g, c = rein409("Whenever another creature you control enters, this creature enters with a +1/+1 counter on it.", pt="2/2")
+ck(c["cnt"] == 0, "Ausgelöste Fähigkeiten zählen nicht als eigener Eintritt")
+
+code, g = setup([])
+with M.OT_LOCK:
+    gm_ = mk_(g, 1, "Test Mine 409", "Land", "", "This land enters with two mining counters on it.\n{T}, Remove a mining counter from this land: Add one mana of any color. If there are no mining counters on this land, sacrifice it.", "hand", "")
+    M.ot_move(g, 1, gm_, "hand", "bf")
+    ck(M.ot_bot_mana(g, gm_) == [(1, "WUBRG")], "Gemstone Mine gibt Mana, solange Marken da sind", M.ot_bot_mana(g, gm_))
+    M.ot_akt_zahlen(g, 1, [gm_["id"]])
+    ck(gm_["cnt"] == 1 and gm_["tap"], "… und verliert dabei eine Marke", gm_)
+    gm_["tap"] = False
+    M.ot_akt_zahlen(g, 1, [gm_["id"]])
+    ck(gm_["id"] in Z(g, "gy"), "… ohne Marken wird das Land geopfert", M.ot_owner(g, gm_["id"]))
+g, c = rein409("This creature enters tapped with three stun counters on it.", pt="4/4")
+with M.OT_LOCK:
+    ck([M.ot_betaeubt(c) for _ in range(4)] == [True, True, True, False], "Drei Betäubungsmarken halten drei Enttappsegmente", c)
+g, c = rein409("This creature enters with X +1/+1 counters on it.", pt="0/0", xv=2)
+with M.OT_LOCK:
+    c["cnt"], c["etb"] = 2, g["tn"] - 1
+    ck(not M.ot_bot_zero(g, c), "Hydra mit Marken lebt")
+    c["cnt"] = 0
+    ck(M.ot_bot_zero(g, c), "Hydra ohne Marken stirbt (Regel 704.5f)")
+
+code, g = setup(["Forest"] * 3)
+nx_ = M.ot_bot_next
+def boese_(g_, j_):
+    if g_["active"] == j_ and g_.get("phase") == "main1":
+        raise ValueError("Test 409")
+    return nx_(g_, j_)
+M.ot_bot_next = boese_
+try:
+    import contextlib, io
+    with M.OT_LOCK, contextlib.redirect_stderr(io.StringIO()):
+        g["active"], g["phase"] = 1, "main1"
+        M.ot_bot_run(g, code)
+finally:
+    M.ot_bot_next = nx_
+ck(g["active"] == 0 and any("Test 409" in e_ for e_ in g["seats"][1].get("boterr", [])), "Innerer Fehler beendet nur den Zug, nicht die Partie", (g["active"], g["seats"][1].get("boterr")))
+
+
 # ---- Version 408: Tutoren für Combos, weitere Combos, Kreaturen als Manaquelle
 def zug408(code, g, n=30):
     M.ot_bot_run(g, code)
@@ -4755,7 +4833,7 @@ ck(M.ot_bot_has(g, b_, "Flying") and not M.ot_bot_has(g, q_, "Flying"), "Flugmar
 tu_("Put a -1/-1 counter on each creature your opponents control.")
 ck(h_["cnt"] == -1 and b_["cnt"] == 6, "-1/-1 nur bei Gegnern", h_["cnt"])
 tu_("Put a stun counter on target creature an opponent controls.")
-ck(h_.get("nountap") is True, "Betäubungsmarke")
+ck(h_.get("nountap") == 1, "Betäubungsmarke")
 
 
 # ---- Version 331: Gruppen tappen, zerstören, reizen, phasen

@@ -496,7 +496,7 @@ def check_bot(before, after):
             srcs = []
             for pn in split_paid(me.group(3), before, after, B):
                 cand = [c for c in all_after.values() if c["seat"] == B and c["n"] == pn.replace("🗑 ", "")]
-                srcs.append((1, "WUBRG") if pn.startswith("🗑 ") or not cand else max(mana_of(cand[0]) or [(0, "")], key=lambda o: (o[0], len(o[1]))))
+                srcs.append((1, "WUBRG") if pn.startswith("🗑 ") or not cand or pn in ("Chrome Mox", "Mox Diamond", "Mox Amber", "Mox Opal", "Mana Confluence") else max(mana_of(cand[0]) or [(0, "")], key=lambda o: (o[0], len(o[1]))))
             hojo = STATE.get("hojo_tn") != tn and any(c["n"] == "Professor Hojo" and c["seat"] == B for c in all_after.values())  # erste Fähigkeit des Zuges {2} billiger
             STATE["hojo_tn"] = tn
             if not mq or not can_pay(mq.group(1), -2 if hojo else 0, srcs):
@@ -1194,6 +1194,7 @@ def check_bot_dead(v):
             continue  # Regel 702.12b (Captain Marvel, Apex Avenger)
         if c and c["zone"] == "bf" and (c["seat"], n) not in moved and n not in shd:
             keep.append((cid, n))
+    keep = [(cid, n) for cid, n in keep if not any(f" holt {n} aus dem Friedhof ins Spiel" in l[2] for l in v["log"][-60:])]  # auf der Gegenseite gestorben und wiederbelebt (Tariel, Version 409)
     keep = [(cid, n) for cid, n in keep if not n.endswith(" (Aura)")  # Harold and Bob ist schon als Aura zurück
             and not any(n + " von " in l[2] and " regeneriert sich" in l[2] for l in v["log"][-60:])]
     for cid, n in keep:
@@ -1444,6 +1445,9 @@ def play_game(nr, my_deck, bot_deck, more=()):
                 P("/api/ot_act", code=CODE, client=ME, op="dice", args=json.dumps({"sides": 2}))
         after = view()
         LAST["v"] = after
+        if OUT and steps % 150 == 149:  # Zwischenstand, falls eine Partie nicht endet (Version 409)
+            with open(os.path.join(OUT, "laufend.json"), "w", encoding="utf-8") as f:
+                json.dump({"schritte": steps, "ansicht": after}, f, ensure_ascii=False, indent=0)
         per_bot(lambda: check_bot(before, after))
         check_bot_dead(after)
         v = after
