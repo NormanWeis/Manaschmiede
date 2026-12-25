@@ -554,6 +554,64 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 405: Force of Will ohne Hänger, Gegenzauber-Fähigkeiten, Gemstone Caverns, Kinnan, Mobilize
+def fow405(name, typ, mana, text, lands, mit=True):
+    code, g = setup(list(lands))
+    g["active"] = 0
+    w_ = mk_(g, 0, "Test Riese", "Creature — Giant", "{6}{R}", "", "hand", "7/7")
+    for _ in range(7):
+        new(g, 0, "Mountain", "bf")
+    c_ = mk_(g, 1, name, typ, mana, text, "hand" if "Instant" in typ else "bf", "2/2")
+    o_ = mk_(g, 1, "Test Blau", "Sorcery", "{1}{U}", "", "hand") if mit else None
+    r_ = act(code, "play", id=w_["id"], pay=[x for x in H(g, "bf")])
+    return code, g, w_, c_, o_, r_
+
+
+FOW = "You may pay 1 life and exile a blue card from your hand rather than pay this spell's mana cost.\nCounter target spell."
+code, g, w_, c_, o_, r_ = fow405("Force of Will", "Instant", "{3}{U}{U}", FOW, [])
+ck(w_["id"] in H(g, "gy") and c_["id"] in Z(g, "gy") and o_["id"] in Z(g, "ex") and g["seats"][1]["life"] == 39, "Force of Will: blaue Karte und 1 Leben statt Mana (Regel 118.9)", [l[2] for l in g["log"][-4:]])
+ck(not any(p["state"] == "open" and p["from"] == 0 for p in g["prompts"]), "Force of Will: die Rückfrage ist beantwortet, kein Hänger")
+code, g, w_, c_, o_, r_ = fow405("Force of Will", "Instant", "{3}{U}{U}", FOW, [], mit=False)
+ck(w_["id"] in H(g, "bf") + g["stack"] and c_["id"] in Z(g, "hand"), "ohne zweite blaue Karte kein Gegenzauber")
+code, g, w_, c_, o_, r_ = fow405("Test Wächterin", "Creature — Faerie", "{3}{U}", "{U}, Sacrifice this creature: Counter target spell.", ["Island"])
+ck(w_["id"] in H(g, "gy") and c_["id"] in Z(g, "gy"), "Gegenzauber als Fähigkeit („{U}, Sacrifice …: Counter target spell.“)", [l[2] for l in g["log"][-4:]])
+# Schutz vor Hängern: eine Aktion ohne Wirkung wird höchstens dreimal versucht
+code, g = setup(["Island"] * 2)
+alt_ = M.ot_bot_counter
+M.ot_bot_counter = lambda g_, j_, p_: ("botfx", {"kind": "gibtsnicht", "id": Z(g, "bf")[0]})
+try:
+    g["active"] = 0
+    w_ = mk_(g, 0, "Test Riese", "Creature — Giant", "{6}{R}", "", "hand", "7/7")
+    act(code, "play", id=w_["id"], pay=[])
+    ck(not any(p["state"] == "open" and p["kind"] == "react" and not p["answers"].get("1") for p in g["prompts"]), "Aktion ohne Wirkung: der Computer passt, statt zu hängen", g["prompts"][-1:])
+finally:
+    M.ot_bot_counter = alt_
+code, g = setup([])
+c_ = mk_(g, 1, "Gemstone Caverns", "Legendary Land", "", "If this card is in your opening hand and you're not the starting player, you may begin the game with Gemstone Caverns on the battlefield with a luck counter on it. If you do, exile a card from your hand.\n{T}: Add {C}. If Gemstone Caverns has a luck counter on it, instead add one mana of any color.", "bf")
+ck(M.ot_bot_mana(g, c_) == [(1, "C")], "Gemstone Caverns ohne Glücksmarke: nur farblos", M.ot_bot_mana(g, c_))
+c_["glueck"] = True
+ck(M.ot_bot_mana(g, c_) == [(1, "WUBRG")], "Gemstone Caverns mit Glücksmarke: jede Farbe")
+code, g = setup(["Forest", "Island"])
+mk_(g, 1, "Kinnan, Bonder Prodigy", "Legendary Creature — Human Druid", "{G}{U}", "Whenever you tap a nonland permanent for mana, add one mana of any type that permanent produced.", "bf", "2/2")
+r_ = mk_(g, 1, "Test Monolith", "Artifact", "{3}", "{T}: Add {C}{C}{C}.", "bf")
+b_ = M.ot_mana_boni(g, 1)
+ck(M.ot_mana_plus(g, 1, r_, 3, b_) == 4 and M.ot_mana_plus(g, 1, g["cards"][Z(g, "bf")[0]], 1, b_) == 1, "Kinnan: ein Mana mehr nur aus bleibenden Karten, die keine Länder sind", b_)
+code, g = setup(["Plains"] * 2)
+g["seats"][1]["bot_atk"] = 0
+mk_(g, 1, "Test Mobil", "Creature — Human", "{1}{W}", "Mobilize 2 (Whenever this creature attacks, create two tapped and attacking 1/1 red Warrior creature tokens. Sacrifice them at the beginning of the next end step.)", "bf", "3/3")
+run(g, code)
+p_ = [p for p in g["prompts"] if p["kind"] == "attack"][-1]
+ck(sum(1 for x in p_["atk"] if x.get("drop")) == 2 and len(p_["atk"]) == 3, "Mobilize: die Krieger sind nicht als Angreifer erklärt (Regel 508.4)", p_["atk"])
+
+code, g = setup(["Island"])
+c_ = mk_(g, 1, "Gemstone Caverns", "Legendary Land", "", "{T}: Add {C}. If Gemstone Caverns has a luck counter on it, instead add one mana of any color.", "hand")
+o_ = mk_(g, 1, "Test Ballast", "Sorcery", "{1}{U}", "", "hand")
+g["start"] = 0
+with M.OT_LOCK:
+    M.ot_begin(g)
+ck(c_["id"] in Z(g, "bf") and c_.get("glueck") and o_["id"] in Z(g, "ex"), "Gemstone Caverns beginnt auf dem Spielfeld, eine Karte geht ins Exil")
+
+
 # ---- Version 404: Kampfschaden nach Regel, Tod der Kreaturen von Menschen, Wirkungen für Menschen
 def lage404(**k):
     code, g = setup(["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)

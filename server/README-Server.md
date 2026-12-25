@@ -16,7 +16,7 @@ Das fertige Image liegt in der GitHub Container Registry:
 
 | Tag | Inhalt |
 |---|---|
-| `ghcr.io/normanweis/manaschmiede:404` | Version 77 (fest) |
+| `ghcr.io/normanweis/manaschmiede:405` | Version 77 (fest) |
 | `ghcr.io/normanweis/manaschmiede:latest` | immer die neueste gebaute Version |
 
 Es enthält Ubuntu 24.04, Python 3.12, Java 17, Xvfb und Forge 2.0.16 und läuft auf x86_64-/amd64-Servern.
@@ -39,7 +39,7 @@ docker run -d --name manaschmiede --restart unless-stopped \
   -e CDB_ADMIN_PASSWORD='ein-langes-eigenes-passwort' \
   -e CDB_MAX_DUELS=1 -e CDB_MAX_GAMES=20 \
   --memory 4g \
-  ghcr.io/normanweis/manaschmiede:404
+  ghcr.io/normanweis/manaschmiede:405
 ```
 - Aufruf über `http://SERVER-IP:8000`, Anmeldung mit dem Admin-Zugang.
 - Alle Daten (Kartendaten, Decks, Benutzer) liegen im Volume `manaschmiede_data` und bleiben bei Updates erhalten.
@@ -52,7 +52,7 @@ docker run -d --name manaschmiede --restart unless-stopped \
 | Aufgabe | Befehl |
 |---|---|
 | Logs | `docker logs -f manaschmiede` |
-| Neue Version | `docker pull ghcr.io/normanweis/manaschmiede:404`, Container löschen (`docker rm -f manaschmiede`) und mit neuem Tag erneut starten |
+| Neue Version | `docker pull ghcr.io/normanweis/manaschmiede:405`, Container löschen (`docker rm -f manaschmiede`) und mit neuem Tag erneut starten |
 | Sicherung | `docker cp manaschmiede:/data/cards.db ./sicherung-$(date +%F).db` |
 | Benutzer anlegen | `docker exec -it manaschmiede python3 /opt/cdb/commander_db.py adduser NAME` |
 
@@ -157,7 +157,7 @@ Ohne `autoupdate`: nach einer neuen Version `docker compose pull && docker compo
 ## Einstellungen (.env)
 | Variable | Bedeutung | Standard |
 |---|---|---|
-| `CDB_IMAGE` | verwendetes Docker-Image | `ghcr.io/normanweis/manaschmiede:404` |
+| `CDB_IMAGE` | verwendetes Docker-Image | `ghcr.io/normanweis/manaschmiede:405` |
 | `CDB_DOMAIN`, `ACME_EMAIL` | Domain und E-Mail für HTTPS | |
 | `CDB_ADMIN_USER`, `CDB_ADMIN_PASSWORD` | Admin wird bei jedem Start angelegt bzw. gesetzt | |
 | `CDB_MAX_DUELS` | gleichzeitige Forge-Duelle (weitere warten in einer Schlange) | 1 |
@@ -185,6 +185,10 @@ Passwort an und schreibt es ins Log (`docker compose logs app`).
   Deckstats), keine beliebigen Adressen. Funktionen, die Dateien auf dem Server schreiben würden, sind gesperrt.
 - Das Programm läuft im Container als eingeschränkter Benutzer, nicht als root.
 - Verwende ein starkes Admin-Passwort und ziehe regelmäßig Sicherungen.
+- Seit Version 405 legt das Programm täglich und vor jedem Versionswechsel einen Speicherpunkt mit allen Nutzerdaten in
+  `/data/sicherungen` an. Administratoren finden sie über „💾 Speicherpunkte“ neben „Jetzt aktualisieren“: anlegen, als
+  Datei herunterladen, wiederherstellen (der jetzige Stand wird vorher gesichert). Die Punkte liegen im selben Volume wie
+  die Datenbank. Lade ab und zu einen herunter, damit auch ein defekter Datenträger nichts kostet.
 
 ## Rechtliches (vor einer öffentlichen Freigabe beachten)
 Für dich, Freunde oder deine Spielgruppe hinter einer Anmeldung ist der Betrieb unkritisch. Ist der Server aus dem

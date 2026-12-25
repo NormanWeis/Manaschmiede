@@ -1,3 +1,6 @@
+^(.+?) beginnt die Partie mit Gemstone Caverns und einer Glücksmarke auf dem Spielfeld; (.+?) geht dafür ins Exil\.$	$1 begins the game with Gemstone Caverns and a luck counter on the battlefield; $2 is exiled for it.
+^Version (.+?) · (.+?) · (.+?) KB$	Version $1 · $2 · $3 KB
+^Alle Decks, Sammlungen und Benutzer auf den Stand vom (.+?) zurücksetzen\? Der jetzige Stand wird vorher gesichert\.$	Reset all decks, collections and users to the state of $1? The current state is saved first.
 ^Trample: (.+?) Schaden gehen an den Blockern vorbei \(Regel 702\.19b\)\.$	Trample: $1 damage goes past the blockers (rule 702.19b).
 ^(.+?): (.+?) gewinnt (.+?) Leben, Leben (.+?) \(Lifelink\)\.$	$1: $2 gains $3 life, life $4 (lifelink).
 ^(.+?): (.+?) hat den Kampf überlebt und bleibt auf dem Spielfeld\.$	$1: $2 survived the fight and stays on the battlefield.

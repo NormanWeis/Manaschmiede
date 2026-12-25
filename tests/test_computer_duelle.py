@@ -970,6 +970,8 @@ def extra_mana(n, src, bf):
             n *= 3
         elif re.search(r"Whenever (?:you tap|a player taps) a (?:land|permanent|creature|nontoken creature|basic land|Swamp|Island|Forest|Plains|Mountain|Gate)[^.,]* for mana, (?:add|that player adds) ", t):
             n += 1
+        elif "Whenever you tap a nonland permanent for mana, add one mana" in t and "Land" not in front(T(src), "type") + src.get("t", ""):  # Kinnan (Version 405)
+            n += 1
     return n
 
 

@@ -267,3 +267,21 @@ Dieses Ziel ist nicht erlaubt.	This target is not allowed.
 Bitte ein Ziel wählen.	Please choose a target.
 B:<b>Kampfschaden:</b> Der Tisch rechnet First Strike, Double Strike, Trample, Deathtouch und Lifelink mit ein. Hat eine Kreatur durch eine Wirkung überlebt, die er nicht kennt, holst du sie mit „Hat doch überlebt“ zurück.	<b>Combat damage:</b> The table takes first strike, double strike, trample, deathtouch and lifelink into account. If a creature survived through an effect the table doesn’t know, bring it back with “It survived after all”.
 B:<b>Wirkungen ausführen:</b> Kommt eine Karte ins Spiel oder wird ein Zauber aufgelöst, bietet der Tisch bekannte Wirkungen an (Schaden, Kampf gegen eine Kreatur, Marken, Spielsteine, Leben, Karten ziehen). Du wählst das Ziel und tippst „Ausführen“; mit „Selbst machen“ bleibt alles wie bisher.	<b>Carrying out effects:</b> When a card enters or a spell resolves, the table offers the effects it knows (damage, fighting a creature, counters, tokens, life, drawing cards). You choose the target and tap “Do it”; with “Do it myself” everything stays as before.
+Speicherpunkte	Restore points
+💾 Speicherpunkte	💾 Restore points
+Decks, Sammlung und Benutzer sichern oder wiederherstellen	Back up or restore decks, collection and users
+Ein Speicherpunkt enthält Decks, Sammlung, Wunschliste, Partien, Benutzer und Einstellungen. Das Programm legt sie täglich und vor jedem Versionswechsel selbst an.	A restore point contains decks, collection, wish list, games, users and settings. The program creates them itself every day and before every version change.
+Jetzt Speicherpunkt anlegen	Create a restore point now
+Noch kein Speicherpunkt vorhanden.	No restore point yet.
+⬇ Datei	⬇ File
+Zum Aufbewahren auf einem anderen Gerät. Die Datei enthält alle Nutzerdaten.	To keep on another device. The file contains all user data.
+Wiederherstellen	Restore
+Wiederhergestellt. Die Seite wird neu geladen …	Restored. The page is reloading …
+Speicherpunkt angelegt.	Restore point created.
+vor einem Versionswechsel	before a version change
+täglich	daily
+von Hand	by hand
+vor einer Wiederherstellung	before a restore
+Der Speicherpunkt ließ sich nicht fehlerfrei schreiben.	The restore point could not be written without errors.
+Diesen Speicherpunkt gibt es nicht.	This restore point does not exist.
+In diesem Speicherpunkt gibt es keinen Administrator; er wird nicht eingespielt.	This restore point has no administrator; it will not be restored.
