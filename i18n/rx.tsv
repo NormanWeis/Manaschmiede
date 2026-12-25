@@ -1,3 +1,37 @@
+^(.+?) wählt für (.+?): Weiß\.$	$1 chooses for $2: White.
+^(.+?) wählt für (.+?): Blau\.$	$1 chooses for $2: Blue.
+^(.+?) wählt für (.+?): Schwarz\.$	$1 chooses for $2: Black.
+^(.+?) wählt für (.+?): Rot\.$	$1 chooses for $2: Red.
+^(.+?) wählt für (.+?): Grün\.$	$1 chooses for $2: Green.
+^(.+?) wählt für (.+?): (.+?) \(Regel 700\.2a\)\.$	$1 chooses for $2: $3 (rule 700.2a).
+^(.+?) wählt für (.+?): (.+?)\.$	$1 chooses for $2: $3.
+^(.+?): (.+?) zieht eine Karte \(Ravenous\)\.$	$1: $2 draws a card (Ravenous).
+^(.+?): (.+?) nimmt keine Karte aus der Bibliothek\.$	$1: $2 takes no card from their library.
+^(.+?): (.+?) nimmt (.+?) aus der Bibliothek auf die Hand\.$	$1: $2 puts $3 from their library into their hand.
+^(.+?): (.+?) nimmt eine Karte aus der Bibliothek auf die Hand\.$	$1: $2 puts a card from their library into their hand.
+^(.+?): (.+?) legt (.+?) oben auf die Bibliothek\.$	$1: $2 puts $3 on top of their library.
+^(.+?): (.+?) legt eine Karte oben auf die Bibliothek\.$	$1: $2 puts a card on top of their library.
+^(.+?): (.+?) legt (.+?) aus der Bibliothek ins Exil\.$	$1: $2 exiles $3 from their library.
+^(.+?): (.+?) legt (.+?) aus der Bibliothek in den Friedhof\.$	$1: $2 puts $3 from their library into their graveyard.
+^(.+?) hat Menace und kann nur von zwei oder mehr Kreaturen geblockt werden \(Regel 702\.111b\)\.$	$1 has menace and can only be blocked by two or more creatures (rule 702.111b).
+^(.+?) darf (.+?) nicht blocken: ist getappt \(Regel 509\.1b\)\.$	$1 can't block $2: it is tapped (rule 509.1b).
+^(.+?) darf (.+?) nicht blocken: kann nicht blocken \(Regel 509\.1b\)\.$	$1 can't block $2: it can't block (rule 509.1b).
+^(.+?) darf (.+?) nicht blocken: kann nicht geblockt werden \(Regel 509\.1b\)\.$	$1 can't block $2: it can't be blocked (rule 509.1b).
+^(.+?) darf (.+?) nicht blocken: nach den Blockregeln nicht erlaubt \(Regel 509\.1b\)\.$	$1 can't block $2: not allowed by the blocking rules (rule 509.1b).
+^(.+?) darf (.+?) nicht blocken: (.+?) \(Regel 509\.1b\)\.$	$1 can't block $2: $3 (rule 509.1b).
+^Hier darfst du höchstens (.+?) nehmen\.$	You may take at most $1 here.
+^(.+?) passt nicht zu dieser Suche\.$	$1 doesn't match this search.
+^(.+?) passt nicht zu (.+?)\.$	$1 doesn't match $2.
+^Höchstens (.+?) Karten\.$	At most $1 cards.
+^Hier sind höchstens (.+?) Modi möglich\.$	At most $1 modes are possible here.
+^Modus wählen \(bis zu (.+?)\):$	Choose modes (up to $1):
+^\{X\} steht (.+?)-mal in den Kosten\.$	{X} appears $1 times in the cost.
+^Wahl ändern \((.+?)\)$	Change choice ($1)
+^Nehmen und mischen \((.+?)\)$	Take and shuffle ($1)
+^Durch (.+?): (.+?)$	From $1: $2
+^🔎 (.+?): Bibliothek durchsuchen$	🔎 $1: Search library
+^geblockt von (.+?)$	blocked by $1
+^und von (.+?)$	and by $1
 ^(.+?) \(zweite Hälfte von (.+?)\)$	$1 (second half of $2)
 ^Ends: (.+?) opfert zwei angreifende Kreaturen eigener Wahl\.$	Ends: $1 sacrifices two attacking creatures of their choice.
 ^Trial: (.+?) im Kampf mit (.+?) geht auf die Hand des Besitzers zurück\.$	Trial: $1, in combat with $2, returns to its owner's hand.

@@ -212,3 +212,43 @@ Zu diesem Deck liegen schon 50 Fassungen vor.	There are already 50 versions of t
 Decks durch andere umstellen lassen geht nur im Server-Betrieb mit Benutzerkonten.	Letting others rework decks only works in server mode with user accounts.
 Unbekannte Aktion.	Unknown action.
 B:<b>✏ Umstellen lassen:</b> Unter „Mehr“ beim Deck erlaubst du ausgewählten Personen oder allen Benutzern des Servers, eine eigene Fassung deines Decks zu bauen. Dein Original ändert sich dabei nicht. Fertige Fassungen erscheinen oben unter Meine Decks mit allen Unterschieden; du kannst sie übernehmen, als neues Deck speichern oder ablehnen. Nach dem Übernehmen liegt das Original dauerhaft unter „Versionen“.	<b>✏ Let others rework:</b> Under "More" next to a deck you can allow selected people or all users of the server to build their own version of your deck. Your original does not change. Finished versions appear at the top of My decks with all differences; you can accept them, save them as a new deck or decline them. After accepting, the original is kept permanently under "Versions".
+Modus wählen:	Choose a mode:
+🎯 Ziel ansagen:	🎯 Announce target:
+🎯 Ziele ansagen (je Feld eines):	🎯 Announce targets (one per field):
+X zählt zu den Kosten.	X counts toward the cost.
+Wahl treffen (Kreaturentyp, Farbe …)	Make the choice (creature type, color …)
+Nichts nehmen und mischen	Take nothing and shuffle
+Nur passende zeigen	Show matching cards only
+Ganze Bibliothek zeigen	Show the whole library
+Nicht suchen	Don't search
+Selbst machen	Do it myself
+(unzerstörbar, bleibt liegen)	(indestructible, stays)
+anderer Typ, z. B. Elf	other type, e.g. Elf
+Vorgeschlagen sind die häufigsten Typen deines Decks. Typen stehen auf Englisch, wie auf der Karte.	Suggested are the most common types in your deck.
+Beim Ausspielen wählst du einen Kreaturentyp:	As it enters, choose a creature type:
+Beim Ausspielen wählst du eine Farbe:	As it enters, choose a color:
+Beim Ausspielen wählst du einen Gegner:	As it enters, choose an opponent:
+Beim Ausspielen wählst du einen Spieler:	As it enters, choose a player:
+Beim Ausspielen wählst du einen Standardlandtyp:	As it enters, choose a basic land type:
+Menace: Nur zwei oder mehr Kreaturen zusammen können blocken. Du hast nicht genug passende.	Menace: Only two or more creatures together can block. You don't have enough suitable ones.
+Menace: Nur zwei oder mehr Kreaturen zusammen können blocken.	Menace: Only two or more creatures together can block.
+Keine deiner ungetappten Kreaturen darf diesen Angreifer blocken.	None of your untapped creatures may block this attacker.
+zweiten Blocker wählen	choose a second blocker
+kein zweiter Blocker	no second blocker
+Gewählte Karten gehen auf die Hand.	Chosen cards go into your hand.
+Gewählte Karten gehen aufs Spielfeld.	Chosen cards go onto the battlefield.
+Gewählte Karten gehen aufs Spielfeld (getappt).	Chosen cards go onto the battlefield (tapped).
+Gewählte Karten gehen in den Friedhof.	Chosen cards go into your graveyard.
+Gewählte Karten gehen oben auf die Bibliothek.	Chosen cards go on top of your library.
+Gewählte Karten gehen ins Exil.	Chosen cards go into exile.
+Die erste gewählte Karte geht aufs Spielfeld (getappt), die übrigen auf die Hand.	The first chosen card goes onto the battlefield (tapped), the others into your hand.
+Die erste gewählte Karte geht aufs Spielfeld, die übrigen auf die Hand.	The first chosen card goes onto the battlefield, the others into your hand.
+Die erste gewählte Karte geht auf die Hand, die übrigen in den Friedhof.	The first chosen card goes into your hand, the others into your graveyard.
+Jede Kreatur kann nur einen Angreifer blocken (Regel 509.1a).	Each creature can block only one attacker (rule 509.1a).
+Dieser Blocker ist nicht mehr auf dem Spielfeld.	This blocker is no longer on the battlefield.
+Bitte einen Kreaturentyp auf Englisch angeben, z. B. Elf oder Tyranid.	Please enter a creature type in English, e.g. Elf or Tyranid.
+Diese Karte ist nicht mehr in der Bibliothek.	This card is no longer in the library.
+Für diese Karte gibt es nichts zu wählen.	There is nothing to choose for this card.
+B:<b>Blocken:</b> Zur Wahl stehen nur Kreaturen, die den Angreifer blocken dürfen. Hat er Menace, brauchst du zwei Blocker; hast du nur eine passende Kreatur, sagt der Tisch das.	<b>Blocking:</b> You can only choose creatures that may block the attacker. If it has menace you need two blockers; if you have only one suitable creature, the table tells you.
+B:<b>Rückfragen beim Ausspielen:</b> Bei Karten wie Icon of Ancestry fragt der Tisch nach Kreaturentyp oder Farbe und rechnet den Bonus ein; „Wahl ändern“ steht im Kartenfenster. Suchzauber wie Farseek zeigen gleich die passenden Karten und mischen danach. Bei „Choose one“ wählst du den Modus, für jedes Ziel gibt es ein eigenes Feld. Bei {X} stellst du X ein, die Kostenhilfe rechnet mit.	<b>Prompts when playing cards:</b> For cards like Icon of Ancestry the table asks for a creature type or color and includes the bonus; “Change choice” is in the card window. Search spells like Farseek show the matching cards right away and shuffle afterwards. For “Choose one” you pick the mode, and each target has its own field. For {X} you set X, and the cost helper includes it.
+größtmöglich	as large as possible

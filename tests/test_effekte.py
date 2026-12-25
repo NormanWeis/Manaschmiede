@@ -554,6 +554,214 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 403: Vermerke aus Normans Partie (Menace, gewählter Typ, Suche, Modi und Ziele, X)
+def lage403(**k):
+    code, g = setup(["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)
+    g["tn"] = g.get("tn", 0) + 5
+    g["seats"][1]["bot_land"] = g["seats"][1]["bot_atk"] = g["tn"]
+    for s_ in g["seats"]:
+        s_["z"]["hand"].clear()
+        s_["z"]["cz"].clear()
+        s_["z"]["bf"].clear()
+    g["active"], g["phase"] = 0, "main1"
+    return code, g
+
+
+def drive403(g, code):
+    """Wie drive, aber die eigenen Rückfragen (Typ, Suche, Ziele) bleiben für die Prüfung offen."""
+    zu_ = [p_ for p_ in g["prompts"] if p_["state"] == "open" and p_["kind"] in ("feld", "suche", "ziele")]
+    for _ in range(30):
+        for p_ in g["prompts"]:
+            if p_["state"] == "open" and p_["kind"] in ("feld", "suche", "ziele"):
+                p_["state"] = "halt"
+                zu_.append(p_)
+        t_ = [p_ for p_ in g["prompts"] if p_["state"] == "open" and p_.get("to") == 0]
+        if not t_:
+            break
+        act(code, "answer", pid=t_[0]["id"])
+    for p_ in zu_:
+        if p_["state"] == "halt":
+            p_["state"] = "open"
+
+
+def log403(g, a_):
+    return [str(l[2]) for l in g["log"][a_:]]
+
+
+def offen403(g, art):
+    return [p_ for p_ in g["prompts"] if p_["kind"] == art and p_["state"] == "open"]
+
+
+def wirke403(code, g, karte, **k):
+    y_ = mk_(g, 0, *karte, "hand")
+    r_ = act(code, "play", id=y_["id"], to="bf", **k)
+    drive403(g, code)
+    return y_, r_
+
+
+def angriff403(code, g, *ks):
+    with M.OT_LOCK:
+        g["active"] = 1
+        M.ot_prompt(g, kind="attack", **{"from": 1}, to=0, atk=[{"id": c["id"], "n": c["n"], "p": M.ot_bot_pt(g, c)[0], "cmd": False} for c in ks])
+    return g["prompts"][-1]
+
+
+BAER403 = ("Test Baer 403", "Creature — Bear", "{1}{G}", "", "2/2")
+# 1. Menace
+code, g = lage403()
+sp_ = mk_(g, 1, "Test Splinter 403", "Creature — Rat", "{1}{B}", "Menace", "bf", "2/2")
+b1_ = mk_(g, 0, BAER403[0], BAER403[1], BAER403[2], "", "bf", "2/2")
+p_ = angriff403(code, g, sp_)
+q_ = M.ot_view(g, g["seats"][0]["client"])["prompts"][-1]
+ck(q_["men"] == [sp_["id"]] and q_["blk"][sp_["id"]] == [b1_["id"]], "Menace steht in der Angriffsmeldung", q_)
+r_ = act(code, "answer", pid=p_["id"], act="take", blocks={sp_["id"]: b1_["id"]})
+ck("Menace" in (r_.get("error") or "") and p_["state"] == "open", "Ein Blocker gegen Menace wird abgelehnt", r_.get("error"))
+b2_ = mk_(g, 0, BAER403[0], BAER403[1], BAER403[2], "", "bf", "2/2")
+r_ = act(code, "answer", pid=p_["id"], act="take", blocks={sp_["id"]: b1_["id"] + "," + b1_["id"]})
+ck("nur einen Angreifer" in (r_.get("error") or ""), "Dieselbe Kreatur zählt nicht doppelt", r_.get("error"))
+r_ = act(code, "answer", pid=p_["id"], act="take", blocks={sp_["id"]: b1_["id"] + "," + b2_["id"]})
+drive403(g, code)
+ck(not r_.get("error") and p_["state"] == "done" and len(p_["fights"]) == 2 and sp_["id"] in Z(g, "gy") and g["seats"][0]["life"] == 40, "Zwei Blocker gegen Menace: Angreifer stirbt, kein Schaden", (r_.get("error"), p_, Z(g, "gy")))
+ck([f_["ap"] for f_ in p_["fights"]] == [2, 0], "Angreifer teilt seinen Schaden auf", p_["fights"])
+# 3/3 mit Menace stirbt erst durch beide zusammen
+code, g = lage403()
+sp_ = mk_(g, 1, "Test Hai 403", "Creature — Shark", "{2}{B}", "Menace", "bf", "3/3")
+bs_ = [mk_(g, 0, BAER403[0], BAER403[1], BAER403[2], "", "bf", "2/2") for _ in range(2)]
+p_ = angriff403(code, g, sp_)
+act(code, "answer", pid=p_["id"], act="take", blocks={sp_["id"]: ",".join(b["id"] for b in bs_)})
+drive403(g, code)
+ck(sp_["id"] in Z(g, "gy") and [f_["ap"] for f_ in p_["fights"]] == [2, 1], "Schaden beider Blocker zählt zusammen", p_["fights"])
+# Flugfähigkeit
+code, g = lage403()
+fl_ = mk_(g, 1, "Test Drache 403", "Creature — Dragon", "{4}{R}", "Flying", "bf", "4/4")
+b1_ = mk_(g, 0, BAER403[0], BAER403[1], BAER403[2], "", "bf", "2/2")
+b2_ = mk_(g, 0, "Test Spinne 403", "Creature — Spider", "{2}{G}", "Reach", "bf", "1/5")
+p_ = angriff403(code, g, fl_)
+q_ = M.ot_view(g, g["seats"][0]["client"])["prompts"][-1]
+ck(q_["blk"][fl_["id"]] == [b2_["id"]] and "error" in act(code, "answer", pid=p_["id"], act="take", blocks={fl_["id"]: b1_["id"]}), "Flieger: nur Reichweite darf blocken", q_["blk"])
+ck(not act(code, "answer", pid=p_["id"], act="take", blocks={fl_["id"]: b2_["id"]}).get("error"), "Spinne blockt den Flieger")
+
+# 2. Kreaturentyp
+IKONE = ("Test Ikone 403", "Artifact", "{3}", "As this artifact enters, choose a creature type.\nCreatures you control of the chosen type get +1/+1.")
+code, g = lage403()
+ty_ = mk_(g, 0, "Test Tyranid 403", "Creature — Tyranid", "{1}{G}", "", "bf", "2/2")
+ba_ = mk_(g, 0, BAER403[0], BAER403[1], BAER403[2], "", "bf", "2/2")
+y_, r_ = wirke403(code, g, IKONE)
+f_ = offen403(g, "feld")
+ck(len(f_) == 1 and f_[0]["art"] == "typ" and "Tyranid" in f_[0]["opts"], "Icon of Ancestry fragt nach dem Kreaturentyp", f_)
+ck("error" in act(code, "answer", pid=f_[0]["id"], act="do", w="123") and f_[0]["state"] == "open", "Ungültiger Typ wird abgelehnt")
+act(code, "answer", pid=f_[0]["id"], act="do", w="tyranid")
+ck(y_.get("chosen") == "Tyranid" and M.ot_bot_pt(g, ty_) == (3, 3) and M.ot_bot_pt(g, ba_) == (2, 2), "Nur der gewählte Typ bekommt +1/+1", (y_.get("chosen"), M.ot_bot_pt(g, ty_)))
+sicht_ = next(x for x in M.ot_view(g, g["seats"][0]["client"])["seats"][0]["bf"] if x["id"] == ty_["id"])
+ck(sicht_["pt"] == [3, 3], "Der Tisch zeigt die Stärke mit Bonus", sicht_.get("pt"))
+act(code, "feld", id=y_["id"])
+f_ = offen403(g, "feld")
+act(code, "answer", pid=f_[0]["id"], act="do", w="Bear")
+ck(M.ot_bot_pt(g, ba_) == (3, 3) and M.ot_bot_pt(g, ty_) == (2, 2), "Wahl lässt sich nachholen und ändern")
+code, g = lage403()
+wirke403(code, g, ("Test Stein 403", "Artifact", "{2}", "As this artifact enters, choose a color.\n{T}: Add one mana of the chosen color."))
+f_ = offen403(g, "feld")
+act(code, "answer", pid=f_[0]["id"], act="do", w="Blau")
+ck(next(g["cards"][x] for x in g["seats"][0]["z"]["bf"]).get("chc") == "U", "Farbwahl beim Ausspielen")
+
+# 3. Suche
+RX_ = M.ot_such_regeln
+ck(RX_("Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.") ==
+   [{"was": "up to two basic land cards", "n": 2, "ziel": "bf", "tap": True, "ziel2": "hand", "tap2": False, "zeig": True, "satz": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle."}], "Cultivate gelesen",
+   RX_("Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle."))
+ck([(r["ziel"], r["n"]) for r in RX_("Search your library for a card, then shuffle and put that card on top.")] == [("top", 1)], "Vampiric Tutor gelesen")
+ck(not RX_("Investigate. (Search your library for a card.)"), "Erinnerungstext zählt nicht")
+K403 = lambda t_, m_="": {"n": "x", "t": t_, "m": m_, "fd": False, "cnt": 0}
+for d_, ty_, m_, soll_ in (("a basic Forest, Plains, or Island card", "Land — Forest Island", "", False), ("a basic Forest, Plains, or Island card", "Basic Land — Plains", "", True),
+                           ("a Forest or Plains card", "Land — Forest Island", "", True), ("a basic land card or a Desert card", "Land — Desert", "", True), ("a basic land card", "Land", "", False),
+                           ("a Rebel permanent card with mana value 3 or less", "Creature — Rebel", "{3}{W}", False), ("a Rebel permanent card with mana value 3 or less", "Creature — Rebel", "{2}{W}", True),
+                           ("a nonland permanent card", "Land", "", False), ("instant or sorcery cards", "Instant", "{U}", True), ("a Swampbeast card", "Basic Land — Swamp", "", False),
+                           ("a card with the same name as that card", "Instant", "{U}", None)):
+    ck(M.ot_such_typ(d_, K403(ty_, m_)) is soll_, f"Suche: {d_} / {ty_} {m_}", M.ot_such_typ(d_, K403(ty_, m_)))
+FARSEEK = ("Test Farseek 403", "Sorcery", "{1}{G}", "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle.")
+code, g = lage403()
+insel_ = mk_(g, 0, "Test Insel 403", "Basic Land — Island", "", "", "lib")
+wald_ = mk_(g, 0, "Test Wald 403", "Basic Land — Forest", "", "", "lib")
+wirke403(code, g, FARSEEK)
+f_ = offen403(g, "suche")
+ck(len(f_) == 1, "Farseek bietet die Suche an", f_)
+r_ = act(code, "search", pid=f_[0]["id"])
+pk_ = {x["id"]: x["passt"] for x in r_["peek"]}
+ck(pk_[insel_["id"]] and not pk_[wald_["id"]] and r_["such"]["id"] == f_[0]["id"], "Nur passende Länder sind wählbar", (pk_[insel_["id"]], pk_[wald_["id"]]))
+ck("passt nicht" in (act(code, "answer", pid=f_[0]["id"], act="do", ids=[wald_["id"]]).get("error") or "") and wald_["id"] in g["seats"][0]["z"]["lib"], "Wald ist für Farseek nicht erlaubt")
+ck("höchstens" in (act(code, "answer", pid=f_[0]["id"], act="do", ids=[insel_["id"], wald_["id"]]).get("error") or ""), "Nicht mehr als eine Karte")
+a_ = len(g["log"])
+act(code, "answer", pid=f_[0]["id"], act="do", ids=[insel_["id"]])
+ck(insel_["id"] in g["seats"][0]["z"]["bf"] and insel_["tap"] and any("mischt die Bibliothek" in l for l in log403(g, a_)) and not offen403(g, "suche"), "Farseek: Land getappt ins Spiel, gemischt", log403(g, a_))
+# Cultivate: erste Karte ins Spiel, zweite auf die Hand
+code, g = lage403()
+ls_ = [mk_(g, 0, f"Test Insel{k} 403", "Basic Land — Island", "", "", "lib") for k in range(2)]
+wirke403(code, g, ("Test Anbau 403", "Sorcery", "{2}{G}", "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle."))
+act(code, "answer", pid=offen403(g, "suche")[0]["id"], act="do", ids=[y["id"] for y in ls_])
+ck(ls_[0]["id"] in g["seats"][0]["z"]["bf"] and ls_[0]["tap"] and ls_[1]["id"] in g["seats"][0]["z"]["hand"], "Cultivate: ein Land ins Spiel, eins auf die Hand")
+# Tutor nach oben
+code, g = lage403()
+z_ = mk_(g, 0, "Test Ziel 403", "Sorcery", "{G}", "", "lib")
+z_2 = g["seats"][0]["z"]["lib"]
+z_2.remove(z_["id"]); z_2.insert(0, z_["id"])
+wirke403(code, g, ("Test Rat 403", "Sorcery", "{B}", "Search your library for a card, then shuffle and put that card on top."))
+act(code, "answer", pid=offen403(g, "suche")[0]["id"], act="do", ids=[z_["id"]])
+ck(g["seats"][0]["z"]["lib"][-1] == z_["id"], "Tutor: Karte liegt nach dem Mischen oben")
+# Betreten-Auslöser und Fähigkeit
+code, g = lage403()
+wirke403(code, g, ("Test Sucher 403", "Creature — Elf", "{2}{G}", "When this creature enters, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.", "2/1")[:4])
+ck(len(offen403(g, "suche")) == 1, "Betreten-Auslöser bietet die Suche an", g["prompts"][-3:])
+code, g = lage403()
+fe_ = mk_(g, 0, "Test Fetch 403", "Land", "", "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.", "bf")
+act(code, "abil", id=fe_["id"], art="act", text="{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+drive403(g, code)
+ck(len(offen403(g, "suche")) == 1, "Fetchland: angesagte Fähigkeit bietet die Suche an", g["prompts"][-3:])
+
+# 4. Hull Breach
+HULL = ("Test Hull 403", "Sorcery", "{R}{G}", "Choose one —\n• Destroy target artifact.\n• Destroy target enchantment.\n• Destroy target artifact and target enchantment.")
+code, g = lage403()
+ar_ = mk_(g, 1, "Test Ring 403", "Artifact", "{1}", "", "bf")
+ve_ = mk_(g, 1, "Test Segen 403", "Enchantment", "{1}{W}", "", "bf")
+a_ = len(g["log"])
+y_, r_ = wirke403(code, g, HULL, modi=[2], ziele=[ar_["id"], ve_["id"]])
+f_ = offen403(g, "ziele")
+ck(len(f_) == 1 and [(x["id"], x["act"]) for x in f_[0]["was"]] == [(ar_["id"], "destroy"), (ve_["id"], "destroy")], "Hull Breach: beide Ziele als Wirkung angeboten", f_)
+ck(any("Destroy target artifact and target enchantment." in l and "700.2a" in l for l in log403(g, a_)) and "modi" not in y_, "Gewählter Modus steht im Protokoll", log403(g, a_))
+for x in f_[0]["was"]:
+    act(code, "target", id=x["id"], act=x["act"], src="Test Hull 403")
+act(code, "answer", pid=f_[0]["id"], act="do")
+drive403(g, code)
+ck(ar_["id"] in Z(g, "gy") and ve_["id"] in Z(g, "gy") and not offen403(g, "ziele"), "Hull Breach zerstört Artefakt und Verzauberung", Z(g, "gy"))
+code, g = lage403()
+ar_ = mk_(g, 1, "Test Ring 403", "Artifact", "{1}", "", "bf")
+ve_ = mk_(g, 1, "Test Segen 403", "Enchantment", "{1}{W}", "", "bf")
+wirke403(code, g, HULL, modi=[1], ziele=[ar_["id"], ve_["id"]])
+ck([x["id"] for x in offen403(g, "ziele")[0]["was"]] == [ve_["id"]], "Modus 2 trifft nur die Verzauberung")
+code, g = lage403()
+ba_ = mk_(g, 1, BAER403[0], BAER403[1], BAER403[2], "", "bf", "2/2")
+wirke403(code, g, ("Test Welle 403", "Instant", "{U}", "Return target creature to its owner's hand."), ziele=[ba_["id"]])
+ck([(x["id"], x["act"]) for x in offen403(g, "ziele")[0]["was"]] == [(ba_["id"], "hand")], "Zurück auf die Hand")
+wirke403(code, g, ("Test Kaefig 403", "Instant", "{W}", "Exile target creature until this leaves the battlefield."), ziele=[ba_["id"]])
+ck(len(offen403(g, "ziele")) == 1, "Befristetes Exil bleibt Handarbeit")
+
+# 5. X und Ravenous
+code, g = lage403()
+for _ in range(3):
+    mk_(g, 0, "Test Karte 403", "Sorcery", "{G}", "", "lib")
+SPORO = ("Test Spore 403", "Creature — Tyranid", "{X}{X}{G}", "Ravenous (This creature enters with X +1/+1 counters on it. If X is 5 or more, draw a card when it enters.)\nDefender")
+y_, r_ = wirke403(code, g, SPORO, xw=3)
+ck(y_["cnt"] == 3 and not g["seats"][0]["z"]["hand"], "Ravenous mit X = 3: drei Marken", y_["cnt"])
+y_, r_ = wirke403(code, g, SPORO, xw=5)
+ck(y_["cnt"] == 5 and len(g["seats"][0]["z"]["hand"]) == 1, "Ravenous mit X = 5: fünf Marken und eine Karte", (y_["cnt"], len(g["seats"][0]["z"]["hand"])))
+y_, r_ = wirke403(code, g, SPORO)
+ck(y_["cnt"] == 0, "Ohne Angabe von X bleibt alles Handarbeit")
+code, g = lage403()
+mk_(g, 0, "Test Insel 403", "Basic Land — Island", "", "", "lib")
+wirke403(code, g, FARSEEK)
+r_ = act(code, "search", pid=offen403(g, "suche")[0]["id"])
+ck("such" in r_ and "peek" in r_, "Suche: Antwort trägt die Regel auch nach dem Zug der Computer", sorted(r_))
+
+
 # ---- Version 402: zweite Hälften und offene Einzelkarten
 def lage402(bf_=(), hand_=(), gy_=(), lib_=(), foe_=(), laender_=10):
     code, g = setup((["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)[:laender_])

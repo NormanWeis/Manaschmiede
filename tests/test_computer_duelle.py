@@ -1160,7 +1160,18 @@ def answer_prompts(v):
             bl_ = my_blocks(v, p)
             r_ = act("answer", pid=p["id"], blocks=bl_); n += 1
             if "nur mit einer Kreatur blocken" in str(r_.get("error")):  # Mirri (Version 389)
-                act("answer", pid=p["id"], blocks=dict(list(bl_.items())[:1]))
+                r_ = act("answer", pid=p["id"], blocks=dict(list(bl_.items())[:1]))
+            if r_.get("error"):  # Version 403: abgelehnter Block (bleibt als Hinweis im Bericht), dann ohne Blocker
+                act("answer", pid=p["id"], blocks={})
+        elif p.get("to") == me and p["kind"] in ("feld", "suche", "ziele"):  # Version 403
+            if p["kind"] == "feld":
+                act("answer", pid=p["id"], act="do", w=p["opts"][0] if p.get("opts") else "Elf")
+            elif p["kind"] == "suche":
+                r = act("search", pid=p["id"])
+                act("answer", pid=p["id"], act="do", ids=[c["id"] for c in r.get("peek") or [] if c.get("passt")][:p["regel"]["n"]])
+            else:
+                act("answer", pid=p["id"], act="no")
+            n += 1
         elif p.get("to") == me and p["kind"] == "choice":  # Auswahlfragen (Version 350): beide Antworten vorkommen lassen
             r = act("answer", pid=p["id"], w=random.randrange(len(p["opts"])))
             if r.get("error"):  # nicht bezahlbar: letzte Antwort („Nicht zahlen“)
@@ -1177,16 +1188,22 @@ def my_blocks(v, p):
     life, pairs = me["life"], {}
     allc = cards_by_id(v)
     atk = sorted(p["atk"], key=lambda x: -x["p"])
+    darf = p.get("blk") or {}  # Version 403: der Tisch nennt die erlaubten Blocker
     for x in atk:
         a_ = allc.get(x["id"])
         if not a_:
             continue
-        ok = [b for b in free if (not kw(a_, "Flying") or kw(b, "Flying") or kw(b, "Reach"))]
+        ok = [b for b in free if b["id"] in darf.get(x["id"], [])]
         if kw(a_, "Menace") or (a_.get("eot") or {}).get("unbl"):  # Slip Through Space (Version 162)
             continue
         good = [b for b in ok if pt(b)[1] > x["p"] and not kw(a_, "Deathtouch")] or [b for b in ok if pt(b)[0] >= pt(a_)[1] and not b["cmd"]]
         if good:
             pairs[x["id"]] = good[0]["id"]; free.remove(good[0])
+    for x in atk:  # Version 403: Menace mit zwei Blockern, wenn beide zusammen den Angreifer besiegen
+        ok = [b for b in free if b["id"] in darf.get(x["id"], []) and not b["cmd"]]
+        if x["id"] in (p.get("men") or []) and x["id"] not in pairs and len(ok) > 1 and pt(ok[-1])[0] + pt(ok[-2])[0] >= pt(allc[x["id"]])[1]:
+            pairs[x["id"]] = ok[-1]["id"] + "," + ok[-2]["id"]
+            free = [b for b in free if b not in ok[-2:]]
     rest = sum(x["p"] for x in atk if x["id"] not in pairs)
     for x in atk:
         if rest < life or x["id"] in pairs:
@@ -1194,7 +1211,7 @@ def my_blocks(v, p):
         a_ = allc.get(x["id"])
         if not a_ or kw(a_, "Menace"):
             continue
-        ok = [b for b in free if (not kw(a_, "Flying") or kw(b, "Flying") or kw(b, "Reach"))]
+        ok = [b for b in free if b["id"] in darf.get(x["id"], [])]
         if ok:
             pairs[x["id"]] = ok[0]["id"]; free.remove(ok[0]); rest -= x["p"]
     return pairs
