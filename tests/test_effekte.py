@@ -554,6 +554,121 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 401: letzte Einzelfälle
+def lage401(bf_=(), hand_=(), gy_=(), lib_=(), foe_=(), laender_=10):
+    code, g = setup((["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)[:laender_])
+    g["tn"] = g.get("tn", 0) + 5
+    g["seats"][1]["bot_land"] = g["seats"][1]["bot_atk"] = g["tn"]
+    for s_ in g["seats"]:
+        s_["z"]["hand"].clear()
+        s_["z"]["cz"].clear()
+    r_ = []
+    for i_, z_, l_ in ((1, "bf", bf_), (1, "hand", hand_), (1, "gy", gy_), (1, "lib", lib_), (0, "bf", foe_)):
+        r_ += [mk_(g, i_, q_[0], q_[1], q_[2], q_[3], z_, *q_[4:]) for q_ in l_]
+    with M.OT_LOCK:
+        M.ot_ev_flush(g)
+    return code, g, r_
+
+
+def lauf401(code, g):
+    a_ = len(g["log"])
+    with M.OT_LOCK:
+        M.ot_bot_run(g, code)
+    drive(g, code)
+    return [str(l[2]) for l in g["log"][a_:]]
+
+
+B401 = ("Test Baer 399", "Creature — Bear", "{1}{G}", "", "2/2")
+code, g, r_ = lage401([B401, ("Test Akku 401", "Artifact", "{2}", "{T}, Remove a charge counter from this artifact: Draw a card.")],
+                      [("Filigree Vector", "Artifact Creature — Phyrexian Construct", "{3}{W}", "When this creature enters, put a +1/+1 counter on each of any number of target creatures and a charge counter on each of any number of target artifacts.", "1/1")])
+L = lauf401(code, g)
+ck(r_[0]["cnt"] == 1 and any("Charge-Marke für Test Akku 401" in l for l in L), "Filigree Vector: Marken auf eigene Kreaturen und Artefakte", L)
+
+code, g, r_ = lage401([B401, B401], [("Venerated Loxodon", "Creature — Elephant Cleric", "{4}{W}", "Convoke\nWhen this creature enters, put a +1/+1 counter on each creature that convoked it.", "4/4")], laender_=3)
+L = lauf401(code, g)
+ck(r_[2]["id"] in Z(g, "bf") and [r_[0]["cnt"], r_[1]["cnt"]] == [1, 1], "Venerated Loxodon: Marken auf die einberufenen Kreaturen", L)
+
+ZR401 = "Whenever a spell or ability an opponent controls destroys a noncreature permanent you control, you may destroy target permanent that opponent controls."
+code, g, r_ = lage401([("Karmic Justice", "Enchantment", "{2}{W}", ZR401), ("Test Kiste 401", "Artifact", "{1}", ""), B401], foe_=[("Test Zeug 401", "Artifact", "{6}", "")])
+for y_, soll_ in ((r_[2], 0), (r_[1], 1)):
+    a_ = len(g["log"])
+    with M.OT_LOCK:
+        v_ = dict(y_)
+        M.ot_move(g, 1, y_, "bf", "gy")
+        M.ot_zerst(g, 1, [v_], 0, "Test")
+        M.ot_ev_flush(g)
+    g["active"], g["phase"] = 1, "main1"
+    lauf401(code, g)
+    ck(sum("Karmic Justice" in str(l[2]) and "zielt" in str(l[2]) for l in g["log"][a_:]) == soll_, f"Karmic Justice: {y_['n']}", [l[2] for l in g["log"][a_:]])
+
+AB401 = ("Aboleth Spawn", "Creature — Fish Horror", "{2}{U}", "Flash\nWard {2}\nProbing Telepathy — Whenever a creature entering under an opponent's control causes a triggered ability of that creature to trigger, you may copy that ability. You may choose new targets for the copy.", "2/3")
+code, g, r_ = lage401([AB401], lib_=[B401] * 3)
+n_ = len(Z(g, "hand"))
+y_ = mk_(g, 0, "Test Seher 401", "Creature — Elf", "{2}{G}", "When this creature enters, draw a card.", "hand", "1/1")
+with M.OT_LOCK:
+    M.ot_move(g, 0, y_, "hand", "bf")
+    M.ot_ev_flush(g)
+ck(len(Z(g, "hand")) == n_ + 1, "Aboleth Spawn kopiert „When this creature enters“ des Gegners", [l[2] for l in g["log"][-4:]])
+
+SQ401 = ("Selfless Squire", "Creature — Human Soldier", "{3}{W}", "Flash\nWhen this creature enters, prevent all damage that would be dealt to you this turn.\nWhenever damage that would be dealt to you is prevented, put that many +1/+1 counters on this creature.", "1/1")
+code, g, r_ = lage401([], [SQ401])
+L = lauf401(code, g)
+ck(any("wird in diesem Zug verhindert" in l for l in L) and not any("selbst ausführen" in l for l in L), "Selfless Squire: Schaden wird verhindert", L)
+with M.OT_LOCK:
+    M.ot_ev(g, "verh", o=1, n=5)
+    M.ot_ev_flush(g)
+ck(r_[0]["cnt"] == 5, "Selfless Squire: Marken in Höhe des verhinderten Schadens", r_[0]["cnt"])
+
+code, g, r_ = lage401([("Netherese Puzzle-Ward", "Enchantment", "{3}{U}", "Focus Beam — At the beginning of your upkeep, roll a d4. Scry X, where X is the result.\nPerfect Illumination — Whenever you roll a die's highest natural result, draw a card.")], lib_=[B401] * 3)
+n_ = len(Z(g, "hand"))
+for hoch_ in (False, True):
+    with M.OT_LOCK:
+        M.ot_ev(g, "dice", o=1, n=4, hoch=hoch_)
+        M.ot_ev_flush(g)
+    ck(len(Z(g, "hand")) == n_ + hoch_, f"Netherese Puzzle-Ward: höchster Wurf {hoch_}")
+
+code, g, r_ = lage401([("Ghost Ark", "Artifact — Vehicle", "{4}", "Flying\nRepair Barge — Whenever this Vehicle becomes crewed, each artifact creature card in your graveyard gains unearth {3} until end of turn.\nCrew 2", "3/4"), B401],
+                      gy_=[("Test Robot 401", "Artifact Creature — Robot", "{5}", "", "5/5")])
+with M.OT_LOCK:
+    M.ot_ev(g, "crew", o=1, c=dict(r_[0]), mit=[dict(r_[1])])
+    M.ot_ev_flush(g)
+ck(r_[2]["id"] in Z(g, "bf") and M.ot_bot_has(g, r_[2], "Haste"), "Ghost Ark: Unearth {3} für eine Artefaktkreatur", [l[2] for l in g["log"][-5:]])
+
+HI401 = "Creature tokens you control get +1/+1.\nWhen Hildibrand Manderville dies, you may cast it from your graveyard as an Adventure until the end of your next turn.\n//\nCreate a 2/2 black Zombie creature token."
+code, g, r_ = lage401([("Hildibrand Manderville // Gentleman's Rise", "Legendary Creature — Human Detective // Instant — Adventure", "{1}{W} // {2}{B}", HI401, "2/2")])
+with M.OT_LOCK:
+    M.ot_move(g, 1, r_[0], "bf", "gy")
+    M.ot_ev_flush(g)
+ck(r_[0]["id"] in Z(g, "ex") and any("Zombie" in g["cards"][x]["n"] for x in Z(g, "bf")), "Hildibrand: Abenteuer aus dem Friedhof", [l[2] for l in g["log"][-5:]])
+
+SF401 = ("Stoic Farmer", "Creature — Dwarf Peasant", "{3}{W}", "When this creature enters, search your library for a basic Plains card and reveal it. If an opponent controls more lands than you, put it onto the battlefield tapped. Otherwise, put it into your hand. Then shuffle.", "2/2")
+for mehr_ in (0, 9):
+    code, g, r_ = lage401([], [SF401], lib_=[("Plains", "Basic Land — Plains", "", "")], foe_=[("Test Land 401", "Land", "", "")] * mehr_, laender_=5)
+    vor_ = len([1 for x in Z(g, "bf") if "Land" in g["cards"][x]["t"]])
+    L = lauf401(code, g)
+    ck(len([1 for x in Z(g, "bf") if "Land" in g["cards"][x]["t"]]) == vor_ + bool(mehr_), f"Stoic Farmer: Gegner hat {mehr_} Länder", L)
+
+code, g, r_ = lage401([("Gisela, the Broken Blade", "Legendary Creature — Angel Horror", "{2}{W}{W}", "Flying, first strike, lifelink\nAt the beginning of your end step, if you both own and control Gisela and a creature named Bruna, the Fading Light, exile them, then meld them into Brisela, Voice of Nightmares.", "4/3"),
+                       ("Bruna, the Fading Light", "Legendary Creature — Angel Horror", "{5}{W}{W}", "Flying, vigilance", "5/7")])
+L = lauf401(code, g)
+ck(r_[0]["n"].startswith("Brisela") and M.ot_bot_pt(g, r_[0]) == (9, 10) and r_[1]["id"] not in Z(g, "bf"), "Gisela und Bruna verschmelzen zu Brisela", (r_[0]["n"], M.ot_bot_pt(g, r_[0]), L))
+with M.OT_LOCK:
+    M.ot_move(g, 1, r_[0], "bf", "gy")
+    M.ot_ev_flush(g)
+ck(r_[0]["n"].startswith("Gisela") and all(r_[i_]["id"] in Z(g, "gy") for i_ in (0, 1)), "… und liegen danach beide im Friedhof", Z(g, "gy"))
+
+LE401 = ("Leori, Sparktouched Hunter", "Legendary Creature — Elemental Cat", "{U}{R}{W}", "Flying, vigilance\nWhenever Leori deals combat damage to a player, choose a planeswalker type. Until end of turn, whenever you activate an ability of a planeswalker of that type, copy that ability. You may choose new targets for the copies.", "3/3")
+code, g, r_ = lage401([LE401, ("Test Jace 401", "Legendary Planeswalker — Jace", "{3}", "+1: Draw a card.")], lib_=[B401] * 5)
+r_[1]["cnt"] = 3
+with M.OT_LOCK:
+    ck(M.ot_leori_wartet(g, 1) and M.ot_bot_pw(g, 1) is None, "Leori: Planeswalker warten auf den Kampf")
+    M.ot_bot_effect(g, 1, r_[0], M.OT_DMGSELF.search(LE401[3].split("\n")[1]).group(2))
+n_ = len(Z(g, "hand"))
+g["phase"] = "main2"
+L = lauf401(code, g)
+ck(sum(l == "Test Jace 401: Computer zieht 1 Karte." for l in L) == 2 and any("kopiert die Fähigkeit von Test Jace 401" in l for l in L), "Leori: Fähigkeit wird kopiert", (len(Z(g, "hand")) - n_, L))
+
+
 # ---- Version 399: Mutate und Räume
 def lage399(bf_=(), hand_=(), gy_=(), lib_=(), foe_=(), laender_=10):
     code, g = setup((["Plains", "Island", "Swamp", "Mountain", "Forest"] * 2)[:laender_])

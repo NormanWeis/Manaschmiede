@@ -1,3 +1,10 @@
+^(.+?): Schaden an (.+?) wird in diesem Zug verhindert\.$	$1: damage to $2 is prevented this turn.
+^(.+?): Charge-Marke für (.+?)\.$	$1: charge counter on $2.
+^(.+?): (.+?) zahlt \{3\} für Unearth von (.+?)\.$	$1: $2 pays {3} to unearth $3.
+^(.+?): (.+?) wirkt „Gentleman's Rise“ aus dem Friedhof\.$	$1: $2 casts "Gentleman's Rise" from the graveyard.
+^(.+?): (.+?) wählt (.+?); Fähigkeiten dieser Planeswalker werden in diesem Zug kopiert\.$	$1: $2 chooses $3; abilities of those planeswalkers are copied this turn.
+^Gisela und Bruna verschmelzen zu (.+?) \(Meld, Regel 712\)\.$	Gisela and Bruna meld into $1 (rule 712).
+^The Ninth Doctor: (.+?) erhält ein zusätzliches Versorgungssegment\.$	The Ninth Doctor: $1 gets an additional upkeep step.
 ^Umstellen lassen: (.+?)$	Let others rework: $1
 ^Umstellen: (.+?)$	Rework: $1
 ^Deck von (.+?) · Commander: (.+?)\. Du bearbeitest eine eigene Fassung\. Das Original bleibt unverändert; (.+?) entscheidet, ob die Fassung übernommen wird\.$	Deck by $1 · Commander: $2. You are editing your own version. The original stays unchanged; $3 decides whether to accept it.

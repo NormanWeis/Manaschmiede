@@ -434,7 +434,8 @@ def check_bot(before, after):
         mr = re.match(r"(.+) von " + re.escape(nm) + r" wird aufgelöst und kommt aufs Spielfeld\.", text) or \
             (who == B and re.match(re.escape(nm) + r" spielt ([^(]+?)\.$", text))
         if mr and has_triggers(mr.group(1)) and not (mr.group(1) == "Cyberdrive Awakener" and not any(  # ohne andere Artefakte nichts zu tun
-                "Artifact" in x["t"] and "Creature" not in x["t"] for x in list(bb.values()) + after["seats"][B]["bf"])):
+                "Artifact" in x["t"] and "Creature" not in x["t"] for x in list(bb.values()) + after["seats"][B]["bf"])) and not (mr.group(1) == "The Flesh Is Weak" and not any(  # Version 401: ohne eigene Kreatur nichts zu tun
+                is_creature(x) for x in bb.values() if x["id"] in {y["id"] for y in after["seats"][B]["bf"]})):
             pend.append((mr.group(1), "Betreten"))
         ms = who == B and re.match(re.escape(nm) + r" wirkt (?!den Commander)(.+?)(?: aus dem (?:Friedhof|Exil))?(?: \(bezahlt mit .+\))?\.$", text)
         if ms and re.search(r"Instant|Sorcery", front(TX.get(ms.group(1)) or (tx([ms.group(1)]) or TX[ms.group(1)]), "type")):
