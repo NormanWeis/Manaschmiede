@@ -285,3 +285,54 @@ vor einer Wiederherstellung	before a restore
 Der Speicherpunkt ließ sich nicht fehlerfrei schreiben.	The restore point could not be written without errors.
 Diesen Speicherpunkt gibt es nicht.	This restore point does not exist.
 In diesem Speicherpunkt gibt es keinen Administrator; er wird nicht eingespielt.	This restore point has no administrator; it will not be restored.
+So läuft sie: Lion's Eye Diamond und Brain Freeze immer wieder aus dem Friedhof wirken; jede Runde legt mehr Karten in den Friedhof, als Escape kostet.	This is how it works: keep casting Lion's Eye Diamond and Brain Freeze from the graveyard; each round mills more cards than escape costs.
+So läuft sie: Lotus Petal und Brain Freeze immer wieder aus dem Friedhof wirken; der Storm-Zähler macht jede Runde größer.	This is how it works: keep casting Lotus Petal and Brain Freeze from the graveyard; the storm count makes every round bigger.
+So läuft sie: ein Artefakt für {0} opfern, drei Karten in den Friedhof legen und es mit Escape zurückholen.	This is how it works: sacrifice an artifact that costs {0}, mill three cards and bring it back with escape.
+So läuft sie: Stitcher's Supplier opfern, mit Culling the Weak {B}{B}{B}{B} erzeugen und beide mit Escape wieder wirken.	This is how it works: sacrifice Stitcher's Supplier, make {B}{B}{B}{B} with Culling the Weak and recast both with escape.
+So läuft sie: Frantic Search kopieren, sechs Länder enttappen und es mit Escape wieder wirken.	This is how it works: copy Frantic Search, untap six lands and recast it with escape.
+So läuft sie: Lion's Eye Diamond und Wheel of Fortune immer wieder mit Escape wirken.	This is how it works: keep casting Lion's Eye Diamond and Wheel of Fortune with escape.
+So läuft sie: Wheel of Fortune füllt die Hände der Gegner, Jeska's Will macht daraus rotes Mana; beide kommen mit Escape wieder.	This is how it works: Wheel of Fortune fills the opponents' hands, Jeska's Will turns them into red mana; both return with escape.
+So läuft sie: jedes Wheel of Fortune bringt mehr Schätze, als es kostet, und kommt mit Escape wieder.	This is how it works: each Wheel of Fortune makes more Treasures than it costs and returns with escape.
+So läuft sie: Basalt Monolith gibt mit Kinnan {C}{C}{C}{C}, Enttappen kostet {3}.	This is how it works: Basalt Monolith makes {C}{C}{C}{C} with Kinnan, untapping it costs {3}.
+So läuft sie: zwei billige Manasteine abwechselnd wirken; Hullbreaker Horror nimmt jeweils den getappten auf die Hand zurück.	This is how it works: cast two cheap mana rocks in turn; Hullbreaker Horror returns the tapped one to hand each time.
+So läuft sie: Devoted Druid ist keine Kreatur mehr und enttappt sich beliebig oft mit einer -1/-1-Marke.	This is how it works: Devoted Druid is no longer a creature and untaps as often as you like with a -1/-1 counter.
+So läuft sie: Emiel schickt Peregrine Drake ins Exil und zurück; das enttappt mehr Länder, als es kostet.	This is how it works: Emiel blinks Peregrine Drake; that untaps more lands than it costs.
+So läuft sie: Emiel schickt Cloud of Faeries für {1} ins Exil und zurück; das enttappt zwei Länder.	This is how it works: Emiel blinks Cloud of Faeries for {1}; that untaps two lands.
+So läuft sie: Emiel schickt Derevi ins Exil und zurück; Derevi enttappt Gaea's Cradle.	This is how it works: Emiel blinks Derevi; Derevi untaps Gaea's Cradle.
+So läuft sie: Emiel schickt Derevi ins Exil und zurück; Derevi enttappt die Manakreatur.	This is how it works: Emiel blinks Derevi; Derevi untaps the mana creature.
+So läuft sie: Emiel schickt Derevi ins Exil und zurück; Derevi enttappt Selvala.	This is how it works: Emiel blinks Derevi; Derevi untaps Selvala.
+So läuft sie: Emiel schickt Selvala ins Exil und zurück; mit Tyvar kann sie sofort wieder Mana geben.	This is how it works: Emiel blinks Selvala; with Tyvar she can make mana again right away.
+So läuft sie: Snap nimmt Eternal Witness zurück und enttappt Gaea's Cradle, Eternal Witness holt Snap wieder.	This is how it works: Snap returns Eternal Witness and untaps Gaea's Cradle, Eternal Witness gets Snap back.
+So läuft sie: Reiterate mit Buyback kopiert Seething Song; Storm-Kiln Artist gibt dazu je zwei Schätze.	This is how it works: Reiterate with buyback copies Seething Song; Storm-Kiln Artist adds two Treasures each time.
+So läuft sie: Reiterate mit Buyback wird von Bonus Round kopiert und kopiert Seething Song zweimal je Runde.	This is how it works: Reiterate with buyback is copied by Bonus Round and copies Seething Song twice each round.
+So läuft sie: Reiterate mit Buyback kopiert Jeska's Will; die Hand des Gegners gibt mehr Mana, als die Kopie kostet.	This is how it works: Reiterate with buyback copies Jeska's Will; the opponent's hand makes more mana than the copy costs.
+So läuft sie: Quicksilver Elemental nimmt für {U} immer wieder Vivis Manafähigkeit an.	This is how it works: Quicksilver Elemental keeps gaining Vivi's mana ability for {U}.
+So läuft sie: jede Marke auf Basking Broodscale erzeugt eine Brut, jede Brut mit Rosie Cotton eine neue Marke.	This is how it works: each counter on Basking Broodscale creates a Spawn, each Spawn makes a new counter with Rosie Cotton.
+So läuft sie: Chromatic Orrery gibt fünf Mana, Filigree Sages enttappt es für {2}{U}.	This is how it works: Chromatic Orrery makes five mana, Filigree Sages untaps it for {2}{U}.
+So läuft sie: Metalworker gibt mindestens sechs Mana, Staff of Domination enttappt beide für {4}.	This is how it works: Metalworker makes at least six mana, Staff of Domination untaps both for {4}.
+So läuft sie: Battered Golem tappen erzeugt mit Magda einen Schatz, der Schatz enttappt Battered Golem.	This is how it works: tapping Battered Golem makes a Treasure with Magda, the Treasure untaps Battered Golem.
+So läuft sie: Clock of Omens tappt einen Zwerg, der ein Artefakt ist, und einen Schatz, Magda erzeugt den nächsten Schatz.	This is how it works: Clock of Omens taps a Dwarf that is an artifact and a Treasure, Magda makes the next Treasure.
+So läuft sie: Teferi nimmt den Manastein zurück und zieht eine Karte; das erneute Wirken setzt Teferi mit Displacer Kitten zurück.	This is how it works: Teferi returns the mana rock and draws a card; recasting it resets Teferi with Displacer Kitten.
+So läuft sie: eine Karte abwerfen enttappt The One Ring, der jedes Mal mehr Karten zieht.	This is how it works: discarding a card untaps The One Ring, which draws more cards each time.
+So läuft sie: Faerie Mastermind lässt alle ziehen, Smothering Tithe macht daraus mehr Schätze, als es kostet.	This is how it works: Faerie Mastermind makes everyone draw, Smothering Tithe turns that into more Treasures than it costs.
+So läuft sie: Faerie Mastermind lässt alle ziehen, Smothering Tithe und Kinnan machen daraus mehr Mana, als es kostet.	This is how it works: Faerie Mastermind makes everyone draw, Smothering Tithe and Kinnan turn that into more mana than it costs.
+So läuft sie: jeder kopierte Dualcaster Mage kopiert Twinflame noch einmal.	This is how it works: each copied Dualcaster Mage copies Twinflame again.
+So läuft sie: jeder kopierte Dualcaster Mage kopiert Molten Duplication noch einmal.	This is how it works: each copied Dualcaster Mage copies Molten Duplication again.
+So läuft sie: jeder kopierte Dualcaster Mage kopiert Electroduplicate noch einmal.	This is how it works: each copied Dualcaster Mage copies Electroduplicate again.
+So läuft sie: jeder kopierte Dualcaster Mage kopiert Heat Shimmer noch einmal.	This is how it works: each copied Dualcaster Mage copies Heat Shimmer again.
+So läuft sie: jeder kopierte Dualcaster Mage kopiert Kindle the Inner Flame noch einmal.	This is how it works: each copied Dualcaster Mage copies Kindle the Inner Flame again.
+So läuft sie: jede Kopie von Combat Celebrant bringt eine weitere Kampfphase, jede Kampfphase bringt mit Rionya neue Kopien.	This is how it works: each copy of Combat Celebrant brings another combat phase, each combat phase brings new copies with Rionya.
+So läuft sie: jede Kopie enttappt Kiki-Jiki, der sofort die nächste Kopie erzeugt.	This is how it works: each copy untaps Kiki-Jiki, who makes the next copy right away.
+So läuft sie: Searing Touch mit Buyback kostet mit Rowan nur {R}, Storm-Kiln Artist gibt dafür jedes Mal einen Schatz.	This is how it works: Searing Touch with buyback costs only {R} with Rowan, Storm-Kiln Artist makes a Treasure for it each time.
+So läuft sie: Gray Merchant opfern und mit Chainer für Leben zurückholen; er bringt mehr Leben, als es kostet.	This is how it works: sacrifice Gray Merchant and bring it back with Chainer for life; it gains more life than it costs.
+So läuft sie: Walking Ballista kommt mit so vielen Marken, wie alle Gegner zusammen Leben haben.	This is how it works: Walking Ballista enters with as many counters as all opponents have life together.
+So läuft sie: für je {4} eine weitere Marke, jede Marke ist ein Schaden.	This is how it works: another counter for each {4}, each counter is one damage.
+So läuft sie: Thrasios für je {4} aktivieren, bis die Bibliothek leer ist.	This is how it works: activate Thrasios for {4} each until the library is empty.
+So läuft sie: Staff of Domination zieht für {5} und enttappt sich für {1}.	This is how it works: Staff of Domination draws for {5} and untaps for {1}.
+So läuft sie: Kinnans Fähigkeit immer wieder aktivieren.	This is how it works: keep activating Kinnan's ability.
+♾ Computer dürfen Combos spielen	♾ Computers may play combos
+✓ ♾ Computer dürfen Combos spielen	✓ ♾ Computers may play combos
+Manche Decks gewinnen durch eine Schleife aus wenigen Karten. Du kannst jedes Mal antworten. Wer das nicht mag, schaltet es hier ab.	Some decks win through a loop of a few cards. You can respond every time. If you do not like that, turn it off here.
+Die Computer dürfen Combos spielen.	The computers may play combos.
+Die Computer spielen keine Combos mehr.	The computers no longer play combos.
+Diese Combo ist nicht mehr möglich.	This combo is no longer possible.

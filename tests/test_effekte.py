@@ -554,6 +554,129 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 406: Combos des Computers
+def ko_(hand, bf=(), laender=("Island",) * 12, lib=30, namen=None):
+    """Tisch mit Combo-Teilen für den Computer; Kartentexte wie auf den Karten."""
+    code, g = setup(list(laender))
+    ORA = "When this creature enters, look at the top X cards of your library, where X is your devotion to blue. Put up to one of them on top of your library and the rest on the bottom of your library in a random order. If X is greater than or equal to the number of cards in your library, you win the game."
+    K = {"Thassa's Oracle": ("Creature — Merfolk Wizard", "{U}{U}", ORA, "1/3"), "Demonic Consultation": ("Instant", "{B}", "Choose a card name.", ""), "Tainted Pact": ("Instant", "{1}{B}", "Exile the top card of your library.", ""),
+         "Kinnan, Bonder Prodigy": ("Legendary Creature — Human Druid", "{G}{U}", "Whenever you tap a nonland permanent for mana, add one mana of any type that permanent produced.", "2/2"),
+         "Basalt Monolith": ("Artifact", "{3}", "This artifact doesn't untap during your untap step.\n{T}: Add {C}{C}{C}.\n{3}: Untap this artifact.", ""), "Walking Ballista": ("Artifact Creature — Construct", "{X}{X}", "This creature enters with X +1/+1 counters on it.", "0/0"),
+         "Dualcaster Mage": ("Creature — Human Wizard", "{1}{R}{R}", "Flash", "2/2"), "Twinflame": ("Sorcery", "{1}{R}", "", ""), "Test Bär": ("Creature — Bear", "{1}{G}", "", "2/2"),
+         "Underworld Breach": ("Enchantment", "{1}{R}", "", ""), "Lion's Eye Diamond": ("Artifact", "{0}", "", ""), "Brain Freeze": ("Instant", "{1}{U}", "Target player mills three cards.\nStorm", ""),
+         "Orcish Bowmasters": ("Creature — Orc Archer", "{1}{B}", "Flash", "1/1"), "Peer into the Abyss": ("Sorcery", "{4}{B}{B}{B}", "", "")}
+    for x in list(Z(g, "lib"))[lib:]:
+        Z(g, "lib").remove(x)
+    c = {}
+    for n, zn in [(n, "hand") for n in hand] + [(n, "bf") for n in bf]:
+        t, m, tx, pt = K[n]
+        c[n] = mk_(g, 1, n, t, m, tx, zn, pt)
+        c[n]["etb"] = g["tn"] - 2
+    return code, g, c
+
+
+def zug406(code, g, n=30):
+    M.ot_bot_run(g, code)
+    for _ in range(n):
+        p = next((p for p in g["prompts"] if p["state"] == "open" and (p["kind"] == "react" and p["from"] == 1 and not p["answers"].get("0") or p.get("to") == 0)), None)
+        if not p or g["status"] != "play" or g["active"] != 1:
+            break
+        act(code, "reply", pid=p["id"], r="pass") if p["kind"] == "react" else act(code, "answer", pid=p["id"])
+    return [l[2] for l in g["log"]]
+
+
+BU = ("Island", "Swamp") * 4
+code, g, c_ = ko_(["Thassa's Oracle", "Demonic Consultation"], laender=BU)
+L_ = zug406(code, g)
+ck(g["status"] == "done" and g["winner"] == 1 and any("Demonic Consultation" in l and "ins Exil" in l for l in L_), "Thassa's Oracle und Demonic Consultation: Sieg über den Stapel", L_[-6:])
+code, g, c_ = ko_(["Thassa's Oracle"], laender=("Island",) * 4, lib=30)
+ck(M.ot_bot_combo(g, 1) is None, "Thassa's Oracle allein bei voller Bibliothek ist keine Combo")
+code, g, c_ = ko_(["Thassa's Oracle"], laender=("Island",) * 4, lib=2)
+zug406(code, g)
+ck(g["status"] == "done" and g["winner"] == 1, "Thassa's Oracle mit fast leerer Bibliothek gewinnt")
+code, g, c_ = ko_(["Thassa's Oracle", "Tainted Pact"], laender=BU)
+doppelt_ = len({g["cards"][x]["n"] for x in Z(g, "lib")}) < len(Z(g, "lib"))
+r_ = M.ot_bot_combo(g, 1)
+ck((r_ is None) == doppelt_, "Tainted Pact nur, wenn kein Name doppelt in der Bibliothek ist", r_)
+# Antwortmöglichkeit: Consultation wird neutralisiert -> kein Sieg
+code, g, c_ = ko_(["Thassa's Oracle", "Demonic Consultation"], laender=BU)
+M.ot_bot_run(g, code)
+act(code, "reply", pid=g["prompts"][-1]["id"], r="pass")
+ck(g["stack"] == [c_["Demonic Consultation"]["id"]] and g["status"] == "play", "Consultation liegt mit eigenem Fenster auf dem Stapel")
+with M.OT_LOCK:
+    M.ot_resolve(g, g["stack"][-1], "counter")
+zug406(code, g)
+ck(g["status"] == "play" and len(Z(g, "lib")) >= 25, "neutralisierte Consultation: kein Sieg, Bibliothek bleibt", len(Z(g, "lib")))
+# unendlich Mana und ein Ausgang
+code, g, c_ = ko_(["Basalt Monolith", "Walking Ballista"], ["Kinnan, Bonder Prodigy"], laender=("Forest", "Island") * 2)
+L_ = zug406(code, g)
+ck(g["status"] == "done" and g["winner"] == 1 and any("beliebig viel Mana" in l for l in L_), "Kinnan, Basalt Monolith und Walking Ballista gewinnen", L_[-8:])
+code, g, c_ = ko_(["Basalt Monolith", "Walking Ballista"], ["Kinnan, Bonder Prodigy"], laender=("Forest", "Island") * 2)
+g["combos"] = False
+L_ = zug406(code, g)
+ck(g["status"] == "play" and not any("Schleife" in l for l in L_), "abgeschaltete Combos: keine Schleife")
+# Schleife aufhalten: Kinnan verschwindet, während sie angekündigt ist
+code, g, c_ = ko_([], ["Kinnan, Bonder Prodigy", "Basalt Monolith"], laender=("Forest", "Island") * 2)
+M.ot_bot_run(g, code)
+ck(bool(g["stack"]) and any("kündigt eine Schleife an" in l[2] for l in g["log"]), "die Schleife wird angekündigt und wartet auf Antworten (Regel 732.2)", [l[2] for l in g["log"][-3:]])
+with M.OT_LOCK:
+    M.ot_move(g, 1, c_["Kinnan, Bonder Prodigy"], "bf", "gy")
+L_ = zug406(code, g)
+ck(any("die Schleife findet nicht statt" in l for l in L_), "ohne Kinnan findet die Schleife nicht statt")
+# Kopien mit Eile
+code, g, c_ = ko_(["Dualcaster Mage", "Twinflame"], ["Test Bär"], laender=("Mountain",) * 6)
+g["seats"][0]["life"], g["phase"], g["seats"][1]["bot_atk"] = 20, "main1", None
+L_ = zug406(code, g)
+n_ = sum(1 for x in Z(g, "bf") if g["cards"][x]["tok"] and "Dualcaster" in g["cards"][x]["n"])
+ck(any("Spielstein-Kopie von Dualcaster Mage mit Eile" in l for l in [x[2] for x in g["log"]] + L_) and g["status"] == "done", "Dualcaster Mage und Twinflame: genug Kopien mit Eile", [l for l in L_ if 'Endsegment' not in l][-9:])
+# Underworld Breach, Lion's Eye Diamond, Brain Freeze: mit und ohne Orakel
+for ora_ in (True, False):
+    code, g, c_ = ko_(["Underworld Breach", "Lion's Eye Diamond", "Brain Freeze"] + (["Thassa's Oracle"] if ora_ else []), laender=("Mountain", "Island") * 2)
+    for _ in range(5):
+        mk_(g, 1, "Test Futter", "Sorcery", "{9}{G}", "", "gy")
+    L_ = zug406(code, g)
+    ck((g["status"] == "done" and g["winner"] == 1) if ora_ else (not H(g, "lib") and any("Brain Freeze: Mensch legt" in l for l in L_)), "Breach-Schleife " + ("gewinnt mit Orakel" if ora_ else "leert die Bibliothek der Gegner"), L_[-6:])
+code, g, c_ = ko_(["Peer into the Abyss"], ["Orcish Bowmasters"], laender=("Swamp",) * 8)
+g["seats"][0]["life"] = 40
+n_ = len(H(g, "lib"))
+L_ = zug406(code, g)
+ck(g["status"] == "done" or g["seats"][0]["life"] <= 20 - n_ // 2 + 1, "Peer into the Abyss mit Orcish Bowmasters", (n_, g["seats"][0]["life"]))
+code, g, c_ = ko_(["Demonic Consultation", "Test Bär"], laender=BU)
+g["cards"][Z(g, "lib")[0]]["n"] = "Thassa's Oracle"
+ck(M.ot_ko_halten(g, 1, c_["Demonic Consultation"]) and M.ot_ko_bonus(g, 1, g["cards"][Z(g, "lib")[0]]) == 40, "Combo-Karten werden aufgehoben, die fehlende ist beim Suchen am wertvollsten")
+# Manaquellen, die vom Spielfeld abhängen
+code, g = setup([])
+quelle_ = lambda n, t, tx, m="{0}": mk_(g, 1, n, t, m, tx, "bf")
+amb_ = quelle_("Mox Amber", "Legendary Artifact", "{T}: Add one mana of any color among legendary creatures and planeswalkers you control.")
+opa_ = quelle_("Mox Opal", "Legendary Artifact", "Metalcraft — {T}: Add one mana of any color. Activate only if you control three or more artifacts.")
+ck(M.ot_bot_mana(g, amb_) == [] and M.ot_bot_mana(g, opa_) == [], "Mox Amber und Mox Opal ohne Voraussetzung: kein Mana", (M.ot_bot_mana(g, amb_), M.ot_bot_mana(g, opa_)))
+mk_(g, 1, "Test Legende", "Legendary Creature — Elf", "{1}{G}", "", "bf", "2/2")
+pet_ = quelle_("Lotus Petal", "Artifact", "{T}, Sacrifice this artifact: Add one mana of any color.")
+ck(M.ot_bot_mana(g, amb_) == [(1, "G")] and M.ot_bot_mana(g, opa_) == [(1, "WUBRG")], "Mox Amber nur in den Farben der Legenden, Mox Opal ab drei Artefakten", (M.ot_bot_mana(g, amb_), M.ot_bot_mana(g, opa_)))
+cra_ = quelle_("Gaea's Cradle", "Legendary Land", "{T}: Add {G} for each creature you control.", "")
+mk_(g, 1, "Test Bär", "Creature — Bear", "{1}{R}", "", "bf", "2/2")
+ten_ = quelle_("Bloom Tender", "Creature — Elf Druid", "Vivid — {T}: For each color among permanents you control, add one mana of that color.", "{1}{G}")
+ck(M.ot_bot_mana(g, cra_) == [(3, "G")] and M.ot_bot_mana(g, ten_) == [(2, "RG")], "Gaea's Cradle zählt Kreaturen, Bloom Tender Farben", (M.ot_bot_mana(g, cra_), M.ot_bot_mana(g, ten_)))
+con_ = quelle_("Mana Confluence", "Land", "{T}, Pay 1 life: Add one mana of any color.", "")
+l_ = g["seats"][1]["life"]
+with M.OT_LOCK:
+    M.ot_ko_zahlen(g, 1, [pet_["id"], con_["id"]])
+ck(pet_["id"] in Z(g, "gy") and con_["tap"] and g["seats"][1]["life"] == l_ - 1, "Lotus Petal wird geopfert, Mana Confluence kostet 1 Leben")
+code, g = setup(["Island"] * 3)
+dia_ = mk_(g, 1, "Mox Diamond", "Artifact", "{0}", "If this artifact would enter, you may discard a land card instead.\n{T}: Add one mana of any color.", "hand")
+ck(M.ot_mox_wahl(g, 1, dia_) is None, "Mox Diamond ohne Land auf der Hand bleibt dort")
+lan_ = mk_(g, 1, "Island", "Basic Land — Island", "", "({T}: Add {U}.)", "hand")
+lan2_ = mk_(g, 1, "Island", "Basic Land — Island", "", "({T}: Add {U}.)", "hand")
+zug406(code, g)
+ck(dia_["id"] in Z(g, "bf") and any("Mox Diamond: Computer wirft Island ab" in l[2] for l in g["log"]), "Mox Diamond: ein Land wird abgeworfen", [l[2] for l in g["log"][-6:]])
+code, g = setup(["Island"] * 3)
+chr_ = mk_(g, 1, "Chrome Mox", "Artifact", "{0}", "Imprint — When this artifact enters, you may exile a nonartifact, nonland card from your hand.\n{T}: Add one mana of any of the exiled card's colors.", "hand")
+for n_ in ("Test Rot", "Test Rot2"):
+    mk_(g, 1, n_, "Creature — Bear", "{7}{R}", "", "hand", "2/2")
+zug406(code, g)
+ck(chr_["id"] in Z(g, "bf") and M.ot_bot_mana(g, chr_) == [(1, "R")], "Chrome Mox prägt eine rote Karte ein", [l[2] for l in g["log"][-6:]])
+
+
 # ---- Version 405: Force of Will ohne Hänger, Gegenzauber-Fähigkeiten, Gemstone Caverns, Kinnan, Mobilize
 def fow405(name, typ, mana, text, lands, mit=True):
     code, g = setup(list(lands))

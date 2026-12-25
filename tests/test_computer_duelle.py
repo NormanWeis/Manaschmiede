@@ -247,6 +247,31 @@ def mana_of(c):
     return out
 
 
+def mana_feld(c, bf, hand):
+    """Quellen, deren Menge vom Spielfeld abhängt (Version 406): Gaea's Cradle, Bloom Tender, Metalworker, Mana Confluence …"""
+    t, z = T(c).get("text", "") or "", [y for y in bf if not y.get("fd")]
+    m = re.search(r"{T}: Add {([WUBRGC])} for each (creature|artifact|enchantment) you control", t)
+    if m:
+        return [(sum(1 for y in z if m.group(2).capitalize() in (y.get("t") or "")), m.group(1))]
+    if "{T}: For each color among permanents you control, add one mana of that color" in t:
+        f = {x for y in z for x in "WUBRG" if x in (y.get("m") or "").split(" // ")[0]}
+        return [(len(f), "".join(sorted(f)))]
+    if "Reveal any number of artifact cards in your hand. Add {C}{C} for each" in t:
+        return [(2 * sum(1 for y in hand if "Artifact" in (y.get("t") or "")), "C")]
+    if "any type that a land you control could produce" in t:
+        return [(1, "WUBRGC")] if any("Land" in (y.get("t") or "") and y["n"] != c["n"] for y in z) else None
+    if c["n"] == "Gemstone Caverns" and STATE.get("glueck"):
+        return [(1, "WUBRG")]  # mit Glücksmarke
+    if c["n"] == "Chrome Mox":
+        return [(1, STATE["praeg"])] if STATE.get("praeg") else None
+    if "{T}, Pay 1 life: Add one mana of any color" in t:
+        return [(1, "WUBRG")]
+    if "{T}: Add one mana of any color among legendary creatures and planeswalkers you control" in t:
+        f = {x for y in z if "Legendary" in (y.get("t") or "") and re.search("Creature|Planeswalker", y["t"]) for x in "WUBRG" if x in (y.get("m") or "").split(" // ")[0]}
+        return [(1, "".join(sorted(f)))] if f else []
+    return None
+
+
 def enters_tapped(c):
     t = T(c).get("text", "")
     m = re.search(r"enters( the battlefield)? tapped", t)
@@ -651,6 +676,12 @@ def check_bot(before, after):
         if mse_:
             STATE.setdefault("escape", {})[mse_.group(1)] = on_turn
             continue
+        mpr_ = re.match(r"Chrome Mox: .+? legt (.+) ins Exil und kann damit", text)
+        if mpr_ and who == B:
+            tx([mpr_.group(1)])
+            STATE["praeg"] = "".join(x for x in "WUBRG" if x in (TX.get(mpr_.group(1), {}).get("mana") or "").split(" // ")[0])
+        if who == B and "mit den obersten sechs Karten gemischt und wieder auf die Bibliothek" in text:
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1  # Triumph of Saint Katherine: eine Karte kommt dazu
         mcy = re.match(re.escape(nm) + r": (.+) → Friedhof(?: \(bezahlt mit (.+)\))?\.$", text)
         if mcy and akw == "Cycling":  # Regel 702.29a
             tx([mcy.group(1)])
@@ -776,7 +807,11 @@ def check_bot(before, after):
             if pn.startswith("🗑 ") or (not cand and after["seats"][B].get("conceded")):
                 sources.append((extra_mana(1, {"id": "?", "n": pn, "t": "Artifact"}, before["seats"][B]["bf"] + after["seats"][B]["bf"]), "WUBRG"))  # Schatz (auch er zählt für Mana Reflection), oder: Computer schied danach aus, seine Karten verließen das Spiel
                 continue
-            ms = mana_of(c)
+            if any("beginnt die Partie mit Gemstone Caverns" in l_[2] for l_ in after["log"]):
+                STATE["glueck"] = True
+            ms = mana_feld(c, list({x["id"]: x for x in before["seats"][B]["bf"] + after["seats"][B]["bf"]}.values()), before["seats"][B].get("hand") or [])
+            if ms is None:
+                ms = mana_of(c)
             if not ms and alt_help and cand and (is_creature(c) if alt_help == "Convoke" else "Artifact" in (c.get("t") or "")):
                 sources.append((1, "C"))  # Regeln 702.51a, 702.126a: getappte Kreatur bzw. getapptes Artefakt zahlt {1}
                 continue
@@ -972,6 +1007,9 @@ def extra_mana(n, src, bf):
             n += 1
         elif "Whenever you tap a nonland permanent for mana, add one mana" in t and "Land" not in front(T(src), "type") + src.get("t", ""):  # Kinnan (Version 405)
             n += 1
+        ma_ = re.search(r"Whenever enchanted (?:land|Forest) is tapped for mana, its controller adds an additional ((?:[{][WUBRGC][}])+|one mana)", t)
+        if ma_ and c.get("att") and c["att"] == src.get("id"):  # Wild Growth, Utopia Sprawl
+            n += ma_.group(1).count("{") or 1
     return n
 
 

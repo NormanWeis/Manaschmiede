@@ -1,3 +1,30 @@
+^(.+?) kündigt eine Schleife an\. Wer sie aufhalten will, antwortet jetzt \(Regel 732\.2\)\.$	$1 announces a loop. Anyone who wants to stop it responds now (rule 732.2).
+^(.+?) kündigt eine Schleife an(.+?)\. Wer sie aufhalten will, antwortet jetzt \(Regel 732\.2\)\.$	$1 announces a loop$2. Anyone who wants to stop it responds now (rule 732.2).
+^(.+?) führt die Schleife vor\. Der Tisch kürzt sie ab \(Regel 732\.2\)\.$	$1 demonstrates the loop. The table shortcuts it (rule 732.2).
+^(.+?) hat jetzt beliebig viel Mana \((.+?)\); der Manapool zeigt 99\.$	$1 now has as much mana as they like ($2); the mana pool shows 99.
+^(.+?) legt so die ganze Bibliothek \((.+?) Karten\) in den Friedhof; (.+?) Karten gehen für Escape ins Exil\.$	$1 mills the whole library this way ($2 cards); $3 cards are exiled for escape.
+^(.+?) liegt nicht mehr auf dem Spielfeld, die Schleife findet nicht statt\.$	$1 is no longer on the battlefield, the loop does not happen.
+^(.+?) kann (.+?) nicht mehr wirken, die Combo endet hier\.$	$1 can no longer cast $2, the combo ends here.
+^(.+?): Hingabe an Blau (.+?), (.+?) hat (.+?) Karten in der Bibliothek\.$	$1: devotion to blue $2, $3 has $4 cards in the library.
+^(.+?): (.+?) legt eine Karte oben auf die Bibliothek und (.+?) darunter\.$	$1: $2 puts one card on top of the library and $3 on the bottom.
+^(.+?): (.+?) nennt eine Karte, die nicht im Deck ist, und legt (.+?) Karten der Bibliothek ins Exil\.$	$1: $2 names a card that is not in the deck and exiles $3 cards of the library.
+^(.+?): (.+?) nimmt keine Karte und legt (.+?) Karten der Bibliothek ins Exil\.$	$1: $2 takes no card and exiles $3 cards of the library.
+^Brain Freeze: (.+?) legt die ganze Bibliothek \((.+?) Karten\) in den Friedhof\.$	Brain Freeze: $1 mills the whole library ($2 cards).
+^Wheel of Fortune wird (.+?)-mal aufgelöst: Jeder wirft seine Hand ab und zieht jedes Mal sieben Karten\.$	Wheel of Fortune resolves $1 times: everyone discards their hand and draws seven cards each time.
+^(.+?): Die letzten (.+?) Karten der Bibliothek von (.+?) sind weg\.$	$1: the last $2 cards of $3's library are gone.
+^(.+?) zieht dabei (.+?) Karten\.$	$1 draws $2 cards along the way.
+^(.+?): (.+?) zieht (.+?) Karten und verliert (.+?) Leben, Leben (.+?)\.$	$1: $2 draws $3 cards and loses $4 life, life $5.
+^Magda, Brazen Outlaw: (.+?) opfert je fünf Schätze und bringt (.+?) Karten aus der Bibliothek ins Spiel: (.+?)\.$	Magda, Brazen Outlaw: $1 sacrifices five Treasures each and puts $2 cards from the library onto the battlefield: $3.
+^Kinnan, Bonder Prodigy: (.+?) bringt (.+?) Kreaturen aus der Bibliothek ins Spiel: (.+?)\.$	Kinnan, Bonder Prodigy: $1 puts $2 creatures from the library onto the battlefield: $3.
+^(.+?): (.+?) erzeugt (.+?) × Spielstein-Kopie von (.+?) mit Eile; sie verlassen am Zugende das Spiel \(Regel 707\.2\)\.$	$1: $2 creates $3 × token copy of $4 with haste; they leave the game at end of turn (rule 707.2).
+^(.+?): (.+?) Lebensverlust für (.+?), Leben (.+?)\.$	$1: $2 life loss for $3, life $4.
+^(.+?): (.+?) bekommt (.+?) \+1/\+1-Marken \(Amass\)\.$	$1: $2 gets $3 +1/+1 counters (amass).
+^Mana Confluence: (.+?) zahlt 1 Leben, Leben (.+?)\.$	Mana Confluence: $1 pays 1 life, life $2.
+^Mox Diamond: (.+?) wirft (.+?) ab\.$	Mox Diamond: $1 discards $2.
+^Mox Diamond: (.+?) wirft kein Land ab, Mox Diamond geht in den Friedhof\.$	Mox Diamond: $1 discards no land, Mox Diamond goes to the graveyard.
+^(.+?): (.+?) prägt keine Karte ein\.$	$1: $2 imprints no card.
+^(.+?): (.+?) legt (.+?) ins Exil und kann damit Mana dieser Farben erzeugen\.$	$1: $2 exiles $3 and can make mana of its colors.
+^(.+?): drei andere Karten aus dem Friedhof gehen für Escape ins Exil \(Regel 702\.138\)\.$	$1: three other cards from the graveyard are exiled for escape (rule 702.138).
 ^(.+?) beginnt die Partie mit Gemstone Caverns und einer Glücksmarke auf dem Spielfeld; (.+?) geht dafür ins Exil\.$	$1 begins the game with Gemstone Caverns and a luck counter on the battlefield; $2 is exiled for it.
 ^Version (.+?) · (.+?) · (.+?) KB$	Version $1 · $2 · $3 KB
 ^Alle Decks, Sammlungen und Benutzer auf den Stand vom (.+?) zurücksetzen\? Der jetzige Stand wird vorher gesichert\.$	Reset all decks, collections and users to the state of $1? The current state is saved first.
