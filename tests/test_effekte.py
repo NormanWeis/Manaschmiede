@@ -554,6 +554,96 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 423: Split Decision, The Horus Heresy, Commander Spock, T'Pring, Age of Ultron, Cyberdrive Awakener
+def tisch423(*karten):
+    code, g = setup(["Forest", "Island", "Swamp"])
+    cs = {}
+    with M.OT_LOCK:
+        g["seats"][1]["z"]["hand"], g["seats"][1]["z"]["cz"], g["prompts"] = [], [], []
+        for n, t, m, tx, z, pt, o in karten:
+            cs[n] = mk_(g, o, n, t, m, tx, z, pt)
+            cs[n]["etb"] = -5
+        g["phase"], g["active"] = "main1", 1
+        M.ot_ev_flush(g)
+    return code, g, cs
+
+
+SD_ = "Will of the council — Choose target instant or sorcery spell. Starting with you, each player votes for denial or duplication. If denial gets more votes, counter the spell. If duplication gets more votes or the vote is tied, copy the spell. You may choose new targets for the copy."
+for wahl_, soll_ in ((0, True), (1, False)):
+    code, g, c_ = tisch423(("Split Decision", "Instant", "{1}{U}", SD_, "hand", None, 0), ("Test Zug 423", "Sorcery", "{2}{U}", "Draw two cards.", "hand", None, 1))
+    with M.OT_LOCK:
+        for n_, o_ in (("Test Zug 423", 1), ("Split Decision", 0)):
+            y_ = c_[n_]
+            g["seats"][o_]["z"]["hand"].remove(y_["id"]) if y_["id"] in g["seats"][o_]["z"]["hand"] else None
+            g["seats"][o_]["z"].setdefault("st", []).append(y_["id"])
+            g.setdefault("stack", []).append(y_["id"])
+        M.ot_tfe(g, 0, c_["Split Decision"], "Ausl votum.")
+        p_ = next((p for p in g["prompts"] if p["state"] == "open" and p["to"] == 0), None)
+        ck(p_ and len(p_["opts"]) == 2, "Split Decision: der Mensch stimmt ab", p_ and p_["opts"])
+        if p_:
+            M.ot_ev_wahl(g, p_, wahl_)
+            p_["state"] = "done"
+        weg_ = c_["Test Zug 423"]["id"] not in g["stack"]
+        log_ = [x[2] for x in g["log"][-5:]]
+        ck(any("Ergebnis der Abstimmung" in x for x in log_), "Split Decision: Ergebnis steht im Protokoll", log_)
+        ck(not weg_ or wahl_ == 0, "Split Decision: neutralisiert nur bei Mehrheit für denial", log_)
+        ck(any("Kopie von Test Zug 423" in x or "neutralisiert Test Zug 423" in x for x in log_), "Split Decision: Wirkung ausgeführt", log_)
+code, g, c_ = tisch423(("The Horus Heresy", "Enchantment — Saga", "{3}{U}{B}{R}", "", "bf", None, 1), ("Test Bär 423", "Creature — Bear", "{1}{G}", "", "bf", "2/2", 0), ("Test Elch 423", "Creature — Elk", "{1}{G}", "", "bf", "3/3", 1))
+with M.OT_LOCK:
+    M.ot_tfe(g, 1, c_["The Horus Heresy"], "Reihum zerstören.")
+    p_ = next((p for p in g["prompts"] if p["state"] == "open" and p["to"] == 0), None)
+    ck(p_ and any("Test Elch 423" in x for x in p_["opts"]), "The Horus Heresy: der Mensch wählt per Knopf", p_ and p_["opts"])
+    if p_:
+        M.ot_ev_wahl(g, p_, next(i_ for i_, x in enumerate(p_["opts"]) if "Test Elch 423" in x))
+        p_["state"] = "done"
+    ck(c_["Test Elch 423"]["id"] in Z(g, "gy"), "The Horus Heresy: gewählte Kreatur zerstört", [x[2] for x in g["log"][-3:]])
+SP_ = "Whenever Commander Spock enters or attacks, reveal the top card of your library."
+for n_, t_, m_, soll_ in (("Test Wald 423", "Land", "", "bf"), ("Test Klein 423", "Artifact", "{2}", "bf"), ("Test Teuer 423", "Artifact", "{9}", "hand")):
+    code, g, c_ = tisch423(("Commander Spock", "Legendary Creature — Vulcan", "{2}{G}{W}{U}", SP_, "bf", "3/3", 1), (n_, t_, m_, "", "lib", None, 1))
+    with M.OT_LOCK:
+        z_ = g["seats"][1]["z"]
+        z_["lib"].remove(c_[n_]["id"]); z_["lib"].append(c_[n_]["id"])
+        M.ot_tfe(g, 1, c_["Commander Spock"], "Ausl spock.")
+        M.ot_ev_flush(g)
+        ck(c_[n_]["id"] in Z(g, soll_), f"Commander Spock: {n_} kommt nach {soll_}", [x[2] for x in g["log"][-3:]])
+code, g, c_ = tisch423(("T'Pring, Never Parted", "Legendary Creature — Vulcan", "{3}{G}{U}", "", "bf", "3/3", 1), ("Test Riese 423", "Creature — Giant", "{4}{G}", "", "bf", "6/6", 1), ("Test Maus 423", "Creature — Mouse", "{G}", "", "bf", "2/2", 0))
+with M.OT_LOCK:
+    h_ = len(Z(g, "hand"))
+    M.ot_tfe(g, 1, c_["T'Pring, Never Parted"], "Ausl tpring.")
+    M.ot_ev_flush(g)
+    ck(any("kämpft gegen Test Maus 423" in x[2] for x in g["log"]), "T'Pring: Kampf der stärksten Kreatur", [x[2] for x in g["log"][-4:]])
+    if c_["Test Maus 423"]["id"] in g["seats"][0]["z"]["bf"]:
+        M.ot_move(g, 0, c_["Test Maus 423"], "bf", "gy")
+        M.ot_ev_flush(g)
+    ck(len(Z(g, "hand")) == h_ + 1, "T'Pring: eine Karte für die gestorbene Kreatur", [x[2] for x in g["log"][-4:]])
+code, g, c_ = tisch423(("Cyberdrive Awakener", "Artifact Creature — Construct", "{5}{U}", "Flying\nWhen this creature enters, until end of turn, each noncreature artifact you control becomes an artifact creature with base power and toughness 4/4.", "bf", "4/4", 1))
+with M.OT_LOCK:
+    M.ot_tfe(g, 1, c_["Cyberdrive Awakener"], "Animate my artifacts 4.")
+    ck(any("kein Artefakt, das zur Kreatur" in x[2] for x in g["log"]), "Cyberdrive Awakener ohne Artefakte: Meldung", [x[2] for x in g["log"][-2:]])
+code, g, c_ = tisch423(("Plea for Power", "Sorcery", "{3}{U}", "Will of the council — Starting with you, each player votes for time or knowledge. If time gets more votes, take an extra turn after this one. If knowledge gets more votes or the vote is tied, draw three cards.", "gy", None, 0))
+with M.OT_LOCK:
+    g["active"] = 0
+    h_ = len(Z(g, "hand") if False else g["seats"][0]["z"]["hand"])
+    for k_ in range(5):
+        mk_(g, 0, f"Test Bib {k_}", "Sorcery", "{4}", "", "lib", None)
+    ck(M.ot_mw_frage(g, 0, c_["Plea for Power"], M.ot_front(M.ot_botx(g, ["Plea for Power"])["Plea for Power"]["text"])), "Plea for Power eines Menschen: Abstimmung startet")
+    p_ = next((p for p in g["prompts"] if p["state"] == "open" and p["to"] == 0), None)
+    ck(p_ and len(p_["opts"]) == 2, "Plea for Power: der Mensch stimmt selbst ab", p_)
+    if p_:
+        M.ot_ev_wahl(g, p_, 1)
+        p_["state"] = "done"
+    ck(len(g["seats"][0]["z"]["hand"]) == h_ + 3, "Plea for Power: drei Karten für den Menschen", [x[2] for x in g["log"][-4:]])
+code, g = setup(["Swamp"] * 26)
+with M.OT_LOCK:
+    g["seats"][1]["z"]["hand"], g["prompts"] = [], []
+    k_ = mk_(g, 1, "Test Titan 423", "Creature — Giant", "{24}", "", "hand", "9/9")
+    g["phase"], g["active"], g["tn"] = "main1", 1, g.get("tn", 0) + 2
+    M.ot_ev_flush(g)
+    g["seats"][1]["bot_land"] = g["tn"]
+    M.ot_bot_run(g, code)
+    ck(sum(1 for x in Z(g, "bf") if g["cards"][x]["tap"]) >= 24, "Ein Zauber für 24 Mana tappt auch 24 Länder", [x[2][:120] for x in g["log"][-3:]])
+
+
 # ---- Version 422: Food Chain, Silas Renn, Flame-Wreathed Phoenix, Lion's Eye Diamond
 def tisch422(laender, *karten):
     code, g = setup(laender)

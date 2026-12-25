@@ -1,3 +1,11 @@
+^(.+?) erhält eine Kopie von (.+?) und darf neue Ziele wählen \(Regel 707\.10\)\.$	$1 gets a copy of $2 and may choose new targets (rule 707.10).
+^(.+?): (.+?) ist unzerstörbar und bleibt\.$	$1: $2 is indestructible and stays.
+^(.+?): (.+?) zeigt (.+?) \(Manawert (.+?), (.+?) verschiedene Länder\)\.$	$1: $2 reveals $3 (mana value $4, $5 different lands).
+^(.+?): kein Kampf, der sich lohnt\.$	$1: no fight worth taking.
+^(.+?): kein Artefakt, das zur Kreatur werden könnte\.$	$1: no artifact that could become a creature.
+^(.+?): (.+?) wählt eine Kreatur, sie wird zerstört\.$	$1: $2 chooses a creature, it is destroyed.
+^der Zauber wird neutralisiert$	the spell is countered
+^der Zauber wird kopiert$	the spell is copied
 ^Food Chain: (.+?) hat jetzt beliebig viel Mana jeder Farbe, aber nur für Kreaturen\.$	Food Chain: $1 now has any amount of mana of every color, but only for creatures.
 ^Food Chain: (.+?) geht ins Exil und von dort in die Kommandozone\.$	Food Chain: $1 is exiled and goes to the command zone.
 ^(.+?): (.+?) darf (.+?) in diesem Zug aus dem Friedhof wirken\.$	$1: $2 may cast $3 from the graveyard this turn.
