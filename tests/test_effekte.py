@@ -554,6 +554,108 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 418: bezahlte Farben, Suchen als Ereignis, verzögertes Abwerfen, Einzelkarten
+code, g = setup(["Mountain", "Mountain", "Forest", "Forest", "Island"])
+with M.OT_LOCK:
+    s_ = g["seats"][1]
+    for x_ in s_["z"]["bf"]:
+        g["cards"][x_]["tap"] = True
+
+    def rein_(c_):
+        g["active"], g["phase"], c_["etb"] = 1, "main1", g["tn"]
+        g["prompts"], s_["z"]["hand"] = [], [c_["id"]]
+        for f_ in ("bot_todo", "bot_todoq", "bot_passed"):
+            s_.pop(f_, None)
+        for y_ in s_["z"]["bf"]:
+            g["cards"][y_]["tap"] = True
+        M.ot_move(g, 1, c_, "hand", "bf")
+        M.ot_ev_flush(g)
+        M.ot_bot_run(g, code)
+        M.ot_ev_flush(g)
+
+    ck(M.ot_farb_geht(["R", "R", "G", "G", "U"], "RRGG") and not M.ot_farb_geht(["R", "G", "G", "U"], "RR") and M.ot_farb_geht(["RG", "RG", "G"], "RRG"), "Bezahlte Farben: Zuordnung")
+    v_ = mk_(g, 1, "Vibrance", "Creature — Elemental Incarnation", "{3}{R/G}{R/G}", "When this creature enters, if {R}{R} was spent to cast it, this creature deals 3 damage to any target.\nWhen this creature enters, if {G}{G} was spent to cast it, search your library for a land card, reveal it, put it into your hand, then shuffle. You gain 2 life.", "hand", "4/4")
+    v_["farbq"] = ["R", "R", "G", "U", "U"]
+    M.ot_ev_flush(g)
+    a0_, b0_ = g["seats"][0]["life"], s_["life"]
+    rein_(v_)
+    ck(g["seats"][0]["life"] == a0_ - 3 and s_["life"] == b0_, "Vibrance: {R}{R} bezahlt, {G}{G} nicht", (g["seats"][0]["life"], s_["life"], [x[2] for x in g["log"][-4:]]))
+    n_ = mk_(g, 1, "Ob Nixilis, Captive Kingpin", "Legendary Creature — Demon", "{2}{B}{R}", "Flying, trample\nWhenever one or more opponents each lose exactly 1 life, put a +1/+1 counter on Ob Nixilis. Exile the top card of your library. Until your next end step, you may play that card.", "bf", "4/3")
+    M.ot_ev_flush(g)
+    x0_ = len(s_["z"]["ex"])
+    M.ot_lose(g["seats"][0], 1)
+    M.ot_ev_flush(g)
+    ck(n_["cnt"] == 1 and len(s_["z"]["ex"]) == x0_ + 1 and g["cards"][s_["z"]["ex"][-1]].get("imp"), "Ob Nixilis: genau 1 Leben", (n_["cnt"], [x[2] for x in g["log"][-3:]]))
+    M.ot_lose(g["seats"][0], 2)
+    M.ot_ev_flush(g)
+    ck(n_["cnt"] == 1, "Ob Nixilis: 2 Leben lösen nicht aus", n_["cnt"])
+    w_ = mk_(g, 1, "Wan Shi Tong, Librarian", "Legendary Creature — Bird Spirit", "{X}{U}{U}", "Flash\nFlying, vigilance\nWhenever an opponent searches their library, put a +1/+1 counter on Wan Shi Tong and draw a card.", "bf", "1/1")
+    M.ot_ev_flush(g)
+    h_ = len(s_["z"]["hand"])
+    M.ot_touch(g, f"{g['seats'][0]['name']} durchsucht die Bibliothek.", 0)
+    M.ot_touch(g, f"{g['seats'][0]['name']} durchsucht die Bibliothek.", 0)
+    M.ot_ev_flush(g)
+    ck(w_["cnt"] == 1 and len(s_["z"]["hand"]) == h_ + 1, "Wan Shi Tong: Gegner sucht, einmal je Suche", (w_["cnt"], len(s_["z"]["hand"]) - h_))
+code, g = setup(["Mountain", "Forest", "Island"])
+with M.OT_LOCK:
+    s_ = g["seats"][1]
+    k_ = mk_(g, 1, "Casey Jones, Vigilante", "Legendary Creature — Human Berserker", "{1}{R}{R}", "When Casey Jones enters, draw three cards. At the beginning of your next upkeep, discard three cards at random.", "hand", "3/2")
+    M.ot_ev_flush(g)
+    h_ = len(s_["z"]["hand"])
+    rein_(k_)
+    ck(any("Casey Jones" in x[2] and "zieht 3" in x[2] for x in g["log"]) and g["abspaeter"][0]["n"] == 3, "Casey Jones: drei ziehen, drei später abwerfen", (h_, len(s_["z"]["hand"]), g.get("abspaeter")))
+    h_ = len(s_["z"]["hand"])
+    g["tn"] = g["abspaeter"][0]["tn"]
+    M.ot_abspaeter(g, 1)
+    ck(len(s_["z"]["hand"]) == h_, "Casey Jones: noch nicht im selben Zug")
+    g["tn"] += 2
+    M.ot_abspaeter(g, 1)
+    ck(len(s_["z"]["hand"]) == h_ - 3 and not g["abspaeter"], "Casey Jones: Abwerfen im nächsten Versorgungssegment")
+code, g = setup(["Mountain", "Forest", "Island"])
+with M.OT_LOCK:
+    s_ = g["seats"][1]
+    sh_ = mk_(g, 1, "Clone Shell", "Artifact Creature — Shapeshifter", "{5}", "Imprint — When this creature enters, look at the top four cards of your library, exile one face down, then put the rest on the bottom of your library in any order.\nWhen this creature dies, turn the exiled card face up. If it's a creature card, put it onto the battlefield under your control.", "hand", "2/2")
+    for q_ in range(4):
+        mk_(g, 1, f"Test Oben {q_}", "Creature — Bear" if q_ == 1 else "Sorcery", "{4}{G}", "", "lib", "5/5" if q_ == 1 else None)
+    rein_(sh_)
+    ck(sh_.get("schale") and g["cards"][sh_["schale"]]["n"] == "Test Oben 1" and g["cards"][sh_["schale"]]["fd"], "Clone Shell: Kreatur verdeckt im Exil", (sh_.get("schale"), [x[2] for x in g["log"][-3:]]))
+    M.ot_move(g, 1, sh_, "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(any(g["cards"][x]["n"] == "Test Oben 1" and not g["cards"][x]["fd"] for x in s_["z"]["bf"]), "Clone Shell: Kreatur kommt beim Tod ins Spiel", [x[2] for x in g["log"][-3:]])
+code, g = setup(["Mountain", "Forest", "Island"])
+with M.OT_LOCK:
+    s_ = g["seats"][1]
+    a_ = mk_(g, 1, "Test Aura 418", "Enchantment — Aura", "{2}{W}", "Enchant creature\nEnchanted creature gets +3/+3.", "lib", None)
+    am_ = mk_(g, 1, "Auratouched Mage", "Creature — Human Wizard", "{5}{W}", "When this creature enters, search your library for an Aura card that could enchant it. If this creature is still on the battlefield, put that Aura card onto the battlefield attached to it. Otherwise, reveal the Aura card and put it into your hand. Then shuffle.", "hand", "3/3")
+    rein_(am_)
+    ck(a_["id"] in s_["z"]["bf"] and a_.get("att") == am_["id"] and M.ot_bot_pt(g, am_) == (6, 6), "Auratouched Mage holt eine Aura", (a_.get("att"), M.ot_bot_pt(g, am_), [x[2] for x in g["log"][-3:]]))
+code, g = setup(["Mountain", "Forest", "Island"])
+with M.OT_LOCK:
+    s_ = g["seats"][1]
+    mk_(g, 1, "Divine Visitation", "Enchantment", "{3}{W}{W}", "If one or more creature tokens would be created under your control, that many 4/4 white Angel creature tokens with flying and vigilance are created instead.", "bf", None)
+    M.ot_tfe(g, 1, am_, "Create two 1/1 white Soldier creature tokens.")
+    M.ot_ev_flush(g)
+    e_ = [g["cards"][x] for x in s_["z"]["bf"] if g["cards"][x]["n"] == "Angel 4/4"]
+    ck(len(e_) == 2 and M.ot_bot_pt(g, e_[0]) == (4, 4) and M.ot_bot_has(g, e_[0], "Flying"), "Divine Visitation: Engel statt Soldaten", (len(e_), [x[2] for x in g["log"][-3:]]))
+    ph_ = mk_(g, 1, "Phial of Galadriel", "Legendary Artifact", "{3}", "If you would draw a card while you have no cards in hand, draw two cards instead.\nIf you would gain life while you have 5 or less life, you gain twice that much life instead.\n{T}: Add one mana of any color.", "bf", None)
+    s_["z"]["hand"].clear()
+    ck(M.ot_draw(g, 1, 1) == 2 and M.ot_draw(g, 1, 1) == 1, "Phial of Galadriel: zwei Karten ohne Handkarten")
+    s_["life"] = 4
+    M.ot_tfe(g, 1, ph_, "You gain 3 life.")
+    ck(s_["life"] == 10, "Phial of Galadriel: doppelter Lebensgewinn", s_["life"])
+    mk_(g, 1, "Gisela, Blade of Goldnight", "Legendary Creature — Angel", "{4}{R}{W}{W}", "Flying, first strike\nIf a source would deal damage to an opponent or a permanent an opponent controls, that source deals double that damage to that player or permanent instead.\nIf a source would deal damage to you or a permanent you control, prevent half that damage, rounded up.", "bf", "5/5")
+    q_ = mk_(g, 0, "Test Quelle 418", "Creature — Bear", "{1}{G}", "", "bf", "5/5")
+    ck(M.ot_ers_schaden(g, q_, 5, 1) == 2, "Gisela: halber Schaden, aufgerundet verhindert", M.ot_ers_schaden(g, q_, 5, 1))
+    bz_ = mk_(g, 0, "Test Zauber 418", "Creature — Bear", "{1}{G}", "", "hand", "5/5")
+    M.ot_move(g, 0, bz_, "hand", "st")
+    M.ot_tfe(g, 1, ph_, "Ausl unterschieben.")
+    ck(g["seats"][0]["z"]["lib"][-1] == bz_["id"] and bz_["id"] not in g["stack"], "Subtlety: Zauber vom Stapel auf die Bibliothek")
+    g["seats"][0]["z"]["hand"].clear()
+    hk_ = mk_(g, 0, "Test Handkarte 418", "Sorcery", "{4}{B}", "", "hand", None)
+    M.ot_tfe(g, 1, ph_, "Ausl handraub.")
+    ck(hk_["id"] in g["seats"][0]["z"]["gy"], "Deceit: Gegner wirft die gewählte Karte ab")
+
+
 # ---- Version 417: Karten, die als Kopie ins Spiel kommen
 code, g = setup(["Island", "Island", "Island", "Island", "Island", "Island"])
 KL = "You may have this creature enter as a copy of any creature on the battlefield"

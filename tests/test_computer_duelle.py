@@ -589,7 +589,7 @@ def check_bot(before, after):
         mje = re.match(r".+: jeder Spieler legt die obersten (\d+) Karten seiner Bibliothek ins Exil \(\d+ Karten\)\.$", text)
         if mje and on_turn == nm:  # Jeleva (Version 252): auch der Computer legt N Karten ins Exil
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + min(int(mje.group(1)), STATE.get("bot_lib") or int(mje.group(1)))
-        if re.match(r".+: " + re.escape(nm) + r" sieht die obersten \d+ Karten von .+ an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\)", text):
+        if re.match(r".+: " + re.escape(nm) + r" sieht die obersten \d+ Karten von .+ an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\)|.+: " + re.escape(nm) + r" legt die gesuchte Karte ins Exil und darf sie von dort spielen", text):
             STATE["imp_any"] = STATE.get("imp_any", 0) + 1  # Siphon Insight: verdeckte fremde Karte, beliebig später spielbar
         mla = re.match(r".+: " + re.escape(nm) + r" darf (.+) aus dem Exil (?:spielen|wirken)(?: \(|\.|, bis )", text)
         if mla:  # Laelia und andere Auslöser (Version 348): Karte aus dem Exil spielbar

@@ -1,3 +1,15 @@
+^(.+?): (.+?) wirft zufällig ab: (.+?)\.$	$1: $2 discards at random: $3.
+^(.+?): (.+?) geht vom Stapel oben auf die Bibliothek von (.+?)\.$	$1: $2 goes from the stack to the top of $3's library.
+^(.+?): (.+?) sucht (.+?) und legt die Aura an (.+?) an\.$	$1: $2 searches for $3 and attaches the Aura to $4.
+^(.+?): (.+?) sucht (.+?) und nimmt die Aura auf die Hand\.$	$1: $2 searches for $3 and puts the Aura into hand.
+^(.+?): (.+?) sucht eine Aura und findet keine passende\.$	$1: $2 searches for an Aura and finds none that fits.
+^(.+?): (.+?) legt die gesuchte Karte ins Exil und darf sie von dort spielen\.$	$1: $2 exiles the card found and may play it from there.
+^(.+?): (.+?) wird aufgedeckt und kommt ins Spiel\.$	$1: $2 is turned face up and enters the battlefield.
+^(.+?): (.+?) wird aufgedeckt und bleibt im Exil\.$	$1: $2 is turned face up and stays in exile.
+^(.+?): (.+?) legt eine der obersten vier Karten verdeckt ins Exil, den Rest unter die Bibliothek\.$	$1: $2 exiles one of the top four cards face down and puts the rest on the bottom of the library.
+^Divine Visitation: (.+?) erhält stattdessen (.+?) × Engel 4/4 mit Fliegen und Wachsamkeit \(Regel 614\)\.$	Divine Visitation: $1 gets $2 × 4/4 Angel with flying and vigilance instead (rule 614).
+^(.+?): (.+?) deckt die Hand auf, sie enthält nur Länder\.$	$1: $2 reveals their hand; it holds only lands.
+^(.+?): (.+?) deckt die Hand auf und wirft (.+?) ab\.$	$1: $2 reveals their hand and discards $3.
 ^Kopie von (.+?) \((.+?)\)$	Copy of $1 ($2)
 ^Nicht kopieren$	Do not copy
 ^(.+?): Diese Karte lässt sich nicht mehr kopieren\.$	$1: This card can no longer be copied.
