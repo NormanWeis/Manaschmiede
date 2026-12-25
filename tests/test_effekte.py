@@ -554,6 +554,28 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 414: Spirit Guide gibt Mana aus der Hand
+code, g = setup(["Forest", "Forest"])
+SG_ = "Exile this card from your hand: Add {G}."
+with M.OT_LOCK:
+    g["active"], g["phase"] = 1, "main1"
+    for x_ in list(Z(g, "hand")):
+        g["seats"][1]["z"]["hand"].remove(x_)
+    for x_ in list(Z(g, "bf")):
+        g["cards"][x_]["tap"] = not ("Forest" in g["cards"][x_]["n"])
+    for _ in range(3):
+        mk_(g, 1, "Forest", "Basic Land — Forest", "", "{T}: Add {G}.", "bf", None)
+    n_ = sum(1 for x_ in Z(g, "bf") if "Forest" in g["cards"][x_]["n"])
+    s_ = mk_(g, 1, "Test Guide 414", "Creature — Ape Spirit", "{9}{G}", SG_, "hand", "2/2")
+    ck(M.ot_bot_guide(g, 1, [0]) is None, "Ohne passende Karte bleibt der Guide auf der Hand")
+    d_ = mk_(g, 1, "Test Riese 414", "Creature — Giant", "{%d}{G}" % n_, "", "hand", "5/5")
+    r_ = M.ot_bot_guide(g, 1, [0])
+    ck(bool(r_) and r_[1] == {"kind": "guide", "id": s_["id"]} and not any(g["cards"][x_].get("botspell") for x_ in Z(g, "hand")), "Der Guide hilft beim Bezahlen", (r_, n_, g["turn"]))
+    f_ = M.ot_guide_tun(g, 1, {"id": s_["id"]})
+    ck(f_ is None and s_["id"] in Z(g, "ex") and g["seats"][1]["pool"].get("G") == 1, "Exil und ein grünes Mana im Pool", (f_, g["seats"][1]["pool"]))
+    ck(M.ot_bot_pay(g, 1, d_["m"], 0, skip=d_["id"], pool=True) is not None, "Damit ist die Karte bezahlbar")
+
+
 # ---- Version 413: Kostensenkung bis zum nächsten Zug, Manakreaturen, Combos ohne Orakel
 code, g = setup(["Forest", "Island"])
 r_ = mk_(g, 1, "Test Ral 413", "Legendary Planeswalker — Ral", "{2}", "x", "bf", None)

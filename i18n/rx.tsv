@@ -1,3 +1,4 @@
+^(.+?) schickt (.+?) aus der Hand ins Exil und erhält (.+?)\.$	$1 exiles $2 from hand and gets $3.
 ^(.+?): Spontanzauber und Hexereien von (.+?) kosten bis zum nächsten eigenen Zug (.+?) weniger\.$	$1: Instants and sorceries of $2 cost $3 less until their next turn.
 ^(.+?): Artefaktzauber von (.+?) kosten bis zum nächsten eigenen Zug (.+?) weniger\.$	$1: Artifact spells of $2 cost $3 less until their next turn.
 ^(.+?): Kreaturenzauber von (.+?) kosten bis zum nächsten eigenen Zug (.+?) weniger\.$	$1: Creature spells of $2 cost $3 less until their next turn.
