@@ -554,6 +554,45 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 416: weitere Combos aus Turnierdecks
+code, g = setup(["Swamp", "Swamp", "Swamp", "Island", "Forest"])
+K416 = lambda k: next(e for e in M.OT_COMBOS if e["k"] == k)
+L416 = lambda: M.ot_ko_lage(g, 1)
+with M.OT_LOCK:
+    s_ = g["seats"][1]
+    sv_ = mk_(g, 1, "Time Sieve", "Artifact", "{U}{B}", "{T}, Sacrifice five artifacts: Take an extra turn after this one.", "bf", None)
+    ck(not K416("sieb")["bed"](g, 1, L416()), "Time Sieve: ohne fünf Artefakt-Spielsteine nichts")
+    for k_ in range(6):
+        t_ = mk_(g, 1, "Clue" if k_ < 3 else "Treasure", "Token Artifact — " + ("Clue" if k_ < 3 else "Treasure"), "", "", "bf", None)
+        t_["tok"] = True
+    ck(K416("sieb")["bed"](g, 1, L416()), "Time Sieve: fünf Spielsteine reichen")
+    M.ot_ko_e_zug(g, 1, sv_, K416("sieb"), L416())
+    ck(g.get("xturns") == [1] and sv_["tap"] and sum(1 for x in Z(g, "bf") if g["cards"][x]["tok"]) == 1, "Time Sieve: fünf geopfert, Zusatzzug", (g.get("xturns"), len(Z(g, "bf"))))
+    ck(any(g["cards"][x]["n"] == "Treasure" for x in Z(g, "bf") if g["cards"][x]["tok"]), "Time Sieve: Hinweise gehen vor Schätzen")
+    g["xturns"] = []
+    a_, b_ = mk_(g, 1, "Hullbreaker Horror", "Creature — Kraken Horror", "{5}{U}{U}", "", "bf", "7/8"), mk_(g, 1, "Sol Ring", "Artifact", "{1}", "{T}: Add {C}{C}.", "bf", None)
+    ck(M.ot_ko_steine(g, L416())[0] <= 0, "Hullbreaker Horror: Sol Ring allein reicht nicht", M.ot_ko_steine(g, L416()))
+    c_ = mk_(g, 1, "Ornithopter", "Artifact Creature — Thopter", "{0}", "Flying", "hand", "0/2")
+    ck(M.ot_ko_steine(g, L416())[0] == 1, "Hullbreaker Horror: Sol Ring und eine Karte für {0}", M.ot_ko_steine(g, L416()))
+    c_["m"] = "{U}"
+    ck(M.ot_ko_steine(g, L416())[0] <= 0, "Hullbreaker Horror: farbige Kosten zählen nicht")
+    for k_ in range(2):
+        mk_(g, 1, "Staff of Domination", "Artifact", "{3}", "{1}: Untap this artifact.", "bf", None)
+    ck(not K416("clock")["bed"](g, 1, L416()), "Clock of Omens: ohne Manastein nicht")
+    v_ = mk_(g, 1, "Mana Vault", "Artifact", "{1}", "{T}: Add {C}{C}{C}.", "bf", None)
+    ck(bool(K416("clock")["bed"](g, 1, L416())), "Clock of Omens: zwei Staffs und ein Manastein")
+    ck(M.ot_ko_burden(55) == 10 and M.ot_ko_burden(1) == 1, "The One Ring: Runden für 55 Karten")
+    n0_ = len(Z(g, "hand"))
+    o_ = mk_(g, 1, "Thassa's Oracle", "Creature — Merfolk Wizard", "{U}{U}", "", "hand", "1/3")
+    M.ot_ko_abwurf(g, 1, 50, "Test")
+    ck(Z(g, "hand") == [o_["id"]], "Abwurf einer Schleife behält Thassa's Oracle", [g["cards"][x]["n"] for x in Z(g, "hand")])
+    l_ = s_["life"]
+    M.ot_ko_e_leben(g, 1, o_, {"von": "Zuran Orb"}, {})
+    ck(s_["life"] == l_ + 1000, "Zuran Orb und Badgermole Cub: beliebig viel Leben")
+    e_ = K416("song-bonus")
+    ck(e_["mana"] == "{3}{R}", "Bonus Round, Seething Song und Reiterate: richtige Startkosten")
+
+
 # ---- Version 415: weitere Ersatzeffekte für Schaden
 code, g = setup(["Forest"])
 with M.OT_LOCK:
