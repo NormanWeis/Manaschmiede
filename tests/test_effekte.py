@@ -554,6 +554,31 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 421: Faerie Mastermind und Smothering Tithe: die abgekürzte Schleife löst nicht noch einmal aus
+code, g = setup(["Island", "Island", "Island"])
+with M.OT_LOCK:
+    f_ = mk_(g, 1, "Faerie Mastermind", "Creature — Faerie Rogue", "{1}{U}", "Flash\nFlying\nWhenever an opponent draws their second card each turn, you draw a card.\n{3}{U}: Each player draws a card.", "bf", "2/1")
+    mk_(g, 1, "Smothering Tithe", "Enchantment", "{3}{W}", "Whenever an opponent draws a card, that player may pay {2}. If the player doesn't, you create a Treasure token.", "bf", None)
+    mk_(g, 1, "Thassa's Oracle", "Creature — Merfolk Wizard", "{U}{U}", "", "hand", "1/3")
+    while len(Z(g, "lib")) > 20:
+        g["seats"][1]["z"]["ex"].append(g["seats"][1]["z"]["lib"].pop())
+    while len(g["seats"][0]["z"]["lib"]) < 25:
+        mk_(g, 0, "Test Bib 421", "Sorcery", "{4}", "", "lib", None)
+    g["active"], g["phase"], g["prompts"] = 1, "main1", []
+    M.ot_ev_flush(g)
+    n_, m_, tok_ = len(Z(g, "lib")), len(g["seats"][0]["z"]["lib"]), sum(1 for x in Z(g, "bf") if g["cards"][x]["tok"])
+    e_ = next(e for e in M.OT_COMBOS if e["k"] == "mastermind")
+    M.ot_ko_e_allezieh(g, 1, f_, e_, M.ot_ko_lage(g, 1))
+    M.ot_ev_flush(g)
+    ck(not g["seats"][1].get("drew_empty") and not Z(g, "lib"), "Faerie Mastermind: der Computer zieht nicht aus der leeren Bibliothek")
+    ck(not [p for p in g["prompts"] if p["state"] == "open"] and sum(1 for x in Z(g, "bf") if g["cards"][x]["tok"]) == tok_, "Smothering Tithe: keine Fragen nach der abgekürzten Schleife", len(g["prompts"]))
+    ck(len(g["seats"][0]["z"]["lib"]) == m_ - n_ and not g["seats"][0].get("drew_empty"), "Gegner zieht mit und hat noch Karten", len(g["seats"][0]["z"]["lib"]))
+    ck(not g.get("_drawfx"), "Ziehauslöser danach wieder an")
+    ck(M.ot_ko_zieh_alle(g, 1, {"Thassa's Oracle": {"hand": [1]}}) , "Schleife erlaubt ohne Ziehstrafe")
+    mk_(g, 0, "Orcish Bowmasters", "Creature — Orc Archer", "{1}{B}", "", "bf", "1/1")
+    ck(not M.ot_ko_zieh_alle(g, 1, {"Thassa's Oracle": {"hand": [1]}}), "Keine Ziehschleife gegen Orcish Bowmasters")
+
+
 # ---- Version 420: Tribut, Mutalith Vortex Beast, Glint-Horn Buccaneer, Methods of the Mighty
 def rein420(g, code, c):
     """Kreatur des Computers aus der Hand ins Spiel bringen und ihren Auslöser verrechnen lassen."""

@@ -1,3 +1,4 @@
+^(.+?) muss weiterziehen, aber die Bibliothek ist leer \(Regel 704\.5b\)\.$	$1 must keep drawing, but the library is empty (rule 704.5b).
 ^(.+?): Tribut bezahlt, (.+?) \+1/\+1-Marke \(Regel 702\.104\)\.$	$1: Tribute paid, $2 +1/+1 counter (rule 702.104).
 ^(.+?): Tribut bezahlt, (.+?) \+1/\+1-Marken \(Regel 702\.104\)\.$	$1: Tribute paid, $2 +1/+1 counters (rule 702.104).
 ^Tribut zahlen: (.+?) \+1/\+1-Marke$	Pay tribute: $1 +1/+1 counter
