@@ -260,6 +260,11 @@ def mana_feld(c, bf, hand):
         return [(2 * sum(1 for y in hand if "Artifact" in (y.get("t") or "")), "C")]
     if "any type that a land you control could produce" in t:
         return [(1, "WUBRGC")] if any("Land" in (y.get("t") or "") and y["n"] != c["n"] for y in z) else None
+    if "Creature" in (c.get("t") or "") and "{T}: Add" not in t:
+        for y in z:  # Cryptolith Rite, Enduring Vitality (Version 408)
+            mk_ = re.search(r'(?m)^Creatures you control have "[{]T[}]: Add (one mana of any color|[{]G[}])[.]"', T(y).get("text", "") or "")
+            if mk_:
+                return [(1, "G" if "G" in mk_.group(1) else "WUBRG")]
     if c["n"] == "Urza's Saga":
         return [(1, "C")]
     if c["n"] == "Gemstone Caverns" and STATE.get("glueck"):
@@ -846,6 +851,10 @@ def check_bot(before, after):
             if x_["id"] not in red_src and any((l[2].startswith(f"{x_['n']} von {nm} wird aufgelöst")
                                                 or (": " in l[2] and x_["n"] in l[2].split(": ", 1)[1])) and l[0] < ver for l in new_log):  # auch aus Friedhof/Bibliothek geholt (Boneyard Parley, Version 200)
                 red_src[x_["id"]] = x_
+        for l in new_log:  # im selben Schritt verwandelt (Ral, Monsoon Mage, Version 408): der Rabatt der Vorderseite galt noch
+            mv_ = re.match(r"([^:]+) // [^:]+ von " + re.escape(nm) + r" wird aufgelöst", l[2])
+            if mv_ and l[0] < ver and any(f": {mv_.group(1)} verwandelt sich in " in q[2] and q[0] > ver for q in new_log):
+                red_src["verwandelt"] = {"n": l[2].split(" von " + nm)[0], "fd": False}
         for a in red_src.values():
             if a["fd"] or a["n"] == name:
                 continue
@@ -1108,7 +1117,11 @@ def check_turn_start(v):
     B = GAME["bot"]
     s = v["seats"][B]
     late = 0  # seit Zugende gezogene Karten (Auslöser in fremden Zügen, Version 318)
+    zur = 0  # im eigenen Zug aus dem Friedhof zurück in die Bibliothek gelegt (Barkform Harvester, Version 408)
     for l in v["log"]:
+        if ": " + s["name"] + " ist am Zug." in l[2]:
+            zur = 0
+        zur += bool(re.search(r": " + re.escape(s["name"]) + r" holt .+ aus dem Friedhof unter die Bibliothek", l[2]))
         if re.match(re.escape(s["name"]) + r" beendet den Zug\.", l[2]):
             late = 0
         md_ = re.search(r": " + re.escape(s["name"]) + r" zieht (\d+) Karte", l[2])
@@ -1116,7 +1129,7 @@ def check_turn_start(v):
     if s["n"]["hand"] - late > 7 and not s.get("nomax"):  # „no maximum hand size“ (Praetor's Counsel)
         note("regel", f"{s['name']} beendet den Zug mit {s['n']['hand']} Handkarten (Limit 7).")
     lib, extra = STATE.get("bot_lib"), STATE.pop("bot_extra", 0)
-    s = dict(s, n=dict(s["n"], lib=s["n"]["lib"] + late))
+    s = dict(s, n=dict(s["n"], lib=s["n"]["lib"] + late - zur))
     if lib is not None and lib - s["n"]["lib"] != 1 + extra and lib > 0 and not (v.get("status") == "done" and lib - s["n"]["lib"] == extra):  # Partie schon in der Versorgungsphase entschieden
         note("regel" if lib - s["n"]["lib"] == 0 else "hinweis",
              f"{s['name']} hat in seinem Zug {lib - s['n']['lib']} Karten aus der Bibliothek genommen (erwartet {1 + extra}).")

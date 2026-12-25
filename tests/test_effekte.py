@@ -554,6 +554,94 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 408: Tutoren für Combos, weitere Combos, Kreaturen als Manaquelle
+def zug408(code, g, n=30):
+    M.ot_bot_run(g, code)
+    for _ in range(n):
+        p = next((p for p in g["prompts"] if p["state"] == "open" and (p["kind"] == "react" and p["from"] == 1 and not p["answers"].get("0") or p.get("to") == 0)), None)
+        if not p or g["status"] != "play" or g["active"] != 1:
+            break
+        act(code, "reply", pid=p["id"], r="pass") if p["kind"] == "react" else act(code, "answer", pid=p["id"])
+    return [l[2] for l in g["log"]]
+
+
+def tut408(name, typ, mana, text, laender=("Swamp", "Island", "Plains", "Swamp")):
+    code, g = setup(list(laender))
+    g["active"], g["phase"], g["seats"][1]["bot_atk"] = 1, "main1", None
+    mk_(g, 1, "Thassa's Oracle", "Creature — Merfolk Wizard", "{U}{U}", "", "hand", "1/3")
+    ziel_ = mk_(g, 1, "Demonic Consultation", "Instant", "{B}", "Choose a card name.", "lib")
+    c = mk_(g, 1, name, typ, mana, text, "hand")
+    return code, g, ziel_, c
+
+
+OBEN_ = "Search your library for a card, then shuffle and put that card on top. You lose 2 life."
+code, g, ziel_, tut_ = tut408("Vampiric Tutor", "Instant", "{B}", OBEN_)
+l_ = g["seats"][1]["life"]
+with M.OT_LOCK:
+    ck(M.ot_bot_fx_ok(g, 1, tut_, OBEN_), "Vampiric Tutor wird verstanden")
+    M.ot_bot_effect(g, 1, tut_, OBEN_)
+    ck(Z(g, "lib")[-1] == ziel_["id"] and g["seats"][1]["life"] == l_ - 2, "Vampiric Tutor legt das fehlende Combo-Teil oben auf", [x[2] for x in g["log"][-3:]])
+    ck(not M.ot_bot_fx_ok(g, 1, tut_, OBEN_), "Kein zweiter solcher Tutor im selben Zug")
+    ck(not any("Consultation" in x[2] for x in g["log"][-3:]), "Verdeckt gesucht: der Name steht nicht im Protokoll")
+code, g, ziel_, tut_ = tut408("Mystical Tutor", "Instant", "{U}", "Search your library for an instant or sorcery card, reveal it, then shuffle and put that card on top.")
+with M.OT_LOCK:
+    M.ot_bot_effect(g, 1, tut_, "Search your library for an instant or sorcery card, reveal it, then shuffle and put that card on top.")
+ck(Z(g, "lib")[-1] == ziel_["id"] and any("Demonic Consultation" in x[2] for x in g["log"][-3:]), "Mystical Tutor zeigt die Karte vor", [x[2] for x in g["log"][-3:]])
+
+WT_ = "This artifact enters with three wish counters on it.\n{1}, {T}, Remove a wish counter from this artifact: Search your library for a card, put it into your hand, then shuffle. An opponent gains control of this artifact. Activate only during your turn."
+for mit_ in (True, False):
+    code, g, ziel_, w_ = tut408("Wishclaw Talisman", "Artifact", "{1}{B}", WT_)
+    with M.OT_LOCK:
+        if not mit_:
+            for x_ in [x_ for x_ in Z(g, "lib") if g["cards"][x_]["n"] in ("Demonic Consultation", "Tainted Pact")]:
+                Z(g, "lib").remove(x_)
+        M.ot_move(g, 1, w_, "hand", "bf")
+        w_["etb"] = g["tn"] - 1
+        w_.setdefault("nc", {})["wish"] = 3
+        r_ = M.ot_akt_plan(g, 1, w_, "bf")
+        ck((r_ is not None) == mit_, f"Wishclaw Talisman {'holt' if mit_ else 'wartet auf'} das Combo-Teil", (r_, M.ot_akt_zeilen(g, w_)))
+        if mit_:
+            M.ot_ev_run(g, 1, w_, "Sonder wishclaw.", {"player": 0, "self": w_, "it": w_})
+            ck(ziel_["id"] in Z(g, "hand") and w_["id"] in H(g, "bf") and w_["o"] == 0, "Wishclaw Talisman geht danach an den Gegner", ([g["cards"][x]["n"] for x in Z(g, "hand")], w_))
+
+code, g = setup(["Forest"])
+with M.OT_LOCK:
+    mk_(g, 1, "Cryptolith Rite", "Enchantment", "{1}{G}", 'Creatures you control have "{T}: Add one mana of any color."', "bf")
+    kl_ = mk_(g, 1, "Test Klein", "Creature — Elf", "{G}", "", "bf", "1/1")
+    gr_ = mk_(g, 1, "Test Groß", "Creature — Elf", "{4}{G}", "", "bf", "5/5")
+    g["active"], g["phase"], g["seats"][1]["bot_atk"] = 1, "main1", None
+    ck(M.ot_bot_mana(g, kl_) == [(1, "WUBRG")] and M.ot_bot_mana(g, gr_) == [], "Cryptolith Rite: vor dem Angriff geben nur schwache Kreaturen Mana", (M.ot_bot_mana(g, kl_), M.ot_bot_mana(g, gr_)))
+    g["phase"] = "main2"; g["seats"][1]["bot_atk"] = g["tn"]
+    ck(M.ot_bot_mana(g, gr_) == [(1, "WUBRG")], "… danach alle")
+
+
+def combo408(hand, bf, laender, lib=60, leben=None):
+    code, g = setup(list(laender))
+    for x in list(Z(g, "lib")):
+        Z(g, "lib").remove(x)
+    for i_ in range(lib):
+        mk_(g, 1, f"Test Bib {i_}", "Creature — Bear", "{7}{G}{G}", "", "lib", "2/2")
+    for zn_, l_ in (("hand", hand), ("bf", bf), ):
+        for n_, t_, m_, x_, p_ in l_:
+            c_ = mk_(g, 1, n_, t_, m_, x_, zn_, p_)
+            c_["etb"] = g["tn"] - 2
+    return zug408(code, g, 40), g
+
+
+BALL_ = ("Walking Ballista", "Artifact Creature — Construct", "{X}{X}", "This creature enters with X +1/+1 counters on it.\nRemove a +1/+1 counter from this creature: It deals 1 damage to any target.", "0/0")
+log_, g = combo408([BALL_], [("Food Chain", "Enchantment", "{2}{G}", "", ""), ("Squee, the Immortal", "Legendary Creature — Goblin", "{1}{R}{R}", "You may cast this card from your graveyard or from exile.", "3/2")], ["Mountain"] * 3)
+ck(g["status"] == "done" and g.get("winner") == 1, "Food Chain, Squee und Walking Ballista gewinnen", log_[-8:])
+log_, g = combo408([], [("Bolas's Citadel", "Legendary Artifact", "{3}{B}{B}{B}", "", ""), ("Sensei's Divining Top", "Artifact", "{1}", "", ""), ("Aetherflux Reservoir", "Artifact", "{4}", "", "")], ["Swamp"] * 3)
+ck(g["status"] == "done" and g.get("winner") == 1, "Bolas's Citadel, Sensei's Divining Top und Aetherflux Reservoir gewinnen", log_[-8:])
+ISO_ = [("Isochron Scepter", "Artifact", "{2}", "Imprint — When this artifact enters, you may exile an instant card with mana value 2 or less from your hand.\n{2}, {T}: You may copy the exiled card. If you do, you may cast the copy without paying its mana cost.", ""),
+        ("Dramatic Reversal", "Instant", "{1}{U}", "Untap all nonland permanents you control.", ""), BALL_]
+log_, g = combo408(ISO_, [("Sol Ring", "Artifact", "{1}", "{T}: Add {C}{C}.", ""), ("Mind Stone", "Artifact", "{2}", "{T}: Add {C}.", "")], ["Island"] * 4)
+ck(g["status"] == "done" and g.get("winner") == 1, "Isochron Scepter mit Dramatic Reversal und Walking Ballista gewinnt", log_[-12:])
+VIL_ = [("Vilis, Broker of Blood", "Legendary Creature — Demon", "{5}{B}{B}{B}", "Flying", "8/8"), ("Sheoldred, the Apocalypse", "Legendary Creature — Phyrexian Praetor", "{2}{B}{B}", "Deathtouch", "4/5"), ("Blood Celebrant", "Creature — Human Cleric", "{B}", "", "1/1")]
+log_, g = combo408([("Thassa's Oracle", "Creature — Merfolk Wizard", "{U}{U}", "When this creature enters, look at the top X cards of your library, where X is your devotion to blue. Put up to one of them on top of your library and the rest on the bottom of your library in a random order. If X is greater than or equal to the number of cards in your library, you win the game.", "1/3")], VIL_, ["Island"] * 4)
+ck(g["status"] == "done" and g.get("winner") == 1, "Vilis und Sheoldred ziehen die Bibliothek, Thassa's Oracle gewinnt", log_[-10:])
+
+
 # ---- Version 407: Fähigkeitswörter und Turnierkarten
 def kan407_(g, n, typ, text, zone="bf", mana="{2}", pt="2/2"):
     c = mk_(g, 1, n, typ, mana, text, zone, pt)

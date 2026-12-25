@@ -1,3 +1,7 @@
+^(.+?): (.+?) sucht die Karte (.+?) aus der Bibliothek, mischt und legt sie oben auf\.$	$1: $2 searches the library for the card $3, shuffles and puts it on top.
+^(.+?): (.+?) sucht eine Karte aus der Bibliothek, mischt und legt sie oben auf\.$	$1: $2 searches the library for a card, shuffles and puts it on top.
+^Sheoldred, the Apocalypse: (.+?) gewinnt dabei unter dem Strich (.+?) Leben, Leben (.+?)\.$	Sheoldred, the Apocalypse: $1 gains a net $2 life doing so, life $3.
+^(.+?): (.+?) bekommt die Kontrolle über (.+?)\.$	$1: $2 gains control of $3.
 ^(.+?): (.+?) hat Schutz vor allem bis zum eigenen nächsten Zug \(Regel 702\.16j\)\.$	$1: $2 has protection from everything until their next turn (rule 702.16j).
 ^(.+?) kehrt als Verzauberung ins Spiel zurück \(keine Kreatur mehr\)\.$	$1 returns to the battlefield as an enchantment (no longer a creature).
 ^(.+?): (.+?) legt (.+?) Karte ins Exil, zuletzt (.+?)\.$	$1: $2 exiles $3 card, last $4.
