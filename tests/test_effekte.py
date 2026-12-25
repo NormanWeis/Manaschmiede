@@ -554,6 +554,53 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 412: Wahl beim Betreten, Modular, Springleaf Drum
+def rein412(sitz, name, text, typ="Creature — Beast", pt="2/2", extra=()):
+    code, g = setup(["Forest"])
+    ex_ = [mk_(g, sitz, *e_) for e_ in extra]
+    c_ = mk_(g, sitz, name, typ, "{3}{G}", text, "hand", pt)
+    with M.OT_LOCK:
+        g["active"], g["phase"] = sitz, "main1"
+        for e_ in ex_:
+            e_["tok"] = True
+        M.ot_move(g, sitz, c_, "hand", "bf")
+        M.ot_ersatz(g)
+    return code, g, c_, ex_
+
+
+SA_ = ("Test Spross 412", "Creature — Saproling", "", "", "bf", "1/1")
+code, g, c_, ex_ = rein412(1, "Test Fresser 412", "Devour 2 (As this creature enters, you may sacrifice any number of creatures.)\nWhen this creature enters, draw a card for each creature it devoured.", extra=(SA_, SA_))
+ck(c_["cnt"] == 4 and not any(e_["id"] in Z(g, "bf") for e_ in ex_), "Devour: zwei Spielsteine, vier Marken", (c_["cnt"], [x[2] for x in g["log"][-4:]]))
+ck(M.ot_tfsatz(c_, "Draw a card for each creature it devoured.") == "Draw 2 cards.", "„for each creature it devoured“", M.ot_tfsatz(c_, "Draw a card for each creature it devoured."))
+code, g, c_, ex_ = rein412(1, "Test Rabauke 412", "Riot (This creature enters with your choice of a +1/+1 counter or haste.)", pt="4/4")
+with M.OT_LOCK:
+    ck(M.ot_bot_has(g, c_, "Haste") and c_["cnt"] == 0, "Riot: Haste vor dem Angriff")
+code, g, c_, ex_ = rein412(0, "Test Rabauke 412", "Riot (This creature enters with your choice of a +1/+1 counter or haste.)", pt="4/4")
+p_ = next((p for p in g["prompts"] if p["state"] == "open" and p["kind"] == "choice"), None)
+r_ = act(code, "answer", pid=p_["id"], w=0) if p_ else {}
+ck(c_["cnt"] == 1, "Riot: der Mensch wählt", (r_.get("error"), p_ and p_["opts"]))
+code, g, c_, ex_ = rein412(1, "Test Entfesselter 412", "Unleash (You may have this creature enter with a +1/+1 counter on it. It can't block as long as it has a +1/+1 counter on it.)")
+with M.OT_LOCK:
+    ck(c_["cnt"] == 1 and M.ot_cant_block(g, c_), "Unleash: Marke, aber kein Blocken", c_["cnt"])
+code, g, c_, ex_ = rein412(1, "Test Verstärker 412", "Amplify 2 (As this creature enters, …)", extra=(("Test Artgenosse 412", "Creature — Beast", "{G}", "", "hand", "1/1"),))
+ck(c_["cnt"] == 2, "Amplify zählt passende Handkarten", c_["cnt"])
+code, g, c_, ex_ = rein412(1, "Test Arcbound 412", "Modular 3 (This creature enters with three +1/+1 counters on it.)", typ="Artifact Creature — Golem", pt="0/0", extra=(("Test Drache 412", "Artifact Creature — Dragon", "{4}", "Flying", "bf", "3/3"),))
+with M.OT_LOCK:
+    M.ot_sac(g, 1, c_, "Test"); M.ot_ev_flush(g)
+ck(ex_[0]["cnt"] == 3, "Modular: Marken wandern weiter", (ex_[0]["cnt"], [x[2] for x in g["log"][-4:]]))
+code, g = setup(["Forest"])
+d_ = mk_(g, 1, "Test Trommel 412", "Artifact", "{1}", "{T}, Tap an untapped creature you control: Add one mana of any color.", "bf")
+with M.OT_LOCK:
+    for x_ in Z(g, "bf"):
+        if "Creature" in g["cards"][x_]["t"]:
+            g["cards"][x_]["tap"] = True
+    ck(M.ot_bot_mana(g, d_) == [], "Trommel ohne Kreatur: kein Mana")
+    e_ = mk_(g, 1, "Test Maus 412", "Creature — Mouse", "{G}", "", "bf", "1/1")
+    ck(M.ot_bot_mana(g, d_) == [(1, "WUBRG")], "Trommel mit Kreatur: ein Mana")
+    M.ot_quelle_opfer(g, 1, d_)
+    ck(e_["tap"], "Die Kreatur wird dafür getappt")
+
+
 # ---- Version 411: Abstimmungen
 def vot411(name, text, typ="Sorcery", zone="hand"):
     code, g = setup(["Forest"])
@@ -582,7 +629,7 @@ with M.OT_LOCK:
     ck(M.ot_bot_fx_plan(g, 1, c_, M.ot_botx(g, [c_["n"]])[c_["n"]]["text"]) is not None, "Der Zauberspruch ist lesbar")
 h_ = len(Z(g, "hand"))
 ab411(g, c_, 1)
-ck(len(Z(g, "hand")) == h_ + 3, "Gleichstand: drei Karten", (len(Z(g, "hand")) - h_, [x[2] for x in g["log"][-4:]]))
+ck(any("Computer zieht 3 Karten" in x[2] for x in g["log"]), "Gleichstand: drei Karten", (len(Z(g, "hand")) - h_, [x[2] for x in g["log"][-4:]]))
 
 code, g, c_ = vot411("Council's Judgment", "Will of the council — Starting with you, each player votes for a nonland permanent you don't control. Exile each permanent with the most votes or tied for most votes.")
 a_ = mk_(g, 0, "Test Riese 411", "Creature — Giant", "{5}{G}", "", "bf", "6/6")

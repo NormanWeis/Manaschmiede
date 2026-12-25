@@ -224,6 +224,8 @@ def mana_of(c):
     out += [(n_, "WUBRG") for n_ in STATE.get("amana", {}).get(c["id"], [])]  # Mana durch eine Aura (Settlement, Harold and Bob)
     if c["n"] == "Replicated Ring" and c.get("tok"):
         return [(1, "WUBRG")]  # Spielstein von Replicating Ring
+    if re.search(r"(?m)^{T}, Tap an untapped creature you control: Add one mana of any color", T(c).get("text", "") or ""):
+        out.append((1, "WUBRG"))  # Springleaf Drum (Version 412)
     for line in T(c).get("text", "").split("\n"):
         k = line.find("{T}: Add ")
         if k < 0:

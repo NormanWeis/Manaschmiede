@@ -1,3 +1,15 @@
+^(.+?): (.+?) tappt dafür (.+?)\.$	$1: $2 taps $3 for it.
+^(.+?): (.+?) darf jetzt Karten verschlingen \(Devour (.+?)\): bitte opfern und je Opfer (.+?) Marke auflegen\.$	$1: $2 may devour now (Devour $3): please sacrifice and put $4 counter for each.
+^(.+?): (.+?) darf jetzt Karten verschlingen \(Devour (.+?)\): bitte opfern und je Opfer (.+?) Marken auflegen\.$	$1: $2 may devour now (Devour $3): please sacrifice and put $4 counters for each.
+^(.+?) verschlingt (.+?) \(Devour (.+?)\)\.$	$1 devours $2 (Devour $3).
+^(.+?) erhält Haste \(Riot\)\.$	$1 gets haste (Riot).
+^(.+?) erhält eine \+1/\+1-Marke\.$	$1 gets a +1/+1 counter.
+^(.+?): (.+?) erhält (.+?) \+1/\+1-Marke \(Modular\)\.$	$1: $2 gets $3 +1/+1 counter (Modular).
+^(.+?): (.+?) erhält (.+?) \+1/\+1-Marken \(Modular\)\.$	$1: $2 gets $3 +1/+1 counters (Modular).
+^Mit einer \+1/\+1-Marke$	With a +1/+1 counter
+^Mit Haste$	With haste
+^Ohne Marke \(darf blocken\)$	Without a counter (can block)
+^(.+?): keine Kreatur verschlungen, der Auslöser bewirkt nichts\.$	$1: no creature devoured, the trigger does nothing.
 ^(.+?): Alle Spieler stimmen ab\.$	$1: All players vote.
 ^(.+?): Ergebnis der Abstimmung: (.+?)\.$	$1: Result of the vote: $2.
 ^(.+?): (.+?) stimmt für „(.+?)“\.$	$1: $2 votes for “$3”.
