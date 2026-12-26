@@ -554,7 +554,6 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
-# ---- Version 429: Kinship, Parley, Opus, Landtyp beim Landfall, „unless …“
 def tisch429(name, typ, text, oben=None, mz="{2}{R}"):
     code, g = setup(["Forest"])
     s = g["seats"][1]
@@ -585,6 +584,60 @@ def zug429(code, g, s, ph):
     M.ot_ev_flush(g)
 
 
+# ---- Version 430: Coven, Lieutenant, Pack tactics, Formidable, Werwölfe, Marken mit Zusatz
+def lage430(text, *freunde, ph="combat", vor=None):
+    """Karte mit Text und Mitstreitern auf den Tisch, Auslöser der Phase ausführen -> (Leben dazu, Karte, Tisch)"""
+    with M.OT_LOCK:
+        code, g, s, c = tisch429("Bote 430", "Creature — Elf", text)
+        for k, pt in enumerate(freunde):
+            mk_(g, 1, f"Freund 430 {k}", "Creature — Bear", "{1}{G}", "", "bf", pt)["etb"] = -5
+        if vor:
+            vor(g, s, c)
+        l0 = s["life"]
+        zug429(code, g, s, ph)
+    return s["life"] - l0, c, g
+
+
+COV430 = "Coven — At the beginning of combat on your turn, if you control three or more creatures with different powers, you gain 3 life."
+ck([lage430(COV430, "3/3", "3/3")[0], lage430(COV430, "3/3", "4/4")[0]] == [0, 3], "Coven: drei verschiedene Stärken nötig", "")
+LEU430 = "Lieutenant — At the beginning of combat on your turn, if you control your commander, you gain 3 life."
+
+
+def chef430(g, s, c):
+    mk_(g, 1, "Chef 430", "Legendary Creature — Elf", "{G}", "", "bf", "3/3")["cmd"] = True
+
+
+ck([lage430(LEU430)[0], lage430(LEU430, vor=chef430)[0]] == [0, 3], "Lieutenant: nur mit dem eigenen Commander", "")
+FOR430 = "Formidable — At the beginning of combat on your turn, if creatures you control have total power 8 or greater, you gain 3 life."
+ck([lage430(FOR430, "3/3")[0], lage430(FOR430, "3/3", "3/1")[0]] == [0, 3], "Formidable: Gesamtstärke 8", "")
+
+
+def marken430(text, **k):
+    with M.OT_LOCK:
+        code, g, s, c = tisch429("Bote 430", "Creature — Elf", "")
+        d = mk_(g, 1, "Vampir 430", "Creature — Vampire", "{1}{B}", "", "bf", "3/3")
+        d["etb"], l0 = -5, s["life"]
+        M.ot_bot_effect(g, 1, c, text, {"player": 0, "it": d, "self": c, **({"ids": [d["id"]]} if k else {})})
+    return c, d, s["life"] - l0, [x[2] for x in g["log"][-2:]], g
+
+
+c, d, l_, log_, g = marken430("Put a +1/+1 counter on this creature and you gain 2 life.")
+ck((c["cnt"], l_) == (1, 2), "Marke und zweiter Satzteil werden beide ausgeführt", log_)
+c, d, l_, log_, g = marken430("Until end of turn, this creature has base power and toughness 4/4 and gains flying.")
+ck(M.ot_bot_pt(g, c) == (4, 4) and M.ot_bot_has(g, c, "Flying"), "„Until end of turn, …“ am Satzanfang: 4/4 und fliegend", [M.ot_bot_pt(g, c), log_])
+c, d, l_, log_, g = marken430("Put a +1/+1 counter on each of those creatures.", ids=1)
+ck((c["cnt"], d["cnt"]) == (0, 1), "„each of those creatures“: nur die Angreifer", log_)
+
+for alt_, soll_ in (({}, True), ({"0": 1}, False)):
+    with M.OT_LOCK:
+        code, g, s, c = tisch429("Wolf 430", "Creature — Human Werewolf", "")
+        g["gewz"] = {"tn": g.get("tn", 0) - 1, "n": alt_, "hand": {}, "alt": {}}
+        r_ = M.ot_ev_cond(g, 1, c, "no spells were cast last turn", {})
+        r2_ = M.ot_ev_cond(g, 1, c, "a player cast two or more spells last turn", {})
+    ck(r_ is soll_ and r2_ is False, "Werwölfe: Zauber des vorigen Zuges " + str(alt_), [r_, r2_])
+
+
+# ---- Version 429: Kinship, Parley, Opus, Landtyp beim Landfall, „unless …“
 KIN429 = "Kinship — At the beginning of your upkeep, you may look at the top card of your library. If it shares a creature type with this creature, you may reveal it. If you do, "
 for typ_, soll_ in (("Creature — Elf Scout", 3), ("Creature — Bear", 0), ("Sorcery", 0)):
     with M.OT_LOCK:

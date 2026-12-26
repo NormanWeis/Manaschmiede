@@ -1,3 +1,7 @@
+^(.+?): (.+?): je (.+?) \+1/\+1-Marke\.$	$1: $2: $3 +1/+1 counter each.
+^(.+?): (.+?): je (.+?) \+1/\+1-Marken\.$	$1: $2: $3 +1/+1 counters each.
+^(.+?): (.+?) hat bis Zugende Grundstärke und -widerstand (.+?)\.$	$1: $2 has base power and toughness $3 until end of turn.
+^(.+?): (.+?) hat bis Zugende Grundstärke und -widerstand (.+?) und erhält (.+?)\.$	$1: $2 has base power and toughness $3 until end of turn and gains $4.
 ^(.+?): Alle Spieler ziehen eine Karte\.$	$1: Each player draws a card.
 ^(.+?): (.+?) sieht sich die oberste Karte der Bibliothek an\.$	$1: $2 looks at the top card of their library.
 ^(.+?): (.+?) zeigt (.+?) von der Bibliothek vor\.$	$1: $2 reveals $3 from the top of their library.
