@@ -640,6 +640,220 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 495: Schaden umlenken und verhindern, Kombos mit Abdel, Laboratory Maniac, Twinning Staff
+with M.OT_LOCK:
+    def tisch495(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus495(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk495(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus495(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig495(g, j)
+
+    def fertig495(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr495(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt495 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg495 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg495 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t495(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch495(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr495(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n495 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort495 = lambda s, h, x: weg495(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld495(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t495(name_, xv_=xv_)
+        A = [kr495(g, 0, *q_) for q_ in gegner_]
+        B = [kr495(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass495 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross495 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge495(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk495(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD495 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt495 = lambda g, x: M.ot_bot_pt(g, x)
+    boden495 = lambda g, k, n_, wie_: [kr495(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im495 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff495(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch495k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo495k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf495k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A495k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E495k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    # Zusatzzug auch als „Target player takes“
+    g, s, h, k_ = tisch495k([], [("Isochron Scepter", "Artifact", "{2}", "", ""), ("Narset's Reversal", "Instant", "{U}{U}", "", ""), ("Zeitsprung", "Sorcery", "{3}{U}{U}", "Target player takes an extra turn after this one.", "")], laender_=12)
+    ck(kombo495k(g)[0] == "zepterzug", "Zepter mit Time Warp", kombo495k(g))
+    # Zusatzkampf-Fähigkeit darf oft
+    g, s, h, k_ = tisch495k([("Wut", "Enchantment", "{2}{R}", "{3}{R}{R}: Untap all creatures you control. After this main phase, there is an additional combat phase followed by an additional main phase. Activate only as a sorcery.", ""), ("Harmlos", "Enchantment", "{2}{R}", "{1}: Draw a card.", "")])
+    for n_, soll_ in (("Wut", True), ("Harmlos", False)):
+        kc495_ = k_[n_]
+        s["bot_akt"] = {"tn": g["tn"], "l": [f"{kc495_['id']}#{kc495_.get('seq', 0)}.0"] * 14}
+        ck(M.ot_akt_darf(g, 1, kc495_, 0, "", []) == soll_, f"15. Aktivierung: {n_}")
+    # Abdel Adrian
+    PARIAH = "All damage that would be dealt to you is dealt to enchanted creature instead."
+    g, s, h, k_ = tisch495k([], [("Animate Dead", "Enchantment — Aura", "{1}{B}", "", "")])
+    ck(kombo495k(g)[0] is None, "ohne Abdel im Friedhof keine Schleife", kombo495k(g))
+    mk_(g, 1, "Abdel Adrian, Gorion's Ward", "Legendary Creature — Human Warrior", "{4}{W}", "", "gy", "4/4")
+    ck(kombo495k(g)[0] == "abdel0", "Abdel mit Animate Dead", kombo495k(g))
+    lauf495k(g, "abdel0", k_["Animate Dead"])
+    ck(mass495(g, 1, "Soldier") >= 50, "Abdel: viele Soldaten", (mass495(g, 1, "Soldier"), lg495(g)))
+    g, s, h, k_ = tisch495k(["Abdel Adrian, Gorion's Ward"], [("Felidar Guardian", "Creature — Cat Beast", "{3}{W}", "", "1/4"), ("Cloudshift", "Instant", "{W}", "", "")])
+    ck(kombo495k(g)[0] == "abdelflimmer01", "Abdel mit Felidar Guardian und Cloudshift", kombo495k(g))
+    # Laboratory Maniac
+    g, s, h, k_ = tisch495k(["Laboratory Maniac"], [("Demonic Consultation", "Instant", "{B}", "", ""), ("Blick", "Instant", "{U}", "Draw a card.", "")])
+    ck(kombo495k(g)[0] == "maniac-consult", "Laboratory Maniac mit Consultation", kombo495k(g))
+    lauf495k(g, "maniac-consult", k_["Demonic Consultation"])
+    ck(not s["z"]["lib"] and (k_["Blick"]["id"] in g["stack"] or g["status"] != "play"), "Maniac: Bibliothek leer, Ziehzauber gewirkt", (len(s["z"]["lib"]), lg495(g)))
+    g, s, h, k_ = tisch495k(["Laboratory Maniac"], [("Demonic Consultation", "Instant", "{B}", "", "")])
+    ck(kombo495k(g)[0] != "maniac-consult", "Maniac: ohne Ziehzauber nicht", kombo495k(g))
+    # Twinning Staff
+    for q_, erg_ in (("Witherbloom Apprentice", "leben"), ("Storm-Kiln Artist", "mana")):
+        g, s, h, k_ = tisch495k([("Twinning Staff", "Artifact", "{3}", "", ""), q_], [("Narset's Reversal", "Instant", "{U}{U}", "", ""), ("Blick", "Instant", "{U}", "Draw a card.", "")], laender_=12)
+        ck(kombo495k(g)[0] == "stabkreis", f"Twinning Staff mit {q_}", kombo495k(g))
+        lauf495k(g, "stabkreis", k_["Twinning Staff"])
+        ck(h["life"] <= 0 if erg_ == "leben" else s["pool"].get("R", 0) >= 99, f"Twinning Staff: {erg_}", (h["life"], s["pool"], lg495(g)))
+    # Pariah: Ziel, Umlenken im Kampf und bei Zaubern
+    def pariah495(zaeh_="2/9", name_="Fels", text_="", eigen_=1):
+        g, s, h, k_ = tisch495k([("Pariah", "Enchantment — Aura", "{2}{W}", "Enchant creature\n" + PARIAH, "")])
+        y_ = kr495(g, eigen_, name_, zaeh_, text=text_)
+        k_["Pariah"]["att"] = y_["id"]
+        return g, s, h, y_, k_["Pariah"]
+    g, s, h, y, pa = pariah495()
+    an495_ = angriff495(g, 0, 1, [kr495(g, 0, "Riese", "5/5"), kr495(g, 0, "Zwerg", "2/2")])
+    M.ot_combat(g, an495_, {}, None)
+    ck(s["life"] == 30 and y["id"] in s["z"]["bf"] and y["dmg"] == 7, "Pariah: der Fels nimmt 7 Schaden", (s["life"], y.get("dmg"), lg495(g)))
+    an495_ = angriff495(g, 0, 1, [kr495(g, 0, "Bär", "2/2"), kr495(g, 0, "Oger", "3/3")])
+    M.ot_combat(g, an495_, {}, None)
+    ck(s["life"] == 27 and y["id"] in s["z"]["gy"], "Pariah: die Kreatur stirbt, der Rest trifft den Spieler", (s["life"], lg495(g)))
+    g, s, h, y, pa = pariah495("1/1", "Statue", "Indestructible")
+    bl_ = mk_(g, 0, "Blitz", "Instant", "{R}", "", "gy")
+    M.ot_ev_burn(g, 0, bl_, 1, 3)
+    ck(s["life"] == 30 and y["id"] in s["z"]["bf"], "Pariah: Blitz geht an die unzerstörbare Statue", (s["life"], lg495(g)))
+    M.ot_mw_leben(g, 0, bl_, 1, 4)
+    ck(s["life"] == 30, "Pariah: Massenschaden ebenso", s["life"])
+    ck(M.ot_schaden_mehr(g, 0, bl_, 1, 4) == 0 and M.ot_schaden_mehr(g, 0, bl_, 0, 4) == 4, "nur der geschützte Spieler")
+    t_ = "Enchant creature\n" + PARIAH
+    ck(M.ot_bot_aura_target(g, 1, pa, t_) == y["id"], "Pariah wählt die unzerstörbare Kreatur")
+    M.ot_move(g, 1, y, "bf", "gy")
+    fr_ = kr495(g, 0, "Drache", "6/6")
+    ck(M.ot_bot_aura_target(g, 1, pa, t_) == fr_["id"], "Pariah sonst auf die gefährlichste fremde Kreatur")
+    # Glacial Chasm
+    CH495 = "Cumulative upkeep—Pay 2 life.\nWhen this land enters, sacrifice a land.\nCreatures you control can't attack.\nPrevent all damage that would be dealt to you."
+    g, s, h, k_ = tisch495k(["Bär"], [("Glacial Chasm", "Land", "", CH495, ""), ("Insel", "Basic Land — Island", "", "", "")])
+    ch_, la_ = k_["Glacial Chasm"], [k_["Glacial Chasm"], k_["Insel"]]
+    ck(M.ot_bl_landwahl(g, 1, la_) == [k_["Insel"]], "Chasm bleibt ohne Gefahr auf der Hand")
+    ck(len(M.ot_bot_attackers(g, 1)) == 1, "ohne Chasm greift der Bär an")
+    R1 = [kr495(g, 0, f"Riese{i_}", "10/10") for i_ in range(3)]
+    ck(M.ot_bl_landwahl(g, 1, la_) == [ch_], "Chasm bei Gefahr zuerst")
+    M.ot_move(g, 1, ch_, "hand", "bf")
+    ck(M.ot_bot_attackers(g, 1) == [], "mit Chasm greift nichts an")
+    M.ot_combat(g, angriff495(g, 0, 1, R1), {}, None)
+    ck(s["life"] == 30, "Chasm verhindert den Kampfschaden", (s["life"], lg495(g)))
+    M.ot_ev_burn(g, 0, bl_, 1, 3)
+    ck(s["life"] == 30, "Chasm verhindert auch Blitz", s["life"])
+    zl_ = [x_ for x_ in M.ot_ev_lines(g, ch_) if "Cumulative" in x_[1]]
+    ck(len(zl_) == 1, "Chasm: Altersmarken werden erkannt", M.ot_ev_lines(g, ch_))
+    for soll_ in (28, 24):
+        M.ot_trs_altersleben(g, 1, ch_, M.re.fullmatch(r"cumulative life (\d+)", "cumulative life 2"), {})()
+        ck(s["life"] == soll_, f"Chasm: Leben {soll_}", s["life"])
+    for x_ in R1:
+        M.ot_move(g, 0, x_, "bf", "gy")
+    M.ot_trs_altersleben(g, 1, ch_, M.re.fullmatch(r"cumulative life (\d+)", "cumulative life 2"), {})()
+    ck(ch_["id"] in s["z"]["gy"] and s["life"] == 24, "Chasm geht, wenn niemand mehr droht", lg495(g))
+
+
 # ---- Version 494: Mana unter Sperren, neue Kombos
 with M.OT_LOCK:
     def tisch494(name_, typ_="Sorcery", kost_="{1}"):

@@ -1,3 +1,12 @@
+^(.+?): (.+?) Schaden an (.+?) geht stattdessen an (.+?) \(Regel 614\.9\)\.$	$1: $2 damage to $3 is dealt to $4 instead (rule 614.9).
+^(.+?): (.+?) Schaden an (.+?) verhindert\.$	$1: $2 damage to $3 prevented.
+^(.+?): (.+?) zahlt (.+?) Leben \(Cumulative upkeep, (.+?) Altersmarken\), Leben (.+?)\.$	$1: $2 pays $3 life (cumulative upkeep, $4 age counters), life $5.
+^(.+?) \(Cumulative upkeep nicht bezahlt\)$	$1 (cumulative upkeep not paid)
+^So läuft sie: Abdel Adrian schickt (.+?) ins Exil und verlässt dadurch das Spielfeld; (.+?) kommt zurück und holt Abdel wieder, jedes Mal entsteht ein Soldat\.$	How it works: Abdel Adrian exiles $1 and leaves the battlefield because of it; $2 returns and brings Abdel back, making a Soldier each time.
+^So läuft sie: Abdel Adrian schickt (.+?) ins Exil; verlässt Abdel kurz das Spielfeld, kommt (.+?) zurück und lässt Abdel erneut verschwinden, jedes Mal entsteht ein Soldat\.$	How it works: Abdel Adrian exiles $1; when Abdel briefly leaves the battlefield, $2 returns and blinks Abdel again, making a Soldier each time.
+^(.+?) kündigt an(.+?): die Bibliothek geht ins Exil, danach zieht ein Zauber aus der leeren Bibliothek\.$	$1 announces$2: the library is exiled, then a spell draws from the empty library.
+^So läuft sie: Twinning Staff kopiert Narset's Reversal zweimal, und die Kopien kopieren sich gegenseitig ohne Ende\.$	How it works: Twinning Staff copies Narset's Reversal twice, and the copies keep copying each other without end.
+^(.+?): (.+?) wirkt (.+?) und (.+?); die Kopien kopieren sich immer wieder, (.+?) kommt zurück auf die Hand\.$	$1: $2 casts $3 and $4; the copies keep copying each other, $5 returns to hand.
 ^(.+?): (.+?) spielt das Land, nimmt es zurück und legt es mit Kodama immer wieder ins Spiel\.$	$1: $2 plays the land, returns it and puts it back onto the battlefield with Kodama again and again.
 ^(.+?): (.+?) ins Exil geprägt\.$	$1: $2 exiled as imprint.
 ^(.+?): (.+?) wirkt (.+?), kopiert den Zauber mit Narset's Reversal und nimmt ihn zurück auf die Hand\.$	$1: $2 casts $3, copies the spell with Narset's Reversal and returns it to hand.
