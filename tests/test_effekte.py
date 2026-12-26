@@ -640,6 +640,110 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 440: Boni und Schlüsselwörter durch andere Karten
+with M.OT_LOCK:
+    def lord440(name, typ, satz, pt="2/2", wer=1, **feld):
+        """Computer (Platz 1) mit der Karte; auf Platz wer liegt ein „Wicht“ (Goblin 2/2) -> (g, Karte, Wicht)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy"):
+                s["z"][z][:] = []
+        c = mk_(g, 1, name, typ, "{2}{R}", satz, "bf", pt)
+        c["etb"] = -5
+        c.update(feld)
+        y = mk_(g, wer, "Wicht 440", "Creature — Goblin Warrior", "{1}{R}", "", "bf", "2/2")
+        return g, c, y
+    for n_, s_, soll_, wer_ in (("Goblin Chieftain", "Haste\nOther Goblin creatures you control get +1/+1 and have haste.", (3, 3), 1),
+                                ("Goblin King", "Other Goblins get +1/+1 and have mountainwalk.", (3, 3), 0),
+                                ("Elesh Norn, Grand Cenobite", "Vigilance\nOther creatures you control get +2/+2.\nCreatures your opponents control get -2/-2.", (4, 4), 1),
+                                ("Elesh Norn, Grand Cenobite", "Vigilance\nOther creatures you control get +2/+2.\nCreatures your opponents control get -2/-2.", (0, 0), 0),
+                                ("Glorious Anthem", "Creatures you control get +1/+1.", (3, 3), 1),
+                                ("Glorious Anthem", "Creatures you control get +1/+1.", (2, 2), 0),
+                                ("Dictate of Heliod", "Flash\nCreatures you control get +2/+2.", (4, 4), 1),
+                                ("Bad Moon", "Black creatures get +1/+1.", (2, 2), 1),
+                                ("Orcish Oriflamme", "Attacking creatures you control get +1/+0.", (2, 2), 1)):
+        g, c, y = lord440(n_, "Creature — Goblin" if "Goblin" in n_ else "Enchantment", s_, wer=wer_)
+        ck(tuple(M.ot_bot_pt(g, y)) == soll_, f"{n_}: Wicht auf Platz {wer_} ist {soll_}", M.ot_bot_pt(g, y))
+    g, c, y = lord440("Goblin Chieftain", "Creature — Goblin", "Haste\nOther Goblin creatures you control get +1/+1 and have haste.")
+    ck(tuple(M.ot_bot_pt(g, c)) == (2, 2), "Chieftain stärkt sich nicht selbst")
+    ck(M.ot_bot_has(g, y, "Haste") and not M.ot_bot_has(g, y, "Flying"), "… verleiht Eile, sonst nichts")
+    g, c, y = lord440("Door of Destinies", "Artifact", "Creatures you control of the chosen type get +1/+1 for each charge counter on this artifact.", chosen="Goblin")
+    ck(tuple(M.ot_bot_pt(g, y)) == (2, 2), "Door of Destinies ohne Marke: kein Bonus", M.ot_bot_pt(g, y))
+    c["nc"] = {"charge": 3}
+    ck(tuple(M.ot_bot_pt(g, y)) == (5, 5), "… mit drei Marken +3/+3", M.ot_bot_pt(g, y))
+    c["chosen"] = "Elf"
+    ck(tuple(M.ot_bot_pt(g, y)) == (2, 2), "… anderer Typ: kein Bonus")
+    for n_, s_, kw_, wer_, soll_ in (("Rising of the Day", "Creatures you control have haste.", "Haste", 1, True), ("Rising of the Day", "Creatures you control have haste.", "Haste", 0, False),
+                                     ("Concordant Crossroads", "All creatures have haste.", "Haste", 0, True), ("Asceticism", "Creatures you control have hexproof.", "Hexproof", 1, True),
+                                     ("Akroma's Memorial", "Creatures you control have flying, first strike, vigilance, trample, haste, and protection from black and from red.", "Trample", 1, True),
+                                     ("Teysa Karlov", "Creature tokens you control have vigilance and lifelink.", "Lifelink", 1, False),
+                                     ("Abzan Falconer", "Each creature you control with a +1/+1 counter on it has flying.", "Flying", 1, False),
+                                     ("Saryth", "Other tapped creatures you control have deathtouch.\nOther untapped creatures you control have hexproof.", "Hexproof", 1, True),
+                                     ("Saryth", "Other tapped creatures you control have deathtouch.\nOther untapped creatures you control have hexproof.", "Deathtouch", 1, False)):
+        g, c, y = lord440(n_, "Enchantment", s_, wer=wer_)
+        ck(bool(M.ot_bot_has(g, y, kw_)) == soll_, f"{n_}: {kw_} auf Platz {wer_}: {soll_}")
+    ck(M.ot_prot_cols(*(lambda t: (t[0], t[2]))(lord440("Akroma's Memorial", "Artifact", "Creatures you control have flying, first strike, vigilance, trample, haste, and protection from black and from red."))) == {"B", "R"}, "… mit Schutz vor Schwarz und Rot")
+    g, c, y = lord440("Abzan Falconer", "Creature — Bird", "Each creature you control with a +1/+1 counter on it has flying.")
+    y["cnt"] = 1
+    ck(M.ot_bot_has(g, y, "Flying"), "Abzan Falconer: mit Marke fliegt der Wicht")
+    g, c, y = lord440("Anger", "Creature — Incarnation", "Haste\nAs long as this card is in your graveyard and you control a Mountain, creatures you control have haste.")
+    ck(not M.ot_bot_has(g, y, "Haste"), "Anger im Spiel: keine Eile")
+    M.ot_move(g, 1, c, "bf", "gy")
+    ck(not M.ot_bot_has(g, y, "Haste"), "Anger im Friedhof ohne Gebirge: keine Eile")
+    mk_(g, 1, "Mountain", "Basic Land — Mountain", "", "", "bf")
+    ck(M.ot_bot_has(g, y, "Haste"), "… mit Gebirge: Eile")
+    g, c, y = lord440("Tetsuko", "Creature — Human", "Creatures you control with power or toughness 1 or less can't be blocked.")
+    b_ = mk_(g, 0, "Mauer 440", "Creature — Wall", "{W}", "", "bf", "3/3")
+    ck(M.ot_evade_ok(g, b_, y), "Tetsuko: Stärke 2 bleibt blockbar")
+    y["cnt"] = -1
+    ck(not M.ot_evade_ok(g, b_, y), "… Stärke 1 ist nicht blockbar")
+    g, c, y = lord440("Delney", "Creature — Human", "Creatures you control with power 2 or less can't be blocked by creatures with power 3 or greater.")
+    b_, k_ = mk_(g, 0, "Mauer 440", "Creature — Wall", "{W}", "", "bf", "3/3"), mk_(g, 0, "Zwerg 440", "Creature — Dwarf", "{W}", "", "bf", "1/1")
+    ck(not M.ot_evade_ok(g, b_, y) and M.ot_evade_ok(g, k_, y), "Delney: nur kleine Kreaturen dürfen blocken")
+    # Götter und Hingabe
+    code, g = setup(["Forest"])
+    g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+    s = g["seats"][1]
+    s["z"]["bf"][:] = []
+    h_ = mk_(g, 1, "Heliod 440", "Legendary Enchantment Creature — God", "{2}{W}", "Indestructible\nAs long as your devotion to white is less than five, Heliod isn't a creature.", "hand", "5/5")
+    M.ot_move(g, 1, h_, "hand", "bf")
+    ck("Creature" not in h_["t"] and h_["t"] == "Legendary Enchantment", "Gott mit Hingabe 1 ist keine Kreatur", h_["t"])
+    w_ = mk_(g, 1, "Ritter 440", "Creature — Knight", "{W}{W}{W}{W}", "", "hand", "2/2")
+    M.ot_move(g, 1, w_, "hand", "bf")
+    ck("Creature" in h_["t"], "… mit Hingabe 5 schon", h_["t"])
+    M.ot_move(g, 1, w_, "bf", "gy")
+    ck("Creature" not in h_["t"], "… und danach wieder nicht")
+    M.ot_move(g, 1, h_, "bf", "gy")
+    ck("Creature — God" in h_["t"] and not h_.get("gott"), "Im Friedhof ist sie eine Kreaturenkarte", h_["t"])
+    # Widerstand 0
+    g, c, y = lord440("Elesh Norn, Grand Cenobite", "Creature — Praetor", "Vigilance\nOther creatures you control get +2/+2.\nCreatures your opponents control get -2/-2.", wer=0)
+    M.ot_ev_flush(g)
+    ck(y["id"] in g["seats"][0]["z"]["gy"] and "Widerstandskraft 0" in g["log"][-1][2], "Elesh Norn: der gegnerische Wicht stirbt", g["log"][-1][2])
+    ck(c["id"] in g["seats"][1]["z"]["bf"], "… Elesh Norn bleibt")
+    # Tempo
+    code, g = setup(["Forest"])
+    g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+    s = g["seats"][1]
+    s["z"]["bf"][:] = []
+    r_ = mk_(g, 1, "Raceway 440", "Land", "", "Start your engines!\n{T}: Add {C}.\nMax speed — {T}: Add {C}{C}.", "bf")
+    b_ = mk_(g, 1, "Raser 440", "Creature — Pilot", "{R}", "Start your engines!\nMax speed — This creature gets +1/+1 and has menace.", "bf", "2/2")
+    M.ot_ev_flush(g)
+    ck(s.get("tempo") == 1 and max(n_ for n_, _ in M.ot_bot_mana(g, r_)) == 1, "Tempo beginnt bei 1, Raceway gibt ein Mana", (s.get("tempo"), M.ot_bot_mana(g, r_)))
+    M.ot_ev_flush(g)
+    ck(s["tempo"] == 1, "… ohne Lebensverlust kein Zuwachs")
+    for n_ in (2, 3, 4):
+        g["tn"] = g.get("tn", 0) + 1
+        M.ot_lose(g["seats"][0], 1)
+        M.ot_ev_flush(g)
+        M.ot_lose(g["seats"][0], 1)
+        M.ot_ev_flush(g)
+        ck(s["tempo"] == n_, f"… Tempo {n_}, nur einmal je Zug", s["tempo"])
+        if n_ == 3:
+            ck(tuple(M.ot_bot_pt(g, b_)) == (2, 2) and not M.ot_bot_has(g, b_, "Menace"), "… bei Tempo 3 noch kein Höchsttempo")
+    ck(max(n_ for n_, _ in M.ot_bot_mana(g, r_)) == 2 and tuple(M.ot_bot_pt(g, b_)) == (3, 3) and M.ot_bot_has(g, b_, "Menace"), "Höchsttempo: zwei Mana, +1/+1 und Bedrohlich", (M.ot_bot_mana(g, r_), M.ot_bot_pt(g, b_)))
+
+
 # ---- Version 439: Karten von oben auf der Bibliothek spielen
 with M.OT_LOCK:
     def oben439(name, typ, satz, oben, wald=6, bf=(), pt="2/4", **feld):

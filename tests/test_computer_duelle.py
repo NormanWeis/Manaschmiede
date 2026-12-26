@@ -105,22 +105,195 @@ def kw(c, word):
                for m in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature (?:gets [+-]\d+/[+-]\d+ and )?has ([^\n.]+)", T(a).get("text", "")))
 
 
+GEB_KW = {"flying", "first strike", "double strike", "vigilance", "trample", "haste", "reach", "deathtouch", "lifelink", "menace", "defender", "indestructible", "hexproof",
+             "shroud", "fear", "intimidate", "skulk", "shadow", "horsemanship", "wither", "infect", "changeling"}
+GEB_ADJ = {"attacking", "blocking", "tapped", "untapped", "legendary", "nonlegendary", "nontoken", "token", "modified", "enchanted", "equipped", "white", "blue", "black", "red", "green",
+              "colorless", "multicolored", "monocolored", "artifact", "enchantment", "snow", "nonartifact", "nonblack", "nonwhite", "nonland", "commander", "historic", "outlaw"}
+GEB_RX = re.compile(r"^(?:[A-Z][^—.]{1,30} — )?(?:(As long as [^,.]+|During your turn), )?((?:[A-Za-z+0-9][A-Za-z'+/0-9-]*,? ){0,16}?[A-Za-z]+) (?:also )?"
+                       r"(?:(?:gets? ([+-](?:\d+|X))/([+-](?:\d+|X))(, where X is the number of [^.]+| for each [^.]+?)?)?(?:,? and )?(?:(?:have|has) ([^.\"]+?))?|(can't be blocked)(?: by creatures with power (\d+) or greater)?)"
+                       r"( as long as [^.]+)?(?: and can't be blocked by [^.]+)?\.(?: |$)")
+GEB_CACHE = {}
+GEB_PL = {"wolves": "Wolf", "elves": "Elf", "dwarves": "Dwarf", "zombies": "Zombie", "faeries": "Faerie", "allies": "Ally", "mercenaries": "Mercenary", "thalakos": "Thalakos", "merfolk": "Merfolk",
+             "treefolk": "Treefolk", "samurai": "Samurai", "kithkin": "Kithkin", "vedalken": "Vedalken", "eldrazi": "Eldrazi", "wolfwolves": "Werewolf", "werewolves": "Werewolf", "mice": "Mouse",
+             "foxes": "Fox", "phoenixes": "Phoenix", "sphinxes": "Sphinx", "octopuses": "Octopus", "fungi": "Fungus", "fish": "Fish", "cyclopes": "Cyclops", "harpies": "Harpy", "moonfolk": "Moonfolk",
+             "eldrazis": "Eldrazi", "myr": "Myr", "naga": "Naga", "nagas": "Naga", "yetis": "Yeti", "oxen": "Ox", "ponies": "Pony", "jellyfish": "Jellyfish"}
+
+
+def geb_wer(t):
+    """„Other tapped Elf creatures you control with +1/+1 counters on them“ -> Filter oder None."""
+    f = {"wer": "alle", "andere": False, "adj": [], "typ": [], "art": None, "zus": None, "gew": None}
+    t = re.sub(r"^(?:Each other|All other) ", "Other ", t)
+    einz = t.startswith(("Each ", "Other ")) and " other " not in t[6:]
+    t = re.sub(r"^(?:Each|All) ", "", t)
+    t = re.sub(r"^(?:c|C)reature that's attacking one of your opponents$|^Creatures attacking your opponents$", "Attacking creatures", t)
+    if t.lower().startswith("other "):
+        f["andere"], t = True, t[6:]
+    t = re.sub(r"^(Other )?([Cc])reature you control that's an? ([A-Z]\w+) or (?:an? )?([A-Z]\w+)$", r"\1\3 and \4 creatures you control", t)
+    m = re.search(r" that are (?:enchanted or equipped|equipped or enchanted)$", t)
+    if m:
+        f["zus"], t = "verziert", t[:m.start()]
+    m = re.search(r" with (?:(an?|three or more) )?(\+1/\+1 )?counters? on (?:it|them)$| with (flying|defender|infect|first strike|menace|vigilance|trample)$| with (power|toughness|power or toughness) (\d+) or (less|greater)$", t)
+    if m:
+        f["zus"] = ("marke", 3 if m.group(1) == "three or more" else 1, bool(m.group(2))) if not (m.group(3) or m.group(4)) else ("kw", m.group(3)) if m.group(3) else ("wert", m.group(4), int(m.group(5)), m.group(6))
+        t = t[:m.start()]
+    m = re.search(r" of the chosen (type|color)$", t)
+    if m:
+        f["gew"], t = m.group(1), t[:m.start()]
+    m = re.search(r" (you control|your opponents control|you don't control)$", t)
+    if m:
+        f["wer"], t = "du" if m.group(1) == "you control" else "gegner", t[:m.start()]
+    m = re.search(r" of the chosen (type|color)$", t)
+    if m:
+        f["gew"], t = m.group(1), t[:m.start()]
+    w = t.split()
+    if not w or len(w) > 7:
+        return None
+    k = w[-1].lower()
+    if k in ("creature", "creatures"):
+        f["art"], w = "Creature", w[:-1]
+    elif k in ("permanent", "permanents"):
+        f["art"], w = "", w[:-1]
+    elif k in ("artifacts", "enchantments", "lands", "planeswalkers", "vehicles"):
+        f["art"], w = k[:-1].capitalize(), w[:-1]
+    elif k in ("tokens", "token"):
+        f["adj"].append("token")
+        w = w[:-1]
+        if w and w[-1].lower() == "creature":
+            w = w[:-1]
+        f["art"] = "Creature"
+    elif k == "commanders":
+        f["adj"].append("commander")
+        f["art"], w = "Creature", w[:-1]
+    elif k == "outlaws":
+        f["adj"].append("outlaw")
+        f["art"], w = "Creature", w[:-1]
+    else:
+        f["art"] = "Creature"
+        if not w[-1][0].isupper() or not (k in GEB_PL or k.endswith("s") or einz):
+            return None
+        w[-1] = GEB_PL.get(k, w[-1][:-1] if k.endswith("s") else w[-1])
+    for x in w:
+        x = x.strip(",")
+        if x in ("and", "or", "and/or"):
+            continue
+        if x.lower() in GEB_ADJ:
+            f["adj"].append(x.lower())
+        elif re.fullmatch(r"[Nn]on-[A-Z][a-z]+", x):
+            f["adj"].append("non-" + x[4:])
+        elif x[0].isupper() and len(x) > 2:
+            f["typ"].append(GEB_PL.get(x.lower(), x[:-1] if x.endswith("s") and k not in ("creature", "creatures", "tokens", "token") and x[:-1] != "Colossu" else x))
+        else:
+            return None
+    if " and " in t and len(f["typ"]) < 2:
+        return None
+    return f
+
+
+def geb_regeln(text):
+    """Alle dauerhaften Boni eines Kartentexts: [{wer…, p, t, je, kw, wenn, unbl}]."""
+    r = GEB_CACHE.get(text)
+    if r is not None:
+        return r
+    out = []
+    for z in (text or "").split("\n//\n")[0].split("\n"):
+        z = re.sub(r"\s*\([^)]*\)", "", z).strip()
+        if not re.search(r"\b(?:gets?|have|has|can't be blocked)\b", z) or "until end of turn" in z or z[:4] in ("When", "At t", "This", "Ench", "Equi") and not re.match(r"Enchanted (?:creatures|permanents)|Equipped creatures", z):
+            continue
+        m = GEB_RX.match(z)
+        if not m:
+            continue
+        gy = re.fullmatch(r"As long as this card is in your graveyard and you control an? (\w+)", m.group(1) or "")
+        wer = geb_wer(m.group(2)[0].upper() + m.group(2)[1:] if m.group(2).split()[0] in ("creatures", "other", "each", "all", "nontoken", "attacking") else m.group(2))
+        if not wer or not (m.group(3) or m.group(6) or m.group(7)):
+            continue
+        kws = []
+        for k in re.split(r", and |, | and (?!from )", m.group(6) or ""):
+            k = k.strip().lower()
+            if k in GEB_KW:
+                kws.append(k)
+            elif k.startswith("protection from "):
+                kws += ["protection from " + x for x in re.findall(r"from ([a-z ]+?)(?= and from |$)", k)]
+        je = m.group(5) or ""
+        je = je[len(", where X is the number of "):] if je.startswith(",") else je[len(" for each "):]
+        p, t = [(0 if not x else (-1 if x[0] == "-" else 1) if x[1:] == "X" else int(x)) for x in (m.group(3), m.group(4))]
+        if (m.group(3) or "")[1:] == "X" and not je or not (p or t or kws or m.group(7)):
+            continue
+        out.append({**wer, "p": p, "t": t, "je": je, "kw": kws, "wenn": [x.strip() for x in ((m.group(1) if not gy else "") or "", m.group(9) or "") if x and x.strip()],
+                    "gy": gy.group(1) if gy else None, "unbl": (int(m.group(8)) if m.group(8) else 0) if m.group(7) else None})
+    GEB_CACHE[text] = out
+    return out
+
+
+FARBW = {"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}
+GEB_TIEFE = [0]
+
+
+def geb_farben(c):
+    if c.get("tok"):
+        return TX.get(c["n"], {}).get("col") or ""
+    return "".join(x for x in "WUBRG" if x in (c.get("m") or "").split(" // ")[0])
+
+
+def geb_gilt(a, r, c, cards):
+    """Version 440: Gilt der Bonus r der Karte a für c? None = kann der Prüfer nicht sagen (Bedingungen, Marken)."""
+    t = (c.get("t") or front(T(c), "type") or "").split(" // ")[0]
+    if r["andere"] and a.get("id") == c.get("id") or r["art"] and r["art"] not in t or r["gy"]:
+        return False if not r["gy"] else None
+    if r["typ"] and not any(re.search(r"\b" + x + r"\b", t) for x in r["typ"]):
+        return None if c.get("evc") or "Changeling" in (T(c).get("text") or "") else False
+    for x in r["adj"]:
+        w = {"tapped": bool(c.get("tap")), "untapped": not c.get("tap"), "token": bool(c.get("tok")), "nontoken": not c.get("tok"), "commander": bool(c.get("cmd")), "legendary": "Legendary" in t,
+             "nonlegendary": "Legendary" not in t, "artifact": "Artifact" in t, "enchantment": "Enchantment" in t, "nonartifact": "Artifact" not in t, "nonland": "Land" not in t,
+             "colorless": not geb_farben(c)}.get(x, FARBW[x] in geb_farben(c) if x in FARBW else None)
+        if not w:
+            return w
+    if r["gew"]:
+        return (a.get("chosen") or "?") in t if r["gew"] == "type" else None
+    if r["zus"]:
+        if r["zus"][0] == "marke" and r["zus"][2]:
+            return (c.get("cnt") or 0) >= r["zus"][1]
+        return None
+    if r["wenn"]:
+        return None
+    return True
+
+
 def lord_kw(c, word, cards):
-    """„Artifact creatures you control have haste“ (Alibou, Version 295) – wie ot_bot_has auf dem Server (Version 253)."""
+    """„Artifact creatures you control have haste“ (Alibou, Version 295) – wie ot_bot_has auf dem Server; seit Version 440 alle Boni, im Zweifel zugunsten des Computers."""
     if (c.get("eot") or {}).get("noab") or c.get("fd"):
         return False
-    ty_ = c.get("t") or front(T(c), "type") or ""
     for a_ in cards:
-        if a_.get("seat") != c.get("seat") or a_.get("zone") != "bf" or a_.get("fd"):
+        if a_.get("fd") or a_.get("zone") not in (None, "bf", "gy"):
             continue
-        for ms in re.finditer(r"(?:^|\n)(Other )?(artifact creatures|creatures|creature tokens) you control have ([a-z ,]+)\.", T(a_).get("text", "") or ""):
-            if ms.group(1) and a_.get("id") == c.get("id"):
+        eigen = a_.get("seat") == c.get("seat")
+        for r in geb_regeln(T(a_).get("text", "") or ""):
+            if word.lower() not in r["kw"] or r["wer"] == "du" and not eigen or r["wer"] == "gegner" and eigen or (a_.get("zone") == "gy") != bool(r["gy"]):
                 continue
-            if ms.group(2) == "artifact creatures" and "Artifact" not in ty_ or ms.group(2) == "creature tokens" and not c.get("tok"):
-                continue
-            if re.search(r"\b" + word + r"\b", ms.group(3), re.I):
+            if geb_gilt(a_, r, c, cards) is not False:
                 return True
     return False
+
+
+def geb_pt(c):
+    """Boni und Abzüge aller Karten auf dem Tisch für c: (p, t) oder None, wenn unklar."""
+    v = LAST.get("v")
+    o = c.get("seat") if c.get("seat") is not None else c.get("o")
+    if not v or o is None or not is_creature(c):
+        return 0, 0
+    bp = bt = 0
+    for k, s in enumerate(v["seats"]):
+        for a in s["bf"]:
+            if a.get("fd"):
+                continue
+            for r in geb_regeln(T(a).get("text", "") or ""):
+                if not (r["p"] or r["t"]) or r["wer"] == "du" and k != o or r["wer"] == "gegner" and k == o:
+                    continue
+                w = geb_gilt(a, r, c, ())
+                if w is None or w and r["je"]:
+                    return None
+                if w:
+                    bp, bt = bp + r["p"], bt + r["t"]
+    return bp, bt
 
 
 LAST = {}
@@ -175,37 +348,23 @@ def pt(c):
         for mb in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature gets ([+-]\d+)/([+-]\d+)", T(a).get("text", "").split("\n//\n")[0]):
             bp, bt = bp + int(mb.group(1)), bt + int(mb.group(2))
     ap, at = anthem(c)
+    if geb_pt(c) is None:
+        return (-1, -1)  # Version 440: Zählung oder Bedingung, die der Prüfer nicht nachrechnet
     e = c.get("eot") or {}  # bis Zugende (Version 96), steht auch im Protokoll („bekommt +2/+2 bis Zugende“)
     return max(0, p + k + bp + ap + e.get("p", 0)), max(0, t + k + bt + at + e.get("t", 0))
 
 
-ANTHEM = re.compile(r"(?:^|\n)(Other )?((?:(?:White|Blue|Black|Red|Green) )?)(creature tokens|creatures|[A-Z][a-z]+s) you control get \+(\d+)/\+(\d+)(?=[ .])")
-
-
 def anthem(c):
-    """Boni wie „Creatures you control get +1/+1“ von anderen Karten desselben Spielers (Regel 613.4c), unabhängig nachgebaut."""
+    """Boni anderer Karten (Regel 613.4c); seit Version 440 über geb_pt, dazu Beastmaster Ascension."""
     v = LAST.get("v")
     if not v or c.get("seat") is None and c.get("o") is None:
         return 0, 0
     o = c.get("seat") if c.get("seat") is not None else c.get("o")
-    col = (TX.get(c["n"], {}).get("col") or "WUBRG") if c.get("tok") else "".join(x for x in "WUBRG" if x in (c.get("m") or "").split(" // ")[0])
-    bp = bt = 0
+    bp, bt = geb_pt(c) or (0, 0)
     for a in v["seats"][o]["bf"]:
         if a["fd"]:
             continue
         txt = T(a).get("text", "").split("\n//\n")[0]
-        for m in ANTHEM.finditer(txt):
-            line = txt[m.start():].lstrip("\n").split("\n")[0]
-            if re.search(r"until end of turn|as long as|during your turn|for each|\bif\b", line) or (m.group(1) and a["id"] == c["id"]):
-                continue
-            cw = m.group(2).strip()
-            if cw and {"White": "W", "Blue": "U", "Black": "B", "Red": "R", "Green": "G"}[cw] not in col:
-                continue
-            if m.group(3) == "creature tokens" and not c.get("tok"):
-                continue
-            if m.group(3) not in ("creatures", "creature tokens") and m.group(3)[:-1] not in c["t"]:
-                continue
-            bp, bt = bp + int(m.group(4)), bt + int(m.group(5))
         for m in re.finditer(r"(?:^|\n)As long as [^,\n]+ has (\w+) or more \w+ counters on it, creatures you control get \+(\d+)/\+(\d+)\.", txt):
             need = int(m.group(1)) if m.group(1).isdigit() else NUMW.get(m.group(1), 99)
             if a.get("cnt", 0) >= need:  # Beastmaster Ascension (Version 84)
@@ -234,6 +393,8 @@ def mana_of(c):
             continue
         if "Spend this mana only" in line:
             continue
+        if line.startswith("Max speed — ") and not any((s_.get("tempo") or 0) >= 4 for v_ in [LAST.get("v")] if v_ for s_ in v_["seats"] if any(x["id"] == c["id"] for x in s_["bf"])):
+            continue  # Version 440: erst bei Tempo 4
         rest = line[k + 9:].split(".")[0]
         if "any color" in rest or "any one color" in rest or "of any type that" in rest:
             out.append((2 if "two mana" in rest else 3 if "three mana" in rest else 1, "WUBRG"))
@@ -254,7 +415,7 @@ def mana_of(c):
 def mana_feld(c, bf, hand):
     """Quellen, deren Menge vom Spielfeld abhängt (Version 406): Gaea's Cradle, Bloom Tender, Metalworker, Mana Confluence …"""
     t, z = T(c).get("text", "") or "", [y for y in bf if not y.get("fd")]
-    m = re.search(r"{T}: Add {([WUBRGC])} for each (creature|artifact|enchantment) you control", t)
+    m = re.search(r"{T}: Add {([WUBRGC])} for each (creature|artifact|enchantment|Goblin|Elf) you control", t)
     if m:
         return [(sum(1 for y in z if m.group(2).capitalize() in (y.get("t") or "")), m.group(1))]
     if "{T}: For each color among permanents you control, add one mana of that color" in t:
@@ -848,7 +1009,7 @@ def check_bot(before, after):
                 ms = [(1, "WUBRG")]  # die legendäre Kreatur kam und ging zwischen zwei Beobachtungen (Ral, Monsoon Mage)
             if ms is None:
                 ms = mana_of(c)
-            if not ms and alt_help and cand and (is_creature(c) if alt_help == "Convoke" else "Artifact" in (c.get("t") or "")):
+            if not ms and alt_help and cand and ((is_creature(c) or "God" in (T(c).get("type") or "")) if alt_help == "Convoke" else "Artifact" in (c.get("t") or "")):
                 sources.append((1, "C"))  # Regeln 702.51a, 702.126a: getappte Kreatur bzw. getapptes Artefakt zahlt {1}
                 continue
             if (not ms or not any(x["n"] == c["n"] and x["zone"] == "bf" for x in all_after.values() if x["seat"] == B)) and any(l_[2].startswith("Mana Breach: ") for l_ in after["log"]):
@@ -1204,14 +1365,14 @@ def my_fights(v):
                 if not mine or not other or mine["seat"] != me or mine["zone"] != "bf":
                     continue
                 dmg = power if power is not None else pt(other)[0]
-                if dmg >= max(1, pt(mine)[1]) or (dmg and kw(other, "Deathtouch")):
+                if dmg >= max(1, pt(mine)[1]) and pt(mine)[1] >= 0 or (dmg and kw(other, "Deathtouch")):
                     act("move", id=mine["id"], to="cz" if mine["cmd"] else "gy")
                     moved += 1
             # tote Kreaturen des Computers: macht er selbst – prüfen wir später
             STATE.setdefault("bot_should_die", []).extend(
                 [(x["id"], x["n"]) for x, o, pw, tg in ((a_, b_, f.get("bp"), f.get("at")), (b_, a_, f["ap"], f.get("bt")))  # Widerstandskraft beim Kampf (Biomass Mutation, Version 315)
                  if x and o and x["seat"] in (GAME.get("bots") or [GAME["bot"]]) and "*" not in (T(x).get("pt") or "")  # „*/1+*“ hängt vom Spiel ab
-                 and (((pw if pw is not None else pt(o)[0]) >= max(1, tg if tg is not None else pt(x)[1]))
+                 and (((pw if pw is not None else pt(o)[0]) >= max(1, tg if tg is not None else pt(x)[1] if pt(x)[1] >= 0 else 999))
                                                              or (kw(o, "Deathtouch") and (pw if pw is not None else pt(o)[0])))])
     return moved
 
@@ -1232,7 +1393,7 @@ def check_bot_dead(v):
         c = allc.get(cid)
         if any(f"{n} erhält Indestructible bis Zugende" in l[2] or f"{n} – Indestructible bis Zugende" in l[2] for l in v["log"][-60:]):
             continue  # im Kampf unzerstörbar gemacht (Regel 702.12b)
-        if c and kw(c, "Indestructible"):
+        if c and (kw(c, "Indestructible") or lord_kw(c, "Indestructible", allc.values())):
             continue  # Regel 702.12b (Captain Marvel, Apex Avenger)
         if c and c["zone"] == "bf" and (c["seat"], n) not in moved and n not in shd:
             keep.append((cid, n))

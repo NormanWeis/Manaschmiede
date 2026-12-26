@@ -1,3 +1,6 @@
+^(.+?) hat jetzt Tempo 1 \(„Start your engines!“, Regel 702\.179\)\.$	$1 now has speed 1 ("Start your engines!", rule 702.179).
+^(.+?) hat jetzt Tempo (.+?) – Höchsttempo\.$	$1 now has speed $2 – max speed.
+^(.+?) hat jetzt Tempo (.+?)\.$	$1 now has speed $2.
 ^(.+?) zahlt (.+?) Leben statt der Manakosten von (.+?) \(Regel 118\.9\), Leben (.+?)\.$	$1 pays $2 life rather than the mana cost of $3 (rule 118.9), life $4.
 ^(.+?): (.+?) darf bis Zugende Karten von oben auf der Bibliothek spielen und zahlt dafür Leben\.$	$1: $2 may play cards from the top of their library until end of turn and pays life for them.
 ^(.+?) hat bis Zugende Eile\.$	$1 has haste until end of turn.
