@@ -640,6 +640,50 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 445: Auslöser mit Auswahlpunkten nur einmal; alle ziehen, die Gegner verlieren zuerst
+with M.OT_LOCK:
+    def dau445(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    code, g, s, h, cs = dau445(("Hullbreaker Horror", "Creature — Kraken Horror", "Whenever you cast a spell, choose up to one —\n• Return target spell you don't control to its owner's hand.\n• Return target nonland permanent to its owner's hand.", "7/8"))
+    s["z"]["cz"][:] = []
+    for i_ in range(3):
+        mk_(g, 0, f"Stein {i_}", "Artifact", "{%d}" % (i_ + 2), "", "bf")
+        mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "bf")["etb"] = -5
+    y = mk_(g, 1, "Kiste", "Artifact", "{1}", "", "hand")
+    n_ = len(g["log"])
+    M.ot_act(code, s["client"], "play", {"id": y["id"], "pay": []}, s.get("uid"), None)
+    ck(sum("zielt auf" in l_[2] for l_ in g["log"][n_:]) <= 1, "Hullbreaker Horror zielt je Zauber nur einmal", [l_[2] for l_ in g["log"][n_:]])
+    ck(sum("Hullbreaker Horror" in l_[2] for l_ in g["log"][n_:]) >= 1, "Hullbreaker Horror löst weiter aus")
+    ck(not M.OT_ATKALL.match("Whenever you attack, you may sacrifice another creature. When you do, choose two —"), "Caesar: Auswahlzeile nicht im alten Weg")
+    ck(bool(M.OT_ATKALL.match("Whenever you attack, draw a card.")) and bool(M.OT_CASTTRIG.match("Whenever you cast a noncreature spell, draw a card.")), "normale Zeilen weiter im alten Weg")
+    ck(not M.OT_CASTTRIG.match("Whenever you cast a spell, choose up to one —"), "Hullbreaker: Auswahlzeile nicht im alten Weg")
+    code, g, s, h, cs = dau445(("Faerie Mastermind", "Creature — Faerie Rogue", "", "2/1"), ("Smothering Tithe", "Enchantment", ""))
+    for k_, n_ in ((1, 30), (0, 20)):
+        g["seats"][k_]["z"]["lib"][:] = []
+        for i_ in range(n_):
+            mk_(g, k_, f"Karte {k_} {i_}", "Instant", "{2}", "", "lib")
+    ck(M.ot_ko_alle_leer(g, 1) == 21, "alle ziehen: 21 Karten leeren die kleinere Bibliothek", M.ot_ko_alle_leer(g, 1))
+    ck(M.ot_ko_alle_leer(g, 0) == 0, "mit der kleineren Bibliothek zieht der Computer nicht")
+    ck(M.ot_ko_zieh_alle(g, 1, M.ot_ko_lage(g, 1)), "Schleife lohnt sich ohne Thassa's Oracle")
+    M.ot_ko_e_allezieh(g, 1, cs[0], {"plus": ""}, M.ot_ko_lage(g, 1))
+    ck(h.get("drew_empty") or h["conceded"], "Gegner zieht aus leerer Bibliothek")
+    ck(not s.get("drew_empty") and len(s["z"]["lib"]) == 9, "Computer behält Karten übrig", len(s["z"]["lib"]))
+    code, g, s, h, cs = dau445(("Platinum Angel", "Artifact Creature — Angel", "", "4/4"), wer=0)
+    ck(M.ot_ko_alle_leer(g, 1) == 0, "Platinum Angel beim Gegner: kein Leerziehen")
+
+
 # ---- Version 444: weitere Auslöser beliebter Karten
 with M.OT_LOCK:
     def dau444(*karten, wer=1):

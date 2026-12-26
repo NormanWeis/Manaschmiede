@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 445: Auslöser mit Auswahlpunkten („choose one —“) führte der Computer bei neun Karten zweimal aus, etwa bei Hullbreaker Horror, Caesar, Legion's Emperor, Gorbag, Riku of Many Paths und Tetsuo. Sie laufen jetzt nur noch einmal. Außerdem nutzt der Computer Schleifen, in denen alle Karten ziehen (Faerie Mastermind mit Smothering Tithe), auch ohne Thassa's Oracle, wenn die Bibliotheken aller Gegner kleiner sind als seine: Dann verlieren sie zuerst (Regel 704.5b).
 Version 444: Der Computer führt die Auslöser von 16 weiteren Karten aus: Jorn, Territorial Bruntar, The Fifteenth Doctor, Tolsimir, Boxing Ring, Gisa Glorious Resurrector, Eye of Jace, Axis of Mortality, Triceraton Commander, Veteran Ice Climber, Homer, Worldslayer, Dúnedain Rangers, Stable Wormhole, Frodo Determined Hero und Creeping Dread. Außerdem behoben: ein seltener Abbruch im Computerzug, wenn eine Kreatur nach einem Tausch oder Setzen ihrer Werte bis Zugende noch ein Schlüsselwort bekam.
 Version 443: Der Computer löst Fälle (Case) zu Beginn seines Endsegments, sobald die Bedingung erfüllt ist, und nutzt danach die gelöste Fähigkeit; vorher gilt sie nicht. City on Fire, Fiery Emancipation, Torbran, Solphim und ähnliche Karten vervielfachen jetzt auch den Schaden von Zaubern und Auslösern an Spielern, nicht nur im Kampf.
 Version 442: Der Computer spielt Länder und Zauber aus dem Friedhof (Crucible of Worlds, Muldrotha, Lurrus, Kess, Gravecrawler), hält sich an Verbote wie Grand Abolisher, Drannith Magistrate und Void Winnower, bezahlt Propaganda und Ghostly Prison beim Angriff, beachtet Crawlspace und Silent Arbiter, enttappt mit Seedborn Muse und wirkt mit Omniscience ohne Manakosten. Liegen Verbote beim Computer, sagt der Tisch auch dir, warum ein Zauber gerade nicht geht.
@@ -717,7 +718,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "444"
+APP_VERSION = "445"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -8189,7 +8190,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 444)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 445)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -9415,7 +9416,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='444';
+const PAGE_VERSION='445';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -44655,6 +44656,8 @@ def ot_ko_e_ziehen(g, i, c, e, da):
 
 def ot_ko_e_allezieh(g, i, c, e, da):
     n = len(g["seats"][i]["z"]["lib"]) - (0 if ot_ko_orakel(da, "hand", "lib") else 35)  # Version 416: ohne Schluss nicht leer ziehen
+    if not ot_ko_orakel(da, "hand", "lib"):
+        n = ot_ko_alle_leer(g, i) or n  # Version 445: die Gegner mit den kleineren Bibliotheken verlieren zuerst
     ot_ko_mana(g, i, e.get("plus", ""))
     # Version 421: Die Auslöser fürs Ziehen (Schätze, Faerie Mastermind) sind Teil der abgekürzten Schleife und laufen nicht noch einmal einzeln
     vor, alt = len(g.get("evq") or []), g.get("_drawfx")
@@ -46074,7 +46077,7 @@ def ot_ko_zieh_alle(g, j, da):
     """Alle ziehen die Bibliothek leer: mit Thassa's Oracle oder, wenn viele Karten übrig sind, mit einem Ausgang für das viele Mana."""
     if any(ot_ko_n(y) in OT_KO_ZIEHSTRAFE and not y["fd"] for k in ot_ko_gegner(g, j) for y in ot_tfk(g, k)):
         return False  # Version 421: jede gezogene Karte würde dem Computer schaden
-    return ot_ko_zieh_ok(g, j, da, None) or ot_ko_viel(g, j) and any(ot_ko_hat(da, q.get("start") or q["bf"][0], "bf", "hand", "cz") for q in OT_COMBOS if q.get("um"))
+    return ot_ko_zieh_ok(g, j, da, None) or bool(ot_ko_alle_leer(g, j)) or ot_ko_viel(g, j) and any(ot_ko_hat(da, q.get("start") or q["bf"][0], "bf", "hand", "cz") for q in OT_COMBOS if q.get("um"))
 
 
 def ot_ko_zahl(g, j, n, frei=True):
@@ -52010,6 +52013,26 @@ def ot_tf_grauen(g, j, c, ctx, a):
         if any(t in ot_front(g["cards"][x]["t"]) for x in g["seats"][k]["z"]["gy"] if x not in vor[k] for t in typen):
             ot_lose(g["seats"][k], 3)
             ot_touch(g, f"{c['n']}: {g['seats'][k]['name']} verliert 3 Leben, Leben {g['seats'][k]['life']}.", j)
+
+
+# ---- Version 445: Auslöser mit Auswahlpunkten („choose one —“) laufen nur noch über die Ereignis-Maschine, sonst lösten sie doppelt aus
+def ot_ohne_modi(rx):
+    return re.compile((rx.pattern[:-1] if rx.pattern.endswith("$") else rx.pattern) + r"(?<!—)$", rx.flags)
+
+
+OT_CASTTRIG, OT_LANDFALL, OT_ENTERS, OT_DRAWTRIG, OT_PENTERS = map(ot_ohne_modi, (OT_CASTTRIG, OT_LANDFALL, OT_ENTERS, OT_DRAWTRIG, OT_PENTERS))
+OT_ATKSELF, OT_ATKANY, OT_ATKALL, OT_BEGCOMBAT, OT_ENDSTEP, OT_TAPSELF = map(ot_ohne_modi, (OT_ATKSELF, OT_ATKANY, OT_ATKALL, OT_BEGCOMBAT, OT_ENDSTEP, OT_TAPSELF))
+OT_DMGSELF, OT_DMGANY, OT_DMGALL, OT_DMGTYP = map(ot_ohne_modi, (OT_DMGSELF, OT_DMGANY, OT_DMGALL, OT_DMGTYP))
+
+
+def ot_ko_alle_leer(g, j):
+    """Alle ziehen gleich viele Karten: Verlieren die Gegner zuerst, weil ihre Bibliotheken kleiner sind (Regel 704.5b)? -> nötige Karten oder 0"""
+    opp = ot_ko_gegner(g, j)
+    if not opp or any(ot_ko_n(y) in ("Laboratory Maniac", "Jace, Wielder of Mysteries", "Platinum Angel", "Narset, Parter of Veils", "Notion Thief") and not y["fd"]
+                      for k in opp for y in ot_tfk(g, k)):
+        return 0
+    n = max(len(g["seats"][k]["z"]["lib"]) for k in opp) + 1
+    return n if n + len(opp) <= len(g["seats"][j]["z"]["lib"]) else 0  # Faerie Mastermind zieht je Gegner noch eine Karte
 
 
 def ot_akt_text(g, c, eff, kosten, x):
