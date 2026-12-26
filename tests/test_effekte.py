@@ -640,6 +640,290 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 492: beliebte Zauber aus der Lückenliste
+with M.OT_LOCK:
+    def tisch492(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus492(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk492(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus492(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig492(g, j)
+
+    def fertig492(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr492(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt492 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg492 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg492 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t492(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch492(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr492(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n492 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort492 = lambda s, h, x: weg492(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld492(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t492(name_, xv_=xv_)
+        A = [kr492(g, 0, *q_) for q_ in gegner_]
+        B = [kr492(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass492 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross492 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge492(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk492(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD492 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt492 = lambda g, x: M.ot_bot_pt(g, x)
+    boden492 = lambda g, k, n_, wie_: [kr492(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im492 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff492(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+
+    def spiel492(n_, t_, m_, text=""):
+        """Tisch mit Bibliotheken: 15 eigene und 15 fremde Karten."""
+        g, s, h, y = tisch492(n_, t_, m_)
+        s["z"]["hand"].clear()
+        y = mk_(g, 1, n_, t_, m_, text, "hand")
+        for k_ in (0, 1):
+            g["seats"][k_]["z"]["lib"].clear()
+            for i_ in range(15):
+                mk_(g, k_, f"Vorrat {k_}-{i_}", "Sorcery", "{3}", "Draw a card.", "lib")
+        return g, s, h, y
+
+    def laender492(g, n_, name="Forest", k_=1, tap=False):
+        out_ = []
+        for _ in range(n_):
+            x_ = mk_(g, k_, name, "Basic Land — " + name, "", "", "bf")
+            x_["etb"], x_["tap"] = -5, tap
+            out_.append(x_)
+        return out_
+
+    weg492 = lambda g, x: all(x["id"] not in q_["z"]["bf"] for q_ in g["seats"])
+    # Hände
+    g, s, h, y = spiel492("Dark Deal", "Sorcery", "{2}{B}")
+    for i_ in range(5):
+        mk_(g, 0, f"Handkarte {i_}", "Sorcery", "{1}", "", "hand")
+    mk_(g, 1, "Rest", "Sorcery", "{1}", "", "hand")
+    ck(lohnt492(g, y), "Dark Deal lohnt mit leerer Hand")
+    wirk492(g, y)
+    ck(len(h["z"]["hand"]) == 4 and len(s["z"]["hand"]) == 0 and len(h["z"]["gy"]) == 5, "Dark Deal: abwerfen, eine weniger ziehen", (len(h["z"]["hand"]), len(s["z"]["hand"])))
+    g, s, h, y = spiel492("Winds of Change", "Sorcery", "{R}")
+    laender492(g, 5)
+    for i_ in range(4):
+        mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "hand")
+    ck(lohnt492(g, y), "Winds of Change mit lauter Ländern auf der Hand")
+    wirk492(g, y)
+    ck(len(s["z"]["hand"]) == 4 and len(s["z"]["lib"]) == 15 and not s["z"]["gy"][:-1], "Winds of Change: Hand hineinmischen, gleich viele ziehen", (len(s["z"]["hand"]), len(s["z"]["lib"])))
+    g, s, h, y = spiel492("Reforge the Soul", "Sorcery", "{3}{R}{R}")
+    ck(lohnt492(g, y), "Reforge the Soul lohnt mit leerer Hand")
+    wirk492(g, y)
+    ck(len(h["z"]["hand"]) == 7 and len(s["z"]["hand"]) == 7, "Reforge the Soul: beide ziehen sieben")
+    g, s, h, y = spiel492("Echo of Eons", "Sorcery", "{4}{U}{U}")
+    mk_(g, 0, "Alter Fund", "Sorcery", "{1}", "", "gy")
+    wirk492(g, y)
+    ck(len(h["z"]["hand"]) == 7 and not h["z"]["gy"] and len(s["z"]["hand"]) == 7 and im492(s, y, "gy"), "Echo of Eons: Friedhof hineingemischt, der Zauber bleibt im Friedhof", ([(k_, z_) for k_ in (0,1) for z_ in g["seats"][k_]["z"] if y["id"] in g["seats"][k_]["z"][z_]], lg492(g)))
+    # Entfernung
+    g, s, h, y = spiel492("Urza's Ruinous Blast", "Legendary Sorcery", "{4}{W}")
+    a_ = kr492(g, 0, "Riese", "7/7", "{6}{R}")
+    ck(not lohnt492(g, y), "Urza's Ruinous Blast nur mit eigener Legende")
+    x_ = mk_(g, 1, "Heldin", "Legendary Creature — Human", "{1}{W}", "", "bf", "2/2")
+    ck(lohnt492(g, y), "Urza's Ruinous Blast lohnt")
+    wirk492(g, y)
+    ck(s.get("bot_wipe") and s["bot_wipe"]["act"] == "exile" and x_["id"] in s["bot_wipe"]["skip"] and a_["id"] not in s["bot_wipe"]["skip"], "Urza's Ruinous Blast verschont Legenden", (s.get("bot_wipe"), lg492(g), [p["kind"] for p in g["prompts"]]))
+    g, s, h, y = spiel492("Winds of Abandon", "Sorcery", "{1}{W}")
+    a_ = kr492(g, 0, "Riese", "7/7", "{6}{R}")
+    mk_(g, 0, "Forest", "Basic Land — Forest", "", "", "lib")
+    wirk492(g, y)
+    ck(weg492(g, a_) and sum(1 for q_ in M.ot_tfk(g, 0) if M.ot_tfland(q_)) == 1, "Winds of Abandon: eine Kreatur, dafür ein Standardland", lg492(g))
+    g, s, h, y = spiel492("Winds of Abandon", "Sorcery", "{1}{W}")
+    for i_ in range(3):
+        kr492(g, 0, f"Riese{i_}", "7/7", "{6}{R}"); mk_(g, 0, "Forest", "Basic Land — Forest", "", "", "lib")
+    y["spmode"] = {"overload": True}
+    wirk492(g, y)
+    ck(s["bot_wipe"]["foes"] and s["bot_wipe"]["act"] == "exile" and sum(1 for q_ in M.ot_tfk(g, 0) if M.ot_tfland(q_)) == 3, "Winds of Abandon mit Overload: alle, dafür drei Länder", lg492(g))
+    g, s, h, y = spiel492("Get Lost", "Instant", "{1}{W}")
+    a_ = kr492(g, 0, "Riese", "7/7", "{6}{R}")
+    ck(lohnt492(g, y), "Get Lost lohnt")
+    wirk492(g, y)
+    ck(weg492(g, a_) and mass492(g, 0, "Map") == 2, "Get Lost: zerstören, der Gegner erhält zwei Karten-Spielsteine", lg492(g))
+    g, s, h, y = spiel492("Tragic Slip", "Instant", "{B}")
+    a_ = kr492(g, 0, "Riese", "7/7", "{6}{R}")
+    ck(not lohnt492(g, y), "Tragic Slip ohne Todesfall nicht gegen 7/7")
+    M.ot_turn_add(g, 0, "died_t")
+    ck(lohnt492(g, y), "Tragic Slip nach einem Todesfall (Morbid)")
+    wirk492(g, y)
+    ck(weg492(g, a_) or not im492(h, a_), "Tragic Slip: -13/-13", lg492(g))
+    # Schaden
+    g, s, h, y = spiel492("Jaya's Immolating Inferno", "Legendary Sorcery", "{X}{R}{R}")
+    mk_(g, 1, "Heldin", "Legendary Creature — Human", "{1}{W}", "", "bf", "2/2")
+    a_ = kr492(g, 0, "Riese", "7/5", "{6}{R}")
+    y["xv"], h["life"] = 5, 20
+    wirk492(g, y)
+    ck(weg492(g, a_) and h["life"] == 15, "Jaya's Immolating Inferno: 5 Schaden an Kreatur und Spieler", (h["life"], lg492(g)))
+    y["xv"], h["life"] = 5, 5
+    ck(lohnt492(g, y), "Jaya's Immolating Inferno: tödlich lohnt immer")
+    g, s, h, y = spiel492("Fire Covenant", "Instant", "{1}{B}{R}")
+    a_, b_ = kr492(g, 0, "Riese", "7/5", "{6}{R}"), kr492(g, 0, "Oger", "5/3", "{4}{R}")
+    ck(lohnt492(g, y) and y["xlife"] == 8, "Fire Covenant: 8 Leben für zwei Kreaturen", y.get("xlife"))
+    wirk492(g, y)
+    ck(weg492(g, a_) and weg492(g, b_), "Fire Covenant trifft beide", lg492(g))
+    s["life"] = 14
+    ck(not lohnt492(g, y), "Fire Covenant nicht bei wenig Leben")
+    g, s, h, y = spiel492("Shatterskull Smashing // Shatterskull, the Hammer Pass", "Sorcery // Land", "{X}{R}{R}")
+    a_, b_ = kr492(g, 0, "Riese", "7/7", "{6}{R}"), kr492(g, 0, "Oger", "5/5", "{4}{R}")
+    y["xv"] = 6
+    ck(len(M.ot_be_teilen(g, 1, M.ot_be_schaedel(y), 2)) == 2, "Shatterskull Smashing mit X = 6: 12 Schaden aufgeteilt")
+    y["xv"] = 5
+    ck(len(M.ot_be_teilen(g, 1, M.ot_be_schaedel(y), 2)) == 1, "Shatterskull Smashing mit X = 5: nur eine Kreatur")
+    # Länder, Bibliothek
+    g, s, h, y = spiel492("Planar Genesis", "Instant", "{G}{U}")
+    ld_ = mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+    wirk492(g, y)
+    ck(im492(s, ld_) and ld_["tap"] and len(s["z"]["lib"]) == 15, "Planar Genesis: Land getappt ins Spiel")
+    wirk492(g, mk_(g, 1, "Planar Genesis", "Instant", "{G}{U}", "", "hand"))
+    ck(len(s["z"]["hand"]) == 1 and len(s["z"]["lib"]) == 14, "Planar Genesis ohne Land: Karte auf die Hand")
+    g, s, h, y = spiel492("Turntimber Symbiosis // Turntimber, Serpentine Wood", "Sorcery // Land", "{4}{G}{G}{G}")
+    a_ = mk_(g, 1, "Bärchen", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+    aus492(g, 1, y, "ekfn", None)
+    ck(im492(s, a_) and a_["cnt"] == 3 and len(s["z"]["lib"]) == 15, "Turntimber Symbiosis: kleine Kreatur mit drei Marken", a_.get("cnt"))
+    g, s, h, y = spiel492("Reckless Handling", "Sorcery", "{1}{R}")
+    a_ = mk_(g, 1, "Ring der Macht", "Artifact", "{1}", "", "lib")
+    wirk492(g, y)
+    ck(im492(s, a_, "gy") and h["life"] == 28, "Reckless Handling: Artefakt gesucht, zufällig abgeworfen, 2 Schaden", h["life"])
+    g, s, h, y = spiel492("Glimpse the Impossible", "Sorcery", "{2}{R}")
+    wirk492(g, y)
+    ck(len(s["z"]["ex"]) == 3 and all((g["cards"][x_].get("imp") or {}).get("o") == 1 for x_ in s["z"]["ex"]), "Glimpse the Impossible: drei Karten spielbar")
+    M.ot_move(g, 1, g["cards"][s["z"]["ex"][0]], "ex", "hand")
+    aus492(g, 1, y, "berest", None)
+    ck(not s["z"]["ex"] and mass492(g, 1, "Eldrazi Spawn 0/1") == 2, "Glimpse the Impossible: zwei Reste werden Eldrazi-Spawns", lg492(g))
+    g, s, h, y = spiel492("Scapeshift", "Sorcery", "{2}{G}{G}")
+    laender492(g, 6, tap=True)
+    ck(not lohnt492(g, y), "Scapeshift ohne Landfall-Karte nicht")
+    mk_(g, 1, "Rampaging Baloths", "Creature — Beast", "{4}{G}{G}", "Trample\nLandfall — Whenever a land you control enters, create a 4/4 green Beast creature token.", "bf", "6/6")["etb"] = -5
+    for i_ in range(7):
+        mk_(g, 1, "Mountain", "Basic Land — Mountain", "", "", "lib")
+    ck(lohnt492(g, y), "Scapeshift mit Landfall-Karte")
+    wirk492(g, y)
+    ck(sum(1 for q_ in M.ot_tfk(g, 1) if q_["n"] == "Mountain" and q_["tap"]) == 6 and sum(1 for x_ in s["z"]["gy"] if g["cards"][x_]["n"] == "Forest") == 6 and sum(1 for q_ in M.ot_tfk(g, 1) if q_["tok"]) == 6,
+       "Scapeshift: sechs Länder getauscht, sechs Bestien", lg492(g)[-400:])
+    # Mizzix's Mastery
+    for man_, soll_ in ((4, 5), (8, 8)):
+        g, s, h, y = spiel492("Mizzix's Mastery", "Sorcery", "{3}{R}")
+        a_, b_ = mk_(g, 1, "Großes Wissen", "Sorcery", "{5}{U}{U}", "Draw five cards.", "gy"), mk_(g, 1, "Kleines Wissen", "Sorcery", "{4}{U}", "Draw three cards.", "gy")
+        y["spmode"] = {"overload": man_ == 8}
+        ck(lohnt492(g, y), "Mizzix's Mastery lohnt")
+        wirk492(g, y)
+        ck(len(s["z"]["hand"]) == soll_ and im492(s, a_, "ex") and im492(s, b_, "ex") == (man_ == 8), f"Mizzix's Mastery für {man_} Mana: {soll_} Karten", (len(s["z"]["hand"]), lg492(g)))
+    # Kampf und Opfer
+    g, s, h, y = spiel492("Triumph of the Hordes", "Sorcery", "{2}{G}{G}")
+    ks_ = [kr492(g, 1, f"Bär{i_}", "2/2", "{1}{G}") for i_ in range(4)]
+    ck(lohnt492(g, y), "Triumph of the Hordes: 12 Giftschaden lohnt")
+    wirk492(g, y)
+    ck(all(M.ot_poison_kw(g, q_)[0] and M.ot_bot_pt(g, q_)[0] == 3 for q_ in ks_), "Triumph of the Hordes: +1/+1 und Infect")
+    g, s, h, y = spiel492("Fling", "Instant", "{1}{R}")
+    a_ = kr492(g, 1, "Koloss", "9/9", "{7}")
+    h["life"] = 8
+    ck(lohnt492(g, y), "Fling tödlich")
+    wirk492(g, y)
+    ck(h["life"] == -1 and im492(s, a_, "gy"), "Fling: Schaden in Höhe der Stärke", h["life"])
+    g, s, h, y = spiel492("Plumb the Forbidden", "Instant", "{1}{B}")
+    M.ot_make_token(g, 1, "Thrull 1/1", "Token Creature — Thrull", "1/1", "B", "", n=3)
+    g["phase"] = "main2"
+    ck(lohnt492(g, y), "Plumb the Forbidden mit drei Spielsteinen")
+    wirk492(g, y)
+    ck(len(s["z"]["hand"]) == 4 and s["life"] == 26, "Plumb the Forbidden: vier Karten, vier Leben", (len(s["z"]["hand"]), s["life"]))
+    g, s, h, y = spiel492("Legion Leadership // Legion Stronghold", "Instant // Land", "{1}{R}")
+    a_ = kr492(g, 1, "Koloss", "5/5", "{4}")
+    aus492(g, 1, y, "ekfn", None)
+    ck(M.ot_bot_pt(g, a_)[0] == 10 and M.ot_bot_has(g, a_, "First Strike"), "Legion Leadership verdoppelt die Stärke")
+    g, s, h, y = spiel492("Electroduplicate", "Sorcery", "{2}{R}")
+    a_ = kr492(g, 1, "Koloss", "5/5", "{4}")
+    wirk492(g, y)
+    ck(sum(1 for q_ in M.ot_tfk(g, 1) if q_["tok"] and "Koloss" in q_["n"] and M.ot_bot_has(g, q_, "Haste")) == 1, "Electroduplicate: Kopie mit Eile", lg492(g))
+    g, s, h, y = spiel492("Bloodsoaked Insight // Sanguine Morass", "Sorcery // Land", "{5}{B}{R}")
+    aus492(g, 1, y, "ekfn", None)
+    ck(len(s["z"]["ex"]) == 3 and len(h["z"]["lib"]) == 12 and g["cards"][s["z"]["ex"][0]]["own"] == 0, "Bloodsoaked Insight: drei fremde Karten im Exil", lg492(g))
+    # Rituale
+    for n_, m_, soll_ in (("Battle Hymn", "{1}{R}", ("R", 3)), ("Brightstone Ritual", "{R}", ("R", 2)), ("Cabal Ritual", "{1}{B}", ("B", 3)), ("Rousing Refrain", "{3}{R}{R}", ("R", 4))):
+        g, s, h, y = spiel492(n_, "Instant", m_)
+        for i_ in range(2):
+            mk_(g, 1, f"Kobold {i_}", "Creature — Goblin", "{R}", "", "bf", "1/1")
+        kr492(g, 1, "Bär", "2/2", "{1}{G}")
+        for i_ in range(4):
+            mk_(g, 0, f"Handkarte {i_}", "Sorcery", "{1}", "", "hand")
+        s["pool"] = {}
+        wirk492(g, y)
+        ck(s["pool"].get(soll_[0]) == soll_[1], f"{n_}: {soll_[1]} Mana", s["pool"])
+    # Force of Vigor im Zug des Gegners, über den echten Tischablauf
+    g, s, h, y = spiel492("Force of Vigor", "Instant", "{2}{G}{G}", "If it's not your turn, you may exile a green card from your hand rather than pay this spell's mana cost.\nDestroy up to two target artifacts and/or enchantments.")
+    g["active"] = 0
+    gr_ = mk_(g, 1, "Grüne Karte", "Sorcery", "{4}{G}", "Draw two cards.", "hand")
+    as_ = [mk_(g, 0, f"Maschine {i_}", "Artifact", "{6}", "", "bf") for i_ in range(2)]
+    tc_ = mk_(g, 0, "Kleinkram", "Sorcery", "{1}", "Draw a card.", "hand")
+    h["z"]["hand"].remove(tc_["id"]); h["z"].setdefault("st", []).append(tc_["id"]); g["stack"] = [tc_["id"]]
+    pk_ = {"id": "q", "kind": "react", "from": 0, "state": "open", "answers": {}, "names": [], "stack": tc_["id"]}
+    g["prompts"] = [pk_]
+    r_ = M.ot_bot_kraft(g, 1, pk_)
+    ck(r_ and r_[1].get("zus") and im492(s, gr_, "ex"), "Force of Vigor: grüne Karte statt Mana", r_)
+    e_ = M.ot_act(next(k for k, v in M.OT.items() if v is g), s["client"], r_[0], r_[1], s["uid"], None)
+    ck(not (e_ or {}).get("error") and not im492(s, y, "hand"), "Force of Vigor: der Tisch nimmt den Zauber an", (e_ or {}).get("error"))
+    g["active"] = 1
+    ck(M.ot_bot_kraft(g, 1, pk_) is None, "Force of Vigor im eigenen Zug nicht umsonst")
+    g, s, h, y = spiel492("Flare of Cultivation", "Sorcery", "{1}{G}{G}")
+    ck(M.ot_bot_fx_plan(g, 1, y, "You may sacrifice a nontoken green creature rather than pay this spell's mana cost.\nDraw two cards.", None) is not None, "Flare: Satz mit den Ersatzkosten stört nicht mehr")
+
+
 # ---- Version 491: fremde Zauber umlenken, zurückschicken, ins Exil legen
 with M.OT_LOCK:
     def tisch491(name_, typ_="Sorcery", kost_="{1}"):

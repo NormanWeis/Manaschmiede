@@ -1,3 +1,15 @@
+^(.+?): (.+?) wirft (.+?) Handkarten ab\.$	$1: $2 discards $3 cards from hand.
+^(.+?): (.+?) mischt (.+?) Handkarten in die Bibliothek\.$	$1: $2 shuffles $3 cards from hand into the library.
+^(.+?): Schaden an (.+?) \((.+?)\)\.$	$1: damage to $2 ($3).
+^(.+?): (.+?) bekommt drei \+1/\+1-Marken\.$	$1: $2 gets three +1/+1 counters.
+^(.+?): (.+?) wirft zufällig (.+?) ab\.$	$1: $2 discards $3 at random.
+^(.+?): (.+?) ungespielte Karte in den Friedhof, dafür (.+?) × Token Eldrazi Spawn 0/1\.$	$1: $2 unplayed card put into the graveyard, creating $3 × Token Eldrazi Spawn 0/1.
+^(.+?): (.+?) ungespielte Karten in den Friedhof, dafür (.+?) × Token Eldrazi Spawn 0/1\.$	$1: $2 unplayed cards put into the graveyard, creating $3 × Token Eldrazi Spawn 0/1.
+^(.+?): (.+?) opfert (.+?) Länder: (.+?)\.$	$1: $2 sacrifices $3 lands: $4.
+^(.+?): (.+?) bringt (.+?) Länder getappt ins Spiel: (.+?)\.$	$1: $2 puts $3 lands onto the battlefield tapped: $4.
+^(.+?): Die Kreaturen von (.+?) verursachen Schaden an Spielern als Giftmarken \(Infect, Regel 702\.90b\)\.$	$1: creatures controlled by $2 deal damage to players in the form of poison counters (infect, rule 702.90b).
+^(.+?): (.+?) legt (.+?) ins Exil; (.+?) darf die Karten bis zum Ende des nächsten eigenen Zuges spielen\.$	$1: $2 exiles $3; $4 may play those cards until the end of their next turn.
+^(.+?) wirkt (.+?) für die Ersatzkosten\.$	$1 casts $2 for its alternative cost.
 ^(.+?): (.+?) zahlt (.+?) Leben\.$	$1: $2 pays $3 life.
 ^(.+?): (.+?) ins Exil statt der Manakosten\.$	$1: $2 exiled instead of paying mana.
 ^(.+?): Das Ziel hat sich inzwischen geändert\.$	$1: The target has changed in the meantime.

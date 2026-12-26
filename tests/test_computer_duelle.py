@@ -790,6 +790,12 @@ def check_bot(before, after):
         if mru:  # The Ruinous Powers: fremde Karte bis Zugende spielbar, Mana jeder Farbe
             STATE.setdefault("imp", set()).add(mru.group(1))
             STATE.setdefault("anycol", set()).add(mru.group(1))
+        mbe = re.match(r"Bloodsoaked Insight[^:]*: .+ legt (.+) ins Exil; " + re.escape(nm) + r" darf die Karten", text)
+        if mbe:  # Version 492: drei fremde Karten, Mana jeder Art
+            t_ = mbe.group(1).split(", ")
+            t_ += [t_[i] + ", " + t_[i + 1] for i in range(len(t_) - 1)]
+            STATE.setdefault("imp", set()).update(t_)
+            STATE.setdefault("anycol", set()).update(t_)
         mim = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? aus der Bibliothek ins Exil: (.+) \(spielbar bis", text)
         if mim:  # Karten aus dem Exil spielbar (impulse draw): fehlen in der Bibliothek, dürfen aus dem Exil gespielt werden
             if on_turn == nm:
@@ -1134,6 +1140,10 @@ def check_bot(before, after):
             if not any(re.search(r"(?m)^You may cast (?:\w+ )?spells (?:from your hand )?without paying their mana costs", T(x_).get("text") or "") for v_ in (before, after) for x_ in v_["seats"][B]["bf"]):
                 note("regel", f"{nm} wirkt {name} ohne Manakosten, keine Karte erlaubt das.")
             cost = ""  # Version 442: Omniscience
+        if nxt == f"{nm} wirkt {name} für die Ersatzkosten." and not paid:  # Version 492: Force of Vigor, Commandeer …
+            if not re.search(r"(?i)rather than pay this spell's mana cost", info.get("text", "") or ""):
+                note("regel", f"{nm} wirkt {name} für Ersatzkosten, die Karte erlaubt das nicht.")
+            cost = ""
         if nxt == f"{nm} wirkt {name} ohne Manakosten (eigener Commander im Spiel)." and not paid:
             if not re.search(r"If you control a commander, you may cast this spell without paying its mana cost", info.get("text", "") or ""):
                 note("regel", f"{nm} wirkt {name} ohne Manakosten, die Karte erlaubt das nicht.")
