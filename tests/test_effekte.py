@@ -614,6 +614,106 @@ MA433 = [("Baum 433", "Land"), ("Tier 433", "Creature — Bear"), ("Spruch 433",
 hand_ = lambda g: sorted(g["cards"][i_]["n"] for i_ in g["seats"][1]["z"]["hand"])
 
 
+# ---- Version 435: Schleifen mit Storm, Springheart, Breath of Fury
+with M.OT_LOCK:
+    def lab435(karten, hand, laender=9):
+        code, g, s, c = tisch429("Bote 435", "Creature — Elf", "")
+        g["phase"] = "main1"
+        s["z"]["hand"].clear(), s["z"]["cz"].clear()
+        for n_, t_, m_, x_ in karten:
+            mk_(g, 1, n_, t_, m_, x_, "bf", *(["2/2"] if "Creature" in t_ else []))["etb"] = -5
+        for n_, t_, m_, x_ in hand:
+            mk_(g, 1, n_, t_, m_, x_, "hand", *(["2/2"] if "Creature" in t_ else []))
+        for k_ in range(laender):
+            mk_(g, 1, "Mountain" if k_ % 3 else "Island", "Basic Land — " + ("Mountain" if k_ % 3 else "Island"), "", "", "bf")["etb"] = -5
+        return code, g, s
+    RE435, SO435 = ("Reiterate", "Instant", "{1}{R}{R}", "Buyback {3}\nCopy target instant or sorcery spell. You may choose new targets for the copy."), ("Seething Song", "Instant", "{2}{R}", "Add {R}{R}{R}{R}{R}.")
+    BI435 = ("Birgi, God of Storytelling // Harnfel, Horn of Bounty", "Legendary Creature — God // Legendary Artifact", "{2}{R}", "Whenever you cast a spell, add {R}.")
+    GU435 = ("Funkenmagier 435", "Creature — Wizard", "{2}{R}", "Whenever you cast an instant or sorcery spell, this creature deals 2 damage to each opponent.")
+    code, g, s = lab435([BI435, GU435], [RE435, SO435])
+    r_ = M.ot_bot_combo(g, 1)
+    ck(r_ and r_[0] == "play" and g["cards"][r_[1]["id"]]["n"] == "Seething Song", "Birgi + Reiterate + Seething Song mit Ausgang", r_)
+    code, g, s = lab435([BI435], [RE435, SO435])
+    ck(M.ot_bot_combo(g, 1) is None, "… ohne Ausgang keine Schleife", M.ot_bot_combo(g, 1))
+    code, g, s = lab435([BI435], [RE435, SO435, ("Grapeshot", "Sorcery", "{1}{R}", "Grapeshot deals 1 damage to any target.\nStorm")], 12)
+    da_ = M.ot_ko_lage(g, 1)
+    ck(M.ot_bot_combo(g, 1) is not None and M.ot_ko_n(M.ot_ko_sturm(g, 1, da_, "{6}{R}{R}")) == "Grapeshot", "… mit Grapeshot auf der Hand", M.ot_bot_combo(g, 1))
+    M.OT_KO_ERG["sturm"](g, 1, None, {"hand": ["Reiterate"]}, da_)
+    ck(g["seats"][0]["life"] <= 0, "Grapeshot beendet die Partie", g["seats"][0]["life"])
+    CAM435, HE435 = ("Sewer-veillance Cam", "Artifact", "{U}", "Flash\nWhen this artifact enters or leaves the battlefield, you may tap or untap target creature."), ("Retraction Helix", "Instant", "{U}", 'Until end of turn, target creature gains "{T}: Return target nonland permanent to its owner\'s hand."')
+    VI435 = ("Funkenrufer 435", "Creature — Wizard", "{1}{U}{R}", "Whenever you cast a noncreature spell, this creature deals 1 damage to each opponent.")
+    EL435 = ("Quellelf 435", "Creature — Elf", "{U}", "{T}: Add {U}.")
+    code, g, s = lab435([VI435, EL435], [CAM435, HE435], 3)
+    r_ = M.ot_bot_combo(g, 1)
+    ck(r_ and r_[0] == "play" and g["cards"][r_[1]["id"]]["n"] == "Retraction Helix", "Retraction Helix + Sewer-veillance Cam mit Ausgang", r_)
+    M.OT_KO_ERG["helix"](g, 1, None, {"hand": ["Sewer-veillance Cam"]}, M.ot_ko_lage(g, 1))
+    ck(g["seats"][0]["life"] <= 0, "… und der Schaden tötet", g["seats"][0]["life"])
+    code, g, s = lab435([GU435, EL435], [CAM435, HE435], 3)
+    ck(M.ot_bot_combo(g, 1) is None, "Artefakte zählen nicht als Spontanzauber", M.ot_bot_combo(g, 1))
+    # Breath of Fury: angreifende, entbehrliche Kreatur statt des Commanders
+    code, g, s, c = tisch429("Boss 435", "Legendary Creature — Giant", "")
+    c["cmd"] = True
+    f_ = mk_(g, 1, "Flieger 435", "Creature — Bird", "{1}{W}", "Flying", "bf", "1/1")
+    f_["etb"] = -5
+    n_ = mk_(g, 1, "Neu 435", "Creature — Bird", "{1}{W}", "Flying", "bf", "3/3")
+    n_["etb"] = g["tn"]
+    bf_ = "Enchant creature you control\nWhen enchanted creature deals combat damage to a player, sacrifice it and attach this Aura to a creature you control. If you do, untap all creatures you control and after this phase, there is an additional combat phase."
+    a_ = mk_(g, 1, "Breath of Fury", "Enchantment — Aura", "{2}{R}{R}", bf_, "hand")
+    ck(M.ot_bot_aura_target(g, 1, a_, bf_) == f_["id"], "Breath of Fury auf einen Flieger, der angreifen kann", [M.ot_bot_aura_target(g, 1, a_, bf_), f_["id"]])
+    # unendliches Mana lohnt sich, wenn die Handkarten nur zusammen zu teuer sind
+    code, g, s = lab435([], [(f"Riese 435 {k_}", "Creature — Giant", "{4}{R}", "") for k_ in range(3)], 6)
+    ck(M.ot_ko_nutzt(g, 1, M.ot_ko_lage(g, 1), {}), "drei Karten zu je 5 Mana bei 6 Ländern: viel Mana lohnt sich")
+    code, g, s = lab435([], [("Riese 435", "Creature — Giant", "{4}{R}", "")], 6)
+    ck(not M.ot_ko_nutzt(g, 1, M.ot_ko_lage(g, 1), {}), "eine bezahlbare Karte: lohnt sich nicht")
+    # lange Kette: 120 Schaden in Einzelpunkten
+    code, g, s, c = tisch429("Casey 435", "Creature — Human", "Whenever you put one or more +1/+1 counters on a creature you control, this creature deals that much damage to target opponent.")
+    o_ = mk_(g, 1, "Ob 435", "Creature — Demon", "{2}{B}{R}", "Whenever one or more opponents each lose exactly 1 life, put a +1/+1 counter on this creature.", "bf", "4/3")
+    o_["etb"] = -5
+    for x_ in g["seats"]:
+        x_["life"] = 180
+    M.ot_tfe(g, 1, o_, "Put a +1/+1 counter on this creature.")
+    M.ot_ev_flush(g)
+    ck(g["seats"][0]["life"] <= 0, "Kette Casey Jones + Ob Nixilis läuft bis zum Ende", [g["seats"][0]["life"], o_["cnt"]])
+    # unendliches Mana in Fähigkeiten stecken
+    SI435 = ("Sisay 435", "Legendary Creature — Human", "{2}{W}", "{2}{U}: Draw a card.")
+    code, g, s = lab435([SI435], [], 1)
+    for k_ in range(30):
+        mk_(g, 1, f"Buch 435 {k_}", "Sorcery", "{9}{B}{B}", "", "lib")
+    ck(M.ot_ko_nutzt(g, 1, M.ot_ko_lage(g, 1), {"plus": "U"}) and not M.ot_ko_nutzt(g, 1, M.ot_ko_lage(g, 1), {"plus": "G"}), "Fähigkeit für {2}{U} macht blaues unendliches Mana lohnend, grünes nicht")
+    M.ot_ko_mana(g, 1, "U")
+    r_ = M.ot_bot_akt(g, 1)
+    ck(r_ and any(str(x_).startswith("pool:") for x_ in r_[1]["pay"]), "… und wird aus dem Manapool bezahlt", r_)
+    n_ = len(s["z"]["hand"])
+    ck(not (M.ot_akt_tun(g, 1, r_[1]) or {}).get("error") and s["pool"]["U"] == 96, "Pool wird belastet", [s["pool"], [z_[2] for z_ in g["log"][-3:]]])
+    # zusätzliche Kampfphase: „At the beginning of combat“ löst wieder aus
+    code, g, s, c = tisch429("Rufer 435", "Creature — Goblin", "At the beginning of combat on your turn, create a 1/1 red Goblin creature token with haste.")
+    s["z"]["hand"].clear(), s["z"]["cz"].clear()
+    tn_ = g["tn"]
+    g["phase"], s["bot_atk"], s["bot_bc"], s["xcombat"] = "main2", tn_, tn_, {"tn": tn_, "n": 1}
+    for k_ in ("bot_etb", "bot_ups"):
+        s.pop(k_, None)
+    r_ = M.ot_bot_next(g, 1)
+    ck(r_ and r_[1].get("kind") == "begcombat" and s["xcombat"]["n"] == 1, "Zusatzkampf beginnt mit den Auslösern zu Beginn des Kampfs", r_)
+    r_ = M.ot_bot_next(g, 1)
+    ck(s["xcombat"]["n"] == 0, "… danach folgt der Angriff", [r_, s["xcombat"]])
+    # Breath of Fury löst je Kampf nur für die Kreatur aus, an der es beim Angriff hing
+    code, g, s, c = tisch429("Erster 435", "Creature — Goblin", "")
+    a_ = mk_(g, 1, "Breath of Fury", "Enchantment — Aura", "{2}{R}{R}", bf_, "bf")
+    a_["att"] = c["id"]
+    for k_ in range(3):
+        mk_(g, 1, f"Weiterer 435 {k_}", "Creature — Goblin", "{R}", "", "bf", "1/1")["etb"] = -5
+    M.ot_attack_triggers(g, 1, {"to": 0, "total": 2, "atk": [{"id": c["id"], "p": 2}]})
+    for _ in range(3):
+        M.ot_tfe(g, 1, a_, "Ausl zornatem.")
+    ck(sum(g["cards"][i_]["n"].startswith("Weiterer 435") for i_ in s["z"]["bf"]) == 3 and c["id"] not in s["z"]["bf"], "Breath of Fury opfert je Kampf nur eine Kreatur", [y[2] for y in g["log"][-6:]])
+    # Lumra: Land für die Schleife aufheben
+    LU435 = [("Lumra, Bellow of the Woods", "Legendary Creature — Elemental Bear", "{4}{G}{G}", ""), ("Lotus Cobra", "Creature — Snake", "{1}{G}", "")]
+    code, g, s = lab435(LU435, [("Springheart Nantuko", "Enchantment Creature — Insect Monk", "{1}{G}", "Bestow {1}{G}"), ("Zuran Orb", "Artifact", "{0}", "Sacrifice a land: You gain 2 life."), ("Forest", "Basic Land — Forest", "", "")], 7)
+    ck(M.ot_ko_land_warten(g, 1), "Land bleibt für Lumras Schleife auf der Hand")
+    g["phase"] = "main2"
+    ck(not M.ot_ko_land_warten(g, 1), "… in der zweiten Hauptphase wird es gelegt")
+
+
 # ---- Version 434: Dinosaurier, W6, gleiche Manawerte, Sagen in Friedhöfen
 with M.OT_LOCK:
     c434 = lambda g: ([g["cards"][i_]["n"] for i_ in g["seats"][1]["z"]["bf"] if not g["cards"][i_]["n"].startswith("Bote")])

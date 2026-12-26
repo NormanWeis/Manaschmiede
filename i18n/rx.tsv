@@ -1,3 +1,7 @@
+^(.+?): Für die vielen Zauber fehlt inzwischen der Ausgang\.$	$1: The payoff for the many spells is gone by now.
+^So läuft sie: Reiterate mit Buyback kopiert Seething Song, und Birgi gibt für jeden Zauber \{R\} dazu; so wird Reiterate beliebig oft gewirkt\.$	How it works: Reiterate with buyback copies Seething Song, and Birgi adds {R} for every spell, so Reiterate is cast any number of times.
+^So läuft sie: Reiterate mit Buyback wird von Bonus Round kopiert und kopiert (.+?) zweimal je Runde; das bezahlt das nächste Reiterate\.$	How it works: Reiterate with buyback is copied by Bonus Round and copies $1 twice per loop, which pays for the next Reiterate.
+^So läuft sie: eine Manakreatur nimmt mit Retraction Helix die Sewer-veillance Cam zurück, die sie beim Betreten und beim Verlassen wieder enttappt\.$	How it works: a mana creature returns Sewer-veillance Cam with Retraction Helix; the Cam untaps it when entering and when leaving.
 ^(.+?) kommt mit (.+?) zusätzlichen \+1/\+1-Marke ins Spiel\.$	$1 enters with $2 additional +1/+1 counter.
 ^(.+?) kommt mit (.+?) zusätzlichen \+1/\+1-Marken ins Spiel\.$	$1 enters with $2 additional +1/+1 counters.
 ^(.+?): (.+?) hat keine Karten mit gleichem Manawert auf der Hand\.$	$1: $2 has no cards with the same mana value in hand.
