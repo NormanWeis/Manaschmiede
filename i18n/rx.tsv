@@ -1,3 +1,14 @@
+^(.+?): (.+?) spielt das Land, nimmt es zurück und legt es mit Kodama immer wieder ins Spiel\.$	$1: $2 plays the land, returns it and puts it back onto the battlefield with Kodama again and again.
+^(.+?): (.+?) ins Exil geprägt\.$	$1: $2 exiled as imprint.
+^(.+?): (.+?) wirkt (.+?), kopiert den Zauber mit Narset's Reversal und nimmt ihn zurück auf die Hand\.$	$1: $2 casts $3, copies the spell with Narset's Reversal and returns it to hand.
+^(.+?): (.+?) legt mit Dredge (.+?) Karten aus der Bibliothek in den Friedhof und zieht (.+?) Karten\.$	$1: $2 puts $3 cards from the library into the graveyard with dredge and draws $4 cards.
+^So läuft sie: das Land nimmt sich selbst auf die Hand zurück, bringt mit Landfall einen Spielstein, und Kodama legt für den Spielstein das Land wieder ins Spiel\.$	How it works: the land returns itself to hand and makes a token with landfall, and for the token Kodama puts the land onto the battlefield again.
+^So läuft sie: das Land nimmt sich selbst auf die Hand zurück, Tireless Provisioner bringt einen Schatz, und Kodama legt für den Schatz das Land wieder ins Spiel\.$	How it works: the land returns itself to hand, Tireless Provisioner makes a Treasure, and for the Treasure Kodama puts the land onto the battlefield again.
+^So läuft sie: jede -1/-1-Marke bringt eine neue 1/1-Kreatur, und Blowfly Infestation legt die Marke auf die nächste, sobald eine stirbt\.$	How it works: every -1/-1 counter makes a new 1/1 creature, and Blowfly Infestation puts the counter on the next one whenever one dies.
+^So läuft sie: Dakmor Salvage abwerfen löst The Gitrog Monster aus; statt zu ziehen kommt Dakmor Salvage mit Dredge zurück, und jedes gemillte Land zieht eine echte Karte\.$	How it works: discarding Dakmor Salvage triggers The Gitrog Monster; instead of drawing, Dakmor Salvage returns with dredge, and every milled land draws a real card.
+^(.+?) kündigt an(.+?): Isochron Scepter kopiert Narset's Reversal; so kopiert sich der Zusatzzug und kommt zurück auf die Hand\.$	$1 announces$2: Isochron Scepter copies Narset's Reversal, so the extra turn is copied and returns to hand.
+^(.+?): (.+?) bringt das Land ins Spiel, nimmt es zurück und legt es mit Kodama immer wieder ins Spiel\.$	$1: $2 puts the land onto the battlefield, returns it and puts it back with Kodama again and again.
+^Kodama of the East Tree: (.+?) aus der Hand beginnt gleich eine Schleife\.$	Kodama of the East Tree: $1 from the hand is about to start a loop.
 ^(.+?): (.+?) legt die Karte mit (.+?) Zeitmarke ins Exil \(Suspend, Regel 702\.62\)\.$	$1: $2 exiles the card with $3 time counter (suspend, rule 702.62).
 ^(.+?): (.+?) legt die Karte mit (.+?) Zeitmarken ins Exil \(Suspend, Regel 702\.62\)\.$	$1: $2 exiles the card with $3 time counters (suspend, rule 702.62).
 ^(.+?): (.+?) darf die Karte aus dem Exil für \{2\} wirken \(Airbend, Regel 701\.65\)\.$	$1: $2 may cast the card from exile for {2} (airbend, rule 701.65).

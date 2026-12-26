@@ -640,6 +640,230 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 494: Mana unter Sperren, neue Kombos
+with M.OT_LOCK:
+    def tisch494(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus494(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk494(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus494(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig494(g, j)
+
+    def fertig494(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr494(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt494 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg494 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg494 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t494(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch494(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr494(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n494 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort494 = lambda s, h, x: weg494(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld494(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t494(name_, xv_=xv_)
+        A = [kr494(g, 0, *q_) for q_ in gegner_]
+        B = [kr494(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass494 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross494 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge494(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk494(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD494 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt494 = lambda g, x: M.ot_bot_pt(g, x)
+    boden494 = lambda g, k, n_, wie_: [kr494(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im494 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff494(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch494k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo494k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf494k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A494k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E494k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+
+    A494 = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E494 = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    L494 = lambda n: (n, "Land", "", "", "")
+    # Mana unter Sperren
+    for sperre_, wer_, geht_ in (("Stony Silence", 0, False), ("Stony Silence", 1, False), ("Karn, the Great Creator", 0, False), ("Karn, the Great Creator", 1, True), ("Cursed Totem", 0, True)):
+        g, s, h, k_ = tisch494k(["Bär"], (), 0)
+        mk_(g, 1, "Stein", "Artifact", "{2}", "{T}: Add {C}.", "bf")
+        ck(M.ot_bot_pay(g, 1, "{1}") is not None, "Manastein zahlt")
+        mk_(g, wer_, sperre_, "Planeswalker — Karn" if "Karn" in sperre_ else "Enchantment", "{4}", "", "bf")
+        ck((M.ot_bot_pay(g, 1, "{1}") is not None) == geht_, f"{sperre_} von Spieler {wer_}: Manastein {'zahlt' if geht_ else 'gibt nichts'}")
+    g, s, h, k_ = tisch494k([], (), 2)
+    mk_(g, 0, "Karn, the Great Creator", "Legendary Planeswalker — Karn", "{4}", "", "bf")
+    ck(M.ot_bot_pay(g, 1, "{1}") is not None, "Karn allein: Länder zahlen")
+    mk_(g, 0, "Mycosynth Lattice", "Artifact", "{6}", "", "bf")
+    ck(M.ot_bot_pay(g, 1, "{1}") is None, "Karn und Mycosynth Lattice: auch Länder zahlen nicht")
+    g, s, h, k_ = tisch494k(["Bär"], (), 0)
+    elf_ = mk_(g, 1, "Manaelf", "Creature — Elf", "{G}", "{T}: Add {G}.", "bf", "1/1")
+    elf_["etb"] = -5
+    ck(M.ot_bot_pay(g, 1, "{G}") is not None, "Manaelf zahlt")
+    for au_, ok_ in (("Faith's Fetters", True), ("Arrest", False)):
+        y_ = mk_(g, 0, au_, "Enchantment — Aura", "{2}{W}", "Enchant creature" + chr(10) + "Enchanted creature can't attack or block, and its activated abilities can't be activated" + (" unless they're mana abilities." if ok_ else "."), "bf")
+        y_["att"] = elf_["id"]
+        ck((M.ot_bot_pay(g, 1, "{G}") is not None) == ok_, f"{au_}: Manaelf {'zahlt weiter' if ok_ else 'gibt kein Mana'}")
+    # Kodama
+    for n_ in ("Scute Swarm", "Omnath, Locus of Rage"):
+        g, s, h, k_ = tisch494k(["Kodama of the East Tree", n_], [L494("Simic Growth Chamber")])
+        ck(kombo494k(g)[0] != "kodama", "Kodama: nicht, wenn schon ein Land gespielt ist")
+        s["bot_land"] = 0
+        ck(kombo494k(g)[0] == "kodama", f"Kodama mit {n_}", kombo494k(g))
+        lauf494k(g, "kodama", k_["Kodama of the East Tree"])
+        M.ot_ev_flush(g)
+        n1_ = sum(1 for x_ in s["z"]["bf"] if g["cards"][x_]["tok"])
+        ck(n1_ >= 40 and s["bot_land"] == g["tn"] and k_["Simic Growth Chamber"]["id"] in s["z"]["bf"], "Kodama: viele Spielsteine", n1_)
+    g, s, h, k_ = tisch494k(["Kodama of the East Tree", "Tireless Provisioner"], [L494("Golgari Rot Farm"), ("Riesending", "Creature — Giant", "{12}{G}{G}", "", "14/14")])
+    s["bot_land"] = 0
+    ck(kombo494k(g)[0] == "kodama-mana", "Kodama mit Tireless Provisioner", kombo494k(g))
+    lauf494k(g, "kodama-mana", k_["Kodama of the East Tree"])
+    ck(s["pool"].get("G", 0) >= 90, "Kodama: beliebig viel Mana", s["pool"])
+    g, s, h, k_ = tisch494k(["Kodama of the East Tree", "Scute Swarm"], [L494("Simic Growth Chamber")])
+    ck(M.ot_bl_kodama_warten(g, 1) and kombo494k(g)[0] == "kodama", "Kodamas Auslöser startet die Schleife ohne Landzug", kombo494k(g))
+    lauf494k(g, "kodama", k_["Kodama of the East Tree"])
+    ck("bringt das Land ins Spiel" in str(lg494(g)) and not s.get("kodama_frei"), "Kodama: Land durch den Auslöser", lg494(g))
+    g["active"] = 0
+    ck(not M.ot_bl_kodama_warten(g, 1), "Kodama: nicht im gegnerischen Zug")
+    # Blowfly Infestation
+    g, s, h, k_ = tisch494k([E494("Blowfly Infestation"), E494("Nest of Scarabs"), "Yawgmoth, Thran Physician", "Blood Artist", "Bär"])
+    ck(kombo494k(g)[0] is None, "Blowfly: zu wenige Kreaturen zum Opfern", kombo494k(g))
+    mk_(g, 1, "Wolf", "Creature — Wolf", "{1}{G}", "", "bf", "2/2")["etb"] = -5
+    ck(kombo494k(g)[0] == "blowfly-yawgmoth", "Blowfly mit Yawgmoth", kombo494k(g))
+    lauf494k(g, "blowfly-yawgmoth", k_["Blowfly Infestation"])
+    ck(h["life"] <= 0 or h["conceded"], "Blowfly mit Yawgmoth besiegt den Gegner", h["life"])
+    g, s, h, k_ = tisch494k([E494("Blowfly Infestation"), E494("Flourishing Defenses"), E494("Impact Tremors")], [A494("Contagion Clasp", "{2}")])
+    ck(kombo494k(g)[0] != "blowfly-contagion", "Blowfly: ohne Kreatur mit Widerstandskraft 1 kein Anfang", kombo494k(g))
+    mk_(g, 0, "Elf", "Creature — Elf", "{G}", "", "bf", "1/1")
+    ck(kombo494k(g)[0] == "blowfly-contagion", "Blowfly mit Contagion Clasp", kombo494k(g))
+    # Isochron Scepter und Zusatzzug
+    ZUG494 = ("Zeitsprung", "Sorcery", "{3}{U}{U}", "Take an extra turn after this one.", "")
+    UM494 = ("Narset's Reversal", "Instant", "{U}{U}", "Copy target instant or sorcery spell, then return it to its owner's hand. You may choose new targets for the copy.", "")
+    g, s, h, k_ = tisch494k([], [A494("Isochron Scepter", "{2}"), UM494, ZUG494], 8)
+    ck(kombo494k(g)[0] != "zepterzug", "Zepter mit Zusatzzug: acht Mana reichen nicht")
+    g, s, h, k_ = tisch494k([], [A494("Isochron Scepter", "{2}"), UM494, ZUG494], 9)
+    ck(kombo494k(g)[0] == "zepterzug", "Zepter mit Zusatzzug: neun Mana", kombo494k(g))
+    sc_ = k_["Isochron Scepter"]
+    M.ot_move(g, 1, sc_, "hand", "bf")
+    lauf494k(g, "zepterzug", sc_)
+    ck(g.get("xturns") and k_["Zeitsprung"]["id"] in s["z"]["hand"] and k_["Narset's Reversal"]["id"] in s["z"]["ex"] and sc_["tap"], "Zepter: Zusatzzug, der Zauber bleibt auf der Hand", (g.get("xturns"), lg494(g)))
+    g["xturns"] = None
+    sc_["tap"], s["bot_ko"] = False, None
+    ck(kombo494k(g)[0] == "zepterzug2", "Zepter: im nächsten Zug noch einmal", kombo494k(g))
+    ck(M.ot_bl_zug_halten(g, 1, k_["Zeitsprung"]), "Zepter: der Zusatzzug wird nicht einzeln verbraucht")
+    M.ot_move(g, 1, sc_, "bf", "gy")
+    ck(not M.ot_bl_zug_halten(g, 1, k_["Zeitsprung"]), "ohne Zepter: der Zusatzzug wird normal gewirkt")
+    # Länder zurückhalten
+    g, s, h, k_ = tisch494k(["Kodama of the East Tree", "Scute Swarm"], [L494("Simic Growth Chamber"), L494("Insel")])
+    la_ = [k_["Simic Growth Chamber"], k_["Insel"]]
+    ck(M.ot_bl_landwahl(g, 1, la_) == [], "Kodama: kein Landzug vor der Schleife")
+    M.ot_move(g, 1, k_["Kodama of the East Tree"], "bf", "hand")
+    ck(M.ot_bl_landwahl(g, 1, la_) == [k_["Insel"]], "Kodama auf der Hand: das andere Land zuerst")
+    M.ot_move(g, 1, k_["Scute Swarm"], "bf", "gy")
+    ck(M.ot_bl_landwahl(g, 1, la_) == la_, "ohne Partner: beide Länder spielbar")
+    # The Gitrog Monster
+    g, s, h, k_ = tisch494k(["The Gitrog Monster", "Skirge Familiar"], [L494("Dakmor Salvage")])
+    for i_ in range(25):
+        mk_(g, 1, f"Wald{i_}", "Basic Land — Forest", "", "", "lib")
+    s["z"]["lib"].sort(key=lambda x_: sum(map(ord, str(x_))) * 37 % 101)
+    al_ = len(s["z"]["lib"]) + len(s["z"]["gy"]) + len(s["z"]["hand"])
+    ck(kombo494k(g)[0] == "gitrog", "Gitrog mit Dakmor Salvage", kombo494k(g))
+    lauf494k(g, "gitrog", k_["The Gitrog Monster"])
+    ck(len(s["z"]["hand"]) > 8 and 12 <= len(s["z"]["lib"]) <= 14 and al_ == len(s["z"]["lib"]) + len(s["z"]["gy"]) + len(s["z"]["hand"]), "Gitrog zieht viele Karten, keine geht verloren", (len(s["z"]["hand"]), len(s["z"]["lib"])))
+
+
 # ---- Version 493: Airbend und Suspend
 with M.OT_LOCK:
     def tisch493(name_, typ_="Sorcery", kost_="{1}"):
