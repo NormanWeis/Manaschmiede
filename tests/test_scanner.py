@@ -17,14 +17,16 @@ M.fetch = lambda *a, **k: (_ for _ in ()).throw(OSError("kein Netz im Test"))
 con = M.db()
 M.collection_table(con); M.alias_table(con)
 sp = [r[1] for r in con.execute("PRAGMA table_info(cards)")]
-for n in ("Abundance", "Silence", "Turn // Burn", "Emiel the Blessed", "Gideon's Triumph", "Dark Ritual", "Kiora, Sovereign of the Deep"):
+for n in ("Abundance", "Silence", "Turn // Burn", "Emiel the Blessed", "Gideon's Triumph", "Dark Ritual", "Kiora, Sovereign of the Deep", "Jade Monolith", "Requiem Monolith", "Storm, Force of Nature", "Force of Nature"):
     w = {"oracle_id": "scan-" + n, "name": n, "type_line": "Instant", "oracle_text": "", "color_identity": "", "commander_legal": 1, "cmc": 1}
     con.execute(f"INSERT INTO cards({','.join(k for k in w if k in sp)}) VALUES({','.join('?' for k in w if k in sp)})", [v for k, v in w.items() if k in sp])
 for n, s, sn, nr, art in (("Abundance", "CMM", "Commander Masters", "884", "Rebecca Guay"), ("Abundance", "CMM", "Commander Masters", "270", "Rebecca Guay"),
                           ("Abundance", "C17", "Commander 2017", "141", "Rebecca Guay"), ("Silence", "SLD", "Secret Lair Drop", "2779", "Mila Pesic"),
                           ("Silence", "M14", "Magic 2014", "35", "Wayne Reynolds"), ("Emiel the Blessed", "SLD", "Secret Lair Drop", "2780", "Justyna Dura"),
                           ("Dark Ritual", "SLD", "Secret Lair Drop", "2020", "Dan Frazier"), ("Gideon's Triumph", "WAR", "War of the Spark", "15", "Kieran Yanner"),
-                          ("Kiora, Sovereign of the Deep", "MAT", "The Aftermath", "35", "Chris Rallis"), ("Kiora, Sovereign of the Deep", "MAT", "The Aftermath", "85", "Chris Rallis")):
+                          ("Kiora, Sovereign of the Deep", "MAT", "The Aftermath", "35", "Chris Rallis"), ("Kiora, Sovereign of the Deep", "MAT", "The Aftermath", "85", "Chris Rallis"),
+                          ("Jade Monolith", "LEA", "Alpha", "249", "Anson Maddocks"), ("Requiem Monolith", "EOE", "Edge of Eternities", "113", "Lie Setiawan"),
+                          ("Storm, Force of Nature", "SLD", "Secret Lair Drop", "1742", "Magali Villeneuve"), ("Force of Nature", "LEA", "Alpha", "196", "Douglas Shuler")):
     con.execute("INSERT OR REPLACE INTO prints(set_code, number, name, set_name, artist, released, image) VALUES(?,?,?,?,?,?,?)", (s, nr, n, sn, art, "2020-01-01", "bild-" + s + nr))
 con.commit()
 
@@ -68,6 +70,15 @@ m = scan(["Kiora, Sovereign of the Deep"], ["MAT » EN br CHRIS RALLIS", "C2020 
 ck("print" not in m["best"], "Jahreszahl der Copyright-Zeile bestimmt keinen Druck", m["best"])
 m = scan(["Kiora, Sovereign of the Deep"], ["M 0086", "MAT » EN br CHRIS RALLIS"])
 ck(dr(m) == "MAT 85", "Eine von vier Ziffern falsch gelesen: der nächstliegende Druck", m["best"])
+
+# Version 512: Bildvergleich
+m = scan(["Abundance"], ["C 0M4", "xx rauschen"])
+ck(m["best"]["prints_mehr"] == 0 or m["best"]["prints_mehr"] is False, "Drei Drucke: der Bildvergleich sieht alle an", m["best"])
+ck(all("wert" in x for x in m["best"]["prints"]), "Jeder Druck trägt seine Übereinstimmung mit der Fußzeile", m["best"]["prints"])
+aehnl = lambda n: [x["name"] for x in M.scan_match({"wie": [n]})["alts"]]
+ck(aehnl("Jade Monolith")[:1] == ["Requiem Monolith"], "Gleiches letztes Wort: andere Karte für den Bildvergleich", aehnl("Jade Monolith"))
+ck(aehnl("Force of Nature")[:1] == ["Storm, Force of Nature"], "Gelesener Name als Teil eines längeren Namens", aehnl("Force of Nature"))
+ck(M.scan_match({"wie": ["Jade Monolith"]})["alts"][0]["prints"][0]["set_code"] == "EOE", "Ähnliche Karten bringen ihre Drucke mit")
 
 # Übergabe der Scan-Liste an die Sammlung: Druck, Foil und Sprache bleiben erhalten
 nl = chr(10)
