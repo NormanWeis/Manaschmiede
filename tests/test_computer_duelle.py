@@ -93,6 +93,8 @@ def attached(c):
 def kw(c, word):
     if (c.get("eot") or {}).get("noab"):
         return False  # Turn to Frog (Version 164)
+    if word == "Flying" and (c.get("eot") or {}).get("noflug"):
+        return False  # Fear of Falling (Version 463)
     if any(re.search(r"loses all (?:other )?abilities", T(a_).get("text", ""), re.I) for a_ in attached(c)) and word not in ("Indestructible",):
         return False  # Darksteel Mutation (Version 433)
     if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwg") or []) + (c.get("kwc") or [])):

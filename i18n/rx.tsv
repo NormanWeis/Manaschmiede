@@ -1,3 +1,27 @@
+^(.+?): (.+?) – zurück unter der Kontrolle der Besitzer\.$	$1: $2 – returned to their owners' control.
+^(.+?): (.+?) verliert alle Fähigkeiten und ist 2/2 bis zum nächsten Zug von (.+?)\.$	$1: $2 loses all abilities and is 2/2 until $3's next turn.
+^(.+?): (.+?) verliert alle Fähigkeiten bis zum nächsten Zug von (.+?)\.$	$1: $2 loses all abilities until $3's next turn.
+^(.+?): (.+?) hat (.+?) Zündermarken\.$	$1: $2 has $3 fuse counters.
+^(.+?): (.+?) sucht (.+?) und legt ihn an (.+?) an\.$	$1: $2 searches for $3 and attaches it to $4.
+^(.+?): (.+?) schickt (.+?) Karten von der Bibliothek ins Exil, spielbar für (.+?)\.$	$1: $2 exiles $3 cards from the library, playable by $4.
+^(.+?): (.+?) schickt (.+?) Karte von der Bibliothek ins Exil, spielbar für (.+?)\.$	$1: $2 exiles $3 card from the library, playable by $4.
+^(.+?): (.+?) bekommt -2/-0 und verliert Fliegen bis zum nächsten Zug von (.+?)\.$	$1: $2 gets -2/-0 and loses flying until $3's next turn.
+^(.+?): (.+?) kehrt am Ende des Kampfes auf die Hand zurück\.$	$1: $2 returns to its owner's hand at end of combat.
+^(.+?): (.+?) muss im nächsten Kampf von (.+?) angreifen, wenn möglich \(Regel 508\.1d\)\.$	$1: $2 attacks in $3's next combat if able (rule 508.1d).
+^(.+?): -0/-2-Marke auf (.+?) \((.+?)\)\.$	$1: -0/-2 counter on $2 ($3).
+^(.+?): (.+?) stirbt \(Widerstandskraft 0, Regel 704\.5f\)\.$	$1: $2 dies (toughness 0, rule 704.5f).
+^(.+?): (.+?) phast am Ende des Kampfes aus \(Regel 702\.26\)\.$	$1: $2 phases out at end of combat (rule 702.26).
+^(.+?): (.+?) phast am Ende des Kampfes aus\.$	$1: $2 phases out at end of combat.
+^(.+?): ist jetzt 0/(.+?)\.$	$1: is now 0/$2.
+^(.+?): Eimarke auf (.+?)\.$	$1: egg counter on $2.
+^(.+?): (.+?) hatte eine Eimarke – (.+?) erhält 1 × Insect 1/1 und zieht eine Karte\.$	$1: $2 had an egg counter – $3 gets 1 × Insect 1/1 and draws a card.
+^(.+?): (.+?) mit einer Entdeckungsmarke ins Exil\.$	$1: $2 exiled with a discovery counter.
+^(.+?): (.+?) kommt unter die Bibliothek, (.+?) zieht eine Karte\.$	$1: $2 goes to the bottom of the library, $3 draws a card.
+^(.+?): (.+?) kommt unter die Bibliothek\.$	$1: $2 goes to the bottom of the library.
+^(.+?): (.+?) kommt oben auf die Bibliothek\.$	$1: $2 goes on top of the library.
+^(.+?): enttappt und ist bis zum nächsten Zug von (.+?) ein Land\.$	$1: untapped and is a land until $2's next turn.
+^(.+?): vom Friedhof oben auf die Bibliothek\.$	$1: from the graveyard to the top of the library.
+^(.+?): (.+?) legt eine der obersten zwei Karten unter die Bibliothek\.$	$1: $2 puts one of the top two cards on the bottom of the library.
 ^(.+?): (.+?) – (.+?) Mal ins Exil und zurück\.$	$1: $2 – exiled and returned $3 times.
 ^(.+?): (.+?) erzeugt (.+?) × Faerie 1/1\.$	$1: $2 creates $3 × Faerie 1/1.
 ^(.+?): (.+?) verdeckte Kreaturen mit je (.+?) \+1/\+1-Marken\.$	$1: $2 face-down creatures with $3 +1/+1 counters each.

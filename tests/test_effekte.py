@@ -640,6 +640,250 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 463: weitere Auslöser
+with M.OT_LOCK:
+    def tisch463(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus463(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk463(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus463(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+
+    def kr463(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt463 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg463 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg463 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def au463(name_, typ_="Creature — Human", pt="3/3", text_=""):
+        g, s, h, y = tisch463("Leer")
+        M.ot_move(g, 1, y, "hand", "ex")
+        s["z"]["ex"][:] = []
+        for q_ in (s, h):
+            q_["z"]["lib"][:] = []
+        return g, s, h, kr463(g, 1, name_, pt, "{3}", typ_, "bf", text_)
+
+    def los463(g, c, eff, **ctx):
+        """Wirkungstext der Karte über die Kartentabelle ausführen wie beim echten Auslöser."""
+        t_ = M.ot_ev_text(g, 1, c, eff, dict(ctx))
+        ck("ausl vw" in (t_ or "").lower(), c["n"] + ": Baustein gebunden", t_)
+        M.ot_tfe(g, 1, c, t_, **ctx)
+        M.ot_ev_flush(g)
+    n463 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+
+    def angriff463(g, c):
+        p_ = {"kind": "attack", "from": 1, "to": 0, "state": "open", "atk": [{"id": c["id"], "n": c["n"], "p": 3, "cmd": False}], "total": 3, "id": 9463}
+        g["prompts"].append(p_)
+        c["atkd"] = g["tn"]
+        return {"atkp": p_, "defp": 0, "player": 0}
+
+    def zug463(g):
+        """Zugwechsel nur für die Merker bis zum nächsten Zug."""
+        g["tn"] += 1
+        g["active"] = 1 - g["active"]
+        for y_ in g["cards"].values():
+            y_.pop("eot", None)
+        M.ot_bisnaechster(g)
+        M.ot_vw_muss(g)
+        M.ot_vw_landende(g)
+
+    g, s, h, c = au463("Azure Beastbinder")
+    a_ = kr463(g, 0, "Drache", "6/6", text="Flying")
+    los463(g, c, "up to one target artifact, creature, or planeswalker an opponent controls loses all abilities until your next turn. If it's a creature, it also has base power and toughness 2/2 until your next turn.")
+    ck(M.ot_bot_pt(g, a_) == (2, 2) and not M.ot_bot_has(g, a_, "Flying"), "Beastbinder: 2/2 ohne Fähigkeiten", (M.ot_bot_pt(g, a_), lg463(g)))
+    zug463(g)
+    ck(M.ot_bot_pt(g, a_) == (2, 2) and not M.ot_bot_has(g, a_, "Flying"), "Beastbinder: gilt auch im gegnerischen Zug")
+    zug463(g)
+    ck(M.ot_bot_pt(g, a_) == (6, 6) and M.ot_bot_has(g, a_, "Flying"), "Beastbinder: endet im eigenen nächsten Zug", M.ot_bot_pt(g, a_))
+    g, s, h, c = au463("Fear of Falling")
+    a_ = kr463(g, 0, "Drache", "6/6", text="Flying")
+    los463(g, c, "target creature defending player controls gets -2/-0 and loses flying until your next turn.", defp=0, player=0)
+    ck(M.ot_bot_pt(g, a_) == (4, 6) and not M.ot_bot_has(g, a_, "Flying"), "Fear of Falling", (M.ot_bot_pt(g, a_), lg463(g)))
+    zug463(g)
+    zug463(g)
+    ck(M.ot_bot_pt(g, a_) == (6, 6) and M.ot_bot_has(g, a_, "Flying"), "Fear of Falling endet")
+
+    g, s, h, c = au463("Ixhel, Scion of Atraxa")
+    for i_ in range(3):
+        kr463(g, 0, f"Fremd{i_}", "2/2", zone="lib")
+    tx463_ = "each opponent who has three or more poison counters exiles the top card of their library face down. You may look at and play those cards for as long as they remain exiled, and you may spend mana as though it were mana of any color to cast those spells."
+    los463(g, c, tx463_)
+    ck(not h["z"]["ex"], "Ixhel: nicht ohne Giftmarken")
+    h["poison"] = 3
+    los463(g, c, tx463_)
+    ck(len(h["z"]["ex"]) == 1 and g["cards"][h["z"]["ex"][0]]["imp"]["o"] == 1, "Ixhel: Karte im Exil spielbar", lg463(g))
+    for st463_, so463_ in ((1, False), (3, True)):
+        g, s, h, c = au463("Rogue Class", "Enchantment — Class", "")
+        c["lvl"] = st463_
+        kr463(g, 0, "Fremd", "2/2", zone="lib")
+        los463(g, c, "exile the top card of that player's library face down. You may look at it for as long as it remains exiled.", defp=0, player=0)
+        ck(len(h["z"]["ex"]) == 1 and bool(g["cards"][h["z"]["ex"][0]].get("imp")) == so463_, f"Rogue Class Stufe {st463_}", lg463(g))
+    g, s, h, c = au463("Dragon's Smile", "Legendary Artifact — Vehicle", "5/5")
+    for i_ in range(6):
+        kr463(g, 0, f"Fremd{i_}", "2/2", zone="lib")
+    los463(g, c, "that player exiles that many cards from the top of their library. You may play those cards this turn.", defp=0, player=0, n=4)
+    ck(len(h["z"]["ex"]) == 4 and all(g["cards"][x]["imp"]["until"] == "eot" for x in h["z"]["ex"]), "Dragon's Smile: vier Karten", lg463(g))
+    g, s, h, c = au463("Raphael, Most Attitude", "Legendary Creature — Mutant")
+    for i_ in range(20):
+        kr463(g, 1, f"Lib{i_}", "2/2", zone="lib")
+    los463(g, c, "you may exile the top card of your library.")
+    ck([y_["n"] for y_ in M.ot_ev_exvon(g, c)] == ["Lib19"], "Raphael: Karte an ihn gebunden", lg463(g))
+    los463(g, c, "until end of turn, you may play a card exiled with Raphael.")
+    ck(g["cards"][s["z"]["ex"][0]]["imp"]["until"] == "eot", "Raphael: im Angriff spielbar", lg463(g))
+
+    g, s, h, c = au463("Curse of Misfortunes", "Enchantment — Aura Curse", "")
+    c["attp"] = 0
+    kr463(g, 1, "Curse of Misfortunes", "", "{4}{B}", "Enchantment — Aura Curse", "lib")
+    kr463(g, 1, "Curse of Opulence", "", "{R}", "Enchantment — Aura Curse", "lib")
+    los463(g, c, "you may search your library for a Curse card that doesn't have the same name as a Curse attached to enchanted player, put it onto the battlefield attached to that player, then shuffle.")
+    y_ = next(y_ for y_ in g["cards"].values() if y_["n"] == "Curse of Opulence")
+    ck(y_["id"] in s["z"]["bf"] and y_["attp"] == 0 and len(s["z"]["lib"]) == 1, "Curse of Misfortunes: anderer Fluch am selben Spieler", lg463(g))
+
+    g, s, h, c = au463("Goliath Daydreamer")
+    y_ = kr463(g, 1, "Blitz", "", "{R}", "Instant", "hand", "Blitz deals 3 damage to any target.")
+    ck(M.ot_vw_traum(g, 1, y_, "hand") and y_["traum"] and not M.ot_vw_traum(g, 0, y_, "hand") and not M.ot_vw_traum(g, 1, y_, "gy"), "Goliath: nur eigene Zauber aus der Hand")
+    y2_ = kr463(g, 1, "Einsicht", "", "{1}{U}", "Sorcery", "ex", "Draw two cards.")
+    y2_["traum"] = True
+    for i_ in range(4):
+        kr463(g, 1, f"Lib{i_}", "2/2", zone="lib")
+    los463(g, c, "you may cast a spell from among cards you own in exile with dream counters on them without paying its mana cost.")
+    ck(len(s["z"]["hand"]) == 3, "Goliath: Zauber aus dem Exil gewirkt", (n463(g, s["z"]["hand"]), lg463(g)))
+
+    for n_, e_ in (("Trench Behemoth", "target creature an opponent controls attacks during its controller's next combat phase if able."),
+                   ("Silver Surfer, Galactus's Herald", "until the end of your next turn, target creature attacks that player each combat if able.")):
+        g, s, h, c = au463(n_)
+        a_ = kr463(g, 0, "Maus", "1/1")
+        los463(g, c, e_, defp=0, player=0)
+        ck(a_.get("vwmuss") and not a_.get("mussan"), n_ + ": vorgemerkt", lg463(g))
+        zug463(g)
+        ck(a_["mussan"]["tn"] == g["tn"], n_ + ": Pflicht im nächsten Kampf")
+    g, s, h, c = au463("Gate Colossus", "Artifact Creature — Construct", "8/8")
+    M.ot_move(g, 1, c, "bf", "gy")
+    los463(g, c, "you may put this card from your graveyard on top of your library.")
+    ck(s["z"]["lib"] == [c["id"]], "Gate Colossus oben auf der Bibliothek", lg463(g))
+
+    g, s, h, c = au463("Teferi's Veil", "Enchantment", "")
+    a_ = kr463(g, 1, "Bär", "2/2")
+    los463(g, c, "it phases out at end of combat.", it=a_)
+    ck(a_["id"] in s["z"]["bf"], "Teferi's Veil: im Kampf noch da")
+    g["phase"] = "combat"
+    M.ot_set_phase(g, "main2")
+    ck(a_["id"] not in s["z"]["bf"] and a_.get("phased"), "Teferi's Veil: phast aus", lg463(g))
+    M.ot_phase_in(g, 1)
+    ck(a_["id"] in s["z"]["bf"], "Teferi's Veil: phast wieder ein")
+    g, s, h, c = au463("Scrappy Bruiser")
+    a_ = kr463(g, 1, "Bote", "2/2", "{1}{W}", text="When this creature enters, draw a card.")
+    cx463_ = angriff463(g, a_)
+    los463(g, c, "up to one target attacking creature gets +2/+0 and gains trample until end of turn. Return that creature to its owner's hand at end of combat.", **cx463_)
+    ck(M.ot_bot_pt(g, a_) == (4, 2) and M.ot_bot_has(g, a_, "Trample"), "Scrappy Bruiser: +2/+0", (M.ot_bot_pt(g, a_), lg463(g)))
+    g["phase"] = "combat"
+    M.ot_set_phase(g, "main2")
+    ck(a_["id"] in s["z"]["hand"], "Scrappy Bruiser: danach auf die Hand", lg463(g))
+    g, s, h, c = au463("Hydro-Man, Fluid Felon", "Legendary Creature — Elemental Villain", "2/2")
+    c["tap"] = True
+    los463(g, c, 'untap Hydro-Man. Until your next turn, he becomes a land and gains "{T}: Add {U}."')
+    ck(not c["tap"] and "Creature" not in c["t"] and "Land" in c["t"], "Hydro-Man ist ein Land", c["t"])
+    zug463(g)
+    ck("Creature" not in c["t"], "Hydro-Man: Land auch im Gegnerzug")
+    zug463(g)
+    ck(c["t"] == "Legendary Creature — Elemental Villain", "Hydro-Man wieder Kreatur", c["t"])
+
+    g, s, h, c = au463("Tolarian Contempt", "Enchantment", "")
+    a_, b_ = kr463(g, 0, "Riese", "5/5"), kr463(g, 0, "Maus", "1/1")
+    M.ot_tfe(g, 1, c, "Put a rejection counter on each creature your opponents control.")
+    ck((a_.get("nc") or {}).get("rejection") == 1 and (b_.get("nc") or {}).get("rejection") == 1, "Tolarian Contempt: Marken", lg463(g))
+    los463(g, c, "for each opponent, choose up to one target creature they control with a rejection counter on it. That creature's owner puts it on their choice of the top or bottom of their library.")
+    ck(a_["id"] in h["z"]["lib"] and b_["id"] in h["z"]["bf"], "Tolarian Contempt: die stärkste in die Bibliothek", lg463(g))
+    g, s, h, c = au463("Xira, the Golden Sting")
+    kr463(g, 1, "Lib", "2/2", zone="lib")
+    a_ = kr463(g, 0, "Maus", "1/1")
+    los463(g, c, "put an egg counter on another target creature without an egg counter on it. When that creature dies, if it has an egg counter on it, draw a card and create a 1/1 black Insect creature token with flying.")
+    ck(a_["nc"]["egg"] == 1, "Xira: Eimarke", lg463(g))
+    M.ot_move(g, 0, a_, "bf", "gy")
+    ck("Insect" in n463(g, s["z"]["bf"]) and len(s["z"]["hand"]) == 1, "Xira: Insekt und Karte", lg463(g))
+    g, s, h, c = au463("Hawkeye, Master Marksman")
+    for i_ in range(3):
+        kr463(g, 1, "Mountain", "", "", "Basic Land — Mountain", text="{T}: Add {R}.")
+    a_ = kr463(g, 0, "Bär", "2/2")
+    los463(g, c, "you may pay {1} up to three times. When you do, choose up to that many —")
+    ck(h["life"] == 28 and (a_.get("eot") or {}).get("noblk"), "Hawkeye: Schaden und Netz", (h["life"], lg463(g)))
+    g, s, h, c = au463("Lara Croft, Tomb Raider")
+    a_ = kr463(g, 0, "Krone", "", "{3}", "Legendary Artifact", "gy")
+    los463(g, c, "exile up to one target legendary artifact card or legendary land card from a graveyard and put a discovery counter on it. You may play a card from exile with a discovery counter on it this turn.")
+    ck(a_["id"] in h["z"]["ex"] and a_["imp"]["o"] == 1, "Lara Croft: Fund spielbar", lg463(g))
+    g, s, h, c = au463("Mizzium Tank", "Artifact — Vehicle", "3/2")
+    los463(g, c, "this Vehicle becomes an artifact creature and gets +1/+1 until end of turn.")
+    ck("Creature" in c["t"] and M.ot_bot_pt(g, c) == (4, 3), "Mizzium Tank fährt los", (c["t"], M.ot_bot_pt(g, c), lg463(g)))
+    g, s, h, c = au463("U.S.S. Farragut, Bold Explorer", "Legendary Artifact — Spacecraft", "")
+    a_ = kr463(g, 1, "Riese", "8/8", "{7}{G}", zone="hand")
+    kr463(g, 1, "Lib", "2/2", zone="lib")
+    los463(g, c, "you may put a creature card from your hand onto the battlefield. That creature gains haste. At the beginning of the next end step, put it on the bottom of your library. When you do, draw a card.")
+    ck(a_["id"] in s["z"]["bf"] and M.ot_bot_has(g, a_, "Haste"), "Farragut: Riese mit Eile", lg463(g))
+    M.ot_end_step(g)
+    ck(s["z"]["lib"] == [a_["id"]] and n463(g, s["z"]["hand"]) == ["Lib"], "Farragut: unter die Bibliothek, eine Karte", lg463(g))
+    g, s, h, c = au463("Bomb Squad")
+    a_, b_ = kr463(g, 1, "Wicht", "1/1"), kr463(g, 1, "Floh", "1/1")
+    a_["nc"], b_["nc"] = {"fuse": 3}, {"fuse": 1}
+    los463(g, c, "put a fuse counter on each creature with a fuse counter on it.")
+    ck(a_["id"] in s["z"]["gy"] and b_["nc"]["fuse"] == 2 and s["life"] == 26, "Bomb Squad: vier Marken zünden", (s["life"], lg463(g)))
+    g, s, h, c = au463("Wall of Tombstones", "Creature — Wall", "0/1")
+    for i_ in range(3):
+        kr463(g, 1, f"Tot{i_}", "1/1", zone="gy")
+    los463(g, c, "this creature's base toughness becomes equal to 1 plus the number of creature cards in your graveyard.")
+    ck(M.ot_bot_pt(g, c) == (0, 4), "Wall of Tombstones", M.ot_bot_pt(g, c))
+    g, s, h, c = au463("Preferred Selection", "Enchantment", "")
+    kr463(g, 1, "Drache", "6/6", "{5}{R}", zone="lib")
+    kr463(g, 1, "Maus", "1/1", "{W}", zone="lib")
+    los463(g, c, "look at the top two cards of your library. You may sacrifice this enchantment and pay {2}{G}{G}. If you do, put one of those cards into your hand. If you don't, put one of those cards on the bottom of your library.")
+    ck(s["z"]["lib"][-1] == M.ot_tfwert(g, 1, M.ot_tfk(g, 1, "lib"))["id"], "Preferred Selection: die bessere bleibt oben", lg463(g))
+    g, s, h, c = au463("Spirit Shackle", "Enchantment — Aura", "")
+    a_ = kr463(g, 0, "Bär", "2/3")
+    c["att"] = a_["id"]
+    los463(g, c, "put a -0/-2 counter on it.", it=a_)
+    ck(M.ot_bot_pt(g, a_) == (2, 1), "Spirit Shackle: -0/-2", M.ot_bot_pt(g, a_))
+    los463(g, c, "put a -0/-2 counter on it.", it=a_)
+    ck(a_["id"] in h["z"]["gy"], "Spirit Shackle: Widerstandskraft 0", lg463(g))
+    g, s, h, c = au463("Alicia Masters, Skilled Sculptor")
+    a_, b_ = kr463(g, 0, "Geraubt", "3/3"), kr463(g, 1, "Eigen", "3/3")
+    a_["own"], b_["own"] = 1, 1
+    los463(g, c, "each player gains control of all creatures they own.")
+    ck(a_["id"] in s["z"]["bf"] and b_["id"] in s["z"]["bf"], "Alicia Masters: zurück zum Besitzer", lg463(g))
+    g, s, h, c = au463("Hawkeye, Master Marksman", text_="Reach, first strike\nTrick Arrows — Whenever Hawkeye becomes tapped, you may pay {1} up to three times. When you do, choose up to that many —\n• Net — Target creature can't block this turn.")
+    kr463(g, 1, "Mountain", "", "", "Basic Land — Mountain", text="{T}: Add {R}.")
+    st463_ = M.ot_tap_watch(g)
+    c["tap"] = True
+    M.ot_tap_triggers(g, st463_)
+    ck(h["life"] == 28, "Hawkeye löst beim Tappen aus", (h["life"], lg463(g)))
+    g, s, h, c = au463("Raphael, Most Attitude", "Legendary Creature — Mutant")
+    for i_ in range(20):
+        kr463(g, 1, f"Lib{i_}", "2/2", zone="lib")
+    los463(g, c, "exile the top card of your library.")
+    ck(len(M.ot_ev_exvon(g, c)) == 1, "Raphael: auch ohne „you may“ gebunden", lg463(g))
+
+
 # ---- Version 462: Zauber aus bekannten Sätzen und kleine Suchzauber
 with M.OT_LOCK:
     def tisch462(name_, typ_="Sorcery", kost_="{1}"):
