@@ -640,6 +640,228 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 509: Bändigen, Assassinen und Taskmaster
+with M.OT_LOCK:
+    def tisch509(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus509(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk509(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus509(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig509(g, j)
+
+    def fertig509(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr509(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt509 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg509 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg509 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t509(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch509(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr509(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n509 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort509 = lambda s, h, x: weg509(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld509(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t509(name_, xv_=xv_)
+        A = [kr509(g, 0, *q_) for q_ in gegner_]
+        B = [kr509(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass509 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross509 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge509(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk509(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD509 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt509 = lambda g, x: M.ot_bot_pt(g, x)
+    boden509 = lambda g, k, n_, wie_: [kr509(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im509 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff509(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch509k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo509k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf509k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A509k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E509k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    NE509 = {
+        "Ramses, Assassin Lord": ("Legendary Creature — Human Assassin", "{2}{U}{B}", "Deathtouch\nOther Assassins you control get +1/+1.\nWhenever a player loses the game, if they were attacked this turn by an Assassin you controlled, you win the game.", "4/4"),
+        "Senu, Keen-Eyed Protector": ("Legendary Creature — Bird Scout", "{1}{W}", "Flying, vigilance\n{T}, Exile Senu: You gain 2 life and scry 2.\nWhen a legendary creature you control attacks and isn't blocked, if this card is exiled, put it onto the battlefield attacking.", "2/1"),
+        "Thancred Waters": ("Legendary Creature — Human Warrior", "{4}{W}", "Flash\nRoyal Guard — When Thancred Waters enters, another target legendary permanent you control gains indestructible for as long as you control Thancred Waters.\nWhenever you cast a noncreature spell, Thancred Waters gains indestructible until end of turn.", "3/5"),
+        "Inga and Esika": ("Legendary Creature — Human God", "{2}{G}{U}", "Creatures you control have vigilance and \"{T}: Add one mana of any color. Spend this mana only to cast a creature spell.\"\nWhenever you cast a creature spell, if three or more mana from creatures was spent to cast it, draw a card.", "4/4"),
+        "Mastermind Plum": ("Legendary Creature — Human Wizard", "{2}{B}", "Whenever Mastermind Plum attacks, exile up to one target card from a graveyard. If an artifact card was exiled this way, create a Treasure token.\nWhenever you cast a spell, if mana from a Treasure was spent to cast it, you draw a card and you lose 1 life.", "2/2"),
+        "The Queen of Dale": ("Legendary Creature — Human Noble", "{1}{W}", "Whenever an opponent casts their first noncreature spell each turn, you recruit.", "1/3"),
+        "Avatar Aang": ("Legendary Creature — Human Avatar Ally", "{R}{G}{W}{U}", "Flying, firebending 2\nWhenever you waterbend, earthbend, firebend, or airbend, draw a card. Then if you've done all four this turn, transform Avatar Aang.", "4/4"),
+        "Taskmaster, Mercenary Mimic": ("Legendary Creature — Human Mercenary Villain", "{2}{U}{B}", "Photographic Reflexes — At the beginning of your first main phase, until your next turn, Taskmaster becomes a copy of up to one target creature on the battlefield or creature card in a graveyard, except his name is Taskmaster, Mercenary Mimic and he's a legendary Human Mercenary Villain creature.", "4/4"),
+        "Ultima, Origin of Oblivion": ("Legendary Creature — God", "{5}", "Flying\nWhenever Ultima attacks, put a blight counter on target land. For as long as that land has a blight counter on it, it loses all land types and abilities and has \"{T}: Add {C}.\"\nWhenever you tap a land for {C}, add an additional {C}.", "4/4"),
+    }
+    N509 = lambda n: (n, *NE509[n])
+    def ev509(g, art_, **d):
+        g["evq"] = []
+        M.ot_ev(g, art_, **d)
+        M.ot_ev_flush(g)
+    hd509 = lambda s_: len(s_["z"]["hand"])
+    # Ramses
+    for wer_, sieg_ in (("Assassine", True), ("Elfe", False)):
+        g, s, h, k_ = tisch509k([N509("Ramses, Assassin Lord"), ("Messer509", "Creature — Human " + ("Assassin" if sieg_ else "Elf"), "{B}", "", "2/2")], [])
+        M.ot_ne_merken(g, {"k": "atk", "o": 1, "to": 0, "ids": [k_["Messer509"]["id"]]})
+        M.ot_tfe(g, 1, k_["Ramses, Assassin Lord"], "Ausl neramses.", player=0)
+        ck(any("gewinnt die Partie" in x_[2] for x_ in g["log"]) == sieg_, f"509 Ramses nach dem Angriff ({wer_}): Sieg {sieg_}", (g["status"], lg509(g)))
+    # Senu
+    g, s, h, k_ = tisch509k([("Held509", "Legendary Creature — Human", "{W}", "", "2/2")], [])
+    u509 = kr509(g, 1, "Senu, Keen-Eyed Protector", "2/1", NE509["Senu, Keen-Eyed Protector"][1], NE509["Senu, Keen-Eyed Protector"][0], "ex", NE509["Senu, Keen-Eyed Protector"][2])
+    x509 = k_["Held509"]["id"]
+    M.ot_ne_merken(g, {"k": "block", "o": 1, "to": 0, "ids": [x509], "bl": [x509], "pairs": {}})
+    ck(im509(s, u509, "ex"), "509 Senu bleibt im Exil, wenn geblockt wurde")
+    M.ot_ne_merken(g, {"k": "block", "o": 1, "to": 0, "ids": [x509], "bl": [], "pairs": {}, "p_": {"kind": "attack", "from": 1, "to": 0, "atk": [], "total": 0, "state": "open"}})
+    ck(im509(s, u509), "509 Senu kommt angreifend zurück", lg509(g))
+    # Thancred
+    g, s, h, k_ = tisch509k([N509("Thancred Waters"), ("Chef509", "Legendary Creature — Human", "{3}{W}", "", "5/5")], [])
+    t509_, c509 = k_["Thancred Waters"], k_["Chef509"]
+    M.ot_tfe(g, 1, t509_, "Ausl negarde.")
+    ck(M.ot_bot_has(g, c509, "Indestructible"), "509 Thancred macht die Legende unzerstörbar", lg509(g))
+    g["evq"] = []
+    M.ot_move(g, 1, t509_, "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(not M.ot_bot_has(g, c509, "Indestructible"), "509 Thancred geht: nicht mehr unzerstörbar", lg509(g))
+    # Inga and Esika, Mastermind Plum
+    for name_, art_, soll_ in (("Inga and Esika", {"k": 3, "s": False}, 1), ("Inga and Esika", {"k": 2, "s": False}, 0), ("Mastermind Plum", {"k": 0, "s": True}, 1), ("Mastermind Plum", {"k": 0, "s": False}, 0)):
+        g, s, h, k_ = tisch509k([N509(name_)], [("Wolf509", "Creature — Wolf", "{3}{G}", "", "4/4")])
+        k_["Wolf509"]["quellart"] = art_
+        v509 = hd509(s)
+        w509 = k_["Wolf509"]
+        s["z"]["hand"].remove(w509["id"])
+        s["z"].setdefault("st", []).append(w509["id"])
+        g["stack"], w509["dest"], g["evq"] = [w509["id"]], "bf", []
+        v509 -= 1
+        M.ot_cast_triggers(g, 1, w509)
+        M.ot_ev_flush(g)
+        ck(hd509(s) - v509 == soll_, f"509 {name_} {art_}: zieht {soll_}", (hd509(s) - v509, lg509(g)))
+    g, s, h, k_ = tisch509k([("Elf509", "Creature — Elf", "{G}", "{T}: Add {G}{G}.", "1/1")], [("Wolf509", "Creature — Wolf", "{3}{G}", "", "4/4")])
+    M.ot_ne_quellen(g, k_["Wolf509"], [k_["Elf509"]])
+    ck(k_["Wolf509"]["quellart"] == {"k": 2, "s": False}, "509 Manaherkunft: zwei Mana aus einer Kreatur", k_["Wolf509"]["quellart"])
+    # The Queen of Dale
+    g, s, h, k_ = tisch509k([N509("The Queen of Dale")], [])
+    for i_, (typ_, soll_) in enumerate((("Creature — Elf", 0), ("Artifact", 1), ("Artifact", 1))):
+        z509 = kr509(g, 0, f"Zauber509{i_}", "", "{1}", typ_, "hand")
+        ev509(g, "cast", o=0, c=z509, prev=i_, zone="hand")
+        ck(sum("(Recruit" in x_[2] for x_ in g["log"]) == soll_, f"509 The Queen of Dale: Zauber {i_ + 1}, Recruit {soll_}", lg509(g))
+    # Avatar Aang
+    g, s, h, k_ = tisch509k([N509("Avatar Aang")], [])
+    a509, v509 = k_["Avatar Aang"], hd509(s)
+    ev509(g, "atk", o=1, to=0, pw=False, ids=[a509["id"]], p_={"to": 0, "from": 1, "atk": [], "total": 0, "kind": "attack", "state": "open"})
+    ck(hd509(s) == v509 + 1, "509 Avatar Aang: Feuerbändigen beim Angriff zieht eine Karte", lg509(g))
+    M.ot_tfe(g, 1, a509, "Earthbend 2.")
+    M.ot_ev_flush(g)
+    ck(hd509(s) == v509 + 2 and a509["bend"]["l"] == ["erde", "feuer"], "509 Avatar Aang: Erdbändigen zählt mit", (a509.get("bend"), lg509(g)))
+    # Taskmaster
+    g, s, h, k_ = tisch509k([N509("Taskmaster, Mercenary Mimic")], [])
+    kr509(g, 0, "Drache509", "9/9", "{7}{R}", text="Flying")
+    m509 = k_["Taskmaster, Mercenary Mimic"]
+    M.ot_tfe(g, 1, m509, "Ausl nemimik.")
+    ck(M.ot_bot_pt(g, m509)[0] == 9 and M.ot_bot_has(g, m509, "Flying") and "Mercenary" in m509["t"] and m509["n"].startswith("Taskmaster"), "509 Taskmaster kopiert den Drachen", (m509, lg509(g)))
+    M.ot_ev_formnext(g, 1)
+    ck(m509["n"] == "Taskmaster, Mercenary Mimic" and M.ot_bot_pt(g, m509)[0] == 4, "509 Taskmaster ist im nächsten Zug wieder er selbst", lg509(g))
+    # Ultima
+    g, s, h, k_ = tisch509k([N509("Ultima, Origin of Oblivion"), ("Ruine509", "Land", "", "{T}: Add {C}.")], [])
+    b509 = kr509(g, 0, "Doppelland509", "", "", "Land — Island Swamp", text="{T}: Add {U} or {B}.")
+    for y in list(M.ot_tfk(g, 1)):
+        y["tap"] = y["n"] != "Ruine509"
+    ck(M.ot_bot_pay(g, 1, "{2}") is not None and M.ot_bot_pay(g, 1, "{3}") is None, "509 Ultima: das Land gibt zwei Mana")
+    M.ot_tfe(g, 1, k_["Ultima, Origin of Oblivion"], "Ausl neoede.")
+    ck(any(M.ot_bot_mana(g, y) == [(1, "C")] and (y.get("nc") or {}).get("blight") for y in M.ot_tfk(g, 0)), "509 Ultima: ein fremdes Land gibt nur noch {C}", lg509(g))
+    for n_ in NE509:
+        ck(not M.ot_bot_triggers(g, kr509(g, 1, n_, NE509[n_][3], NE509[n_][1], NE509[n_][0], text=NE509[n_][2]))[1], f"509 {n_}: keine Bitte um Handarbeit")
+
+
 # ---- Version 508: Bleibende Karten mit eigener Regel
 with M.OT_LOCK:
     def tisch508(name_, typ_="Sorcery", kost_="{1}"):

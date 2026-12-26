@@ -1320,6 +1320,7 @@ def extra_mana(n, src, bf):
     for c in {x["id"]: x for x in bf}.values():
         t = "" if c["fd"] else front(T(c), "text")
         n += int(c["n"] == "Extraplanar Lens" and STATE.get("linse") == src.get("n"))  # Version 508
+        n += int(c["n"].startswith("Ultima, Origin of Oblivion") and "Land" in (src.get("t") or "") and "{C}" in (front(T(src), "text") or ""))  # Version 509
         if re.search(r"If you tap a permanent for mana, it produces twice as much", t):
             n *= 2
         elif re.search(r"If you tap a permanent for mana, it produces three times as much", t):
