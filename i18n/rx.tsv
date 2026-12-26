@@ -1,3 +1,16 @@
+^So läuft sie: Ein Food hat durch Hazel's Brewmaster die Fähigkeiten von Devoted Druid: Es gibt \{G\} und enttappt sich mit einer -1/-1-Marke beliebig oft\.$	How it works: Hazel's Brewmaster gives a Food the abilities of Devoted Druid: it adds {G} and untaps with a -1/-1 counter as often as you like.
+^Devoted Druid: (.+?) legt -1/-1-Marken auf sie, bis sie stirbt, damit (.+?) ihre Fähigkeiten bekommt \(Regel 704\.5f\)\.$	Devoted Druid: $1 puts -1/-1 counters on it until it dies, so that $2 can use its abilities (rule 704.5f).
+^(.+?): (.+?) geht aus dem Friedhof von (.+?) ins Exil\.$	$1: $2 is exiled from $3's graveyard.
+^(.+?): (.+?) \+1/\+1-Marken wandern von (.+?) auf (.+?)\.$	$1: $2 +1/+1 counters move from $3 to $4.
+^(.+?): (.+?) verliert zu Beginn des eigenen nächsten Endsegments das Spiel\.$	$1: $2 loses the game at the beginning of their next end step.
+^(.+?): (.+?) geht als Zusatzkosten ins Exil, \{2\} weniger\.$	$1: $2 is exiled as an additional cost, {2} less.
+^(.+?): Alle Länder sind bis Zugende 2/2-Kreaturen\.$	$1: All lands are 2/2 creatures until end of turn.
+^(.+?): (.+?) geht ins Exil und darf von dort ohne Manakosten gewirkt werden\.$	$1: $2 is exiled and may be cast from there without paying its mana cost.
+^(.+?): Alle bleibenden Karten, Handkarten und Friedhöfe gehen ins Exil, jeder Spieler hat 1 Leben\.$	$1: All permanents, hands and graveyards are exiled, each player has 1 life.
+^(.+?): (.+?) erhält dafür (.+?)\.$	$1: $2 gets $3 in return.
+^(.+?): (.+?) behält fünf Karten als Bibliothek, legt den Rest ins Exil und verliert (.+?) Leben\.$	$1: $2 keeps five cards as their library, exiles the rest and loses $3 life.
+^(.+?) antwortet auf (.+?) mit (.+?) aus dem Friedhof\.$	$1 responds to $2 with $3 from the graveyard.
+^(.+?): Der nächste Kreaturenzauber von (.+?) in diesem Zug kann nicht neutralisiert werden und kommt mit einer zusätzlichen \+1/\+1-Marke\.$	$1: The next creature spell $2 casts this turn can't be countered and enters with an additional +1/+1 counter.
 ^So läuft sie: jedes neue Eichhörnchen lässt Ivy Lane Denizen eine Marke auf Scurry Oak legen, und jede Marke bringt das nächste Eichhörnchen\.$	How it works: each new Squirrel makes Ivy Lane Denizen put a counter on Scurry Oak, and each counter creates the next Squirrel.
 ^(.+?): Einladungsmarke (.+?)\.$	$1: invitation counter $2.
 ^(.+?): (.+?) geht ins Exil, (.+?) darf die Karte bis Zugende spielen\.$	$1: $2 is exiled, $3 may play it until end of turn.

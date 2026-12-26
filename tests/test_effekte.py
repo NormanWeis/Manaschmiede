@@ -640,6 +640,307 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 505: Doomsday, Druiden-Schleifen und weitere Antwortzauber
+with M.OT_LOCK:
+    def tisch505(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus505(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk505(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus505(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig505(g, j)
+
+    def fertig505(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr505(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt505 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg505 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg505 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t505(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch505(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr505(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n505 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort505 = lambda s, h, x: weg505(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld505(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t505(name_, xv_=xv_)
+        A = [kr505(g, 0, *q_) for q_ in gegner_]
+        B = [kr505(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass505 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross505 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge505(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk505(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD505 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt505 = lambda g, x: M.ot_bot_pt(g, x)
+    boden505 = lambda g, k, n_, wie_: [kr505(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im505 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff505(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch505k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo505k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf505k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A505k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E505k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    # Devoted Druid stirbt für Agatha's Soul Cauldron
+    DD505 = ("Devoted Druid", "Creature — Elf Druid", "{1}{G}", "{T}: Add {G}.\nPut a -1/-1 counter on this creature: Untap this creature.", "0/2")
+    ID505 = ("Incubation Druid", "Creature — Elf Druid", "{1}{G}", "{T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.\n{3}{G}{G}: Adapt 3.", "0/2")
+    SC505 = ("Agatha's Soul Cauldron", "Legendary Artifact", "{2}", "", "")
+    HB505 = ("Hazel's Brewmaster", "Creature — Squirrel Warlock", "{3}{B}", "Menace\nWhenever this creature enters or attacks, exile up to one target card from a graveyard and create a Food token.\nFoods you control have all activated abilities of all creature cards exiled with this creature.", "3/4")
+    DICK505 = ("Dicke505", "Creature — Beast", "{9}{G}{G}{G}{G}{G}", "", "9/9")
+    for kess_, tot_ in ((SC505, True), (None, False)):
+        g, s, h, k_ = tisch505k([DD505, ID505] + ([kess_] if kess_ else []), [DICK505])
+        M.ot_dt_vorbereiten(g, 1)
+        ck((k_["Devoted Druid"]["id"] in s["z"]["gy"]) == tot_, f"505 Druid stirbt für den Kessel: {tot_}", lg505(g))
+        if tot_:
+            ck(kombo505k(g)[0] == "adapt" and s["pool"].get("G") == 1, "505 Druid: danach läuft die Schleife", (kombo505k(g), s["pool"]))
+    # Hazel's Brewmaster
+    g, s, h, k_ = tisch505k([HB505, DD505], [DICK505])
+    M.ot_dt_vorbereiten(g, 1)
+    ck(im505(s, k_["Devoted Druid"], "gy") and (k_["Hazel's Brewmaster"].get("mussan") or {}).get("tn") == g["tn"], "505 Brewmaster greift an, um die Druidin zu holen", lg505(g))
+    M.ot_tfe(g, 1, k_["Hazel's Brewmaster"], "Ausl dtbrau.")
+    ck(im505(s, k_["Devoted Druid"], "ex") and mass505(g, 1, "Food") == 1 and kombo505k(g)[0] == "brauer", "505 Brewmaster: Food mit den Fähigkeiten der Druidin", (kombo505k(g), lg505(g)))
+    g, s, h, k_ = tisch505k([DD505], [HB505, DICK505])
+    M.ot_dt_vorbereiten(g, 1)
+    ck(im505(s, k_["Devoted Druid"], "gy"), "505 Druid stirbt vor dem Brewmaster", lg505(g))
+    g, s, h, k_ = tisch505k([HB505])
+    feind505 = kr505(g, 0, "Leiche505", "6/6", "{5}{G}", zone="gy")
+    M.ot_tfe(g, 1, k_["Hazel's Brewmaster"], "Ausl dtbrau.")
+    ck(im505(h, feind505, "ex") and kombo505k(g)[0] is None, "505 Brewmaster ohne Druid: gegnerischer Friedhof", lg505(g))
+
+    # Antworten auf Zauber
+    def stapel505(g, name_, text_, ziele_=(), typ_="Instant", m_="{4}{B}"):
+        [q_["z"].setdefault("st", []) for q_ in g["seats"]]
+        x = mk_(g, 0, name_, typ_, m_, text_, "st")
+        x["dest"] = "gy" if "Creature" not in typ_ else "bf"
+        x["ziele"] = [{"id": y["id"], "n": y["n"]} for y in ziele_]
+        g["stack"] = [x["id"]]
+        g["active"] = 0
+        return x, {"id": "p", "kind": "react", "state": "open", "from": 0, "stack": x["id"], "answers": {}}
+
+    def aus505r(g, r):
+        """Antwort bezahlen und auflösen."""
+        c = g["cards"][r[1]["id"]]
+        b_ = c.pop("botspell")
+        M.ot_move(g, 1, c, "hand", "gy")
+        M.ot_dt_tun(g, 1, c, b_)
+        fertig505(g, 1)
+        return b_
+    SP505 = lambda n, m: (n, "Instant", m, "", "")
+    G505 = ("Held505", "Creature — Knight", "{4}{W}{W}", "", "5/5")
+    g, s, h, k_ = tisch505k([G505], [SP505("Airbender's Reversal", "{1}{W}")])
+    x505, p505 = stapel505(g, "Mord505", "Destroy target creature.", [k_["Held505"]])
+    r505 = M.ot_bot_dt(g, 1, p505)
+    ck(bool(r505) and aus505r(g, r505)["art"] == "luft" and im505(s, k_["Held505"], "ex") and "für {2} wirken" in lg505(g), "505 Airbender's Reversal rettet die eigene Kreatur", lg505(g))
+    g, s, h, k_ = tisch505k([G505, ("Maus505", "Creature — Mouse", "{W}", "", "1/1")], [SP505("Bioshift", "{G/U}")])
+    k_["Held505"]["cnt"] = 3
+    x505, p505 = stapel505(g, "Mord505", "Destroy target creature.", [k_["Held505"]])
+    r505 = M.ot_bot_dt(g, 1, p505)
+    ck(bool(r505) and aus505r(g, r505)["art"] == "wander" and (k_["Held505"]["cnt"], k_["Maus505"]["cnt"]) == (0, 3), "505 Bioshift: Marken wandern", lg505(g))
+    g, s, h, k_ = tisch505k([G505, ("Zwei505", "Creature — Knight", "{4}{W}", "", "4/4")], [SP505("March of Swirling Mist", "{X}{U}"), ("Blau505", "Creature — Fish", "{U}", "", "1/1")], laender_=2)
+    x505, p505 = stapel505(g, "Zorn505", "Destroy all creatures.", typ_="Sorcery")
+    r505 = M.ot_bot_dt(g, 1, p505)
+    ck(bool(r505) and len(r505[1]["pay"]) == 1 and im505(s, k_["Blau505"], "ex"), "505 March of Swirling Mist: blaue Karte senkt die Kosten", (r505, lg505(g)))
+    aus505r(g, r505)
+    ck(all(k_[n_].get("phased") for n_ in ("Held505", "Zwei505")), "505 March of Swirling Mist: beide phasen aus", lg505(g))
+    g, s, h, k_ = tisch505k([G505], [SP505("Repulsive Mutation", "{X}{G}{U}")])
+    x505, p505 = stapel505(g, "Gross505", "Draw five cards.", typ_="Sorcery")
+    r505 = M.ot_bot_dt(g, 1, p505)
+    ck(bool(r505) and aus505r(g, r505)["art"] == "mutation" and "wird neutralisiert, wenn" in lg505(g), "505 Repulsive Mutation neutralisiert", lg505(g))
+    g, s, h, k_ = tisch505k([G505, ("Maus505", "Creature — Mouse", "{W}", "", "1/1")], [SP505("Sudden Substitution", "{2}{U}{U}")])
+    x505, p505 = stapel505(g, "Kugel505", "", typ_="Artifact", m_="{6}")
+    r505 = M.ot_bot_dt(g, 1, p505)
+    ck(bool(r505) and aus505r(g, r505)["art"] == "tausch" and im505(s, x505) and im505(h, k_["Maus505"]), "505 Sudden Substitution tauscht Maus gegen Artefakt", lg505(g))
+
+    # Angriff
+    for name_, m_, art_ in (("Airbender's Reversal", "{1}{W}", "wende"), ("March of Swirling Mist", "{X}{U}", "wolke"), ("Glorious End", "{2}{R}", "ende")):
+        g, s, h, k_ = tisch505k([], [SP505(name_, m_)])
+        A505 = [kr505(g, 0, "Riese505", "9/9"), kr505(g, 0, "Oger505", "8/8")]
+        s["life"] = 12
+        p505 = angriff505(g, 0, 1, A505)
+        r505 = M.ot_bot_dt_angriff(g, 1, p505, True, 17)
+        ck(bool(r505) and aus505r(g, r505)["art"] == art_, f"505 {name_} gegen den Angriff", (r505, lg505(g)))
+        ck({"wende": im505(h, A505[0], "gy"), "wolke": all(y.get("phased") for y in A505), "ende": g.get("zugende") == g["tn"] and s.get("glorend") == g["tn"]}[art_], f"505 {name_}: Wirkung", lg505(g))
+        if art_ == "ende":
+            g["tn"] += 1
+            M.ot_dt_merken(g, {"k": "phase", "ph": "end", "o": 0})
+            ck(s.get("glorend") is not None, "505 Glorious End: nicht im Endsegment eines Gegners")
+            M.ot_dt_merken(g, {"k": "phase", "ph": "end", "o": 1})
+            ck(s.get("glorend") is None and (s["conceded"] or s.get("altlose") or g["status"] != "play"), "505 Glorious End: verloren", lg505(g))
+    ck(M.ot_kz_art("During your turn, this spell costs {2}{U}{U} less to cast.\nEnd the turn.") == "zeit", "505 Discontinuity beendet den Zug")
+    g, s, h, k_ = tisch505k([], [("Trickbind", "Instant", "{1}{U}", "", "")])
+    tb505 = M.ot_counter_parse(g, 1, k_["Trickbind"], "Split second\nCounter target activated or triggered ability. If a permanent's ability is countered this way, activated abilities of that permanent can't be activated this turn.")
+    ck(bool(tb505) and tb505.get("nurabil") and sorted(tb505["abil"]) == ["act", "trg"], "505 Trickbind neutralisiert Fähigkeiten", tb505)
+
+    # Zauber in der Hauptphase
+    g, s, h, y = tisch505("Capsize", "Instant")
+    gr505 = kr505(g, 0, "Riese505", "7/7", "{5}{G}{G}")
+    ck(lohnt505(g, y), "505 Capsize lohnt")
+    wirk505(g, y)
+    ck(im505(h, gr505, "hand"), "505 Capsize: auf die Hand", lg505(g))
+    g, s, h, y = tisch505("Harmless Offering")
+    ck(not lohnt505(g, y), "505 Harmless Offering: nichts zu verschenken")
+    pk505 = kr505(g, 1, "Pakt505", "", "{2}{B}{B}", "Enchantment", text="At the beginning of your upkeep, you lose the game.")
+    ck(lohnt505(g, y), "505 Harmless Offering lohnt")
+    wirk505(g, y)
+    ck(im505(h, pk505) and pk505["own"] == 1, "505 Harmless Offering: verschenkt", lg505(g))
+    g, s, h, y = tisch505("Release to the Wind", "Instant")
+    et505 = kr505(g, 1, "Bote505", "4/4", "{4}{U}", text="When this creature enters, draw two cards.")
+    ck(lohnt505(g, y), "505 Release to the Wind lohnt")
+    wirk505(g, y)
+    ck(et505.get("exfrei") == 1, "505 Release to the Wind: frei aus dem Exil", lg505(g))
+    M.ot_dt_vorbereiten(g, 1)
+    ck(im505(s, et505), "505 Release to the Wind: ohne Manakosten gewirkt", lg505(g))
+    for leben_, ja_ in ((6, True), (30, False)):
+        g, s, h, y = tisch505("Natural Affinity", "Instant", "{2}{G}")
+        for x_ in boden505(g, 1, "Forest", 7) + boden505(g, 0, "Island", 1):
+            x_["etb"] = -5
+        h["life"], s["bot_atk"] = leben_, None
+        ck(lohnt505(g, y) == ja_, f"505 Natural Affinity bei {leben_} Leben: {ja_}")
+        if ja_:
+            wirk505(g, y)
+            ck(all("Creature" in g["cards"][x_]["t"] and pt505(g, g["cards"][x_]) == (2, 2) for q_ in (s, h) for x_ in q_["z"]["bf"]), "505 Natural Affinity: Länder sind 2/2", lg505(g))
+    g, s, h, y = tisch505("Savage Summoning", "Instant", "{G}")
+    boden505(g, 1, "Forest", 8)
+    kr505(g, 1, "Koloss505", "6/6", "{4}{G}{G}", zone="hand")
+    ck(lohnt505(g, y), "505 Savage Summoning lohnt")
+    wirk505(g, y)
+    kol505 = next(g["cards"][x_] for x_ in s["z"]["hand"])
+    M.ot_fest_wirken(g, 1, kol505, [])
+    ck(M.ot_fest(g, kol505) == "Savage Summoning" and kol505.get("obenmarke") == g["tn"] and "wildruf" not in s, "505 Savage Summoning: geschützt und mit Marke", lg505(g))
+    g, s, h, y = tisch505("Worldfire", "Sorcery", "{6}{R}{R}{R}")
+    ck(not lohnt505(g, y), "505 Worldfire: nicht bei ausgeglichenem Spiel")
+    [kr505(g, 0, f"Riese{i_}", "7/7", "{5}{G}{G}") for i_ in range(4)]
+    s["life"] = 8
+    ck(lohnt505(g, y), "505 Worldfire lohnt als letzter Ausweg")
+    wirk505(g, y)
+    ck((s["life"], h["life"]) == (1, 1) and not (h["z"]["bf"] + h["z"]["hand"] + s["z"]["bf"] + s["z"]["hand"]), "505 Worldfire: alles im Exil", lg505(g))
+    g, s, h, y = tisch505("Retract", "Instant", "{U}")
+    ar505 = [kr505(g, 1, f"Ding{i_}", "", "{0}", "Artifact") for i_ in range(3)]
+    ck(not lohnt505(g, y), "505 Retract ohne Motor")
+    kr505(g, 1, "Sram505", "2/2", "{1}{W}", text="Whenever you cast an Aura, Equipment, or Vehicle spell, draw a card.")
+    ck(lohnt505(g, y), "505 Retract mit Motor")
+    wirk505(g, y)
+    ck(all(im505(s, x_, "hand") for x_ in ar505), "505 Retract: auf der Hand", lg505(g))
+    # Doomsday
+    g, s, h, y = tisch505("Doomsday", "Sorcery", "{B}{B}{B}")
+    s["z"]["lib"][:] = []
+    [kr505(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib") for i_ in range(30)]
+    boden505(g, 1, "Island", 2), boden505(g, 1, "Swamp", 3)
+    ck(not lohnt505(g, y), "505 Doomsday ohne Thassa's Oracle nicht")
+    kr505(g, 1, "Thassa's Oracle", "1/3", "{U}{U}", "Creature — Merfolk Wizard", "lib")
+    kr505(g, 1, "Night's Whisper", "", "{1}{B}", "Sorcery", "lib", "You draw two cards and you lose 2 life.")
+    ck(lohnt505(g, y), "505 Doomsday lohnt")
+    s["life"] = 31
+    wirk505(g, y)
+    ck([g["cards"][x_]["n"] for x_ in reversed(s["z"]["lib"])][:2] == ["Night's Whisper", "Thassa's Oracle"] and len(s["z"]["lib"]) == 5 and s["life"] == 15, "505 Doomsday: Stapel und Leben", (s["life"], lg505(g)))
+    M.ot_ko_ziehe(g, 1, 1)
+    z505 = M.ot_dt_haufenzug(g, 1, [0])
+    ck(bool(z505) and g["cards"][z505[1]["id"]]["n"] == "Night's Whisper", "505 Doomsday: erst der Kartenzieher", z505)
+    # Increasing Vengeance aus dem Friedhof
+    g, s, h, k_ = tisch505k([])
+    iv505 = mk_(g, 1, "Increasing Vengeance", "Instant", "{R}{R}", "Copy target instant or sorcery spell you control. If this spell was cast from a graveyard, copy that spell twice instead. You may choose new targets for the copies.\nFlashback {3}{R}{R}", "gy")
+    s["z"].setdefault("st", [])
+    x505 = mk_(g, 1, "Zieh505", "Sorcery", "{4}{U}", "Draw three cards.", "st")
+    x505["dest"], x505["botspell"], g["stack"] = "gy", {"kind": "spell"}, [x505["id"]]
+    r505 = M.ot_bot_vergeltung(g, 1, x505)
+    ck(bool(r505) and r505[1]["alt"] == "Flashback", "505 Increasing Vengeance aus dem Friedhof", r505)
+    b505 = iv505.pop("botspell")
+    vor505 = len(s["z"]["hand"])
+    M.ot_kopier_tun(g, 1, iv505, b505)
+    ck(len(s["z"]["hand"]) == vor505 + 6, "505 Increasing Vengeance: zwei Kopien", (len(s["z"]["hand"]), lg505(g)))
+
+
 # ---- Version 504: Schaden umlenken und verhindern, Kombos mit Abdel, Laboratory Maniac, Twinning Staff
 with M.OT_LOCK:
     def tisch504(name_, typ_="Sorcery", kost_="{1}"):
