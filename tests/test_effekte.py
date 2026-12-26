@@ -640,6 +640,129 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 442: aus dem Friedhof spielen, Verbote, Angriffssteuer, fremde Enttappsegmente
+with M.OT_LOCK:
+    def dau442(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    def reihe442(n=6, wer=1, g=None):
+        for i_ in range(n):
+            mk_(g, wer, "Swamp", "Basic Land — Swamp", "", "{T}: Add {B}.", "bf")
+    def naechst442(code, g, s, was, n=8):
+        """Computer ziehen lassen, bis eine Aktion „was“ kommt -> (Aktion, Daten) oder None."""
+        for _ in range(n):
+            r = M.ot_bot_next(g, 1)
+            if not r or r[0] == was:
+                return r
+            if r[0] == "pass":
+                return None
+            M.ot_act(code, s["client"], r[0], r[1], s["uid"], None)
+            while g["stack"]:
+                M.ot_resolve(g, g["stack"][-1])
+        return None
+    def grab442(quelle, karte, land=False):
+        code, g, s, h, cs = dau442(quelle) if quelle else dau442()
+        reihe442(6, 1, g)
+        y = mk_(g, 1, *karte, "gy")
+        s["bot_land"] = None if land else g.get("tn", 0)
+        return code, g, s, h, cs, y
+    KRE = ("Rückkehrer 442", "Creature — Zombie", "{1}{B}", "")
+    CRU = ("Crucible of Worlds", "Artifact", "You may play lands from your graveyard.")
+    code, g, s, h, cs, y = grab442(CRU, ("Sumpf 442", "Land", "", "{T}: Add {B}."), True)
+    r_ = naechst442(code, g, s, "play")
+    ck(r_ and r_[1].get("id") == y["id"] and r_[1].get("gruft"), "Crucible of Worlds: Land aus dem Friedhof", r_)
+    code, g, s, h, cs, y = grab442(None, ("Sumpf 442", "Land", "", "{T}: Add {B}."), True)
+    ck(not M.ot_gruft_karten(g, 1, True), "… ohne Crucible nicht")
+    for n_, s_, k_, soll_ in (("Muldrotha", "During each of your turns, you may play a land and cast a permanent spell of each permanent type from your graveyard.", KRE, True),
+                              ("Lurrus", "Once during each of your turns, you may cast a permanent spell with mana value 2 or less from your graveyard.", KRE, True),
+                              ("Lurrus", "Once during each of your turns, you may cast a permanent spell with mana value 2 or less from your graveyard.", ("Groß 442", "Creature — Ogre", "{3}{B}", ""), False),
+                              ("Gisa and Geralf", "Once during each of your turns, you may cast a Zombie creature spell from your graveyard.", KRE, True),
+                              ("Rivaz", "Once during each of your turns, you may cast a Dragon creature spell from your graveyard.", KRE, False),
+                              ("Serra Paragon", "Once during each of your turns, you may play a land from your graveyard or cast a permanent spell with mana value 3 or less from your graveyard. If you do, it gains \"When this permanent is put into a graveyard from the battlefield, exile it and you gain 2 life.\"", KRE, True)):
+        code, g, s, h, cs, y = grab442((n_, "Legendary Creature — Avatar", s_), k_)
+        ck(bool(M.ot_gruft_karten(g, 1)) == soll_, f"{n_}: {k_[0]} aus dem Friedhof {'ja' if soll_ else 'nein'}")
+        if soll_:
+            r_ = M.ot_bot_cast(g, 1, [0])
+            ck(r_ and r_[1]["id"] == y["id"], f"{n_}: der Computer wirkt sie", r_)
+            M.ot_act(code, s["client"], r_[0], r_[1], s["uid"], None)
+            while g["stack"]:
+                M.ot_resolve(g, g["stack"][-1])
+            y2 = mk_(g, 1, "Zweiter 442", "Creature — Zombie", "{1}{B}", "", "gy")
+            ck(not M.ot_gruft_karten(g, 1), f"{n_}: nur einmal je Zug")
+    M.ot_move(g, 1, y, "bf", "gy")
+    ck(y["id"] in s["z"]["ex"] and s["life"] == 42, "Serra Paragon: später ins Exil und 2 Leben", s["life"])
+    GRA = ("Gravecrawler", "Creature — Zombie", "{B}", "This creature can't block.\nYou may cast this card from your graveyard as long as you control a Zombie.")
+    code, g, s, h, cs, y = grab442(("Zombie 442", "Creature — Zombie", ""), GRA)
+    ck(M.ot_gruft_karten(g, 1) == [y], "Gravecrawler mit einem Zombie")
+    code, g, s, h, cs, y = grab442(None, GRA)
+    ck(not M.ot_gruft_karten(g, 1), "Gravecrawler ohne Zombie nicht")
+    # Verbote
+    ZAU = ("Blitz 442", "Instant", "{R}", "Blitz 442 deals 3 damage to any target.")
+    for n_, s_, akt_t, soll_ in (("Grand Abolisher", "During your turn, your opponents can't cast spells or activate abilities of artifacts, creatures, or enchantments.", 1, True),
+                                 ("Grand Abolisher", "During your turn, your opponents can't cast spells or activate abilities of artifacts, creatures, or enchantments.", 0, False),
+                                 ("Kutzil", "Your opponents can't cast spells during your turn.", 1, True),
+                                 ("Teferi, Time Raveler", "Each opponent can cast spells only any time they could cast a sorcery.", 1, True),
+                                 ("Teferi, Time Raveler", "Each opponent can cast spells only any time they could cast a sorcery.", 0, False),
+                                 ("Void Winnower", "Your opponents can't cast spells with even mana values.", 0, False),
+                                 ("Drannith Magistrate", "Your opponents can't cast spells from anywhere other than their hands.", 0, False)):
+        code, g, s, h, cs = dau442((n_, "Creature — Cat", s_))
+        g["active"] = akt_t
+        y = mk_(g, 0, *ZAU, "hand")
+        r_ = M.ot_act(code, h["client"], "play", {"id": y["id"]}, h["uid"], None)
+        ck(("verbietet das" in str((r_ or {}).get("error"))) == soll_, f"{n_}, Zug von Platz {akt_t}: Mensch {'darf nicht' if soll_ else 'darf'} wirken", (r_ or {}).get("error"))
+    code, g, s, h, cs = dau442(("Void Winnower", "Creature — Eldrazi", "Your opponents can't cast spells with even mana values."), wer=0)
+    reihe442(6, 1, g)
+    a_, b_ = mk_(g, 1, "Gerade 442", "Creature — Bear", "{3}{B}", "", "hand"), mk_(g, 1, "Ungerade 442", "Creature — Bear", "{2}{B}", "", "hand")
+    r_ = M.ot_bot_cast(g, 1, [0])
+    ck(r_ and r_[1]["id"] == b_["id"], "Void Winnower beim Menschen: der Computer wirkt nur ungerade", r_)
+    # Omniscience
+    code, g, s, h, cs = dau442(("Omniscience", "Enchantment", "You may cast spells from your hand without paying their mana costs."))
+    y = mk_(g, 1, "Riese 442", "Creature — Giant", "{7}{G}{G}", "", "hand")
+    s["bot_land"] = g.get("tn", 0)
+    r_ = M.ot_bot_cast(g, 1, [0])
+    ck(r_ and r_[1]["id"] == y["id"] and not r_[1]["pay"], "Omniscience: neun Mana umsonst", r_)
+    # Angriffssteuer
+    PRO = ("Propaganda", "Enchantment", "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.")
+    LAE = ("Läufer 442", "Creature — Rat", "", "5/5")
+    for laender, soll_ in ((0, 0), (2, 1), (5, 2)):
+        code, g, s, h, cs = dau442(LAE, LAE)
+        mk_(g, 0, PRO[0], PRO[1], "{2}{U}", PRO[2], "bf")
+        reihe442(laender, 1, g)
+        r_ = M.ot_bot_attack(g, 1, [0])
+        ck((len(r_[1]["atk"]) if r_ else 0) == soll_, f"Propaganda: mit {laender} Ländern {soll_} Angreifer", r_)
+    M.ot_act(code, s["client"], *r_, s["uid"], None)
+    ck(sum(1 for x in s["z"]["bf"] if g["cards"][x]["tap"] and "Land" in g["cards"][x]["t"]) == 4, "… und bezahlt vier Mana")
+    code, g, s, h, cs = dau442(PRO)
+    y = mk_(g, 0, *("Läufer 442", "Creature — Rat", "{B}", ""), "bf", "5/5")
+    g["active"] = 0
+    M.ot_act(code, h["client"], "attack", {"target": 1, "atk": [{"id": y["id"], "p": 5}]}, h["uid"], None)
+    ck(any("kostet 2 Mana" in l_[2] for l_ in g["log"]), "Propaganda beim Computer: Hinweis für den Menschen")
+    code, g, s, h, cs = dau442(LAE, LAE, LAE)
+    mk_(g, 0, "Crawlspace", "Artifact", "{3}", "No more than two creatures can attack you each combat.", "bf")
+    ck(len(M.ot_bot_attack(g, 1, [0])[1]["atk"]) == 2, "Crawlspace: höchstens zwei Angreifer")
+    # Seedborn Muse
+    code, g, s, h, cs = dau442(("Seedborn Muse", "Creature — Spirit", "Untap all permanents you control during each other player's untap step."), LAE)
+    cs[1]["tap"] = True
+    g["active"] = 0
+    M.ot_fremd_wecken(g)
+    ck(not cs[1]["tap"], "Seedborn Muse enttappt im fremden Zug")
+    cs[1]["tap"] = True
+    g["active"] = 1
+    M.ot_fremd_wecken(g)
+    ck(cs[1]["tap"], "… im eigenen Zug macht sie nichts")
+
+
 # ---- Version 441: zusätzliche Auslösungen und Ersatzeffekte
 with M.OT_LOCK:
     def dau441(*karten, wer=1):

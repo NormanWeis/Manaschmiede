@@ -1,3 +1,11 @@
+^(.+?) verbietet das: (.+?) kann gerade nicht gewirkt werden \(Regel 101\.2\)\.$	$1 forbids this: $2 can't be cast right now (rule 101.2).
+^(.+?): In diesem Kampf darf hier höchstens 1 Kreatur angreifen\.$	$1: No more than one creature can attack here this combat.
+^(.+?): In diesem Kampf dürfen hier höchstens (.+?) Kreaturen angreifen\.$	$1: No more than $2 creatures can attack here this combat.
+^(.+?): Dieser Angriff kostet (.+?)\. Bitte selbst bezahlen\.$	$1: This attack costs $2. Please pay it yourself.
+^(.+?): (.+?) zahlt (.+?) für den Angriff \(bezahlt mit (.+?)\)\.$	$1: $2 pays $3 for the attack (paid with $4).
+^(.+?): (.+?) zahlt (.+?) für den Angriff\.$	$1: $2 pays $3 for the attack.
+^(.+?): (.+?) enttappt (.+?) Karten\.$	$1: $2 untaps $3 cards.
+^(.+?): (.+?) enttappt 1 Karte\.$	$1: $2 untaps 1 card.
 ^(.+?): (.+?) wird stattdessen in die Bibliothek gemischt \(Regel 614\.1a\)\.$	$1: $2 is shuffled into the library instead (rule 614.1a).
 ^(.+?): (.+?) geht ins Exil statt in den Friedhof \(Regel 614\.1a\)\.$	$1: $2 is exiled instead of going to the graveyard (rule 614.1a).
 ^(.+?) zieht durch einen Ersatzeffekt (.+?) statt 1 Karte \(Regel 614\.11\)\.$	$1 draws $2 instead of 1 card because of a replacement effect (rule 614.11).

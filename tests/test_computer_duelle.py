@@ -27,7 +27,7 @@ ME = "7465737465720000aaaa"  # gültige Kennung (hex)
 
 def act(op, **a):
     r = P("/api/ot_act", code=CODE, client=ME, op=op, args=json.dumps(a))
-    if r.get("error") and not r.get("wait") and "Partie läuft gerade nicht" not in r["error"] and "Mirri, Weatherlight Duelist" not in r["error"]:  # nach Spielende: keine Rückfrage mehr offen
+    if r.get("error") and not r.get("wait") and "Partie läuft gerade nicht" not in r["error"] and "verbietet das" not in r["error"] and ": In diesem Kampf d" not in r["error"]:  # nach Spielende: keine Rückfrage mehr offen
         note("fehler" if str(r["error"]).startswith(("Fehler:", "Interner Fehler")) else "tester", f"Eigene Aktion {op} abgelehnt: {r['error']}", a)
     return r
 
@@ -934,6 +934,8 @@ def check_bot(before, after):
                 ftext = ftext + "\nFlashback " + (info.get("mana", "") or "").split(" // ")[0]
             if akw == "Escape" and (STATE.get("escape") or {}).get(name) == on_turn and not re.search(r"(?m)^Escape\b", ftext):  # Desdemona
                 ftext += "\nEscape—" + (info.get("mana", "") or "").split(" // ")[0] + ", Exile two other cards from your graveyard."
+            if akw in ("Flashback", "Escape") and not re.search(r"(?m)^" + akw + r"\b", ftext) and any(re.search(r"cards? in your graveyard has " + akw.lower(), T(x_).get("text") or "") for v_ in (before, after) for x_ in v_["seats"][B]["bf"]):
+                ftext += "\n" + ("Escape—" if akw == "Escape" else "Flashback ") + (info.get("mana", "") or "").split(" // ")[0] + (", Exile three other cards from your graveyard." if akw == "Escape" else "")  # Version 442: Iroh, The Master of Keys
             if akw and not re.search(r"(?m)^" + akw + r"\b", ftext):
                 note("regel", f"{nm} nutzt {akw} für {name}, die Karte hat das Schlüsselwort nicht.")
             elif zone_ == "ex" and not akw and name in STATE.get("imp", set()):
@@ -943,6 +945,9 @@ def check_bot(before, after):
                 STATE.setdefault("anycol", set()).add(name)
             elif zone_ == "gy" and not akw and any(l_[2].startswith(f"{name}: drei andere Karten aus dem Friedhof gehen für Escape") for l_ in after["log"]):
                 pass  # Schleife mit Underworld Breach (Version 406): Escape-Kosten stehen in der nächsten Zeile
+            elif zone_ == "gy" and not akw and any("from your graveyard" in (T(x_).get("text") or "") and re.search(r"[Yy]ou may (?:play|cast)", T(x_).get("text") or "") for v_ in (before, after) for x_ in v_["seats"][B]["bf"]) \
+                    or zone_ == "gy" and not akw and "You may cast this card from your graveyard" in ftext:
+                pass  # Version 442: Muldrotha, Lurrus, Gravecrawler
             elif zone_ == "ex" and not akw and any(l_[2].startswith("Vaan, Street Thief: " + name) for l_ in after["log"]):
                 pass  # Vaan (Version 437) erlaubt das Wirken der exilierten Karte
             elif zone_ in ("gy", "ex") and akw not in ALT_ZONE.get(zone_, ()):
@@ -1101,6 +1106,10 @@ def check_bot(before, after):
             else:
                 note("hinweis", f"{nm} wirkt {name} mit {{X}} ohne Ansage von X.")
         nxt = new_log[li + 1][2] if li + 1 < len(new_log) else ""
+        if not paid and any(re.fullmatch(r"(.+): " + re.escape(nm) + " wirkt " + re.escape(name) + r" ohne Manakosten\.", l_[2]) for l_ in new_log[li + 1:li + 4]):
+            if not any(re.search(r"(?m)^You may cast (?:\w+ )?spells (?:from your hand )?without paying their mana costs", T(x_).get("text") or "") for v_ in (before, after) for x_ in v_["seats"][B]["bf"]):
+                note("regel", f"{nm} wirkt {name} ohne Manakosten, keine Karte erlaubt das.")
+            cost = ""  # Version 442: Omniscience
         if nxt == f"{nm} wirkt {name} ohne Manakosten (eigener Commander im Spiel)." and not paid:
             if not re.search(r"If you control a commander, you may cast this spell without paying its mana cost", info.get("text", "") or ""):
                 note("regel", f"{nm} wirkt {name} ohne Manakosten, die Karte erlaubt das nicht.")
@@ -1507,7 +1516,7 @@ def my_turn(v):
         best = None
         for zn in ("cz", "hand"):
             for c in s[zn]:
-                if is_land(c) or not c["m"] or "{X}" in c["m"]:
+                if is_land(c) or not c["m"] or "{X}" in c["m"] or (STATE.get("verboten") or {}).get(c["id"]) == (tn, v["phase"]):
                     continue
                 info = T(c)
                 typ = info.get("type", c["t"])
@@ -1521,7 +1530,8 @@ def my_turn(v):
                 if not best or val > best[0]:
                     best = (val, c, pay)
         if best:
-            act("play", id=best[1]["id"], pay=best[2])
+            if "verbietet das" in str(act("play", id=best[1]["id"], pay=best[2]).get("error")):  # Version 442
+                STATE.setdefault("verboten", {})[best[1]["id"]] = (tn, v["phase"])
             return True
     # Angreifen
     if st.get("atk") != tn and v["phase"] in ("main1", "combat"):
@@ -1551,8 +1561,9 @@ def my_turn(v):
             if pws:  # besiegbaren Planeswalker des Computers angreifen (prüft den Angriff auf Planeswalker, Version 81)
                 act("attack", target=B, pw=pws[0]["id"], atk=atk)
             else:
-                if "darf nur eine Kreatur angreifen" in str(act("attack", target=B, atk=atk).get("error")):  # Mirri getappt
-                    act("attack", target=B, atk=[max(atk, key=lambda x: x["p"])])
+                mh_ = re.search(r"höchstens ([0-9]+) Kreatur", str(act("attack", target=B, atk=atk).get("error")))  # Mirri, Crawlspace, Silent Arbiter
+                if mh_:
+                    act("attack", target=B, atk=sorted(atk, key=lambda x: -x["p"])[:int(mh_.group(1))])
             return True
     # Kampf verrechnen, wenn der Computer geblockt hat
     for p in v.get("prompts", []):
