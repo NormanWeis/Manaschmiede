@@ -1,3 +1,16 @@
+^(.+?): je (.+?) Kopien von (.+?)\.$	$1: $2 copies each of $3.
+^(.+?): je 1 Kopie von (.+?)\.$	$1: 1 copy of $2.
+^(.+?): keine Kopie\.$	$1: no copy.
+^(.+?): zwei Kopien von (.+?) mit (.+?)/(.+?)\.$	$1: two copies of $2 with $3/$4.
+^(.+?): (.+?) deckt (.+?) Karten auf und bringt (.+?) Länder getappt ins Spiel\.$	$1: $2 reveals $3 cards and puts $4 lands onto the battlefield tapped.
+^(.+?): (.+?) legt eine Karte aus der Bibliothek von (.+?) verdeckt ins Exil und darf sie spielen\.$	$1: $2 exiles a card from $3's library face down and may play it.
+^(.+?): (.+?) tappt (.+?) Länder \((.+?)\) für je ein zusätzliches Mana\.$	$1: $2 taps $3 lands ($4) for one additional mana each.
+^(.+?): (.+?) Kopien von (.+?); alle eigenen Spielsteine sind unzerstörbar\.$	$1: $2 copies of $3; all own tokens are indestructible.
+^(.+?): (.+?) aus der Bibliothek von (.+?) kommt unter Kontrolle von (.+?) ins Spiel\.$	$1: $2 from $3's library enters under $4's control.
+^(.+?): (.+?) erhält eine Reichweite- und eine Todesberührungsmarke und wird enttappt\.$	$1: $2 gets a reach counter and a deathtouch counter and is untapped.
+^Nicht kopieren$	Don't copy
+^Land opfern: (.+?) zurück auf die Hand$	Sacrifice a land: return $1 to hand
+^(.+?): (.+?) erhält (.+?) Schaden und überlebt\.$	$1: $2 is dealt $3 damage and survives.
 ^(.+?): (.+?) können in diesem Zug keine Zauber wirken\.$	$1: $2 can't cast spells this turn.
 ^(.+?): Zauber und bleibende Karten von (.+?) sind in diesem Zug vor Blau und Schwarz geschützt\.$	$1: $2's spells and permanents are protected from blue and black this turn.
 ^(.+?): In diesem Zug kannst du keine Zauber wirken \(Regel 101\.2\)\.$	$1: You can't cast spells this turn (rule 101.2).

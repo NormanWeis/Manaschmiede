@@ -766,6 +766,8 @@ def check_bot(before, after):
         mje = re.match(r".+: jeder Spieler legt die obersten (\d+) Karten seiner Bibliothek ins Exil \(\d+ Karten\)\.$", text)
         if mje and on_turn == nm:  # Jeleva (Version 252): auch der Computer legt N Karten ins Exil
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + min(int(mje.group(1)), STATE.get("bot_lib") or int(mje.group(1)))
+        if re.match(r".+: " + re.escape(nm) + r" legt eine Karte aus der Bibliothek von .+ verdeckt ins Exil und darf sie spielen", text):
+            STATE["imp_eigen"] = STATE.get("imp_eigen", 0) + 1
         if re.match(r".+: " + re.escape(nm) + r" sieht die obersten \d+ Karten von .+ an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\)|.+: " + re.escape(nm) + r" legt die gesuchte Karte ins Exil und darf sie von dort spielen", text):
             STATE["imp_any"] = STATE.get("imp_any", 0) + 1  # Siphon Insight: verdeckte fremde Karte, beliebig später spielbar
         mla = re.match(r".+: " + re.escape(nm) + r" darf (.+) aus dem Exil (?:spielen|wirken)(?: \(|\.|, bis )", text)
@@ -945,6 +947,8 @@ def check_bot(before, after):
                 note("regel", f"{nm} nutzt {akw} für {name}, die Karte hat das Schlüsselwort nicht.")
             elif zone_ == "ex" and not akw and name in STATE.get("imp", set()):
                 STATE["imp"].discard(name)  # aus dem Exil spielbar gemacht (impulse draw)
+            elif zone_ == "ex" and not akw and STATE.get("imp_eigen", 0) > 0:
+                STATE["imp_eigen"] -= 1  # Praetor's Grasp (Version 455)
             elif zone_ == "ex" and not akw and STATE.get("imp_any", 0) > 0:
                 STATE["imp_any"] -= 1  # Siphon Insight (Version 252): verdeckt exilierte Karte eines Gegners
                 STATE.setdefault("anycol", set()).add(name)

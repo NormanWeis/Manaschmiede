@@ -640,6 +640,88 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 455: Saw in Half, High Tide, Chain of Vapor
+with M.OT_LOCK:
+    def dau455(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    def sp455(name_, typ_, text_, vor=None, xv=None, prue=True):
+        code, g, s, h, cs = dau455()
+        s["z"]["cz"][:] = []
+        for k_ in (0, 1):
+            for i_ in range(40):
+                mk_(g, k_, ("Forest", "Swamp", "Plains")[i_ % 3], "Basic Land — " + ("Forest", "Swamp", "Plains")[i_ % 3], "", "", "lib")
+        y = mk_(g, 1, name_, typ_, "{3}{B}", text_, "hand")
+        if xv:
+            y["xv"] = xv
+        if vor:
+            vor(g, s, h)
+        ok_ = M.ot_bot_fx_ok(g, 1, y, text_)
+        M.ot_move(g, 1, y, "hand", "gy")
+        M.ot_bot_effect(g, 1, y, text_)
+        return g, s, h, y, ok_
+    def gross455(g, s, h):
+        for i_ in range(3):
+            mk_(g, 0, f"Riese {i_}", "Creature — Giant", "{5}", "", "bf", f"{5 + i_}/{5 + i_}")["etb"] = -5
+        mk_(g, 1, "Maus", "Creature — Mouse", "{1}", "", "bf", "1/1")["etb"] = -5
+    def kr455(k, n_, m_, pt_, z_="bf", typ_="Creature — Elf", txt_=""):
+        return lambda g, s, h: mk_(g, k, n_, typ_, m_, txt_, z_, pt_) and None
+    def alle455(*fs):
+        return lambda g, s, h: [f_(g, s, h) for f_ in fs] and None
+    ETB_ = "When this creature enters, draw a card."
+    g, s, h, y, ok_ = sp455("Saw in Half", "Instant", "Destroy target creature.", kr455(1, "Bote", "{4}", "5/3", "bf", "Creature — Elf", ETB_))
+    ck(ok_ and len([x for x in M.ot_tfk(g, 1) if x["tok"]]) == 2 and M.ot_bot_pt(g, M.ot_tfk(g, 1)[-1]) == (3, 2) and len(s["z"]["gy"]) == 2, "Saw in Half: zwei halbe Kopien, aufgerundet", [(x["n"], M.ot_bot_pt(g, x)) for x in M.ot_tfk(g, 1)])
+    g, s, h, y, ok_ = sp455("Doppelgang", "Sorcery", "For each of X target permanents, create X tokens.", alle455(kr455(1, "Riese", "{6}", "7/7"), kr455(0, "Drache", "{6}", "6/6")), 2)
+    ck(ok_ and len([x for x in M.ot_tfk(g, 1) if x["tok"]]) == 4, "Doppelgang mit X=2: vier Kopien", [x["n"] for x in M.ot_tfk(g, 1)])
+    g, s, h, y, ok_ = sp455("Bribery", "Sorcery", "Search target opponent's library for a creature card.", kr455(0, "Drache", "{7}", "9/9", "lib"))
+    ck(ok_ and [(x["n"], x["own"]) for x in M.ot_tfk(g, 1)] == [("Drache", 0)] and not any(x["n"] == "Drache" for x in M.ot_tfk(g, 0, "lib")), "Bribery holt die Kreatur des Gegners")
+    g, s, h, y, ok_ = sp455("Praetor's Grasp", "Sorcery", "Search target opponent's library for a card.", alle455(kr455(0, "Golem", "{5}", "8/8", "lib", "Artifact Creature — Golem")))
+    ck(ok_ and M.ot_imp_ok(g, 1, M.ot_tfk(g, 1, "ex")[0]), "Praetor's Grasp: Karte im Exil spielbar", [x["n"] for x in M.ot_tfk(g, 1, "ex")])
+    def inseln455(n_, art="Island", kosten="{7}{U}"):
+        def f(g, s, h):
+            for i_ in range(n_):
+                mk_(g, 1, art, "Basic Land — " + art, "", "{T}: Add {%s}." % ("U" if art == "Island" else "B"), "bf")["etb"] = -5
+            mk_(g, 1, "Wal", "Creature — Whale", kosten, "", "hand", "9/9")
+        return f
+    c_ = lambda g: next(x for x in g["cards"].values() if x["n"] == "Wal")
+    code, g, s, h, cs = dau455()
+    s["z"]["cz"][:] = []
+    inseln455(5)(g, s, h)
+    y = mk_(g, 1, "High Tide", "Instant", "{U}", "Until end of turn, whenever a player taps an Island for mana, that player adds an additional {U}.", "hand")
+    ck(M.ot_bot_fx_ok(g, 1, y, "Until end of turn, whenever a player taps an Island for mana, that player adds an additional {U}."), "High Tide lohnt für den Wal")
+    M.ot_tfk(g, 1)[0]["tap"] = True
+    M.ot_move(g, 1, y, "hand", "gy")
+    M.ot_bot_effect(g, 1, y, "Until end of turn, whenever a player taps an Island for mana, that player adds an additional {U}.")
+    ck((s.get("pool") or {}).get("U") == 8 and M.ot_bot_pay(g, 1, "{7}{U}", pool=True) is not None, "High Tide: vier Inseln geben acht blaues Mana", s.get("pool"))
+    g, s, h, y, ok_ = sp455("Beseech the Mirror", "Sorcery", "Search your library for a card.", kr455(1, "Drache", "{7}", "9/9", "lib"))
+    ck(len(s["z"]["hand"]) == 1 and "Land" not in g["cards"][s["z"]["hand"][0]]["t"], "Beseech the Mirror holt eine Karte")
+    g, s, h, y, ok_ = sp455("Chain of Vapor", "Instant", "Return target nonland permanent to its owner's hand.", alle455(kr455(0, "Drache", "{7}", "9/9"), kr455(1, "Riese", "{6}", "7/7"), lambda g, s, h: mk_(g, 0, "Forest", "Basic Land — Forest", "", "", "bf") and None))
+    ck(ok_ and s["bot_todo"]["act"] == "hand" and any("Riese zurück auf die Hand" in str(p_) for p_ in g["prompts"]), "Chain of Vapor: der Mensch darf kopieren", str(g["prompts"])[:300])
+    g, s, h, y, ok_ = sp455("Ram Through", "Instant", "Target creature you control deals damage.", alle455(kr455(1, "Riese", "{6}", "7/7", "bf", "Creature — Giant", "Trample"), kr455(0, "Elf", "{4}", "4/4", "bf", "Creature — Elf", "Flying")))
+    ck(ok_ and h["life"] == g["life0"] - 3, "Ram Through: überschüssiger Schaden trifft den Spieler", h["life"])
+    g, s, h, y, ok_ = sp455("Run Away Together", "Instant", "Choose two target creatures controlled by different players.", alle455(kr455(0, "Drache", "{7}", "9/9"), kr455(1, "Bote", "{2}", "1/1", "bf", "Creature — Elf", ETB_)))
+    ck(ok_ and [g["cards"][x]["n"] for x in s["z"]["hand"]] == ["Bote"] and s["bot_todo"]["act"] == "hand", "Run Away Together: beide auf die Hand")
+    g, s, h, y, ok_ = sp455("Open the Way", "Sorcery", "Reveal cards from the top of your library until you reveal X land cards.", None, 2)
+    ck(ok_ and [x["tap"] for x in M.ot_tfk(g, 1)] == [True, True], "Open the Way: zwei Länder getappt")
+    g, s, h, y, ok_ = sp455("Summer Bloom", "Sorcery", "You may play up to three additional lands this turn.", lambda g, s, h: [mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "hand") for _ in range(4)] and None)
+    ck(ok_ and s["xland"]["n"] == 3, "Summer Bloom: drei zusätzliche Länder", s.get("xland"))
+    g, s, h, y, ok_ = sp455("The Last Agni Kai", "Instant", "Target creature you control fights target creature an opponent controls.", alle455(kr455(1, "Riese", "{6}", "7/7"), kr455(0, "Elf", "{4}", "4/4", "bf", "Creature — Elf", "Flying")))
+    ck(ok_ and (s.get("pool") or {}).get("R") == 3 and M.ot_sp_rest(g, M.ot_tfk(g, 1)[0]) == 3, "The Last Agni Kai: Kampf und drei rotes Mana", (s.get("pool"), [x.get("dmg") for x in M.ot_tfk(g, 1)]))
+    g, s, h, y, ok_ = sp455("Gift of the Viper", "Instant", "Put a +1/+1 counter, a reach counter, and a deathtouch counter on target creature.", kr455(1, "Elf", "{2}", "2/2"))
+    ck(M.ot_bot_has(g, M.ot_tfk(g, 1)[0], "Deathtouch") and M.ot_bot_pt(g, M.ot_tfk(g, 1)[0]) == (3, 3), "Gift of the Viper: Marken")
+
+
 # ---- Version 454: Silence, Veil of Summer, Summoner's Pact
 with M.OT_LOCK:
     def dau454(*karten, wer=1):
