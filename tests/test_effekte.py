@@ -614,32 +614,128 @@ MA433 = [("Baum 433", "Land"), ("Tier 433", "Creature — Bear"), ("Spruch 433",
 hand_ = lambda g: sorted(g["cards"][i_]["n"] for i_ in g["seats"][1]["z"]["hand"])
 
 
+def karte436(name, typ, satz, mit=(), feind=(), lib=(), gy=(), **ctx):
+    """Computer (Platz 1) mit der Karte name; der Satz läuft ab -> (Tisch, Platz, Karte, Protokoll)"""
+    code, g, s, c = tisch429(name, typ, "")
+    for k in (0, 1):
+        for zn in ("hand", "gy"):
+            g["seats"][k]["z"][zn].clear()
+    for x_ in list(g["seats"][0]["z"]["bf"]):
+        M.ot_move(g, 0, g["cards"][x_], "bf", "ex")
+    for k, liste in ((1, mit), (0, feind)):
+        for n_, t_, p_ in liste:
+            mk_(g, k, n_, t_, "{2}{G}", "", "bf", *([p_] if p_ else []))["etb"] = -5
+    for n_, t_ in lib:
+        y_ = mk_(g, 1, n_, t_, "{1}{G}", "", "lib", "2/2")
+        s["z"]["lib"].remove(y_["id"]), s["z"]["lib"].append(y_["id"])
+    for k, n_, t_ in gy:
+        mk_(g, k, n_, t_, "{1}{G}", "", "gy", "2/2")
+    M.ot_ev_flush(g)
+    g["evq"], n_ = [], len(g["log"])
+    cx_ = {"player": 0, "it": c, "self": c, "defp": 0, "evo": 0, **ctx}
+    M.ot_bot_effect(g, 1, c, satz, cx_)
+    M.ot_ev_flush(g)
+    return g, s, c, [y[2] for y in g["log"][n_:]]
+B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wolf", "3/3")]
+zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
+
+
+# ---- Version 437: weitere beliebte Karten
+with M.OT_LOCK:
+    OK437 = lambda l: not any("selbst" in x_ for x_ in l)
+    def leise437(name, typ, satz, **kw):
+        g, s, c, l_ = karte436(name, typ, satz, **kw)
+        ck(OK437(l_), f"{name}: verstanden", l_)
+        return g, s, c, l_
+    g, s, c, l_ = leise437("Dancing from Dark to Dawn", "Enchantment", "put X +1/+1 counters on target creature you control, where X is that spell's mana value.", mit=B436, zauber={"id": "x", "n": "Spruch", "t": "Sorcery", "m": "{3}{U}"})
+    ck(sum(y["cnt"] for y in g["cards"].values()) == 4, "… vier Marken", l_)
+    g, s, c, l_ = leise437("The Infamous Cruelclaw", "Legendary Creature — Weasel", "exile cards from the top of your library until you exile a nonland card. You may cast that card by discarding a card rather than paying its mana cost.", lib=[("Tier 437", "Creature — Bear"), ("Wald 437", "Land")])
+    ck(zahl_(g, 1, "Tier 437") == 0 and sum("437" in g["cards"][x_]["n"] for x_ in s["z"]["ex"]) == 2, "… ohne Handkarte bleibt die Karte im Exil", [g["cards"][x_]["n"] for x_ in s["z"]["ex"]])
+    g, s, c, l_ = leise437("Grand Warlord Radha", "Legendary Creature — Elf", "add that much mana in any combination of {R} and/or {G}. Until end of turn, you don't lose this mana as steps and phases end.")
+    ck(sum((s.get("pool") or {}).values()) >= 1, "… Mana", l_)
+    g, s, c, l_ = leise437("Sauron, the Necromancer", "Legendary Creature — Avatar", "exile target creature card from your graveyard. Create a tapped and attacking token that's a copy of that card, except it's a 3/3 black Wraith with menace. At the beginning of the next end step, exile that token unless Sauron is your Ring-bearer.", gy=[(1, "Tier 437", "Creature — Bear")])
+    ck(zahl_(g, 1, "Tier 437") == 1 and any(g["cards"][x_]["n"] == "Tier 437" for x_ in s["z"]["ex"]), "… Kopie im Spiel, Karte im Exil", l_)
+    g, s, c, l_ = leise437("The Speed Demon", "Legendary Creature — Demon", "you draw X cards and lose X life, where X is your speed.")
+    ck(len(s["z"]["hand"]) == 1 and s["life"] == 39, "… Tempo 1", [len(s["z"]["hand"]), s["life"]])
+    g["seats"][0].setdefault("turnst", {})
+    g, s, c, l_ = leise437("Combustion Man", "Legendary Creature — Human", "destroy target permanent unless its controller has Combustion Man deal damage to them equal to his power.", feind=[("Ziel 437", "Creature — Ogre", "5/5")])
+    pr_ = [p_ for p_ in g["prompts"] if p_["to"] == 0]
+    ck(pr_ and any("wird zerstört" in o_ for o_ in pr_[-1]["opts"]), "… der Mensch wählt", l_)
+    g, s, c, l_ = leise437("Drana, the Last Bloodchief", "Legendary Creature — Vampire", "defending player chooses a nonlegendary creature card in your graveyard. You return that card to the battlefield with an additional +1/+1 counter on it. The creature is a Vampire in addition to its other types.", gy=[(1, "Tier 437", "Creature — Bear")])
+    y_ = next(y for y in g["cards"].values() if y["n"] == "Tier 437")
+    ck(y_["id"] in s["z"]["bf"] and y_["cnt"] == 1 and "Vampire" in y_["t"], "… zurück als Vampir", l_)
+    g, s, c, l_ = leise437("Vaan, Street Thief", "Legendary Creature — Human", "exile the top card of that player's library. You may cast it. If you don't, create a Treasure token.")
+    ck(len(g["seats"][0]["z"]["ex"]) == 1, "… Karte ins Exil", l_)
+    g, s, c, l_ = leise437("Charitable Levy", "Enchantment", "put a collection counter on this enchantment. Then if there are three or more collection counters on it, sacrifice it. If you do, draw a card, then you may search your library for a Plains card, put it onto the battlefield tapped, then shuffle.")
+    M.ot_tfe(g, 1, c, "Ausl bsabgabe."), M.ot_tfe(g, 1, c, "Ausl bsabgabe.")
+    ck(c["id"] in s["z"]["gy"] and len(s["z"]["hand"]) == 1, "… nach drei Marken geopfert, Karte gezogen", len(s["z"]["hand"]))
+    g, s, c, l_ = leise437("Sin Prodder", "Creature — Devil", "reveal the top card of your library. Any opponent may have you put that card into your graveyard. If a player does, this creature deals damage to that player equal to that card's mana value. Otherwise, put that card into your hand.")
+    pr_ = [p_ for p_ in g["prompts"] if p_["to"] == 0]
+    ck(pr_ and len(pr_[-1]["opts"]) == 2, "… der Gegner wählt", l_)
+    g, s, c, l_ = leise437("Mistbreath Elder", "Creature — Frog", "return another creature you control to its owner's hand. If you do, put a +1/+1 counter on this creature. Otherwise, you may return this creature to its owner's hand.", mit=B436)
+    ck(c["id"] in s["z"]["bf"], "… bleibt liegen", l_)
+    g, s, c, l_ = leise437("Goblin Traprunner", "Creature — Goblin", "flip three coins. For each flip you win, create a 1/1 red Goblin creature token that's tapped and attacking.")
+    ck(any("Münzen" in x_ for x_ in l_), "… Münzwurf im Protokoll", l_)
+    g, s, c, l_ = leise437("Parker Luck", "Enchantment", "two target players each reveal the top card of their library. They each lose life equal to the mana value of the card revealed by the other player. Then they each put the card they revealed into their hand.")
+    ck(len(s["z"]["hand"]) == 1 and len(g["seats"][0]["z"]["hand"]) == 1, "… beide nehmen ihre Karte", l_)
+    g, s, c, l_ = leise437("Acererak the Archlich", "Legendary Creature — Zombie Wizard", "for each opponent, you create a 2/2 black Zombie creature token unless that player sacrifices a creature of their choice.")
+    ck(zahl_(g, 1, "Zombie") == 1, "… ohne Kreatur beim Gegner ein Zombie", l_)
+    g, s, c, l_ = leise437("Eternity Vessel", "Artifact", "you may have your life total become the number of charge counters on this artifact.")
+    c.setdefault("nc", {})["charge"] = 50
+    M.ot_tfe(g, 1, c, "Ausl bsgefaess.")
+    ck(s["life"] == 50, "… 50 Leben", s["life"])
+    g, s, c, l_ = leise437("Draco", "Artifact Creature — Dragon", "sacrifice this creature unless you pay {10}. This cost is reduced by {2} for each basic land type among lands you control.")
+    ck(c["id"] in s["z"]["gy"], "… ohne Mana geopfert", l_)
+    g, s, c, l_ = leise437("Mirko Vosk, Mind Drinker", "Legendary Creature — Vampire", "that player reveals cards from the top of their library until they reveal four land cards, then puts those cards into their graveyard.")
+    ck(sum(bool(M.ot_tfland(g["cards"][x_])) for x_ in g["seats"][0]["z"]["gy"]) in range(0, 5) and len(g["seats"][0]["z"]["gy"]) > 0, "… mahlt bis vier Länder", l_)
+    g, s, c, l_ = leise437("Smoldering Egg", "Creature — Dragon Egg", "put a number of ember counters on this creature equal to the amount of mana spent to cast that spell. Then if this creature has seven or more ember counters on it, remove them and transform this creature.", zauber={"id": "x", "n": "Spruch", "t": "Sorcery", "m": "{3}{U}"})
+    ck((c.get("nc") or {}).get("ember") == 4, "… vier Glutmarken", c.get("nc"))
+    g, s, c, l_ = leise437("Niv-Mizzet, Guildpact", "Legendary Creature — Dragon", "it deals X damage to any target, target player draws X cards, and you gain X life, where X is the number of different color pairs among permanents you control that are exactly two colors.")
+    g, s, c, l_ = leise437("Necron Monolith", "Artifact — Vehicle", "mill three cards. For each creature card milled this way, create a 2/2 black Necron Warrior artifact creature token.", lib=[("Tier 437", "Creature — Bear")] * 2 + [("Spruch 437", "Sorcery")])
+    ck(zahl_(g, 1, "Necron Warrior") == 2, "… zwei Krieger", l_)
+    g, s, c, l_ = leise437("Starlight Spectacular", "Enchantment", "choose creatures you control one at a time until each creature you control has been chosen. Each of those creatures gets +1/+1 until end of turn for each creature chosen before it.", mit=B436)
+    ck(sorted((y.get("eot") or {}).get("p", 0) for y in g["cards"].values() if y["n"] in ("Bär 436", "Wolf 436")) == [0, 1], "… 0 und +1", l_)
+    g, s, c, l_ = leise437("Dreadfeast Demon", "Creature — Demon", "sacrifice a non-Demon creature. If you do, create a token that's a copy of this creature.", mit=B436[:1])
+    ck(zahl_(g, 1, "Dreadfeast") == 2 and zahl_(g, 1, "Bär 436") == 0, "… Bär geopfert, zweiter Dämon", l_)
+    g, s, c, l_ = leise437("Gor Muldrak, Amphinologist", "Legendary Creature — Human", "each player who controls the fewest creatures creates a 4/3 blue Salamander Warrior creature token.", mit=B436)
+    ck(zahl_(g, 0, "Salamander") == 1 and zahl_(g, 1, "Salamander") == 0, "… nur wer die wenigsten hat", l_)
+    g, s, c, l_ = leise437("Thornbow Archer", "Creature — Elf Archer", "each opponent who doesn't control an Elf loses 1 life.")
+    ck(g["seats"][0]["life"] == 39, "… 1 Leben", l_)
+    g, s, c, l_ = leise437("Goblin Guide", "Creature — Goblin", "defending player reveals the top card of their library. If it's a land card, that player puts it into their hand.")
+    g, s, c, l_ = leise437("Rakdos the Defiler", "Legendary Creature — Demon", "that player sacrifices half the non-Demon permanents they control of their choice, rounded up.", feind=[(f"Ding {i_}", "Artifact", None) for i_ in range(3)])
+    ck(len(g["seats"][0]["z"]["bf"]) == 1, "… zwei von drei geopfert", l_)
+    g, s, c, l_ = leise437("Korvold, Gleeful Glutton", "Legendary Creature — Dragon", "put X +1/+1 counters on Korvold and draw X cards, where X is the number of permanent types among cards in your graveyard.", gy=[(1, "Wald 437", "Land"), (1, "Tier 437", "Artifact Creature — Bear"), (1, "Spruch 437", "Sorcery")])
+    ck(c["cnt"] == 3 and len(s["z"]["hand"]) == 3, "… drei Typen", [c["cnt"], len(s["z"]["hand"])])
+    g, s, c, l_ = leise437("Torrent Elemental", "Creature — Elemental", "tap all creatures defending player controls.", feind=B436)
+    ck(all(g["cards"][x_]["tap"] for x_ in g["seats"][0]["z"]["bf"]), "… alle getappt", l_)
+    g, s, c, l_ = leise437("Ghastlord of Fugue", "Creature — Spirit", "that player reveals their hand. You choose a card from it. That player exiles that card.")
+    g, s, c, l_ = leise437("Phage the Untouchable", "Legendary Creature — Avatar Minion", "if you didn't cast it from your hand, you lose the game.")
+    ck(s.get("altlose") or s["conceded"], "… nicht aus der Hand gewirkt: Partie verloren", l_)
+    g, s, c, l_ = leise437("Nahiri's Resolve", "Enchantment", "exile any number of nontoken artifacts and/or creatures you control. At the beginning of your next upkeep, return those cards to the battlefield under their owners' control.", mit=B436)
+    y_ = next(y for y in g["cards"].values() if y["n"] == "Bär 436")
+    M.ot_move(g, 1, y_, "bf", "ex")
+    g["bsheim"] = [{"id": y_["id"], "j": 1}]
+    M.ot_bs_heim(g, 1)
+    ck(y_["id"] in s["z"]["bf"] and not g["bsheim"], "… Karte kehrt zurück")
+    g, s, c, l_ = leise437("Luxurious Locomotive", "Artifact — Vehicle", "create a Treasure token for each creature that crewed it this turn. Do this only once each turn.", mit=B436)
+    c["crewed"] = {"tn": g["tn"], "ids": [y["id"] for y in g["cards"].values() if y["n"] in ("Bär 436", "Wolf 436")]}
+    M.ot_tfe(g, 1, c, "Ausl bslok.")
+    ck(zahl_(g, 1, "Treasure") == 2, "… zwei Schätze für zwei Bemannende", zahl_(g, 1, "Treasure"))
+    g, s, c, l_ = leise437("Lord Xander, the Collector", "Legendary Creature — Vampire", "target opponent sacrifices half the nonland permanents they control of their choice, rounded down.", feind=[(f"Ding {i_}", "Artifact", None) for i_ in range(3)])
+    ck(len(g["seats"][0]["z"]["bf"]) == 2, "… eins von drei geopfert", l_)
+    g, s, c, l_ = leise437("Omenpath Journey", "Enchantment", "search your library for up to five land cards that have different names, exile them, then shuffle.")
+    M.ot_tfe(g, 1, c, "Ausl bsreise.")
+    ck(sum(bool(M.ot_tfland(g["cards"][x_])) for x_ in s["z"]["bf"]) >= 1, "… ein Land davon kommt ins Spiel", l_)
+    g, s, c, l_ = leise437("Headliner Scarlett", "Legendary Creature — Human", "creatures target player controls can't block this turn.", feind=B436)
+    ck(all((g["cards"][x_].get("eot") or {}).get("noblk") for x_ in g["seats"][0]["z"]["bf"]), "… die Gegner blocken nicht", l_)
+    g, s, c, l_ = leise437("Argentum Masticore", "Artifact Creature — Phyrexian Masticore", "sacrifice this creature unless you discard a card. When you discard a card this way, destroy target nonland permanent an opponent controls with mana value less than or equal to the mana value of the discarded card.")
+    ck(c["id"] in s["z"]["gy"], "… ohne Handkarte geopfert", l_)
+    g, s, c, l_ = leise437("Claim the Kingdom", "Enchantment", "put a +1/+1 counter on target creature you control and a plan counter on this enchantment.", mit=B436[:1])
+    ck((c.get("nc") or {}).get("plan") == 1 and sum(y["cnt"] for y in g["cards"].values()) == 1, "… eine Planmarke, eine +1/+1-Marke, kein Endlosaufruf", l_)
+
+
 # ---- Version 436: beliebte Karten mit eigenem Ablauf
 with M.OT_LOCK:
-    def karte436(name, typ, satz, mit=(), feind=(), lib=(), gy=(), **ctx):
-        """Computer (Platz 1) mit der Karte name; der Satz läuft ab -> (Tisch, Platz, Karte, Protokoll)"""
-        code, g, s, c = tisch429(name, typ, "")
-        for k in (0, 1):
-            for zn in ("hand", "gy"):
-                g["seats"][k]["z"][zn].clear()
-        for x_ in list(g["seats"][0]["z"]["bf"]):
-            M.ot_move(g, 0, g["cards"][x_], "bf", "ex")
-        for k, liste in ((1, mit), (0, feind)):
-            for n_, t_, p_ in liste:
-                mk_(g, k, n_, t_, "{2}{G}", "", "bf", *([p_] if p_ else []))["etb"] = -5
-        for n_, t_ in lib:
-            y_ = mk_(g, 1, n_, t_, "{1}{G}", "", "lib", "2/2")
-            s["z"]["lib"].remove(y_["id"]), s["z"]["lib"].append(y_["id"])
-        for k, n_, t_ in gy:
-            mk_(g, k, n_, t_, "{1}{G}", "", "gy", "2/2")
-        M.ot_ev_flush(g)
-        g["evq"], n_ = [], len(g["log"])
-        cx_ = {"player": 0, "it": c, "self": c, "defp": 0, "evo": 0, **ctx}
-        M.ot_bot_effect(g, 1, c, satz, cx_)
-        M.ot_ev_flush(g)
-        return g, s, c, [y[2] for y in g["log"][n_:]]
-    B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wolf", "3/3")]
-    zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
     g, s, c, l_ = karte436("Sword of Feast and Famine", "Artifact — Equipment", "that player discards a card and you untap all lands you control.")
     ck(not any("selbst" in x_ for x_ in l_), "Feast and Famine: verstanden", l_)
     g, s, c, l_ = karte436("Guide of Souls", "Creature — Human", "you gain 1 life and get {E}.")

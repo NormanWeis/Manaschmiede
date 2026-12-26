@@ -1,3 +1,66 @@
+^(.+?) kehrt aus dem Exil zurück\.$	$1 returns from exile.
+^(.+?): jetzt (.+?) Sammelmarke\.$	$1: now $2 collection counter.
+^(.+?): jetzt (.+?) Sammelmarken\.$	$1: now $2 collection counters.
+^(.+?): (.+?) kehrt mit einer \+1/\+1-Marke ins Spiel zurück\.$	$1: $2 returns to the battlefield with a +1/+1 counter.
+^(.+?): das eigene Leben ist schon höher\.$	$1: their own life total is already higher.
+^(.+?): (.+?) wirft (.+?) Münzen und gewinnt (.+?)\.$	$1: $2 flips $3 coins and wins $4.
+^(.+?): (.+?) erzeugt einen Salamander Warrior 4/3\.$	$1: $2 creates a 4/3 Salamander Warrior.
+^(.+?): (.+?) mahlt (.+?) Karten, bis vier Länder dabei sind\.$	$1: $2 mills $3 cards until four lands are among them.
+^(.+?): keine Karte, bei der sich das lohnt\.$	$1: no card worth it.
+^(.+?): (.+?) × Necron Warrior 2/2\.$	$1: $2 × Necron Warrior 2/2.
+^(.+?): (.+?) mahlt (.+?) Karten, darunter (.+?) × Kreatur\.$	$1: $2 mills $3 cards, $4 of them creatures.
+^(.+?): keine zweifarbige bleibende Karte\.$	$1: no two-coloured permanent.
+^(.+?): jetzt (.+?) Glutmarken\.$	$1: now $2 ember counters.
+^(.+?): jede eigene Kreatur wächst um die Zahl der vorher gewählten, zuletzt (.+?) mit \+(.+?)/\+(.+?)\.$	$1: each of its creatures grows by the number chosen before it, finally $2 with +$3/+$4.
+^(.+?): (.+?) Karten ins Exil, zuletzt (.+?)\.$	$1: $2 cards exiled, the last one $3.
+^(.+?): (.+?) zieht (.+?) Karte und verliert (.+?) Leben\.$	$1: $2 draws $3 card and loses $4 life.
+^(.+?): (.+?) zieht (.+?) Karten und verliert (.+?) Leben\.$	$1: $2 draws $3 cards and loses $4 life.
+^(.+?): „Empower Jace“ führt der Tisch nicht aus\.$	$1: the table does not carry out “empower Jace”.
+^(.+?): ohne Attraktionsdeck keine Wirkung\.$	$1: no effect without an Attraction deck.
+^(.+?): (.+?) bis zum nächsten Versorgungssegment im Exil\.$	$1: $2 exiled until the next upkeep.
+^(.+?): keine Kreaturkarte im Friedhof\.$	$1: no creature card in the graveyard.
+^(.+?): (.+?) Schaden an (.+?), Leben (.+?)\.$	$1: $2 damage to $3, life $4.
+^(.+?): kein Ziel\.$	$1: no target.
+^(.+?): (.+?) ist bis Zugende 3/3\.$	$1: $2 is 3/3 until end of turn.
+^(.+?): keine passende Kreaturkarte im Friedhof\.$	$1: no suitable creature card in the graveyard.
+^(.+?): keine Kreatur mit einer -1/-1-Marke\.$	$1: no creature with a -1/-1 counter.
+^(.+?): kein passendes Artefakt\.$	$1: no suitable artifact.
+^(.+?): (.+?) von (.+?) geht ins Exil\.$	$1: $2 from $3 is exiled.
+^(.+?): auf der Hand von (.+?) ist nichts Passendes\.$	$1: nothing suitable in $2's hand.
+^(.+?): (.+?) geht in den Friedhof, (.+?) Schaden an (.+?)\.$	$1: $2 goes to the graveyard, $3 damage to $4.
+^(.+?): (.+?) zeigt (.+?) \(Manawert (.+?)\)\.$	$1: $2 reveals $3 (mana value $4).
+^(.+?): (.+?) gibt keine Kreatur ab\.$	$1: $2 gives no creature away.
+^(.+?): (.+?) erhält (.+?) mit zwei \+1/\+1-Marken; die Kreatur ist für den Rest der Partie aufgestachelt \(goad\)\.$	$1: $2 gets $3 with two +1/+1 counters; the creature is goaded for the rest of the game.
+^(.+?): (.+?) geht auf die Hand zurück\.$	$1: $2 returns to hand.
+^(.+?): (.+?) zeigt (.+?), verliert (.+?) Leben und nimmt die Karte auf die Hand\.$	$1: $2 reveals $3, loses $4 life and puts the card into their hand.
+^(.+?): neun Tore, (.+?) Karten auf die Hand\.$	$1: nine Gates, $2 cards go to hand.
+^(.+?): (.+?) × Food geopfert; \+3/\+3, Trample und Indestructible für (.+?)\.$	$1: $2 × Food sacrificed; +3/+3, trample and indestructible for $3.
+^(.+?): (.+?) kommt unter Kontrolle von (.+?) ins Spiel\.$	$1: $2 enters under $3's control.
+^(.+?): Stärke bis Zugende (.+?)\.$	$1: power $2 until end of turn.
+^(.+?): jetzt (.+?) Planmarke\.$	$1: now $2 plan counter.
+^(.+?): jetzt (.+?) Planmarken\.$	$1: now $2 plan counters.
+^(.+?): (.+?) deckt (.+?) Karten auf und legt sie in den Friedhof\.$	$1: $2 reveals $3 cards and puts them into the graveyard.
+^(.+?): (.+?) erhält \+(.+?)/\+(.+?) bis Zugende\.$	$1: $2 gets +$3/+$4 until end of turn.
+^(.+?): (.+?) erhält -2/-2 bis Zugende\.$	$1: $2 gets -2/-2 until end of turn.
+^(.+?): (.+?) von (.+?) geht auf die Hand zurück\.$	$1: $2 of $3 returns to hand.
+^(.+?): je eine \+1/\+1-Marke auf (.+?); sie werden enttappt\.$	$1: one +1/+1 counter each on $2; they untap.
+^(.+?): kein entbehrliches Artefakt\.$	$1: no expendable artifact.
+^(.+?): (.+?) nimmt das Land auf die Hand\.$	$1: $2 puts the land into their hand.
+^(.+?): \+(.+?)/\+(.+?) bis Zugende für (.+?)\.$	$1: +$2/+$3 until end of turn for $4.
+^(.+?): alle Kreaturen von (.+?) werden getappt\.$	$1: all creatures of $2 become tapped.
+^(.+?): (.+?) zeigt die Hand, (.+?) geht ins Exil\.$	$1: $2 reveals their hand, $3 is exiled.
+^(.+?): (.+?) geht ins Exil und kommt getappt zurück\.$	$1: $2 is exiled and returns tapped.
+^(.+?) Schaden nehmen, (.+?) bleibt$	Take $1 damage, $2 stays
+^(.+?) wird zerstört$	$1 is destroyed
+^(.+?) in den Friedhof, (.+?) Schaden nehmen$	$1 into the graveyard, take $2 damage
+^(.+?) nimmt die Karte auf die Hand$	$1 puts the card into their hand
+^Schwächste Kreatur opfern$	Sacrifice your weakest creature
+^(.+?) erzeugt einen Zombie 2/2$	$1 creates a 2/2 Zombie
+^(.+?): (.+?) geht ins Exil, eine 3/3-Kopie mit Menace greift an\.$	$1: $2 is exiled, a 3/3 copy with menace attacks.
+^(.+?): (.+?) bleibt, (.+?) wurde abgeworfen\.$	$1: $2 stays, $3 was discarded.
+^(.+?): Kreaturen von (.+?) können in diesem Zug nicht blocken\.$	$1: creatures of $2 can't block this turn.
+^(.+?): (.+?) ins Exil, danach wird gemischt\.$	$1: $2 exiled, then the library is shuffled.
+^(.+?): (.+?) wird geopfert\.$	$1: $2 is sacrificed.
 ^(.+?) enttappt alle eigenen Kreaturen zu Beginn der zusätzlichen Kampfphase\.$	$1 untaps all their creatures at the beginning of the additional combat phase.
 ^(.+?): 1 von (.+?) Karten auf die Hand, der Rest in den Friedhof\.$	$1: 1 of $2 cards goes to hand, the rest to the graveyard.
 ^(.+?): Landspielstein Everywhere mit allen Standardlandtypen kommt getappt ins Spiel\.$	$1: the land token Everywhere with every basic land type enters tapped.

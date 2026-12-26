@@ -769,6 +769,8 @@ def check_bot(before, after):
                 STATE.setdefault("anycol", set()).add(name)
             elif zone_ == "gy" and not akw and any(l_[2].startswith(f"{name}: drei andere Karten aus dem Friedhof gehen für Escape") for l_ in after["log"]):
                 pass  # Schleife mit Underworld Breach (Version 406): Escape-Kosten stehen in der nächsten Zeile
+            elif zone_ == "ex" and not akw and any(l_[2].startswith("Vaan, Street Thief: " + name) for l_ in after["log"]):
+                pass  # Vaan (Version 437) erlaubt das Wirken der exilierten Karte
             elif zone_ in ("gy", "ex") and akw not in ALT_ZONE.get(zone_, ()):
                 note("regel", f"{nm} wirkt {name} {mzn.group(2)} ohne passende Kostenregel ({akw or 'keine'}).")
             elif akw:
@@ -837,6 +839,9 @@ def check_bot(before, after):
                 ms = mana_of(c)
             if not ms and alt_help and cand and (is_creature(c) if alt_help == "Convoke" else "Artifact" in (c.get("t") or "")):
                 sources.append((1, "C"))  # Regeln 702.51a, 702.126a: getappte Kreatur bzw. getapptes Artefakt zahlt {1}
+                continue
+            if (not ms or not any(x["n"] == c["n"] and x["zone"] == "bf" for x in all_after.values() if x["seat"] == B)) and any(l_[2].startswith("Mana Breach: ") for l_ in after["log"]):
+                sources.append((3, "WUBRG"))  # Mana Breach (Version 437): das Land liegt schon wieder auf der Hand
                 continue
             if not ms:
                 bad.append(pn if cand else pn + " (nicht gefunden)")
