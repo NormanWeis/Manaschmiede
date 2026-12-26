@@ -1,3 +1,6 @@
+^(.+?) kann nicht neutralisiert werden \((.+?), Regel 101\.2\)\.$	$1 can't be countered ($2, rule 101.2).
+^(.+?): Der nächste passende Zauber von (.+?) kann in diesem Zug nicht neutralisiert werden\.$	$1: the next matching spell $2 casts this turn can't be countered.
+^(.+?): Zauber von (.+?) können in diesem Zug nicht neutralisiert werden\.$	$1: $2's spells can't be countered this turn.
 ^(.+?) zeigt (.+?) vor und fügt den Text an (.+?) an \(Splice, Regel 702\.47\)\.$	$1 reveals $2 and splices its text onto $3 (splice, rule 702.47).
 ^(.+?): Text von (.+?) \(Splice\)\.$	$1: text of $2 (splice).
 ^Verwandelt wirken \((.+?)$	Cast converted ($1

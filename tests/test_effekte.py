@@ -640,6 +640,154 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 488: nicht neutralisierbar
+with M.OT_LOCK:
+    def tisch488(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus488(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk488(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus488(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig488(g, j)
+
+    def fertig488(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr488(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt488 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg488 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg488 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t488(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch488(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr488(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n488 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort488 = lambda s, h, x: weg488(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld488(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t488(name_, xv_=xv_)
+        A = [kr488(g, 0, *q_) for q_ in gegner_]
+        B = [kr488(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass488 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross488 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge488(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk488(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD488 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt488 = lambda g, x: M.ot_bot_pt(g, x)
+    boden488 = lambda g, k, n_, wie_: [kr488(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im488 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff488(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def fest488(text_="", typ_="Creature — Bear", bf_=(), kosten_="{4}{G}"):
+        """Zauber von Spieler 0 auf dem Stapel, Spieler 1 hat einen Gegenzauber; bf_: (Platz, Name, Text)."""
+        g, s, h, y, A, B = feld488("Bloodscent")
+        for k_, n_, t_ in bf_:
+            kr488(g, k_, n_, "", "{2}", "Enchantment", "bf", t_)
+        z = kr488(g, 0, "Zielzauber", "4/4" if "Creature" in typ_ else "", kosten_, typ_, "hand", text_)
+        h["z"]["hand"].remove(z["id"]); h["z"].setdefault("st", []); g.setdefault("stack", []).append(z["id"])
+        k = kr488(g, 1, "Halt", "", "{U}{U}", "Instant", "hand", "Counter target spell.")
+        return g, s, h, z, k
+    zust488 = lambda g, z: z["id"] in (g.get("stack") or [])
+    for wie_, soll_, kw_ in (("ohne Schutz", False, {}), ("eigener Text", True, dict(text_="This spell can't be countered.\nTrample")),
+                             ("Kreaturen des Beherrschers", True, dict(bf_=((0, "Wildheit", "Creature spells you control can't be countered."),))),
+                             ("fremder Schutz zählt nicht", False, dict(bf_=((1, "Wildheit", "Creature spells you control can't be countered."),))),
+                             ("alle Zauber", True, dict(bf_=((1, "Ruhe", "Spells can't be countered."),))),
+                             ("Nichtkreatur", False, dict(bf_=((0, "Geist", "Noncreature spells you control can't be countered."),))),
+                             ("Nichtkreatur passt", True, dict(typ_="Sorcery", bf_=((0, "Geist", "Noncreature spells you control can't be countered."),))),
+                             ("Kreatur und Verzauberung", True, dict(typ_="Enchantment", bf_=((0, "Weber", "Creature and enchantment spells you control can't be countered."),))),
+                             ("Grün", True, dict(bf_=((0, "Hirt", "Green spells you control can't be countered."),))),
+                             ("nicht Grün", False, dict(kosten_="{4}{R}", bf_=((0, "Hirt", "Green spells you control can't be countered."),))),
+                             ("Thryx", True, dict(bf_=((0, "Sturm", "Spells you cast with mana value 5 or greater cost {1} less to cast and can't be countered."),))),
+                             ("Taigam", False, dict(bf_=((0, "Meister", "Instant, sorcery, and Dragon spells you control can't be countered."),)))):
+        g, s, h, z, k = fest488(**kw_)
+        ck(bool(M.ot_fest(g, z)) == soll_, "Schutz: " + wie_, M.ot_fest(g, z))
+        try:
+            M.ot_counter_weg(g, 1, k, z["id"], {})
+        except Exception as e_:
+            ck(False, "Neutralisieren: " + wie_, repr(e_))
+        ck(zust488(g, z) == soll_, "Neutralisieren: " + wie_, lg488(g))
+    g, s, h, z, k = fest488("This spell can't be countered.")
+    M.ot_counter_tun(g, 1, k, z["id"], {"zahl": "3", "je": None})
+    ck(zust488(g, z) and not z.get("halt") and "kann nicht neutralisiert" in lg488(g), "Keine Steuerfrage bei geschütztem Zauber", lg488(g))
+    ex488 = kr488(g, 1, "Verbannung", "", "{U}", "Instant", "hand", "Exile target spell.")
+    M.ot_counter_weg(g, 1, ex488, z["id"], {"weg": "ex"})
+    ck(not zust488(g, z), "Ins Exil schicken geht trotzdem", lg488(g))
+    g, s, h, z, k = fest488()
+    hoehle488 = kr488(g, 0, "Höhle", "", "", "Land", "bf", "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type, and that spell can't be countered.")
+    hoehle488["chosen"] = "Bear"
+    M.ot_fest_wirken(g, 0, z, [hoehle488])
+    ck(M.ot_fest(g, z) == "Höhle", "Cavern of Souls: gewählter Typ")
+    hoehle488["chosen"] = "Elf"
+    M.ot_fest_wirken(g, 0, z, [hoehle488])
+    ck(not M.ot_fest(g, z), "Cavern of Souls: anderer Typ")
+    g, s, h, z, k = fest488(typ_="Sorcery")
+    ck(M.ot_tfe(g, 0, k, "The next instant or sorcery spell you cast this turn can't be countered.") is not None or h.get("fest"), "Overmaster-Satz bekannt")
+    M.ot_ev_flush(g)
+    ck(h.get("fest") and h["fest"][0]["einmal"], "Overmaster gemerkt", h.get("fest"))
+    M.ot_fest_wirken(g, 0, z, [])
+    ck(z.get("fest") and not h["fest"], "Overmaster verbraucht", (z.get("fest"), h["fest"]))
+    M.ot_fest_wirken(g, 0, z, [])
+    ck(not z.get("fest"), "Nur für den nächsten Zauber")
+    g, s, h, z, k = fest488("This spell can't be countered.")
+    z["o"] = 0
+    boden488(g, 1, "Island", 6)
+    ck(M.ot_bot_counter(g, 1, {"stack": z["id"]}) is None, "Computer verschwendet keinen Gegenzauber")
+    g, s, h, z, k = fest488()
+    boden488(g, 1, "Island", 6)
+    ck(M.ot_bot_counter(g, 1, {"stack": z["id"]}) is not None, "Ohne Schutz antwortet er")
+
+
 # ---- Version 487: Splice
 with M.OT_LOCK:
     def tisch487(name_, typ_="Sorcery", kost_="{1}"):
