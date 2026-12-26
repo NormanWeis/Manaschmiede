@@ -1,3 +1,4 @@
+^(.+?): (.+?) überschüssiger Schaden an (.+?), Leben (.+?)\.$	$1: $2 excess damage to $3, life $4.
 ^(.+?): (.+?) Kreaturen erhalten bis Zugende \+(.+?)/\+0\.$	$1: $2 creatures get +$3/+0 until end of turn.
 ^(.+?): (.+?) opfert keine Kreaturen\.$	$1: $2 sacrifices no creatures.
 ^(.+?): (.+?) schickt (.+?) Karten ins Exil\.$	$1: $2 exiles $3 cards.

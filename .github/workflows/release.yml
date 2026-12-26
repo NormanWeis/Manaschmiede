@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Versionsnummer (z. B. 483)"
+        description: "Versionsnummer (z. B. 484)"
         required: true
-        default: "483"
+        default: "484"
       forge:
         description: "Forge-Version im Image"
         default: "2.0.16"

@@ -640,6 +640,152 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 484: Kontersteuer, Megatron und Prowl
+with M.OT_LOCK:
+    def tisch484(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus484(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk484(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus484(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig484(g, j)
+
+    def fertig484(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr484(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt484 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg484 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg484 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t484(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch484(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr484(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n484 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort484 = lambda s, h, x: weg484(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld484(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t484(name_, xv_=xv_)
+        A = [kr484(g, 0, *q_) for q_ in gegner_]
+        B = [kr484(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass484 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross484 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge484(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk484(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD484 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt484 = lambda g, x: M.ot_bot_pt(g, x)
+    boden484 = lambda g, k, n_, wie_: [kr484(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im484 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff484(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    # Kontersteuer: gleichnamige Karten in Friedhöfen
+    def steuer484(a_, tote_=0, laender_=0, wer_=0):
+        """Zauber von Spieler wer_ auf den Stapel, Verzauberung beim Computer -> (g, Zauber, letzte Meldungen)."""
+        g, s, h, y, A, B = feld484("Bloodscent", eigene_=(("Cephalid Shrine", "", "{1}{U}{U}", "Enchantment"),))
+        z_ = kr484(g, wer_, "Blitzchen", "", "{1}{R}", "Instant", "hand", "Blitzchen deals 2 damage to any target.")
+        for i_ in range(tote_):
+            kr484(g, 0, "Blitzchen", "", "{1}{R}", "Instant", "gy")
+        boden484(g, wer_, "Mountain", laender_)
+        g["seats"][wer_]["z"]["hand"].remove(z_["id"])
+        g["seats"][wer_]["z"].setdefault("st", []).append(z_["id"])
+        g["stack"] = [z_["id"]]
+        M.ot_tf_kontersteuer(g, 1, B[0], {"it": dict(z_)}, a_)
+        return g, z_
+    g, z_ = steuer484("name")
+    ck(g["stack"] == [z_["id"]] and not g["prompts"], "Ohne gleichnamige Karte keine Steuer")
+    g, z_ = steuer484("name", 2)
+    q_ = next((p484 for p484 in g["prompts"] if p484["kind"] == "choice"), None)
+    ck(bool(q_) and "{2}" in str(q_["opts"]), "Mensch wird nach {2} gefragt", g["prompts"])
+    g, z_ = steuer484("mw", 0, 2)
+    ck("{2}" in str([p484.get("opts") for p484 in g["prompts"]]), "In the Eye of Chaos nach Manawert", g["prompts"])
+    q484 = next(p484 for p484 in g["prompts"] if p484["kind"] == "choice")
+    ck(bool(g["cards"][z_["id"]].get("halt")), "Der Zauber wartet auf die Antwort")
+    M.ot_ev_wahl(g, q484, 1); M.ot_ev_flush(g)
+    ck(z_["id"] not in g["stack"] and z_["id"] in g["seats"][0]["z"]["gy"], "Nicht zahlen: neutralisiert", lg484(g))
+    g, z_ = steuer484("3", 0, 3)
+    q484 = next(p484 for p484 in g["prompts"] if p484["kind"] == "choice")
+    M.ot_ev_wahl(g, q484, 0); M.ot_ev_flush(g)
+    ck(z_["id"] in g["stack"] and not z_.get("halt") and sum(1 for x_ in g["seats"][0]["z"]["bf"] if g["cards"][x_]["tap"]) == 3, "Zahlen: Zauber bleibt", lg484(g))
+    for n_, w_ in (("In the Eye of Chaos", "Whenever a player casts an instant spell, counter it unless that player pays {X}, where X is its mana value."),
+                   ("Nether Void", "Whenever a player casts a spell, counter it unless that player pays {3}."),):  # über das echte Wirken-Ereignis
+        for wer_ in (0, 1):
+            g, s, h, y, A, B = feld484("Bloodscent", eigene_=((n_, "", "{2}{U}", "Enchantment", "bf", w_),))
+            z_ = kr484(g, wer_, "Blitzchen", "", "{1}{R}", "Instant", "hand", "Blitzchen deals 2 damage to any target.")
+            boden484(g, wer_, "Mountain", 3)
+            g["seats"][wer_]["z"]["hand"].remove(z_["id"])
+            g["seats"][wer_]["z"].setdefault("st", []).append(z_["id"])
+            g["stack"] = [z_["id"]]
+            M.ot_cast_triggers(g, wer_, z_); M.ot_ev_flush(g)
+            ck(any(p484["kind"] == "choice" for p484 in g["prompts"]) if wer_ == 0 else "zahlt {" in lg484(g), f"{n_} beim Wirken, Spieler {wer_}", lg484(g))
+    g, z_ = steuer484("mw", 0, 3, 1)
+    ck(z_["id"] in g["stack"] and "zahlt {2}" in lg484(g), "Computer zahlt selbst", lg484(g))
+    ck(sum(1 for x_ in g["seats"][1]["z"]["bf"] if g["cards"][x_]["tap"]) == 2, "Zwei Länder getappt")
+    g, z_ = steuer484("mw", 0, 1, 1)
+    ck(z_["id"] not in g["stack"], "Computer kann nicht zahlen: neutralisiert", lg484(g))
+    # Prowl und Megatron
+    g, s, h, y, A, B = feld484("Bloodscent", eigene_=(("Prowl, Pursuit Vehicle", "5/5", "{3}{W}", "Legendary Artifact — Vehicle"), ("Relikt", "", "{5}", "Artifact")))
+    M.ot_tf_prowlzwei(g, 1, B[0], {}, None); M.ot_tf_prowlzwei(g, 1, B[0], {}, None)
+    ck(B[0]["cnt"] == 2 and B[0]["aufl"]["prowl"] == 2, "Prowl zählt die Auflösungen", B[0])
+    g["tn"] += 1
+    ck(M.ot_ev_erstmal(g, B[0], "prowl") == 1, "Neuer Zug, neue Zählung")
+    g, s, h, y, A, B = feld484("Bloodscent", gegner_=(("Drache", "7/3", "{5}{R}"),), eigene_=(("Megatron, Destructive Force", "4/5", "{3}{R}{W}{B}", "Legendary Artifact — Vehicle"), ("Relikt", "", "{5}", "Artifact")))
+    M.ot_tf_megatronw(g, 1, B[0], {}, None); M.ot_ev_flush(g)
+    ck(B[1]["id"] in s["z"]["gy"] and h["life"] == 28, "Megatron opfert ein Artefakt, 2 Schaden bleiben übrig", (h["life"], lg484(g)))
+    for n_, w_ in (("In the Eye of Chaos", "counter it unless that player pays {X}, where X is its mana value."), ("Cephalid Shrine", "counter that spell unless that player pays {X}, where X is")):
+        ck(M.OT_EV_KARTE[n_][0] in w_.lower(), "Kartenwort " + n_)
+
+
 # ---- Version 483: weitere Auslöser und Zauber
 with M.OT_LOCK:
     def tisch483(name_, typ_="Sorcery", kost_="{1}"):
