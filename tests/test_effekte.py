@@ -640,6 +640,150 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 441: zusätzliche Auslösungen und Ersatzeffekte
+with M.OT_LOCK:
+    def dau441(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    WART = ("Wärter 441", "Creature — Human Cleric", "Whenever another creature enters, you gain 1 life.", "1/1")
+    AAS = ("Aas 441", "Creature — Vampire", "Whenever another creature dies, you gain 1 life.", "1/1")
+    TRO = ("Trommler 441", "Creature — Goblin", "Whenever a creature you control attacks, you gain 1 life.", "1/1")
+    def rein441(g, typ="Creature — Bear", wer=1):
+        y = mk_(g, wer, "Neu 441", typ, "{1}", "", "hand", "2/2")
+        M.ot_move(g, wer, y, "hand", "bf")
+        M.ot_ev_flush(g)
+        return y
+    for n_, s_, soll_ in (("Panharmonicon", "If an artifact or creature entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.", 2),
+                          ("Ancient Greenwarden", "If a land entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.", 1),
+                          ("Yarok", "If a permanent entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.", 2),
+                          ("Harmonic Prodigy", "If a triggered ability of a Shaman or another Wizard you control triggers, that ability triggers an additional time.", 1),
+                          ("Delney", "If a triggered ability of a creature you control with power 2 or less triggers, that ability triggers an additional time.", 2),
+                          ("Torpor Orb", "Creatures entering don't cause abilities to trigger.", 0)):
+        code, g, s, h, cs = dau441((n_, "Artifact", s_), WART)
+        rein441(g)
+        ck(s["life"] - 40 == soll_, f"{n_}: Betreten bringt {soll_} Leben", s["life"])
+    code, g, s, h, cs = dau441(("Elesh Norn, Mother of Machines", "Creature — Praetor", "Vigilance\nIf a permanent entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.\nPermanents entering don't cause abilities of permanents your opponents control to trigger.", "4/7"), wer=0)
+    w_ = mk_(g, 1, WART[0], WART[1], "{W}", WART[2], "bf", "1/1")
+    rein441(g)
+    ck(s["life"] == 40, "Elesh Norn beim Gegner: Betreten löst beim Computer nichts aus", s["life"])
+    code, g, s, h, cs = dau441(("Roaming Throne", "Artifact Creature — Golem", "Ward {2}\nIf a triggered ability of another creature you control of the chosen type triggers, it triggers an additional time.", "4/4"), WART)
+    cs[0]["chosen"] = "Cleric"
+    rein441(g)
+    ck(s["life"] == 42, "Roaming Throne (Cleric): zwei Leben", s["life"])
+    code, g, s, h, cs = dau441(("Teysa Karlov", "Legendary Creature — Human", "If a creature dying causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time."), AAS, ("Opfer 441", "Creature — Rat", ""))
+    M.ot_move(g, 1, cs[2], "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(s["life"] == 42, "Teysa: Sterben löst zweimal aus", s["life"])
+    code, g, s, h, cs = dau441(("Isshin", "Legendary Creature — Human", "If a creature attacking causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time."), TRO, ("Läufer 441", "Creature — Rat", ""))
+    M.ot_act(code, s["client"], "attack", {"target": 0, "atk": [{"id": cs[2]["id"], "p": 2}]}, s["uid"], None)
+    ck(s["life"] == 42, "Isshin: Angriff löst zweimal aus", (s["life"], [l_[2] for l_ in g["log"][-4:]]))
+    # Friedhof
+    BAER = ("Bär 441", "Creature — Bear", "")
+    for n_, s_, wer_, soll_ in (("Rest in Peace", "When this enchantment enters, exile all graveyards.\nIf a card or token would be put into a graveyard from anywhere, exile it instead.", 1, "ex"),
+                                ("Rest in Peace", "When this enchantment enters, exile all graveyards.\nIf a card or token would be put into a graveyard from anywhere, exile it instead.", 0, "ex"),
+                                ("Leyline of the Void", "If a card would be put into an opponent's graveyard from anywhere, exile it instead.", 0, "ex"),
+                                ("Leyline of the Void", "If a card would be put into an opponent's graveyard from anywhere, exile it instead.", 1, "gy"),
+                                ("Kalitas", "Lifelink\nIf a nontoken creature an opponent controls would die, instead exile that card and create a 2/2 black Zombie creature token.", 0, "ex"),
+                                ("The Darkness Crystal", "If a nontoken creature an opponent controls would die, instead exile it and you gain 2 life.", 0, "ex")):
+        code, g, s, h, cs = dau441((n_, "Enchantment", s_))
+        y = mk_(g, wer_, "Bär 441", "Creature — Bear", "{1}{G}", "", "bf", "2/2")
+        M.ot_move(g, wer_, y, "bf", "gy")
+        M.ot_ev_flush(g)
+        ck(y["id"] in g["seats"][wer_]["z"][soll_], f"{n_}: Kreatur von Platz {wer_} landet in „{soll_}“")
+    ck(s["life"] == 42, "The Darkness Crystal: zwei Leben dazu", s["life"])
+    code, g, s, h, cs = dau441(("Blightsteel Colossus", "Artifact Creature — Phyrexian Golem", "Trample, infect, indestructible\nIf Blightsteel Colossus would be put into a graveyard from anywhere, reveal Blightsteel Colossus and shuffle it into its owner's library instead.", "11/11"))
+    M.ot_move(g, 1, cs[0], "bf", "gy")
+    ck(cs[0]["id"] in s["z"]["lib"] and not s["z"]["gy"], "Blightsteel Colossus wird in die Bibliothek gemischt")
+    # Ziehen
+    def zieh441(name, satz, wer, n, vorher=0):
+        code, g, s, h, cs = dau441((name, "Enchantment", satz))
+        if vorher:
+            M.ot_turn_add(g, wer, "drawn_t", vorher)
+        a_, b_ = len(s["z"]["hand"]), len(h["z"]["hand"])
+        M.ot_draw(g, wer, n)
+        return len(s["z"]["hand"]) - a_, len(h["z"]["hand"]) - b_
+    ARC = "If you would draw a card except the first one you draw in each of your draw steps, draw two cards instead."
+    ck(zieh441("Alhammarret's Archive", ARC, 1, 1) == (1, 0), "Archive: die erste Karte im eigenen Zug bleibt eine")
+    ck(zieh441("Alhammarret's Archive", ARC, 1, 2, 1) == (4, 0), "… danach zwei je Karte")
+    ck(zieh441("Narset", "Each opponent can't draw more than one card each turn.", 0, 3) == (0, 1), "Narset: Gegner zieht höchstens eine")
+    ck(zieh441("Narset", "Each opponent can't draw more than one card each turn.", 1, 3) == (3, 0), "… der Computer selbst alle")
+    ck(zieh441("Notion Thief", "If an opponent would draw a card except the first one they draw in each of their draw steps, instead that player skips that draw and you draw a card.", 0, 2) == (2, 0), "Notion Thief zieht stattdessen")
+    code, g, s, h, cs = dau441(("Laboratory Maniac", "Creature — Human Wizard", "If you would draw a card while your library has no cards in it, you win the game instead."))
+    s["z"]["lib"][:] = []
+    M.ot_act(code, s["client"], "draw", {"n": 1}, s["uid"], None)
+    ck(g["status"] != "play" and not s["conceded"], "Laboratory Maniac gewinnt bei leerer Bibliothek", (g["status"], g["log"][-1][2]))
+    # Getappt ins Spiel
+    code, g, s, h, cs = dau441(("Authority of the Consuls", "Enchantment", "Creatures your opponents control enter tapped."))
+    ck(rein441(g, wer=0)["tap"] and not rein441(g, wer=1)["tap"], "Authority: nur Kreaturen der Gegner kommen getappt")
+    code, g, s, h, cs = dau441(("Blind Obedience", "Enchantment", "Extort\nArtifacts and creatures your opponents control enter tapped."))
+    ck(rein441(g, "Artifact", 0)["tap"] and not rein441(g, "Enchantment", 0)["tap"], "Blind Obedience: auch Artefakte, keine Verzauberungen")
+    code, g, s, h, cs = dau441(("Spelunking", "Enchantment", "Lands you control enter untapped."))
+    y = mk_(g, 1, "Tempel 441", "Land", "", "This land enters tapped.\n{T}: Add {G}.", "hand")
+    ck(M.ot_land_tapped(g, 1, y)[0] is False, "Spelunking: Länder kommen ungetappt")
+    code, g, s, h, cs = dau441(("Thalia, Heretic Cathar", "Creature — Human", "First strike\nCreatures and nonbasic lands your opponents control enter tapped."))
+    ck(M.ot_land_tapped(g, 0, dict(y, o=0))[0] is True and M.ot_land_tapped(g, 0, dict(y, o=0, t="Basic Land — Forest"))[0] is False, "Thalia: nur Nichtstandardländer der Gegner getappt")
+    # Lebensverlust und Umbra armor
+    code, g, s, h, cs = dau441(("Bloodletter", "Creature — Vampire Demon", "Flying\nIf an opponent would lose life during your turn, they lose twice that much life instead."))
+    M.ot_tfe(g, 1, cs[0], "Each opponent loses 3 life.")
+    ck(h["life"] == 34, "Bloodletter: sechs statt drei Leben", h["life"])
+    g["active"] = 0
+    M.ot_tfe(g, 1, cs[0], "Each opponent loses 3 life.")
+    ck(h["life"] == 31, "… im Zug des Gegners nur drei", h["life"])
+    code, g, s, h, cs = dau441(("Träger 441", "Creature — Bear", ""), ("Bear Umbra", "Enchantment — Aura", "Enchant creature\nEnchanted creature gets +2/+2.\nUmbra armor"))
+    cs[1]["att"] = cs[0]["id"]
+    ck(M.ot_regen(g, cs[0]) and cs[0]["id"] in s["z"]["bf"] and cs[1]["id"] in s["z"]["gy"], "Umbra armor: die Aura geht statt der Kreatur")
+    ck(not M.ot_regen(g, cs[0]), "… nur einmal")
+    # Eigene Auslöser beim Betreten und Sterben, über den echten Spielablauf
+    PAN = ("Panharmonicon", "Artifact", "If an artifact or creature entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.")
+    TOR = ("Torpor Orb", "Artifact", "Creatures entering don't cause abilities to trigger.")
+    def lauf441(g, code, s):
+        for _ in range(12):
+            r = M.ot_bot_next(g, 1)
+            if not r or r[0] != "botfx":
+                break
+            M.ot_act(code, s["client"], r[0], r[1], s["uid"], None)
+            while g["stack"]:
+                M.ot_resolve(g, g["stack"][-1])
+    for k_, soll_ in ((PAN, 6), (TOR, 0)):
+        code, g, s, h, cs = dau441(k_)
+        y = mk_(g, 1, "Bote 441", "Creature — Cleric", "{1}{W}", "When this creature enters, you gain 3 life.", "hand", "2/2")
+        M.ot_move(g, 1, y, "hand", "bf")
+        M.ot_ev_flush(g)
+        lauf441(g, code, s)
+        ck(s["life"] - 40 == soll_, f"{k_[0]}: eigener Betreten-Auslöser bringt {soll_} Leben", s["life"])
+    code, g, s, h, cs = dau441(("Teysa Karlov", "Legendary Creature — Human", "If a creature dying causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time."), ("Gabe 441", "Creature — Rat", "When this creature dies, you gain 3 life."))
+    M.ot_move(g, 1, cs[1], "bf", "gy")
+    M.ot_ev_flush(g)
+    lauf441(g, code, s)
+    ck(s["life"] == 46, "Teysa: eigener Sterbe-Auslöser zweimal", s["life"])
+    code, g, s, h, cs = dau441()
+    y = mk_(g, 0, "Leihe 441", "Sorcery", "{W}", "You gain 3 life. Put Leihe 441 on the bottom of its owner's library.", "lib")
+    h["z"]["lib"].remove(y["id"])
+    h["z"]["lib"].insert(0, y["id"])
+    y["botspell"] = {"kind": "spell", "by": 1}
+    r_ = M.ot_bot_next(g, 1)
+    ck(r_ and r_[0] == "botfx" and r_[1].get("id") == y["id"], "geliehener Zauber unter fremder Bibliothek wird noch ausgeführt", r_)
+    LEG = ("Narset 441", "Legendary Planeswalker — Narset", "+1: Draw a card.", "")
+    code, g, s, h, cs = dau441(LEG, LEG)
+    cs[0]["cnt"], cs[1]["cnt"] = 1, 4
+    M.ot_ev_flush(g)
+    ck(cs[1]["id"] in s["z"]["bf"] and cs[0]["id"] in s["z"]["gy"], "Legendenregel: das Exemplar mit mehr Marken bleibt")
+    code, g, s, h, cs = dau441(LEG, LEG, ("Mirror Gallery", "Artifact", "The “legend rule” doesn't apply."))
+    M.ot_ev_flush(g)
+    ck(len(s["z"]["bf"]) == 3, "Mirror Gallery: beide bleiben")
+
+
 # ---- Version 440: Boni und Schlüsselwörter durch andere Karten
 with M.OT_LOCK:
     def lord440(name, typ, satz, pt="2/2", wer=1, **feld):

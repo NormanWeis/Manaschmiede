@@ -1,3 +1,16 @@
+^(.+?): (.+?) wird stattdessen in die Bibliothek gemischt \(Regel 614\.1a\)\.$	$1: $2 is shuffled into the library instead (rule 614.1a).
+^(.+?): (.+?) geht ins Exil statt in den Friedhof \(Regel 614\.1a\)\.$	$1: $2 is exiled instead of going to the graveyard (rule 614.1a).
+^(.+?) zieht durch einen Ersatzeffekt (.+?) statt 1 Karte \(Regel 614\.11\)\.$	$1 draws $2 instead of 1 card because of a replacement effect (rule 614.11).
+^(.+?) zieht durch einen Ersatzeffekt (.+?) statt (.+?) Karten \(Regel 614\.11\)\.$	$1 draws $2 instead of $3 cards because of a replacement effect (rule 614.11).
+^(.+?): (.+?) löst ein weiteres Mal aus\.$	$1: $2 triggers an additional time.
+^(.+?) darf in diesem Zug höchstens eine Karte ziehen: (.+?) weniger\.$	$1 can draw at most one card this turn: $2 fewer.
+^(.+?): (.+?) zieht (.+?) Karten statt (.+?)\.$	$1: $2 draws $3 cards instead of $4.
+^(.+?): (.+?) zieht 1 Karte statt (.+?)\.$	$1: $2 draws 1 card instead of $3.
+^(.+?) von (.+?) kommt getappt ins Spiel\.$	$1 of $2 enters tapped.
+^(.+?) bleibt im Spiel: Stattdessen wird (.+?) zerstört \(Umbra armor, Regel 702\.89a\)\.$	$1 stays on the battlefield: $2 is destroyed instead (umbra armor, rule 702.89a).
+^(.+?): kein Auslöser beim Betreten wegen (.+?)\.$	$1: enters without triggering because of $2.
+^(.+?): kein Auslöser beim Sterben wegen (.+?)\.$	$1: dies without triggering because of $2.
+^Legendenregel \(Regel 704\.5j\): (.+?) behält nur ein Exemplar von (.+?)\.$	Legend rule (rule 704.5j): $1 keeps only one copy of $2.
 ^(.+?) hat jetzt Tempo 1 \(„Start your engines!“, Regel 702\.179\)\.$	$1 now has speed 1 ("Start your engines!", rule 702.179).
 ^(.+?) hat jetzt Tempo (.+?) – Höchsttempo\.$	$1 now has speed $2 – max speed.
 ^(.+?) hat jetzt Tempo (.+?)\.$	$1 now has speed $2.

@@ -824,6 +824,8 @@ def check_bot(before, after):
         mrg = re.match(r".+: " + re.escape(nm) + r" wirft (?!die Hand ab).+ ab und zieht (\d+) Karten?\.$", text)
         if mrg and on_turn == nm:  # Daretti +2 (Version 237)
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mrg.group(1))
+        if on_turn == nm and re.match(r"Enigma Sphinx kommt als 3\. Karte von oben in die Bibliothek", text):  # Version 441
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1
         if re.match(r".+: " + re.escape(nm) + r" zeigt .+ und wirkt die Karte ohne Manakosten\.$", text) and on_turn == nm:
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Yennett (Version 243): oberste Karte gewirkt
         if re.match(r".+: " + re.escape(nm) + r" zeigt .+ und nimmt die Karte auf die Hand\.$", text) and on_turn == nm:
@@ -1026,6 +1028,8 @@ def check_bot(before, after):
                 note("regel", f"{nm} bezahlt {name} mit {pn}, obwohl die Kreatur erst in diesem Zug ins Spiel kam (Einsatzverzögerung).")
             # getappt ins Spiel gekommenes Land: nur ein Verstoß, wenn mehr Kopien bezahlt haben als ältere Kopien da sind
             fresh = [x for x in copies if STATE.get("taplands", {}).get(x["id"]) == tn and is_land(x)]
+            if fresh and any("Lands you control enter untapped" in (T(x).get("text") or "") for s_ in (before, after) for x in s_["seats"][B]["bf"]):
+                fresh = []  # Version 441: Spelunking, Horizon Explorer
             if fresh and names.count(pn) > len(copies) - len(fresh) and pn not in seen_tap:
                 seen_tap.add(pn)
                 note("regel", f"{nm} bezahlt {name} mit {pn}, das in diesem Zug getappt ins Spiel kam.")
@@ -1399,7 +1403,7 @@ def check_bot_dead(v):
             keep.append((cid, n))
     keep = [(cid, n) for cid, n in keep if not any(f" holt {n} aus dem Friedhof ins Spiel" in l[2] or " aus allen Friedhöfen ins Spiel: " in l[2] and n in l[2] for l in v["log"][-60:])]  # auf der Gegenseite gestorben und wiederbelebt (Tariel, Version 409)
     keep = [(cid, n) for cid, n in keep if not n.endswith(" (Aura)")  # Harold and Bob ist schon als Aura zurück
-            and not any(n + " von " in l[2] and " regeneriert sich" in l[2] for l in v["log"][-60:])]
+            and not any(n + " von " in l[2] and " regeneriert sich" in l[2] or l[2].startswith(n + " bleibt im Spiel: ") for l in v["log"][-60:])]
     for cid, n in keep:
         k = STATE.setdefault("dead_warned", set())
         if cid not in k:
