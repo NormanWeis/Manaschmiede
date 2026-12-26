@@ -640,6 +640,271 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 468: gezielter Schaden, Entfernung, Massenentfernung
+with M.OT_LOCK:
+    def tisch468(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus468(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk468(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus468(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig468(g, j)
+
+    def fertig468(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr468(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt468 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg468 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg468 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t468(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch468(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr468(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n468 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort468 = lambda s, h, x: weg468(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld468(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t468(name_, xv_=xv_)
+        A = [kr468(g, 0, *q_) for q_ in gegner_]
+        B = [kr468(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass468 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross468 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge468(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk468(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    # Schaden an einer Kreatur
+    for n_, r_, x_ in (("Rebel Salvo", 5, 0), ("Soul Sear", 5, 0), ("Fiery Annihilation", 5, 0), ("Scorching Dragonfire", 3, 0), ("Obliterating Bolt", 4, 0), ("Electro's Bolt", 4, 0), ("Molten Exhale", 4, 0),
+                       ("Take Out the Trash", 3, 0), ("Intimidation Bolt", 3, 0), ("Light of Judgment", 6, 0), ("Incinerating Blast", 6, 0), ("Orbital Plunge", 6, 0), ("Judgment Bolt", 5, 0), ("Frantic Firebolt", 2, 0),
+                       ("Road Rage", 2, 0), ("Triumphant Chomp", 2, 0), ("Hypothesizzle", 4, 0), ("Red Sun's Zenith", 4, 4), ("Burn from Within", 4, 4), ("Ravaging Blaze", 4, 4), ("Fear, Fire, Foes!", 4, 4)):
+        g, s, h, y, A, B = feld468(n_, x_, gegner_=(("Riese", f"7/{r_ + 1}", "{5}{G}{G}"),))
+        ck(not lohnt468(g, y), n_ + ": zu zäh lohnt nicht")
+        g, s, h, y, A, B = feld468(n_, x_, gegner_=(("Riese", f"7/{r_}", "{5}{G}{G}"),))
+        ck(lohnt468(g, y), n_ + " lohnt")
+        wirk468(g, y)
+        ck(A[0]["id"] not in h["z"]["bf"] and "selbst" not in lg468(g), n_ + " wirkt", lg468(g))
+        if n_ in ("Fiery Annihilation", "Scorching Dragonfire", "Obliterating Bolt", "Burn from Within"):
+            ck(A[0]["id"] in h["z"]["ex"], n_ + ": ins Exil")
+        if n_ == "Red Sun's Zenith":
+            ck(y["id"] in s["z"]["lib"], "Red Sun's Zenith kommt zurück in die Bibliothek", lg468(g))
+        if n_ == "Hypothesizzle":
+            ck(len(s["z"]["hand"]) == 2, "Hypothesizzle zieht zwei")
+    g, s, h, y, A, B = feld468("Rending Volley", gegner_=(("Riese", "7/4", "{5}{G}{G}"),))
+    ck(not lohnt468(g, y), "Rending Volley: grün ist kein Ziel")
+    g, s, h, y, A, B = feld468("Rending Volley", gegner_=(("Riese", "7/4", "{5}{U}{U}"),))
+    ck(lohnt468(g, y), "Rending Volley lohnt")
+    wirk468(g, y)
+    ck(A[0]["id"] in h["z"]["gy"], "Rending Volley wirkt", lg468(g))
+    g, s, h, y, A, B = feld468("Orbital Plunge", gegner_=(("Riese", "7/4", "{5}{U}{U}"),))
+    wirk468(g, y)
+    ck(mass468(g, 1, "Lander") == 1, "Orbital Plunge: Überschuss ergibt Lander", lg468(g))
+    g, s, h, y, A, B = feld468("Judgment Bolt", gegner_=(("Riese", "7/5", "{5}{U}{U}"),))
+    for i_ in range(2):
+        kr468(g, 1, f"Schwert{i_}", "", "{2}", "Artifact — Equipment")
+    wirk468(g, y)
+    ck(h["life"] == 28, "Judgment Bolt: 2 Ausrüstungen, 2 Schaden", (h["life"], lg468(g)))
+    g, s, h, y, A, B = feld468("Beacon Bolt", gegner_=(("Riese", "7/3", "{5}{U}{U}"),))
+    ck(not lohnt468(g, y), "Beacon Bolt ohne Zauber im Friedhof nicht")
+    for i_, z_ in enumerate(("gy", "gy", "ex")):
+        mk_(g, 1, f"Blitz{i_}", "Instant", "{R}", "", z_)
+    ck(lohnt468(g, y), "Beacon Bolt lohnt")
+    wirk468(g, y)
+    ck(A[0]["id"] in h["z"]["gy"], "Beacon Bolt wirkt", lg468(g))
+    g, s, h, y, A, B = feld468("Skred", gegner_=(("Riese", "7/3", "{5}{U}{U}"),))
+    for i_ in range(3):
+        mk_(g, 1, "Snow-Covered Mountain", "Basic Snow Land — Mountain", "", "", "bf")
+    ck(lohnt468(g, y), "Skred lohnt")
+    wirk468(g, y)
+    ck(A[0]["id"] in h["z"]["gy"], "Skred wirkt", lg468(g))
+    g, s, h, y, A, B = feld468("Choose Your Weapon", gegner_=(("Riese", "7/5", "{5}{U}{U}"),))
+    ck(not lohnt468(g, y), "Choose Your Weapon nur gegen Flieger")
+    A[0]["text"] = "Flying"
+    if not lohnt468(g, y):
+        M.ot_give_kw(g, A[0], ["Flying"])
+    ck(lohnt468(g, y), "Choose Your Weapon lohnt")
+    wirk468(g, y)
+    ck(A[0]["id"] in h["z"]["gy"], "Choose Your Weapon wirkt", lg468(g))
+    g, s, h, y, A, B = feld468("Fear, Fire, Foes!", 5, gegner_=(("Riese", "7/5", "{5}{U}{U}"), ("Elf", "1/1", "{G}"), ("Bot", "2/2", "{G}")))
+    wirk468(g, y)
+    ck(A[0]["id"] in h["z"]["gy"] and A[1]["id"] in h["z"]["gy"] and A[2]["id"] in h["z"]["bf"] and B[0]["id"] in s["z"]["bf"], "Fear, Fire, Foes!: 1 Schaden an den anderen des Gegners", lg468(g))
+    g, s, h, y, A, B = feld468("Ravaging Blaze", 5, gegner_=(("Riese", "7/5", "{5}{U}{U}"),))
+    for i_ in range(2):
+        mk_(g, 1, f"Blitz{i_}", "Instant", "{R}", "", "gy")
+    wirk468(g, y)
+    ck(h["life"] == 25, "Ravaging Blaze: Zaubermeister trifft den Spieler", (h["life"], lg468(g)))
+    g, s, h, y, A, B = feld468("Explosive Welcome", gegner_=(("Riese", "7/5", "{5}{U}{U}"),))
+    wirk468(g, y)
+    ck(A[0]["id"] in h["z"]["gy"] and h["life"] == 27, "Explosive Welcome: 5 und 3", (h["life"], lg468(g)))
+    g, s, h, y, A, B = feld468("Shellshock", 5, gegner_=(("Riese", "7/5", "{5}{U}{U}"),))
+    ck(lohnt468(g, y), "Shellshock lohnt")
+    wirk468(g, y)
+    ck(A[0]["id"] in h["z"]["gy"] and mass468(g, 1, "Mutagen") == 1, "Shellshock wirkt", lg468(g))
+    # vernichten, Exil, Hand, Bibliothek
+    g, s, h, y, A, B = feld468("Lay Down Arms", gegner_=(("Riese", "7/5", "{5}{U}"),))
+    ck(not lohnt468(g, y), "Lay Down Arms ohne Ebenen nicht")
+    for i_ in range(6):
+        mk_(g, 1, "Plains", "Basic Land — Plains", "", "", "bf")
+    ck(lohnt468(g, y), "Lay Down Arms lohnt")
+    wirk468(g, y)
+    ck(A[0]["id"] in h["z"]["ex"] and h["life"] == 33 and s["life"] == 30, "Lay Down Arms: Exil und 3 Leben", (h["life"], lg468(g)))
+    for n_, ort_, l_, m_ in (("Bleed Dry", "ex", 30, 30), ("Nocturnal Hunger", "gy", 28, 30), ("Foolish Fate", "gy", 30, 30), ("Brainspoil", "gy", 30, 30), ("Orzhov Charm", "gy", 25, 30), ("Justice Strike", "gy", 30, 30),
+                             ("Repentance", "gy", 30, 30), ("Blot Out", "ex", 30, 30), ("Whirlpool Whelm", "hand", 30, 30), ("Absorb Identity", "hand", 30, 30), ("Fumble", "hand", 30, 30), ("Ice Magic", "hand", 30, 30), ("Lost Days", "lib", 30, 30)):
+        g, s, h, y, A, B = feld468(n_, gegner_=(("Riese", "7/5", "{5}{U}{U}"),))
+        ck(lohnt468(g, y), n_ + " lohnt")
+        wirk468(g, y)
+        ck(A[0]["id"] in h["z"][ort_] and (s["life"], h["life"]) == (l_, m_), n_ + " wirkt", (s["life"], h["life"], lg468(g)))
+        if n_ == "Lost Days":
+            ck(h["z"]["lib"][0] == A[0]["id"] and mass468(g, 1, "Clue") == 1, "Lost Days: ganz unten, ein Hinweis")
+        g, s, h, y, A, B = feld468(n_, gegner_=())
+        ck(not lohnt468(g, y), n_ + ": ohne Ziel nicht")
+    g, s, h, y, A, B = feld468("Blot Out", gegner_=(("Elf", "2/2", "{5}{U}{U}{U}"), ("Riese", "7/7", "{5}{U}{U}")))
+    wirk468(g, y)
+    ck(A[0]["id"] in h["z"]["ex"] and A[1]["id"] in h["z"]["bf"], "Blot Out trifft den größten Manawert", lg468(g))
+    g, s, h, y, A, B = feld468("Justice Strike", gegner_=(("Mauer", "1/7", "{5}{U}{U}"),))
+    ck(not lohnt468(g, y), "Justice Strike: Mauer überlebt sich selbst")
+    g, s, h, y, A, B = feld468("Requiting Hex", gegner_=(("Riese", "5/5", "{5}{U}"), ("Elf", "4/2", "{1}{G}")))
+    ck(lohnt468(g, y), "Requiting Hex lohnt")
+    wirk468(g, y)
+    ck(A[1]["id"] in h["z"]["gy"] and A[0]["id"] in h["z"]["bf"], "Requiting Hex nur Manawert 2", lg468(g))
+    for n_, ort_ in (("Abolish", "gy"), ("Cathartic Parting", "lib")):
+        g, s, h, y, A, B = feld468(n_, gegner_=(("Ofen", "", "{5}", "Artifact"),))
+        ck(lohnt468(g, y), n_ + " lohnt")
+        wirk468(g, y)
+        ck(A[0]["id"] in h["z"][ort_], n_ + " wirkt", lg468(g))
+    g, s, h, y, A, B = feld468("Hurkyl's Recall", gegner_=tuple((f"Ring{i_}", "", "{2}", "Artifact") for i_ in range(4)))
+    ck(lohnt468(g, y), "Hurkyl's Recall lohnt")
+    wirk468(g, y)
+    ck(len(h["z"]["hand"]) == 4, "Hurkyl's Recall wirkt", lg468(g))
+    for w_, ort_, k_ in ((4, "hand", 0), (14, "lib", 0), (19, "bf", 1)):
+        g, s, h, y, A, B = feld468("Power of Persuasion", gegner_=(("Riese", "7/5", "{5}{U}{U}"),))
+        folge468(g, y, [w_])
+        ck(A[0]["id"] in g["seats"][k_]["z"][ort_], f"Power of Persuasion bei {w_ + 1}", lg468(g))
+    g, s, h, y, A, B = feld468("Splendid Agony", gegner_=(("Elf", "1/1", "{G}"), ("Bot", "2/1", "{G}")))
+    wirk468(g, y)
+    ck(not mass468(g, 0, "Elf") and not mass468(g, 0, "Bot"), "Splendid Agony: zwei kleine", lg468(g))
+    g, s, h, y, A, B = feld468("Contagion", gegner_=(("Riese", "5/2", "{4}{G}"),))
+    ck(lohnt468(g, y), "Contagion lohnt")
+    wirk468(g, y)
+    ck(A[0]["id"] in h["z"]["gy"], "Contagion: beide auf eine", lg468(g))
+    # Massenentfernung
+    for n_, x_, geg_, ich_ in (("Desolation of Smaug", 0, "3/3", "1/4"), ("Spectacular Pileup", 0, "5/5", "0/1"), ("Hour of Devastation", 0, "5/5", "1/6"), ("Cataclysmic Prospecting", 3, "3/3", "1/4"), ("No Witnesses", 0, "5/5", "1/1"),
+                               ("Life's Finale", 0, "5/5", "1/1"), ("Catastrophe", 0, "5/5", "1/1"), ("Devastating Mastery", 0, "5/5", "1/1"), ("Zimone's Hypothesis", 0, "5/5", "2/2"), ("Sandman's Quicksand", 0, "2/2", "1/3"), ("Poison the Waters", 0, "3/1", "1/2"), ("Valiant Endeavor", 0, "5/5", "1/1")):
+        g, s, h, y, A, B = feld468(n_, x_, gegner_=tuple((f"Riese{i_}", geg_, "{3}{G}{G}") for i_ in range(3)), eigene_=(("Maus", ich_, "{G}{G}"),))
+        for i_ in range(4):
+            kr468(g, 0, f"Gott{i_}", "8/8", "{7}{G}", zone="lib")
+        ck(lohnt468(g, y), n_ + " lohnt")
+        folge468(g, y, [2, 4]) if n_ == "Valiant Endeavor" else wirk468(g, y)
+        ck((s.get("bot_wipe") or all(fort468(s, h, x) for x in A)) and "selbst" not in lg468(g), n_ + " wirkt", (s.get("bot_wipe"), lg468(g)))
+        if n_ in ("Desolation of Smaug", "Hour of Devastation", "Zimone's Hypothesis", "Valiant Endeavor"):
+            ck(B[0]["id"] in s["z"]["bf"] and not weg468(s, B[0]), n_ + " verschont die eigene Kreatur", lg468(g))
+        if n_ == "Valiant Endeavor":
+            ck(mass468(g, 1, "Knight") == 5, "Valiant Endeavor: Grenze 3, fünf Ritter", lg468(g))
+        if n_ == "Life's Finale":
+            ck(sum(1 for x in h["z"]["gy"] if g["cards"][x]["n"].startswith("Gott")) == 3, "Life's Finale: drei aus der Bibliothek", lg468(g))
+        if n_ == "No Witnesses":
+            ck(mass468(g, 0, "Clue") == 1 and not mass468(g, 1, "Clue"), "No Witnesses: wer die meisten hat, ermittelt", lg468(g))
+        g, s, h, y, A, B = feld468(n_, x_, gegner_=(), eigene_=(("Maus", geg_, "{G}{G}"),))
+        ck(not lohnt468(g, y), n_ + ": gegen leeres Feld nicht")
+    g, s, h, y, A, B = feld468("Cleansing Meditation", gegner_=tuple((f"Fluch{i_}", "", "{3}{W}", "Enchantment") for i_ in range(3)))
+    ck(lohnt468(g, y), "Cleansing Meditation lohnt")
+    wirk468(g, y)
+    ck(all(fort468(s, h, x) for x in A), "Cleansing Meditation wirkt", lg468(g))
+    g, s, h, y, A, B = feld468("Boil")
+    L468_ = [mk_(g, 0, "Island", "Basic Land — Island", "", "", "bf") for i_ in range(4)]
+    ck(lohnt468(g, y), "Boil lohnt")
+    wirk468(g, y)
+    ck(all(fort468(s, h, x) for x in L468_), "Boil wirkt", lg468(g))
+    g, s, h, y, A, B = feld468("Liliana's Influence", gegner_=(("Elf", "1/1", "{G}"), ("Bot", "2/2", "{G}"), ("Riese", "5/5", "{G}")))
+    ck(lohnt468(g, y), "Liliana's Influence lohnt")
+    wirk468(g, y)
+    ck(not mass468(g, 0, "Elf") and M.ot_bot_pt(g, A[2]) == (4, 4) and M.ot_bot_pt(g, B[0]) == (1, 1), "Liliana's Influence nur bei Gegnern", lg468(g))
+    g, s, h, y, A, B = feld468("Barrage of Boulders", gegner_=(("Elf", "1/1", "{G}"), ("Bot", "2/1", "{G}")))
+    ck(lohnt468(g, y), "Barrage of Boulders lohnt")
+    wirk468(g, y)
+    ck(s.get("bot_wipe") and s["bot_wipe"]["foes"], "Barrage of Boulders nur Gegner", (s.get("bot_wipe"), lg468(g)))
+    g, s, h, y, A, B = feld468("Squall Line", 5, gegner_=(("Drache", "5/5", "{4}{G}", "Creature — Dragon", "bf", "Flying"), ("Drache2", "5/5", "{4}{G}", "Creature — Dragon", "bf", "Flying"), ("Elf", "1/1", "{G}")))
+    ck(lohnt468(g, y), "Squall Line lohnt")
+    wirk468(g, y)
+    ck(fort468(s, h, A[0]) and A[2]["id"] in h["z"]["bf"] and (s["life"], h["life"]) == (25, 25), "Squall Line: Flieger und Spieler", (s["life"], h["life"], lg468(g)))
+    g, s, h, y, A, B = feld468("Structural Assault", gegner_=(("Ring", "", "{2}", "Artifact"), ("Ofen", "", "{4}", "Artifact"), ("Elf", "2/2", "{3}{G}"), ("Bot", "3/3", "{3}{G}")), eigene_=())
+    ck(lohnt468(g, y), "Structural Assault lohnt")
+    wirk468(g, y)
+    ck(all(fort468(s, h, x) for x in A[:3]) and not fort468(s, h, A[3]), "Structural Assault: 2 Artefakte, 2 Schaden", lg468(g))
+    g, s, h, y, A, B = feld468("Mogg Infestation")
+    ck(lohnt468(g, y), "Mogg Infestation lohnt")
+    wirk468(g, y)
+    ck(all(fort468(s, h, x) for x in A) and mass468(g, 0, "Goblin") == 4, "Mogg Infestation: vier Goblins", lg468(g))
+    g, s, h, y, A, B = feld468("The Nipton Lottery")
+    ck(lohnt468(g, y), "The Nipton Lottery lohnt")
+    wahl468_ = M.secrets.choice
+    M.secrets.choice = lambda l_: next((x for x in l_ if isinstance(x, dict) and x.get("n") == "Riese"), l_[0])
+    try:
+        wirk468(g, y)
+    finally:
+        M.secrets.choice = wahl468_
+    ck(A[0]["id"] in s["z"]["bf"] and M.ot_bot_has(g, A[0], "Haste") and fort468(s, h, A[1]) and B[0]["id"] not in s["z"]["bf"] or weg468(s, B[0]), "The Nipton Lottery wirkt", lg468(g))
+    g, s, h, y, A, B = feld468("Showstopping Surprise", eigene_=(("Wal", "6/6", "{5}{G}"),))
+    ck(lohnt468(g, y), "Showstopping Surprise lohnt")
+    wirk468(g, y)
+    ck(all(fort468(s, h, x) for x in A) and B[0]["id"] in s["z"]["bf"], "Showstopping Surprise wirkt", lg468(g))
+    g, s, h, y, A, B = feld468("Corpse Explosion")
+    ck(not lohnt468(g, y), "Corpse Explosion ohne Leiche nicht")
+    T468_ = kr468(g, 1, "Titan", "5/5", "{4}{B}{B}", zone="gy")
+    ck(lohnt468(g, y), "Corpse Explosion lohnt")
+    wirk468(g, y)
+    ck(T468_["id"] in s["z"]["ex"] and all(fort468(s, h, x) for x in A), "Corpse Explosion wirkt", lg468(g))
+    g, s, h, y, A, B = feld468("Draconic Intervention", eigene_=(("Drachin", "4/4", "{4}{R}", "Creature — Dragon"),))
+    T468_ = mk_(g, 1, "Flut", "Sorcery", "{4}{U}", "", "gy")
+    ck(lohnt468(g, y), "Draconic Intervention lohnt")
+    wirk468(g, y)
+    ck(T468_["id"] in s["z"]["ex"] and y["id"] in s["z"]["ex"] and all(fort468(s, h, x) for x in A) and B[0]["id"] in s["z"]["bf"] and not weg468(s, B[0]), "Draconic Intervention verschont Drachen", lg468(g))
+
+
 # ---- Version 467: Tausch, Verwandeln und Glück
 with M.OT_LOCK:
     def tisch467(name_, typ_="Sorcery", kost_="{1}"):

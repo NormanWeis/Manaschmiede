@@ -1,3 +1,9 @@
+^(.+?): (.+?) geht in die Bibliothek und wird hineingemischt\.$	$1: $2 is shuffled into the library.
+^(.+?): zwei −(.+?)/−(.+?)-Marken auf (.+?)\.$	$1: two −$2/−$3 counters on $4.
+^(.+?): (.+?) geht aus dem Friedhof ins Exil – (.+?) Schaden\.$	$1: $2 is exiled from the graveyard – $3 damage.
+^(.+?): gewürfelt (.+?) und (.+?) \(W6\): Stärke ab (.+?) wird zerstört, (.+?) Ritter\.$	$1: rolled $2 and $3 (d6): power $4 or greater is destroyed, $5 Knights.
+^(.+?): (.+?) aus der Bibliothek von (.+?) in den Friedhof\.$	$1: $2 from $3's library into the graveyard.
+^(.+?): Der Zufall wählt (.+?)\.$	$1: Chance picks $2.
 ^(.+?): (.+?) kommt mit Eile ins Spiel und geht im Endsegment auf die Hand zurück\.$	$1: $2 enters with haste and returns to hand in the end step.
 ^(.+?): gewürfelt (.+?) \(W6\)\.$	$1: rolled $2 (d6).
 ^(.+?): (.+?) kommt unter Kontrolle von (.+?) ins Spiel und wird im nächsten Endsegment geopfert\.$	$1: $2 enters under the control of $3 and is sacrificed in the next end step.
