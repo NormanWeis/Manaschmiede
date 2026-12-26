@@ -640,6 +640,187 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 490: Kopierzauber
+with M.OT_LOCK:
+    def tisch490(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus490(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk490(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus490(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig490(g, j)
+
+    def fertig490(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr490(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt490 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg490 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg490 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t490(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch490(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr490(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n490 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort490 = lambda s, h, x: weg490(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld490(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t490(name_, xv_=xv_)
+        A = [kr490(g, 0, *q_) for q_ in gegner_]
+        B = [kr490(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass490 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross490 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge490(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk490(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD490 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt490 = lambda g, x: M.ot_bot_pt(g, x)
+    boden490 = lambda g, k, n_, wie_: [kr490(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im490 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff490(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def stapel490(wer_, text_="Draw four cards.", kosten_="{3}{U}", typ_="Sorcery", name_="Ideenflut"):
+        """Zauber von Platz wer_ liegt auf dem Stapel, der Computer (Platz 1) hat sechs Berge und sechs Inseln."""
+        g, s, h, y, A, B = feld490("Bloodscent")
+        s["z"]["hand"].remove(y["id"]); s["z"]["gy"].append(y["id"])
+        boden490(g, 1, "Mountain", 6); boden490(g, 1, "Island", 6)
+        z = kr490(g, wer_, name_, "5/5" if "Creature" in typ_ else "", kosten_, typ_, "hand", text_)
+        q_ = g["seats"][wer_]
+        q_["z"]["hand"].remove(z["id"]); q_["z"].setdefault("st", []).append(z["id"])
+        g["stack"] = [z["id"]]
+        if wer_ == 1:
+            z["botspell"] = {"kind": "spell", "zone": "hand"}
+        return g, s, h, z
+    REV490 = "Copy target instant or sorcery spell. You may choose new targets for the copy."
+    hand490 = lambda g, n_="Nachhall", t_=REV490, m_="{R}{R}", typ_="Instant", pt_="": kr490(g, 1, n_, pt_, m_, typ_, "hand", t_)
+    def loes490(g, s, r_, k_):
+        """Den Kopierzauber wirken und auflösen, danach seine Wirkung ausführen."""
+        for x_ in r_[1]["pay"]:
+            g["cards"][x_]["tap"] = True
+        M.ot_kopier_tun(g, 1, k_, k_.pop("botspell")); M.ot_ev_flush(g)
+
+    for wer_ in (0, 1):
+        g, s, h, z = stapel490(wer_)
+        k = hand490(g)
+        r_ = M.ot_bot_kopier(g, 1, z)
+        ck(r_ and r_[0] == "play" and r_[1]["id"] == k["id"] and len(r_[1]["pay"]) == 2, f"Kopiert Zauber von Platz {wer_}", r_)
+        ck(M.ot_bot_kopier(g, 1, dict(z, kopt=[1, 1])) is None, "Höchstens zwei Kopierzauber")
+        vor_ = (len(s["z"]["hand"]), len(h["z"]["hand"]))
+        loes490(g, s, r_, k)
+        ck(len(s["z"]["hand"]) == vor_[0] + 4 and len(h["z"]["hand"]) == vor_[1] and z["id"] in g["stack"], "Kopie zieht vier Karten für den Computer", lg490(g))
+    for wie_, kw_ in (("kleiner Zauber", dict(text_="Draw a card.", kosten_="{U}")), ("Gegenzauber", dict(text_="Counter target spell.", kosten_="{3}{U}")),
+                      ("Massenzerstörung", dict(text_="Destroy all creatures.", kosten_="{2}{W}{W}")), ("verliert die Partie", dict(text_="Draw four cards. You lose the game.")),
+                      ("Kreatur", dict(text_="", typ_="Creature — Bear"))):
+        g, s, h, z = stapel490(1, **kw_)
+        hand490(g)
+        ck(M.ot_bot_kopier(g, 1, z) is None, "Nicht kopieren: " + wie_)
+    g, s, h, z = stapel490(0)
+    hand490(g, t_="Copy target instant or sorcery spell you control. You may choose new targets for the copy.")
+    ck(M.ot_bot_kopier(g, 1, z) is None, "„you control“ geht nur bei eigenen Zaubern")
+    g, s, h, z = stapel490(1)
+    hand490(g, t_="Copy target instant or sorcery spell with mana value 3 or less.")
+    ck(M.ot_bot_kopier(g, 1, z) is None, "Manawert zu hoch")
+    # Narset's Reversal
+    g, s, h, z = stapel490(0, "Each opponent discards two cards. You win nothing.", "{4}{B}")
+    k = hand490(g, "Narset's Reversal", "Copy target instant or sorcery spell, then return it to its owner's hand. You may choose new targets for the copy.", "{U}{U}")
+    r_ = M.ot_bot_kopier(g, 1, z)
+    ck(r_ and k["botspell"]["zurueck"], "Narset's Reversal antwortet auf große Zauber", r_)
+    if r_:
+        loes490(g, s, r_, k)
+        ck(z["id"] not in g["stack"] and im490(h, z, "hand"), "Der Zauber geht auf die Hand zurück", lg490(g))
+    # Dualcaster Mage: Kreatur mit Aufblitzen
+    g, s, h, z = stapel490(1)
+    k = hand490(g, "Zwillingsmagier", "Flash\nWhen this creature enters, copy target instant or sorcery spell. You may choose new targets for the copy.", "{1}{R}{R}", "Creature — Human Wizard", "2/2")
+    r_ = M.ot_bot_kopier(g, 1, z)
+    ck(r_ and r_[1]["id"] == k["id"], "Kreatur mit Flash kopiert", r_)
+    # Return the Favor: Spree-Kosten
+    g, s, h, z = stapel490(1)
+    k = hand490(g, "Gegendienst", "Spree\n+ {1} — Copy target instant spell, sorcery spell, activated ability, or triggered ability. You may choose new targets for the copy.\n+ {1} — Change the target of target spell or ability with a single target.")
+    r_ = M.ot_bot_kopier(g, 1, z)
+    ck(r_ and len(r_[1]["pay"]) == 3, "Spree-Modus kostet {1} mehr", r_)
+    # Double Major
+    g, s, h, z = stapel490(1, "Trample", "{3}{G}", "Creature — Beast", "Untier")
+    k = hand490(g, "Verdoppler", "Copy target creature spell you control, except it isn't legendary if the spell is legendary.", "{R}{U}")
+    r_ = M.ot_bot_kopier(g, 1, z)
+    ck(bool(r_), "Kreaturenzauber kopieren", r_)
+    if r_:
+        loes490(g, s, r_, k)
+        ck(any(g["cards"][x]["tok"] and g["cards"][x]["n"].startswith("Untier") for x in s["z"]["bf"]), "Die Kopie wird ein Spielstein", lg490(g))
+    # Fähigkeit
+    g, s, h, z = stapel490(1)
+    ab490 = kr490(g, 1, "Kopierstab", "", "{3}", "Artifact", "bf", "{7}, {T}: Copy target instant or sorcery spell you control. You may choose new targets for the copy.")
+    r_ = M.ot_bot_reakt(g, 1, {"art": "stapel", "merk": z, "id": z["id"]})
+    ck(r_ and r_[1].get("id") == ab490["id"], "Fähigkeit einer bleibenden Karte kopiert", r_)
+    # „When you next cast …“
+    g, s, h, y, A, B = feld490("Galvanic Iteration")
+    ck(not lohnt490(g, y), "Galvanic Iteration ohne Folgezauber nicht")
+    boden490(g, 1, "Island", 8)
+    z = kr490(g, 1, "Ideenflut", "", "{3}{U}", "Sorcery", "hand", "Draw four cards.")
+    ck(lohnt490(g, y), "Galvanic Iteration mit Folgezauber")
+    wirk490(g, y)
+    ck(s.get("kopnext"), "Gemerkt", lg490(g))
+    M.ot_naechst(g, 1, z)
+    ck(z.get("storm") == 1 and not s["kopnext"], "Eine Kopie eingelöst", (z.get("storm"), lg490(g)))
+    M.ot_naechst(g, 1, z)
+    ck(z.get("storm") == 1, "Nur beim nächsten Zauber")
+    ck(M.OT_SP_VORRANG.get("Galvanic Iteration") == 40, "Kommt vor dem großen Zauber")
+    # Mensch
+    g, s, h, z = stapel490(1)
+    k = kr490(g, 0, "Nachhall", "", "{R}{R}", "Instant", "gy", REV490)
+    ck(M.ot_kopier_mensch(g, 0, k, REV490, [{"id": z["id"], "z": "st"}]) and "erhält eine Kopie von Ideenflut" in " ".join(e[2] for e in g["log"][-8:]), "Mensch bekommt die Kopie angeboten", lg490(g))
+    ck(z["o"] == 1, "Der Zauber selbst bleibt beim Gegner")
+
+
 # ---- Version 489: letzte Züge und weitere Einzelzauber
 with M.OT_LOCK:
     def tisch489(name_, typ_="Sorcery", kost_="{1}"):

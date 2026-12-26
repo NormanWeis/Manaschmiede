@@ -1,3 +1,10 @@
+^(.+?): (.+?) geht zurück auf die Hand von (.+?)\.$	$1: $2 returns to $3's hand.
+^(.+?): (.+?) erhält eine Kopie von (.+?) und darf neue Ziele wählen \(Regel 707\.10\)\.$	$1: $2 gets a copy of $3 and may choose new targets (rule 707.10).
+^(.+?): Der nächste Spontan- oder Hexereizauber von (.+?) in diesem Zug wird kopiert\.$	$1: The next instant or sorcery spell $2 casts this turn will be copied.
+^(.+?): (.+?) Kopie von (.+?)\.$	$1: $2 copy of $3.
+^(.+?): (.+?) Kopien von (.+?)\.$	$1: $2 copies of $3.
+^(.+?): (.+?) Kopie von (.+?) – bitte selbst ausführen\.$	$1: $2 copy of $3 – please do this yourself.
+^(.+?): (.+?) Kopien von (.+?) – bitte selbst ausführen\.$	$1: $2 copies of $3 – please do this yourself.
 ^(.+?): (.+?) bekommt einen zusätzlichen Zug und verliert an dessen Ende die Partie\.$	$1: $2 takes an extra turn and loses the game at the end of it.
 ^(.+?): Die Kreaturen von (.+?) sind jetzt unzerstörbar\.$	$1: $2's creatures are now indestructible.
 ^(.+?): (.+?) kann nicht verlieren\.$	$1: $2 can't lose the game.
