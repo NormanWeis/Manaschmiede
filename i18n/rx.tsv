@@ -1,3 +1,8 @@
+^(.+?) kann in diesem Zug trotz Verteidiger angreifen\.$	$1 can attack this turn despite defender.
+^(.+?): (.+?) und (.+?) wechseln die Seiten\.$	$1: $2 and $3 switch sides.
+^(.+?): Kreaturen von (.+?) sind gereizt \(Goad\): (.+?)\.$	$1: $2's creatures are goaded: $3.
+^(.+?): (.+?) sammelt Beweise \((.+?)\): (.+?) ins Exil\.$	$1: $2 collects evidence ($3): $4 exiled.
+^(.+?): (.+?) aus dem Friedhof ins Exil\.$	$1: $2 exiled from the graveyard.
 ^☀ Es wird Tag \(Regel 731\)\.$	☀ It becomes day (rule 731).
 ^🌙 Es wird Nacht \(Regel 731\)\.$	🌙 It becomes night (rule 731).
 ^(.+?): ☀ Es wird Tag \(Regel 731\)\.$	$1: ☀ It becomes day (rule 731).

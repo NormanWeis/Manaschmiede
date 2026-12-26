@@ -92,6 +92,8 @@ def attached(c):
 def kw(c, word):
     if (c.get("eot") or {}).get("noab"):
         return False  # Turn to Frog (Version 164)
+    if any(re.search(r"loses all (?:other )?abilities", T(a_).get("text", ""), re.I) for a_ in attached(c)) and word not in ("Indestructible",):
+        return False  # Darksteel Mutation (Version 433)
     if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwg") or []) + (c.get("kwc") or [])):
         return True  # dauerhaft verliehene Schlüsselwörter und Schlüsselwortmarken (Storm of Souls, Version 262)
     if not c.get("fd") and re.search(r"(^|\n|, )" + word + r"\b", T(c).get("text", ""), re.I):
@@ -475,7 +477,7 @@ def check_bot(before, after):
                     pend.append((cn, "Versorgung"))
         mr = re.match(r"(.+) von " + re.escape(nm) + r" wird aufgelöst und kommt aufs Spielfeld\.", text) or \
             (who == B and re.match(re.escape(nm) + r" spielt ([^(]+?)\.$", text))
-        if mr and has_triggers(mr.group(1)) and not (mr.group(1) == "Cyberdrive Awakener" and not any(  # ohne andere Artefakte nichts zu tun
+        if mr and has_triggers(mr.group(1)) and not ("Daybound" in TX.get(mr.group(1), {}).get("text", "") and (after.get("zeit") == "nacht" or " enters" not in TX[mr.group(1)]["text"].split("//")[0])) and not (mr.group(1) == "Cyberdrive Awakener" and not any(  # ohne andere Artefakte nichts zu tun
                 "Artifact" in x["t"] and "Creature" not in x["t"] for x in list(bb.values()) + after["seats"][B]["bf"])) and not (mr.group(1) == "The Flesh Is Weak" and not any(  # Version 401: ohne eigene Kreatur nichts zu tun
                 is_creature(x) for x in bb.values() if x["id"] in {y["id"] for y in after["seats"][B]["bf"]})):
             pend.append((mr.group(1), "Betreten"))

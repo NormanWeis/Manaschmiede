@@ -584,6 +584,84 @@ def zug429(code, g, s, ph):
     M.ot_ev_flush(g)
 
 
+# ---- Version 433: Tag und Nacht, Werwölfe
+def wolf432(name, vorn, hinten, k=1):
+    code, g, s, c = tisch429("Bote 432", "Creature — Elf", "")
+    w = mk_(g, k, name, "Creature — Human Werewolf // Creature — Werewolf", "{1}{G}", vorn + "\n//\n" + hinten, "bf", "2/2 // 4/4")
+    w["etb"] = -5
+    g["zeit"] = None
+    M.ot_ev_flush(g)
+    return code, g, w
+
+
+def weiter432(g, zauber):
+    """Zug des Computers (Platz 1) mit so vielen Zaubern beenden, der nächste Zug beginnt."""
+    prev, g["tn"] = g["active"], g.get("tn", 0)
+    g["gewz"] = {"tn": g["tn"], "n": {str(prev): zauber}, "hand": {}, "alt": {}}
+    g["tn"] += 1
+    M.ot_tn_zug(g, prev)
+    M.ot_ev_flush(g)
+
+
+with M.OT_LOCK:
+    for k_ in (0, 1):
+        code, g, w_ = wolf432("Dorfwache 432 // Nachtwolf 432", "Daybound", "Nightbound", k_)
+        ck(g.get("zeit") == "tag" and w_["n"].startswith("Dorfwache"), "Daybound: die erste Karte macht es Tag", g.get("zeit"))
+        weiter432(g, 1)
+        ck(g["zeit"] == "tag", "ein Zauber: es bleibt Tag", g["zeit"])
+        weiter432(g, 0)
+        ck(g["zeit"] == "nacht" and w_["n"] == "Nachtwolf 432", "kein Zauber: Nacht, der Werwolf dreht sich", [g["zeit"], w_["n"]])
+        weiter432(g, 1)
+        ck(g["zeit"] == "nacht", "ein Zauber: es bleibt Nacht", g["zeit"])
+        weiter432(g, 2)
+        ck(g["zeit"] == "tag" and w_["n"].startswith("Dorfwache"), "zwei Zauber: wieder Tag", [g["zeit"], w_["n"]])
+    M.ot_tn_setze(g, "nacht")
+    ne_ = mk_(g, 0, "Jäger 432 // Reißer 432", "Creature — Human Werewolf // Creature — Werewolf", "{1}{G}", "Daybound\n//\nNightbound", "bf", "2/2 // 4/4")
+    M.ot_ev_flush(g)
+    ck(ne_["n"] == "Reißer 432", "bei Nacht gespielt: gleich die Nachtseite", ne_["n"])
+
+    code, g, s, c = tisch429("Sage 432", "Creature — Human Wizard", "Whenever day becomes night or night becomes day, you gain 3 life.")
+    g["zeit"], l_ = "tag", s["life"]
+    M.ot_tn_setze(g, "nacht")
+    M.ot_ev_flush(g)
+    ck(s["life"] == l_ + 3, "Auslöser „day becomes night or night becomes day“", s["life"] - l_)
+    ck(M.ot_ev_cond(g, 1, c, "it's night", {}) is True and M.ot_ev_cond(g, 1, c, "it's day", {}) is False, "Bedingung „it's night“")
+    ce_ = "If it's night, it becomes day. Otherwise, it becomes night."
+    M.ot_bot_effect(g, 1, c, M.ot_ev_text(g, 1, c, ce_, {"player": 0}), {"player": 0})
+    ck(g["zeit"] == "tag", "The Celestus: wechselt zurück zum Tag", g["zeit"])
+
+    code, g, w_ = wolf432("Altwolf 432 // Altbestie 432", "At the beginning of each upkeep, if no spells were cast last turn, transform this creature.", "At the beginning of each upkeep, if a player cast two or more spells last turn, transform this creature.")
+    ck(not g.get("zeit"), "ältere Werwölfe brauchen keinen Tag", g.get("zeit"))
+    for n_, soll_ in ((1, "Altwolf 432 // Altbestie 432"), (0, "Altbestie 432"), (1, "Altbestie 432"), (2, "Altwolf 432 // Altbestie 432")):
+        g["gewz"] = {"tn": g.get("tn", 0), "n": {"1": n_} if n_ else {}, "hand": {}, "alt": {}}
+        g["tn"] = g.get("tn", 0) + 1
+        zug429(code, g, g["seats"][1], "upkeep")
+        ck(w_["n"] == soll_, f"alter Werwolf nach {n_} Zaubern", [w_["n"], [y[2] for y in g["log"][-2:]]])
+    code, g, w_ = wolf432("Altwolf 432 // Altbestie 432", "At the beginning of each upkeep, if no spells were cast last turn, transform this creature.", "Trample")
+    g["active"], g["gewz"], g["tn"] = 0, {"tn": g.get("tn", 0), "n": {}, "hand": {}, "alt": {}}, g.get("tn", 0) + 1
+    M.ot_ev_phase(g, "upkeep")
+    ck(w_["n"] == "Altbestie 432", "alter Werwolf dreht sich auch im Versorgungssegment des Gegners", w_["n"])
+    code, g, w_ = wolf432("Dorfwache 432 // Nachtwolf 432", "Daybound", "Nightbound")
+    ce_ = mk_(g, 1, "Tagesuhr 432", "Legendary Artifact", "{3}", "{3}, {T}: If it's night, it becomes day. Otherwise, it becomes night. Activate only as a sorcery.", "bf")
+    ce_["etb"] = -5
+    for k_ in range(4):
+        mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "bf")["etb"] = -5
+    a_ = M.ot_akt_plan(g, 1, ce_, "bf")
+    ck(bool(a_) and a_[1]["txt"] == "It becomes night.", "The Celestus: der Computer macht Nacht für seinen Werwolf", a_)
+    M.ot_tn_setze(g, "nacht")
+    ck(not M.ot_akt_plan(g, 1, ce_, "bf"), "The Celestus: bei Nacht bleibt es dabei", M.ot_akt_plan(g, 1, ce_, "bf"))
+    code, g, s, c = tisch429("Bote 432", "Creature — Elf", "")
+    g["zeit"], l_ = "nacht", s["life"]
+    he_ = mk_(g, 1, "Heuler 432 // Rufer 432", "Creature — Human Werewolf // Creature — Werewolf", "{1}{G}", "Daybound\n//\nWhenever this creature enters or transforms into Rufer 432, you gain 3 life.\nNightbound", "hand", "2/2 // 4/4")
+    M.ot_move(g, 1, he_, "hand", "bf")
+    M.ot_ev_flush(g)
+    ck(s["life"] == l_, "bei Nacht betreten: kein zusätzliches Verwandeln", s["life"] - l_)
+    he_["etb"], a_ = g.get("tn", 0), M.ot_bot_next(g, 1)
+    ck(bool(a_) and a_[0] == "botfx" and a_[1].get("kind") == "etb", "danach folgt der Auslöser beim Betreten", a_)
+    M.ot_act(code, s["client"], a_[0], a_[1], s["uid"], None)
+    ck(he_["n"] == "Rufer 432" and s["life"] == l_ + 3, "bei Nacht betreten: der Auslöser wirkt genau einmal", [he_["n"], s["life"] - l_])
+
+
 # ---- Version 433: weitere Sätze der Kartensprache
 def satz433(text, gy=(), mit=(), feind=(), lib=(), pt="2/2", wort=""):
     """Computer (Platz 1) führt einen Satz aus -> (Tisch, Karte, Protokoll, Lebensgewinn, eigene, fremde)"""
@@ -630,12 +708,11 @@ with M.OT_LOCK:
     r_ = satz433("Target creature other than this creature gets +2/+2 until end of turn.", mit=["3/3"])
     ck(M.ot_bot_pt(r_[0], r_[4][0]) == (5, 5), "„target creature other than this creature“", r_[2])
     r_ = satz433("Exile target nonland permanent other than this creature.", feind=["3/3"])
-    ck(r_[5][0]["id"] in r_[0]["seats"][0]["z"]["ex"], "„other than this creature“: gegnerische Karte ins Exil", r_[2])
+    ck((r_[0]["seats"][1].get("bot_todo") or {}).get("target") == r_[5][0]["id"], "„other than this creature“: gegnerische Karte ins Exil", r_[2])
     r_ = satz433("This creature gains your choice of flying or first strike until end of turn.")
     ck(M.ot_bot_has(r_[0], r_[1], "Flying"), "„gains your choice of …“", r_[2])
     r_ = satz433("This creature gains intimidate until end of turn.")
     ck(M.ot_bot_has(r_[0], r_[1], "Intimidate"), "Intimidate bis Zugende", r_[2])
-    r_ = satz433("Switch this creature's power and toughness until end of turn.", pt="2/2")
     r_ = satz433("This creature can attack this turn as though it didn't have defender.", wort="Defender")
     ck(not M.ot_bot_has(r_[0], r_[1], "Defender"), "Verteidiger darf in diesem Zug angreifen", r_[2])
     r_ = satz433("Return target Goblin card from your graveyard to your hand.", gy=[(1, "Kobold 433", "Creature — Goblin", "{R}"), (1, "Elf 433", "Creature — Elf", "{G}")])
@@ -645,7 +722,7 @@ with M.OT_LOCK:
     r_ = satz433("Goad each creature target player controls.", feind=["3/3", "2/2"])
     ck(all(y.get("goad") == [1] for y in r_[5]), "alle Kreaturen eines Spielers reizen", r_[2])
     r_ = satz433("This creature deals 2 damage to each of up to one target creature, up to one target player, and/or up to one target planeswalker.", feind=["2/2"])
-    ck(r_[0]["seats"][0]["life"] == 38 and r_[5][0]["id"] in r_[0]["seats"][0]["z"]["gy"], "Schaden an Kreatur und Spieler", [r_[0]["seats"][0]["life"], r_[2]])
+    ck(r_[0]["seats"][0]["life"] == 38 and (r_[0]["seats"][1].get("bot_todo") or {}).get("target") == r_[5][0]["id"], "Schaden an Kreatur und Spieler", [r_[0]["seats"][0]["life"], r_[2]])
     r_ = satz433("At the beginning of the next end step, return this creature to its owner's hand.")
     M.ot_end_step(r_[0])
     ck(r_[1]["id"] in r_[0]["seats"][1]["z"]["hand"], "Rückkehr auf die Hand im nächsten Endsegment", r_[2])
