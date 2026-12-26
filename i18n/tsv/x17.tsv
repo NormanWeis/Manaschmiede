@@ -9,3 +9,24 @@ Schwarz: rein schwarze und farblose Karten bleiben	Black: purely black and color
 Rot: rein rote und farblose Karten bleiben	Red: purely red and colorless cards stay
 Grün: rein grüne und farblose Karten bleiben	Green: purely green and colorless cards stay
 4 Schaden nehmen	Take 4 damage
+Diese Karte liegt nicht mehr dort.	That card is no longer there.
+Bitte eigene Kreaturen auswählen.	Please choose creatures you control.
+Cipher: genau eine eigene Kreatur wählen.	Cipher: choose exactly one creature you control.
+Nur ungetappte Kreaturen können helfen.	Only untapped creatures can help.
+Das geht nur in deiner Hauptphase bei leerem Stapel.	You can only do that in your main phase with an empty stack.
+Station: genau eine andere Kreatur tappen.	Station: tap exactly one other creature.
+Diese Karte hat die Fähigkeit nicht.	This card doesn't have that ability.
+🚚 Bemannen …	🚚 Crew …
+🐎 Satteln …	🐎 Saddle …
+🚀 Station …	🚀 Station …
+🔐 Codieren auf eine Kreatur (Cipher) …	🔐 Encode on a creature (cipher) …
+Bemannen	Crew
+Satteln	Saddle
+Codieren	Encode
+Bis Zugende gesattelt.	Saddled until end of turn.
+Du hast keine passende Kreatur.	You have no suitable creature.
+Tappe Kreaturen, bis ihre Stärke zusammen reicht. Das Fahrzeug ist dann bis Zugende eine Kreatur. Frisch gekommene Kreaturen dürfen helfen (Regel 702.122).	Tap creatures until their total power is enough. The Vehicle is then a creature until end of turn. Creatures that just arrived may help (rule 702.122).
+Tappe Kreaturen, bis ihre Stärke zusammen reicht. Nur in deiner Hauptphase bei leerem Stapel (Regel 702.171).	Tap creatures until their total power is enough. Only in your main phase with an empty stack (rule 702.171).
+Tappe eine andere Kreatur: Das Raumschiff bekommt so viele Charge-Marken, wie sie Stärke hat. Nur in deiner Hauptphase bei leerem Stapel (Regel 702.184).	Tap another creature: the Spacecraft gets charge counters equal to its power. Only in your main phase with an empty stack (rule 702.184).
+Der Zauber kommt ins Exil und gehört ab jetzt zur gewählten Kreatur. Macht sie Kampfschaden an einem Spieler, erinnert dich der Tisch an die Kopie (Regel 702.99).	The spell is exiled and now belongs to the chosen creature. When it deals combat damage to a player, the table reminds you of the copy (rule 702.99).
+B:<b>Bemannen, Satteln, Station, Cipher:</b> Tippe das Fahrzeug, Reittier oder Raumschiff an und wähle die Kreaturen, die helfen. Der Tisch tappt sie und rechnet die Stärke zusammen. Bei einem Zauber mit Cipher steht der Knopf im Friedhof.	<b>Crew, saddle, station, cipher:</b> Tap the Vehicle, Mount or Spacecraft and choose the creatures that help. The table taps them and adds up their power. For a spell with cipher, the button is in the graveyard.
