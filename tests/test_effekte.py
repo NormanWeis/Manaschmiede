@@ -554,6 +554,94 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 427: Abstimmungen und ihre Folgen nach eigener Wahl
+def tisch427(*karten):
+    code, g = setup(["Forest", "Island", "Swamp"])
+    cs = {}
+    with M.OT_LOCK:
+        g["seats"][1]["z"]["hand"], g["seats"][1]["z"]["cz"], g["prompts"] = [], [], []
+        for n, t, m, tx, z, pt, o in karten:
+            cs[n] = mk_(g, o, n, t, m, tx, z, pt)
+            cs[n]["etb"] = -5
+        g["phase"], g["active"] = "main1", 1
+        M.ot_ev_flush(g)
+    return code, g, cs
+
+
+def wahl427(g, text):
+    """Offene Frage des Menschen mit dem Text beantworten."""
+    p_ = next((p for p in g["prompts"] if p["state"] == "open" and p["to"] == 0 and p["kind"] == "choice" and any(text in o for o in p["opts"])), None)
+    if not p_:
+        return None
+    p_["state"] = "done"
+    M.ot_ev_wahl(g, p_, next(i_ for i_, o in enumerate(p_["opts"]) if text in o))
+    return p_
+
+
+def votum427(name, typ, wahl, *karten, sitz=0):
+    code, g, c_ = tisch427((name, typ, "{4}", "", "bf" if "Creature" in typ or "Saga" in typ else "gy", "4/4" if "Creature" in typ else None, sitz), *karten)
+    with M.OT_LOCK:
+        g["seats"][0]["z"]["hand"] = [x for x in g["seats"][0]["z"]["hand"] if g["cards"][x]["n"].endswith("427")]
+        g["phase"] = "main1"
+        M.ot_tfe(g, sitz, c_[name], "Ausl votum.")
+        p_ = wahl427(g, wahl)
+    return code, g, c_, p_
+
+
+KREA_, ART_ = "Creature — Bear", "Artifact"
+with M.OT_LOCK:
+    code, g, c_, p_ = votum427("Selvala's Stampede", "Sorcery", "free", ("Test Handbär 427", KREA_, "{1}{G}", "", "hand", "2/2", 0), ("Test Spruch 427", "Sorcery", "{G}", "", "hand", None, 0))
+    fr427_ = wahl427(g, "Test Handbär 427")
+    ck(p_ and fr427_ and c_["Test Handbär 427"]["id"] in g["seats"][0]["z"]["bf"], "Selvala's Stampede: Handkarte nach eigener Wahl ins Spiel", [x[2] for x in g["log"][-4:]])
+    ck(fr427_ and fr427_.get("geheim") and not any("Test Spruch" in o for o in fr427_["opts"]) and M.ot_frage_sicht(g, dict(fr427_, state="open"), 1)["opts"] == [], "Selvala's Stampede: Mitspieler sehen die Handkarten nicht", fr427_ and fr427_["opts"])
+    code, g, c_, p_ = votum427("Travel Through Caradhras", "Sorcery", "Mines", ("Test Grab 427", ART_, "{2}", "", "gy", None, 0), ("Test Sumpf 427", "Basic Land — Swamp", "", "", "lib", None, 0))
+    ck(wahl427(g, "Test Grab 427") and c_["Test Grab 427"]["id"] in g["seats"][0]["z"]["hand"], "Travel Through Caradhras: Karte aus dem Friedhof gewählt", [x[2] for x in g["log"][-4:]])
+    code, g, c_, p_ = votum427("Travel Through Caradhras", "Sorcery", "Redhorn", ("Test Sumpf 427", "Basic Land — Swamp", "", "", "lib", None, 0))
+    ck(wahl427(g, "Test Sumpf 427") and c_["Test Sumpf 427"]["id"] in g["seats"][0]["z"]["bf"] and c_["Test Sumpf 427"]["tap"], "Travel Through Caradhras: Standardland gewählt", [x[2] for x in g["log"][-4:]])
+    code, g, c_ = tisch427(("Expropriate", "Sorcery", "{7}{U}{U}", "", "gy", None, 0), ("Test Schwach 427", ART_, "{1}", "", "bf", None, 1), ("Test Stark 427", KREA_, "{5}", "", "bf", "6/6", 1))
+    M.ot_tfe(g, 0, c_["Expropriate"], "Ausl geld.", player=1, evo=1)
+    M.ot_tfe(g, 0, c_["Expropriate"], "Ausl geld.", player=1, evo=1)
+    a_ = wahl427(g, "Test Schwach 427")
+    b_ = wahl427(g, "Test Schwach 427")
+    ck(a_ and c_["Test Schwach 427"]["o"] == 0 and c_["Test Schwach 427"]["id"] in g["seats"][0]["z"]["bf"], "Expropriate: gewählte Karte wechselt", [x[2] for x in g["log"][-3:]])
+    ck(b_ and wahl427(g, "Test Stark 427") and c_["Test Stark 427"]["o"] == 0, "Expropriate: ist die Karte schon weg, wird neu gefragt", [x[2] for x in g["log"][-3:]])
+    code, g, c_, p_ = votum427("Elrond of the White Council", "Legendary Creature — Elf Noble", "fellowship", ("Test Klein 427", KREA_, "{1}", "", "bf", "1/1", 0), ("Test Groß 427", KREA_, "{5}", "", "bf", "6/6", 0), sitz=1)
+    fr427_ = wahl427(g, "Test Groß 427")
+    y_ = c_["Test Groß 427"]
+    ck(fr427_ and y_["o"] == 1 and y_.get("nichtown") and y_["cnt"] == 1, "Elrond: eigene Kreatur selbst ausgesucht, Marke für aid", (y_["o"], y_["cnt"], [x[2] for x in g["log"][-5:]]))
+    y_["etb"] = -5
+    ck(not any(x["id"] == y_["id"] for x in M.ot_bot_safe_attackers(g, 1, 0)), "Elrond: übernommene Kreatur greift den Besitzer nicht an", "")
+    M.ot_move(g, 1, y_, "bf", "gy")
+    ck(not y_.get("nichtown"), "Elrond: Verbot endet beim Zonenwechsel", "")
+    code, g, c_, p_ = votum427("Sail into the West", "Instant", "return", ("Test Eins 427", ART_, "{1}", "", "gy", None, 0), ("Test Zwei 427", ART_, "{2}", "", "gy", None, 0), ("Test Drei 427", ART_, "{3}", "", "gy", None, 0))
+    g["prompts"] = []
+    M.ot_tfe(g, 0, c_["Sail into the West"], "Ausl westen return.")
+    ck(wahl427(g, "Test Drei 427") and wahl427(g, "Test Eins 427") and not wahl427(g, "Test Zwei 427") and {c_["Test Drei 427"]["id"], c_["Test Eins 427"]["id"]} <= set(g["seats"][0]["z"]["hand"]),
+       "Sail into the West: genau bis zu zwei Karten gewählt", [x[2] for x in g["log"][-5:]])
+    code, g, c_, p_ = votum427("Custodi Squire", "Creature — Spirit Cleric", "Test Ring 427", ("Test Ring 427", ART_, "{1}", "", "gy", None, 0))
+    ck(p_ and c_["Test Ring 427"]["id"] in g["seats"][0]["z"]["hand"], "Custodi Squire eines Menschen: gewählte Karte auf die Hand", [x[2] for x in g["log"][-3:]])
+    code, g, c_, p_ = votum427("Vault 11: Voter's Dilemma", "Enchantment — Saga", "Keine Kreatur", ("Test Bot 427", KREA_, "{1}", "", "bf", "1/1", 1))
+    ck(p_ is not None, "Vault 11: Enthaltung möglich", [x[2] for x in g["log"][-3:]])
+    code, g, c_ = tisch427(("Vault 11: Voter's Dilemma", "Enchantment — Saga", "{2}{W}{B}", "", "bf", None, 0))
+    hd427_ = [len(s_["z"]["hand"]) for s_ in g["seats"]]
+    M.ot_tfe(g, 0, c_["Vault 11: Voter's Dilemma"], "Ausl votum.")
+    ck([len(s_["z"]["hand"]) for s_ in g["seats"]] == [x + 1 for x in hd427_], "Vault 11 ohne Kreaturen: jeder zieht eine Karte", [x[2] for x in g["log"][-3:]])
+    code, g, c_ = tisch427(("Círdan the Shipwright", "Legendary Creature — Elf Noble", "{3}{G}{U}", "", "bf", "3/4", 1), ("Test Schiff 427", ART_, "{3}", "", "hand", None, 0))
+    M.ot_votum_ziel(g, 1, c_["Círdan the Shipwright"], [[0, "s1"], [1, "s1"]], {"s1": 2}, ["s1"])
+    ck(wahl427(g, "Test Schiff 427") and c_["Test Schiff 427"]["id"] in g["seats"][0]["z"]["bf"], "Círdan: ohne Stimme eine Karte aus der Hand ins Spiel", [x[2] for x in g["log"][-3:]])
+    for n_, t_, ereig_, soll_ in (("Felothar, Rights and Wrongs", "Legendary Creature — Human Warrior", ("phase", {"ph": "combat"}), True), ("Coercive Portal", ART_, ("phase", {"ph": "upkeep"}), True),
+                               ("Emissary Green", "Legendary Creature — Human Advisor", ("atk", {"ids": None, "to": 1, "pw": False}), True), ("Galadriel, Elven-Queen", "Legendary Creature — Elf Noble", ("phase", {"ph": "combat"}), False)):
+        code, g, c_ = tisch427((n_, t_, "{4}", "", "bf", "4/4" if "Creature" in t_ else None, 0))
+        g["prompts"], g["active"] = [], 0
+        dt427_ = dict(ereig_[1])
+        if "ids" in dt427_:
+            dt427_["ids"] = [c_[n_]["id"]]
+        g["evh"] = {}
+        M.ot_ev(g, ereig_[0], o=0, **dt427_)
+        M.ot_ev_flush(g)
+        ck(any(p["kind"] == "choice" and "Abstimmung" in p["src"] for p in g["prompts"]) == soll_, f"{n_} eines Menschen: Auslöser startet die Abstimmung nur, wenn er soll", [x[2] for x in g["log"][-3:]])
+
+
 # ---- Version 426: Adamant, Vivid-Länder, Nexos, Subtlety
 AD426 = {"Slaying Fire": ("Slaying Fire deals 3 damage to any target.\nAdamant — If at least three red mana was spent to cast this spell, it deals 4 damage instead.", "R", "deals 4 damage"),
          "Unexplained Vision": ("Draw three cards.\nAdamant — If at least three blue mana was spent to cast this spell, scry 3.", "U", "Scry 3."),
@@ -1390,6 +1478,8 @@ ck(any('erhält 2 Betäubungsmarken' in x[2] for x in g['log']), "Zwei Stimmen, 
 code, g, c_ = vot411("Elrond of the White Council", "x", "Legendary Creature — Elf", "bf")
 a_ = mk_(g, 0, "Test Maus 411", "Creature — Mouse", "{G}", "", "bf", "1/1")
 fr_, r_ = ab411(g, c_, 0)
+for p_ in [p for p in g["prompts"] if p["state"] == "open" and p["to"] == 0 and p["kind"] == "choice"]:
+    act(code, "answer", pid=p_["id"], w=0)
 ck(a_["id"] in Z(g, "bf"), "Fellowship: Kontrolle über die Kreatur des Abstimmenden", [x[2] for x in g["log"][-4:]])
 
 code, g, c_ = vot411("Tivit, Seller of Secrets", "x", "Legendary Creature — Sphinx", "bf")

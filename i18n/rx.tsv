@@ -1,3 +1,14 @@
+^(.+?): Die Abstimmung beginnt\.$	$1: The vote begins.
+^(.+?): (.+?) bringt (.+?) aus der Hand ins Spiel\.$	$1: $2 puts $3 from their hand onto the battlefield.
+^(.+?): (.+?) hat keine passende Karte auf der Hand\.$	$1: $2 has no suitable card in hand.
+^(.+?): (.+?) findet kein Standardland\.$	$1: $2 finds no basic land.
+^(.+?): keine passende Karte im Friedhof\.$	$1: no suitable card in the graveyard.
+^(.+?): (.+?) übernimmt die verdeckte Karte\.$	$1: $2 gains control of the face-down card.
+^(.+?): (.+?) übernimmt (.+?) mit (.+?) \+1/\+1-Marke\.$	$1: $2 gains control of $3 with $4 +1/+1 counter.
+^(.+?): (.+?) übernimmt (.+?) mit (.+?) \+1/\+1-Marken\.$	$1: $2 gains control of $3 with $4 +1/+1 counters.
+^(.+?) kann den eigenen Besitzer nicht angreifen\.$	$1 can't attack its owner.
+^Keine Kreatur$	No creature
+^Keine Karte$	No card
 ^(.+?): (.+?) entfernt eine Lade-Marke für eine andere Farbe, übrig (.+?)\.$	$1: $2 removes a charge counter for another color, $3 left.
 ^Ohne Auswahl nimmt der Tisch die Karte mit dem geringsten Wert\.$	Without a choice, the table takes the card with the lowest value.
 ^Ohne Auswahl nimmt der Tisch die schwächste\. Commander gehen in die Kommandozone\.$	Without a choice, the table takes the weakest. Commanders go to the command zone.

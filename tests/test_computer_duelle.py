@@ -955,7 +955,7 @@ def check_bot(before, after):
             if c.get("etb") == ptn and (all_before.get(x["id"]) or c).get("etb") == ptn and not kw(c, "Haste") and not lord_kw(c, "Haste", all_after.values()) and not recast \
                     and not ("(Kopie von " in c["n"] and re.search(r"\bhaste\b", (tx([c["n"].split("(Kopie von ")[1][:-1]]) or TX.get(c["n"].split("(Kopie von ")[1][:-1]) or {}).get("text", ""), re.I)):  # nach dem Angriff gestorben und neu gewirkt
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl die Kreatur erst in diesem Zug ins Spiel kam.")
-            if kw(c, "Defender") and not any("Verteidiger von " + nm + " können in diesem Zug angreifen" in str(l[2]) for l in after["log"][-60:]):
+            if kw(c, "Defender") and kw(all_before.get(x["id"]) or c, "Defender") and not any("Verteidiger von " + nm + " können in diesem Zug angreifen" in str(l[2]) for l in after["log"][-60:]):
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl sie Verteidiger hat.")
             if not is_creature(c):
                 note("regel", f"{nm} greift mit {c['n']} an, das keine Kreatur ist.")
