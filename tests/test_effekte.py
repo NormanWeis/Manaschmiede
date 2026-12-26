@@ -640,6 +640,108 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 477: Schleifen-Kombos
+with M.OT_LOCK:
+    ck477 = lambda n_, w_, mehr_="": ck(bool(w_), f"{n_}" if w_ else f"{n_}: {mehr_}")
+    def tisch477(leben_=30, laender_=6):
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_; q_["poison"] = 0
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        for k_ in (0, 1):
+            for i_ in range(20):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        return g, s, h
+
+    def kr477(g, k, n, pt="3/3", text="", t="Creature — Bear", m="{3}{G}", zone="bf"):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def angriff477(g, *cs):
+        for c in cs:
+            c["tap"], c["atkd"] = True, g["tn"]
+        M.ot_ev(g, "atk", o=1, to=0, pw=False, ids=[c["id"] for c in cs], p_=None)
+        M.ot_ev_flush(g)
+    lg477 = lambda g: " | ".join(e[2] for e in g["log"][-8:])
+
+    def ko477(g, name, c, **merk):
+        e = next(x for x in M.OT_COMBOS if x["k"] == name)
+        da = M.ot_ko_lage(g, 1)
+        ok = not e.get("bed") or bool(e["bed"](g, 1, da))
+        if ok:
+            g["seats"][1].setdefault("bot_ko", {"tn": g["tn"], "l": []})
+            M.OT_KO_ERG[e["erg"]](g, 1, c, e, da)
+        return ok
+
+
+    n_tok = lambda g, s, w: sum(1 for x in s["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["n"])
+    g, s, h = tisch477()
+    oak = kr477(g, 1, "Scurry Oak", "1/2", "Evolve\nWhenever one or more +1/+1 counters are put on this creature, you may create a 1/1 green Squirrel creature token.", "Creature — Treefolk")
+    kr477(g, 1, "Ivy Lane Denizen", "2/3", "Whenever another green creature you control enters, put a +1/+1 counter on target creature.", "Creature — Elf Warrior", "{3}{G}")
+    b = mk_(g, 1, "Elfe", "Creature — Elf", "{G}", "", "hand", "1/1")
+    M.ot_move(g, 1, b, "hand", "bf")
+    M.ot_ev_flush(g)
+    ck477("477 Scurry Oak und Ivy Lane Denizen laufen im Kreis", n_tok(g, s, "Squirrel") >= 50 and oak["cnt"] >= 50, (n_tok(g, s, "Squirrel"), oak["cnt"], lg477(g)[:900]))
+    g, s, h = tisch477()
+    oak = kr477(g, 1, "Scurry Oak", "1/2", "Evolve\nWhenever one or more +1/+1 counters are put on this creature, you may create a 1/1 green Squirrel creature token.", "Creature — Treefolk")
+    r = mk_(g, 1, "Rosie Cotton of South Lane", "Legendary Creature — Halfling Peasant", "{2}{W}", "When Rosie Cotton enters, create a Food token.\nWhenever you create a token, put a +1/+1 counter on target creature you control other than Rosie Cotton.", "hand", "1/1")
+    M.ot_move(g, 1, r, "hand", "bf")
+    M.ot_ev_flush(g)
+    ck477("477 Rosie Cotton und Scurry Oak laufen im Kreis", n_tok(g, s, "Squirrel") >= 50 and n_tok(g, s, "Food") == 1, (n_tok(g, s, "Squirrel"), lg477(g)[:900]))
+
+    for name, teile, art in (("kiki-celebrant", ("Combat Celebrant",), "Combat Celebrant"), ("kiki-helm", (), "Kiki-Jiki")):
+        g, s, h = tisch477()
+        k = kr477(g, 1, "Kiki-Jiki, Mirror Breaker", "2/2", "Haste", "Legendary Creature — Goblin Shaman")
+        for t in teile:
+            kr477(g, 1, t, "4/1", "", "Creature — Human Warrior")
+        hm = mk_(g, 1, "Helm of the Host", "Legendary Artifact — Equipment", "{4}", "", "bf")
+        ck477(f"477 {name}", ko477(g, name, k) and n_tok(g, s, art) >= 7, lg477(g))
+    ck477("477 Helm of the Host ist angelegt", hm.get("att") == k["id"])
+    g, s, h = tisch477()
+    kr477(g, 1, "Conspicuous Snoop", "2/2", "", "Creature — Goblin Rogue")
+    c = kr477(g, 1, "Goblin Recruiter", "1/1", "", "Creature — Goblin")
+    ck477("477 Snoop ohne Kiki-Jiki in der Bibliothek geht nicht", not ko477(g, "kiki-snoop", c))
+    mk_(g, 1, "Kiki-Jiki, Mirror Breaker", "Legendary Creature — Goblin Shaman", "{2}{R}{R}{R}", "", "lib", "2/2")
+    ck477("477 Conspicuous Snoop mit Kiki-Jiki oben", ko477(g, "kiki-snoop", c) and n_tok(g, s, "Conspicuous Snoop") >= 7 and g["cards"][s["z"]["lib"][-1]]["n"].startswith("Kiki"), lg477(g))
+
+    g, s, h = tisch477()
+    d = kr477(g, 1, "Dualcaster Mage", "2/2", "", "Creature — Human Wizard")
+    c = mk_(g, 1, "Saw in Half", "Instant", "{2}{B}", "", "gy")
+    ck477("477 Dualcaster Mage und Saw in Half", ko477(g, "saege", c) and n_tok(g, s, "Dualcaster") == 60 and d["id"] in s["z"]["gy"], lg477(g))
+
+    g, s, h = tisch477()
+    y = kr477(g, 1, "Whirler Virtuoso", "2/3", "", "Creature — Vedalken Artificer")
+    ck477("477 Aetherherz braucht drei Energie", not ko477(g, "aetherherz", y))
+    s["energy"] = 3
+    ck477("477 Aetherherz: 60 Thopter", ko477(g, "aetherherz", y) and n_tok(g, s, "Thopter") == 60, (n_tok(g, s, "Thopter"), [g["cards"][x]["n"] for x in s["z"]["bf"]][:4], lg477(g)[-90:]))
+
+    g, s, h = tisch477()
+    w = mk_(g, 1, "The World Tree", "Land", "", "", "bf")
+    n0 = sum(1 for x in s["z"]["lib"] if "Creature" in g["cards"][x]["t"])
+    ck477("477 The World Tree holt alle Kreaturen", ko477(g, "weltbaum", w) and w["id"] in s["z"]["gy"] and n0 > 0 and sum(1 for x in s["z"]["bf"] if "Creature" in g["cards"][x]["t"]) == n0, (n0, lg477(g)))
+
+    g, s, h = tisch477()
+    y = kr477(g, 1, "Experimental Confectioner", "2/3", "", "Creature — Human Peasant")
+    for i_ in range(3):
+        f3 = mk_(g, 1, "Food", "Token Artifact — Food", "", "", "bf")
+        f3["tok"] = True
+    ck477("477 Peregrin Took und Experimental Confectioner", ko477(g, "ratten", y) and n_tok(g, s, "Rat") >= 50, lg477(g))
+
+    g, s, h = tisch477()
+    y = kr477(g, 1, "Boromir, Warden of the Tower", "3/3", "", "Legendary Creature — Human Soldier")
+    kr477(g, 1, "Zulaport Cutthroat", "1/1", "", "Creature — Human Rogue Ally")
+    ck477("477 Ratadrabik und Boromir", ko477(g, "ratadrabik", y) and h["life"] <= 0, lg477(g))
+    p = {"n": "Vial Smasher the Fierce"}
+    ck477("477 mehrteiliger Kurzname", M.ot_ev_selfname(g, p, "Vial Smasher attacks") == "SELF attacks" and M.ot_ev_selfname(g, {"n": "Krark, the Thumbless"}, "Krark attacks") == "SELF attacks")
+
+
 # ---- Version 476: Mühlen, Siegkarten, direkte Siegkombos
 with M.OT_LOCK:
     ck476 = lambda n_, w_, mehr_="": ck(bool(w_), f"{n_}" if w_ else f"{n_}: {mehr_}")

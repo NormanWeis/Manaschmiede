@@ -1,3 +1,6 @@
+^(.+?): (.+?) legt (.+?) oben auf die Bibliothek; Conspicuous Snoop hat jetzt dessen Fähigkeit\.$	$1: $2 puts $3 on top of the library; Conspicuous Snoop now has its ability.
+^(.+?): (.+?) bringt (.+?) Kreaturen aus der Bibliothek ins Spiel und mischt\.$	$1: $2 puts $3 creatures from the library onto the battlefield and shuffles.
+^(.+?): (.+?) antwortet auf den Zauber und kopiert ihn\.$	$1: $2 responds to the spell and copies it.
 ^(.+?): \+1, (.+?) soll eine Karte ziehen, aber die Bibliothek ist leer\.$	$1: +1, $2 should draw a card, but the library is empty.
 ^(.+?): (.+?) millt (.+?) Karten, noch (.+?) in der Bibliothek\.$	$1: $2 mills $3 cards, $4 left in the library.
 ^(.+?): (.+?) millt (.+?) Karten, die Bibliothek hat noch eine Karte\.$	$1: $2 mills $3 cards, one card is left in the library.
