@@ -1,3 +1,13 @@
+^(.+?): Schaden an (.+?) ist bis zum nächsten Zug von (.+?) verdoppelt \(Regel 701\.10e\)\.$	$1: Damage to $2 is doubled until the next turn of $3 (rule 701.10e).
+^(.+?): (.+?) kann in diesem Zug keine Zauber wirken\.$	$1: $2 can't cast spells this turn.
+^(.+?): (.+?) lässt die nächste Kampfphase aus\.$	$1: $2 skips their next combat phase.
+^(.+?): (.+?) lässt das nächste Enttappsegment aus\.$	$1: $2 skips their next untap step.
+^(.+?): (.+?) erzeugt Ballistic Boulder 2/1 mit Flugfähigkeit, getappt und angreifend\.$	$1: $2 creates Ballistic Boulder 2/1 with flying, tapped and attacking.
+^(.+?): (.+?) bringt (.+?) × (.+?) aus dem Friedhof zurück\.$	$1: $2 returns $3 × $4 from the graveyard.
+^(.+?): (.+?) von (.+?) kann in diesem Zug nicht blocken\.$	$1: $2 of $3 can't block this turn.
+^(.+?) lässt in diesem Zug die Kampfphase aus\.$	$1 skips the combat phase this turn.
+^(.+?) lässt das Enttappsegment aus\.$	$1 skips the untap step.
+^Diese Kampfphase wird ausgelassen \(Regel 614\.10\)\.$	This combat phase is skipped (rule 614.10).
 ^(.+?): (.+?) verschneite Karten enttappt\.$	$1: untapped $2 snow permanents.
 ^(.+?): (.+?) verschneite Karte enttappt\.$	$1: untapped $2 snow permanent.
 ^(.+?): (.+?) schickt (.+?) Karten von der Bibliothek ins Exil\.$	$1: $2 exiles $3 cards from the library.

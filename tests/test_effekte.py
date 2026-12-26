@@ -640,6 +640,79 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 446: Zauberverbote, ausgelassene Kampfphasen, kleine Kampfauslöser
+with M.OT_LOCK:
+    def dau446(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    def fx446(karte_, satz_, typ_="Creature — Human", vor=None, wert="2/2", **ctx_):
+        code, g, s, h, cs = dau446((karte_, typ_, "", wert))
+        for i_ in range(12):
+            for k_ in (0, 1):
+                mk_(g, k_, f"Karte {i_}", "Instant" if i_ % 3 else "Artifact", "{2}", "", "lib")
+        r_ = vor(g, s, h, cs[0]) if vor else None
+        M.ot_tfe(g, 1, cs[0], satz_, **(r_ if isinstance(r_, dict) else {}), **ctx_)
+        M.ot_ev_flush(g)
+        return g, s, h, cs[0]
+    for n_, (a_, b_) in list(M.OT_EV_KARTE.items()):
+        if n_ in ("Sinkhole Surveyor", "Inspirited Vanguard", "Dreamshackle Geist", "Machine Man, Model X-51", "Skymark Roc", "Kitesail Skirmisher", "Cruel Administrator"):
+            code, g, s, h, cs = dau446((n_, "Creature — Human", ""))
+            for k_ in (0, 1):
+                mk_(g, k_, f"Bär {k_}", "Creature — Bear", "{1}{G}", "", "bf", "2/2")["etb"] = -5
+            ck(M.ot_bot_fx_plan(g, 1, cs[0], b_, {"player": 0, "it": cs[0], "self": cs[0], "ev_": True, "defp": 0}) is not None, f"{n_}: Satz bekannt", b_)
+    def leute446(g, s, h, c):
+        mk_(g, 0, "Riese", "Creature — Giant", "{6}", "", "bf", "7/7")["etb"] = -5
+        mk_(g, 0, "Zwerg", "Creature — Dwarf", "{1}", "", "bf", "1/1")["etb"] = -5
+        mk_(g, 1, "Token", "Token Creature — Rat", "", "", "bf", "1/1")["tok"] = True
+        for k_ in (0, 1):
+            mk_(g, k_, "Handkarte", "Instant", "{1}", "", "hand")
+    g, s, h, c = fx446("Rankle, Master of Pranks", "Ausl rankle", vor=leute446, player=0)
+    ck(len(h["z"]["gy"]) >= 1 and h["life"] == g["life0"] - 1 and s["life"] == g["life0"] - 1, "Rankle: abwerfen, Leben und Karte für alle", (h["life"], s["life"]))
+    ck(any(p_.get("act") == "sacrifice" and p_["to"] == 0 for p_ in g["prompts"]), "Rankle: Mensch muss opfern")
+    g, s, h, c = fx446("Lightning, Army of One", "Ausl stagger", player=0)
+    ck(M.ot_ers_schaden(g, c, 3, 0) == 6 and M.ot_ers_schaden(g, c, 3, 1) == 3, "Stagger verdoppelt nur beim getroffenen Spieler", M.ot_ers_schaden(g, c, 3, 0))
+    M.ot_goad_expire(g, 0)
+    ck(M.ot_ers_schaden(g, c, 3, 0) == 6, "Stagger gilt im Zug des Gegners weiter")
+    M.ot_goad_expire(g, 1)
+    ck(M.ot_ers_schaden(g, c, 3, 0) == 3, "Stagger endet im nächsten eigenen Zug")
+    g, s, h, c = fx446("Xantid Swarm", "Ausl stumm ziel", defp=0)
+    ck(M.ot_nocast(g, 0) and not M.ot_nocast(g, 1), "Xantid Swarm: verteidigender Spieler wirkt nichts")
+    g, s, h, c = fx446("Xanathar, Guild Kingpin", "Ausl stumm wahl")
+    ck(bool(M.ot_nocast(g, 0)), "Xanathar: Gegner wirkt nichts")
+    g, s, h, c = fx446("Blinding Angel", "Ausl auslassen kampf", player=0)
+    ck(h.get("aus_kampf") == 1, "Blinding Angel merkt die Kampfphase vor")
+    g["active"], g["tn"] = 0, g.get("tn", 0) + 1
+    M.ot_goad_expire(g, 0)
+    code_ = next(k_ for k_, v_ in M.OT.items() if v_ is g)
+    r_ = M.ot_act(code_, h["client"], "attack", {"target": 1, "atk": []}, h.get("uid"), None)
+    ck("Kampfphase" in str((r_ or {}).get("error", "")) and not h.get("aus_kampf"), "Blinding Angel: kein Angriff in diesem Zug", r_)
+    g, s, h, c = fx446("Shisato, Whispering Hunter", "Ausl auslassen wecken", player=0)
+    ck(h.get("aus_wecken") == 1, "Shisato merkt das Enttappsegment vor")
+    g, s, h, c = fx446("Padishah Emperor Shaddam IV", "Ausl padischah", vor=leute446)
+    ck(g["cards"][s["bot_todo"]["target"]]["n"] == "Riese" and s["bot_todo"]["act"] == "destroy", "Shaddam zerstört die stärkste Kreatur", s.get("bot_todo"))
+    g, s, h, c = fx446("Fire Navy Trebuchet", "Ausl geschoss")
+    ck(any(y["n"] == "Ballistic Boulder" and y.get("exend") == "sac" and y["tap"] for y in M.ot_tfk(g, 1)), "Trebuchet: Geschoss getappt, wird geopfert")
+    def march446(g, s, h, c):
+        for k_ in (0, 1, 1):
+            mk_(g, k_, "Relentless Rats", "Creature — Rat", "{1}{B}{B}", "", "gy", "2/2")
+        return {"zauber": mk_(g, 1, "Relentless Rats", "Creature — Rat", "{1}{B}{B}", "", "hand", "2/2")}
+    g, s, h, c = fx446("Bloodbond March", "Ausl bloodbond", typ_="Enchantment", vor=march446)
+    ck((len(M.ot_tfk(g, 1, "bf", "Rat")), len(M.ot_tfk(g, 0, "bf", "Rat"))) == (2, 1), "Bloodbond March: jeder bekommt seine Ratten zurück")
+    g, s, h, c = fx446("Radha's Firebrand", "Ausl nichtblocken eigen", vor=leute446, wert="3/3")
+    ck([y["n"] for y in M.ot_tfk(g, 0) if (y.get("eot") or {}).get("noblk")] == ["Zwerg"], "Radha's Firebrand: nur kleinere Kreaturen")
+
+
 # ---- Version 445: Auslöser mit Auswahlpunkten nur einmal; alle ziehen, die Gegner verlieren zuerst
 with M.OT_LOCK:
     def dau445(*karten, wer=1):
