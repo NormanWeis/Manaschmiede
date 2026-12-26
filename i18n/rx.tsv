@@ -1,3 +1,20 @@
+^(.+?): (.+?) bringt (.+?) getappt ins Spiel und mischt\.$	$1: $2 puts $3 onto the battlefield tapped and shuffles.
+^(.+?): (.+?) legt (.+?) Handkarten unter die Bibliothek\.$	$1: $2 puts $3 cards from hand on the bottom of the library.
+^(.+?): (.+?) legt (.+?) Handkarte unter die Bibliothek\.$	$1: $2 puts $3 card from hand on the bottom of the library.
+^(.+?): (.+?) kommt aus dem Friedhof von (.+?) unter die Kontrolle von (.+?)\.$	$1: $2 comes from $3's graveyard under the control of $4.
+^(.+?): (.+?) hat den Zauber schon einmal gewirkt\.$	$1: $2 has already cast this spell once.
+^(.+?) kommt an die siebte Stelle der Bibliothek von (.+?)\.$	$1 is put seventh from the top of $2's library.
+^(.+?): (.+?) kehren aus dem Friedhof aufs Spielfeld zurück\.$	$1: $2 return from the graveyard to the battlefield.
+^(.+?): (.+?) nicht historische Karten gehen auf die Hand zurück\.$	$1: $2 nonhistoric permanents return to hand.
+^(.+?): (.+?) nicht historische Karte geht auf die Hand zurück\.$	$1: $2 nonhistoric permanent returns to hand.
+^(.+?): alle anderen Kreaturen erhalten (.+?) bis Zugende\.$	$1: all other creatures get $2 until end of turn.
+^(.+?): (.+?) wählt die Zahl (.+?)\.$	$1: $2 chooses the number $3.
+^(.+?): (.+?) nimmt eine Karte auf die Hand und legt (.+?) in den Friedhof, danach wird gemischt\.$	$1: $2 puts one card into hand and $3 into the graveyard, then shuffles.
+^(.+?): (.+?) legt (.+?) Karten ins Exil \(Manawert zusammen (.+?)\)\.$	$1: $2 exiles $3 cards (total mana value $4).
+^(.+?): (.+?) legt (.+?) Karte ins Exil \(Manawert zusammen (.+?)\)\.$	$1: $2 exiles $3 card (total mana value $4).
+^(.+?): (.+?) nimmt (.+?) aufgedeckte Karten auf die Hand und verliert (.+?) Leben, Leben (.+?)\.$	$1: $2 puts $3 revealed cards into hand and loses $4 life, life $5.
+^(.+?): (.+?) nimmt (.+?) aufgedeckte Karte auf die Hand und verliert (.+?) Leben, Leben (.+?)\.$	$1: $2 puts $3 revealed card into hand and loses $4 life, life $5.
+^(.+?): (.+?) erhält eine \+1/\+1-Marke, danach werden ihre Marken verdoppelt\.$	$1: $2 gets a +1/+1 counter, then its counters are doubled.
 ^(.+?): (.+?) erhält (.+?) zusätzliches Versorgungssegment \(Regel 500\.8\)\.$	$1: $2 gets $3 additional upkeep step (rule 500.8).
 ^(.+?): (.+?) erhält (.+?) zusätzliche Versorgungssegmente \(Regel 500\.8\)\.$	$1: $2 gets $3 additional upkeep steps (rule 500.8).
 ^(.+?): (.+?) sagt den Kartentyp (.+?) an und deckt (.+?) auf\.$	$1: $2 names the card type $3 and reveals $4.
@@ -13,7 +30,6 @@
 ^(.+?): (.+?) gegnerische Kreatur erhält eine \+1/\+1-Marke\.$	$1: $2 opposing creature gets a +1/+1 counter.
 ^(.+?): (.+?) hat jetzt (.+?) Leben \(Zahl der bleibenden Karten\)\.$	$1: $2 now has $3 life (number of permanents).
 ^(.+?): (.+?) erzeugt Mutant 2/2 mit Eile bis Zugende\.$	$1: $2 creates Mutant 2/2 with haste until end of turn.
-^\{3\} zahlen$	Pay {3}
 ^1 Schaden nehmen$	Take 1 damage
 ^(.+?) zahlt (.+?) Leben für (.+?) Manasymbol von (.+?) \(Regel 107\.4f\), Leben (.+?)\.$	$1 pays $2 life for $3 mana symbol of $4 (rule 107.4f), life $5.
 ^(.+?) zahlt (.+?) Leben für (.+?) Manasymbole von (.+?) \(Regel 107\.4f\), Leben (.+?)\.$	$1 pays $2 life for $3 mana symbols of $4 (rule 107.4f), life $5.

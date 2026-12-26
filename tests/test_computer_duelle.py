@@ -1351,6 +1351,9 @@ def check_turn_start(v):
         if ": " + s["name"] + " ist am Zug." in l[2]:
             zur = 0
         zur += bool(re.search(r": " + re.escape(s["name"]) + r" holt .+ aus dem Friedhof unter die Bibliothek", l[2]))
+        zur += bool(re.search(r" kommt an die siebte Stelle der Bibliothek von " + re.escape(s["name"]) + r"[.]", l[2]))  # Version 449
+        mh_ = re.search(r": " + re.escape(s["name"]) + r" legt ([0-9]+) Handkarten? unter die Bibliothek[.]", l[2])
+        zur += int(mh_.group(1)) if mh_ else 0
         if re.match(re.escape(s["name"]) + r" beendet den Zug\.", l[2]):
             late = 0
         md_ = re.search(r": " + re.escape(s["name"]) + r" zieht (\d+) Karte", l[2])

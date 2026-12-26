@@ -640,6 +640,83 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 449: Zauber mit eigener Umsetzung
+with M.OT_LOCK:
+    def dau449(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    def sp449(name_, typ_, text_, vor=None, xv=None, prue=True):
+        code, g, s, h, cs = dau449()
+        s["z"]["cz"][:] = []
+        for k_ in (0, 1):
+            for i_ in range(40):
+                mk_(g, k_, ("Forest", "Swamp", "Plains")[i_ % 3], "Basic Land — " + ("Forest", "Swamp", "Plains")[i_ % 3], "", "", "lib")
+        y = mk_(g, 1, name_, typ_, "{3}{B}", text_, "hand")
+        if xv:
+            y["xv"] = xv
+        if vor:
+            vor(g, s, h)
+        ok_ = M.ot_bot_fx_ok(g, 1, y, text_)
+        M.ot_move(g, 1, y, "hand", "gy")
+        M.ot_bot_effect(g, 1, y, text_)
+        return g, s, h, y, ok_
+    def gross449(g, s, h):
+        for i_ in range(3):
+            mk_(g, 0, f"Riese {i_}", "Creature — Giant", "{5}", "", "bf", f"{5 + i_}/{5 + i_}")["etb"] = -5
+        mk_(g, 1, "Maus", "Creature — Mouse", "{1}", "", "bf", "1/1")["etb"] = -5
+    g, s, h, y, ok_ = sp449("Entish Restoration", "Instant", "Sacrifice a land.", lambda g, s, h: mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "bf") and None)
+    ck(ok_ and sum(M.ot_tfland(x) for x in M.ot_tfk(g, 1)) == 2 and all(x["tap"] for x in M.ot_tfk(g, 1)), "Entish Restoration: ein Land opfern, zwei getappt holen")
+    g, s, h, y, ok_ = sp449("Blasphemous Edict", "Sorcery", "Each player sacrifices thirteen creatures of their choice.", gross449)
+    ck(ok_ and not M.ot_tfk(g, 1, "bf", "Creature") and any(p_["kind"] == "wipe" and p_["pick"] == 3 for p_ in g["prompts"]), "Blasphemous Edict trifft alle Kreaturen", (ok_, g["prompts"]))
+    def ober449(g, s, h):
+        mk_(g, 0, "Fremder Drache", "Creature — Dragon", "{6}", "", "lib", "6/6")
+        mk_(g, 1, "Eigener Drache", "Creature — Dragon", "{6}", "", "lib", "6/6")
+    g, s, h, y, ok_ = sp449("Breach the Multiverse", "Sorcery", "Each player mills ten cards.", ober449)
+    ck({x["n"] for x in M.ot_tfk(g, 1)} >= {"Fremder Drache", "Eigener Drache"} and len(h["z"]["gy"]) == 9, "Breach the Multiverse holt je Spieler eine Kreatur", ([x["n"] for x in M.ot_tfk(g, 1)], len(h["z"]["gy"])))
+    AP_ = "If this spell was cast from your hand and you've cast another spell named Approach of the Second Sun this game, you win the game."
+    g, s, h, y, ok_ = sp449("Approach of the Second Sun", "Sorcery", AP_)
+    ck(s["life"] == g["life0"] + 7 and s["z"]["lib"].index(y["id"]) == len(s["z"]["lib"]) - 7 and g["status"] == "play", "Approach: 7 Leben und an die siebte Stelle", s["life"])
+    M.ot_move(g, 1, y, "lib", "gy")
+    M.ot_bot_effect(g, 1, y, AP_)
+    ck(any("gewinnt die Partie" in l_[2] for l_ in g["log"]), "Approach: das zweite Mal gewinnt", [l_[2] for l_ in g["log"][-4:]])
+    def grab449(g, s, h):
+        for n_, m_ in (("Elf", "{1}"), ("Zwerg", "{1}"), ("Ork", "{2}"), ("Troll", "{4}")):
+            mk_(g, 1, n_, "Creature — X", m_, "", "gy", "2/2")
+    g, s, h, y, ok_ = sp449("Agadeem's Awakening", "Sorcery", "Return from your graveyard.", grab449, 3)
+    ck(ok_ and len(M.ot_tfk(g, 1)) == 2, "Agadeem's Awakening: verschiedene Manawerte bis X", [x["n"] for x in M.ot_tfk(g, 1)])
+    g, s, h, y, ok_ = sp449("Raise the Past", "Sorcery", "Return all creature cards.", grab449)
+    ck(ok_ and len(M.ot_tfk(g, 1)) == 3, "Raise the Past: alle bis Manawert 2")
+    g, s, h, y, ok_ = sp449("Slaughter the Strong", "Sorcery", "Each player chooses.", gross449)
+    ck(ok_ and [x["n"] for k_ in (0, 1) for x in M.ot_tfk(g, k_)] == ["Maus"], "Slaughter the Strong lässt nur Gesamtstärke 4 übrig")
+    g, s, h, y, ok_ = sp449("Swarmyard Massacre", "Sorcery", "Create two 1/1 green Squirrel creature tokens.", gross449)
+    ck([M.ot_bot_pt(g, x)[0] for x in M.ot_tfk(g, 0)] == [3, 4, 5] and "Maus" not in [x["n"] for x in M.ot_tfk(g, 1)], "Swarmyard Massacre: -2/-2 für alle anderen", [M.ot_bot_pt(g, x) for x in M.ot_tfk(g, 0)])
+    g, s, h, y, ok_ = sp449("Price of Progress", "Instant", "Price of Progress deals damage.", lambda g, s, h: [mk_(g, 0, f"Turm {i_}", "Land", "", "", "bf") for i_ in range(4)] and None)
+    ck(ok_ and h["life"] == g["life0"] - 8 and s["life"] == g["life0"], "Price of Progress: 2 Schaden je nicht standardmäßigem Land", (h["life"], s["life"]))
+    g, s, h, y, ok_ = sp449("Expel the Interlopers", "Sorcery", "Choose a number between 0 and 10.", gross449)
+    ck(ok_ and "Maus" in [x["n"] for x in M.ot_tfk(g, 1)] and any("wählt die Zahl" in l_[2] for l_ in g["log"]), "Expel the Interlopers schont die eigene Maus")
+    g, s, h, y, ok_ = sp449("Tasha's Hideous Laughter", "Sorcery", "Each opponent exiles.", lambda g, s, h: [mk_(g, 0, f"Brocken {i_}", "Creature — X", "{8}", "", "lib", "8/8") for i_ in range(4)] and None)
+    ck(len(h["z"]["ex"]) == 3, "Tasha's Hideous Laughter: bis Manawert 20", len(h["z"]["ex"]))
+    g, s, h, y, ok_ = sp449("Debt to the Deathless", "Sorcery", "Each opponent loses two times X life.", None, 4)
+    ck(ok_ and (h["life"], s["life"]) == (g["life0"] - 8, g["life0"] + 8), "Debt to the Deathless", (h["life"], s["life"]))
+    g, s, h, y, ok_ = sp449("Ad Nauseam", "Instant", "Reveal the top card of your library.", ober449)
+    ck(s["life"] >= 8 and len(s["z"]["hand"]) >= 8, "Ad Nauseam nimmt Karten, solange es sicher ist", (s["life"], len(s["z"]["hand"])))
+    g, s, h, y, ok_ = sp449("Final Parting", "Sorcery", "Search your library for two cards.", ober449)
+    ck(len(s["z"]["hand"]) == 1, "Final Parting: eine Karte auf die Hand")
+    g, s, h, y, ok_ = sp449("Valakut Awakening", "Instant", "Put any number of cards.", lambda g, s, h: [mk_(g, 1, "Berg", "Creature — X", "{9}", "", "hand", "9/9") for i_ in range(3)] and None)
+    ck(ok_ and len(s["z"]["hand"]) == 4, "Valakut Awakening: drei weg, vier ziehen", len(s["z"]["hand"]))
+
+
 # ---- Version 448: Obeka, Jolrael, Alrund, Jinxed Choker und andere
 with M.OT_LOCK:
     def dau448(*karten, wer=1):
