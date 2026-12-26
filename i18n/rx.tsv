@@ -1,3 +1,9 @@
+^(.+?): Einladungsmarke (.+?)\.$	$1: invitation counter $2.
+^(.+?): (.+?) geht ins Exil, (.+?) darf die Karte bis Zugende spielen\.$	$1: $2 is exiled, $3 may play it until end of turn.
+^(.+?): (.+?) zahlt \{2\}; im nächsten Endsegment entsteht eine Kopie von (.+?)\.$	$1: $2 pays {2}; at the next end step a copy of $3 is created.
+^(.+?): (.+?) zahlt \{1\}, (.+?) kehrt getappt als Schatz zurück\.$	$1: $2 pays {1}, $3 returns tapped as a Treasure.
+^(.+?) wird bis Zugende eine 6/6-Kreatur mit Menace und Deathtouch\.$	$1 becomes a 6/6 creature with menace and deathtouch until end of turn.
+^(.+?): (.+?) zahlt \{1\}\{B\}, (.+?) wird enttappt\.$	$1: $2 pays {1}{B}, $3 is untapped.
 ^(.+?): (.+?) übernimmt (.+?) Kreaturen von (.+?)\.$	$1: $2 gains control of $3 creatures from $4.
 ^(.+?): (.+?) Karten aus der Bibliothek von (.+?) gehen ins Exil\.$	$1: $2 cards from $3's library are exiled.
 ^(.+?): (.+?) behält die Handkarten\.$	$1: $2 keeps the cards in hand.

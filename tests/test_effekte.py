@@ -640,6 +640,306 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 503: restliche Auslöser mit Bedingungen im Satz
+with M.OT_LOCK:
+    def tisch503(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus503(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk503(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus503(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig503(g, j)
+
+    def fertig503(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr503(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt503 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg503 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg503 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t503(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch503(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr503(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n503 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort503 = lambda s, h, x: weg503(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld503(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t503(name_, xv_=xv_)
+        A = [kr503(g, 0, *q_) for q_ in gegner_]
+        B = [kr503(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass503 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross503 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge503(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk503(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD503 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt503 = lambda g, x: M.ot_bot_pt(g, x)
+    boden503 = lambda g, k, n_, wie_: [kr503(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im503 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff503(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch503k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo503k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf503k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A503k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E503k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    def quelle503(name_, typ_, pt_, text_, zone_="bf"):
+        """Tisch mit einer Karte des Computers, deren Auslöser geprüft wird -> (g, s, h, Karte)"""
+        g, s, h, kc_ = tisch503k([], ())
+        p503 = mk_(g, 1, name_, typ_, "{3}", text_, zone_, pt_)
+        p503["etb"] = -5
+        M.ot_ev_flush(g)
+        g.pop("evq", None)
+        return g, s, h, p503
+
+    def melde503(g, art503, **d503):
+        """Ereignis melden und die Auslöser abarbeiten"""
+        M.ot_ev(g, art503, **d503)
+        if art503 == "phase" and d503["o"] == 1 and d503["ph"] in ("end", "combat"):  # eigene Phasen laufen über den älteren Weg
+            M.ot_phase_triggers(g, 1, M.OT_ENDSTEP if d503["ph"] == "end" else M.OT_BEGCOMBAT)
+        M.ot_ev_flush(g)
+        fertig503(g, 1)
+    hand503 = lambda s: len(s["z"]["hand"])
+    tok503 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if n_ in g["cards"][x]["n"] or n_ in g["cards"][x]["t"])
+
+    def tot503(g, *ys_):
+        """Karten gleichzeitig in den Friedhof legen und die Auslöser abarbeiten"""
+        for y_ in ys_:
+            M.ot_move(g, y_["o"], y_, "bf", "gy")
+        M.ot_ev_flush(g)
+        fertig503(g, 1)
+
+    def endseg503(g):
+        melde503(g, "phase", ph="end", o=g["active"])
+
+    def zieht503(g, *ys_, an=0):
+        """Angriff melden"""
+        for y_ in ys_:
+            y_["tap"], y_["atkd"] = True, g["tn"]
+        ang503 = {"atk": [{"id": y_["id"], "n": y_["n"], "p": M.ot_bot_pt(g, y_)[0], "cmd": False} for y_ in ys_], "to": an}
+        ang503["total"] = sum(x["p"] for x in ang503["atk"])
+        if ys_[0]["o"] == 1:
+            M.ot_attack_triggers(g, 1, ang503)
+        melde503(g, "atk", o=ys_[0]["o"], to=an, pw=None, ids=[y_["id"] for y_ in ys_], p_=ang503)
+
+    def trifft503(g, y_, n_=None, an=0, tgt=None):
+        """Kampfschaden melden"""
+        if y_["o"] == 1 and not tgt:
+            M.ot_damage_triggers(g, 1, an, [{"id": y_["id"], "p": n_ or M.ot_bot_pt(g, y_)[0]}])
+        melde503(g, "dmg", o=y_["o"], c=dict(y_), pt=M.ot_bot_pt(g, y_), n=n_ or M.ot_bot_pt(g, y_)[0], to=an, tgt=tgt, combat=True)
+
+    g, s, h, q503 = quelle503('City of Traitors', 'Land', '', 'When you play another land, sacrifice this land.\n{T}: Add {C}{C}.')
+    x503 = mk_(g, 1, "Forest", "Basic Land — Forest", "", "{T}: Add {G}.", "bf")
+    melde503(g, "move", o=1, src="hand", dst="bf", c=dict(x503), pt=(0, 0), att=[])
+    ck(q503["id"] in s["z"]["gy"], "503 City of Traitors: beim nächsten Land geopfert", (lg503(g)))
+    g, s, h, q503 = quelle503('Moon-Circuit Hacker', 'Enchantment Creature — Human Ninja', '2/1', 'Ninjutsu {U} ({U}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\nWhenever this creature deals combat damage to a player, you may draw a card. If you do, discard a card unless this creature entered this turn.')
+    q503["etb"] = g["tn"]
+    trifft503(g, q503)
+    a503 = hand503(s)
+    q503["etb"] = g["tn"] - 1
+    trifft503(g, q503)
+    ck((a503, hand503(s), len(s["z"]["gy"])) == (1, 1, 1), "503 Moon-Circuit Hacker: abwerfen erst ab dem nächsten Zug", (a503, hand503(s), lg503(g)))
+    g, s, h, q503 = quelle503('Mishra, Claimed by Gix', 'Legendary Creature — Phyrexian Human Artificer', '3/5', 'Whenever you attack, each opponent loses X life and you gain X life, where X is the number of attacking creatures. If Mishra, Claimed by Gix and a creature named Phyrexian Dragon Engine are attacking, and you both own and control them, exile them, then meld them into Mishra, Lost to Phyrexia. It enters tapped and attacking.')
+    x503 = kr503(g, 1, "Mit503", "2/2")
+    zieht503(g, q503, x503)
+    ck(h["life"] == 28, "503 Mishra: Lebensverlust je Angreifer", (h["life"], s["life"], lg503(g)))
+    g, s, h, q503 = quelle503('Kellan, Inquisitive Prodigy', 'Legendary Creature — Human Faerie Detective', '3/4', 'Flying, vigilance\nWhenever Kellan attacks, destroy up to one target artifact. If you controlled that permanent, draw a card.')
+    M.ot_make_token(g, 1, "Clue", "Token Artifact — Clue", "", "", "")
+    zieht503(g, q503)
+    a503 = hand503(s)
+    x503 = mk_(g, 0, "Ring503", "Artifact", "{1}", "", "bf")
+    zieht503(g, q503)
+    ck((a503, hand503(s)) == (1, 1) and x503["id"] in h["z"]["gy"], "503 Kellan: eigener Hinweis gibt eine Karte, sonst das fremde Artefakt", (a503, hand503(s), lg503(g)))
+    g, s, h, q503 = quelle503('Elanor Gardner', 'Legendary Creature — Halfling Scout', '2/4', 'When Elanor enters, create a Food token.\nAt the beginning of your end step, if you sacrificed a Food this turn, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.')
+    mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+    n503 = len(s["z"]["bf"])
+    endseg503(g)
+    a503 = len(s["z"]["bf"])
+    M.ot_make_token(g, 1, "Food", "Token Artifact — Food", "", "", "")
+    M.ot_sac(g, 1, g["cards"][s["z"]["bf"][-1]], "Test")
+    endseg503(g)
+    ck((a503, len(s["z"]["bf"])) == (n503, n503 + 1), "503 Elanor Gardner: Land nur nach geopfertem Food", (n503, a503, len(s["z"]["bf"]), lg503(g)))
+    g, s, h, q503 = quelle503('Wedding Announcement // Wedding Festivity', 'Enchantment', '', 'At the beginning of your end step, put an invitation counter on this enchantment. If you attacked with two or more creatures this turn, draw a card. Otherwise, create a 1/1 white Human creature token. Then if this enchantment has three or more invitation counters on it, transform it.\n//\nCreatures you control get +1/+1.')
+    endseg503(g)
+    endseg503(g)
+    a503 = tok503(g, 1, "Human")
+    x503 = [kr503(g, 1, f"Gast{i_}", "2/2") for i_ in range(2)]
+    zieht503(g, *x503)
+    endseg503(g)
+    ck((a503, tok503(g, 1, "Human"), hand503(s)) == (2, 2, 1) and q503["n"] == "Wedding Festivity", "503 Wedding Announcement: Menschen, Karte nach Angriff, dann verwandelt", (a503, hand503(s), q503["n"], lg503(g)))
+    g, s, h, q503 = quelle503('Thada Adel, Acquisitor', 'Legendary Creature — Merfolk Rogue', '2/2', "Islandwalk (This creature can't be blocked as long as defending player controls an Island.)\nWhenever Thada Adel deals combat damage to a player, search that player's library for an artifact card and exile it. Then that player shuffles. Until end of turn, you may play that card.")
+    for i_ in range(3):
+        mk_(g, 1, "Island", "Basic Land — Island", "", "{T}: Add {U}.", "bf")
+    x503 = mk_(g, 0, "Beute503", "Artifact", "{3}", "", "lib")
+    trifft503(g, q503)
+    ck(x503["id"] in h["z"]["ex"] and x503["imp"]["o"] == 1, "503 Thada Adel: Artefakt des Gegners spielbar", (lg503(g)))
+    g, s, h, q503 = quelle503('Reluctant Role Model', 'Creature — Human Survivor', '2/2', 'Survival — At the beginning of your second main phase, if this creature is tapped, put a flying, lifelink, or +1/+1 counter on it.\nWhenever this creature or another creature you control dies, if it had counters on it, put those counters on up to one target creature.')
+    melde503(g, "phase", ph="main2", o=1)
+    a503 = M.ot_bot_has(g, q503, "Flying")
+    q503["tap"] = True
+    melde503(g, "phase", ph="main2", o=1)
+    ck(not a503 and M.ot_bot_has(g, q503, "Flying"), "503 Reluctant Role Model: Flugmarke nur getappt", (a503, lg503(g)))
+    g, s, h, q503 = quelle503('Esoteric Duplicator', 'Artifact — Clue', '', "Whenever you sacrifice this artifact or another artifact, you may pay {2}. If you do, at the beginning of the next end step, create a token that's a copy of that artifact.\n{2}, Sacrifice this artifact: Draw a card.")
+    for i_ in range(2):
+        mk_(g, 1, "Island", "Basic Land — Island", "", "{T}: Add {U}.", "bf")
+    x503 = mk_(g, 1, "Stein503", "Artifact", "{3}", "", "bf")
+    M.ot_sac(g, 1, x503, "Test")
+    M.ot_ev_flush(g)
+    a503 = tok503(g, 1, "Stein503")
+    endseg503(g)
+    ck((a503, tok503(g, 1, "Stein503")) == (0, 1), "503 Esoteric Duplicator: Kopie im nächsten Endsegment", (a503, lg503(g)))
+    g, s, h, q503 = quelle503('Samut, Vizier of Naktamun', 'Legendary Creature — Human Warrior Cleric', '3/3', 'First strike, vigilance, haste\nWhenever a creature you control deals combat damage to a player, if that creature entered this turn, draw a card.')
+    x503 = kr503(g, 1, "Neu503", "2/2")
+    x503["etb"] = g["tn"]
+    trifft503(g, x503)
+    x503["etb"] = g["tn"] - 1
+    trifft503(g, x503)
+    ck(hand503(s) == 1, "503 Samut: zieht nur für neue Kreaturen", (hand503(s), lg503(g)))
+    g, s, h, q503 = quelle503('Vraska, the Silencer', 'Legendary Creature — Gorgon Assassin', '3/3', 'Deathtouch\nWhenever a nontoken creature an opponent controls dies, you may pay {1}. If you do, return that card to the battlefield tapped under your control. It\'s a Treasure artifact with "{T}, Sacrifice this artifact: Add one mana of any color," and it loses all other card types.')
+    for i_ in range(1):
+        mk_(g, 1, "Forest", "Basic Land — Forest", "", "{T}: Add {G}.", "bf")
+    x503 = kr503(g, 0, "Opfer503", "3/3")
+    tot503(g, x503)
+    ck(x503["id"] in s["z"]["bf"] and x503["n"] == "Treasure" and "Creature" not in x503["t"], "503 Vraska: gestorbene Kreatur kehrt als Schatz zurück", (x503["n"], x503["t"], lg503(g)))
+    g, s, h, q503 = quelle503('Faramir, Prince of Ithilien', 'Legendary Creature — Human Noble', '3/3', "At the beginning of your end step, choose an opponent. At the beginning of that player's next end step, you draw a card if they didn't attack you that turn. Otherwise, create three 1/1 white Human Soldier creature tokens.")
+    endseg503(g)
+    a503 = hand503(s)
+    g["active"], g["tn"] = 0, g["tn"] + 1
+    melde503(g, "phase", ph="end", o=0)
+    b503 = hand503(s)
+    g["active"], g["tn"] = 1, g["tn"] + 1
+    endseg503(g)
+    g["active"], g["tn"] = 0, g["tn"] + 1
+    zieht503(g, kr503(g, 0, "Angriff503", "2/2"), an=1)
+    melde503(g, "phase", ph="end", o=0)
+    ck((a503, b503, tok503(g, 1, "Soldier")) == (0, 1, 3), "503 Faramir: Karte ohne Angriff, sonst drei Soldaten", (a503, b503, tok503(g, 1, "Soldier"), lg503(g)))
+    g, s, h, q503 = quelle503('Cacophony Unleashed', 'Enchantment', '', "When this enchantment enters, if you cast it, destroy all nonenchantment creatures.\nWhenever this enchantment or another enchantment you control enters, until end of turn, this enchantment becomes a legendary 6/6 Nightmare God creature with menace and deathtouch. It's still an enchantment.")
+    x503 = mk_(g, 1, "Bann503", "Enchantment", "{1}{W}", "", "bf")
+    melde503(g, "move", o=1, src="hand", dst="bf", c=dict(x503), pt=(0, 0), att=[])
+    ck(M.ot_bot_pt(g, q503)[:2] == (6, 6), "503 Cacophony Unleashed: wird eine 6/6-Kreatur", (M.ot_bot_pt(g, q503), lg503(g)))
+    g, s, h, q503 = quelle503("Lich's Mastery", 'Legendary Enchantment', '', "Hexproof\nYou can't lose the game.\nWhenever you gain life, draw that many cards.\nWhenever you lose life, for each 1 life you lost, exile a permanent you control or a card from your hand or graveyard.\nWhen Lich's Mastery leaves the battlefield, you lose the game.")
+    x503 = [kr503(g, 1, f"Alt{i_}", "1/1", zone="gy") for i_ in range(3)]
+    M.ot_lose(s, 2)
+    M.ot_ev(g, "loss", o=1, n=2)
+    M.ot_ev_flush(g)
+    ck(len(s["z"]["ex"]) in (2, 4) and q503["id"] in s["z"]["bf"], "503 Lich's Mastery: Karten ins Exil je verlorenem Leben", (len(s["z"]["ex"]), lg503(g)))
+    g, s, h, q503 = quelle503('Dance of the Dead', 'Enchantment — Aura', '', 'Enchant creature card in a graveyard\nWhen this Aura enters, if it\'s on the battlefield, it loses "enchant creature card in a graveyard" and gains "enchant creature put onto the battlefield with this Aura." Put enchanted creature card onto the battlefield tapped under your control and attach this Aura to it. When this Aura leaves the battlefield, that creature\'s controller sacrifices it.\nEnchanted creature gets +1/+1 and doesn\'t untap during its controller\'s untap step.\nAt the beginning of the upkeep of enchanted creature\'s controller, that player may pay {1}{B}. If the player does, untap that creature.')
+    for i_ in range(2):
+        mk_(g, 1, "Swamp", "Basic Land — Swamp", "", "{T}: Add {B}.", "bf")
+    x503 = kr503(g, 1, "Toter503", "4/4")
+    q503["att"], x503["tap"] = x503["id"], True
+    M.ot_tf_vztanz(g, 1, q503, {}, "")
+    ck(not x503["tap"], "503 Dance of the Dead: Kreatur für {1}{B} enttappt", (lg503(g)))
+    g, s, h, q503 = quelle503('Grist, Voracious Larva // Grist, the Plague Swarm', 'Legendary Creature — Insect', '1/2', "Deathtouch\nWhenever Grist or another creature you control enters, if it entered from your graveyard or you cast it from your graveyard, you may pay {G}. If you do, exile Grist, then return it to the battlefield transformed under its owner's control.\n//\n+1: Create a 1/1 black and green Insect creature token, then mill two cards. Put a deathtouch counter on the token if a black card was milled this way.\n−2: Destroy target artifact or enchantment.\n−6: For each creature card in your graveyard, create a token that's a copy of it, except it's a 1/1 black and green Insect.")
+    for i_ in range(1):
+        mk_(g, 1, "Forest", "Basic Land — Forest", "", "{T}: Add {G}.", "bf")
+    x503 = kr503(g, 1, "Hand503", "2/2", zone="hand")
+    M.ot_move(g, 1, x503, "hand", "bf")
+    M.ot_ev_flush(g)
+    a503 = q503["n"]
+    y503 = kr503(g, 1, "Grab503", "2/2", zone="gy")
+    M.ot_move(g, 1, y503, "gy", "bf")
+    M.ot_ev_flush(g)
+    ck(a503.startswith("Grist, Voracious") and q503["n"] == "Grist, the Plague Swarm", "503 Grist: verwandelt sich nur bei Rückkehr aus dem Friedhof", (a503, q503["n"], lg503(g)))
+    g, s, h, q503 = quelle503('Merchant of Truth', 'Creature — Angel Detective', '3/3', 'Flying\nWhenever a nontoken creature you control dies, investigate.\nClues you control have exalted. (Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn for each instance of exalted among permanents you control.)')
+    M.ot_make_token(g, 1, "Clue", "Token Artifact — Clue", "", "", "", n=2)
+    x503 = kr503(g, 1, "Allein503", "2/2")
+    zieht503(g, x503)
+    ck(M.ot_bot_pt(g, x503)[:2] == (4, 4), "503 Merchant of Truth: +1/+1 je Hinweis", (M.ot_bot_pt(g, x503), lg503(g)))
+    g, s, h, q503 = quelle503('Virulent Sliver', 'Creature — Sliver', '1/1', 'All Sliver creatures have poisonous 1. (Whenever a Sliver deals combat damage to a player, that player gets a poison counter. A player with ten or more poison counters loses the game.)')
+    trifft503(g, q503)
+    ck((h.get("poison") or 0) == 1, "503 Virulent Sliver: Giftmarke", (h.get("poison"), lg503(g)))
+
+
 # ---- Version 502: Wirkungen beim Wirken von Zaubern
 with M.OT_LOCK:
     def tisch502(name_, typ_="Sorcery", kost_="{1}"):
