@@ -1,3 +1,18 @@
+^(.+?): (.+?) zahlt (.+?) Leben\.$	$1: $2 pays $3 life.
+^(.+?): (.+?) ins Exil statt der Manakosten\.$	$1: $2 exiled instead of paying mana.
+^(.+?): Das Ziel hat sich inzwischen geändert\.$	$1: The target has changed in the meantime.
+^(.+?): (.+?) übernimmt die Kontrolle über (.+?)\.$	$1: $2 takes control of $3.
+^(.+?): (.+?) kommt unter der Kontrolle von (.+?) ins Spiel\.$	$1: $2 enters the battlefield under $3's control.
+^(.+?): Wurf mit Bonus (.+?)\.$	$1: roll with bonus $2.
+^(.+?): (.+?) verliert (.+?) Leben\.$	$1: $2 loses $3 life.
+^(.+?): (.+?) geht ins Exil und wird nicht aufgelöst\.$	$1: $2 is exiled and does not resolve.
+^(.+?): (.+?) geht in die Kommandozone und wird nicht aufgelöst\.$	$1: $2 goes to the command zone and does not resolve.
+^(.+?): (.+?) verliert den Münzwurf\.$	$1: $2 loses the coin flip.
+^(.+?): (.+?) gewinnt den Münzwurf\.$	$1: $2 wins the coin flip.
+^(.+?): Alle Karten von (.+?) sind bis Zugende unzerstörbar und haben Hexproof, das Leben ändert sich nicht\.$	$1: All of $2's permanents are indestructible and have hexproof until end of turn; their life total doesn't change.
+^(.+?) geht durch Buyback zurück auf die Hand\.$	$1 returns to hand with buyback.
+^(.+?): keine Angreifer\.$	$1: no attackers.
+^(.+?): (.+?) darf bis zu (.+?) Standardland-Karten suchen und getappt ins Spiel bringen \(bitte selbst ausführen\)\.$	$1: $2 may search for up to $3 basic land cards and put them onto the battlefield tapped (please do this yourself).
 ^(.+?): (.+?) geht zurück auf die Hand von (.+?)\.$	$1: $2 returns to $3's hand.
 ^(.+?): (.+?) erhält eine Kopie von (.+?) und darf neue Ziele wählen \(Regel 707\.10\)\.$	$1: $2 gets a copy of $3 and may choose new targets (rule 707.10).
 ^(.+?): Der nächste Spontan- oder Hexereizauber von (.+?) in diesem Zug wird kopiert\.$	$1: The next instant or sorcery spell $2 casts this turn will be copied.

@@ -640,6 +640,239 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 491: fremde Zauber umlenken, zurückschicken, ins Exil legen
+with M.OT_LOCK:
+    def tisch491(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus491(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk491(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus491(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig491(g, j)
+
+    def fertig491(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr491(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt491 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg491 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg491 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t491(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch491(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr491(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n491 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort491 = lambda s, h, x: weg491(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld491(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t491(name_, xv_=xv_)
+        A = [kr491(g, 0, *q_) for q_ in gegner_]
+        B = [kr491(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass491 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross491 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge491(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk491(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD491 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt491 = lambda g, x: M.ot_bot_pt(g, x)
+    boden491 = lambda g, k, n_, wie_: [kr491(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im491 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff491(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+
+    TXT491 = {
+        'Bolt Bend': 'This spell costs {3} less to cast if you control a creature with power 4 or greater.\nChange the target of target spell or ability with a single target.',
+        "Imp's Mischief": "Change the target of target spell with a single target. You lose life equal to that spell's mana value.",
+        'Redirect Lightning': 'As an additional cost to cast this spell, pay 5 life or pay {2}.\nChange the target of target spell or ability with a single target.',
+        'Misdirection': "You may exile a blue card from your hand rather than pay this spell's mana cost.\nChange the target of target spell with a single target.",
+        'Reprieve': "Return target spell to its owner's hand.\nDraw a card.",
+        'Mindbreak Trap': "If an opponent cast three or more spells this turn, you may pay {0} rather than pay this spell's mana cost.\nExile any number of target spells.",
+        'Commandeer': "You may exile two blue cards from your hand rather than pay this spell's mana cost.\nGain control of target noncreature spell. You may choose new targets for it. (If that spell is an artifact, enchantment, or planeswalker, the permanent enters under your control.)",
+        'Constant Mists': 'Buyback—Sacrifice a land. (You may sacrifice a land in addition to any other costs as you cast this spell. If you do, put this card into your hand as it resolves.)\nPrevent all combat damage that would be dealt this turn.',
+        'Galadhrim Ambush': 'Create X 1/1 green Elf Warrior creature tokens, where X is the number of attacking creatures.\nPrevent all combat damage that would be dealt this turn by non-Elf creatures.',
+        'Settle the Wreckage': 'Exile all attacking creatures target player controls. That player may search their library for that many basic land cards, put those cards onto the battlefield tapped, then shuffle.',
+    }
+
+    def lage491(karte, m_, spruch, t_, text, ziel=None, pt="", leben=30, inseln=3, mbei="{4}{B}"):
+        """Mensch wirkt einen Zauber, der Computer hat die Antwortkarte auf der Hand -> (g, s, h, Antwort, Zauber, Drache)."""
+        g, s, h, y = tisch491(karte, "Instant", m_)
+        s["z"]["hand"].clear()
+        y = mk_(g, 1, karte, "Instant", m_, TXT491[karte], "hand")
+        g["active"] = 0
+        s["life"] = leben
+        for w_ in ("Plains", "Island", "Swamp", "Mountain", "Forest"):
+            for _ in range(inseln):
+                mk_(g, 1, w_, "Basic Land — " + w_, "", "", "bf")["etb"] = -5
+        d = kr491(g, 1, "Großdrache", "6/6", "{5}{R}")
+        r = kr491(g, 0, "Riese", "5/5", "{4}{R}")
+        tc = mk_(g, 0, spruch, t_, mbei, text, "hand", pt) if pt else mk_(g, 0, spruch, t_, mbei, text, "hand")
+        h["z"]["hand"].remove(tc["id"])
+        h["z"].setdefault("st", []).append(tc["id"])
+        g["stack"] = [tc["id"]]
+        if ziel:
+            z_ = {"d": d, "r": r}.get(ziel)
+            tc["ziele"] = [{"id": z_["id"], "n": z_["n"], "z": "bf"}] if z_ else [{"id": ziel, "n": "Computer"}]
+        g["prompts"] = [{"id": "q", "kind": "react", "from": 0, "state": "open", "answers": {}, "names": [], "stack": tc["id"]}]
+        return g, s, h, y, tc, d, r
+
+    def antw491(g, y):
+        """Antwort des Computers wirken und auflösen -> hat er mit y geantwortet?"""
+        r_ = M.ot_bot_um(g, 1, g["prompts"][0])
+        if not r_ or r_[1]["id"] != y["id"]:
+            return None
+        b_ = y.pop("botspell")
+        if b_["kind"] != "umgang":
+            return None
+        if y["id"] in g["seats"][1]["z"]["hand"]:
+            M.ot_move(g, 1, y, "hand", "gy")
+        M.ot_um_tun(g, 1, y, b_)
+        M.ot_ev_flush(g)
+        return r_
+    MORD491 = ("Mordspruch", "Instant", "Destroy target creature.")
+    # Umlenken
+    g, s, h, y, tc, d, r = lage491("Bolt Bend", "{3}{R}", *MORD491, ziel="d")
+    a_ = antw491(g, y)
+    ck(a_ and len(a_[1]["pay"]) == 1 and tc["ziele"][0]["id"] == r["id"], "Bolt Bend: billiger mit großer Kreatur, Ziel ist jetzt der Riese", lg491(g))
+    g, s, h, y, tc, d, r = lage491("Bolt Bend", "{3}{R}", *MORD491, ziel="r")
+    ck(antw491(g, y) is None, "Bolt Bend: zielt der Zauber nicht auf den Computer, bleibt die Karte auf der Hand")
+    g, s, h, y, tc, d, r = lage491("Imp's Mischief", "{1}{B}", "Blitz", "Instant", "Blitz deals 7 damage to any target.", ziel="p1")
+    ck(antw491(g, y) and tc["ziele"][0]["id"] == "p0" and s["life"] == 25, "Imp's Mischief: Schaden trifft den Gegner, 5 Leben verloren", (tc["ziele"], s["life"]))
+    g, s, h, y, tc, d, r = lage491("Redirect Lightning", "{R}", *MORD491, ziel="d")
+    a_ = antw491(g, y)
+    ck(a_ and len(a_[1]["pay"]) == 3 and s["life"] == 30, "Redirect Lightning mit Mana statt Leben", a_)
+    g, s, h, y, tc, d, r = lage491("Misdirection", "{3}{U}{U}", *MORD491, ziel="d", inseln=0)
+    blau_ = kr491(g, 1, "Blaues", "1/1", "{U}", zone="hand")
+    a_ = antw491(g, y)
+    ck(a_ and a_[1]["zus"]["free"] and im491(s, blau_, "ex") and tc["ziele"][0]["id"] == r["id"], "Misdirection: blaue Karte statt Mana", lg491(g))
+    g, s, h, y, tc, d, r = lage491("Bolt Bend", "{3}{R}", "Neinspruch", "Instant", "Counter target spell.")
+    eig_ = kr491(g, 1, "Titan", "7/7", "{5}{G}{G}", zone="hand")
+    s["z"]["hand"].remove(eig_["id"])
+    s["z"].setdefault("st", []).append(eig_["id"])
+    g["stack"].insert(0, eig_["id"])
+    tc["ziele"] = [{"id": eig_["id"], "n": "Titan", "z": "st"}]
+    ck(antw491(g, y) and tc["ziele"][0]["id"] == y["id"] and M.ot_ziel_weg(g, tc, 0), "Gegenzauber zielt auf den Umlenkzauber und verpufft (608.2b)", tc["ziele"])
+    # Zurückschicken und Exil
+    GROSS491 = ("Titanin", "Creature — Giant", "Trample")
+    g, s, h, y, tc, d, r = lage491("Reprieve", "{1}{W}", *GROSS491, pt="9/9")
+    kr491(g, 1, "Lib", "1/1", "{G}", zone="lib")
+    ck(antw491(g, y) and im491(h, tc, "hand") and not g["stack"] and len(s["z"]["hand"]) == 1, "Reprieve: Zauber auf die Hand, eine Karte ziehen", lg491(g))
+    g, s, h, y, tc, d, r = lage491("Reprieve", "{1}{W}", "Kleinkram", "Sorcery", "Draw a card.", mbei="{1}{U}")
+    ck(antw491(g, y) is None, "Reprieve nicht auf kleine Zauber")
+    g, s, h, y, tc, d, r = lage491("Mindbreak Trap", "{2}{U}{U}", *GROSS491, pt="9/9", inseln=0)
+    ck(antw491(g, y) is None, "Mindbreak Trap ohne Mana und ohne drei Zauber nicht")
+    h["cast_t"] = {"n": 3, "tn": g["tn"]}
+    ck(antw491(g, y) and im491(h, tc, "ex") and not g["stack"], "Mindbreak Trap nach drei Zaubern umsonst, Zauber im Exil", lg491(g))
+    # Übernehmen
+    g, s, h, y, tc, d, r = lage491("Commandeer", "{5}{U}{U}", "Großes Ding", "Artifact", "{T}: Add {C}{C}.")
+    ck(antw491(g, y) and im491(s, tc) and tc["o"] == 1, "Commandeer: Artefakt kommt beim Computer ins Spiel", lg491(g))
+    g, s, h, y, tc, d, r = lage491("Commandeer", "{5}{U}{U}", *GROSS491, pt="9/9")
+    ck(antw491(g, y) is None, "Commandeer nicht auf Kreaturen")
+    # Schutz und Kampf
+    g, s, h, y = tisch491("Flare of Fortitude", "Instant", "{2}{W}{W}")
+    d = kr491(g, 1, "Großdrache", "6/6", "{5}{R}")
+    wirk491(g, y)
+    M.ot_lose(s, 5)
+    ck(M.ot_bot_has(g, d, "Indestructible") and M.ot_bot_has(g, d, "Hexproof") and s["life"] == 30, "Flare of Fortitude schützt Karten und Leben")
+    ck(M.OT_SCHUTZ_RX.fullmatch(M.ot_regen_text("Target permanent gains hexproof and indestructible until end of turn. If it's an artifact creature, it gets +2/+2 until end of turn.")), "Blacksmith's Skill wird als Schutz erkannt")
+
+    def angriff491(karte, m_, n_=3, leben=12):
+        g, s, h, y = tisch491(karte, "Instant", m_)
+        s["z"]["hand"].clear()
+        y = mk_(g, 1, karte, "Instant", m_, TXT491[karte], "hand")
+        g["active"], g["phase"], s["life"] = 0, "combat", leben
+        for w_ in ("Plains", "Forest"):
+            for _ in range(4):
+                mk_(g, 1, w_, "Basic Land — " + w_, "", "", "bf")["etb"] = -5
+        rs = [kr491(g, 0, f"Riese{i_}", "5/5", "{4}{R}") for i_ in range(n_)]
+        pq491_ = {"id": "k", "kind": "attack", "from": 0, "to": 1, "state": "open", "atk": [{"id": x["id"], "n": x["n"], "p": 5, "cmd": False} for x in rs]}
+        g["prompts"] = [pq491_]
+        return g, s, h, y, rs, M.ot_bot_attack_react(g, 1, pq491_)
+    g, s, h, y, rs, r_ = angriff491("Constant Mists", "{1}{G}")
+    ck(r_ and r_[1]["id"] == y["id"] and y.get("rkauf") and sum(1 for x in M.ot_tfk(g, 1) if M.ot_tfland(x)) == 7, "Constant Mists mit Buyback: ein Land geopfert", r_)
+    wirk491(g, y)
+    ck(im491(s, y, "hand") and s["fog"]["all"], "Constant Mists kommt zurück auf die Hand")
+    g, s, h, y, rs, r_ = angriff491("Galadhrim Ambush", "{3}{G}")
+    wirk491(g, y)
+    ck(r_ and mass491(g, 1, "Elf Warrior") == 3 and s["fog"]["all"], "Galadhrim Ambush: drei Elfen, kein Kampfschaden", lg491(g))
+    g, s, h, y, rs, r_ = angriff491("Settle the Wreckage", "{2}{W}{W}")
+    wirk491(g, y)
+    ck(r_ and set(s["bot_wipe"]["pre"]) == {x["id"] for x in rs} and s["bot_wipe"]["act"] == "exile" and "Standardland" in lg491(g), "Settle the Wreckage: alle Angreifer ins Exil", s.get("bot_wipe"))
+    g, s, h, y, rs, r_ = angriff491("Settle the Wreckage", "{2}{W}{W}", 1, 30)
+    ck(not r_, "Settle the Wreckage nicht gegen einen kleinen Angriff", r_)
+
+    def echt491(g, y, f_):
+        """Antwort wählen und wirklich als Aktion am Tisch wirken -> Ergebnis des Tisches."""
+        r_ = f_(g, 1, g["prompts"][0])
+        if not r_ or r_[1]["id"] != y["id"]:
+            return "keine Antwort"
+        return M.ot_act(next(k for k, v in M.OT.items() if v is g), g["seats"][1]["client"], r_[0], r_[1], g["seats"][1]["uid"], None)
+    for n_, m_, k_ in (("Commandeer", "{5}{U}{U}", 2), ("Misdirection", "{3}{U}{U}", 1)):
+        g, s, h, y, tc, d, r = lage491(n_, m_, *(("Großes Ding", "Artifact", "{T}: Add {C}{C}.") if k_ == 2 else MORD491), ziel=None if k_ == 2 else "d", inseln=0)
+        for i_ in range(2):
+            mk_(g, 1, f"Blaue Karte {i_}", "Sorcery", "{4}{U}", "Draw two cards.", "hand")
+        e_ = echt491(g, y, M.ot_bot_um)
+        ck(e_ != "keine Antwort" and not (e_ or {}).get("error") and not im491(s, y, "hand") and len(s["z"]["ex"]) >= k_, f"{n_} mit blauen Karten: der Tisch nimmt den Zauber an", (e_ if isinstance(e_, str) else (e_ or {}).get("error"), lg491(g)))
+    g, s, h, y, tc, d, r = lage491("Mindbreak Trap", "{2}{U}{U}", *GROSS491, pt="9/9", inseln=0)
+    h["cast_t"] = {"n": 3, "tn": g["tn"]}
+    e_ = echt491(g, y, M.ot_bot_um)
+    ck(e_ != "keine Antwort" and not (e_ or {}).get("error") and not im491(s, y, "hand"), "Mindbreak Trap umsonst: der Tisch nimmt den Zauber an", e_ if isinstance(e_, str) else (e_ or {}).get("error"))
+    TXT491["Flare of Duplication"] = "You may sacrifice a nontoken red creature rather than pay this spell's mana cost.\nCopy target instant or sorcery spell. You may choose new targets for the copy."
+    g, s, h, y, tc, d, r = lage491("Flare of Duplication", "{1}{R}{R}", "Kartenflut", "Sorcery", "Draw five cards.", inseln=0, mbei="{5}{U}{U}")
+    o_ = kr491(g, 1, "Goblin", "1/1", "{R}")
+    e_ = echt491(g, y, lambda g_, j_, p_: M.ot_bot_kopier(g_, j_, tc))
+    ck(e_ != "keine Antwort" and not (e_ or {}).get("error") and not im491(s, y, "hand") and im491(s, o_, "gy"), "Flare of Duplication mit geopferter Kreatur: der Tisch nimmt den Zauber an", (e_ if isinstance(e_, str) else (e_ or {}).get("error"), lg491(g)))
+
+
 # ---- Version 490: Kopierzauber
 with M.OT_LOCK:
     def tisch490(name_, typ_="Sorcery", kost_="{1}"):

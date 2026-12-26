@@ -1442,6 +1442,8 @@ def check_bot_dead(v):
         c = allc.get(cid)
         if any(f"{n} erhält Indestructible bis Zugende".lower() in l[2].lower() or f"{n} – Indestructible bis Zugende" in l[2] for l in v["log"][-250:]):
             continue  # im Kampf unzerstörbar gemacht (Regel 702.12b)
+        if any(re.search(r" wählt (\w+) – \d+ Kreature?n? .*unzerstörbar bis Zugende", l[2]) and re.search(r" wählt (\w+) – ", l[2]).group(1) in n for l in v["log"][-250:]):
+            continue  # And They Shall Know No Fear (Version 491)
         if c and (kw(c, "Indestructible") or lord_kw(c, "Indestructible", allc.values())):
             continue  # Regel 702.12b (Captain Marvel, Apex Avenger)
         if c and c["zone"] == "bf" and (c["seat"], n) not in moved and n not in shd:
