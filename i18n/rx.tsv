@@ -1,3 +1,49 @@
+^(.+?): jetzt (.+?)/(.+?) bis zum nächsten eigenen Zug\.$	$1: now $2/$3 until your next turn.
+^(.+?): jetzt 4/2 bis Zugende\.$	$1: now 4/2 until end of turn.
+^(.+?): (.+?) sucht Futter – (.+?) ins Exil \(Regel 701\.61\)\.$	$1: $2 forages – $3 exiled (rule 701.61).
+^(.+?): (.+?) Artefakte von (.+?) erhalten je eine Rostmarke\.$	$1: $2 artifacts of $3 each get a rust counter.
+^(.+?): (.+?) Artefakt von (.+?) erhält je eine Rostmarke\.$	$1: $2 artifact of $3 gets a rust counter.
+^(.+?): (.+?) zerfällt zu Rost\.$	$1: $2 crumbles to rust.
+^(.+?): (.+?) erzeugt angreifend 1 × Token (.+?)\.$	$1: $2 creates an attacking 1 × $3 token.
+^(.+?): (.+?) verliert Fliegen bis Zugende\.$	$1: $2 loses flying until end of turn.
+^(.+?): (.+?)walk bis Zugende\.$	$1: $2walk until end of turn.
+^(.+?): Battle cry bis Zugende\.$	$1: battle cry until end of turn.
+^(.+?): (.+?) erhält Melee bis Zugende\.$	$1: $2 gains melee until end of turn.
+^(.+?): (.+?) ist jetzt eine 5/5-Artefaktkreatur mit Flying\.$	$1: $2 is now a 5/5 artifact creature with flying.
+^(.+?): (.+?) \+1/\+1-Marken\.$	$1: $2 +1/+1 counters.
+^(.+?): (.+?) sieht die Handkarten von (.+?) an\.$	$1: $2 looks at $3's hand.
+^(.+?): (.+?) wird mit einer Erweckungsmarke zu 8/8-Elementaren\.$	$1: $2 becomes an 8/8 Elemental with an awakening counter.
+^(.+?): (.+?) werden mit einer Erweckungsmarke zu 8/8-Elementaren\.$	$1: $2 become 8/8 Elementals with an awakening counter.
+^(.+?) kann in diesem Zug nicht geblockt werden\.$	$1 can't be blocked this turn.
+^(.+?): geht ins Exil, dazu (.+?) Kreaturen und Planeswalker mit Manawert (.+?) oder weniger \(Spielfeld und Friedhöfe\)\.$	$1: is exiled along with $2 creatures and planeswalkers with mana value $3 or less (battlefield and graveyards).
+^(.+?) zerstört (.+?)\.$	$1 destroys $2.
+^(.+?): (.+?) hat bis Zugende Grundstärke 2\.$	$1: $2 has base power 2 until end of turn.
+^(.+?): (.+?) geht aus dem Exil unter die Bibliothek von (.+?)\.$	$1: $2 goes from exile to the bottom of $3's library.
+^(.+?): (.+?) kehrt getappt aufs Spielfeld zurück\.$	$1: $2 returns to the battlefield tapped.
+^(.+?): (.+?) bekommt -3/-0 bis zum nächsten Zug von (.+?)\.$	$1: $2 gets -3/-0 until $3's next turn.
+^(.+?): (.+?) steht bei (.+?)\.$	$1: $2 is at $3.
+^(.+?): (.+?) erzeugt 1 × Token Giant Teddy Bear 5/5, alle Marken zurück auf 0\.$	$1: $2 creates 1 × Giant Teddy Bear 5/5 token, all counters reset to 0.
+^(.+?): zwei Stapel – (.+?) nimmt (.+?) auf die Hand, (.+?) in den Friedhof\.$	$1: two piles – $2 puts $3 into their hand, $4 into the graveyard.
+^(.+?): zwei Stapel – (.+?) nimmt (.+?) Karten auf die Hand, (.+?) bleibt im Exil\.$	$1: two piles – $2 takes $3 cards, $4 stays in exile.
+^(.+?): zwei Stapel – (.+?) nimmt (.+?) Karte auf die Hand, (.+?) bleiben im Exil\.$	$1: two piles – $2 takes $3 card, $4 stay in exile.
+^(.+?): (.+?) nennt (.+?); (.+?) zeigt die Handkarten – Treffer\.$	$1: $2 names $3; $4 reveals their hand – hit.
+^(.+?): (.+?) nennt (.+?); (.+?) zeigt die Handkarten – kein Treffer\.$	$1: $2 names $3; $4 reveals their hand – no hit.
+^(.+?): (.+?) exiliert (.+?) aus dem Friedhof\.$	$1: $2 exiles $3 from the graveyard.
+^(.+?): (.+?) sieht die oberste Karte von (.+?) an und legt sie unter die Bibliothek\.$	$1: $2 looks at $3's top card and puts it on the bottom.
+^(.+?): (.+?) sieht die oberste Karte von (.+?) an\.$	$1: $2 looks at $3's top card.
+^(.+?): (.+?) deckt (.+?) Karten auf, zuletzt (.+?)\.$	$1: $2 reveals $3 cards, the last one being $4.
+^(.+?): (.+?) bezahlt (.+?) für (.+?) Lohnmarken\.$	$1: $2 pays $3 for $4 wage counters.
+^(.+?): (.+?) bezahlt (.+?) für (.+?) Lohnmarke\.$	$1: $2 pays $3 for $4 wage counter.
+^(.+?): (.+?) erhält eine Kopie von (.+?) als 1/1-Fisch\.$	$1: $2 gets a copy of $3 as a 1/1 Fish.
+^(.+?): (.+?) kommt mit einer Endgültigkeitsmarke ins Spiel\.$	$1: $2 enters with a finality counter.
+^(.+?) exilieren$	exile $1
+^(.+?) opfern$	sacrifice $1
+^Nichts exilieren \(die Gegenseite zieht\)$	Exile nothing (the other side draws)
+^Nichts opfern \(sie verwandelt sich\)$	Sacrifice nothing (it transforms)
+^Nichts opfern \(nicht blockbar\)$	Sacrifice nothing (can't be blocked)
+^Vier Karten ziehen$	Draw four cards
+^(.+?): (.+?) Kreaturen mit Verteidiger erhalten Exalted bis Zugende\.$	$1: $2 creatures with defender gain exalted until end of turn.
+^(.+?): (.+?) Kreatur mit Verteidiger erhält Exalted bis Zugende\.$	$1: $2 creature with defender gains exalted until end of turn.
 ^(.+?): (.+?) bekommt \+(.+?)/\+(.+?) und (.+?) bis Zugende\.$	$1: $2 gets +$3/+$4 and $5 until end of turn.
 ^(.+?): (.+?) bekommt \+(.+?)/\+(.+?) bis Zugende\.$	$1: $2 gets +$3/+$4 until end of turn.
 ^(.+?): (.+?) bekommt eine Lebensverknüpfungsmarke\.$	$1: $2 gets a lifelink counter.

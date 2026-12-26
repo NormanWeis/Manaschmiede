@@ -640,6 +640,430 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 471: weitere Auslöser
+with M.OT_LOCK:
+    def tisch471(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus471(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk471(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus471(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+
+    def kr471(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt471 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg471 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg471 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def au471(name_, typ_="Creature — Human", pt="3/3", text_=""):
+        g, s, h, y = tisch471("Leer")
+        M.ot_move(g, 1, y, "hand", "ex")
+        s["z"]["ex"][:] = []
+        for q_ in (s, h):
+            q_["z"]["lib"][:] = []
+        return g, s, h, kr471(g, 1, name_, pt, "{3}", typ_, "bf", text_)
+
+    EFF471 = [["Rammas Echor, Ancient Shield", "creatures you control with defender gain exalted until end of turn."],
+              ["Timothar, Baron of Bats", "you may pay {1} and exile it. If you do, create a 1/1 black Bat creature token with flying. It gains \"When this token deals combat damage to a player, sacrifice it and return the exiled card to the battlefield tapped.\""],
+              ["Liege of the Tangle", "you may choose any number of target lands you control and put an awakening counter on each of them. Each of those lands is an 8/8 green Elemental creature for as long as it has an awakening counter on it. They're still lands."],
+              ["Chaos Shrine's Black Crystal", "exile it."],
+              ["Corpseberry Cultivator", "you may forage."],
+              ["Veilstone Amulet", "creatures you control can't be the targets of spells or abilities your opponents control this turn."],
+              ["Gravity Well", "it loses flying until end of turn."],
+              ["Sphinx of Clear Skies", "reveal the top X cards of your library, where X is the number of basic land types among lands you control. An opponent separates those cards into two piles. Put one pile into your hand and the other into your graveyard."],
+              ["The Celestial Toymaker", "look at the top three cards of your library. Exile any number of them in a face-down pile and the rest in a face-up pile. Defending player chooses one of those piles. Put that pile into your hand."],
+              ["Iron Man, Futurist Paragon", "target artifact or creature becomes an artifact creature with base power and toughness 5/5 and gains flying."],
+              ["Kitsune, Dragon's Daughter", "you may exchange control of two other target creatures controlled by different players."],
+              ["Reckless Pyrosurfer", "this creature gains battle cry until end of turn."],
+              ["Gravestorm", "target opponent may exile a card from their graveyard. If that player doesn't, you may draw a card."],
+              ["Isperia the Inscrutable", "choose a card name. That player reveals their hand. If a card with the chosen name is revealed this way, search your library for a creature card with flying, reveal it, put it into your hand, then shuffle."],
+              ["Alien Invasion", "create a 1/1 red Alien creature token with haste and \"This token attacks each combat if able.\" Put a +1/+1 counter on it for each invasion counter on this enchantment, then put an invasion counter on this enchantment."],
+              ["Conjured Currency", "you may exchange control of this enchantment and target permanent you neither own nor control."],
+              ["Bishop of Binding", "target Vampire gets +X/+X until end of turn, where X is the power of the exiled card."],
+              ["Kuroki, Thief of Talents", "target opponent may draw four cards. If they do, look at that player's hand and you may cast a spell from their hand without paying its mana cost. If they don't, put two +1/+1 counters on Kuroki."],
+              ["Sphere of Annihilation", "exile this artifact, all creatures and planeswalkers with mana value less than or equal to the number of void counters on it, and all creature and planeswalker cards in graveyards with mana value less than or equal to the number of void counters on it."],
+              ["Innocent Traveler", "any opponent may sacrifice a creature of their choice. If no one does, transform this creature."],
+              ["Exuberant Wolfbear", "you may have the base power and toughness of target Human you control become equal to this creature's power and toughness until end of turn."],
+              ["Unruly Krasis", "you may have the base power and toughness of another target creature you control become X/X until end of turn, where X is this creature's power."],
+              ["Mirkwood Meditator", "you may have this creature's base power and toughness become 4/2 until end of turn."],
+              ["Symmetry Sage", "target creature you control has base power 2 until end of turn."],
+              ["Salinae, the Ocean Mother", "copy it, except the copy is a 1/1 Fish creature in addition to its other types."],
+              ["Time Reaper", "put target face-up card they own in exile on the bottom of their library. If you do, you gain 3 life."],
+              ["Shimmerwing Chimera", "return up to one other target enchantment you control to its owner's hand."],
+              ["Fang of the Pack", "another target creature you control gains melee until end of turn."],
+              ["Amplifire", "reveal cards from the top of your library until you reveal a creature card. Until your next turn, this creature's base power becomes twice that card's power and its base toughness becomes twice that card's toughness. Put the revealed cards on the bottom of your library in a random order."],
+              ["Halfdane", "Halfdane's base power and toughness become equal to the power and toughness of target creature other than Halfdane until the end of your next upkeep."],
+              ["Precognition", "you may look at the top card of target opponent's library. If you do, you may put that card on the bottom of that player's library."],
+              ["Ogre Marauder", "it gains \"this creature can't be blocked\" until end of turn unless defending player sacrifices a creature of their choice."],
+              ["Evidence Examiner", "you may collect evidence 4."],
+              ["Demonic Hordes", "unless you pay {B}{B}{B}, tap this creature and sacrifice a land of an opponent's choice."],
+              ["Gemini Engine", "create a colorless Construct artifact creature token named Twin that's attacking. Its power is equal to this creature's power and its toughness is equal to this creature's toughness. Sacrifice the token at end of combat."],
+              ["Rohgahh of Kher Keep", "you may pay {R}{R}{R}. If you don't, tap Rohgahh and all creatures named Kobolds of Kher Keep, then an opponent gains control of them."],
+              ["Rogue Skycaptain", "put a wage counter on this creature. You may pay {2} for each wage counter on it. If you don't, remove all wage counters from this creature and an opponent gains control of it."],
+              ["Gabriel Angelfire", "choose flying, first strike, trample, or rampage 3. Gabriel Angelfire gains that ability until your next upkeep."],
+              ["Wasp, Shrinking Savior", "up to one other target creature gets -3/-0 until your next turn. Then draw a card for each creature with power less than 0 on the battlefield."],
+              ["Grim Javelineer", "target attacking creature gets +1/+0 until end of turn. When that creature dies this turn, surveil 1."],
+              ["Pure Reflection", "destroy all Reflections. Then that player creates an X/X white Reflection creature token, where X is the mana value of that spell."],
+              ["Corrosion", "put a rust counter on each artifact target opponent controls. Then destroy each artifact with mana value less than or equal to the number of rust counters on it. Artifacts destroyed this way can't be regenerated."],
+              ["Icy Prison", "sacrifice this enchantment unless any player pays {3}."],
+              ["Erhnam Djinn", "target non-Wall creature an opponent controls gains forestwalk until your next upkeep."],
+              ["Tattermunge Duo", "this creature gains forestwalk until end of turn."],
+              ["Illusionary Presence", "choose a land type. This creature gains landwalk of the chosen type until end of turn."],
+              ["Kookus", "if you don't control a creature named Keeper of Kookus, this creature deals 3 damage to you and attacks this turn if able."],
+              ["Water Gun Balloon Game", "move that player's pop! counter up one."],
+              ["Street Sweeper", "destroy all Auras attached to target land."],
+              ["Kinscaer Harpoonist", "you may have target creature lose flying until end of turn."],
+              ["Erithizon", "put a +1/+1 counter on target creature of defending player's choice."],
+              ["How Is This a Par Three?!", "you may have target player mill X cards, where X is the number of words in that spell's name."],
+              ["Chaos Shrine's Black Crystal", "you may put a creature card exiled with Chaos Shrine's Black Crystal onto the battlefield under your control with a finality counter on it."],
+              ["The Celestial Toymaker", "each opponent loses 2 life for each spell or ability that caused one or more players to guess or to group cards or permanents into a pile this turn."]]
+    def los471(g, c, nr_=0, **ctx):
+        """Den echten Wirkungstext der Karte ausführen wie beim echten Auslöser."""
+        eff_ = [e_ for n_, e_ in EFF471 if n_ == c["n"]][nr_]
+        t_ = M.ot_ev_text(g, 1, c, eff_, dict(ctx))
+        ck(bool(t_) and ("ausl az" in t_.lower() or c["n"] == "Veilstone Amulet"), c["n"] + ": Baustein gebunden", t_)
+        M.ot_tfe(g, 1, c, t_, **ctx)
+        M.ot_ev_flush(g)
+        ck("selbst" not in lg471(g), c["n"] + ": nichts bleibt offen", lg471(g))
+    n471 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+
+    def angriff471(g, c):
+        pr471 = {"kind": "attack", "from": 1, "to": 0, "state": "open", "atk": [{"id": c["id"], "n": c["n"], "p": 3, "cmd": False}], "total": 3, "id": 9471}
+        g["prompts"].append(pr471)
+        c["atkd"] = g["tn"]
+        return {"atkp": pr471, "defp": 0, "player": 0}
+
+    def zug471(g):
+        """Zugwechsel nur für die Merker bis zum nächsten Zug."""
+        g["tn"] += 1
+        g["active"] = 1 - g["active"]
+        for y_ in g["cards"].values():
+            y_.pop("eot", None)
+        M.ot_bisnaechster(g)
+        M.ot_vw_muss(g)
+        M.ot_vw_landende(g)
+
+    ck(len(EFF471) == 54, "471: 54 Wirkungen", len(EFF471))
+    pt471 = lambda g, x: M.ot_bot_pt(g, x)
+    za471 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    land471 = lambda g, k, n_, wie_=1, t_="Basic Land — ": [kr471(g, k, n_, "", "", t_ + n_) for i_ in range(wie_)]
+
+    g, s, h, c = au471("Rammas Echor, Ancient Shield", "Legendary Artifact", "")
+    W_ = [kr471(g, 1, f"Mauer{i_}", "0/3", text="Defender") for i_ in range(2)]
+    los471(g, c)
+    ck("+2/+2" in str(g["evtmp"][-1]) + str(g["botx"].get(g["evtmp"][-1]["c"]["n"])), "Rammas Echor: zweimal Exalted", lg471(g))
+
+    g, s, h, c = au471("Timothar, Baron of Bats")
+    land471(g, 1, "Swamp", 1)
+    v_ = kr471(g, 1, "Vampir", "4/4", "{3}{B}", "Creature — Vampire", "gy")
+    los471(g, c, it=v_)
+    ck(v_["id"] in s["z"]["ex"] and za471(g, 1, "Timothar Bat") == 1, "Timothar: Fledermaus für den Vampir", lg471(g))
+    bat471 = next(g["cards"][x] for x in s["z"]["bf"] if g["cards"][x]["n"].startswith("Timothar Bat"))
+    t_ = M.ot_ev_text(g, 1, bat471, "sacrifice it and return the exiled card to the battlefield tapped.", {"defp": 0, "player": 0})
+    M.ot_tfe(g, 1, bat471, t_, defp=0, player=0)
+    ck(v_["id"] in s["z"]["bf"] and v_["tap"] and za471(g, 1, "Timothar Bat") == 0, "Timothar: Vampir kehrt zurück", (t_, lg471(g)))
+
+    g, s, h, c = au471("Liege of the Tangle", pt="8/8")
+    laend471 = land471(g, 1, "Forest", 6)
+    los471(g, c, defp=0, player=0)
+    ck(sum("Creature" in x["t"] and pt471(g, x) == (8, 8) for x in laend471) == 2 and all("Land" in x["t"] for x in laend471), "Liege: zwei Länder 8/8", ([x["t"] for x in laend471], lg471(g)))
+
+    g, s, h, c = au471("Chaos Shrine's Black Crystal", "Legendary Artifact", "")
+    v_ = kr471(g, 1, "Riese", "6/6", "{5}{G}", zone="gy")
+    los471(g, c, it=v_)
+    ck(v_["id"] in s["z"]["ex"] and [x["id"] for x in M.ot_ev_exvon(g, c)] == [v_["id"]], "Black Crystal: ins Exil", lg471(g))
+    los471(g, c, 1)
+    ck(v_["id"] in s["z"]["bf"], "Black Crystal: kehrt zurück", lg471(g))
+
+    g, s, h, c = au471("Corpseberry Cultivator")
+    los471(g, c)
+    ck(not c.get("cnt"), "Corpseberry: ohne Futter nichts")
+    for i_ in range(3):
+        kr471(g, 1, f"Tot{i_}", "1/1", zone="gy")
+    los471(g, c)
+    ck(c.get("cnt") == 1 and len(s["z"]["ex"]) == 3, "Corpseberry: drei Karten, eine Marke", lg471(g))
+
+    g, s, h, c = au471("Veilstone Amulet", "Artifact", "")
+    a_ = kr471(g, 1, "Baer", "2/2")
+    los471(g, c)
+    ck(M.ot_bot_has(g, a_, "Hexproof"), "Veilstone Amulet: fluchsicher")
+
+    g, s, h, c = au471("Gravity Well", "Enchantment", "")
+    a_ = kr471(g, 0, "Vogel", "2/2", text="Flying")
+    los471(g, c, it=a_)
+    ck(not M.ot_bot_has(g, a_, "Flying"), "Gravity Well: verliert Fliegen", lg471(g))
+    g, s, h, c = au471("Kinscaer Harpoonist")
+    a_ = kr471(g, 0, "Vogel", "2/2", text="Flying")
+    los471(g, c)
+    ck(not M.ot_bot_has(g, a_, "Flying"), "Harpoonist: verliert Fliegen", lg471(g))
+
+    g, s, h, c = au471("Sphinx of Clear Skies")
+    for t_ in ("Plains", "Island", "Swamp"):
+        land471(g, 1, t_)
+    X_ = [kr471(g, 1, f"Lib{i_}", f"{i_}/{i_}", "{%d}{G}" % i_, zone="lib") for i_ in (1, 2, 7)]
+    los471(g, c, defp=0, player=0)
+    ck(X_[2]["id"] in s["z"]["hand"] and len(s["z"]["hand"]) + len(s["z"]["gy"]) == 3 and s["z"]["gy"], "Sphinx: besserer Stapel auf die Hand", lg471(g))
+    g, s, h, c = au471("The Celestial Toymaker")
+    X_ = [kr471(g, 1, f"Lib{i_}", f"{i_}/{i_}", "{%d}{G}" % i_, zone="lib") for i_ in (1, 2, 7)]
+    los471(g, c, defp=0, player=0)
+    ck(len(s["z"]["ex"]) + len(s["z"]["hand"]) == 3 and s["z"]["hand"], "Toymaker: Verteidiger überlässt den schwächeren Stapel", lg471(g))
+    los471(g, c, 1)
+    ck(h["life"] == 28, "Toymaker: 2 Leben im Endsegment", h["life"])
+
+    g, s, h, c = au471("Iron Man, Futurist Paragon", pt="5/5")
+    a_ = kr471(g, 1, "Maus", "1/1", t="Legendary Creature — Mouse")
+    los471(g, c)
+    ck(pt471(g, a_) == (5, 5) and M.ot_bot_has(g, a_, "Flying") and a_["t"] == "Legendary Artifact Creature — Mouse", "Iron Man: 5/5 mit Flugfähigkeit", (pt471(g, a_), a_["t"]))
+
+    g, s, h, c = au471("Kitsune, Dragon's Daughter")
+    a_, b_ = kr471(g, 1, "Maus", "1/1", "{G}"), kr471(g, 0, "Riese", "7/7", "{5}{G}{G}")
+    los471(g, c)
+    ck(b_["id"] in s["z"]["bf"] and a_["id"] in h["z"]["bf"], "Kitsune tauscht", lg471(g))
+    los471(g, c)
+    ck(b_["id"] in s["z"]["bf"], "Kitsune: kein schlechter Tausch zurück")
+
+    g, s, h, c = au471("Reckless Pyrosurfer")
+    los471(g, c)
+    los471(g, c)
+    ck("+2/+0" in str(g["botx"].get(g["evtmp"][-1]["c"]["n"])) and len(g["evtmp"]) == 1, "Pyrosurfer: zweimal Schlachtruf", g["evtmp"])
+
+    g, s, h, c = au471("Gravestorm", "Enchantment", "")
+    kr471(g, 1, "Lib", "1/1", zone="lib")
+    los471(g, c)
+    ck(len(s["z"]["hand"]) == 1, "Gravestorm: leerer Friedhof, Karte ziehen", lg471(g))
+    a_ = kr471(g, 0, "Tot", "2/2", zone="gy")
+    los471(g, c)
+    ck("azgrab" in str(g["prompts"]), "Gravestorm: Mensch wählt")
+    aus471(g, 1, c, "azgrab", a_["id"])
+    ck(a_["id"] in h["z"]["ex"], "Gravestorm: Karte exiliert")
+
+    g, s, h, c = au471("Isperia the Inscrutable")
+    land471(g, 0, "Swamp", 2)
+    kr471(g, 0, "Swamp", "", "", "Basic Land — Swamp", "hand")
+    a_ = kr471(g, 1, "Drache", "5/5", "{5}{R}", zone="lib", text="Flying")
+    los471(g, c, defp=0, player=0)
+    ck(a_["id"] in s["z"]["hand"], "Isperia: Treffer sucht den Flieger", lg471(g))
+
+    g, s, h, c = au471("Alien Invasion", "Enchantment", "")
+    los471(g, c)
+    los471(g, c)
+    ck(sorted(pt471(g, g["cards"][x]) for x in s["z"]["bf"] if g["cards"][x]["n"].startswith("Alien") and x != c["id"]) == [(1, 1), (2, 2)], "Alien Invasion wächst", lg471(g))
+
+    g, s, h, c = au471("Conjured Currency", "Enchantment", "")
+    b_ = kr471(g, 0, "Riese", "7/7", "{5}{G}{G}")
+    los471(g, c)
+    ck(b_["id"] in s["z"]["bf"] and c["id"] in h["z"]["bf"], "Conjured Currency tauscht", lg471(g))
+
+    g, s, h, c = au471("Bishop of Binding", "Creature — Vampire Cleric")
+    b_ = kr471(g, 0, "Riese", "4/4", "{3}{G}", zone="ex")
+    M.ot_ev_link(g, c, [b_["id"]], False)
+    los471(g, c)
+    ck(pt471(g, c) == (7, 7), "Bishop of Binding: +4/+4", (pt471(g, c), lg471(g)))
+
+    g, s, h, c = au471("Kuroki, Thief of Talents", pt="3/3")
+    los471(g, c)
+    ck("azkurokija" in str(g["prompts"]), "Kuroki: Mensch wählt")
+    aus471(g, 1, c, "azkurokinein", None)
+    ck(c["cnt"] == 2, "Kuroki: zwei Marken")
+    for i_ in range(5):
+        kr471(g, 0, f"HL{i_}", "2/2", zone="lib")
+    aus471(g, 1, c, "azkurokija", "0")
+    ck(len(h["z"]["lib"]) == 1 and len(h["z"]["hand"]) <= 4, "Kuroki: Gegner zieht vier", (len(h["z"]["lib"]), lg471(g)))
+
+    g, s, h, c = au471("Sphere of Annihilation", "Artifact", "")
+    c["nc"] = {"void": 3}
+    A_ = [kr471(g, 0, "Klein", "2/2", "{2}"), kr471(g, 0, "Gross", "5/5", "{4}"), kr471(g, 1, "Tot", "1/1", "{1}", zone="gy")]
+    los471(g, c)
+    ck(A_[0]["id"] in h["z"]["ex"] and A_[1]["id"] in h["z"]["bf"] and A_[2]["id"] in s["z"]["ex"] and c["id"] in s["z"]["ex"], "Sphere of Annihilation", lg471(g))
+
+    g, s, h, c = au471("Innocent Traveler")
+    a_ = kr471(g, 0, "Maus", "1/1")
+    los471(g, c)
+    ck("azopfert" in str(g["prompts"]), "Innocent Traveler: Mensch wählt")
+    aus471(g, 1, c, "azopfert", a_["id"])
+    ck(a_["id"] in h["z"]["gy"], "Innocent Traveler: geopfert")
+
+    for n_, typ_, soll_ in (("Exuberant Wolfbear", "Creature — Human", (4, 5)), ("Unruly Krasis", "Creature — Bear", (4, 4))):
+        g, s, h, c = au471(n_, "Creature — Bear", "4/5")
+        a_ = kr471(g, 1, "Kleiner", "1/1", t=typ_)
+        los471(g, c)
+        ck(pt471(g, a_) == soll_, n_ + ": Grundwerte", pt471(g, a_))
+    g, s, h, c = au471("Mirkwood Meditator", pt="2/3")
+    los471(g, c)
+    ck(pt471(g, c) == (4, 2), "Mirkwood Meditator 4/2", pt471(g, c))
+    g, s, h, c = au471("Symmetry Sage", pt="0/3")
+    los471(g, c)
+    ck(pt471(g, c) == (2, 3), "Symmetry Sage", pt471(g, c))
+
+    g, s, h, c = au471("Salinae, the Ocean Mother")
+    a_ = kr471(g, 1, "Riese", "7/7", zone="hand")
+    los471(g, c, zauber=a_, player=1)
+    ck(any("Fish" in g["cards"][x]["t"] for x in s["z"]["bf"]), "Salinae: Typ Fish")
+    ck([pt471(g, g["cards"][x]) for x in s["z"]["bf"] if g["cards"][x]["n"].startswith("Riese")] == [(1, 1)], "Salinae: 1/1-Fisch", [(g["cards"][x]["n"], g["cards"][x]["t"], pt471(g, g["cards"][x])) for x in s["z"]["bf"]])
+
+    g, s, h, c = au471("Time Reaper")
+    a_ = kr471(g, 0, "Exilkarte", "3/3", zone="ex")
+    los471(g, c, defp=0, player=0)
+    ck(h["z"]["lib"] and h["z"]["lib"][0] == a_["id"] and s["life"] == 33, "Time Reaper", lg471(g))
+
+    g, s, h, c = au471("Shimmerwing Chimera", "Enchantment Creature — Chimera")
+    a_ = kr471(g, 1, "Omen", "", "{1}{U}", "Enchantment", text="When this enchantment enters, draw a card.")
+    los471(g, c)
+    ck(a_["id"] in s["z"]["hand"], "Shimmerwing Chimera", lg471(g))
+
+    g, s, h, c = au471("Fang of the Pack")
+    a_ = kr471(g, 1, "Wolf", "4/4")
+    los471(g, c)
+    ck("Melee" in lg471(g) and g["evtmp"][-1]["c"]["id"] == a_["id"], "Fang of the Pack", lg471(g))
+
+    g, s, h, c = au471("Amplifire", pt="1/1")
+    kr471(g, 1, "Unten", "1/1", zone="lib"); kr471(g, 1, "Riese", "3/4", zone="lib"); land471(g, 1, "Forest")
+    los471(g, c)
+    ck(pt471(g, c) == (6, 8) and len(s["z"]["lib"]) == 2, "Amplifire 6/8", (pt471(g, c), lg471(g)))
+    zug471(g)
+    ck(pt471(g, c) == (6, 8), "Amplifire: auch im Gegnerzug", pt471(g, c))
+    zug471(g)
+    ck(pt471(g, c) == (1, 1), "Amplifire: endet im eigenen Zug", pt471(g, c))
+    g, s, h, c = au471("Halfdane", pt="0/0")
+    kr471(g, 0, "Riese", "7/6")
+    los471(g, c)
+    ck(pt471(g, c) == (7, 6), "Halfdane kopiert Werte", pt471(g, c))
+
+    g, s, h, c = au471("Precognition", "Enchantment", "")
+    kr471(g, 0, "Unten", "1/1", "{G}", zone="lib"); a_ = kr471(g, 0, "Riese", "7/7", "{5}{G}{G}", zone="lib")
+    los471(g, c)
+    ck(h["z"]["lib"][0] == a_["id"], "Precognition: starke Karte nach unten", lg471(g))
+
+    g, s, h, c = au471("Ogre Marauder")
+    los471(g, c, defp=0, player=0)
+    ck(M.ot_bot_has(g, c, "Unblockable"), "Ogre Marauder ohne Opfer nicht blockbar")
+    kr471(g, 0, "Maus", "1/1")
+    los471(g, c, defp=0, player=0)
+    ck("azfrei" in str(g["prompts"]), "Ogre Marauder: Mensch wählt")
+
+    g, s, h, c = au471("Evidence Examiner")
+    for i_ in range(6):
+        kr471(g, 1, f"Tot{i_}", "2/2", "{1}{G}", zone="gy")
+    los471(g, c)
+    ck(za471(g, 1, "Clue") == 1 and len(s["z"]["ex"]) == 2, "Evidence Examiner: Hinweis", lg471(g))
+
+    for n_, l_ in (("Demonic Hordes", "Swamp"), ("Rohgahh of Kher Keep", "Mountain")):
+        g, s, h, c = au471(n_)
+        laend471 = land471(g, 1, l_, 3)
+        los471(g, c)
+        ck(all(x["tap"] for x in laend471) and not c["tap"] and len(s["z"]["bf"]) == 4, n_ + " bezahlt", lg471(g))
+        los471(g, c)
+        ck(c["tap"] and (len(s["z"]["bf"]) == 3 if n_ == "Demonic Hordes" else c["id"] in h["z"]["bf"]), n_ + ": ohne Mana die Folge", lg471(g))
+
+    g, s, h, c = au471("Gemini Engine", "Artifact Creature — Construct", "3/4")
+    kampf471 = angriff471(g, c)
+    los471(g, c, **kampf471)
+    ck([pt471(g, g["cards"][x]) for x in s["z"]["bf"] if g["cards"][x]["n"] == "Twin"] == [(3, 4)] and len(kampf471["atkp"]["atk"]) == 2, "Gemini Engine: Zwilling greift mit an", lg471(g))
+    M.ot_vw_kampfende(g)
+    ck(za471(g, 1, "Twin") == 0, "Gemini Engine: am Kampfende geopfert", lg471(g))
+
+    g, s, h, c = au471("Rogue Skycaptain")
+    land471(g, 1, "Mountain", 2)
+    los471(g, c)
+    ck(c["id"] in s["z"]["bf"] and c["nc"]["wage"] == 1, "Skycaptain bezahlt", lg471(g))
+    los471(g, c)
+    ck(c["id"] in h["z"]["bf"] and not c["nc"].get("wage"), "Skycaptain wechselt die Seite", lg471(g))
+    g, s, h, c = au471("Gabriel Angelfire")
+    los471(g, c)
+    ck(M.ot_bot_has(g, c, "Flying"), "Gabriel fliegt")
+
+    g, s, h, c = au471("Wasp, Shrinking Savior")
+    a_ = kr471(g, 0, "Maus", "1/1")
+    kr471(g, 1, "Lib", "1/1", zone="lib")
+    los471(g, c)
+    ck(pt471(g, a_)[0] <= 0 and len(s["z"]["hand"]) == 1, "Wasp: -3/-0 und Karte", (pt471(g, a_), lg471(g)))
+    g, s, h, c = au471("Grim Javelineer")
+    c["atkd"] = g["tn"]
+    los471(g, c)
+    ck(pt471(g, c) == (4, 3), "Grim Javelineer +1/+0", pt471(g, c))
+
+    g, s, h, c = au471("Pure Reflection", "Enchantment", "")
+    a_ = kr471(g, 0, "Riese", "7/7", "{5}{G}{G}", zone="hand")
+    los471(g, c, zauber=a_, player=0)
+    los471(g, c, zauber=a_, player=0)
+    ck(za471(g, 0, "Reflection") == 1 and za471(g, 1, "Reflection") == 0, "Pure Reflection: genau eine", lg471(g))
+
+    g, s, h, c = au471("Corrosion", "Enchantment", "")
+    A_ = [kr471(g, 0, "Ring", "", "{1}", "Artifact"), kr471(g, 0, "Kessel", "", "{3}", "Artifact")]
+    los471(g, c)
+    ck(A_[0]["id"] in h["z"]["gy"] and A_[1]["nc"]["rust"] == 1, "Corrosion: Ring zerfällt", lg471(g))
+
+    g, s, h, c = au471("Icy Prison", "Enchantment", "")
+    land471(g, 1, "Island", 3)
+    los471(g, c)
+    ck(c["id"] in s["z"]["bf"], "Icy Prison bezahlt")
+    los471(g, c)
+    ck(c["id"] in s["z"]["gy"], "Icy Prison geopfert", lg471(g))
+
+    g, s, h, c = au471("Erhnam Djinn")
+    a_ = kr471(g, 0, "Maus", "1/1")
+    los471(g, c)
+    ck(M.ot_bot_has(g, a_, "Forestwalk"), "Erhnam Djinn", lg471(g))
+    g, s, h, c = au471("Tattermunge Duo")
+    los471(g, c)
+    ck(M.ot_bot_has(g, c, "Forestwalk"), "Tattermunge Duo", lg471(g))
+    g, s, h, c = au471("Illusionary Presence")
+    land471(g, 0, "Swamp", 2)
+    los471(g, c)
+    ck(M.ot_bot_has(g, c, "Swampwalk"), "Illusionary Presence", lg471(g))
+    g, s, h, c = au471("Kookus")
+    los471(g, c)
+    ck(s["life"] == 27, "Kookus: 3 Schaden", lg471(g))
+
+    g, s, h, c = au471("Water Gun Balloon Game", "Artifact", "")
+    for i_ in range(5):
+        los471(g, c, zauber=c, player=0)
+    ck(za471(g, 0, "Giant Teddy Bear") == 1 and not c["azpop"], "Water Gun: Teddybär nach fünf Zaubern", lg471(g))
+
+    g, s, h, c = au471("Street Sweeper", "Artifact Creature — Construct")
+    laend471 = land471(g, 0, "Forest")
+    a_ = kr471(g, 0, "Wild Growth", "", "{G}", "Enchantment — Aura")
+    a_["att"] = laend471[0]["id"]
+    los471(g, c)
+    ck(a_["id"] in h["z"]["gy"], "Street Sweeper", lg471(g))
+
+    g, s, h, c = au471("Erithizon")
+    a_ = kr471(g, 0, "Maus", "1/1")
+    los471(g, c, defp=0, player=0)
+    ck("azmarke" in str(g["prompts"]), "Erithizon: Mensch wählt")
+    aus471(g, 1, c, "azmarke", a_["id"])
+    ck(a_["cnt"] == 1, "Erithizon: Marke")
+
+    g, s, h, c = au471("How Is This a Par Three?!", "Enchantment", "")
+    for i_ in range(5):
+        kr471(g, 0, f"HL{i_}", "2/2", zone="lib")
+    los471(g, c, zauber={**c, "n": "Wrath of God"}, player=1)
+    ck(len(h["z"]["gy"]) == 3, "Par Three: drei Wörter, drei Karten", lg471(g))
+
+
 # ---- Version 470: Kampfzauber, Spielsteine, Nebel
 with M.OT_LOCK:
     def tisch470(name_, typ_="Sorcery", kost_="{1}"):
