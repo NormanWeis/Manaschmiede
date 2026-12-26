@@ -1,3 +1,6 @@
+^(.+?): Alle Spieler ziehen eine Karte\.$	$1: Each player draws a card.
+^(.+?): (.+?) sieht sich die oberste Karte der Bibliothek an\.$	$1: $2 looks at the top card of their library.
+^(.+?): (.+?) zeigt (.+?) von der Bibliothek vor\.$	$1: $2 reveals $3 from the top of their library.
 ^(.+?): (.+?) darf Hexereien bis zum nächsten eigenen Zug jederzeit wirken\.$	$1: $2 may cast sorceries at any time until their next turn.
 ^(.+?): Die Abstimmung beginnt\.$	$1: The vote begins.
 ^(.+?): (.+?) bringt (.+?) aus der Hand ins Spiel\.$	$1: $2 puts $3 from their hand onto the battlefield.

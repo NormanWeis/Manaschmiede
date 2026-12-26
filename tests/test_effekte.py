@@ -554,6 +554,97 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 429: Kinship, Parley, Opus, Landtyp beim Landfall, „unless …“
+def tisch429(name, typ, text, oben=None, mz="{2}{R}"):
+    code, g = setup(["Forest"])
+    s = g["seats"][1]
+    g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+    s["z"]["hand"] = []
+    for x in list(s["z"]["bf"]):
+        M.ot_move(g, 1, g["cards"][x], "bf", "ex")
+    c = mk_(g, 1, name, typ, mz, text, "bf", "2/2")
+    c["etb"] = -5
+    if oben:
+        y = mk_(g, 1, oben[0], oben[1], "{1}{G}", "", "lib", "2/2")
+        s["z"]["lib"].remove(y["id"])
+        s["z"]["lib"].insert(0, y["id"])
+    M.ot_ev_flush(g)
+    g["evq"] = []
+    return code, g, s, c
+
+
+def zug429(code, g, s, ph):
+    if ph == "upkeep":
+        g["phase"], g["_botrun"] = "upkeep", True
+        M.ot_ev_phase(g, "upkeep")
+        M.ot_act(code, s["client"], "botfx", {"kind": "upkeep"}, s["uid"], None)
+    else:
+        g["phase"] = ph
+        M.ot_ev_phase(g, ph)
+        M.ot_phase_triggers(g, 1, M.OT_ENDSTEP if ph == "end" else M.OT_BEGCOMBAT)
+    M.ot_ev_flush(g)
+
+
+KIN429 = "Kinship — At the beginning of your upkeep, you may look at the top card of your library. If it shares a creature type with this creature, you may reveal it. If you do, "
+for typ_, soll_ in (("Creature — Elf Scout", 3), ("Creature — Bear", 0), ("Sorcery", 0)):
+    with M.OT_LOCK:
+        code, g, s, c = tisch429("Sippe 429", "Creature — Elf Warrior", KIN429 + "you gain 3 life.", ("Oben 429", typ_))
+        l0 = s["life"]
+        zug429(code, g, s, "upkeep")
+    ck(s["life"] - l0 == soll_, "Kinship: oberste Karte " + typ_, s["life"] - l0)
+with M.OT_LOCK:
+    code, g, s, c = tisch429("Sippe 429b", "Creature — Elf Warrior", KIN429 + "put a +1/+1 counter on this creature.", ("Oben 429", "Creature — Elf Scout"))
+    zug429(code, g, s, "upkeep")
+ck(c["cnt"] == 1, "Kinship: Marke auf die eigene Kreatur (Winnower Patrol)", c["cnt"])
+
+with M.OT_LOCK:
+    code, g, s, c = tisch429("Parley 429", "Creature — Bear", "Parley — At the beginning of combat on your turn, each player reveals the top card of their library. For each nonland card revealed this way, you gain 2 life. Then each player draws a card.", ("Oben 429", "Creature — Elf Scout"))
+    y_ = mk_(g, 0, "Oben 429c", "Creature — Bear", "{1}", "", "lib", "1/1")
+    g["seats"][0]["z"]["lib"].remove(y_["id"])
+    g["seats"][0]["z"]["lib"].insert(0, y_["id"])
+    l0, h0 = s["life"], [len(x["z"]["hand"]) for x in g["seats"]]
+    zug429(code, g, s, "combat")
+h1 = [len(x["z"]["hand"]) for x in g["seats"]]
+ck(s["life"] - l0 == 4 and [b - a for a, b in zip(h0, h1)] == [1] * len(h0), "Parley: zwei Nichtländer zählen, alle ziehen eine Karte", [s["life"] - l0, h0, h1])
+
+for land_, soll_ in (("Basic Land — Mountain", 2), ("Basic Land — Forest", 1)):
+    with M.OT_LOCK:
+        code, g, s, c = tisch429("Hydra 429", "Creature — Hydra", "Landfall — Whenever a land you control enters, put a +1/+1 counter on this creature. If that land is a Mountain, put two +1/+1 counters on this creature instead.")
+        w_ = mk_(g, 1, "Land 429", land_, "", "", "hand")
+        M.ot_move(g, 1, w_, "hand", "bf")
+        M.ot_landfall(g, 1, w_)
+        M.ot_ev_flush(g)
+    ck(c["cnt"] == soll_, "Landfall mit Landtyp: " + land_, c["cnt"])
+
+with M.OT_LOCK:
+    code, g, s, c = tisch429("Omnath 429", "Creature — Elemental", "Landfall — Whenever a land you control enters, you gain 4 life if this is the first time this ability has resolved this turn. If it's the second time, you gain 1 life. If it's the third time, you gain 100 life.")
+    l0, st_ = s["life"], []
+    for _ in range(4):
+        w_ = mk_(g, 1, "Land 429", "Basic Land — Forest", "", "", "hand")
+        M.ot_move(g, 1, w_, "hand", "bf")
+        M.ot_landfall(g, 1, w_)
+        M.ot_ev_flush(g)
+        st_.append(s["life"] - l0)
+ck(st_ == [4, 5, 105, 105], "Landfall: erste, zweite und dritte Auflösung im Zug (Omnath)", st_)
+
+for kost_, n_, soll_ in (("{1}{R}", 2, 1), ("{4}{R}", 5, 3)):
+    with M.OT_LOCK:
+        code, g, s, c = tisch429("Opus 429", "Creature — Bard", "Opus — Whenever you cast an instant or sorcery spell, you gain 1 life. If five or more mana was spent to cast that spell, you gain 3 life instead.")
+        berge_ = [mk_(g, 1, "Mountain", "Basic Land — Mountain", "", "", "bf") for _ in range(n_)]
+        z_ = mk_(g, 1, "Spruch 429", "Sorcery", kost_, "", "hand")
+        g["_botrun"], l0 = True, s["life"]
+    M.ot_act(code, s["client"], "play", {"id": z_["id"], "pay": [x["id"] for x in berge_]}, s["uid"], None)
+    ck(s["life"] - l0 == soll_, f"Opus: {n_} Mana ausgegeben", s["life"] - l0)
+
+for ph_, vor_, soll_ in (("end", False, 0), ("end", True, 1)):
+    with M.OT_LOCK:
+        code, g, s, c = tisch429("Tribut 429", "Creature — Demon", "Infusion — At the beginning of your end step, sacrifice a permanent unless you gained life this turn.")
+        if vor_:
+            M.ot_tfe(g, 1, c, "You gain 1 life.")
+        zug429(code, g, s, ph_)
+    ck(sum(1 for x in s["z"]["bf"] if x == c["id"]) == soll_, "„unless you gained life“: " + ("Leben erhalten, nichts opfern" if vor_ else "opfern"), s["z"]["bf"])
+
+
 # ---- Version 428: „Whenever … enters or deals combat damage to a player“ und Teferi, Time Raveler
 def schlag428(name, typ, text):
     code, g = setup(["Forest"])
