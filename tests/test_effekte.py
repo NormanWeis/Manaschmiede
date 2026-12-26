@@ -640,6 +640,96 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 452: Opferkosten, Verlockungen, Jahreszeiten
+with M.OT_LOCK:
+    def dau452(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    def sp452(name_, typ_, text_, vor=None, xv=None, prue=True):
+        code, g, s, h, cs = dau452()
+        s["z"]["cz"][:] = []
+        for k_ in (0, 1):
+            for i_ in range(40):
+                mk_(g, k_, ("Forest", "Swamp", "Plains")[i_ % 3], "Basic Land — " + ("Forest", "Swamp", "Plains")[i_ % 3], "", "", "lib")
+        y = mk_(g, 1, name_, typ_, "{3}{B}", text_, "hand")
+        if xv:
+            y["xv"] = xv
+        if vor:
+            vor(g, s, h)
+        ok_ = M.ot_bot_fx_ok(g, 1, y, text_)
+        M.ot_move(g, 1, y, "hand", "gy")
+        M.ot_bot_effect(g, 1, y, text_)
+        return g, s, h, y, ok_
+    def gross452(g, s, h):
+        for i_ in range(3):
+            mk_(g, 0, f"Riese {i_}", "Creature — Giant", "{5}", "", "bf", f"{5 + i_}/{5 + i_}")["etb"] = -5
+        mk_(g, 1, "Maus", "Creature — Mouse", "{1}", "", "bf", "1/1")["etb"] = -5
+    def kr452(k, n_, m_, pt_, z_="bf", typ_="Creature — Elf", txt_=""):
+        return lambda g, s, h: mk_(g, k, n_, typ_, m_, txt_, z_, pt_) and None
+    def alle452(*fs):
+        return lambda g, s, h: [f_(g, s, h) for f_ in fs] and None
+    MV_ = lambda n: {"mv": n, "t": "Legendary Creature — Elf", "n": "Opfer"}
+    g, s, h, y, ok_ = sp452("Neoform", "Sorcery", "Search your library.", alle452(kr452(1, "Vier", "{4}", "9/9", "lib"), kr452(1, "Fünf", "{5}", "12/12", "lib"), kr452(1, "Drei", "{3}", "1/1")))
+    ck(ok_ and M.OT_ZUS_KARTE["Neoform"](g, 1, y)["n"] == "Drei", "Neoform: Opfer mit passendem Manawert")
+    y["zopf"] = MV_(3)
+    M.ot_tfe(g, 1, y, "Ausl spneoform.")
+    b_ = [x for x in M.ot_tfk(g, 1) if x["n"] == "Vier"]
+    ck(b_ and b_[0]["cnt"] == 1 and not any(x["n"] == "Fünf" for x in M.ot_tfk(g, 1)), "Neoform holt genau Manawert plus 1 mit Marke")
+    y["zopf"] = MV_(3)
+    M.ot_tfe(g, 1, y, "Ausl speldritch.")
+    ck(any(x["n"] == "Fünf" for x in M.ot_tfk(g, 1)), "Eldritch Evolution bis Manawert plus 2")
+    n_ = len(s["z"]["hand"])
+    M.ot_tfe(g, 1, y, "Ausl spboese.")
+    ck(len(s["z"]["hand"]) == n_ + 3, "Nasty End mit legendärem Opfer: drei Karten")
+    v_ = h["life"]
+    y["zabw"] = "Instant"
+    M.ot_tfe(g, 1, y, "Ausl spgreifen.")
+    ck(h["life"] == v_ - 2, "Grab the Prize: 2 Schaden")
+    g, s, h, y, ok_ = sp452("Fatal Push", "Instant", "Destroy target creature.", alle452(kr452(0, "Zwei", "{2}", "3/3", "bf", "Creature — Elf", "Flying"), kr452(0, "Vier", "{4}", "6/6")))
+    ck(ok_ and g["cards"][s["bot_todo"]["target"]]["n"] == "Zwei", "Fatal Push ohne Revolt bis Manawert 2")
+    g, s, h, y, ok_ = sp452("Finale of Devastation", "Sorcery", "Search your library and/or graveyard.", kr452(1, "Riese", "{5}", "12/12", "gy"))
+    y["xv"] = 5
+    ck(M.ot_sp_finale_ok(g, 1, y), "Finale of Devastation: X gleich dem Manawert der besten Kreatur")
+    y["xv"] = 6
+    ck(not M.ot_sp_finale_ok(g, 1, y), "Finale of Devastation: kein Mana verschwenden")
+    y["xv"] = 5
+    M.ot_tfe(g, 1, y, "Ausl spfinale.")
+    ck(any(x["n"] == "Riese" for x in M.ot_tfk(g, 1)), "Finale of Devastation holt aus dem Friedhof")
+    g, s, h, y, ok_ = sp452("Intuition", "Instant", "Search your library for three cards.", alle452(*[kr452(1, n_, "{5}", "9/9", "lib") for n_ in ("Eins", "Zwei", "Drei")]))
+    p_ = [q for q in g["prompts"] if q["to"] == 0]
+    ck(ok_ and len(p_) == 1 and len(y["spsuch"]) == 3, "Intuition: der Mensch wählt", len(p_))
+    M.ot_tfe(g, 1, y, "Ausl spteilung " + y["spsuch"][0])
+    ck(len(s["z"]["hand"]) == 1 and len([x for x in s["z"]["gy"] if x != y["id"]]) == 2, "Intuition: eine auf die Hand, zwei in den Friedhof")
+    g, s, h, y, ok_ = sp452("Tempt with Bunnies", "Sorcery", "Tempting offer.")
+    ck(len(M.ot_tfk(g, 1)) == 1 and len(s["z"]["hand"]) == 1 and any(q["to"] == 0 for q in g["prompts"]), "Tempt with Bunnies: Angebot an den Menschen")
+    M.ot_tfe(g, 1, y, "Ausl splockja " + "0")
+    ck((len(M.ot_tfk(g, 1)), len(M.ot_tfk(g, 0)), len(h["z"]["hand"])) == (2, 1, 1), "Tempt with Bunnies angenommen", (len(M.ot_tfk(g, 1)), len(M.ot_tfk(g, 0)), len(h["z"]["hand"])))
+    g, s, h, y, ok_ = sp452("Kindred Summons", "Instant", "Choose a creature type.", alle452(kr452(1, "E1", "{1}", "1/1"), kr452(1, "E2", "{1}", "1/1"), kr452(1, "E3", "{6}", "6/6", "lib"), kr452(1, "E4", "{6}", "6/6", "lib"), kr452(1, "E5", "{6}", "6/6", "lib")))
+    ck(ok_ and len(M.ot_tfk(g, 1)) == 4, "Kindred Summons: so viele Elfen wie im Spiel", len(M.ot_tfk(g, 1)))
+    g, s, h, y, ok_ = sp452("Lim-Dûl's Vault", "Instant", "Look at the top five cards.", lambda g, s, h: s["z"]["lib"].insert(len(s["z"]["lib"]) - 12, mk_(g, 1, "Bombe", "Creature — Dragon", "{7}", "Flying\nTrample\nHaste", "lib", "20/20")["id"]) or s["z"]["lib"].pop() and None)
+    ck(g["cards"][s["z"]["lib"][-1]]["n"] == "Bombe" and s["life"] < g["life0"], "Lim-Dûl's Vault findet die beste Karte gegen Leben", (g["cards"][s["z"]["lib"][-1]]["n"], s["life"]))
+    g, s, h, y, ok_ = sp452("Season of Weaving", "Sorcery", "Choose up to five.", kr452(1, "Großer", "{6}", "9/9"))
+    ck(sum(1 for x in M.ot_tfk(g, 1) if x["n"].startswith("Großer")) == 3 and len(s["z"]["hand"]) == 1, "Season of Weaving: zwei Kopien und eine Karte", [x["n"] for x in M.ot_tfk(g, 1)])
+    g, s, h, y, ok_ = sp452("Fade from History", "Sorcery", "Each player.", kr452(0, "Ring", "{5}", "", "bf", "Artifact", "{T}: Add {C}{C}{C}."))
+    ck(sum(1 for x in M.ot_tfk(g, 0) if x["n"] == "Bear") == 1 and g["cards"][s["bot_todo"]["target"]]["n"] == "Ring", "Fade from History")
+    g, s, h, y, ok_ = sp452("Parting Gust", "Instant", "Exile target nontoken creature.", kr452(0, "Drache", "{7}", "9/9"))
+    ck(any(x["n"] == "Fish" and x["tap"] for x in M.ot_tfk(g, 0)) and s["bot_todo"]["act"] == "exile", "Parting Gust mit Geschenk")
+    g, s, h, y, ok_ = sp452("Exhume", "Sorcery", "Each player puts a creature card from their graveyard onto the battlefield.", alle452(kr452(0, "Mensch A", "{3}", "3/3", "gy"), kr452(1, "Bot A", "{3}", "3/3", "gy"), kr452(1, "Bot B", "{3}", "3/3", "gy")))
+    M.ot_tfe(g, 1, y, "Ausl spheim " + M.ot_tfk(g, 0, "gy")[0]["id"])
+    ck(len(M.ot_tfk(g, 1)) == 1 and [x["n"] for x in M.ot_tfk(g, 0)] == ["Mensch A"], "Exhume: die Wahl des Menschen löst den Zauber nicht noch einmal aus", ([x["n"] for x in M.ot_tfk(g, 1)], [x["n"] for x in M.ot_tfk(g, 0)]))
+
+
 # ---- Version 451: weitere Zauber mit eigener Umsetzung
 with M.OT_LOCK:
     def dau451(*karten, wer=1):

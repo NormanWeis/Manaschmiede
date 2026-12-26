@@ -1427,7 +1427,7 @@ def check_bot_dead(v):
             continue  # Regel 702.12b (Captain Marvel, Apex Avenger)
         if c and c["zone"] == "bf" and (c["seat"], n) not in moved and n not in shd:
             keep.append((cid, n))
-    keep = [(cid, n) for cid, n in keep if not any(f" holt {n} aus dem Friedhof ins Spiel" in l[2] or " aus allen Friedhöfen ins Spiel: " in l[2] and n in l[2] for l in v["log"][-60:])]  # auf der Gegenseite gestorben und wiederbelebt (Tariel, Version 409)
+    keep = [(cid, n) for cid, n in keep if not any(f" holt {n} aus dem Friedhof ins Spiel" in l[2] or f" holt {n} aus dem Friedhof zurück" in l[2] or " aus allen Friedhöfen ins Spiel: " in l[2] and n in l[2] for l in v["log"][-60:])]  # auf der Gegenseite gestorben und wiederbelebt (Tariel, Version 409)
     keep = [(cid, n) for cid, n in keep if not n.endswith(" (Aura)")  # Harold and Bob ist schon als Aura zurück
             and not any(n + " von " in l[2] and " regeneriert sich" in l[2] or l[2].startswith(n + " bleibt im Spiel: ") for l in v["log"][-60:])]
     for cid, n in keep:

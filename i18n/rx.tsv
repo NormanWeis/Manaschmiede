@@ -1,3 +1,22 @@
+^(.+?): (.+?) bringt (.+?) \(Manawert genau (.+?)\) aus der Bibliothek ins Spiel und mischt\.$	$1: $2 puts $3 (mana value exactly $4) from the library onto the battlefield and shuffles.
+^(.+?): (.+?) bringt (.+?) \(Manawert höchstens (.+?)\) aus der Bibliothek ins Spiel und mischt\.$	$1: $2 puts $3 (mana value at most $4) from the library onto the battlefield and shuffles.
+^(.+?): (.+?) bringt (.+?) aus der Bibliothek ins Spiel\.$	$1: $2 puts $3 from the library onto the battlefield.
+^(.+?): (.+?) bringt (.+?) aus der Bibliothek ins Spiel und mischt\.$	$1: $2 puts $3 from the library onto the battlefield and shuffles.
+^(.+?): (.+?) bekommt als Geschenk einen getappten Fisch 1/1\.$	$1: $2 gets a tapped 1/1 Fish as a gift.
+^(.+?): auf die Hand: (.+?); in den Friedhof: (.+?)\.$	$1: to the hand: $2; into the graveyard: $3.
+^(.+?): (.+?) sucht (.+?) und zeigt die Karten vor\.$	$1: $2 searches for $3 and reveals the cards.
+^(.+?) auf die Hand$	$1 to the hand
+^(.+?) und (.+?) in den Friedhof$	$1 and $2 into the graveyard
+^(.+?): (.+?) zahlt (.+?) Leben \(Leben (.+?)\), mischt und legt die fünf angesehenen Karten in beliebiger Reihenfolge nach oben\.$	$1: $2 pays $3 life (life $4), shuffles and puts the five cards on top in any order.
+^(.+?): (.+?) nimmt das Angebot an\.$	$1: $2 accepts the offer.
+^(.+?): (.+?) nimmt das Angebot nicht an\.$	$1: $2 declines the offer.
+^(.+?): Angebot abgelehnt\.$	$1: offer declined.
+^Annehmen: ein Land suchen$	Accept: search for a land
+^Annehmen: eine Karte und ein Hase 1/1$	Accept: a card and a 1/1 Rabbit
+^Annehmen: (.+?) Elementare 1/1 mit Eile$	Accept: $1 1/1 Elementals with haste
+^(.+?): (.+?) bringt (.+?) ins Spiel und mischt\.$	$1: $2 puts $3 onto the battlefield and shuffles.
+^(.+?): (.+?) zieht eine Karte\.$	$1: $2 draws a card.
+^(.+?): je ein Bär 2/2 für (.+?)\.$	$1: one 2/2 Bear each for $2.
 ^(.+?): (.+?) zeigt die Handkarten: (.+?)\.$	$1: $2 reveals the hand: $3.
 ^(.+?) \((.+?)\): (.+?) bringt (.+?) aus dem Friedhof ins Spiel\.$	$1 ($2): $3 puts $4 from the graveyard onto the battlefield.
 ^(.+?): (.+?) sucht (.+?) auf die Hand und mischt\.$	$1: $2 searches for $3 to hand and shuffles.
