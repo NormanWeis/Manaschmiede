@@ -715,7 +715,7 @@ ok1 = "Computer: Test Denial neutralisiert Test Walker." in L and len(g.get("del
 h1 = len(g["seats"][1]["z"]["hand"])
 act(code, "pass")
 L = logs(g, 10)
-ck(ok1 and "Test Denial: Mensch darf bis zu 2 Karten ziehen – bitte selbst ausführen." in L
+ck(ok1 and "Test Denial: Mensch darf bis zu 2 Karten ziehen." in L and any(p_["kind"] == "choice" and p_["to"] == 0 for p_ in g["prompts"])
    and "Test Denial: Computer zieht 1 Karte (verzögerter Auslöser)." in L and not g.get("delayed"),
    "Arcane Denial: neutralisiert, im nächsten Zug zieht der Computer 1, der Mensch darf 2", L[-6:])
 

@@ -1,3 +1,13 @@
+^(.+?): (.+?) wählt, was bleibt \(Artefakt\)\.$	$1: $2 chooses what stays (artifact).
+^(.+?): (.+?) wählt, was bleibt \(Kreatur\)\.$	$1: $2 chooses what stays (creature).
+^(.+?): (.+?) wählt, was bleibt \(Verzauberung\)\.$	$1: $2 chooses what stays (enchantment).
+^(.+?): (.+?) wählt, was bleibt \(Planeswalker\)\.$	$1: $2 chooses what stays (planeswalker).
+^Endsegment: (.+?) kehrt aufs Spielfeld zurück\.$	End step: $1 returns to the battlefield.
+^Endsegment: (.+?) kehren aufs Spielfeld zurück\.$	End step: $1 return to the battlefield.
+^Nicht ziehen$	Don't draw
+^(.+?) Karte ziehen$	Draw $1 card
+^(.+?) Karten ziehen$	Draw $1 cards
+^(.+?): (.+?) darf bis zu (.+?) Karten ziehen\.$	$1: $2 may draw up to $3 cards.
 ^(.+?): (.+?): je (.+?) \+1/\+1-Marke\.$	$1: $2: $3 +1/+1 counter each.
 ^(.+?): (.+?): je (.+?) \+1/\+1-Marken\.$	$1: $2: $3 +1/+1 counters each.
 ^(.+?): (.+?) hat bis Zugende Grundstärke und -widerstand (.+?)\.$	$1: $2 has base power and toughness $3 until end of turn.

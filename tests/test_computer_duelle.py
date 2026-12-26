@@ -957,7 +957,7 @@ def check_bot(before, after):
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl die Kreatur erst in diesem Zug ins Spiel kam.")
             if kw(c, "Defender") and kw(all_before.get(x["id"]) or c, "Defender") and not any("Verteidiger von " + nm + " können in diesem Zug angreifen" in str(l[2]) for l in after["log"][-60:]):
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl sie Verteidiger hat.")
-            if not is_creature(c):
+            if not is_creature(c) and any(c['id'] == y['id'] for q in after["seats"] for y in q["bf"]):  # im selben Schritt abgeräumte Raumschiffe zeigen wieder ihre gedruckten Typen
                 note("regel", f"{nm} greift mit {c['n']} an, das keine Kreatur ist.")
             real = -1 if re.search(r"gets [+]\d+/[+]\d+ for each", front(T(c), "text")) else pt(c)[0]  # Zählungen (Faeburrow Elder) prüft test_effekte.py
             if real >= 0 and x["p"] != real:

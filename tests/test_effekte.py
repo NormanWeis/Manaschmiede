@@ -584,6 +584,52 @@ def zug429(code, g, s, ph):
     M.ot_ev_flush(g)
 
 
+# ---- Version 431: Sagen, Rückkehr und Auswahl für Menschen
+def mensch431(text, name="Sage 431"):
+    """Mensch (Platz 0) bekommt eine Wirkung angeboten und führt sie aus -> (Schritte, Tisch, Karte)"""
+    code, g, s, c = tisch429("Bote 431", "Creature — Elf", "")
+    x = mk_(g, 0, name, "Enchantment — Saga", "{2}{G}", "", "bf")
+    d = mk_(g, 0, "Fremder 431", "Creature — Vampire", "{2}{G}", "", "bf", "3/3")
+    d["own"], d["etb"] = 1, -5
+    sch, rest = M.ot_mw_plan(g, 0, x, text)
+    if sch:
+        M.ot_mw_tun(g, 0, {"cid": x["id"], "schritte": sch, "rest": rest, "src": name}, [""] * len(sch))
+    return sch, g, x
+
+
+with M.OT_LOCK:
+    sch_, g, x_ = mensch431("For each opponent, you create a 2/1 red Klingon Warrior creature token with haste.")
+    ck(sum(1 for i_ in g["seats"][0]["z"]["bf"] if g["cards"][i_]["tok"]) == 1, "Sagenkapitel eines Menschen: „For each opponent“ wird ausgeführt", [y[2] for y in g["log"][-3:]])
+    n_ = len(g["seats"][0]["z"]["hand"])
+    sch_, g, x_ = mensch431("Draw a card for each creature you control but don't own.")
+    ck(bool(sch_) and "zieht 1 Karte." in g["log"][-1][2], "Karte je Kreatur, die einem anderen gehört", [y[2] for y in g["log"][-2:]])
+    sch_, g, x_ = mensch431("Each opponent sacrifices a nontoken creature of their choice.")
+    ck(bool(sch_) and not any(g["cards"][i_]["n"] == "Bote 431" for i_ in g["seats"][1]["z"]["bf"]), "Sagenkapitel: Gegner opfert eine Kreatur", [y[2] for y in g["log"][-2:]])
+
+    code, g, s, c = tisch429("Bote 431", "Creature — Elf", "")
+    q_ = mk_(g, 1, "Arcane Denial", "Instant", "{1}{U}", "", "gy")
+    M.ot_ziehwahl(g, 0, "Arcane Denial", 2)
+    p_ = g["prompts"][-1]
+    n_ = len(g["seats"][0]["z"]["hand"])
+    ck(p_["to"] == 0 and len(p_["opts"]) == 3 and p_["opts"][2] == "Nicht ziehen", "Arcane Denial: Ziehen per Knopf", p_["opts"])
+    M.ot_tfe(g, 1, q_, p_["do"][0][2])
+    ck(len(g["seats"][0]["z"]["hand"]) == n_ + 2, "Arcane Denial: zwei Karten gezogen", len(g["seats"][0]["z"]["hand"]) - n_)
+
+    code, g, s, c = tisch429("Cataclysmic Gearhulk", "Artifact Creature — Construct", "")
+    ks_ = [mk_(g, 0, f"Kreatur 431 {k}", "Creature — Elf", "{G}", "", "bf", f"{k}/1") for k in (1, 2, 3)] + [mk_(g, 0, "Stein 431", "Artifact", "{2}", "", "bf")]
+    M.ot_kata_weiter(g, 1, c, 0)
+    p_ = g["prompts"][-1]
+    ck(len(p_["opts"]) == 3 and len(ks_) == 4 and all(y["id"] in g["seats"][0]["z"]["bf"] for y in ks_), "Cataclysmic Gearhulk: Mensch wählt die Kreatur", p_["opts"])
+    M.ot_tfe(g, 1, c, p_["do"][0][2])
+    ck([y["n"] for y in ks_ if y["id"] in g["seats"][0]["z"]["bf"]] == ["Kreatur 431 1", "Stein 431"], "… und opfert den Rest", [g["cards"][i_]["n"] for i_ in g["seats"][0]["z"]["bf"]])
+    code, g, s, c = tisch429("Bote 431", "Creature — Elf", "")
+    sg_ = mk_(g, 0, "Sage 431 // Held 431", "Enchantment — Saga // Enchantment Creature — Human", "{1}{R}", "(As this Saga enters and after your draw step, add a lore counter.)\nI — You gain 2 life.\nII — Exile this Saga, then return it to the battlefield transformed under your control.\n//\nHaste", "bf")
+    n_ = len(g["log"])
+    M.ot_saga_lore(g, sg_, 0, 2)
+    z_ = [y[2] for y in g["log"][n_:]]
+    ck(any(g["cards"][i_]["n"].startswith("Held 431") for i_ in g["seats"][0]["z"]["bf"]) and not any("bitte selbst" in y for y in z_), "Saga eines Menschen verwandelt sich beim letzten Kapitel selbst", z_)
+
+
 # ---- Version 430: Coven, Lieutenant, Pack tactics, Formidable, Werwölfe, Marken mit Zusatz
 def lage430(text, *freunde, ph="combat", vor=None):
     """Karte mit Text und Mitstreitern auf den Tisch, Auslöser der Phase ausführen -> (Leben dazu, Karte, Tisch)"""
