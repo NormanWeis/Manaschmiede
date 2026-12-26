@@ -1,3 +1,10 @@
+^(.+?): (.+?) legt die Karte mit (.+?) Zeitmarke ins Exil \(Suspend, Regel 702\.62\)\.$	$1: $2 exiles the card with $3 time counter (suspend, rule 702.62).
+^(.+?): (.+?) legt die Karte mit (.+?) Zeitmarken ins Exil \(Suspend, Regel 702\.62\)\.$	$1: $2 exiles the card with $3 time counters (suspend, rule 702.62).
+^(.+?): (.+?) darf die Karte aus dem Exil für \{2\} wirken \(Airbend, Regel 701\.65\)\.$	$1: $2 may cast the card from exile for {2} (airbend, rule 701.65).
+^(.+?): (.+?) bleibt im Spiel\.$	$1: $2 stays on the battlefield.
+^(.+?): Bis zum nächsten Zug von (.+?) können die Gegner Zauber nur aus der Hand wirken\.$	$1: Until $2's next turn, opponents can cast spells only from their hands.
+^(.+?): (.+?) → Exil \(bezahlt mit (.+?)\)\.$	$1: $2 → exile (paid with $3).
+^(.+?): (.+?) → Exil\.$	$1: $2 → exile.
 ^(.+?): (.+?) wirft (.+?) Handkarten ab\.$	$1: $2 discards $3 cards from hand.
 ^(.+?): (.+?) mischt (.+?) Handkarten in die Bibliothek\.$	$1: $2 shuffles $3 cards from hand into the library.
 ^(.+?): Schaden an (.+?) \((.+?)\)\.$	$1: damage to $2 ($3).

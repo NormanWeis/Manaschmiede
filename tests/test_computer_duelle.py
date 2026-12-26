@@ -777,6 +777,10 @@ def check_bot(before, after):
         mnb = re.match(r"Mnemonic Betrayal: (\d+) Karten? aus den Friedhöfen der Gegner im Exil; " + re.escape(nm) + r" darf", text)
         if mnb:  # Version 489
             STATE["imp_any"] = STATE.get("imp_any", 0) + int(mnb.group(1))
+        mlu = re.match(r"(.+): " + re.escape(nm) + r" darf die Karte aus dem Exil für [{]2[}] wirken [(]Airbend", text)
+        if mlu:  # Version 493
+            STATE.setdefault("imp", set()).add(mlu.group(1))
+            STATE.setdefault("luft", set()).add(mlu.group(1))
         mla = re.match(r".+: " + re.escape(nm) + r" darf (.+) aus dem Exil (?:spielen|wirken)(?: \(|\.|, bis )", text)
         if mla:  # Laelia und andere Auslöser (Version 348): Karte aus dem Exil spielbar
             STATE.setdefault("imp", set()).add(mla.group(1))
@@ -1109,6 +1113,8 @@ def check_bot(before, after):
             less += sum(1 for k_, s_ in enumerate(before["seats"]) if k_ != B and not s_.get("conceded"))
         cost = (info.get("mana", "") or "").split(" // ")[0]
         less += alt_less
+        if zone_ == "ex" and not akw and name in STATE.get("luft", ()):
+            cost = "{2}"  # Airbend (Regel 701.65)
         snk_ = next((x_ for x_ in (re.match(re.escape(name) + ": " + re.escape(nm) + r" nimmt .+ auf die Hand und wirkt die Karte mit Sneak für ([{].+[}])[.]$", l_[2]) for l_ in new_log) if x_), None)
         if snk_:  # Version 480: Sneak statt der Manakosten
             cost = snk_.group(1)

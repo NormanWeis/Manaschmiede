@@ -33,3 +33,14 @@ B:<b>Bemannen, Satteln, Station, Cipher:</b> Tippe das Fahrzeug, Reittier oder R
 Kommt mit der Rückseite nach oben ins Spiel.	Enters with its back face up.
 Für diese Kosten statt der Manakosten wirken; die Karte kommt verwandelt (mit der Rückseite) ins Spiel.	Cast for this cost instead of its mana cost; the card enters converted (back face up).
 More Than Meets the Eye (Regel 702.162a): Für diese Kosten statt der Manakosten wirken; die Karte kommt verwandelt (mit der Rückseite) ins Spiel.	More Than Meets the Eye (rule 702.162a): Cast for this cost instead of its mana cost; the card enters converted (back face up).
+Suspend-Kosten zahlen und die Karte mit Zeitmarken ins Exil legen; je Versorgung geht eine weg, nach der letzten wird sie kostenlos gewirkt.	Pay the suspend cost and exile the card with time counters; one is removed each upkeep, and after the last one it is cast without paying its mana cost.
+Suspend (Regel 702.62a): Suspend-Kosten zahlen und die Karte mit Zeitmarken ins Exil legen; je Versorgung geht eine weg, nach der letzten wird sie kostenlos gewirkt.	Suspend (rule 702.62a): Pay the suspend cost and exile the card with time counters; one is removed each upkeep, and after the last one it is cast without paying its mana cost.
+Mit Suspend ins Exil legen	Exile with suspend
+Mit Suspend ins Exil legen + bezahlen	Exile with suspend + pay
+Mit Suspend ins Exil legen (selbst bezahlen)	Exile with suspend (pay yourself)
+Aus dem Exil wirken (Airbend)	Cast from exile (airbend)
+Aus dem Exil wirken (Airbend) + bezahlen	Cast from exile (airbend) + pay
+Aus dem Exil wirken (Airbend) (selbst bezahlen)	Cast from exile (airbend) (pay yourself)
+Hinweis: Für „Mit Suspend ins Exil legen“ fehlt Mana.	Note: Not enough mana for “Exile with suspend”.
+Hinweis: Für „Aus dem Exil wirken (Airbend)“ fehlt Mana.	Note: Not enough mana for “Cast from exile (airbend)”.
+Zu Beginn deiner Versorgung geht je eine Zeitmarke weg; nach der letzten darfst du die Karte kostenlos wirken.	At the beginning of your upkeep one time counter is removed; after the last one you may cast the card for free.

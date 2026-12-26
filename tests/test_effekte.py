@@ -640,6 +640,185 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 493: Airbend und Suspend
+with M.OT_LOCK:
+    def tisch493(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus493(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk493(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus493(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig493(g, j)
+
+    def fertig493(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr493(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt493 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg493 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg493 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t493(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch493(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr493(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n493 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort493 = lambda s, h, x: weg493(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld493(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t493(name_, xv_=xv_)
+        A = [kr493(g, 0, *q_) for q_ in gegner_]
+        B = [kr493(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass493 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross493 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge493(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk493(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD493 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt493 = lambda g, x: M.ot_bot_pt(g, x)
+    boden493 = lambda g, k, n_, wie_: [kr493(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im493 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff493(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+
+    def spiel493(n_, t_, m_, text="", laender=0):
+        g, s, h, y = tisch493(n_, t_, m_)
+        s["z"]["hand"].clear()
+        y = mk_(g, 1, n_, t_, m_, text, "hand")
+        for i_ in range(laender):
+            mk_(g, 1, ("Forest", "Island", "Plains", "Swamp", "Mountain")[i_ % 5], "Basic Land — " + ("Forest", "Island", "Plains", "Swamp", "Mountain")[i_ % 5], "", "", "bf")["etb"] = -5
+        return g, s, h, y
+    code493 = lambda g: next(k for k, v in M.OT.items() if v is g)
+    # Suspend: Computer
+    VIS493 = "Suspend 4—{U}\nTarget player draws three cards."
+    g, s, h, y = spiel493("Uralte Schau", "Sorcery", "", VIS493, 3)
+    r_ = M.ot_bot_susp(g, 1)
+    ck(r_ and r_[0] == "move" and r_[1]["alt"] == "Suspend" and len(r_[1]["pay"]) == 1, "Suspend: Karte ohne Manakosten für {U}", r_)
+    e_ = M.ot_act(code493(g), s["client"], r_[0], r_[1], s["uid"], None)
+    ck(not (e_ or {}).get("error") and im493(s, y, "ex") and y["nc"]["time"] == 4 and "4 Zeitmarken" in " ".join(l_[2] for l_ in g["log"]), "Suspend: vier Zeitmarken im Exil", ((e_ or {}).get("error"), y.get("nc")))
+    s["z"]["lib"][:] = []
+    for i_ in range(9):
+        mk_(g, 1, f"Vorrat {i_}", "Sorcery", "{3}", "Draw a card.", "lib")
+    n0_ = len(s["z"]["hand"])
+    for i_ in range(4):
+        M.ot_zeitmarken(g, 1)
+    ck(len(s["z"]["hand"]) == n0_ + 3 and im493(s, y, "gy"), "Suspend: nach der letzten Marke wird sie kostenlos gewirkt", (len(s["z"]["hand"]), lg493(g)))
+    g, s, h, y = spiel493("Kleiner Zauber", "Sorcery", "{2}{G}", "Search your library for a basic land card, put it onto the battlefield, then shuffle.\nSuspend 2—{G}", 3)
+    ck(M.ot_bot_susp(g, 1) is None, "Suspend nicht, wenn die Karte normal bezahlbar ist")
+    g, s, h, y = spiel493("Kleiner Zauber", "Sorcery", "{2}{G}", "Search your library for a basic land card, put it onto the battlefield, then shuffle.\nSuspend 2—{G}", 1)
+    ck(M.ot_bot_susp(g, 1), "Suspend im ersten Zug statt zu warten")
+    # Suspend: Mensch
+    g, s, h, y = spiel493("Uralte Schau", "Sorcery", "", VIS493)
+    sc_ = mk_(g, 0, "Uralte Schau", "Sorcery", "", VIS493, "hand")
+    g["active"] = 1
+    e_ = M.ot_act(code493(g), HUMAN, "move", {"id": sc_["id"], "to": "ex", "alt": "Suspend"}, 1, None)
+    ck((e_ or {}).get("error") and im493(h, sc_, "hand"), "Suspend: Mensch nicht im fremden Zug", e_ and e_.get("error"))
+    g["active"] = 0
+    e_ = M.ot_act(code493(g), HUMAN, "move", {"id": sc_["id"], "to": "ex", "alt": "Suspend"}, 1, None)
+    ck(not (e_ or {}).get("error") and im493(h, sc_, "ex") and sc_["nc"]["time"] == 4, "Suspend: Mensch legt die Karte mit Zeitmarken ins Exil", (e_ or {}).get("error"))
+    # Airbend
+    g, s, h, y = spiel493("Luftlektion", "Instant", "{2}{W}", "Airbend target nonland permanent.")
+    a_ = kr493(g, 0, "Riese", "7/7", "{6}{R}")
+    M.ot_tfe(g, 1, y, "Airbend target nonland permanent.")
+    M.ot_ev_flush(g)
+    fertig493(g, 1)
+    ck(im493(h, a_, "ex") and (a_.get("imp") or {}).get("kost") == "{2}" and a_["imp"]["o"] == 0 and M.ot_imp_ok(g, 0, a_), "Airbend: der Besitzer darf für {2} wirken", (a_.get("imp"), lg493(g)))
+    g, s, h, y = spiel493("Luftlektion", "Instant", "{2}{W}", "", 4)
+    e1_ = mk_(g, 1, "Ankömmling", "Creature — Human", "{3}{W}", "When this creature enters, draw a card.", "bf", "2/2")
+    e1_["etb"] = -5
+    M.ot_tfe(g, 1, y, "Airbend up to one other target creature you control.")
+    M.ot_ev_flush(g)
+    ck(im493(s, e1_, "ex") and e1_["imp"]["o"] == 1, "Airbend auf die eigene Karte mit Auslöser", lg493(g))
+    w_ = M.ot_bot_cast(g, 1, [0])
+    ck(w_ and w_[1].get("id") == e1_["id"] and len(w_[1].get("pay") or []) == 2, "Airbend: der Computer wirkt sie für {2} zurück", w_)
+    t1_ = M.ot_make_token(g, 0, "Bestie 7/7", "Token Creature — Beast", "7/7", "G", "", n=1)[0]
+    M.ot_tfe(g, 1, y, "Airbend target creature.")
+    M.ot_ev_flush(g)
+    fertig493(g, 1)
+    ck(not im493(h, t1_) and not t1_.get("imp"), "Airbend auf einen Spielstein: er ist weg")
+    # Avatar's Wrath
+    g, s, h, y = spiel493("Avatar's Wrath", "Sorcery", "{2}{W}{W}")
+    b_, d_ = kr493(g, 1, "Großdrache", "6/6", "{5}{R}"), kr493(g, 1, "Bär", "2/2", "{1}{G}")
+    rs_ = [kr493(g, 0, f"Riese{i_}", "7/7", "{6}{R}") for i_ in range(3)]
+    ck(lohnt493(g, y), "Avatar's Wrath lohnt")
+    wirk493(g, y)
+    ck(im493(s, b_) and im493(s, d_, "ex") and s["bot_wipe"]["foes"] and all(x_.get("luft") == g["tn"] for x_ in rs_), "Avatar's Wrath: die stärkste eigene Kreatur bleibt", lg493(g))
+    M.ot_move(g, 0, rs_[0], "bf", "ex")
+    ck(M.ot_verbot(g, 0, rs_[0]) == "Avatar's Wrath" and not M.ot_verbot(g, 1, d_) and not M.ot_verbot(g, 0, mk_(g, 0, "Handkarte", "Sorcery", "{1}", "", "hand")), "Avatar's Wrath: Gegner wirken nur aus der Hand")
+    g["tn"] += 2
+    ck(not M.ot_verbot(g, 0, rs_[0]), "Avatar's Wrath: die Sperre endet mit dem nächsten eigenen Zug")
+    g, s, h, y = spiel493("Resurgent Belief", "Sorcery", "")
+    ck(M.ot_bot_susp(g, 1) is None, "Resurgent Belief: kein Suspend ohne Verzauberung im Friedhof")
+    v_ = mk_(g, 1, "Alter Segen", "Enchantment", "{3}{W}", "", "gy")
+    ck(lohnt493(g, y), "Resurgent Belief lohnt")
+    wirk493(g, y)
+    ck(im493(s, v_), "Resurgent Belief: Verzauberung kehrt zurück")
+    g, s, h, y = spiel493("Wheel of Fate", "Sorcery", "", "Suspend 4—{1}{R}\nEach player discards their hand, then draws seven cards.")
+    s["z"]["hand"].clear()
+    s["z"]["ex"].append(y["id"])
+    y["nc"] = {"time": 1}
+    for i_ in range(20):
+        mk_(g, 1, f"Vorrat {i_}", "Sorcery", "{3}", "Draw a card.", "lib")
+    M.ot_zeitmarken(g, 1)
+    ck(len(s["z"]["hand"]) == 7 and im493(s, y, "gy"), "Wheel of Fate nach der letzten Zeitmarke", lg493(g))
+    g, s, h, y = spiel493("Inevitable Betrayal", "Sorcery", "", "Suspend 3—{1}{U}{U}\nSearch target opponent's library for a creature card and put that card onto the battlefield under your control. Then that player shuffles.")
+    s["z"]["hand"].clear()
+    s["z"]["ex"].append(y["id"])
+    y["nc"] = {"time": 1}
+    r_ = mk_(g, 0, "Koloss", "Creature — Giant", "{7}{G}", "", "lib", "9/9")
+    M.ot_zeitmarken(g, 1)
+    ck(im493(s, r_), "Inevitable Betrayal nach der letzten Zeitmarke", lg493(g))
+
+
 # ---- Version 492: beliebte Zauber aus der Lückenliste
 with M.OT_LOCK:
     def tisch492(name_, typ_="Sorcery", kost_="{1}"):
