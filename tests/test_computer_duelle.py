@@ -709,6 +709,11 @@ def check_bot(before, after):
             re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? aus der Bibliothek in den Friedhof( \(noch \d+\))?\.$", text)
         if mo and on_turn != "Tester":  # Mehrspieler: ein anderer Computer fräst diesen Computer
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mo.group(1))
+        if text.endswith(f": {nm} mischt Hand und Friedhof in die Bibliothek."):
+            STATE["bot_lib"] = None  # Version 507: Echo of Eons, Timetwister – die Zahl der gezogenen Karten ist danach nicht mehr ablesbar
+        mpw_ = re.match(r"(?:Possibility Storm|Knowledge Pool): (.+?)(?: von .+)? geht ins Exil|Spell Queller: (.+) von .+ geht vom Stapel ins Exil", text)
+        if mpw_:  # Version 507: der Zauber wurde nie aufgelöst
+            pend[:] = [x_ for x_ in pend if x_[0] != (mpw_.group(1) or mpw_.group(2))]
         mg2 = re.match(r".+: .+ erzeugt [0-9]+ × Token ([^(]+?)(?: [(](.+)[)])?[.]$", text)
         if mg2:
             tx([mg2.group(1)])  # Gingerbrute: Spielstein nach einer echten Karte behält deren Text (Version 399)
@@ -1133,6 +1138,8 @@ def check_bot(before, after):
         if re.search(r"(?m)^Undaunted\b", info.get("text", "") or ""):  # {1} weniger je Gegner (Regel 702.125a)
             less += sum(1 for k_, s_ in enumerate(before["seats"]) if k_ != B and not s_.get("conceded"))
         cost = (info.get("mana", "") or "").split(" // ")[0]
+        if name.startswith("Emrakul, the Promised End"):  # Version 507: {1} weniger je Kartentyp im eigenen Friedhof
+            less += len({w_ for x in before["seats"][B].get("gy", []) for w_ in re.findall(r"Artifact|Battle|Creature|Enchantment|Instant|Land|Planeswalker|Sorcery|Kindred|Tribal", (x.get("t") or "").split(" // ")[0])})
         less += alt_less
         if zone_ == "ex" and not akw and name in STATE.get("luft", ()):
             cost = "{2}"  # Airbend (Regel 701.65)

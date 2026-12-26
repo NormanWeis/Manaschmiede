@@ -1,3 +1,18 @@
+^(.+?): (.+?) tauscht (.+?) gegen (.+?) von (.+?)\.$	$1: $2 exchanges $3 for $5's $4.
+^(.+?): (.+?) steuert (.+?) im nächsten Zug \(Regel 723\)\.$	$1: $2 controls $3 during their next turn (rule 723).
+^(.+?): (.+?) steuert den Zug von (.+?) \(Regel 723\); danach folgt ein Zusatzzug\.$	$1: $2 controls $3's turn (rule 723); an extra turn follows.
+^(.+?): Jeder Spieler schickt die obersten drei Karten ins Exil, zusammen (.+?)\.$	$1: Each player exiles their top three cards, $2 in total.
+^(.+?): (.+?) geht ins Exil, (.+?) deckt (.+?) Karten auf bis (.+?)\.$	$1: $2 is exiled, $3 reveals $4 cards until $5.
+^(.+?): (.+?) geht ins Exil, (.+?) deckt (.+?) Karte auf bis (.+?)\.$	$1: $2 is exiled, $3 reveals $4 card until $5.
+^(.+?): Die Fähigkeit von (.+?) wird neutralisiert\.$	$1: The ability of $2 is countered.
+^(.+?): (.+?) verliert alle Fähigkeiten, solange (.+?) im Spiel ist\.$	$1: $2 loses all abilities as long as $3 is on the battlefield.
+^(.+?): (.+?) von (.+?) geht vom Stapel ins Exil\.$	$1: $3's $2 is exiled from the stack.
+^(.+?): (.+?) erhält dafür (.+?)\.$	$1: $2 receives $3 in return.
+^(.+?): (.+?) darf (.+?) in diesem Zug ohne Manakosten aus dem Exil spielen\.$	$1: $2 may play $3 from exile this turn without paying its mana cost.
+^(.+?): (.+?) wirkt (.+?) nicht\.$	$1: $2 does not cast $3.
+^(.+?): (.+?) von (.+?) geht ins Exil\.$	$1: $3's $2 is exiled.
+^(.+?) ohne Manakosten wirken$	Cast $1 without paying its mana cost
+^(.+?) gegen (.+?) von (.+?) tauschen$	Exchange $1 for $3's $2
 ^So läuft sie: Ein Food hat durch Hazel's Brewmaster die Fähigkeiten von Devoted Druid: Es gibt \{G\} und enttappt sich mit einer -1/-1-Marke beliebig oft\.$	How it works: Hazel's Brewmaster gives a Food the abilities of Devoted Druid: it adds {G} and untaps with a -1/-1 counter as often as you like.
 ^Devoted Druid: (.+?) legt -1/-1-Marken auf sie, bis sie stirbt, damit (.+?) ihre Fähigkeiten bekommt \(Regel 704\.5f\)\.$	Devoted Druid: $1 puts -1/-1 counters on it until it dies, so that $2 can use its abilities (rule 704.5f).
 ^(.+?): (.+?) geht aus dem Friedhof von (.+?) ins Exil\.$	$1: $2 is exiled from $3's graveyard.

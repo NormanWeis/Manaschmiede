@@ -640,6 +640,279 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 507: Zauber abfangen und vertauschen
+with M.OT_LOCK:
+    def tisch507(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus507(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk507(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus507(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig507(g, j)
+
+    def fertig507(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr507(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt507 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg507 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg507 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t507(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch507(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr507(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n507 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort507 = lambda s, h, x: weg507(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld507(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t507(name_, xv_=xv_)
+        A = [kr507(g, 0, *q_) for q_ in gegner_]
+        B = [kr507(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass507 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross507 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge507(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk507(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD507 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt507 = lambda g, x: M.ot_bot_pt(g, x)
+    boden507 = lambda g, k, n_, wie_: [kr507(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im507 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff507(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch507k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo507k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf507k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A507k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E507k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    QZT507 = {
+        "Spell Queller": ("Creature — Spirit", "{1}{W}{U}", "Flash\nFlying\nWhen this creature enters, exile target spell with mana value 4 or less.\nWhen this creature leaves the battlefield, the exiled card's owner may cast that card without paying its mana cost.", "2/3"),
+        "Tishana's Tidebinder": ("Creature — Merfolk Wizard", "{2}{U}", "Flash\nWhen this creature enters, counter up to one target activated or triggered ability. If an ability of an artifact, creature, or planeswalker is countered this way, that permanent loses all abilities for as long as this creature remains on the battlefield.", "3/2"),
+        "Perplexing Chimera": ("Enchantment Creature — Chimera", "{4}{U}", "Whenever an opponent casts a spell, you may exchange control of this creature and that spell. If you do, you may choose new targets for the spell.", "3/3"),
+        "Knowledge Pool": ("Artifact", "{6}", "Imprint — When this artifact enters, each player exiles the top three cards of their library.\nWhenever a player casts a spell from their hand, that player exiles it. If the player does, they may cast a spell from among other cards exiled with this artifact without paying its mana cost.", ""),
+        "Possibility Storm": ("Enchantment", "{3}{R}{R}", "Whenever a player casts a spell from their hand, that player exiles it, then exiles cards from the top of their library until they exile a card that shares a card type with it. That player may cast that card without paying its mana cost. Then they put all cards exiled with this enchantment on the bottom of their library in a random order.", ""),
+        "Confusion in the Ranks": ("Enchantment", "{3}{R}{R}", "Whenever an artifact, creature, or enchantment enters, its controller chooses target permanent another player controls that shares a card type with it. Exchange control of those permanents.", ""),
+        "Emrakul, the Promised End": ("Legendary Creature — Eldrazi", "{13}", "This spell costs {1} less to cast for each card type among cards in your graveyard.\nWhen you cast this spell, you gain control of target opponent during that player's next turn. After that turn, that player takes an extra turn.\nFlying, trample, protection from instants", "13/13"),
+    }
+    QZ507 = lambda n: (n, *QZT507[n])
+    def zauber507(g, i, name_, typ_, m_, text_="", pt_="", los=True):
+        """Spieler i wirkt einen Zauber aus der Hand: auf den Stapel, Auslöser abarbeiten."""
+        x = mk_(g, i, name_, typ_, m_, text_, "hand", pt_) if pt_ else mk_(g, i, name_, typ_, m_, text_, "hand")
+        g["seats"][i]["z"]["hand"].remove(x["id"])
+        g["seats"][i]["z"].setdefault("st", []).append(x["id"])
+        g.setdefault("stack", []).append(x["id"])
+        x["dest"] = "gy" if M.otspell_type(typ_) else "bf"
+        x["czone"] = "hand"
+        if i == 1:
+            x["botspell"] = {"kind": "spell"} if M.otspell_type(typ_) else {}
+        g["evq"] = []
+        if los:
+            M.ot_cast_triggers(g, i, x)
+            M.ot_ev_flush(g)
+        return x
+    def wahl507(g, k, nr):
+        """Rückfrage „choice“ an Spieler k beantworten."""
+        q7_ = next((fr507_ for fr507_ in g["prompts"] if fr507_["kind"] == "choice" and fr507_["to"] == k and fr507_["state"] == "open"), None)
+        if q7_:
+            M.ot_act(g["code"], "k0", "answer", {"pid": q7_["id"], "w": nr}, None, None)
+        return q7_
+    # Spell Queller
+    g, s, h, k_ = tisch507k([], [QZ507("Spell Queller")])
+    x507 = zauber507(g, 0, "Ring507", "Artifact", "{3}")
+    r507 = M.ot_bot_qz(g, 1, {"stack": x507["id"]})
+    ck(bool(r507) and r507[0] == "play", "507 Spell Queller antwortet", (r507, lg507(g)))
+    q507 = k_["Spell Queller"]
+    M.ot_move(g, 1, q507, "hand", "bf")
+    M.ot_tfe(g, 1, q507, "Ausl qzfang.")
+    ck(im507(h, x507, "ex") and x507["id"] not in g["stack"] and x507.get("quell") == q507["id"], "507 Spell Queller: Zauber im Exil", lg507(g))
+    M.ot_move(g, 1, q507, "bf", "gy")
+    M.ot_ev_flush(g)
+    p507 = next((fr507_ for fr507_ in g["prompts"] if fr507_["kind"] == "choice" and fr507_["to"] == 0), None)
+    ck(bool(p507) and any("ohne Manakosten wirken" in str(o_) for o_ in p507["opts"]), "507 Spell Queller geht: der Mensch darf den Zauber gratis wirken", (g["prompts"], lg507(g)))
+    M.ot_tfe(g, 1, q507, f"Ausl qzwirk {x507['id']}.", player=0)
+    ck(im507(h, x507), "507 Spell Queller: gratis gewirkt", lg507(g))
+    g, s, h, k_ = tisch507k([], [QZ507("Spell Queller")])
+    x507 = zauber507(g, 0, "Klotz507", "Artifact", "{6}")
+    ck(M.ot_bot_qz(g, 1, {"stack": x507["id"]}) is None, "507 Spell Queller: Manawert 6 ist zu groß")
+    ck(not M.ot_qz_halten(g, 1, k_["Spell Queller"]), "507 mit vielen Ländern darf Spell Queller auch so kommen")
+    for y in M.ot_tfk(g, 1)[5:]:
+        s["z"]["bf"].remove(y["id"])
+    ck(M.ot_qz_halten(g, 1, k_["Spell Queller"]), "507 Spell Queller wird für fremde Zauber aufgehoben")
+    ck(not M.ot_qz_halten(g, 1, kr507(g, 1, "Bär507", "2/2", "{1}{G}", zone="hand")), "507 ein Bär wird nicht aufgehoben")
+    # Eintreffen im fremden Zug
+    for i7_, zug_ in enumerate(("fremder Zug", "fremder Zug mit Zauber auf dem Stapel")):
+        g, s, h, k_ = tisch507k([], [("Blitzer507", "Creature — Elf", "{1}{U}", "Flash" + chr(10) + "When this creature enters, draw a card.", "2/2"), QZ507("Spell Queller")])
+        g["active"] = 0
+        for y in M.ot_tfk(g, 1):
+            y["tap"] = True
+        if i7_:
+            x507 = zauber507(g, 0, "Ring507", "Artifact", "{3}")
+        v507 = len(s["z"]["hand"])
+        for n_ in ("Blitzer507", "Spell Queller")[:1 + i7_]:
+            M.ot_move(g, 1, k_[n_], "hand", "bf")
+        M.ot_ev_flush(g)
+        for _ in range(3):
+            M.ot_bot_run(g, g["code"])
+        ck(len(s["z"]["hand"]) == v507 - i7_, f"507 Eintreffen, {zug_}: genau eine Karte gezogen", (len(s["z"]["hand"]), v507, lg507(g)))
+        if i7_:
+            ck(im507(h, x507, "ex"), "507 Spell Queller fängt den Zauber im echten Ablauf", lg507(g))
+    # Tidebinder
+    g, s, h, k_ = tisch507k([], [QZ507("Tishana's Tidebinder")])
+    w507 = kr507(g, 0, "Wächter507", "4/4", "{3}{W}", text="Flying\n{T}: Draw a card.")
+    ab507 = mk_(g, 0, "Fähigkeit von Wächter507", "Ability", "", "", "hand")
+    h["z"]["hand"].remove(ab507["id"])
+    h["z"].setdefault("st", []).append(ab507["id"])
+    ab507["abil"] = {"art": "act", "text": "{T}: Draw a card.", "von": w507["id"]}
+    g["stack"] = [ab507["id"]]
+    r507 = M.ot_bot_qz(g, 1, {"stack": ab507["id"]})
+    ck(bool(r507), "507 Tidebinder antwortet auf eine Fähigkeit", lg507(g))
+    t507_ = k_["Tishana's Tidebinder"]
+    M.ot_move(g, 1, t507_, "hand", "bf")
+    M.ot_tfe(g, 1, t507_, "Ausl qzbinde.")
+    ck(not g["stack"] and w507.get("aurab") == t507_["id"] and not M.ot_bot_has(g, w507, "Flying"), "507 Tidebinder: Fähigkeit weg, Karte verliert alles", lg507(g))
+    g["evq"] = []
+    M.ot_move(g, 1, t507_, "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(not w507.get("aurab") and M.ot_bot_has(g, w507, "Flying"), "507 Tidebinder geht: Fähigkeiten zurück", lg507(g))
+    # Perplexing Chimera
+    for m_, ja_ in (("{6}{G}", True), ("{1}{G}", False)):
+        g, s, h, k_ = tisch507k([QZ507("Perplexing Chimera")], [])
+        x507 = zauber507(g, 0, "Riese507", "Creature — Giant", m_, "", "8/8")
+        ck((im507(s, x507) and im507(h, k_["Perplexing Chimera"])) == ja_, f"507 Perplexing Chimera tauscht gegen {m_}: {ja_}", lg507(g))
+    # Knowledge Pool
+    g, s, h, k_ = tisch507k([QZ507("Knowledge Pool")], [])
+    for i_ in range(5):
+        kr507(g, 0, f"Hlib{i_}", "2/2", "{1}{G}", zone="lib"), kr507(g, 1, f"Blib{i_}", f"{i_ + 3}/3", "{%d}{G}" % (i_ + 1), zone="lib")
+    M.ot_tfe(g, 1, k_["Knowledge Pool"], "Ausl qzpool.")
+    ck(sum(1 for y in g["cards"].values() if y.get("pool")) == 6, "507 Knowledge Pool: je drei Karten", lg507(g))
+    x507 = zauber507(g, 1, "Klein507", "Creature — Elf", "{G}", "", "1/1")
+    ck(im507(s, x507, "ex") and any(g["cards"][x_]["n"] == "Blib4" for x_ in s["z"]["bf"]), "507 Knowledge Pool: der Computer tauscht gegen die größte Karte", lg507(g))
+    x507 = zauber507(g, 0, "Mein507", "Creature — Elf", "{G}", "", "1/1")
+    p507 = next((fr507_ for fr507_ in g["prompts"] if fr507_["kind"] == "choice" and fr507_["to"] == 0), None)
+    ck(im507(h, x507, "ex") and bool(p507) and len(p507["opts"]) == 7, "507 Knowledge Pool: der Mensch wählt", (p507 and p507["opts"], lg507(g)))
+    # Possibility Storm
+    g, s, h, k_ = tisch507k([QZ507("Possibility Storm")], [])
+    s["z"]["lib"][:], h["z"]["lib"][:] = [], []
+    for q_ in (0, 1):
+        for n_, t_, pt7_ in (("Unten", "Creature — Elf", "1/1"), ("Treffer", "Creature — Bear", "5/5"), ("Stein", "Artifact", "")):
+            kr507(g, q_, n_ + str(q_), pt7_, "{3}{G}", t_, "lib")
+    x507 = zauber507(g, 1, "Klein507", "Creature — Elf", "{G}", "", "1/1")
+    ck(any(g["cards"][x_]["n"] == "Treffer1" for x_ in s["z"]["bf"]) and im507(s, x507, "lib") and len(s["z"]["lib"]) == 3 and g["cards"][s["z"]["lib"][-1]]["n"] == "Unten1", "507 Possibility Storm: gleiche Kartenart, Rest unter die Bibliothek", ([g["cards"][x_]["n"] for x_ in s["z"]["lib"]], lg507(g)))
+    x507 = zauber507(g, 0, "Mein507", "Creature — Elf", "{G}", "", "1/1")
+    p507 = next((fr507_ for fr507_ in g["prompts"] if fr507_["kind"] == "choice" and fr507_["to"] == 0), None)
+    ck(bool(p507) and "Treffer0" in str(p507["opts"]) and len(h["z"]["lib"]) == 3, "507 Possibility Storm: der Mensch entscheidet", (p507, lg507(g)))
+    # Confusion in the Ranks
+    g, s, h, k_ = tisch507k([QZ507("Confusion in the Ranks")], [("Käfer507", "Creature — Insect", "{G}", "", "1/1")])
+    d507 = kr507(g, 0, "Drache507", "7/7", "{5}{R}{R}")
+    g["evq"] = []
+    M.ot_move(g, 1, k_["Käfer507"], "hand", "bf")
+    M.ot_ev_flush(g)
+    ck(im507(s, d507) and im507(h, k_["Käfer507"]), "507 Confusion in the Ranks: Käfer gegen Drache", lg507(g))
+    n507 = kr507(g, 0, "Neu507", "1/1", "{G}", zone="hand")
+    g["evq"] = []
+    M.ot_move(g, 0, n507, "hand", "bf")
+    M.ot_ev_flush(g)
+    ck(any(fr507_["kind"] == "choice" and fr507_["to"] == 0 and "Drache507" in str(fr507_["opts"]) for fr507_ in g["prompts"]), "507 Confusion in the Ranks: der Mensch wählt den Tausch", (g["prompts"], lg507(g)))
+    # Emrakul
+    g, s, h, k_ = tisch507k([], [QZ507("Emrakul, the Promised End")])
+    [kr507(g, 1, "Gy%d" % i_, "", "{1}", t_, "gy") for i_, t_ in enumerate(("Artifact Creature — Golem", "Instant", "Sorcery", "Enchantment"))]
+    ck(M.ot_cost_less(g, 1, k_["Emrakul, the Promised End"]) == 5, "507 Emrakul: fünf Kartentypen, {5} weniger", M.ot_cost_less(g, 1, k_["Emrakul, the Promised End"]))
+    e507 = zauber507(g, 1, *[QZ507("Emrakul, the Promised End")[i_] for i_ in (0, 1, 2, 3, 4)])
+    ck((h.get("lenker") or {}).get("von") == 1, "507 Emrakul steuert den nächsten Zug", lg507(g))
+    g["stack"], g["tn"], g["active"] = [], g["tn"] + 1, 0
+    M.ot_qz_merken(g, {"k": "phase", "ph": "main1", "o": 0})
+    ck(g.get("zugende") == g["tn"] and g.get("xturns") == [0] and "lenker" not in h, "507 Emrakul: der Zug endet sofort, danach ein Zusatzzug", lg507(g))
+    for n_ in QZT507:
+        ck(not M.ot_bot_triggers(g, kr507(g, 1, n_, QZT507[n_][3], QZT507[n_][1], QZT507[n_][0], text=QZT507[n_][2]))[1], f"507 {n_}: keine Bitte um Handarbeit")
+
+
 # ---- Version 506: Auslöser, wenn ein Zauber auf etwas zielt
 with M.OT_LOCK:
     def tisch506(name_, typ_="Sorcery", kost_="{1}"):
