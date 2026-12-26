@@ -6,7 +6,7 @@
 services:
   app:
     # Fertiges Image von GitHub (ghcr.io); mit „docker compose up -d --build“ stattdessen selbst bauen
-    image: ${CDB_IMAGE:-ghcr.io/normanweis/manaschmiede:464}
+    image: ${CDB_IMAGE:-ghcr.io/normanweis/manaschmiede:465}
     pull_policy: missing
     build: .
     restart: unless-stopped

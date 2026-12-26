@@ -1,3 +1,10 @@
+^(.+?): (.+?) bekommt (.+?) Energie und bezahlt (.+?): alles bis Manawert (.+?) wird zerstört\.$	$1: $2 gets $3 energy and pays $4: everything with mana value $5 or less is destroyed.
+^(.+?): (.+?) wählt gerade\.$	$1: $2 chooses even.
+^(.+?): (.+?) wählt ungerade\.$	$1: $2 chooses odd.
+^(.+?): keine Kreatur im Spiel\.$	$1: no creature on the battlefield.
+^(.+?): Der Zufall verschont (.+?)\.$	$1: chance spares $2.
+^(.+?): (.+?) wird verschont\.$	$1: $2 is spared.
+^(.+?): (.+?) erzeugt 3 × Token Devil 1/1 mit Eile\.$	$1: $2 creates 3 × Devil token 1/1 with haste.
 ^Springheart Nantuko: (.+?) erzeugt (.+?) getappte Kopien von (.+?) \(Regel 732\.2\)\.$	Springheart Nantuko: $1 creates $2 tapped copies of $3 (rule 732.2).
 ^(.+?) verzaubert nichts mehr und ist wieder eine Kreatur \(Regel 702\.103\)\.$	$1 no longer enchants anything and is a creature again (rule 702.103).
 ^(.+?): (.+?) – zurück unter der Kontrolle der Besitzer\.$	$1: $2 – returned to their owners' control.

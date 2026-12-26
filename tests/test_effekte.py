@@ -640,6 +640,149 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 465: Massenentfernung und gezielte Zauber
+with M.OT_LOCK:
+    def tisch465(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus465(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk465(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus465(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+
+    def kr465(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt465 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg465 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg465 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t465(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch465(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr465(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n465 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort465 = lambda s, h, x: weg465(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld465(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t465(name_, xv_=xv_)
+        A = [kr465(g, 0, *q_) for q_ in gegner_]
+        B = [kr465(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    g, s, h, y, A, B = feld465("Extinction Event")
+    ck(M.ot_zn_paar(g, 1)[0] == 1 and lohnt465(g, y), "Extinction Event wählt ungerade", M.ot_zn_paar(g, 1))
+    wirk465(g, y)
+    ck(all(fort465(s, h, x) for x in A) and B[0]["id"] in s["z"]["bf"], "Extinction Event: nur ungerade ins Exil", lg465(g))
+    g, s, h, y, A, B = feld465("Wrath of the Skies", 6)
+    ck(M.ot_zn_himmel(g, 1, 6)[0] == 5 and lohnt465(g, y), "Wrath of the Skies: Grenze 5", M.ot_zn_himmel(g, 1, 6))
+    wirk465(g, y)
+    ck(s["energy"] == 1 and all(fort465(s, h, x) for x in A), "Wrath of the Skies: eine Energie bleibt übrig", s.get("energy"))
+    g, s, h, y, A, B = feld465("Wrath of the Skies", 1, gegner_=(("Riese", "5/5", "{4}{G}"),), eigene_=())
+    ck(not lohnt465(g, y), "Wrath of the Skies: mit X = 1 lohnt nichts")
+    g, s, h, y, A, B = feld465("By Invitation Only")
+    ck(M.ot_zn_opferzahl(g, 1)[0] == 2 and lohnt465(g, y), "By Invitation Only wählt 2")
+    wirk465(g, y)
+    ck(not s["z"]["bf"] and any(p_["state"] != "done" for p_ in g["prompts"]) or not h["z"]["bf"], "By Invitation Only: alle opfern", lg465(g))
+    g, s, h, y, A, B = feld465("Invoke Despair")
+    vor465_ = len(s["z"]["hand"])
+    wirk465(g, y)
+    ck(h["life"] == 26 and len(s["z"]["hand"]) == vor465_ - 1 + 2, "Invoke Despair: ohne Verzauberung und Planeswalker 4 Leben und zwei Karten", (h["life"], len(s["z"]["hand"])))
+    g, s, h, y, A, B = feld465("Last One Standing")
+    wirk465(g, y)
+    ck(sum((x["id"] in h["z"]["bf"] or x["id"] in s["z"]["bf"]) and not weg465(s, x) for x in A + B) == 1, "Last One Standing: genau eine bleibt", lg465(g))
+    for w_, tot_ in ((5, 2), (15, 1), (20, 0)):
+        g, s, h, y, A, B = feld465("Thunderwave", gegner_=(("Elf", "2/2", "{G}"),))
+        alt465_ = M.secrets.randbelow
+        M.secrets.randbelow = lambda n_: w_ - 1
+        try:
+            wirk465(g, y)
+        finally:
+            M.secrets.randbelow = alt465_
+        eig_ = B[0]["id"] in s["z"]["bf"]
+        ck(eig_ == (w_ >= 10) and (w_ == 20 and s.get("bot_wipe") or fort465(s, h, A[0])), f"Thunderwave mit {w_}", lg465(g))
+        s["bot_wipe"] = None
+    g, s, h, y, A, B = feld465("Burn Down the House")
+    wirk465(g, y)
+    ck(all(fort465(s, h, x) for x in A), "Burn Down the House: 5 Schaden", lg465(g))
+    g, s, h, y, A, B = feld465("Burn Down the House", gegner_=())
+    wirk465(g, y)
+    dv_ = [g["cards"][x] for x in s["z"]["bf"] if g["cards"][x]["n"].startswith("Devil")]
+    ck(len(dv_) == 3 and all(M.ot_bot_has(g, x, "Haste") for x in dv_), "Burn Down the House: drei Teufel mit Eile", lg465(g))
+    for n_ in ("Depopulate", "Deadly Cover-Up"):
+        g, s, h, y, A, B = feld465(n_, gegner_=(("Riese", "5/5", "{3}{G}{W}"), ("Drache", "5/5", "{4}{G}")))
+        ck(lohnt465(g, y), n_ + " lohnt")
+        wirk465(g, y)
+        ck(all(fort465(s, h, x) for x in A) and not s["z"]["bf"], n_ + " wirkt", lg465(g))
+    g, s, h, y, A, B = feld465("Hurricane", 5)
+    A[0]["eot"] = {"p": 0, "t": 0, "kw": ["Flying"]}
+    wirk465(g, y)
+    ck(fort465(s, h, A[0]) and not fort465(s, h, A[1]) and (s["life"], h["life"]) == (25, 25), "Hurricane trifft Flieger und Spieler", lg465(g))
+    g, s, h, y, A, B = feld465("Withering Curse")
+    ck(not lohnt465(g, y), "Withering Curse: 2 reichen nicht")
+    s["gain_t"] = {"tn": g["tn"], "n": 1}
+    ck(lohnt465(g, y), "Withering Curse: mit Lebensgewinn alles")
+    g, s, h, y, A, B = feld465("Dead of Winter")
+    for i_ in range(5):
+        kr465(g, 1, f"Snow-Covered Swamp{i_}", "", "", "Basic Snow Land — Swamp")
+    ck(lohnt465(g, y), "Dead of Winter lohnt")
+    wirk465(g, y)
+    ck(s["bot_wipe"]["what"] == ["t5"], "Dead of Winter: -5/-5", s.get("bot_wipe"))
+    g, s, h, y, A, B = feld465("Terisiare's Devastation", 5)
+    ck(lohnt465(g, y), "Terisiare's Devastation lohnt")
+    wirk465(g, y)
+    ck(s["life"] == 25 and s["bot_wipe"]["what"] == ["t5"] and sum(g["cards"][x]["n"].startswith("Powerstone") for x in s["z"]["bf"]) == 5, "Terisiare's Devastation: 5 Leben, 5 Kraftsteine, -5/-5", (s["life"], s.get("bot_wipe"), lg465(g)))
+    for n_ in ("Extract a Confession", "Szat's Will", "Myrkul's Edict", "Strategic Betrayal"):
+        g, s, h, y, A, B = feld465(n_)
+        ck(lohnt465(g, y), n_ + " lohnt")
+        wirk465(g, y)
+        ck("selbst" not in lg465(g) and "Mensch" in " ".join(e_[2] for e_ in g["log"][-6:]), n_ + " wirkt", lg465(g))
+    # einzelne Ziele
+    for n_, verletzt_ in (("You Are Already Dead", 1), ("Mirrodin Avenged", 1), ("Geistwave", 0), ("Mythos of Nethroi", 0), ("Malicious Affliction", 0)):
+        g, s, h, y, A, B = feld465(n_)
+        if verletzt_:
+            ck(not lohnt465(g, y), n_ + ": ohne Schaden kein Ziel")
+            A[0]["dmg"] = 1
+        ck(lohnt465(g, y), n_ + " lohnt")
+        hd_ = len(s["z"]["hand"])
+        wirk465(g, y)
+        ck(sum(fort465(s, h, x) for x in A) == 1 and len(s["z"]["hand"]) == hd_ - 1 + verletzt_, n_ + " wirkt", lg465(g))
+    for n_, z_ in (("Smite the Deathless", "3/3"), ("Play with Fire", "2/2"), ("Slick Sequence", "2/2"), ("Farideh's Fireball", "5/5"), ("Allies at Last", "4/4"), ("Spinning Wheel Kick", "3/3")):
+        g, s, h, y, A, B = feld465(n_, 2, gegner_=(("Riese", z_, "{4}{G}"), ("Koloss", "9/9", "{8}{G}")), eigene_=(("Wolf", "3/3", "{2}{G}"), ("Maus", "1/1", "{G}")))
+        ck(lohnt465(g, y), n_ + " lohnt")
+        wirk465(g, y)
+        ck((fort465(s, h, A[0]) or A[0].get("dmg") or "Riese" in lg465(g)) and not fort465(s, h, A[1]), n_ + " trifft nur die kleinere", lg465(g))
+    g, s, h, y, A, B = feld465("Gravitic Punch", eigene_=(("Wal", "7/7", "{6}{G}"),))
+    ck(lohnt465(g, y), "Gravitic Punch lohnt")
+    wirk465(g, y)
+    ck(h["life"] == 23, "Gravitic Punch: 7 Schaden", h["life"])
+
+
 # ---- Version 464: Springheart Nantuko an einem Erdland
 with M.OT_LOCK:
     def tisch464(name_, typ_="Sorcery", kost_="{1}"):
