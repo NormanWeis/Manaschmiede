@@ -1,3 +1,15 @@
+^(.+?): (.+?) bekommt einen zusätzlichen Zug und verliert an dessen Ende die Partie\.$	$1: $2 takes an extra turn and loses the game at the end of it.
+^(.+?): Die Kreaturen von (.+?) sind jetzt unzerstörbar\.$	$1: $2's creatures are now indestructible.
+^(.+?): (.+?) kann nicht verlieren\.$	$1: $2 can't lose the game.
+^Endsegment: (.+?) kehren in die Friedhöfe zurück \(Mnemonic Betrayal\)\.$	End step: $1 return to their graveyards (Mnemonic Betrayal).
+^Endsegment: (.+?) kehrt in die Friedhöfe zurück \(Mnemonic Betrayal\)\.$	End step: $1 returns to its graveyard (Mnemonic Betrayal).
+^(.+?): (.+?) Karten aus den Friedhöfen der Gegner im Exil; (.+?) darf in diesem Zug daraus Zauber wirken\.$	$1: $2 cards from the opponents' graveyards exiled; $3 may cast spells from among them this turn.
+^(.+?): (.+?) zieht (.+?) Karten, legt eine zurück und hat bis zum nächsten Zug kein Handkartenlimit\.$	$1: $2 draws $3 cards, puts one back and has no maximum hand size until their next turn.
+^(.+?): (.+?) darf eine Karte suchen, mischen und die Karte oben auf die Bibliothek legen – bitte selbst ausführen\.$	$1: $2 may search for a card, shuffle and put it on top of the library – please do this yourself.
+^(.+?): (.+?) legt die gesuchte Karte oben auf die Bibliothek\.$	$1: $2 puts the chosen card on top of the library.
+^(.+?): (.+?) legt nichts oben auf die Bibliothek\.$	$1: $2 puts nothing on top of the library.
+^(.+?): (.+?) Schaden, so viel wie der Manawert der anderen Zauber dieses Zuges\.$	$1: $2 damage, equal to the mana value of the other spells this turn.
+^(.+?): (.+?) zurück auf die Hand\.$	$1: $2 returned to hand.
 ^(.+?) kann nicht neutralisiert werden \((.+?), Regel 101\.2\)\.$	$1 can't be countered ($2, rule 101.2).
 ^(.+?): Der nächste passende Zauber von (.+?) kann in diesem Zug nicht neutralisiert werden\.$	$1: the next matching spell $2 casts this turn can't be countered.
 ^(.+?): Zauber von (.+?) können in diesem Zug nicht neutralisiert werden\.$	$1: $2's spells can't be countered this turn.

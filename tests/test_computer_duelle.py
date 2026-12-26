@@ -774,6 +774,9 @@ def check_bot(before, after):
             STATE["imp_eigen"] = STATE.get("imp_eigen", 0) + 1
         if re.match(r".+: " + re.escape(nm) + r" sieht die obersten \d+ Karten von .+ an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\)|.+: " + re.escape(nm) + r" legt die gesuchte Karte ins Exil und darf sie von dort spielen", text):
             STATE["imp_any"] = STATE.get("imp_any", 0) + 1  # Siphon Insight: verdeckte fremde Karte, beliebig später spielbar
+        mnb = re.match(r"Mnemonic Betrayal: (\d+) Karten? aus den Friedhöfen der Gegner im Exil; " + re.escape(nm) + r" darf", text)
+        if mnb:  # Version 489
+            STATE["imp_any"] = STATE.get("imp_any", 0) + int(mnb.group(1))
         mla = re.match(r".+: " + re.escape(nm) + r" darf (.+) aus dem Exil (?:spielen|wirken)(?: \(|\.|, bis )", text)
         if mla:  # Laelia und andere Auslöser (Version 348): Karte aus dem Exil spielbar
             STATE.setdefault("imp", set()).add(mla.group(1))
