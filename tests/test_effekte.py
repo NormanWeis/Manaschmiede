@@ -640,6 +640,302 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 472: Auswahl, Tausch und Verwandlung
+with M.OT_LOCK:
+    def tisch472(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus472(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk472(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus472(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig472(g, j)
+
+    def fertig472(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr472(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt472 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg472 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg472 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t472(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch472(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr472(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n472 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort472 = lambda s, h, x: weg472(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld472(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t472(name_, xv_=xv_)
+        A = [kr472(g, 0, *q_) for q_ in gegner_]
+        B = [kr472(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass472 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross472 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge472(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk472(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD472 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt472 = lambda g, x: M.ot_bot_pt(g, x)
+    boden472 = lambda g, k, n_, wie_: [kr472(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    g, s, h, y, A, B = feld472("Hide on the Ceiling", 2, eigene_=HELD472)
+    ck(lohnt472(g, y), "Hide on the Ceiling lohnt vor dem Angriff")
+    wirk472(g, y)
+    ck(all(x["id"] in h["z"]["ex"] for x in A) and len(g.get("returns") or []) == 2, "Hide on the Ceiling: beide Blocker weg", lg472(g))
+
+    g, s, h, y, A, B = feld472("Rise and Shine")
+    ck(not lohnt472(g, y), "Rise and Shine: ohne Artefakt nicht")
+    x = kr472(g, 1, "Kessel", "", "{2}", "Artifact")
+    ck(lohnt472(g, y), "Rise and Shine lohnt")
+    wirk472(g, y)
+    ck(pt472(g, x) == (4, 4) and "Creature" in x["t"], "Rise and Shine 4/4", (x["t"], pt472(g, x)))
+
+    g, s, h, y, A, B = feld472("Brave the Elements", eigene_=HELD472)
+    ck(lohnt472(g, y), "Brave the Elements lohnt")
+    wirk472(g, y)
+    ck(M.ot_bot_has(g, B[0], "Protection from green"), "Brave the Elements: Schutz vor Grün", lg472(g))
+    kr472(g, 0, "Geist", "1/1", "{U}")
+    ck(not lohnt472(g, y), "Brave the Elements: zweite Farbe blockt")
+
+    g, s, h, y, A, B = feld472("And They Shall Know No Fear", eigene_=(("Maus", "2/2", "{W}"),) * 4)
+    ck(lohnt472(g, y), "Know No Fear lohnt")
+    wirk472(g, y)
+    ck(all(pt472(g, x) == (3, 2) and M.ot_bot_has(g, x, "Indestructible") for x in B), "Know No Fear", lg472(g))
+
+    for n_, soll_ in (("Tifa's Limit Break", (6, 6)), ("Groundswell", (6, 6)), ("Viridescent Wisps", (5, 4)), ("Fancy Footwork", (6, 6))):
+        g, s, h, y, A, B = feld472(n_, eigene_=HELD472)
+        wirk472(g, y)
+        ck(max(pt472(g, x) for x in B) == soll_, n_, ([pt472(g, x) for x in B], lg472(g)))
+    g, s, h, y, A, B = feld472("Groundswell", eigene_=HELD472)
+    kr472(g, 1, "Forest", "", "", "Basic Land — Forest")["etb"] = g["tn"]
+    wirk472(g, y)
+    ck(max(pt472(g, x) for x in B) == (8, 8), "Groundswell mit Landfall")
+    g, s, h, y, A, B = feld472("Echoing Courage", eigene_=(("Maus", "2/2", "{W}"),) * 3)
+    wirk472(g, y)
+    ck([pt472(g, x) for x in B] == [(4, 4)] * 3, "Echoing Courage: alle gleichen Namens", [pt472(g, x) for x in B])
+    g, s, h, y, A, B = feld472("Launch the Fleet", eigene_=HELD472)
+    wirk472(g, y)
+    ck(len(g.get("evtmp") or []) == 1, "Launch the Fleet: Angriffsauslöser", lg472(g))
+    g, s, h, y, A, B = feld472("Niveous Wisps", eigene_=HELD472)
+    wirk472(g, y)
+    ck(sum(bool(x.get("tap")) for x in A) == 1 and len(s["z"]["hand"]) == 1, "Niveous Wisps", lg472(g))
+    g, s, h, y, A, B = feld472("Energybending")
+    wirk472(g, y)
+    ck(len(s["z"]["hand"]) == 1, "Energybending zieht")
+    g, s, h, y, A, B = feld472("Solidarity of Heroes")
+    ck(not lohnt472(g, y), "Solidarity: ohne Marken nicht")
+    B[0]["cnt"] = 4
+    wirk472(g, y)
+    ck(B[0]["cnt"] == 8, "Solidarity of Heroes verdoppelt", B[0]["cnt"])
+
+    g, s, h, y, A, B = feld472("Calamity of the Titans")
+    kr472(g, 1, "Titan", "10/10", "{8}", zone="hand")
+    ck(lohnt472(g, y), "Calamity lohnt")
+    wirk472(g, y)
+    ck(all(fort472(s, h, x) for x in A) and B[0]["id"] not in s["z"]["bf"], "Calamity of the Titans exiliert alles unter 8", lg472(g))
+    g, s, h, y, A, B = feld472("Make an Example", gegner_=(("Riese", "7/7", "{5}{G}{G}"), ("Maus", "1/1", "{G}")))
+    wirk472(g, y)
+    ck(A[0]["id"] in h["z"]["gy"] and A[1]["id"] in h["z"]["bf"], "Make an Example: der wertvollere Stapel", lg472(g))
+    g, s, h, y, A, B = feld472("Winnowing", gegner_=(("Riese", "7/7", "{5}{G}{G}", "Creature — Giant"), ("Maus", "1/1", "{G}", "Creature — Mouse"), ("Elf", "2/2", "{G}", "Creature — Elf")), eigene_=(("Baer", "2/2", "{G}"), ("Wolf", "2/2", "{G}")))
+    ck(lohnt472(g, y), "Winnowing lohnt")
+    wirk472(g, y)
+    ck([g["cards"][x]["n"] for x in h["z"]["bf"]] == ["Maus"] and len(s["z"]["bf"]) == 2, "Winnowing: gemeinsamer Typ bleibt", (n472(g, h["z"]["bf"]), lg472(g)))
+
+    for n_, typ_, ja_, nein_ in (("Disorienting Choice", "Enchantment", "epexil", "epland"), ("Decoy Gambit", "Creature — Bear", "ephand", "epzieht")):
+        g, s, h, y, A, B = feld472(n_, gegner_=())
+        x = kr472(g, 0, "Ziel", "4/4", "{4}{G}", typ_)
+        kr472(g, 1, "Forest", "", "", "Basic Land — Forest", "lib")
+        ck(lohnt472(g, y), n_ + " lohnt")
+        wirk472(g, y)
+        ck(ja_ in str(g["prompts"]) and nein_ in str(g["prompts"]), n_ + ": Mensch wählt", g["prompts"])
+        aus472(g, 1, y, nein_, x["id"])
+        ck(len(s["z"]["bf"]) == 2 if nein_ == "epland" else len(s["z"]["hand"]) == 1, n_ + ": Behalten", lg472(g))
+        aus472(g, 1, y, ja_, x["id"])
+        ck(x["id"] in (h["z"]["ex"] if ja_ == "epexil" else h["z"]["hand"]), n_ + ": Hergeben", lg472(g))
+
+    g, s, h, y, A, B = feld472("Hostile Negotiations")
+    wirk472(g, y)
+    ck(len(s["z"]["hand"]) == 3 and len(s["z"]["gy"]) == 4 and s["life"] == 27, "Hostile Negotiations", lg472(g))
+    for w_, starr_ in ((3, False), (14, True)):
+        g, s, h, y, A, B = feld472("Cone of Cold", eigene_=HELD472)
+        folge472(g, y, [w_])
+        ck(all(x["tap"] and bool(x.get("nountap")) == starr_ for x in A), f"Cone of Cold mit {w_ + 1}", lg472(g))
+    g, s, h, y, A, B = feld472("Isildur's Fateful Strike")
+    for i_ in range(6):
+        kr472(g, 0, f"Hand{i_}", "1/1", zone="hand")
+    wirk472(g, y)
+    ck(sum(fort472(s, h, x) for x in A) == 1 and len(h["z"]["hand"]) == 4, "Isildur's Fateful Strike", lg472(g))
+    g, s, h, y, A, B = feld472("Anchor to Reality")
+    x = kr472(g, 1, "Schwert", "", "{3}", "Artifact — Equipment", "lib")
+    ck(lohnt472(g, y), "Anchor to Reality lohnt")
+    wirk472(g, y)
+    ck(x["id"] in s["z"]["bf"] and not x["tap"] and B[0]["id"] in s["z"]["gy"], "Anchor to Reality", lg472(g))
+    g, s, h, y, A, B = feld472("Sakashima's Will")
+    wirk472(g, y)
+    ck("epnimm" in str(g["prompts"]), "Sakashima's Will: Mensch wählt")
+    aus472(g, 1, y, "epnimm", A[0]["id"])
+    ck(A[0]["id"] in s["z"]["bf"], "Sakashima's Will übernimmt", lg472(g))
+    for w_ in range(6):
+        g, s, h, y, A, B = feld472("Six-Sided Die", gegner_=(("Riese", "7/4", "{5}{G}{G}"),))
+        folge472(g, y, [w_])
+        ck((pt472(g, A[0])[1] == 1, pt472(g, A[0]) == (5, 2), s["life"] == 33, fort472(s, h, A[0]) or pt472(g, A[0])[1] <= 0, fort472(s, h, A[0]), fort472(s, h, A[0]))[w_], f"Six-Sided Die: {w_ + 1}", (pt472(g, A[0]), lg472(g)))
+    g, s, h, y, A, B = feld472("Mass Diminish")
+    ck(lohnt472(g, y), "Mass Diminish lohnt")
+    wirk472(g, y)
+    ck([pt472(g, x) for x in A] == [(1, 1)] * 2, "Mass Diminish: 1/1", lg472(g))
+
+    g, s, h, y, A, B = feld472("Tempt with Immortality")
+    X_ = [kr472(g, 1, "Titan", "6/6", "{4}{G}{G}", zone="gy"), kr472(g, 1, "Wurm", "5/5", "{4}{G}", zone="gy"), kr472(g, 0, "Elch", "3/3", zone="gy")]
+    ck(lohnt472(g, y), "Tempt with Immortality lohnt")
+    wirk472(g, y)
+    ck(X_[0]["id"] in s["z"]["bf"] and "eptotewahl" in str(g["prompts"]), "Tempt with Immortality: Angebot", lg472(g))
+    aus472(g, 1, y, "eptotewahl", "0")
+    ck(X_[2]["id"] in h["z"]["bf"] and X_[1]["id"] in s["z"]["bf"], "Tempt with Immortality: angenommen", lg472(g))
+    g, s, h, y, A, B = feld472("Tempt with Reflections", eigene_=(("Titan", "6/6", "{4}{G}{G}"),))
+    wirk472(g, y)
+    aus472(g, 1, y, "epspiegelwahl", "0")
+    ck(mass472(g, 1, "Titan") == 3 and mass472(g, 0, "Titan") == 1, "Tempt with Reflections: drei gegen eine", lg472(g))
+
+    g, s, h, y, A, B = feld472("Fateful Handoff", eigene_=(("Titan", "1/1", "{4}{G}{G}"),))
+    ck(lohnt472(g, y), "Fateful Handoff lohnt")
+    wirk472(g, y)
+    ck(len(s["z"]["hand"]) == 6 and B[0]["id"] in h["z"]["bf"], "Fateful Handoff", lg472(g))
+    g, s, h, y, A, B = feld472("Candlekeep Inspiration", eigene_=(("Maus", "1/1", "{W}"),) * 3)
+    for i_ in range(5):
+        kr472(g, 1, f"Blitz{i_}", "", "{R}", "Instant", "gy")
+    ck(lohnt472(g, y), "Candlekeep lohnt")
+    wirk472(g, y)
+    ck([pt472(g, x) for x in B] == [(6, 6)] * 3, "Candlekeep 6/6", ([pt472(g, x) for x in B], lg472(g)))
+    g, s, h, y, A, B = feld472("Reprocess")
+    s["z"]["lib"].extend(kr472(g, 1, f"Mehr{i_}", "2/2", zone="ex")["id"] for i_ in range(8))
+    s["z"]["ex"][:] = []
+    boden472(g, 1, "Swamp", 10)
+    ck(lohnt472(g, y), "Reprocess lohnt")
+    wirk472(g, y)
+    ck(len(s["z"]["hand"]) == 3 and B[0]["id"] in s["z"]["bf"], "Reprocess: drei Länder, drei Karten", lg472(g))
+
+    g, s, h, y, A, B = feld472("Portent of Calamity", 5)
+    X_ = [kr472(g, 1, *q_, zone="lib") for q_ in (("Forest", "", "", "Basic Land — Forest"), ("Ring", "", "{1}", "Artifact"), ("Titan", "6/6", "{4}{G}{G}"), ("Aura", "", "{2}{W}", "Enchantment"), ("Wolf", "2/2", "{G}"))]
+    wirk472(g, y)
+    ck(X_[2]["id"] in s["z"]["bf"] and len(s["z"]["hand"]) == 3 and X_[4]["id"] in s["z"]["gy"], "Portent of Calamity: vier Typen, Titan umsonst", (n472(g, s["z"]["hand"]), lg472(g)))
+    g, s, h, y, A, B = feld472("Arcane Endeavor")
+    folge472(g, y, [5, 2])
+    ck(len(s["z"]["hand"]) == 6, "Arcane Endeavor zieht sechs", lg472(g))
+    g, s, h, y, A, B = feld472("Awakening of Vitu-Ghazi")
+    L472 = boden472(g, 1, "Forest", 5)
+    ck(lohnt472(g, y), "Vitu-Ghazi lohnt")
+    wirk472(g, y)
+    ck([pt472(g, x) for x in L472 if "Creature" in x["t"]] == [(9, 9)] and any(M.ot_bot_has(g, x, "Haste") for x in L472), "Vitu-Ghazi 9/9 mit Eile", ([x["t"] for x in L472], lg472(g)))
+    g, s, h, y, A, B = feld472("Hide in Plain Sight")
+    wirk472(g, y)
+    ck(sum(bool(g["cards"][x].get("fd")) for x in s["z"]["bf"]) == 2 and len(s["z"]["lib"]) == 10, "Hide in Plain Sight: zwei verhüllt", lg472(g))
+    g, s, h, y, A, B = feld472("Kick in the Door")
+    wirk472(g, y)
+    ck(B[0]["cnt"] == 1 and M.ot_bot_has(g, B[0], "Haste") and "Dungeon" in lg472(g), "Kick in the Door", lg472(g))
+    g, s, h, y, A, B = feld472("Fatal Grudge")
+    ck(lohnt472(g, y), "Fatal Grudge lohnt")
+    wirk472(g, y)
+    ck(B[0]["id"] in s["z"]["gy"] and "azopfert" in str(g["prompts"]) and len(s["z"]["hand"]) == 1, "Fatal Grudge", lg472(g))
+    g, s, h, y, A, B = feld472("Dark Intimations")
+    x = kr472(g, 1, "Titan", "6/6", zone="gy")
+    wirk472(g, y)
+    ck(x["id"] in s["z"]["hand"] and len(s["z"]["hand"]) == 2, "Dark Intimations", lg472(g))
+    g, s, h, y, A, B = feld472("The Elderspell")
+    ck(not lohnt472(g, y), "Elderspell ohne Ziel nicht")
+    X_ = [kr472(g, 0, "Jace", "", "{3}{U}", "Planeswalker — Jace"), kr472(g, 1, "Bolas", "", "{4}{B}", "Planeswalker — Bolas")]
+    X_[0]["cnt"], X_[1]["cnt"] = 3, 4
+    wirk472(g, y)
+    ck(fort472(s, h, X_[0]) and X_[1]["cnt"] == 6, "The Elderspell", (X_[1]["cnt"], lg472(g)))
+    g, s, h, y, A, B = feld472("Mercy Killing", gegner_=(("Drache", "2/7", "{7}{G}{G}"),))
+    A[0]["cmd"] = True
+    wirk472(g, y)
+    ck(A[0]["id"] not in h["z"]["bf"] and mass472(g, 0, "Elf Warrior") >= 1, "Mercy Killing", (n472(g, h["z"]["bf"]), lg472(g)))
+    g, s, h, y, A, B = feld472("Backlash", gegner_=gross472)
+    ck(lohnt472(g, y), "Backlash lohnt")
+    wirk472(g, y)
+    ck(A[0]["tap"] and h["life"] == 23, "Backlash: 7 Schaden", (h["life"], lg472(g)))
+    g, s, h, y, A, B = feld472("Legerdemain")
+    ck(lohnt472(g, y), "Legerdemain lohnt")
+    wirk472(g, y)
+    ck(B[0]["id"] in h["z"]["bf"] and sum(x["id"] in s["z"]["bf"] for x in A) == 1, "Legerdemain tauscht", lg472(g))
+
+    for n_ in ("Research the Deep", "Revive the Fallen"):
+        for sieg_ in (True, False):
+            g, s, h, y, A, B = feld472(n_)
+            h["z"]["lib"][:] = []
+            kr472(g, 0, "Oben", "1/1", "{1}{G}" if sieg_ else "{7}{G}", zone="lib")
+            kr472(g, 1, "Hoch", "1/1", "{4}{G}", zone="lib")
+            kr472(g, 1, "Titan", "6/6", "{4}{G}{G}", zone="gy") if n_[0:3] == "Rev" else kr472(g, 1, "Zuerst", "1/1", zone="lib")
+            wirk472(g, y)
+            ck((y["id"] in s["z"]["hand"]) == sieg_ and len(s["z"]["hand"]) == (2 if sieg_ else 1), f"{n_}: Zusammenstoß {sieg_}", lg472(g))
+    g, s, h, y, A, B = feld472("Pulling Teeth")
+    h["z"]["lib"][:] = []
+    kr472(g, 0, "Oben", "1/1", "{G}", zone="lib")
+    for i_ in range(3):
+        kr472(g, 0, f"Hand{i_}", "1/1", zone="hand")
+    wirk472(g, y)
+    ck(len(h["z"]["hand"]) == 1 or "2 Karten" in str(g["prompts"]) + lg472(g), "Pulling Teeth: zwei Karten", (g["prompts"], lg472(g)))
+    g, s, h, y, A, B = feld472("Soul Exchange")
+    x = kr472(g, 1, "Titan", "6/6", "{4}{G}{G}", zone="gy")
+    ck(lohnt472(g, y), "Soul Exchange lohnt")
+    wirk472(g, y)
+    ck(x["id"] in s["z"]["bf"] and B[0]["id"] in s["z"]["ex"], "Soul Exchange", lg472(g))
+    g, s, h, y, A, B = feld472("Ideas Unbound")
+    wirk472(g, y)
+    ck(len(s["z"]["hand"]) == 3 and len(g.get("evtmp") or []) == 1, "Ideas Unbound: drei ziehen, später abwerfen", lg472(g))
+    g, s, h, y, A, B = feld472("Wicked Slumber", eigene_=HELD472)
+    wirk472(g, y)
+    ck(all(x["tap"] and x.get("nountap") for x in A), "Wicked Slumber", lg472(g))
+    g, s, h, y, A, B = feld472("Savage Swipe", gegner_=(("Riese", "3/3", "{4}{G}"),), eigene_=(("Maus", "2/2", "{G}"),))
+    ck(lohnt472(g, y), "Savage Swipe lohnt")
+    wirk472(g, y)
+    ck(pt472(g, B[0]) == (4, 4), "Savage Swipe +2/+2", lg472(g))
+
+
 # ---- Version 471: weitere Auslöser
 with M.OT_LOCK:
     def tisch471(name_, typ_="Sorcery", kost_="{1}"):

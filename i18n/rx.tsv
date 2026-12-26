@@ -1,3 +1,37 @@
+^(.+?): (.+?) und (.+?) getappt\.$	$1: $2 and $3 tapped.
+^(.+?): (.+?) getappt und mit einer Betäubungsmarke versehen\.$	$1: $2 tapped and given a stun counter.
+^(.+?): gewürfelt (.+?) und (.+?) \(W8\)\.$	$1: rolled $2 and $3 (d8).
+^(.+?): (.+?) würfelt eine (.+?) \(W6\) für (.+?)\.$	$1: $2 rolls a $3 (d6) for $4.
+^(.+?): (.+?) haben bis Zugende Protection from (.+?)\.$	$1: $2 have protection from $3 until end of turn.
+^(.+?): (.+?) hat bis Zugende Protection from (.+?)\.$	$1: $2 has protection from $3 until end of turn.
+^(.+?): (.+?) Kreaturen haben bis Zugende Grundwerte (.+?)/(.+?)\.$	$1: $2 creatures have base power and toughness $3/$4 until end of turn.
+^(.+?): (.+?) Kreaturen von (.+?) getappt, sie enttappen im nächsten eigenen Zug nicht\.$	$1: $2 creatures of $3 tapped, they don't untap during their controller's next untap step.
+^(.+?): (.+?) Kreaturen von (.+?) getappt\.$	$1: $2 creatures of $3 tapped.
+^(.+?): (.+?) bekommt eine \+1/\+1-Marke und Eile\.$	$1: $2 gets a +1/+1 counter and haste.
+^(.+?): (.+?) Kreaturen von (.+?) haben bis zum nächsten eigenen Zug Grundwerte 1/1\.$	$1: $2 creatures of $3 have base power and toughness 1/1 until the caster's next turn.
+^(.+?): (.+?) bekommt (.+?) Loyalitätsmarken\.$	$1: $2 gets $3 loyalty counters.
+^(.+?): (.+?) bleibt bei (.+?)\.$	$1: $2 stays with $3.
+^(.+?): (.+?) gehen ins Exil, Rückkehr im nächsten Endsegment\.$	$1: $2 are exiled, returning at the next end step.
+^(.+?): (.+?) geht ins Exil, Rückkehr im nächsten Endsegment\.$	$1: $2 is exiled, returning at the next end step.
+^(.+?): (.+?) ist jetzt eine 0/0-Artefaktkreatur mit vier \+1/\+1-Marken\.$	$1: $2 is now a 0/0 artifact creature with four +1/+1 counters.
+^(.+?): (.+?) wählt (.+?) – (.+?) Kreaturen \+1/\+0 und unzerstörbar bis Zugende\.$	$1: $2 chooses $3 – $4 creatures get +1/+0 and indestructible until end of turn.
+^(.+?): (.+?) nimmt (.+?) Karten auf die Hand, (.+?) in den Friedhof\.$	$1: $2 puts $3 cards into their hand, $4 into the graveyard.
+^(.+?): (.+?) schickt (.+?) Handkarten ins Exil\.$	$1: $2 exiles $3 cards from hand.
+^(.+?): (.+?) schickt (.+?) Handkarte ins Exil\.$	$1: $2 exiles $3 card from hand.
+^(.+?): das Angebot wird abgelehnt\.$	$1: the offer is declined.
+^(.+?): (.+?) exiliert (.+?), (.+?) in den Friedhof\.$	$1: $2 exiles $3, $4 into the graveyard.
+^(.+?): (.+?) nimmt die übrigen exilierten Karten auf die Hand\.$	$1: $2 puts the other exiled cards into their hand.
+^(.+?): (.+?) wird Vitu-Ghazi, ein 0/0-Elementar mit Eile und neun \+1/\+1-Marken\.$	$1: $2 becomes Vitu-Ghazi, a 0/0 Elemental with haste and nine +1/+1 counters.
+^(.+?): (.+?) erzeugt (.+?) × Token Elf Warrior 1/1\.$	$1: $2 creates $3 × Elf Warrior 1/1 token.
+^(.+?): Zusammenstoß – (.+?) zeigt (.+?) \((.+?)\), (.+?) zeigt (.+?) \((.+?)\): gewonnen \(Regel 701\.30\)\.$	$1: clash – $2 reveals $3 ($4), $5 reveals $6 ($7): won (rule 701.30).
+^(.+?): Zusammenstoß – (.+?) zeigt (.+?) \((.+?)\), (.+?) zeigt (.+?) \((.+?)\): nicht gewonnen \(Regel 701\.30\)\.$	$1: clash – $2 reveals $3 ($4), $5 reveals $6 ($7): not won (rule 701.30).
+^(.+?): (.+?) nimmt (.+?) aus dem Friedhof wieder auf die Hand\.$	$1: $2 returns $3 from the graveyard to their hand.
+^Angebot ablehnen$	Decline the offer
+^Angebot annehmen$	Accept the offer
+^(.+?) ins Exil schicken$	Exile $1
+^(.+?) auf die Hand nehmen$	Return $1 to hand
+^Behalten \(die Gegenseite sucht ein Land\)$	Keep it (the other side searches for a land)
+^Behalten \(die Gegenseite zieht eine Karte\)$	Keep it (the other side draws a card)
 ^(.+?): jetzt (.+?)/(.+?) bis zum nächsten eigenen Zug\.$	$1: now $2/$3 until your next turn.
 ^(.+?): jetzt 4/2 bis Zugende\.$	$1: now 4/2 until end of turn.
 ^(.+?): (.+?) sucht Futter – (.+?) ins Exil \(Regel 701\.61\)\.$	$1: $2 forages – $3 exiled (rule 701.61).
