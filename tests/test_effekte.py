@@ -640,6 +640,289 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 496: Ward, verliehene Auslöser, Boni unter Bedingungen, kein Lebensgewinn
+with M.OT_LOCK:
+    def tisch496(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus496(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk496(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus496(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig496(g, j)
+
+    def fertig496(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr496(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt496 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg496 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg496 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t496(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch496(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr496(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n496 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort496 = lambda s, h, x: weg496(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld496(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t496(name_, xv_=xv_)
+        A = [kr496(g, 0, *q_) for q_ in gegner_]
+        B = [kr496(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass496 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross496 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge496(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk496(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD496 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt496 = lambda g, x: M.ot_bot_pt(g, x)
+    boden496 = lambda g, k, n_, wie_: [kr496(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im496 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff496(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch496k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo496k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf496k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A496k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E496k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    # Ward: Kosten lesen
+    def ward496(text_, **kw):
+        g, s, h, k_ = tisch496k(["Bär"])
+        y = kr496(g, 0, "Ziel", "4/4", text=text_)
+        y.update(kw)
+        return g, s, h, y
+    for t_, soll_ in (("Flying, vigilance, ward {2}", ["pay {2}"]), ("Trample, ward {4}, haste", ["pay {4}"]), ("Ward—Pay 3 life.", ["pay 3 life"]), ("Ward—Discard a card.", ["discard a card"]),
+                      ("Ward—{2}, Pay 2 life.", ["pay {2}", "pay 2 life"]), ("Ward—Sacrifice three permanents.", ["sacrifice a permanent"] * 3), ("Other creatures you control have ward {2}.", []), ("Flying", [])):
+        g, s, h, y_ = ward496(t_)
+        ck(M.ot_ward(g, y_) == soll_, "Ward gelesen: " + t_, M.ot_ward(g, y_))
+    g, s, h, y_ = ward496("Flying")
+    q_ = mk_(g, 0, "Tiegel", "Artifact", "{4}", "Permanents you control have ward {2}.", "bf")
+    ck(M.ot_ward(g, y_) == ["pay {2}"] and M.ot_ward(g, q_) == ["pay {2}"], "Wondrous Crucible: alles hat Ward", M.ot_ward(g, y_))
+    sti496_ = mk_(g, 0, "Stiefel", "Artifact — Equipment", "{1}", "Equipped creature gets +1/+0 and has haste and ward {1}.\nEquip {1}", "bf")
+    sti496_["att"] = y_["id"]
+    ck(M.ot_ward_kosten(M.ot_ward(g, y_)) in (["pay {1}{2}"], ["pay {2}{1}"]), "Lavaspur Boots: Ward kommt dazu", M.ot_ward(g, y_))
+    g, s, h, y_ = ward496("Flying")
+    mk_(g, 0, "Svyelun", "Legendary Creature — Merfolk God", "{1}{U}{U}", "Other Merfolk you control have ward {1}.", "bf", "3/4")
+    ck(M.ot_ward(g, y_) == [], "Svyelun: Bär ist kein Merfolk")
+    y_["t"] = "Creature — Merfolk"
+    ck(M.ot_ward(g, y_) == ["pay {1}"], "Svyelun: Merfolk hat Ward", M.ot_ward(g, y_))
+    g, s, h, y_ = ward496("Flying")
+    mk_(g, 0, "Akolyth", "Creature — Human Druid", "{1}{G}", "Each creature you control with a counter on it has ward {1}.", "bf", "2/2")
+    ck(M.ot_ward(g, y_) == [], "Cathedral Acolyte: ohne Marke kein Ward")
+    y_["cnt"] = 1
+    ck(M.ot_ward(g, y_) == ["pay {1}"], "Cathedral Acolyte: mit Marke Ward")
+    # Der Computer zahlt oder sein Zauber wird neutralisiert
+    MORD496 = "Destroy target creature."
+    def bann496(text_, laender_):
+        g, s, h, k_ = tisch496k([], laender_=laender_)
+        y = kr496(g, 0, "Ziel", "4/4", text=text_)
+        mk_(g, 1, "Mord", "Instant", "{1}{B}", MORD496, "gy")
+        kc496_ = next(c for c, x in M.OT.items() if x is g)
+        M.ot_act(kc496_, s["client"], "target", {"id": y["id"], "act": "destroy", "src": "Mord", "note": ""}, s.get("uid"), None)
+        return g, s, h, y
+    g, s, h, y_ = bann496("Ward {2}", 8)
+    ck(any(pr496_["kind"] == "target" and pr496_["state"] == "open" for pr496_ in g["prompts"]) and sum(1 for x in s["z"]["bf"] if g["cards"][x]["tap"]) == 2, "Computer bezahlt Ward {2}", lg496(g))
+    g, s, h, y_ = bann496("Ward {9}", 4)
+    ck(not any(pr496_["kind"] == "target" for pr496_ in g["prompts"]) and y_["id"] in h["z"]["bf"], "Computer kann Ward nicht zahlen: neutralisiert", lg496(g))
+    g, s, h, y_ = bann496("Ward—Pay 3 life.", 4)
+    ck(s["life"] == 27, "Computer zahlt 3 Leben", s["life"])
+    g, s, h, k_ = tisch496k([], laender_=2)
+    a_, b_ = kr496(g, 0, "Offen", "4/4"), kr496(g, 0, "Gewappnet", "5/5", text="Ward {7}")
+    ck(max((a_, b_), key=M.ot_bot_target_key(g, 1)) is a_, "Computer zielt lieber auf die Kreatur ohne unbezahlbares Ward")
+    ck(M.ot_ward_zielt(g, "Offen") is False and not M.ot_ward_zielt(g, ""), "ohne Ziel kein Ward")
+    # Ein Mensch zielt auf eine Kreatur des Computers
+    def mensch496(wahl_):
+        g, s, h, k_ = tisch496k([])
+        g["active"] = 0
+        y = kr496(g, 1, "Hüter", "4/4", text="Ward {2}")
+        for i_ in range(3):
+            mk_(g, 0, "Sumpf", "Basic Land — Swamp", "", "", "bf")["etb"] = -5
+        mk_(g, 0, "Mord", "Instant", "{1}{B}", MORD496, "gy")
+        code_ = next(c for c, x in M.OT.items() if x is g)
+        r_ = M.ot_act(code_, h["client"], "target", {"id": y["id"], "act": "destroy", "src": "Mord", "note": ""}, h.get("uid"), None)
+        fr_ = [pr496_ for pr496_ in g["prompts"] if pr496_["kind"] == "choice" and pr496_["state"] == "open"]
+        ck(len(fr_) == 1 and fr_[0]["to"] == 0 and y["id"] in s["z"]["bf"], "Ward-Frage an den Menschen, der Computer wartet", (r_.get("error"), lg496(g)))
+        r_ = M.ot_act(code_, h["client"], "answer", {"pid": fr_[0]["id"], "w": wahl_}, h.get("uid"), None)
+        return g, s, h, y, r_
+    g, s, h, y_, r_ = mensch496(0)
+    ck(y_["id"] in s["z"]["gy"], "Ward bezahlt: Kreatur stirbt", (r_.get("error"), lg496(g)))
+    g, s, h, y_, r_ = mensch496(1)
+    ck(y_["id"] in s["z"]["bf"], "Ward nicht bezahlt: Zauber neutralisiert", (r_.get("error"), lg496(g)))
+    g, s, h, y_, r_ = mensch496(2)
+    ck(y_["id"] in s["z"]["gy"], "Wirkung ohne Ziel: Ward gilt nicht", (r_.get("error"), lg496(g)))
+    # Zauber mit angesagtem Ziel auf dem Stapel
+    g, s, h, k_ = tisch496k([])
+    y_ = kr496(g, 1, "Hüter", "4/4", text="Ward {2}")
+    z_ = mk_(g, 0, "Mord", "Instant", "{1}{B}", MORD496, "hand")
+    h["z"]["hand"].remove(z_["id"]); h["z"].setdefault("st", []).append(z_["id"]); g["stack"].append(z_["id"])
+    M.ot_ziele_ereignis(g, 0, z_, [{"id": y_["id"], "z": "bf"}])
+    fr_ = [pr496_ for pr496_ in g["prompts"] if pr496_["kind"] == "choice"]
+    M.ot_ev_wahl(g, fr_[0], 1)
+    ck(z_["id"] not in g["stack"], "Zauber auf dem Stapel durch Ward neutralisiert", lg496(g))
+    # Boni unter Bedingungen und unblockbar
+    g, s, h, k_ = tisch496k([])
+    y_ = kr496(g, 1, "Geist", "2/2", m="{W}{U}")
+    au_ = mk_(g, 1, "Stahl", "Enchantment — Aura", "{2}{W/U}", "Enchant creature\nAs long as enchanted creature is white, it gets +1/+1 and has lifelink.\nAs long as enchanted creature is blue, it gets +1/+1 and can't be blocked.", "bf")
+    au_["att"] = y_["id"]
+    ck(M.ot_bot_pt(g, y_) == (4, 4) and M.ot_bot_has(g, y_, "Lifelink"), "Steel of the Godhead: +2/+2 und Lifelink", M.ot_bot_pt(g, y_))
+    b_ = kr496(g, 0, "Blocker", "3/3")
+    ck(M.ot_block_nein(g, b_, y_, 1) != "" and M.ot_bot_noblock(g, y_), "Steel of the Godhead: nicht blockbar", M.ot_block_nein(g, b_, y_, 1))
+    y_["m"] = "{W}"
+    ck(M.ot_bot_pt(g, y_) == (3, 3) and M.ot_block_nein(g, b_, y_, 1) == "", "nur weiß: +1/+1 und blockbar", M.ot_bot_pt(g, y_))
+    for t_ in ("Enchant creature\nEnchanted creature can't be blocked.", "Equipped creature can't be blocked and has shroud.\nEquip {2}", "Equipped creature has ward {2}, is an Assassin in addition to its other types, and can't be blocked.",
+               "Equipped creature gets +1/+1, has ward {1}, and it can't be blocked, and its name is Bob."):
+        a2_ = mk_(g, 1, "Umhang" + str(len(t_)), "Artifact — Equipment", "{3}", t_, "bf")
+        a2_["att"] = y_["id"]
+        ck(M.ot_haft_frei(g, y_), "unblockbar: " + t_[:60])
+        M.ot_move(g, 1, a2_, "bf", "gy")
+    a2_ = mk_(g, 1, "Halb", "Enchantment — Aura", "{U}", "Enchant creature\nEnchanted creature can't be blocked by creatures with power 3 or greater.", "bf")
+    a2_["att"] = y_["id"]
+    ck(not M.ot_haft_frei(g, y_), "nur gegen große Blocker: nicht allgemein unblockbar")
+    g, s, h, k_ = tisch496k([])
+    y_ = kr496(g, 1, "Heldin", "2/2")
+    a2_ = mk_(g, 1, "Forschung", "Enchantment — Aura", "{U}", "Enchant creature\nAs long as enchanted creature is legendary, it gets +1/+1 and has ward {1}.", "bf")
+    a2_["att"] = y_["id"]
+    ck(M.ot_ward(g, y_) == [], "Combat Research: nicht legendär, kein Ward")
+    y_["t"] = "Legendary Creature — Human"
+    ck(M.ot_ward(g, y_) == ["pay {1}"] and M.ot_bot_pt(g, y_) == (3, 3), "Combat Research: legendär", M.ot_ward(g, y_))
+    # kein Lebensgewinn
+    g, s, h, k_ = tisch496k([])
+    e_ = mk_(g, 1, "Erebos", "Legendary Enchantment Creature — God", "{3}{B}", "Your opponents can't gain life.", "bf", "5/7")
+    M.ot_lose(h, -5); M.ot_ersatz(g); M.ot_lose(s, -5); M.ot_ersatz(g)
+    ck(h["life"] == 30 and s["life"] == 35, "Erebos: Gegner gewinnen kein Leben, der Besitzer schon", (h["life"], s["life"]))
+    M.ot_move(g, 1, e_, "bf", "gy")
+    M.ot_lose(h, -5); M.ot_ersatz(g)
+    ck(h["life"] == 35, "ohne Erebos wieder", h["life"])
+    M.ot_tfe(g, 1, e_, "Players can't gain life this turn.")
+    M.ot_lose(h, -5); M.ot_ersatz(g)
+    ck(h["life"] == 35, "Skullcrack: in diesem Zug kein Lebensgewinn", (h["life"], lg496(g)))
+    g["tn"] += 1
+    M.ot_lose(h, -5); M.ot_ersatz(g)
+    ck(h["life"] == 40, "im nächsten Zug wieder", h["life"])
+    au_ = mk_(g, 1, "Wunde", "Enchantment — Aura", "{3}{B}{B}", "Enchant player\nEnchanted player can't gain life.\nWhenever enchanted player is dealt damage, they lose half their life, rounded up.", "bf")
+    au_["att"] = "p0"
+    M.ot_lose(h, -5); M.ot_ersatz(g)
+    ck(h["life"] == 40, "Grievous Wound", h["life"])
+    # verliehene Auslöser
+    def verl496(text_, typ_="Enchantment", att_=False):
+        g, s, h, k_ = tisch496k([])
+        y = kr496(g, 1, "Bär", "2/2")
+        q = mk_(g, 1, "Quelle", typ_, "{3}", text_, "bf")
+        if att_:
+            q["att"] = y["id"]
+        return g, s, h, y, q
+    g, s, h, y_, q_ = verl496("Other non-Human creatures you control get +1/+1 and have undying.", "Creature — Zombie Cleric")
+    ck(any("undying" in e for _, e in M.ot_ev_lines(g, q_)), "Mikaeus: Undying-Auslöser", M.ot_ev_lines(g, q_))
+    M.ot_move(g, 1, y_, "bf", "gy"); M.ot_ev_flush(g)
+    ck(y_["id"] in s["z"]["bf"] and y_["cnt"] == 1, "Mikaeus: Bär kommt mit Marke zurück", lg496(g))
+    M.ot_move(g, 1, y_, "bf", "gy"); M.ot_ev_flush(g)
+    g, s, h, y_, q_ = verl496("Equipped creature has menace and mobilize X, where X is its power.\nEquip {3}", "Artifact — Equipment", True)
+    ck(M.ot_ev_known(g, q_, "Equipped creature has menace and mobilize X, where X is its power."), "Infantry Shield bekannt", M.ot_ev_lines(g, q_))
+    pr496_ = angriff496(g, 1, 0, [y_])
+    M.ot_tf_mobilx(g, 1, q_, {"it": y_, "atkp": pr496_, "player": 0}, "kraft")
+    ck(mass496(g, 1, "Warrior") == 2, "Infantry Shield: zwei Krieger", lg496(g))
+    for t_, ty_, at_ in (("Equipped creature has myriad.\nEquip {4}", "Artifact — Equipment", True), ("Creatures you control have myriad.", "Enchantment", False), ("Equipped creature has prowess.\nEquip {3}", "Artifact — Equipment", True),
+                         ("Attacking creatures you control have first strike and renown 1.", "Enchantment", False), ("Mobilize X, where X is the number of creature cards in your graveyard.", "Creature — Human Warrior", False)):
+        g, s, h, y_, q_ = verl496(t_, ty_, at_)
+        ck(M.ot_ev_known(g, q_, t_.split("\n")[0]), "bekannt: " + t_[:50], M.ot_ev_lines(g, q_))
+    x_ = {"n": "Quelle"}
+    g, s, h, y_, q_ = verl496("Equipped creature has flying and ward {4}. (Whenever equipped creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {4}.)\nEquip {1}", "Artifact — Equipment", True)
+    ck(M.ot_bot_triggers(g, q_) == ([], []), "Winged Boots: keine falsche Meldung", M.ot_bot_triggers(g, q_))
+    g, s, h, y_, q_ = verl496("Equipped creature gets +1/+1 and has menace and annihilator 1.\nEquip {4}", "Artifact — Equipment", True)
+    R_ = [kr496(g, 0, f"Riese{i_}", "3/3") for i_ in range(2)]
+    ck(M.ot_ev_known(g, q_, "Equipped creature gets +1/+1 and has menace and annihilator 1."), "Nazgûl Battle-Mace bekannt")
+    pr496_ = angriff496(g, 1, 0, [y_])
+    M.ot_ev(g, "atk", o=1, c=y_, p=pr496_) if False else M.ot_tf_fuer(g, 1, q_, {"it": y_, "atkp": pr496_, "player": 0, "defp": 0}, "annihilator_1")
+    ck("opfer" in lg496(g).lower() or len(h["z"]["bf"]) == 1 or any(q["kind"] != "attack" for q in g["prompts"]), "Annihilator: der Verteidiger opfert", lg496(g))
+
+
 # ---- Version 495: Schaden umlenken und verhindern, Kombos mit Abdel, Laboratory Maniac, Twinning Staff
 with M.OT_LOCK:
     def tisch495(name_, typ_="Sorcery", kost_="{1}"):

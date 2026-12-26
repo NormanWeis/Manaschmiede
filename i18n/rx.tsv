@@ -1,3 +1,14 @@
+^(.+?): (.+?) bezahlt die Ward-Kosten nicht\. (.+?) wird neutralisiert \(Regel 702\.21a\)\.$	$1: $2 doesn't pay the ward cost. $3 is countered (rule 702.21a).
+^(.+?): (.+?) bezahlt Ward für (.+?): (.+?)\.$	$1: $2 pays ward for $3: $4.
+^(.+?): (.+?) wird neutralisiert \(Ward, Regel 702\.21a\)\.$	$1: $2 is countered (ward, rule 702.21a).
+^(.+?): (.+?) kann kein Leben gewinnen, Leben (.+?) \(Regel 119\.7\)\.$	$1: $2 can't gain life, life $3 (rule 119.7).
+^(.+?): (.+?) – kein Lebensgewinn in diesem Zug \(Regel 119\.7\)\.$	$1: $2 can't gain life this turn (rule 119.7).
+^(.+?): (.+?) – kein Lebensgewinn mehr in dieser Partie \(Regel 119\.7\)\.$	$1: $2 can't gain life for the rest of the game (rule 119.7).
+^Ward: (.+?) zahlen$	Ward: pay $1
+^Ward: eine Karte abwerfen$	Ward: discard a card
+^Ward: eine passende Karte opfern$	Ward: sacrifice a matching card
+^Nicht zahlen: neutralisiert$	Don't pay: countered
+^Hat kein Ziel \(Ward gilt nicht\)$	Has no target (ward doesn't apply)
 ^(.+?): (.+?) Schaden an (.+?) geht stattdessen an (.+?) \(Regel 614\.9\)\.$	$1: $2 damage to $3 is dealt to $4 instead (rule 614.9).
 ^(.+?): (.+?) Schaden an (.+?) verhindert\.$	$1: $2 damage to $3 prevented.
 ^(.+?): (.+?) zahlt (.+?) Leben \(Cumulative upkeep, (.+?) Altersmarken\), Leben (.+?)\.$	$1: $2 pays $3 life (cumulative upkeep, $4 age counters), life $5.
