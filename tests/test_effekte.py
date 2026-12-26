@@ -640,6 +640,128 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 487: Splice
+with M.OT_LOCK:
+    def tisch487(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus487(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk487(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus487(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig487(g, j)
+
+    def fertig487(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr487(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt487 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg487 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg487 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t487(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch487(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr487(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n487 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort487 = lambda s, h, x: weg487(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld487(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t487(name_, xv_=xv_)
+        A = [kr487(g, 0, *q_) for q_ in gegner_]
+        B = [kr487(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass487 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross487 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge487(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk487(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD487 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt487 = lambda g, x: M.ot_bot_pt(g, x)
+    boden487 = lambda g, k, n_, wie_: [kr487(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im487 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff487(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def spl487(laender_, typ_="Instant — Arcane", kosten_="Splice onto Arcane {1}{R}"):
+        g, s, h, y, A, B = feld487("Bloodscent")
+        for x in list(s["z"]["hand"]):
+            s["z"]["hand"].remove(x)
+        c = kr487(g, 1, "Lavaspruch", "", "{1}{R}", typ_, "hand", "Lavaspruch deals 3 damage to target player.")
+        k = kr487(g, 1, "Eisstrahl", "", "{1}{R}", "Instant — Arcane", "hand", "Eisstrahl deals 2 damage to target player.\n" + kosten_ + " (As you cast an Arcane spell, you may reveal this card from your hand.)")
+        L = boden487(g, 1, "Mountain", laender_)
+        c["botspell"] = {"kind": "spell", "zone": "hand"}
+        a = {"id": c["id"], "pay": [x["id"] for x in L[:2]]}
+        M.ot_splice(g, 1, c, a)
+        return g, s, h, c, k, a
+    g, s, h, c, k, a = spl487(4)
+    ck(len(set(a["pay"])) == 4 and c["botspell"].get("splice") == [k["id"]], "Vier Länder: anhängen", (a, c["botspell"]))
+    ck("zeigt Eisstrahl vor" in c["botspell"]["modelog"], "Ansage")
+    vor487 = h["life"]
+    s["z"]["hand"].remove(c["id"]); s["z"]["gy"].append(c["id"])
+    M.ot_splice_tun(g, 1, c, c["botspell"])
+    ck(h["life"] == vor487 - 2 and k["id"] in s["z"]["hand"], "Angehängter Text wirkt, Karte bleibt auf der Hand", (h["life"], vor487))
+    g, s, h, c, k, a = spl487(3)
+    ck(len(a["pay"]) == 2 and not c["botspell"].get("splice"), "Zu wenig Mana: nichts anhängen")
+    g, s, h, c, k, a = spl487(4, "Sorcery")
+    ck(not c["botspell"].get("splice"), "Nur an Arcane")
+    g, s, h, c, k, a = spl487(4, "Sorcery", "Splice onto instant or sorcery {R}")
+    ck(c["botspell"].get("splice"), "An jede Hexerei")
+    g, s, h, c, k, a = spl487(5)
+    c["botspell"] = None
+    c.pop("botspell")
+    s["z"]["hand"][:] = [c["id"], k["id"]]
+    g["active"], g["phase"] = 1, "main1"
+    w = M.ot_bot_cast(g, 1, [0])
+    ck(w and w[0] == "play" and len(w[1]["pay"]) == 4, "Echter Weg über die Zauberwahl", w)
+
+
 # ---- Version 486: More Than Meets the Eye
 with M.OT_LOCK:
     def tisch486(name_, typ_="Sorcery", kost_="{1}"):

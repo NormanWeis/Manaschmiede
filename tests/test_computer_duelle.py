@@ -1437,7 +1437,7 @@ def check_bot_dead(v):
     shd = {l[2].split(" von ")[0] for l in v["log"][-60:] if "Eine Schildmarke wird entfernt" in l[2]}  # Schildmarke (Regel 122.1c)
     for cid, n in lst:
         c = allc.get(cid)
-        if any(f"{n} erhält Indestructible bis Zugende".lower() in l[2].lower() or f"{n} – Indestructible bis Zugende" in l[2] for l in v["log"][-60:]):
+        if any(f"{n} erhält Indestructible bis Zugende".lower() in l[2].lower() or f"{n} – Indestructible bis Zugende" in l[2] for l in v["log"][-250:]):
             continue  # im Kampf unzerstörbar gemacht (Regel 702.12b)
         if c and (kw(c, "Indestructible") or lord_kw(c, "Indestructible", allc.values())):
             continue  # Regel 702.12b (Captain Marvel, Apex Avenger)

@@ -1,3 +1,5 @@
+^(.+?) zeigt (.+?) vor und fügt den Text an (.+?) an \(Splice, Regel 702\.47\)\.$	$1 reveals $2 and splices its text onto $3 (splice, rule 702.47).
+^(.+?): Text von (.+?) \(Splice\)\.$	$1: text of $2 (splice).
 ^Verwandelt wirken \((.+?)$	Cast converted ($1
 ^(.+?): (.+?) darf eine Kopie ohne Manakosten wirken \(Cipher, (.+?)\)\.$	$1: $2 may cast a copy without paying its mana cost (cipher, $3).
 ^Zusammen (.+?) Stärke, nötig sind (.+?)\.$	Total power $1, needed: $2.
