@@ -1,3 +1,22 @@
+^(.+?): Todesberührungsmarke auf (.+?), Bedrohungsmarke auf (.+?)\.$	$1: deathtouch counter on $2, menace counter on $3.
+^(.+?): gewürfelt (.+?) und (.+?) \(W10\) – (.+?) Marken, (.+?) Leben\.$	$1: rolled $2 and $3 (d10) – $4 counters, $5 life.
+^(.+?): (.+?) bekommt vier \+1/\+1-Marken\.$	$1: $2 gets four +1/+1 counters.
+^(.+?): (.+?) wählt Land und nimmt (.+?); (.+?) Karten kommen unter die Bibliothek\.$	$1: $2 chooses land and takes $3; $4 cards go on the bottom of the library.
+^(.+?): (.+?) wählt kein Land und nimmt (.+?); (.+?) Karten kommen unter die Bibliothek\.$	$1: $2 chooses nonland and takes $3; $4 cards go on the bottom of the library.
+^(.+?): (.+?) deckt (.+?) auf; auf die Hand (.+?), der Rest unter die Bibliothek\.$	$1: $2 reveals $3; into hand $4, the rest on the bottom of the library.
+^(.+?): Vergleich – (.+?) \((.+?)\) gegen (.+?) \((.+?)\), gewonnen\.$	$1: clash – $2 ($3) against $4 ($5), won.
+^(.+?): Vergleich – (.+?) \((.+?)\) gegen (.+?) \((.+?)\), nicht gewonnen\.$	$1: clash – $2 ($3) against $4 ($5), not won.
+^(.+?): auf die Hand: (.+?); der Rest wird in die Bibliothek gemischt\.$	$1: into hand: $2; the rest is shuffled into the library.
+^(.+?): (.+?) legt (.+?) Karten aus der Bibliothek in den Friedhof \((.+?) Länder\)\.$	$1: $2 puts $3 cards from the library into the graveyard ($4 lands).
+^(.+?): (.+?) erzeugt (.+?) Kopien\.$	$1: $2 creates $3 copies.
+^(.+?): (.+?) erzeugt 1 × Token Fractal mit (.+?) \+1/\+1-Marken\.$	$1: $2 creates 1 × Fractal token with $3 +1/+1 counters.
+^(.+?): fünf Exemplare gehen ins Exil, (.+?) kommt aus der Bibliothek ins Spiel\.$	$1: five copies are exiled, $2 comes from the library onto the battlefield.
+^(.+?): (.+?) enttappt (.+?) Länder\.$	$1: $2 untaps $3 lands.
+^(.+?): (.+?) kommt ins Spiel, (.+?) Karten unter die Bibliothek\.$	$1: $2 enters the battlefield, $3 cards on the bottom of the library.
+^(.+?): (.+?) kommt auf die Hand, (.+?) Karten unter die Bibliothek\.$	$1: $2 goes to hand, $3 cards on the bottom of the library.
+^(.+?): (.+?) erzeugt (.+?) × Token Elemental 3/3 mit Fliegen und Eile\.$	$1: $2 creates $3 × Elemental token 3/3 with flying and haste.
+^(.+?) und (.+?) zurückmischen$	Shuffle back $1 and $2
+^(.+?): (.+?) legt (.+?) Karten aus der Bibliothek ins Exil: (.+?) \(spielbar bis zum Ende des nächsten eigenen Zuges, höchstens (.+?) davon\)\.$	$1: $2 exiles $3 cards from the library: $4 (playable until the end of their next turn, at most $5 of them).
 ^(.+?): (.+?) bekommt (.+?) Energie und bezahlt (.+?): alles bis Manawert (.+?) wird zerstört\.$	$1: $2 gets $3 energy and pays $4: everything with mana value $5 or less is destroyed.
 ^(.+?): (.+?) wählt gerade\.$	$1: $2 chooses even.
 ^(.+?): (.+?) wählt ungerade\.$	$1: $2 chooses odd.

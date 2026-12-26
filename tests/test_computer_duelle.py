@@ -781,7 +781,7 @@ def check_bot(before, after):
             tx([q_])
             if re.search(r"(?i)mana of any (?:type|color) can be spent|as though it were mana of any", TX[q_].get("text", "") or ""):
                 STATE.setdefault("anycol", set()).add(mla.group(1))  # Klaw, Thief of Sanity (Version 386): Mana jeder Art
-        if on_turn == nm and re.search(r"(?:wird|werden) enttappt\.$", text):
+        if on_turn == nm and re.search(r"(?:wird|werden) enttappt\.$|enttappt [1-9][0-9]* Länder\.$", text):
             STATE["taplands"] = {}  # Sphinx of the Second Sun (Version 386): Länder wieder enttappt
         mru = re.match(r".+: " + re.escape(nm) + r" legt (.+) von der Bibliothek von .+ ins Exil \(zufällig gewählt; bis Zugende spielbar, Mana jeder Farbe\)\.$", text)
         if mru:  # The Ruinous Powers: fremde Karte bis Zugende spielbar, Mana jeder Farbe

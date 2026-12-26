@@ -640,6 +640,249 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 466: Karten, Friedhof und Spielsteine
+with M.OT_LOCK:
+    def tisch466(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus466(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk466(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus466(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+
+    def kr466(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt466 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg466 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg466 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t466(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch466(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr466(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n466 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort466 = lambda s, h, x: weg466(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld466(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t466(name_, xv_=xv_)
+        A = [kr466(g, 0, *q_) for q_ in gegner_]
+        B = [kr466(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    def spiel466(name_, **kw_):
+        """Zauber mit Feld ausführen; lohnt sich muss vorher stimmen."""
+        g, s, h, y, A, B = feld466(name_, **kw_)
+        return g, s, h, y, A, B
+
+    mass466 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    # aus dem Friedhof
+    for n_, x_, tote_, zahl466_, marke_ in (("Return to the Ranks", 3, (("Elf", "2/2", "{1}{G}"), ("Bot", "2/2", "{G}"), ("Riese", "5/5", "{4}{G}")), 2, 0),
+                                         ("Call of the Death-Dweller", 0, (("Elf", "2/2", "{1}{G}"), ("Bot", "2/2", "{G}"), ("Riese", "5/5", "{4}{G}")), 2, 0),
+                                         ("Prison Break", 0, (("Elf", "2/2", "{1}{G}"), ("Riese", "5/5", "{4}{G}")), 1, 1),
+                                         ("Invoke Justice", 0, (("Riese", "5/5", "{4}{G}"),), 1, 4),
+                                         ("Grave Endeavor", 0, (("Riese", "5/5", "{4}{G}"),), 1, None)):
+        g, s, h, y, A, B = feld466(n_, x_, eigene_=())
+        T466_ = [kr466(g, 1, *q_, zone="gy") for q_ in tote_]
+        ck(lohnt466(g, y), n_ + " lohnt")
+        wirk466(g, y)
+        da_ = [x for x in T466_ if x["id"] in s["z"]["bf"]]
+        ck(len(da_) == zahl466_ and (marke_ is None and da_[0].get("cnt", 0) >= 1 or marke_ is not None and max(x.get("cnt", 0) for x in da_) == marke_), n_ + " wirkt", lg466(g))
+        if n_ == "Call of the Death-Dweller":
+            ck({q_ for x in da_ for q_ in x.get("kwc") or []} == {"Deathtouch", "Menace"}, n_ + ": beide Marken")
+        if n_ == "Grave Endeavor":
+            ck(h["life"] < 30 and s["life"] == 60 - h["life"], n_ + ": Lebensverlust und Gewinn gleich", (s["life"], h["life"]))
+    g, s, h, y, A, B = feld466("Thwart the Grave", eigene_=())
+    T466_ = [kr466(g, 1, "Riese", "6/6", "{5}{G}", zone="gy"), kr466(g, 1, "Magier", "2/2", "{1}{U}", "Creature — Human Wizard", zone="gy"), kr466(g, 1, "Wolf", "2/2", "{1}{G}", zone="gy")]
+    wirk466(g, y)
+    ck([x["id"] in s["z"]["bf"] for x in T466_] == [True, True, False], "Thwart the Grave: beste Kreatur und ein Magier", lg466(g))
+    g, s, h, y, A, B = feld466("Wildest Dreams", 2)
+    T466_ = [kr466(g, 1, f"Tot{i_}", "3/3", zone="gy") for i_ in range(3)]
+    ck(lohnt466(g, y), "Wildest Dreams lohnt")
+    wirk466(g, y)
+    ck(len(s["z"]["hand"]) == 2 and y["id"] in s["z"]["ex"], "Wildest Dreams: zwei Karten, dann ins Exil", lg466(g))
+    g, s, h, y, A, B = feld466("Call Damage Control")
+    kr466(g, 1, "Tot1", "3/3", zone="gy"), kr466(g, 1, "Tot2", "3/3", zone="gy")
+    ck(not lohnt466(g, y), "Call Damage Control: zwei Kreaturen zählen nur einmal")
+    kr466(g, 1, "Ring", "", "{1}", "Artifact", zone="gy")
+    ck(lohnt466(g, y), "Call Damage Control lohnt")
+    wirk466(g, y)
+    ck(sorted(g["cards"][x]["t"].split(" ")[0] for x in s["z"]["hand"]) == ["Artifact", "Creature"], "Call Damage Control: je Art eine", lg466(g))
+    g, s, h, y, A, B = feld466("Unseal the Necropolis")
+    wirk466(g, y)
+    ck(len(s["z"]["hand"]) == 2 and len(s["z"]["lib"]) == 9, "Unseal the Necropolis", lg466(g))
+    g, s, h, y, A, B = feld466("Dragon's Approach")
+    D_ = kr466(g, 1, "Drachenkind", "5/5", "{5}{R}", "Creature — Dragon", zone="lib")
+    wirk466(g, y)
+    ck(h["life"] == 27 and D_["id"] in s["z"]["lib"] and y["id"] in s["z"]["gy"], "Dragon's Approach: allein nur 3 Schaden", lg466(g))
+    g, s, h, y, A, B = feld466("Dragon's Approach")
+    D_ = kr466(g, 1, "Drachenkind", "5/5", "{5}{R}", "Creature — Dragon", zone="lib")
+    for i_ in range(4):
+        mk_(g, 1, "Dragon's Approach", "Sorcery", "{2}{R}", "", "gy")
+    wirk466(g, y)
+    ck(D_["id"] in s["z"]["bf"] and len(s["z"]["ex"]) == 5 and not s["z"]["gy"], "Dragon's Approach: fünf ins Exil, Drache ins Spiel", lg466(g))
+    # suchen
+    for n_, t_ in (("Mystical Teachings", "Instant"), ("Three Dreams", "Enchantment — Aura"), ("From Father to Son", "Artifact — Vehicle"), ("Tale of Momo", "Creature — Human Ally"), ("Increasing Ambition", "Artifact")):
+        g, s, h, y, A, B = feld466(n_)
+        if n_ != "Increasing Ambition":
+            ck(not lohnt466(g, y), n_ + ": ohne Ziel nicht")
+        x_ = kr466(g, 1, "Fund", "9/9", "{6}", t_, zone="lib")
+        ck(lohnt466(g, y), n_ + " lohnt")
+        wirk466(g, y)
+        ck(len(s["z"]["hand"]) == 1 and (x_["id"] in s["z"]["hand"] or n_ == "Increasing Ambition"), n_ + " findet", lg466(g))
+    g, s, h, y, A, B = feld466("Threats Undetected")
+    ck(not lohnt466(g, y), "Threats Undetected braucht vier Stärken")
+    for i_ in (3, 4, 5, 6):
+        kr466(g, 1, f"Stark{i_}", f"{i_}/{i_}", zone="lib")
+    vor_ = len(s["z"]["lib"])
+    ck(lohnt466(g, y), "Threats Undetected lohnt")
+    wirk466(g, y)
+    pr466_ = [p466_ for p466_ in g["prompts"] if p466_["state"] == "wait"] if g["prompts"] else []
+    ck("zeigt die Karten vor" in " ".join(e_[2] for e_ in g["log"][-4:]) and len(y.get("zksuch") or []) == 4, "Threats Undetected zeigt vier Karten", lg466(g))
+    aus466(g, 1, y, "zkgefahr", "_".join(y["zksuch"][:2]))
+    ck(len(s["z"]["hand"]) == 2 and len(s["z"]["lib"]) == vor_ - 2, "Threats Undetected: zwei auf die Hand", lg466(g))
+    for n_, l_, z_ in (("New Generation's Technique", 2, 30), ("Restorative Technique", 1, 32)):
+        g, s, h, y, A, B = feld466(n_)
+        ck(not lohnt466(g, y), n_ + ": ohne Standardland nicht")
+        for i_ in range(3):
+            mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+        ck(lohnt466(g, y), n_ + " lohnt")
+        wirk466(g, y)
+        ck(mass466(g, 1, "Forest") == l_ and s["life"] == z_, n_ + " holt Länder", lg466(g))
+    # fremde Bibliotheken
+    g, s, h, y, A, B = feld466("Acquire")
+    ck(not lohnt466(g, y), "Acquire: ohne Artefakt nicht") if not any("Artifact" in g["cards"][x]["t"] for x in h["z"]["lib"]) else None
+    x_ = kr466(g, 0, "Golem", "9/9", "{9}", "Artifact Creature — Golem", zone="lib")
+    wirk466(g, y)
+    ck(x_["id"] in s["z"]["bf"], "Acquire holt das Artefakt", lg466(g))
+    for n_ in ("Stolen Goods", "Talent of the Telepath"):
+        g, s, h, y, A, B = feld466(n_)
+        h["z"]["lib"][:] = []
+        for i_ in range(12):
+            mk_(g, 0, "Forest", "Basic Land — Forest", "", "", "lib")
+        x_ = mk_(g, 0, "Divination", "Sorcery", "{2}{U}", "Draw two cards.", "lib")
+        mk_(g, 0, "Forest", "Basic Land — Forest", "", "", "lib")
+        g.setdefault("botx", {})["Divination"] = {"type": "Sorcery", "text": "Draw two cards.", "mana": "{2}{U}", "pt": "", "loy": "", "col": "U"}
+        ck(lohnt466(g, y), n_ + " lohnt")
+        wirk466(g, y)
+        ck(x_["id"] not in h["z"]["lib"] and "Divination" in " ".join(e_[2] for e_ in g["log"][-8:]) and len(h["z"]["lib"]) == (12 if n_ == "Stolen Goods" else 7), n_ + " deckt auf", (len(h["z"]["lib"]), lg466(g)))
+    for n_, x_ in (("Mind Grind", 3), ("Mind Funeral", 0)):
+        g, s, h, y, A, B = feld466(n_, x_)
+        h["z"]["lib"][:] = []
+        for i_ in range(6):
+            mk_(g, 0, "Forest", "Basic Land — Forest", "", "", "lib"), kr466(g, 0, f"Fremd{i_}", "1/1", zone="lib")
+        ck(lohnt466(g, y), n_ + " lohnt")
+        wirk466(g, y)
+        ck(sum(M.ot_tfland(g["cards"][x]) for x in h["z"]["gy"]) == (x_ or 4) and len(h["z"]["gy"]) == 2 * (x_ or 4), n_ + ": bis zum letzten Land", lg466(g))
+    # Karten
+    for n_, x_, hand466_, leben_ in (("Abundant Harvest", 0, 1, 30), ("Memories Returning", 0, 3, 30), ("Thirst for Identity", 0, 2, 30), ("Tainted Indulgence", 0, 1, 30),
+                                  ("Rowan's Grim Search", 0, 2, 28), ("Cast Away Doubt", 0, 2, 28), ("Green Sun's Twilight", 3, 1, 30)):
+        g, s, h, y, A, B = feld466(n_, x_)
+        ck(lohnt466(g, y), n_ + " lohnt")
+        alle_ = sum(len(s["z"][z_]) for z_ in ("lib", "hand", "gy"))
+        wirk466(g, y)
+        ck((len(s["z"]["hand"]), s["life"]) == (hand466_, leben_) and sum(len(s["z"][z_]) for z_ in ("lib", "hand", "gy")) == alle_, n_ + " wirkt", (len(s["z"]["hand"]), s["life"], lg466(g)))
+    g, s, h, y, A, B = feld466("Green Sun's Twilight", 5)
+    wirk466(g, y)
+    ck(mass466(g, 1, "Lib") == 1, "Green Sun's Twilight ab X = 5 ins Spiel", lg466(g))
+    for n_, x_ in (("March of Reckless Joy", 3), ("Burning Curiosity", 0)):
+        g, s, h, y, A, B = feld466(n_, x_)
+        ck(lohnt466(g, y), n_ + " lohnt")
+        wirk466(g, y)
+        ck(len(s["z"]["ex"]) == (x_ or 2) and sum(bool(g["cards"][x].get("imp")) for x in s["z"]["ex"]) == 2, n_ + ": zwei spielbar", lg466(g))
+    g, s, h, y, A, B = feld466("Hoarder's Greed")
+    h["z"]["lib"][:] = []
+    for i_ in range(6):
+        mk_(g, 0, "Forest", "Basic Land — Forest", "", "", "lib")
+    wirk466(g, y)
+    ck(s["life"] <= 26 and len(s["z"]["hand"]) >= 4, "Hoarder's Greed: gewonnener Vergleich wiederholt", (s["life"], len(s["z"]["hand"])))
+    g, s, h, y, A, B = feld466("Browbeat")
+    aus466(g, 1, y, "zkwahl", "0")
+    ck(h["life"] == 25, "Browbeat: 5 Schaden", h["life"])
+    aus466(g, 1, y, "zkwahl", "x")
+    ck(len(s["z"]["hand"]) == 4, "Browbeat: drei Karten", len(s["z"]["hand"]))
+    g, s, h, y, A, B = feld466("Browbeat")
+    wirk466(g, y)
+    ck("selbst" not in lg466(g) and h["life"] == 30 and not s["z"]["hand"], "Browbeat fragt den Gegner", lg466(g))
+    g, s, h, y, A, B = feld466("Officious Interrogation", eigene_=(("A", "1/1"), ("B", "1/1"), ("C", "1/1")))
+    ck(lohnt466(g, y), "Officious Interrogation lohnt")
+    wirk466(g, y)
+    ck(mass466(g, 1, "Clue") == 3, "Officious Interrogation: drei Hinweise", lg466(g))
+    for n_ in ("Turnabout", "Rude Awakening"):
+        g, s, h, y, A, B = feld466(n_)
+        L466_ = [mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "bf") for _ in range(8)]
+        for x in L466_[:4]:
+            x["tap"] = True
+        ck(not lohnt466(g, y), n_ + ": ohne teure Karte nicht")
+        kr466(g, 1, "Wurm", "7/7", "{6}{G}", zone="hand")
+        ck(lohnt466(g, y), n_ + " lohnt")
+        wirk466(g, y)
+        ck(not any(x["tap"] for x in L466_), n_ + " enttappt", lg466(g))
+    # Spielsteine
+    g, s, h, y, A, B = feld466("Multiversal Incursion", eigene_=(("Riese", "5/5", "{4}{G}"), ("Held", "4/4", "{3}{G}", "Legendary Creature — Human")))
+    ck(lohnt466(g, y), "Multiversal Incursion lohnt")
+    wirk466(g, y)
+    ck(len(s["z"]["bf"]) == 4 and sum("Legendary" in g["cards"][x]["t"] for x in s["z"]["bf"]) == 1, "Multiversal Incursion: Kopien ohne Legende", lg466(g))
+    g, s, h, y, A, B = feld466("Rally the Galadhrim", eigene_=(("Riese", "5/5", "{4}{G}"),))
+    ck(lohnt466(g, y), "Rally the Galadhrim lohnt")
+    wirk466(g, y)
+    ck(len(s["z"]["bf"]) == 2, "Rally the Galadhrim kopiert", lg466(g))
+    g, s, h, y, A, B = feld466("Curious Herd")
+    ck(not lohnt466(g, y), "Curious Herd: ohne Artefakte nicht")
+    for i_ in range(3):
+        kr466(g, 0, f"Ring{i_}", "", "{1}", "Artifact")
+    wirk466(g, y)
+    ck(mass466(g, 1, "Beast") == 3, "Curious Herd: drei Bestien", lg466(g))
+    for n_, tok_, zahl466_ in (("Furygale Flocking", "Elemental", 2), ("Giant Opportunity", "Food", 3), ("Otterball Antics", "Otter", 1), ("From Under the Floorboards", "Zombie", 3), ("Body of Research", "Fractal", 1)):
+        g, s, h, y, A, B = feld466(n_)
+        ck(lohnt466(g, y), n_ + " lohnt")
+        wirk466(g, y)
+        ck(mass466(g, 1, tok_) == zahl466_, n_ + ": Spielsteine", lg466(g))
+        if n_ == "Body of Research":
+            ck(max(g["cards"][x].get("cnt", 0) for x in s["z"]["bf"]) == 12, "Body of Research: 12 Marken")
+        if n_ == "Giant Opportunity":
+            y2_ = mk_(g, 1, n_, "Sorcery", "{1}", "", "hand")
+            wirk466(g, y2_)
+            ck((mass466(g, 1, "Food"), mass466(g, 1, "Giant")) == (1, 1), "Giant Opportunity: zwei Speisen für den Riesen", lg466(g))
+    g, s, h, y, A, B = feld466("Recruitment Drive")
+    alt466_ = M.secrets.randbelow
+    M.secrets.randbelow = lambda n_: 19
+    try:
+        wirk466(g, y)
+    finally:
+        M.secrets.randbelow = alt466_
+    ck(mass466(g, 1, "Knight") == 3, "Recruitment Drive mit 20", lg466(g))
+    g, s, h, y, A, B = feld466("Practiced Offense", eigene_=(("A", "2/2"), ("B", "2/2")))
+    ck(lohnt466(g, y), "Practiced Offense lohnt")
+    wirk466(g, y)
+    ck(all(x.get("cnt") == 1 for x in B) and any(M.ot_bot_has(g, x, "Double Strike") for x in B), "Practiced Offense wirkt", lg466(g))
+
+
 # ---- Version 465: Massenentfernung und gezielte Zauber
 with M.OT_LOCK:
     def tisch465(name_, typ_="Sorcery", kost_="{1}"):
