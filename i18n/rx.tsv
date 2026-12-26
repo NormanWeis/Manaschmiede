@@ -1,3 +1,8 @@
+^(.+?): (.+?) zeigt die Handkarten: (.+?)\.$	$1: $2 reveals the hand: $3.
+^(.+?) \((.+?)\): (.+?) bringt (.+?) aus dem Friedhof ins Spiel\.$	$1 ($2): $3 puts $4 from the graveyard onto the battlefield.
+^(.+?): (.+?) sucht (.+?) auf die Hand und mischt\.$	$1: $2 searches for $3 to hand and shuffles.
+^(.+?): (.+?) sucht (.+?) getappt aufs Spielfeld und mischt\.$	$1: $2 searches for $3 onto the battlefield tapped and shuffles.
+^(.+?): (.+?) kommt aus dem Friedhof auf die Hand\.$	$1: $2 is put from the graveyard into the hand.
 ^(.+?): das Ziel ist nicht mehr da, keine Wirkung \(Regel 608\.2b\)\.$	$1: the target is gone, no effect (rule 608.2b).
 ^(.+?): (.+?) geht ins Exil und kehrt sofort als neues Objekt zurück \(Regel 400\.7\)\.$	$1: $2 is exiled and returns at once as a new object (rule 400.7).
 ^(.+?): (.+?) kehrt aufs Spielfeld zurück, falls sie in diesem Zug stirbt\.$	$1: $2 returns to the battlefield if it dies this turn.

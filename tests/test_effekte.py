@@ -640,6 +640,85 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 451: weitere Zauber mit eigener Umsetzung
+with M.OT_LOCK:
+    def dau451(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    def sp451(name_, typ_, text_, vor=None, xv=None, prue=True):
+        code, g, s, h, cs = dau451()
+        s["z"]["cz"][:] = []
+        for k_ in (0, 1):
+            for i_ in range(40):
+                mk_(g, k_, ("Forest", "Swamp", "Plains")[i_ % 3], "Basic Land — " + ("Forest", "Swamp", "Plains")[i_ % 3], "", "", "lib")
+        y = mk_(g, 1, name_, typ_, "{3}{B}", text_, "hand")
+        if xv:
+            y["xv"] = xv
+        if vor:
+            vor(g, s, h)
+        ok_ = M.ot_bot_fx_ok(g, 1, y, text_)
+        M.ot_move(g, 1, y, "hand", "gy")
+        M.ot_bot_effect(g, 1, y, text_)
+        return g, s, h, y, ok_
+    def gross451(g, s, h):
+        for i_ in range(3):
+            mk_(g, 0, f"Riese {i_}", "Creature — Giant", "{5}", "", "bf", f"{5 + i_}/{5 + i_}")["etb"] = -5
+        mk_(g, 1, "Maus", "Creature — Mouse", "{1}", "", "bf", "1/1")["etb"] = -5
+    def hand451(g, s, h):
+        for n_, t_, m_ in (("Bär", "Creature — Bear", "{5}"), ("Wald", "Basic Land — Forest", ""), ("Ritual", "Sorcery", "{3}"), ("Ring", "Artifact", "{1}")):
+            mk_(g, 0, n_, t_, m_, "", "hand")
+    g, s, h, y, ok_ = sp451("Duress", "Sorcery", "Target opponent reveals their hand.", hand451)
+    ck(ok_ and [g["cards"][x]["n"] for x in h["z"]["gy"]] == ["Ritual"], "Duress nimmt die teuerste Karte außer Kreaturen und Ländern", [g["cards"][x]["n"] for x in h["z"]["gy"]])
+    g, s, h, y, ok_ = sp451("Thoughtseize", "Sorcery", "Target player reveals their hand.", hand451)
+    ck([g["cards"][x]["n"] for x in h["z"]["gy"]] == ["Bär"] and s["life"] == g["life0"] - 2, "Thoughtseize nimmt auch Kreaturen und kostet 2 Leben", s["life"])
+    g, s, h, y, ok_ = sp451("Cut Down", "Instant", "Destroy target creature with total power and toughness 5 or less.", lambda g, s, h: [mk_(g, 0, "Klein", "Creature — X", "{3}", "Flying\nDeathtouch", "bf", "2/3"), mk_(g, 0, "Groß", "Creature — X", "{3}", "", "bf", "3/3")] and None)
+    ck(ok_ and g["cards"][s["bot_todo"]["target"]]["n"] == "Klein", "Cut Down trifft nur Stärke plus Widerstandskraft bis 5", s.get("bot_todo"))
+    def marke451(g, s, h):
+        mk_(g, 0, "Mit Marke", "Creature — X", "{6}", "", "bf", "6/6")["cnt"] = 1
+        mk_(g, 0, "Ohne", "Creature — X", "{5}", "", "bf", "5/5")
+    g, s, h, y, ok_ = sp451("Heartless Act", "Instant", "Choose one —\n• Destroy target creature with no counters on it.\n• Remove up to three counters from target creature.", marke451)
+    ck(ok_ and g["cards"][s["bot_todo"]["target"]]["n"] == "Ohne", "Heartless Act nur ohne Marken")
+    def grab451(g, s, h):
+        for k_, n_, t_, m_ in ((1, "Zombie A", "Creature — Zombie", "{4}"), (1, "Zombie B", "Creature — Zombie", "{5}"), (1, "Elf", "Creature — Elf", "{1}"), (0, "Zombie C", "Creature — Zombie", "{2}"), (0, "Goblin", "Creature — Goblin", "{3}")):
+            mk_(g, k_, n_, t_, m_, "", "gy", "3/3")
+    g, s, h, y, ok_ = sp451("Exhume", "Sorcery", "Each player puts a creature card.", grab451)
+    ck(ok_ and [x["n"] for x in M.ot_tfk(g, 1)] == ["Zombie B"] and any(p_["to"] == 0 for p_ in g["prompts"]), "Exhume: beste Kreatur, der Mensch wählt selbst", ([x["n"] for x in M.ot_tfk(g, 1)], len(g["prompts"])))
+    g, s, h, y, ok_ = sp451("Patriarch's Bidding", "Sorcery", "Each player chooses a creature type.", grab451)
+    ck(ok_ and {x["n"] for x in M.ot_tfk(g, 1)} == {"Zombie A", "Zombie B"} and [x["n"] for x in M.ot_tfk(g, 0)] == ["Zombie C"] and len(g["prompts"]) == 1, "Patriarch's Bidding", [x["n"] for k_ in (0, 1) for x in M.ot_tfk(g, k_)])
+    g, s, h, y, ok_ = sp451("Afterlife from the Loam", "Sorcery", "For each player.", grab451)
+    ck(ok_ and len(M.ot_tfk(g, 1)) == 2 and not M.ot_tfk(g, 0), "Afterlife from the Loam: je Friedhof eine Kreatur", ([(k_, x["n"]) for k_ in (0, 1) for x in M.ot_tfk(g, k_)], [l_[2] for l_ in g["log"][-4:]]))
+    def meister451(g, s, h):
+        mk_(g, 1, "Schatz der Bibliothek", "Artifact", "{4}", "", "lib")
+        mk_(g, 1, "A", "Instant", "{1}", "", "gy")
+        mk_(g, 1, "B", "Sorcery", "{1}", "", "gy")
+    g, s, h, y, ok_ = sp451("Dark Petition", "Sorcery", "Search your library for a card.", meister451)
+    ck(len(s["z"]["hand"]) == 1 and (s.get("pool") or {}).get("B") == 3, "Dark Petition mit Spell mastery", s.get("pool"))
+    g, s, h, y, ok_ = sp451("Dark Petition", "Sorcery", "Search your library for a card.", lambda g, s, h: mk_(g, 1, "Schatz", "Artifact", "{4}", "", "lib") and None)
+    ck(not (s.get("pool") or {}).get("B"), "Dark Petition ohne Spell mastery: kein Mana")
+    g, s, h, y, ok_ = sp451("Into the North", "Sorcery", "Search your library for a snow land card.", lambda g, s, h: mk_(g, 1, "Snow-Covered Forest", "Basic Snow Land — Forest", "", "", "lib") and None)
+    ck(ok_ and [(x["n"], x["tap"]) for x in M.ot_tfk(g, 1)] == [("Snow-Covered Forest", True)], "Into the North legt das verschneite Land getappt")
+    g, s, h, y, ok_ = sp451("Shared Summons", "Instant", "Search your library for up to two creature cards.", lambda g, s, h: [mk_(g, 1, n_, "Creature — X", "{3}", "", "lib", "3/3") for n_ in ("Eins", "Eins", "Zwei")] and None)
+    ck(len({g["cards"][x]["n"] for x in s["z"]["hand"]}) == 2, "Shared Summons: verschiedene Namen", [g["cards"][x]["n"] for x in s["z"]["hand"]])
+    g, s, h, y, ok_ = sp451("Flame Rift", "Sorcery", "Flame Rift deals 4 damage to each player.")
+    ck((s["life"], h["life"]) == (g["life0"] - 4, g["life0"] - 4) and not ok_, "Flame Rift: 4 Schaden an jedem, bei Gleichstand nicht gewirkt")
+    g, s, h, y, ok_ = sp451("Stinging Study", "Instant", "You draw X cards.")
+    mv_ = M.ot_sp_kommandant(g, 1)
+    ck(len(s["z"]["hand"]) == mv_ and s["life"] == g["life0"] - mv_, "Stinging Study zählt den Commander", (mv_, len(s["z"]["hand"]), s["life"]))
+    g, s, h, y, ok_ = sp451("Ravnica at War", "Sorcery", "Exile all multicolored permanents.", lambda g, s, h: [mk_(g, 0, "Bunt", "Creature — X", "{3}{W}{U}", "", "bf", "7/7"), mk_(g, 0, "Einfarbig", "Creature — X", "{3}{W}", "", "bf", "7/7")] and None)
+    ck(g["cards"][s["bot_todo"]["target"]]["n"] == "Bunt" and not s["bot_todo"]["rest"], "Ravnica at War trifft nur Mehrfarbiges")
+
+
 # ---- Version 450: Rettungszauber
 with M.OT_LOCK:
     def dau450(*karten, wer=1):
