@@ -640,6 +640,301 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 478: Aufteilen, Tauschen und große Wirkungen
+with M.OT_LOCK:
+    def tisch478(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus478(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk478(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus478(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig478(g, j)
+
+    def fertig478(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr478(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt478 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg478 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg478 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t478(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch478(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr478(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n478 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort478 = lambda s, h, x: weg478(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld478(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t478(name_, xv_=xv_)
+        A = [kr478(g, 0, *q_) for q_ in gegner_]
+        B = [kr478(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass478 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross478 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge478(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk478(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD478 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt478 = lambda g, x: M.ot_bot_pt(g, x)
+    boden478 = lambda g, k, n_, wie_: [kr478(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    leg478 = lambda g, k, n_, wie_: boden478(g, k, n_, wie_)
+    im478 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    # Jeder behält eine Auswahl
+    g, s, h, y, A, B = feld478("Cataclysm")
+    leg478(g, 0, "Forest", 4)
+    leg478(g, 1, "Forest", 1)
+    ck(lohnt478(g, y), "Cataclysm lohnt")
+    wirk478(g, y)
+    ck(len(h["z"]["bf"]) == 2 and len(s["z"]["bf"]) == 2, "Cataclysm: je eine Kreatur und ein Land bleiben", lg478(g))
+    g, s, h, y, A, B = feld478("Mythos of Snapdax", gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "6/6", "{4}{G}{G}"), ("Wurm", "7/7", "{5}{G}{G}")))
+    leg478(g, 0, "Forest", 3)
+    ck(lohnt478(g, y), "Mythos of Snapdax lohnt")
+    wirk478(g, y)
+    ck(im478(h, A[2]) and len(h["z"]["bf"]) == 4 and im478(s, B[0]), "Mythos of Snapdax: stärkste Kreatur und Länder bleiben", lg478(g))
+    g, s, h, y, A, B = feld478("Stick Together", gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "6/6", "{4}{G}{G}"), ("Magier", "3/3", "{2}{U}", "Creature — Human Wizard")))
+    ck(lohnt478(g, y), "Stick Together lohnt")
+    wirk478(g, y)
+    ck(n478(g, h["z"]["bf"]) == ["Magier"] and not s["z"]["bf"], "Stick Together: nur die Gruppe bleibt", lg478(g))
+    g, s, h, y, A, B = feld478("Destined Confrontation")
+    wirk478(g, y)
+    ck(not h["z"]["bf"] and im478(s, B[0]), "Destined Confrontation: höchstens Stärke 4", lg478(g))
+
+    g, s, h, y, A, B = feld478("Savor the Moment")
+    wirk478(g, y)
+    ck(B[0].get("nountap") and "Zusatzzug" in lg478(g), "Savor the Moment", lg478(g))
+    g, s, h, y, A, B = feld478("Impending Flux", gegner_=(("Elf", "1/1", "{G}"), ("Maus", "1/1", "{G}"), ("Riese", "5/5", "{4}{G}")))
+    ck(lohnt478(g, y), "Impending Flux lohnt")
+    wirk478(g, y)
+    ck(h["life"] == 29 and im478(h, A[2]) and im478(s, B[0]), "Impending Flux: 1 Schaden", (h["life"], lg478(g)))
+    g, s, h, y, A, B = feld478("Retraced Image")
+    ck(not lohnt478(g, y), "Retraced Image: ohne Namensgleichheit nicht")
+    x = kr478(g, 1, "Drache", "5/5", "{4}{G}", zone="hand")
+    ck(lohnt478(g, y), "Retraced Image lohnt")
+    wirk478(g, y)
+    ck(im478(s, x), "Retraced Image", lg478(g))
+    g, s, h, y, A, B = feld478("Galvanic Relay")
+    wirk478(g, y)
+    ck(len(s["z"]["ex"]) == 1 and (g["cards"][s["z"]["ex"][0]].get("imp") or {}).get("until") == "next", "Galvanic Relay", lg478(g))
+    g, s, h, y, A, B = feld478("Together as One")
+    for n_ in ("Forest", "Island", "Swamp"):
+        leg478(g, 1, n_, 1)
+    ck(not lohnt478(g, y), "Together as One: Bibliothek zu klein")
+    wirk478(g, y)
+    ck(len(s["z"]["hand"]) == 3 and s["life"] == 33 and h["life"] in (27, 30), "Together as One mit drei Farben", (s["life"], h["life"], lg478(g)))
+    g, s, h, y, A, B = feld478("Reality Spasm", 2, eigene_=HELD478)
+    ck(lohnt478(g, y), "Reality Spasm lohnt vor dem Angriff")
+    wirk478(g, y)
+    ck(all(x["tap"] for x in A), "Reality Spasm", lg478(g))
+
+    g, s, h, y, A, B = feld478("Cultural Exchange", eigene_=(("Maus", "1/1", "{G}"), ("Ratte", "1/1", "{B}")))
+    ck(lohnt478(g, y), "Cultural Exchange lohnt")
+    wirk478(g, y)
+    ck(all(im478(s, x) for x in A) and all(im478(h, x) for x in B), "Cultural Exchange: zwei gegen zwei", lg478(g))
+    g, s, h, y, A, B = feld478("Temporal Extortion")
+    wirk478(g, y)
+    ck("30" in str(g["prompts"]) or "15 Leben" in str(g["prompts"]) + lg478(g), "Temporal Extortion fragt den Gegner", (g["prompts"], lg478(g)))
+    M.OT_TF["erzahlt"](g, 1, y, {}, "0")
+    ck(h["life"] == 15 and "Zusatzzug entfällt" in lg478(g), "Temporal Extortion: Hälfte gezahlt", lg478(g))
+    g, s, h, y, A, B = feld478("Temporal Extortion")
+    h["bot"], h["life"] = True, 9
+    wirk478(g, y)
+    ck(h["life"] == 9 and "Zusatzzug" in lg478(g), "Temporal Extortion: Zusatzzug", lg478(g))
+    h["bot"] = False
+    g, s, h, y, A, B = feld478("Soulfire Eruption")
+    for i_ in range(12):
+        kr478(g, 1, f"Hoch{i_}", "1/1", "{6}{G}", zone="lib")
+    ck(lohnt478(g, y), "Soulfire Eruption lohnt")
+    wirk478(g, y)
+    ck(h["life"] == 23 and not h["z"]["bf"] and len(s["z"]["ex"]) == 3, "Soulfire Eruption: je 7 Schaden", (h["life"], lg478(g)))
+    g, s, h, y, A, B = feld478("Inside Information", 3)
+    h["z"]["lib"][:] = []
+    X_ = [kr478(g, 0, f"Beute{i_}", "3/3", "{2}{G}", zone="lib") for i_ in range(4)]
+    ck(lohnt478(g, y), "Inside Information lohnt")
+    wirk478(g, y)
+    ck(sum(im478(s, x) for x in X_) == 3 and s["life"] == 21, "Inside Information: Leben statt Mana", (s["life"], lg478(g)))
+    g, s, h, y, A, B = feld478("Fatal Frenzy", eigene_=(("Held", "6/6", "{5}{W}"),))
+    wirk478(g, y)
+    ck(pt478(g, B[0]) == (12, 6) and M.ot_bot_has(g, B[0], "Trample") and B[0].get("exend") == "sac", "Fatal Frenzy", lg478(g))
+    g, s, h, y, A, B = feld478("Blessing of Frost", eigene_=(("Held", "4/4", "{3}{W}"), ("Ritter", "2/2", "{1}{W}")))
+    for i_ in range(4):
+        kr478(g, 1, "Snow-Covered Forest", "", "", "Basic Snow Land — Forest")
+    ck(lohnt478(g, y), "Blessing of Frost lohnt")
+    wirk478(g, y)
+    ck(pt478(g, B[1])[0] >= 4 and sum(x.get("cnt", 0) for x in B) == 4 and len(s["z"]["hand"]) == 2, "Blessing of Frost", lg478(g))
+    g, s, h, y, A, B = feld478("Graven Lore")
+    wirk478(g, y)
+    ck(len(s["z"]["hand"]) == 3, "Graven Lore", lg478(g))
+    g, s, h, y, A, B = feld478("Consume Spirit", 5)
+    wirk478(g, y)
+    ck(s["life"] == 35 and (h["life"] == 25 or not all(im478(h, x) for x in A)), "Consume Spirit", lg478(g))
+    g, s, h, y, A, B = feld478("Zimone's Hypothesis", eigene_=(("Maus", "2/2", "{G}{G}"),))
+    ck(lohnt478(g, y), "Zimone's Hypothesis lohnt")
+    wirk478(g, y)
+    ck(not h["z"]["bf"] and im478(s, B[0]), "Zimone's Hypothesis: ungerade", lg478(g))
+
+    g, s, h, y, A, B = feld478("Early Harvest")
+    X_ = leg478(g, 1, "Forest", 6)
+    for x in X_[3:]:
+        x["tap"] = True
+    ck(not lohnt478(g, y), "Early Harvest: ohne Anschluss nicht")
+    kr478(g, 1, "Titan", "7/7", "{4}{G}", zone="hand")
+    ck(lohnt478(g, y), "Early Harvest lohnt")
+    wirk478(g, y)
+    ck(not any(x["tap"] for x in X_), "Early Harvest", lg478(g))
+    g, s, h, y, A, B = feld478("Psychic Spiral")
+    for i_ in range(5):
+        kr478(g, 1, f"Grab{i_}", "1/1", zone="gy")
+    ck(lohnt478(g, y), "Psychic Spiral lohnt bei kleiner Bibliothek")
+    n_ = len(h["z"]["lib"])
+    wirk478(g, y)
+    ck(len(s["z"]["lib"]) == 17 and len(h["z"]["lib"]) == n_ - 5, "Psychic Spiral", lg478(g))
+    g, s, h, y, A, B = feld478("Full Steam Ahead", eigene_=HELD478)
+    wirk478(g, y)
+    ck(pt478(g, B[0]) == (6, 6) and M.ot_bot_has(g, B[1], "Trample"), "Full Steam Ahead", lg478(g))
+    g, s, h, y, A, B = feld478("Bontu's Last Reckoning")
+    X_ = leg478(g, 1, "Swamp", 3)
+    wirk478(g, y)
+    ck(not h["z"]["bf"] and not im478(s, B[0]) and all(x.get("nountap") for x in X_), "Bontu's Last Reckoning", lg478(g))
+    g, s, h, y, A, B = feld478("From the Ashes")
+    X_ = [kr478(g, 0, f"Ödland{i_}", "", "", "Land") for i_ in range(5)]
+    h["z"]["lib"][:] = []
+    leg_ = [kr478(g, 0, "Forest", "", "", "Basic Land — Forest", zone="lib") for i_ in range(3)]
+    ck(lohnt478(g, y), "From the Ashes lohnt")
+    wirk478(g, y)
+    ck(all(im478(h, x, "gy") for x in X_) and all(im478(h, x) for x in leg_), "From the Ashes: Ersatz", lg478(g))
+    g, s, h, y, A, B = feld478("Guided Passage")
+    leg478(g, 1, "Forest", 1)
+    kr478(g, 1, "Wald", "", "", "Land", zone="lib")
+    kr478(g, 1, "Spruch", "", "{U}", "Instant", zone="lib")
+    wirk478(g, y)
+    ck(len(s["z"]["hand"]) == 3, "Guided Passage: drei Karten", lg478(g))
+    g, s, h, y, A, B = feld478("Peer Pressure", eigene_=(("Bär", "2/2"), ("Bärin", "2/2"), ("Jungbär", "2/2")))
+    ck(lohnt478(g, y), "Peer Pressure lohnt")
+    wirk478(g, y)
+    ck(all(im478(s, x) for x in A), "Peer Pressure", lg478(g))
+    g, s, h, y, A, B = feld478("Ecological Appreciation", 5)
+    X_ = [kr478(g, 1, f"Tier{i_}", f"{i_}/{i_}", "{4}{G}", zone=("lib", "gy")[i_ % 2]) for i_ in range(2, 6)]
+    ck(lohnt478(g, y), "Ecological Appreciation lohnt")
+    wirk478(g, y)
+    ck(im478(s, X_[0]) and im478(s, X_[1]) and im478(s, X_[2], "lib") and im478(s, X_[3], "lib"), "Ecological Appreciation: die zwei schwächeren", lg478(g))
+    g, s, h, y, A, B = feld478("Infernal Offering")
+    x = kr478(g, 1, "Titan", "8/8", "{6}{G}{G}", zone="gy")
+    ck(lohnt478(g, y), "Infernal Offering lohnt")
+    wirk478(g, y)
+    ck(im478(s, x) and im478(s, B[0], "gy") and len(s["z"]["hand"]) == 2 and len(h["z"]["gy"]) == 0, "Infernal Offering", (n478(g, h["z"]["gy"]), lg478(g)))
+    g, s, h, y, A, B = feld478("Prismatic Ending", 3, gegner_=(("Riese", "5/5", "{1}{G}{G}"),))
+    leg478(g, 1, "Plains", 3)
+    ck(not lohnt478(g, y), "Prismatic Ending: eine Farbe reicht nicht")
+    for n_ in ("Island", "Swamp"):
+        leg478(g, 1, n_, 1)
+    ck(lohnt478(g, y), "Prismatic Ending mit drei Farben")
+    wirk478(g, y)
+    ck(im478(h, A[0], "ex"), "Prismatic Ending", lg478(g))
+    g, s, h, y, A, B = feld478("Over the Top", eigene_=HELD478)
+    wirk478(g, y)
+    ck(len(s["z"]["bf"]) == 4 and len(h["z"]["lib"]) >= 0, "Over the Top: zwei weitere Karten", lg478(g))
+    g, s, h, y, A, B = feld478("Warp World")
+    for i_ in range(5):
+        x = kr478(g, 1, "Goblin", "1/1", "")
+        x["tok"] = True
+    ck(lohnt478(g, y), "Warp World lohnt mit Spielsteinen")
+    wirk478(g, y)
+    ck(len(s["z"]["bf"]) == 6 and not any(g["cards"][x]["tok"] for x in s["z"]["bf"]), "Warp World: sechs Karten für sechs", lg478(g))
+    g, s, h, y, A, B = feld478("Flame Fusillade")
+    h["life"] = 3
+    X_ = leg478(g, 1, "Mountain", 7)
+    ck(lohnt478(g, y), "Flame Fusillade lohnt")
+    wirk478(g, y)
+    ck(h["life"] <= 0, "Flame Fusillade", lg478(g))
+    g, s, h, y, A, B = feld478("Mists of Lórien")
+    ck(lohnt478(g, y), "Mists of Lórien lohnt")
+    wirk478(g, y)
+    ck(all(im478(h, x, "hand") for x in A) and im478(s, B[0]), "Mists of Lórien", lg478(g))
+    g, s, h, y, A, B = feld478("Monstrous Emergence", eigene_=(("Held", "6/6", "{5}{W}"),))
+    ck(lohnt478(g, y), "Monstrous Emergence lohnt")
+    wirk478(g, y)
+    ck(sum(im478(h, x) for x in A) == 1, "Monstrous Emergence", lg478(g))
+    g, s, h, y, A, B = feld478("Ignite Memories")
+    for i_ in range(2):
+        kr478(g, 0, f"Hand{i_}", "1/1", "{5}{G}", zone="hand")
+    ck(lohnt478(g, y), "Ignite Memories lohnt")
+    wirk478(g, y)
+    ck(h["life"] == 24, "Ignite Memories: 6 Schaden", (h["life"], lg478(g)))
+    g, s, h, y, A, B = feld478("Long Road Home")
+    ck(not lohnt478(g, y), "Long Road Home: ohne Auslöser nicht")
+    x = kr478(g, 1, "Bote", "2/2", "{4}{U}", text="When this creature enters, draw two cards.")
+    ck(lohnt478(g, y), "Long Road Home lohnt")
+    wirk478(g, y)
+    ck(im478(s, x, "ex") and len(g.get("returns") or []) == 1, "Long Road Home", lg478(g))
+    g, s, h, y, A, B = feld478("Steal the Show")
+    for i_ in range(5):
+        kr478(g, 1, f"Spruch{i_}", "", "{U}", "Instant", zone="gy")
+    ck(lohnt478(g, y), "Steal the Show lohnt")
+    wirk478(g, y)
+    ck(sum(im478(h, x) for x in A) == 1, "Steal the Show", lg478(g))
+    g, s, h, y, A, B = feld478("Reap", gegner_=(("Vampir", "2/2", "{B}"), ("Zombie", "2/2", "{B}")))
+    X_ = [kr478(g, 1, f"Grab{i_}", "3/3", zone="gy") for i_ in range(3)]
+    ck(lohnt478(g, y), "Reap lohnt")
+    wirk478(g, y)
+    ck(sum(im478(s, x, "hand") for x in X_) == 2, "Reap", lg478(g))
+    g, s, h, y, A, B = feld478("Epiphany at the Drownyard", 3)
+    wirk478(g, y)
+    ck(len(s["z"]["hand"]) == 2 and len(s["z"]["lib"]) == 8, "Epiphany at the Drownyard", lg478(g))
+    g, s, h, y, A, B = feld478("Brilliant Ultimatum")
+    wirk478(g, y)
+    ck(len(s["z"]["lib"]) == 7 and len(s["z"]["bf"]) >= 3, "Brilliant Ultimatum", (n478(g, s["z"]["bf"]), lg478(g)))
+    for n_ in ("Bandage", "Dark Dabbling", "Irresistible Prey"):
+        g, s, h, y, A, B = feld478(n_)
+        wirk478(g, y)
+        ck(len(s["z"]["hand"]) == 1, n_, lg478(g))
+
+
 # ---- Version 477: Schleifen-Kombos
 with M.OT_LOCK:
     ck477 = lambda n_, w_, mehr_="": ck(bool(w_), f"{n_}" if w_ else f"{n_}: {mehr_}")

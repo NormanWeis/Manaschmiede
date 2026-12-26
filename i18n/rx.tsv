@@ -1,3 +1,30 @@
+^(.+?): (.+?) behält (.+?) und opfert (.+?) Karten\.$	$1: $2 keeps $3 and sacrifices $4 cards.
+^(.+?): Das Enttappsegment von (.+?) entfällt im Zusatzzug\.$	$1: $2 skips the untap step of the extra turn.
+^(.+?): (.+?) zeigt (.+?) und bringt die Karte ins Spiel\.$	$1: $2 reveals $3 and puts it onto the battlefield.
+^(.+?): (.+?) Farben \(Converge\)\.$	$1: $2 colors (converge).
+^(.+?): (.+?) erhält (.+?), (.+?) erhält (.+?)\.$	$1: $2 gets $3, $4 gets $5.
+^(.+?): (.+?) zahlt (.+?) Leben \(Leben (.+?)\), der Zusatzzug entfällt\.$	$1: $2 pays $3 life (life $4), the extra turn is countered.
+^(.+?): (.+?) im Exil, (.+?) Schaden an (.+?)\.$	$1: $2 exiled, $3 damage to $4.
+^(.+?): (.+?) Karten von (.+?) im Exil: (.+?)\.$	$1: $2 cards of $3 exiled: $4.
+^(.+?): (.+?) zahlt (.+?) Leben für (.+?), Leben (.+?)\.$	$1: $2 pays $3 life for $4, life $5.
+^(.+?): (.+?) \+1/\+1-Marken verteilt, (.+?) Kreaturen mit Stärke 4 oder mehr\.$	$1: $2 +1/+1 counters distributed, $3 creatures with power 4 or greater.
+^(.+?): (.+?) enttappt (.+?) Standardländer\.$	$1: $2 untaps $3 basic lands.
+^(.+?): (.+?) mischt (.+?) Karten aus dem Friedhof in die Bibliothek\.$	$1: $2 shuffles $3 cards from the graveyard into the library.
+^(.+?): (.+?) Kreaturen erhalten bis Zugende \+2/\+2 und Trample\.$	$1: $2 creatures get +2/+2 and trample until end of turn.
+^(.+?): Die Länder von (.+?) enttappen im nächsten eigenen Zug nicht\.$	$1: $2's lands don't untap during their next untap step.
+^(.+?): (.+?) Nichtstandardländer von (.+?) zerstört\.$	$1: $2 nonbasic lands of $3 destroyed.
+^(.+?): Der Gegner wählt (.+?); (.+?) nimmt die Karten auf die Hand\.$	$1: The opponent chooses $2; $3 puts the cards into their hand.
+^(.+?): (.+?) wählt (.+?) und übernimmt (.+?)\.$	$1: $2 chooses $3 and gains control of $4.
+^(.+?): Der Gegner mischt (.+?) ein, ins Spiel kommen (.+?)\.$	$1: The opponent shuffles in $2; $3 enter the battlefield.
+^(.+?): (.+?) opfert (.+?) und zieht zwei Karten\.$	$1: $2 sacrifices $3 and draws two cards.
+^(.+?): (.+?) deckt (.+?) Karten auf und bringt (.+?) ins Spiel: (.+?)\.$	$1: $2 reveals $3 cards and puts $4 onto the battlefield: $5.
+^(.+?): (.+?) Karten werden getappt, je 1 Schaden an (.+?), Leben (.+?)\.$	$1: $2 cards are tapped, 1 damage each to $3, life $4.
+^(.+?): (.+?) geht ins Exil, Rückkehr mit einer \+1/\+1-Marke im nächsten Endsegment\.$	$1: $2 is exiled, returning with a +1/+1 counter at the next end step.
+^(.+?): (.+?) wirft (.+?) Karten ab und zieht ebenso viele\.$	$1: $2 discards $3 cards and draws that many.
+^(.+?): (.+?) deckt (.+?) Karten auf; auf die Hand (.+?), in den Friedhof (.+?)\.$	$1: $2 reveals $3 cards; into hand $4, into the graveyard $5.
+^(.+?): (.+?) wählt den Stapel mit (.+?)\.$	$1: $2 chooses the pile with $3.
+^Zusatzzug zulassen$	Allow the extra turn
+^(.+?) Leben zahlen: (.+?) neutralisieren$	Pay $1 life: counter $2
 ^(.+?): (.+?) legt (.+?) oben auf die Bibliothek; Conspicuous Snoop hat jetzt dessen Fähigkeit\.$	$1: $2 puts $3 on top of the library; Conspicuous Snoop now has its ability.
 ^(.+?): (.+?) bringt (.+?) Kreaturen aus der Bibliothek ins Spiel und mischt\.$	$1: $2 puts $3 creatures from the library onto the battlefield and shuffles.
 ^(.+?): (.+?) antwortet auf den Zauber und kopiert ihn\.$	$1: $2 responds to the spell and copies it.
