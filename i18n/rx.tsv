@@ -1,3 +1,22 @@
+^(.+?): (.+?) erhält die Marken \((.+?)/(.+?)\)\.$	$1: $2 gets the counters ($3/$4).
+^(.+?): (.+?) erhält die Marken \((.+?)/(.+?), (.+?)\)\.$	$1: $2 gets the counters ($3/$4, $5).
+^(.+?): (.+?) andere erhalten je (.+?) \+1/\+1-Marke\.$	$1: $2 others get $3 +1/+1 counter each.
+^(.+?): (.+?) andere erhalten je (.+?) \+1/\+1-Marken\.$	$1: $2 others get $3 +1/+1 counters each.
+^(.+?): (.+?) zahlt (.+?) und bringt (.+?) aus dem Friedhof ins Spiel\.$	$1: $2 pays $3 and puts $4 from the graveyard onto the battlefield.
+^(.+?): (.+?) sucht (.+?) und mischt\.$	$1: $2 searches for $3 and shuffles.
+^(.+?): (.+?) kehrt im nächsten Endsegment unter der Kontrolle von (.+?) zurück\.$	$1: $2 returns under $3's control at the next end step.
+^(.+?): (.+?) bringt (.+?) mit einer \+1/\+1-Marke ins Spiel\.$	$1: $2 puts $3 onto the battlefield with a +1/+1 counter.
+^(.+?): Kopie mit (.+?) \+1/\+1-Marke\.$	$1: copy with $2 +1/+1 counter.
+^(.+?): Kopie mit (.+?) \+1/\+1-Marken\.$	$1: copy with $2 +1/+1 counters.
+^(.+?): kehrt mit (.+?) Wiederbelebungsmarken zurück\.$	$1: returns with $2 revival counters.
+^(.+?): (.+?) zahlt 3 Leben, (.+?) bleibt im Friedhof\.$	$1: $2 pays 3 life, $3 stays in the graveyard.
+^(.+?): (.+?) zahlt 3 Leben, Leben (.+?)\.$	$1: $2 pays 3 life, life $3.
+^(.+?): (.+?) bringt (.+?) mit einer Endgültigkeitsmarke ins Spiel\.$	$1: $2 puts $3 onto the battlefield with a finality counter.
+^(.+?): (.+?) bringt (.+?) mit zwei \+1/\+1-Marken ins Spiel\.$	$1: $2 puts $3 onto the battlefield with two +1/+1 counters.
+^(.+?): (.+?) erzeugt eine Essen-Kopie von (.+?)\.$	$1: $2 creates a Food copy of $3.
+^(.+?): (.+?) nimmt die versteckte Karte auf die Hand\.$	$1: $2 puts the hidden card into their hand.
+^(.+?): (.+?) erhalten je eine \+1/\+1-Marke\.$	$1: $2 each get a +1/+1 counter.
+^(.+?): (.+?) kehrt aus dem Friedhof auf die Hand zurück\.$	$1: $2 returns from the graveyard to the hand.
 ^Talion, the Kindly Lord: (.+?) wählt die Zahl 2\.$	Talion, the Kindly Lord: $1 chooses the number 2.
 ^(.+?): (.+?) Zeitmarken, jetzt (.+?)\.$	$1: $2 time counters, now $3.
 ^(.+?): (.+?) kehrt mit einer \+1/\+1-Marke als fliegender Engel zurück\.$	$1: $2 returns with a +1/+1 counter as a flying Angel.

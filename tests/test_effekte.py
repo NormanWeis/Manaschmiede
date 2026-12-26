@@ -640,6 +640,329 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 499: Wirkungen beim Sterben und Verlassen
+with M.OT_LOCK:
+    def tisch499(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus499(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk499(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus499(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig499(g, j)
+
+    def fertig499(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr499(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt499 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg499 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg499 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t499(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch499(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr499(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n499 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort499 = lambda s, h, x: weg499(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld499(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t499(name_, xv_=xv_)
+        A = [kr499(g, 0, *q_) for q_ in gegner_]
+        B = [kr499(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass499 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross499 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge499(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk499(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD499 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt499 = lambda g, x: M.ot_bot_pt(g, x)
+    boden499 = lambda g, k, n_, wie_: [kr499(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im499 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff499(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch499k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo499k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf499k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A499k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E499k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    def quelle499(name_, typ_, pt_, text_, zone_="bf"):
+        """Tisch mit einer Karte des Computers, deren Auslöser geprüft wird -> (g, s, h, Karte)"""
+        g, s, h, kc_ = tisch499k([], ())
+        p499 = mk_(g, 1, name_, typ_, "{3}", text_, zone_, pt_)
+        p499["etb"] = -5
+        M.ot_ev_flush(g)
+        g.pop("evq", None)
+        return g, s, h, p499
+
+    def melde499(g, art499, **d499):
+        """Ereignis melden und die Auslöser abarbeiten"""
+        M.ot_ev(g, art499, **d499)
+        if art499 == "phase" and d499["o"] == 1 and d499["ph"] in ("end", "combat"):  # eigene Phasen laufen über den älteren Weg
+            M.ot_phase_triggers(g, 1, M.OT_ENDSTEP if d499["ph"] == "end" else M.OT_BEGCOMBAT)
+        M.ot_ev_flush(g)
+        fertig499(g, 1)
+    hand499 = lambda s: len(s["z"]["hand"])
+    tok499 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if n_ in g["cards"][x]["n"] or n_ in g["cards"][x]["t"])
+
+    def tot499(g, *ys_):
+        """Karten gleichzeitig in den Friedhof legen und die Auslöser abarbeiten"""
+        for y_ in ys_:
+            M.ot_move(g, y_["o"], y_, "bf", "gy")
+        M.ot_ev_flush(g)
+        fertig499(g, 1)
+
+    def endseg499(g):
+        melde499(g, "phase", ph="end", o=g["active"])
+
+    g, s, h, q499 = quelle499("Anax, Hardened in the Forge", "Legendary Enchantment Creature — Demigod", "3/3", "Whenever Anax or another nontoken creature you control dies, create a 1/1 red Satyr creature token with \"This token can't block.\" If the creature had power 4 or greater, create two of those tokens instead.")
+    tot499(g, kr499(g, 1, "Klein499", "2/2"))
+    a499 = tok499(g, 1, "Satyr")
+    tot499(g, kr499(g, 1, "Groß499", "5/5"))
+    ck((a499, tok499(g, 1, "Satyr")) == (1, 3), "499 Anax: ein Satyr, ab Stärke 4 zwei", (a499, tok499(g, 1, "Satyr"), lg499(g)))
+    for n499, t499_ in (("Essence Channeler", "When this creature dies, put its counters on target creature you control."), ("Broodguard Elite", "When this creature leaves the battlefield, put its counters on target creature you control."),
+                        ("Iron Apprentice", "When this creature dies, if it had counters on it, put those counters on target creature you control."),
+                        ("Host of the Hereafter", "Whenever this creature or another creature you control dies, if it had counters on it, put its counters on up to one target creature you control.")):
+        g, s, h, q499 = quelle499(n499, "Creature — Bat", "2/1", t499_)
+        z499 = kr499(g, 1, "Erbe499", "3/3")
+        q499["cnt"], q499["kwc"] = 3, ["Flying"]
+        tot499(g, q499)
+        ck(z499["cnt"] == 3 and "Flying" in (z499.get("kwc") or []), f"499 {n499}: vererbt alle Marken", (z499["cnt"], z499.get("kwc"), lg499(g)))
+    g, s, h, q499 = quelle499("The Ozolith", "Legendary Artifact", "", "Whenever a creature you control leaves the battlefield, if it had counters on it, put those counters on The Ozolith.\nAt the beginning of combat on your turn, if The Ozolith has counters on it, you may move all counters from The Ozolith onto target creature.")
+    z499, x499 = kr499(g, 1, "Erbe499", "3/3"), kr499(g, 1, "Geber499", "3/3")
+    x499["cnt"] = 2
+    tot499(g, x499)
+    a499 = q499["cnt"]
+    melde499(g, "phase", ph="combat", o=1)
+    ck((a499, q499["cnt"], z499["cnt"]) == (2, 0, 2), "499 The Ozolith: sammelt Marken und gibt sie im Kampf weiter", (a499, q499["cnt"], z499["cnt"], lg499(g)))
+    g, s, h, q499 = quelle499("Gruff Triplets", "Creature — Satyr Warrior", "3/3", "Trample\nWhen this creature dies, put a number of +1/+1 counters equal to its power on each creature you control named Gruff Triplets.")
+    b499 = [kr499(g, 1, "Gruff Triplets", "3/3", t="Creature — Satyr Warrior", text="Trample\nWhen this creature dies, put a number of +1/+1 counters equal to its power on each creature you control named Gruff Triplets.") for _ in range(2)]
+    q499["cnt"] = 1
+    tot499(g, q499)
+    ck([x["cnt"] for x in b499] == [4, 4], "499 Gruff Triplets: Stärke als Marken auf die Geschwister", [x["cnt"] for x in b499])
+    g, s, h, q499 = quelle499("Taborax, Hope's Demise", "Legendary Creature — Demon Cleric", "2/2", "Flying\nWhenever another nontoken creature you control dies, put a +1/+1 counter on Taborax. If that creature was a Cleric, you may draw a card. If you do, you lose 1 life.")
+    tot499(g, kr499(g, 1, "Bär499", "2/2"))
+    a499 = hand499(s)
+    tot499(g, kr499(g, 1, "Kleriker499", "2/2", t="Creature — Human Cleric"))
+    ck((q499["cnt"], a499, hand499(s), s["life"]) == (2, 0, 1, 29), "499 Taborax: Marke immer, Karte nur bei Klerikern", (q499["cnt"], a499, hand499(s), s["life"]))
+    g, s, h, q499 = quelle499("Body Launderer", "Creature — Ogre Rogue", "3/3", "Deathtouch\nWhen this creature dies, return another target non-Rogue creature card with equal or lesser power from your graveyard to the battlefield.")
+    a499, b499 = kr499(g, 1, "Passt499", "3/3", zone="gy"), kr499(g, 1, "Zu groß499", "6/6", zone="gy")
+    tot499(g, q499)
+    ck(a499["id"] in s["z"]["bf"] and b499["id"] in s["z"]["gy"], "499 Body Launderer: holt nur Kreaturen bis zur eigenen Stärke", lg499(g))
+    g, s, h, q499 = quelle499("Colfenor, the Last Yew", "Legendary Creature — Treefolk Shaman", "3/7", "Reach, vigilance\nWhenever Colfenor or another creature you control dies, return up to one other target creature card with lesser toughness from your graveyard to your hand.")
+    a499, b499 = kr499(g, 1, "Zart499", "3/1", zone="gy"), kr499(g, 1, "Zäh499", "6/6", zone="gy")
+    tot499(g, kr499(g, 1, "Opfer499", "2/2"))
+    ck(a499["id"] in s["z"]["hand"] and b499["id"] in s["z"]["gy"], "499 Colfenor: kleinere Widerstandskraft auf die Hand", lg499(g))
+    g, s, h, q499 = quelle499("Relentless Dead", "Creature — Zombie", "2/2", "Menace\nWhen this creature dies, you may pay {B}. If you do, return it to its owner's hand.\nWhen this creature dies, you may pay {X}. If you do, return another target Zombie creature card with mana value X from your graveyard to the battlefield.")
+    a499 = kr499(g, 1, "Zombie499", "4/4", "{3}{B}", "Creature — Zombie", "gy")
+    tot499(g, q499)
+    ck(a499["id"] in s["z"]["bf"], "499 Relentless Dead: zahlt X und holt einen Zombie zurück", lg499(g))
+    g, s, h, q499 = quelle499("Protean Hulk", "Creature — Beast", "6/6", "When this creature dies, search your library for any number of creature cards with total mana value 6 or less, put them onto the battlefield, then shuffle.")
+    s["z"]["lib"][:] = []
+    for i_, m_ in enumerate(("{5}{G}{G}", "{2}{G}", "{2}{G}", "{4}{G}")):
+        kr499(g, 1, f"Beute499{i_}", ("7/7", "4/4", "4/4", "5/5")[i_], m_, zone="lib")
+    tot499(g, q499)
+    ys_ = [g["cards"][x] for x in s["z"]["bf"] if g["cards"][x]["n"].startswith("Beute499")]
+    ck(ys_ and sum(M.ot_mv(y) for y in ys_) <= 6 and len(ys_) == 2, "499 Protean Hulk: zwei Kreaturen mit zusammen 6", [y["n"] for y in ys_])
+    g, s, h, q499 = quelle499("Ulamog, the Infinite Gyre", "Legendary Creature — Eldrazi", "10/10", "When Ulamog is put into a graveyard from anywhere, its owner shuffles their graveyard into their library.")
+    kr499(g, 1, "Rest499", "2/2", zone="gy")
+    tot499(g, q499)
+    ck(not s["z"]["gy"] and len(s["z"]["lib"]) == 62, "499 Ulamog: Friedhof wird eingemischt", (s["z"]["gy"], len(s["z"]["lib"])))
+    g, s, h, q499 = quelle499("Lembas", "Artifact — Food", "", "{2}, {T}, Sacrifice this artifact: You gain 3 life.\nWhen this artifact is put into a graveyard from the battlefield, its owner shuffles it into their library.")
+    kr499(g, 1, "Rest499", "2/2", zone="gy")
+    tot499(g, q499)
+    ck(q499["id"] in s["z"]["lib"] and len(s["z"]["gy"]) == 1, "499 Lembas: nur diese Karte wird eingemischt", lg499(g))
+    g, s, h, q499 = quelle499("Grave Betrayal", "Enchantment", "", "Whenever a creature you don't control dies, return it to the battlefield under your control with an additional +1/+1 counter on it at the beginning of the next end step. That creature is a black Zombie in addition to its other colors and types.")
+    x499 = kr499(g, 0, "Beute499", "4/4")
+    tot499(g, x499)
+    a499 = x499["id"] in h["z"]["gy"]
+    endseg499(g)
+    ck(a499 and x499["id"] in s["z"]["bf"] and x499["cnt"] == 1 and "Zombie" in x499["t"], "499 Grave Betrayal: Rückkehr erst im Endsegment, mit Marke und als Zombie", lg499(g))
+    g, s, h, q499 = quelle499("Ochre Jelly", "Creature — Ooze", "0/0", "Trample\nWhen this creature dies, if it had two or more +1/+1 counters on it, create a token that's a copy of it at the beginning of the next end step. The token enters with half that many +1/+1 counters on it, rounded down.")
+    q499["cnt"] = 5
+    tot499(g, q499)
+    a499 = tok499(g, 1, "Ochre Jelly")
+    endseg499(g)
+    ck(a499 == 0 and [g["cards"][x]["cnt"] for x in s["z"]["bf"] if g["cards"][x]["n"] == "Ochre Jelly"] == [2], "499 Ochre Jelly: teilt sich mit der Hälfte der Marken", lg499(g))
+    g, s, h, q499 = quelle499("Nine-Lives Familiar", "Creature — Cat", "1/1", "This creature enters with eight revival counters on it if you cast it.\nWhen this creature dies, if it had a revival counter on it, return it to the battlefield with one fewer revival counter on it at the beginning of the next end step.")
+    q499["nc"] = {"revival": 8}
+    tot499(g, q499)
+    endseg499(g)
+    ck(q499["id"] in s["z"]["bf"] and (q499.get("nc") or {}).get("revival") == 7, "499 Nine-Lives Familiar: kommt mit sieben Marken zurück", (q499.get("nc"), lg499(g)))
+    g, s, h, q499 = quelle499("Sephiroth, Fabled SOLDIER", "Legendary Creature — Human Avatar Soldier", "3/3", "Whenever another creature dies, target opponent loses 1 life and you gain 1 life. If this is the fourth time this ability has resolved this turn, transform Sephiroth.")
+    for i_ in range(3):
+        tot499(g, kr499(g, 0, f"Opfer{i_}", "1/1"))
+    ck((h["life"], s["life"], q499["wksz"][1]) == (27, 33, 3), "499 Sephiroth: zählt die Auflösungen", (h["life"], s["life"], q499.get("wksz"), lg499(g)))
+    g, s, h, q499 = quelle499("The Master of Lake-town", "Legendary Creature — Human", "2/2", "When The Master of Lake-town dies, draw a card for each graveyard with seven or more cards in it.")
+    for i_ in range(8):
+        kr499(g, 0, f"G{i_}", "1/1", zone="gy")
+    tot499(g, q499)
+    ck(hand499(s) == 1, "499 Master of Lake-town: zieht je vollem Friedhof", hand499(s))
+    g, s, h, q499 = quelle499("Tangled Colony", "Creature — Rat", "3/2", "This creature can't block.\nWhen this creature dies, create X 1/1 black Rat creature tokens with \"This token can't block,\" where X is the amount of damage dealt to it this turn.")
+    M.ot_ev(g, "dmg", o=0, c=dict(kr499(g, 0, "Feind499", "4/4")), pt=(4, 4), n=4, to=1, tgt=q499, combat=True)
+    tot499(g, q499)
+    ck(tok499(g, 1, "Rat") == 4, "499 Tangled Colony: Ratten nach erlittenem Schaden", (tok499(g, 1, "Rat"), g.get("evdmg"), lg499(g)))
+    g, s, h, q499 = quelle499("Athreos, God of Passage", "Legendary Enchantment Creature — God", "5/4", "Indestructible\nWhenever another creature you own dies, return it to your hand unless target opponent pays 3 life.")
+    x499 = kr499(g, 1, "Seele499", "2/2")
+    tot499(g, x499)
+    pr499 = [p for p in g["prompts"] if p["kind"] == "choice" and p["to"] == 0]
+    ck(len(pr499) == 1, "499 Athreos: der Gegner wird gefragt", (g["prompts"], lg499(g)))
+    if pr499:
+        M.ot_act(g["code"] if "code" in g else next(k for k, v in M.OT.items() if v is g), "c0", "answer", {"pid": pr499[0]["id"], "w": 0}, None, None) if False else M.ot_tf_wkathreos(g, 1, q499, {}, x499["id"])
+        ck(x499["id"] in s["z"]["hand"], "499 Athreos: ohne Zahlung kommt die Karte auf die Hand", lg499(g))
+    g, s, h, q499 = quelle499("Meathook Massacre II", "Legendary Enchantment", "", "Whenever a creature you control dies, you may pay 3 life. If you do, return that card under your control with a finality counter on it.\nWhenever a creature an opponent controls dies, they may pay 3 life. If they don't, return that card under your control with a finality counter on it.")
+    x499 = kr499(g, 1, "Held499", "6/6", text="Flying")
+    tot499(g, x499)
+    ck(x499["id"] in s["z"]["bf"] and x499.get("fin") and s["life"] == 27, "499 Meathook Massacre II: eigene Kreatur für 3 Leben zurück", (x499, x499["id"] in s["z"]["bf"], s["life"], lg499(g)))
+    x499 = kr499(g, 0, "Fremd499", "4/4")
+    tot499(g, x499)
+    ck(any(p["kind"] == "choice" and p["to"] == 0 for p in g["prompts"]) and s["life"] == 27, "499 Meathook Massacre II: der Gegner darf zahlen", (s["life"], lg499(g)))
+    M.ot_tf_wkmassaker(g, 1, q499, {}, x499["id"])
+    ck(x499["id"] in s["z"]["bf"], "499 Meathook Massacre II: sonst wechselt die Kreatur die Seite", lg499(g))
+    g, s, h, q499 = quelle499("Sothera, the Supervoid", "Legendary Enchantment", "", "Whenever a creature you control dies, each opponent chooses a creature they control and exiles it.\nAt the beginning of your end step, if a player controls no creatures, sacrifice Sothera, then put a creature card exiled with it onto the battlefield under your control with two additional +1/+1 counters on it.")
+    x499 = kr499(g, 0, "Einzig499", "5/5")
+    tot499(g, kr499(g, 1, "Opfer499", "1/1"))
+    a499 = x499["id"] in h["z"]["ex"]
+    endseg499(g)
+    ck(a499 and x499["id"] in s["z"]["bf"] and x499["cnt"] == 2 and q499["id"] in s["z"]["gy"], "499 Sothera: Exil, dann Rückkehr mit zwei Marken", (a499, lg499(g)))
+    g, s, h, q499 = quelle499("Shelob, Child of Ungoliant", "Legendary Creature — Spider Demon", "8/8", "Deathtouch, ward {2}\nWhenever another creature dealt damage this turn by a Spider you controlled dies, create a token that's a copy of that creature, except it's a Food artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life,\" and it loses all other card types.")
+    x499 = kr499(g, 0, "Fliege499", "3/3")
+    M.ot_ev(g, "dmg", o=1, c=dict(q499), pt=(8, 8), n=8, to=0, tgt=x499, combat=True)
+    tot499(g, x499)
+    ck(tok499(g, 1, "Fliege499") == 1 and tok499(g, 1, "Food") == 1, "499 Shelob: Beute wird zu Essen", lg499(g))
+    g, s, h, q499 = quelle499("Curator's Ward", "Enchantment — Aura", "", "Enchant permanent\nEnchanted permanent has hexproof.\nWhen enchanted permanent leaves the battlefield, if it was historic, draw two cards.")
+    x499 = kr499(g, 1, "Relikt499", "", t="Artifact")
+    q499["att"] = x499["id"]
+    M.ot_ev_flush(g)
+    tot499(g, x499)
+    ck(hand499(s) == 2, "499 Curator's Ward: historische Karte bringt zwei Karten", (hand499(s), lg499(g)))
+    g, s, h, q499 = quelle499("The Skullspore Nexus", "Legendary Artifact", "", "Whenever one or more nontoken creatures you control die, create a green Fungus Dinosaur creature token with base power and toughness each equal to the total power of those creatures.")
+    tot499(g, kr499(g, 1, "A499", "3/1"), kr499(g, 1, "B499", "4/1"))
+    ck([g["cards"][x]["n"] for x in s["z"]["bf"] if g["cards"][x]["tok"]] == ["Fungus Dinosaur 7/7"], "499 Skullspore Nexus: ein Saurier mit der gesamten Stärke", lg499(g))
+    g, s, h, q499 = quelle499("Anafenza, Unyielding Lineage", "Legendary Creature — Spirit Soldier", "2/2", "Flash\nFirst strike\nWhenever another nontoken creature you control dies, Anafenza endures 2.")
+    tot499(g, kr499(g, 1, "A499", "3/1"))
+    ck(q499["cnt"] == 2, "499 Anafenza: hält durch", (q499["cnt"], lg499(g)))
+    g, s, h, q499 = quelle499("Edgar, Charmed Groom", "Legendary Creature — Vampire Noble", "4/4", "Other Vampires you control get +1/+1.\nWhen Edgar dies, return it to the battlefield transformed under its owner's control.")
+    tot499(g, q499)
+    ck(q499["id"] in s["z"]["bf"], "499 Edgar: kehrt verwandelt zurück", lg499(g))
+    g, s, h, q499 = quelle499("Satsuki, the Living Lore", "Legendary Creature — Human Druid", "1/3", "When Satsuki dies, choose up to one —\n• Return target Saga or enchantment creature you control to its owner's hand.\n• Return target Saga card from your graveyard to your hand.")
+    x499 = kr499(g, 1, "Sage499", "", t="Enchantment — Saga", zone="gy")
+    tot499(g, q499)
+    ck(x499["id"] in s["z"]["hand"], "499 Satsuki: holt eine Sage zurück", lg499(g))
+    g, s, h, q499 = quelle499("Kibo, Uktabi Prince", "Legendary Creature — Monkey Noble", "2/2", "Whenever an artifact an opponent controls is put into a graveyard from the battlefield, put a +1/+1 counter on each creature you control that's an Ape or a Monkey.")
+    tot499(g, kr499(g, 0, "Banane499", "", t="Artifact"))
+    ck(q499["cnt"] == 1, "499 Kibo: Affen wachsen", (q499["cnt"], lg499(g)))
+    g, s, h, q499 = quelle499("Blech, Loafing Pest", "Legendary Creature — Pest", "2/2", "Whenever you gain life, put a +1/+1 counter on each Pest, Bat, Insect, Snake, and Spider you control.")
+    x499, z499 = kr499(g, 1, "Spinne499", "1/3", t="Creature — Spider"), kr499(g, 1, "Bär499", "2/2")
+    M.ot_tfe(g, 1, q499, "You gain 2 life.")
+    M.ot_ev_flush(g)
+    ck((q499["cnt"], x499["cnt"], z499["cnt"]) == (1, 1, 0), "499 Blech: fünf Tierarten wachsen", (q499["cnt"], x499["cnt"], z499["cnt"], lg499(g)))
+    g, s, h, q499 = quelle499("Unidentified Hovership", "Artifact — Vehicle", "2/2", "Flying\nWhen this Vehicle leaves the battlefield, the exiled card's owner manifests dread.")
+    x499 = kr499(g, 0, "Weg499", "2/2")
+    M.ot_ev_link(g, q499, [x499["id"]], False)
+    M.ot_move(g, 0, x499, "bf", "ex")
+    M.ot_ev_flush(g)
+    n499 = len(h["z"]["bf"])
+    tot499(g, q499)
+    ck(len(h["z"]["bf"]) == n499 + 1, "499 Unidentified Hovership: der Besitzer manifestiert", lg499(g))
+    g, s, h, q499 = quelle499("Watcher for Tomorrow", "Creature — Human Wizard", "2/1", "Hideaway 4\nThis creature enters tapped.\nWhen this creature leaves the battlefield, put the exiled card into its owner's hand.")
+    x499 = kr499(g, 1, "Versteckt499", "5/5", zone="ex")
+    x499["fd"], x499["hid"] = True, q499["id"]
+    tot499(g, q499)
+    ck(x499["id"] in s["z"]["hand"] and not x499["fd"], "499 Watcher for Tomorrow: versteckte Karte auf die Hand", lg499(g))
+    g, s, h, q499 = quelle499("Reluctant Role Model", "Creature — Human Survivor", "2/2", "Whenever this creature or another creature you control dies, if it had counters on it, put those counters on up to one target creature.")
+    x499 = kr499(g, 1, "Geber499", "2/2")
+    x499["cnt"] = 2
+    tot499(g, x499)
+    ck(q499["cnt"] == 2, "499 Reluctant Role Model: Marken wandern", (q499["cnt"], lg499(g)))
+
+
 # ---- Version 498: weitere Bedingungen von Auslösern
 with M.OT_LOCK:
     def tisch498(name_, typ_="Sorcery", kost_="{1}"):
