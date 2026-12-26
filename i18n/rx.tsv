@@ -1,3 +1,21 @@
+^(.+?): (.+?) bekommt \+(.+?)/\+(.+?) und (.+?) bis Zugende\.$	$1: $2 gets +$3/+$4 and $5 until end of turn.
+^(.+?): (.+?) bekommt \+(.+?)/\+(.+?) bis Zugende\.$	$1: $2 gets +$3/+$4 until end of turn.
+^(.+?): (.+?) bekommt eine Lebensverknüpfungsmarke\.$	$1: $2 gets a lifelink counter.
+^(.+?): (.+?) bekommt je eine Schildmarke\.$	$1: $2 gets a shield counter.
+^(.+?): (.+?) bekommen je eine Schildmarke\.$	$1: $2 each get a shield counter.
+^(.+?): (.+?) fügt (.+?) Schaden in Höhe ihrer Stärke zu\.$	$1: $2 deals damage equal to its power to $3.
+^(.+?): (.+?) fügen (.+?) zusammen (.+?) Schaden zu\.$	$1: $2 together deal $4 damage to $3.
+^(.+?): (.+?) fügt (.+?) zusammen (.+?) Schaden zu\.$	$1: $2 deals $4 damage to $3.
+^(.+?): (.+?) behält (.+?) ungetappt, (.+?) andere werden getappt\.$	$1: $2 keeps $3 untapped, $4 others are tapped.
+^(.+?): (.+?) wird getappt und gereizt \(Regel 701\.15\)\.$	$1: $2 becomes tapped and goaded (rule 701.15).
+^(.+?): (.+?) wird an (.+?) angelegt\.$	$1: $2 becomes attached to $3.
+^(.+?): gewürfelt (.+?) \(W6\) bei (.+?) Robotern – (.+?) erzeugt (.+?) × Token Clown Robot 1/1\.$	$1: rolled $2 (d6) with $3 Robots – $4 creates $5 × Clown Robot 1/1 token.
+^(.+?): (.+?) zeigt (.+?) Kreaturenkarten und erzeugt (.+?) × Token Bear 2/2\.$	$1: $2 reveals $3 creature cards and creates $4 × Bear 2/2 token.
+^(.+?): (.+?) kopiert (.+?) Spielsteine\.$	$1: $2 copies $3 tokens.
+^(.+?): (.+?) kopiert 1 Spielstein\.$	$1: $2 copies 1 token.
+^(.+?): (.+?) erzeugt Kopien von (.+?) mit Eile\.$	$1: $2 creates copies of $3 with haste.
+^(.+?): Kampfschaden an (.+?) wird in diesem Zug verhindert\.$	$1: Combat damage to $2 is prevented this turn.
+^(.+?) bleibt ungetappt$	$1 stays untapped
 ^(.+?): (.+?) ist ein fliegender Geist 1/1 mit (.+?) Marken\.$	$1: $2 is a 1/1 flying Spirit with $3 counters.
 ^(.+?): (.+?) legt (.+?) getappt ins Spiel und mischt\.$	$1: $2 puts $3 onto the battlefield tapped and shuffles.
 ^(.+?): (.+?) bekommt eine Fluchsicher- und eine Unzerstörbar-Marke\.$	$1: $2 gets a hexproof counter and an indestructible counter.

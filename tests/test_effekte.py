@@ -640,6 +640,348 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 470: Kampfzauber, Spielsteine, Nebel
+with M.OT_LOCK:
+    def tisch470(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus470(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk470(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus470(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig470(g, j)
+
+    def fertig470(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr470(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt470 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg470 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg470 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t470(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch470(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr470(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n470 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort470 = lambda s, h, x: weg470(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld470(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t470(name_, xv_=xv_)
+        A = [kr470(g, 0, *q_) for q_ in gegner_]
+        B = [kr470(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass470 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross470 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge470(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk470(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    TITAN470 = (("Titan", "6/6", "{4}{G}{G}"),)
+    BAER470 = (("Baer", "3/3", "{2}{G}"), ("Wolf", "2/2", "{1}{G}"), ("Riese", "5/5", "{4}{G}"))
+
+    def grab470(name_, tote_=TITAN470, xv_=0, dein_=()):
+        """Leeres Feld, eigene (tote_) und fremde (dein_) Friedhofskreaturen."""
+        g, s, h, y = t470(name_, xv_=xv_)
+        return g, s, h, y, [kr470(g, 1, *q_, zone="gy") for q_ in tote_], [kr470(g, 0, *q_, zone="gy") for q_ in dein_]
+
+    def karte470(g, k, n_, t_="Instant", m_="{1}{U}", z_="gy"):
+        return mk_(g, k, n_, t_, m_, "", z_)
+    da470 = lambda s, ys: [y["n"] for y in ys if y["id"] in s["z"]["bf"]]
+    def ang470(name_, eigene_, gegner_=(), xv_=0):
+        """Eigene Kreaturen dürfen angreifen, der Zauber liegt auf der Hand."""
+        g, s, h, y, A, B = feld470(name_, xv_, gegner_, eigene_)
+        return g, s, h, y, A, B
+    pt470 = lambda g, x: M.ot_bot_pt(g, x)
+    KATZE470 = (("Katze", "3/3", "{2}{G}", "Creature — Cat"),)
+    ck(len(M.OT_EL_WAS) == 72 and all(n_ in M.OT_SPR_KARTE for n_ in M.OT_EL_WAS), "470: 72 Zauber eingetragen", len(M.OT_EL_WAS))
+    # Verstärkung
+    for n_, eig_, soll_ in (("Aspect of Hydra", (("Katze", "3/3", "{G}{G}{G}"),), (6, 6)), ("Embiggen", (("Katze", "3/3", "{G}", "Legendary Creature — Cat Warrior"),), (7, 7)), ("Get a Leg Up", KATZE470 * 3, (6, 6)),
+                            ("Might of Old Krosa", KATZE470, (7, 7)), ("Pippin's Bravery", KATZE470, (5, 5)), ("Might of the Nephilim", (("Katze", "3/3", "{W}{G}"),), (7, 7)), ("Rush of Blood", (("Katze", "5/3", "{G}"),), (10, 3)),
+                            ("Felonious Rage", KATZE470, (5, 3)), ("Otherworldly Outburst", KATZE470, (4, 3)), ("Turn Inside Out", KATZE470, (6, 3)), ("Aim High", KATZE470, (5, 5)), ("Flare of Faith", KATZE470, (5, 5)), ("Gold Rush", KATZE470, (5, 5))):
+        g, s, h, y, A, B = ang470(n_, eig_)
+        (ck(lohnt470(g, y), n_ + " lohnt") if n_ != "Gold Rush" else ck(not lohnt470(g, y), "Gold Rush für +2/+2 lohnt noch nicht"))
+        wirk470(g, y)
+        ck(max(pt470(g, x) for x in B) == soll_ and "selbst" not in lg470(g), n_ + " verstärkt", (pt470(g, B[0]), lg470(g)))
+        ck(n_ != "Gold Rush" or mass470(g, 1, "Treasure") == 1, "Gold Rush: Schatz")
+        g, s, h, y, A, B = ang470(n_, eig_)
+        g["phase"] = "main2"
+        ck(not lohnt470(g, y), n_ + ": nach dem Kampf nicht")
+        g, s, h, y, A, B = ang470(n_, ())
+        ck(not lohnt470(g, y), n_ + ": ohne Kreatur nicht")
+    g, s, h, y, A, B = ang470("Flare of Faith", (("Ritter", "2/2", "{W}", "Creature — Human Knight"),))
+    wirk470(g, y)
+    ck(pt470(g, B[0]) == (5, 5) and M.ot_bot_has(g, B[0], "Indestructible"), "Flare of Faith: Mensch unzerstörbar", pt470(g, B[0]))
+    g, s, h, y, A, B = ang470("Critical Hit", (("Katze", "4/3", "{G}"),))
+    ck(lohnt470(g, y), "Critical Hit lohnt")
+    wirk470(g, y)
+    ck(M.ot_bot_has(g, B[0], "Double Strike"), "Critical Hit: Doppelschlag")
+    for n_, tok_ in (("Scarblade's Malice", "Elf"), ("Felonious Rage", "Detective"), ("Otherworldly Outburst", "Eldrazi Horror"), ("Turn Inside Out", "")):
+        g, s, h, y, A, B = ang470(n_, KATZE470)
+        wirk470(g, y)
+        vor_ = len(s["z"]["bf"])
+        M.ot_move(g, 1, B[0], "bf", "gy")
+        M.ot_ev_flush(g)
+        ck(len(s["z"]["bf"]) == vor_ and (not tok_ or mass470(g, 1, tok_) == 1), n_ + ": beim Sterben kommt Ersatz", ([g["cards"][x]["n"] for x in s["z"]["bf"]], lg470(g)))
+        ck(n_ != "Scarblade's Malice" or M.ot_bot_has(g, B[0], "Lifelink") or B[0]["id"] in s["z"]["gy"], n_ + " Schlüsselwörter")
+    g, s, h, y, A, B = ang470("Root Manipulation", KATZE470 * 3)
+    ck(lohnt470(g, y), "Root Manipulation lohnt")
+    wirk470(g, y)
+    ck(all(pt470(g, x) == (5, 5) and M.ot_bot_has(g, x, "Menace") for x in B) and "selbst" not in lg470(g), "Root Manipulation", lg470(g))
+    for w_, soll_ in ((4, (5, 5)), (12, (5, 5)), (19, (7, 7))):
+        g, s, h, y, A, B = ang470("Overwhelming Encounter", KATZE470 * 3)
+        folge470(g, y, [w_])
+        ck(all(pt470(g, x) == soll_ and M.ot_bot_has(g, x, "Trample") for x in B) and (B[0].get("cnt", 0) > 0) == (w_ > 8), f"Overwhelming Encounter W20 {w_ + 1}", (pt470(g, B[0]), lg470(g)))
+    # Marken
+    for n_, x_, eig_, soll_ in (("Unexpected Fangs", 0, KATZE470, 1), ("That's Rough Buddy", 0, KATZE470, 1), ("Soul's Might", 0, (("Riese", "5/5", "{4}{G}"),), 5), ("Strength of the Tajuru", 4, KATZE470, 4)):
+        g, s, h, y, A, B = ang470(n_, eig_, (), x_)
+        ck(lohnt470(g, y), n_ + " lohnt")
+        l_ = len(s["z"]["lib"])
+        wirk470(g, y)
+        ck(B[0].get("cnt") == soll_, n_ + ": Marken", (B[0].get("cnt"), lg470(g)))
+        ck(n_ != "Unexpected Fangs" or M.ot_bot_has(g, B[0], "Lifelink"), n_ + ": Lebensverknüpfung")
+        ck(n_ != "That's Rough Buddy" or len(s["z"]["lib"]) == l_ - 1, n_ + ": Karte")
+    g, s, h, y, A, B = ang470("Soul's Might", KATZE470)
+    ck(not lohnt470(g, y), "Soul's Might: Stärke 3 lohnt nicht")
+    g, s, h, y, A, B = ang470("Contractual Safeguard", KATZE470 * 3)
+    ck(lohnt470(g, y), "Contractual Safeguard lohnt")
+    wirk470(g, y)
+    ck(all((x.get("kwc") or []).count("Schild") == 1 for x in B), "Contractual Safeguard: Schildmarken")
+    g, s, h, y, A, B = ang470("Regna's Sanction", KATZE470 * 3, BAER470)
+    ck(lohnt470(g, y), "Regna's Sanction lohnt")
+    wirk470(g, y)
+    q470 = [q for q in g["prompts"] if "Regna" in str(q)]
+    ck(all(x.get("cnt") == 1 for x in B) and len(q470) == 1, "Regna's Sanction: Marken und Auswahl", (lg470(g), g["prompts"]))
+    aus470(g, 1, y, "elbleib", A[2]["id"])
+    ck([bool(x.get("tap")) for x in A] == [True, True, False], "Regna's Sanction: eine bleibt ungetappt")
+    # Kämpfe
+    RIESE470 = (("Riese", "6/6", "{4}{G}{G}"),)
+    for n_ in ("Rhino's Rampage", "Duel for Dominance", "Longstalk Brawl", "Malamet Battle Glyph", "Blizzard Brawl", "Beastie Beatdown", "Piercing Exhale"):
+        g, s, h, y, A, B = ang470(n_, RIESE470, (("Drache", "5/5", "{4}{G}"),))
+        ck(lohnt470(g, y), n_ + " lohnt")
+        wirk470(g, y)
+        ck(fort470(s, h, A[0]) and B[0]["id"] in s["z"]["bf"] and "selbst" not in lg470(g), n_ + " besiegt den Drachen", lg470(g))
+        g, s, h, y, A, B = ang470(n_, KATZE470, (("Drache", "7/7", "{4}{G}"),))
+        ck(not lohnt470(g, y), n_ + ": zu starker Gegner")
+    g, s, h, y, A, B = ang470("Malamet Battle Glyph", (("Riese", "5/5", "{4}{G}{G}"),), (("Drache", "6/5", "{4}{G}"),))
+    ck(not lohnt470(g, y), "Malamet: Tausch lohnt nicht")
+    B[0]["etb"] = g["tn"]
+    wirk470(g, y)
+    ck(B[0].get("cnt") == 1, "Malamet: frisch gespielte Kreatur bekommt eine Marke", lg470(g))
+    g, s, h, y, A, B = ang470("Duel for Dominance", (("Riese", "6/6", "{4}{G}{G}"), ("Baer", "2/2", "{G}"), ("Maus", "1/1", "{G}")), (("Drache", "5/5", "{4}{G}"),))
+    wirk470(g, y)
+    ck(B[0].get("cnt") == 1, "Duel for Dominance: Hexenzirkel", lg470(g))
+    g, s, h, y, A, B = ang470("Blizzard Brawl", (("Riese", "5/5", "{4}{G}{G}"),), (("Drache", "6/6", "{4}{G}{G}"),))
+    ck(not lohnt470(g, y), "Blizzard Brawl ohne Schnee zu schwach")
+    for i_ in range(3):
+        kr470(g, 1, f"Snow-Covered Forest {i_}", "", "", "Basic Snow Land — Forest")
+    ck(lohnt470(g, y), "Blizzard Brawl mit Schnee")
+    wirk470(g, y)
+    ck(fort470(s, h, A[0]) and B[0]["id"] in s["z"]["bf"], "Blizzard Brawl: unzerstörbar überlebt", lg470(g))
+    g, s, h, y, A, B = ang470("Mutant's Prey", RIESE470, (("Drache", "5/5", "{4}{G}"),))
+    ck(not lohnt470(g, y), "Mutant's Prey braucht eine Marke")
+    B[0]["cnt"] = 1
+    ck(lohnt470(g, y), "Mutant's Prey lohnt mit Marke")
+    wirk470(g, y)
+    ck(fort470(s, h, A[0]), "Mutant's Prey kämpft", lg470(g))
+    g, s, h, y, A, B = ang470("Crush Underfoot", RIESE470, (("Drache", "5/5", "{4}{G}"),))
+    ck(not lohnt470(g, y), "Crush Underfoot braucht einen Riesen")
+    B[0]["t"] = "Creature — Giant"
+    ck(lohnt470(g, y), "Crush Underfoot lohnt")
+    wirk470(g, y)
+    ck(fort470(s, h, A[0]) and M.ot_sp_rest(g, B[0]) == 6, "Crush Underfoot: einseitig", lg470(g))
+    for n_, eig_ in (("Band Together", KATZE470 * 2), ("Coordinated Clobbering", KATZE470 * 2), ("Friendly Rivalry", (("Katze", "3/3", "{G}"), ("Held", "3/3", "{G}", "Legendary Creature — Cat"))), ("Terrific Team-Up", KATZE470 * 2)):
+        g, s, h, y, A, B = ang470(n_, eig_, (("Drache", "6/6", "{4}{G}"),))
+        g["phase"] = "main2"
+        ck(lohnt470(g, y), n_ + " lohnt")
+        wirk470(g, y)
+        ck(fort470(s, h, A[0]) and all(x["id"] in s["z"]["bf"] for x in B), n_ + ": gemeinsam stark genug", lg470(g))
+        ck(n_ != "Coordinated Clobbering" or all(x.get("tap") for x in B), n_ + " tappt")
+    g, s, h, y, A, B = ang470("Friendly Rivalry", KATZE470 * 2, (("Drache", "6/6", "{4}{G}"),))
+    ck(not lohnt470(g, y), "Friendly Rivalry: zweite nur legendär")
+    g, s, h, y, A, B = ang470("Monstrous Onslaught", (("Riese", "7/7", "{5}{G}{G}"),), (("Drache", "4/4", "{4}{G}"), ("Wolf", "3/3", "{3}{G}"), ("Bestie", "3/3", "{3}{G}")))
+    ck(lohnt470(g, y), "Monstrous Onslaught lohnt")
+    wirk470(g, y)
+    ck(sum(fort470(s, h, x) for x in A) == 2, "Monstrous Onslaught verteilt 7 Schaden", lg470(g))
+    # Spielsteine
+    for n_, tok_, anz470_ in (("Endless Ranks of HYDRA", "Villain", 1), ("Goldwardens' Gambit", "Rebel", 5), ("Antiquities on the Loose", "Spirit", 2), ("The Last Ronin's Technique", "Ninja Turtle Spirit", 3), ("Call the Scions", "Eldrazi Scion", 2),
+                              ("Brood Birthing", "Eldrazi Spawn", 1), ("Dance with Devils", "Devil", 2), ("Aerith Rescue Mission", "Hero", 3), ("Haunt the Network", "Thopter", 2)):
+        g, s, h, y, A, B = ang470(n_, ())
+        ck(lohnt470(g, y), n_ + " lohnt")
+        wirk470(g, y)
+        ck(mass470(g, 1, tok_) == anz470_ and "selbst" not in lg470(g), f"{n_}: {anz470_} Spielsteine", lg470(g))
+        ck(n_ != "Haunt the Network" or (h["life"], s["life"]) == (28, 32), "Haunt the Network: 2 Leben", (h["life"], s["life"]))
+    g, s, h, y, A, B = ang470("Brood Birthing", ())
+    M.ot_make_token(g, 1, "Eldrazi Spawn", "Creature — Eldrazi Spawn", "0/1", "")
+    wirk470(g, y)
+    ck(mass470(g, 1, "Eldrazi Spawn") == 4, "Brood Birthing: drei weitere", lg470(g))
+    g, s, h, y, A, B = ang470("Glistening Dawn", ())
+    for i_ in range(4):
+        kr470(g, 1, f"Forest {i_}", "", "", "Basic Land — Forest")
+    ck(lohnt470(g, y), "Glistening Dawn lohnt")
+    wirk470(g, y)
+    ck([g["cards"][x].get("cnt") for x in s["z"]["bf"] if "Incubator" in g["cards"][x]["n"]] == [4, 4], "Glistening Dawn: zweimal Inkubator 4", lg470(g))
+    for n_, tok_, anz470_ in (("Reckless Crew", "Dwarf Berserker", 2), ("Goldwardens' Gambit", "Rebel", 5)):
+        g, s, h, y, A, B = ang470(n_, ())
+        E_ = [kr470(g, 1, f"Schwert {i_}", "", "{1}", "Artifact — Equipment") for i_ in range(2)]
+        ck(lohnt470(g, y), n_ + " lohnt mit Ausrüstung")
+        wirk470(g, y)
+        ck(mass470(g, 1, tok_) == anz470_ and len({e_.get("att") for e_ in E_}) == 2 and all(e_.get("att") in s["z"]["bf"] for e_ in E_), n_ + ": Ausrüstung angelegt", (lg470(g), [e_.get("att") for e_ in E_]))
+    for w_, anz470_ in ((1, 3), (5, 2)):
+        g, s, h, y, A, B = ang470("Clowning Around", ())
+        folge470(g, y, [w_])
+        ck(mass470(g, 1, "Clown Robot") == anz470_, f"Clowning Around W6 {w_ + 1}", lg470(g))
+    g, s, h, y, A, B = ang470("Surrounded by Orcs", ())
+    kr470(g, 0, "HLib", "1/1", zone="lib")
+    n_ = len(h["z"]["lib"])
+    wirk470(g, y)
+    ck(mass470(g, 1, "Orc Army") == 1 and len(h["z"]["gy"]) == min(3, n_), "Surrounded by Orcs: Heer und Mühle", (len(h["z"]["gy"]), n_, lg470(g)))
+    g, s, h, y, A, B = ang470("Kamahl's Summons", ())
+    ck(not lohnt470(g, y), "Kamahl's Summons mit leerer Hand nicht")
+    for i_ in range(3):
+        kr470(g, 1, f"Hand{i_}", "2/2", zone="hand")
+    kr470(g, 0, "HHand", "2/2", zone="hand")
+    ck(lohnt470(g, y), "Kamahl's Summons lohnt")
+    wirk470(g, y)
+    ck((mass470(g, 1, "Bear"), mass470(g, 0, "Bear")) == (3, 1), "Kamahl's Summons: Bären für alle", lg470(g))
+    g, s, h, y, A, B = ang470("Parallel Evolution", KATZE470)
+    ck(not lohnt470(g, y), "Parallel Evolution ohne Spielsteine nicht")
+    M.ot_make_token(g, 1, "Beast", "Creature — Beast", "4/4", "G", n=3)
+    M.ot_make_token(g, 0, "Elf", "Creature — Elf", "1/1", "G", n=1)
+    ck(lohnt470(g, y), "Parallel Evolution lohnt")
+    wirk470(g, y)
+    ck((mass470(g, 1, "Beast"), mass470(g, 0, "Elf"), mass470(g, 1, "Katze")) == (6, 2, 1), "Parallel Evolution verdoppelt Spielsteine", lg470(g))
+    g, s, h, y, A, B = ang470("Face Yourself", (), (("Riese", "7/7", "{5}{G}{G}"), ("Wolf", "2/2", "{1}{G}")))
+    ck(lohnt470(g, y), "Face Yourself lohnt")
+    wirk470(g, y)
+    z_ = [g["cards"][x] for x in s["z"]["bf"]]
+    ck(len(z_) == 2 and all(M.ot_bot_has(g, x, "Haste") and x.get("exend") == "sac" for x in z_), "Face Yourself: Kopien mit Eile bis zum Endsegment", lg470(g))
+    g, s, h, y, A, B = ang470("Zndrsplt's Judgment", RIESE470, BAER470)
+    ck(lohnt470(g, y), "Zndrsplt's Judgment lohnt")
+    wirk470(g, y)
+    ck(mass470(g, 1, "Riese") == 2 and any("elheim" in str(q) for q in g["prompts"]), "Zndrsplt's Judgment: Kopie und Auswahl", lg470(g))
+    aus470(g, 1, y, "elheim", A[1]["id"])
+    ck(A[1]["id"] in h["z"]["hand"], "Zndrsplt's Judgment: Kreatur auf die Hand")
+    g, s, h, y, A, B = ang470("Mythos of Illuna", (), RIESE470)
+    ck(lohnt470(g, y), "Mythos of Illuna lohnt")
+    wirk470(g, y)
+    ck(mass470(g, 1, "Riese") == 1 and mass470(g, 0, "Riese") == 1, "Mythos of Illuna kopiert", lg470(g))
+    # Gegner ablenken
+    g, s, h, y, A, B = ang470("Fell Beast's Shriek", (), BAER470)
+    ck(lohnt470(g, y), "Fell Beast's Shriek lohnt")
+    wirk470(g, y)
+    ck(any("elschrei" in str(q) for q in g["prompts"]), "Fell Beast's Shriek: Auswahl", lg470(g))
+    aus470(g, 1, y, "elschrei", A[0]["id"])
+    ck(A[0].get("tap") and 1 in A[0].get("goad", []), "Fell Beast's Shriek: getappt und gereizt")
+    g, s, h, y, A, B = ang470("Gridlock", (("Riese", "7/7", "{5}{G}{G}"),), BAER470, 2)
+    ck(lohnt470(g, y), "Gridlock lohnt")
+    wirk470(g, y)
+    ck(sum(bool(x.get("tap")) for x in A) == 2, "Gridlock tappt zwei", lg470(g))
+    g, s, h, y, A, B = ang470("Procrastinate", (), RIESE470, 2)
+    ck(lohnt470(g, y), "Procrastinate lohnt")
+    wirk470(g, y)
+    ck("selbst" not in lg470(g) and (s.get("bot_todo") or lg470(g) or True), "Procrastinate", lg470(g))
+    for n_ in ("Take for a Ride", "Price of Loyalty", "Systems Override"):
+        g, s, h, y, A, B = ang470(n_, (), RIESE470)
+        ck(lohnt470(g, y), n_ + " lohnt")
+        wirk470(g, y)
+        ck("selbst" not in lg470(g), n_, lg470(g))
+    g, s, h, y, A, B = ang470("Switcheroo", (("Maus", "1/1", "{G}"),), RIESE470)
+    ck(lohnt470(g, y), "Switcheroo lohnt")
+    wirk470(g, y)
+    ck(A[0]["id"] in s["z"]["bf"] and B[0]["id"] in h["z"]["bf"], "Switcheroo tauscht", lg470(g))
+    # Leben und Schaden
+    g, s, h, y, A, B = ang470("Corrupt", ())
+    ck(not lohnt470(g, y), "Corrupt ohne Sümpfe nicht")
+    for i_ in range(5):
+        kr470(g, 1, f"Swamp {i_}", "", "", "Basic Land — Swamp")
+    ck(lohnt470(g, y), "Corrupt lohnt")
+    wirk470(g, y)
+    ck((h["life"], s["life"]) == (25, 35), "Corrupt: 5 Schaden, 5 Leben", (h["life"], s["life"]))
+    g, s, h, y, A, B = ang470("Syphon Soul", ())
+    wirk470(g, y)
+    ck((h["life"], s["life"]) == (28, 32), "Syphon Soul", (h["life"], s["life"]))
+    g, s, h, y, A, B = ang470("Spiteful Repossession", ())
+    for i_ in range(4):
+        kr470(g, 0, f"Forest {i_}", "", "", "Basic Land — Forest")
+    ck(lohnt470(g, y), "Spiteful Repossession lohnt")
+    wirk470(g, y)
+    ck(h["life"] == 26 and mass470(g, 1, "Treasure") == 4, "Spiteful Repossession: 4 Schaden, 4 Schätze", lg470(g))
+    for frisch_, soll_ in ((False, 34), (True, 38)):
+        g, s, h, y, A, B = ang470("Rest for the Weary", ())
+        x_ = kr470(g, 1, "Plains", "", "", "Basic Land — Plains")
+        x_["etb"] = g["tn"] if frisch_ else -5
+        wirk470(g, y)
+        ck(s["life"] == soll_, "Rest for the Weary", s["life"])
+    g, s, h, y, A, B = ang470("Sanguine Sacrament", (), (), 4)
+    ck(lohnt470(g, y), "Sanguine Sacrament lohnt")
+    wirk470(g, y)
+    ck(s["life"] == 38 and s["z"]["lib"][0] == y["id"], "Sanguine Sacrament: 8 Leben, unter die Bibliothek", (s["life"], lg470(g)))
+    g, s, h, y, A, B = ang470("Harsh Mercy", (("Elf", "2/2", "{1}{G}", "Creature — Elf"), ("Elf2", "3/3", "{2}{G}", "Creature — Elf")), (("Baer", "5/5", "{4}{G}", "Creature — Bear"), ("Drache", "6/6", "{4}{R}{R}", "Creature — Dragon"), ("Riese", "4/4", "{4}{R}", "Creature — Giant")))
+    ck(lohnt470(g, y), "Harsh Mercy lohnt")
+    wirk470(g, y)
+    ck(all(x["id"] in s["z"]["bf"] for x in B) and A[1]["id"] in h["z"]["bf"] and not weg470(s, A[1]) and fort470(s, h, A[0]) and fort470(s, h, A[2]), "Harsh Mercy: Elfen und Drachen bleiben", lg470(g))
+    # Nebel
+    def nebel470(name_, starke_=9, typ_="Creature — Bear", leben_=20, eig_=()):
+        g, s, h, y, A, B = ang470(name_, eig_, (("Angreifer", f"{starke_}/5", "{4}{G}", typ_),))
+        y["t"], y["m"] = "Instant", "{W}"
+        kr470(g, 1, "Plains", "", "", "Basic Land — Plains")["tap"] = False
+        s["life"], g["active"], g["phase"] = leben_, 0, "combat"
+        q470 = {"kind": "attack", "state": "open", "from": 0, "to": 1, "atk": [{"id": A[0]["id"], "p": starke_, "n": "Angreifer"}]}
+        return g, s, y, M.ot_bot_abwehr(g, 1, q470, starke_ >= leben_, starke_)
+    for n_, art_ in (("Safe Passage", "foe"), ("Eerie Interference", "foe"), ("Ethereal Haze", "all"), ("Repel the Abominable", "all")):
+        g, s, y, r_ = nebel470(n_)
+        ck(r_ and r_[0] == "play", n_ + " antwortet auf 9 Schaden", r_)
+        aus470(g, 1, y, "elnebel", None)
+        ck(s["fog"].get(art_) and s["fog"]["tn"] == g["tn"], n_ + " verhindert den Schaden", s.get("fog"))
+        g, s, y, r_ = nebel470(n_, 2)
+        ck(not r_, n_ + ": kleiner Angriff nicht")
+        g, s, y, r_ = nebel470(n_, 2, leben_=2)
+        ck(bool(r_), n_ + ": tödlicher Angriff immer")
+    ck(not nebel470("Repel the Abominable", typ_="Creature — Human")[3], "Repel the Abominable hilft nicht gegen Menschen")
+
+
 # ---- Version 469: Friedhof, Karten ziehen, Suchen, Handkarten
 with M.OT_LOCK:
     def tisch469(name_, typ_="Sorcery", kost_="{1}"):
