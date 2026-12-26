@@ -640,6 +640,95 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 454: Silence, Veil of Summer, Summoner's Pact
+with M.OT_LOCK:
+    def dau454(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    def sp454(name_, typ_, text_, vor=None, xv=None, prue=True):
+        code, g, s, h, cs = dau454()
+        s["z"]["cz"][:] = []
+        for k_ in (0, 1):
+            for i_ in range(40):
+                mk_(g, k_, ("Forest", "Swamp", "Plains")[i_ % 3], "Basic Land — " + ("Forest", "Swamp", "Plains")[i_ % 3], "", "", "lib")
+        y = mk_(g, 1, name_, typ_, "{3}{B}", text_, "hand")
+        if xv:
+            y["xv"] = xv
+        if vor:
+            vor(g, s, h)
+        ok_ = M.ot_bot_fx_ok(g, 1, y, text_)
+        M.ot_move(g, 1, y, "hand", "gy")
+        M.ot_bot_effect(g, 1, y, text_)
+        return g, s, h, y, ok_
+    def gross454(g, s, h):
+        for i_ in range(3):
+            mk_(g, 0, f"Riese {i_}", "Creature — Giant", "{5}", "", "bf", f"{5 + i_}/{5 + i_}")["etb"] = -5
+        mk_(g, 1, "Maus", "Creature — Mouse", "{1}", "", "bf", "1/1")["etb"] = -5
+    def kr454(k, n_, m_, pt_, z_="bf", typ_="Creature — Elf", txt_=""):
+        return lambda g, s, h: mk_(g, k, n_, typ_, m_, txt_, z_, pt_) and None
+    def alle454(*fs):
+        return lambda g, s, h: [f_(g, s, h) for f_ in fs] and None
+    def rett454(name_, kost_, text_, land_, fremd_, fk_="{2}", ziel_=True, held_="Creature — Dragon"):
+        """Der Mensch wirkt einen Zauber auf den Drachen des Computers -> Zustand nach Antwort und Auflösung."""
+        code, g, s, h, cs = dau454()
+        s["z"]["cz"][:] = []
+        g["active"], s["bot_land"] = 0, g["tn"]
+        for i_ in range(4):
+            mk_(g, 1, land_, "Basic Land — " + land_, "", "", "bf")["etb"] = -5
+        d_ = mk_(g, 1, "Drache", held_, "{5}", "Flying", "bf", "6/6")
+        d_["etb"] = -5
+        if not ziel_:
+            mk_(g, 1, "Riese", "Creature — Giant", "{6}", "", "bf", "7/7")["etb"] = -5
+        y = mk_(g, 1, name_, "Instant", kost_, text_, "hand")
+        f_ = mk_(g, 0, "Fremdzauber", "Instant", fk_, fremd_, "hand")
+        r_ = M.ot_act(code, h["client"], "play", {"id": f_["id"], "pay": [], "ziele": [d_["id"]] if ziel_ else []}, h.get("uid"), None)
+        for _ in range(12):
+            if y["id"] in s["z"]["hand"] or not g["stack"]:
+                break
+            M.ot_resolve(g, g["stack"][-1])
+            for z_ in range(4):
+                if (g["cards"][y["id"]].get("botspell") or {}) and not y["id"] in g["stack"]:
+                    r2_ = M.ot_bot_next(g, 1)
+                    if r2_:
+                        M.ot_act(code, s["client"], r2_[0], r2_[1], s.get("uid"), None)
+        return code, g, s, h, d_, y, f_, r_
+    VE_ = "Draw a card if an opponent has cast a blue or black spell this turn. Spells you control can't be countered this turn. You and permanents you control gain hexproof from blue and from black until end of turn."
+    code, g, s, h, d_, y, f_, r_ = rett454("Veil of Summer", "{G}", VE_, "Forest", "Destroy target creature.", "{1}{B}")
+    ck(d_["id"] in s["z"]["bf"] and y["id"] in s["z"]["gy"] and len(s["z"]["hand"]) == 1 and any("Fremdzauber von Mensch hat kein zulässiges Ziel mehr" in l_[2] for l_ in g["log"]), "Veil of Summer schützt vor Schwarz und zieht eine Karte", [l_[2] for l_ in g["log"][-6:]])
+    code, g, s, h, d_, y, f_, r_ = rett454("Veil of Summer", "{G}", VE_, "Forest", "Destroy target creature.", "{1}{W}")
+    ck(y["id"] in s["z"]["hand"], "Veil of Summer hilft nicht gegen Weiß")
+    def still454(offen):
+        def f(g, s, h):
+            for k_, n_ in ((0, 3), (1, 8)):
+                for i_ in range(n_):
+                    x_ = mk_(g, k_, "Plains", "Basic Land — Plains", "", "{T}: Add {W}.", "bf")
+                    x_["etb"], x_["tap"] = -5, k_ == 0 and not offen
+            for i_ in range(3):
+                mk_(g, 0, "Karte", "Instant", "{1}{U}", "", "hand")
+            mk_(g, 1, "Engel", "Creature — Angel", "{5}{W}", "Flying", "hand", "6/6")
+        return f
+    g, s, h, y, ok_ = sp454("Silence", "Instant", "Your opponents can't cast spells this turn.", still454(True))
+    ck(ok_ and M.ot_nocast(g, 0) and not M.ot_nocast(g, 1), "Silence: der Gegner kann nicht mehr antworten")
+    code_ = next(k_ for k_, v_ in M.OT.items() if v_ is g)
+    r_ = M.ot_act(code_, h["client"], "play", {"id": h["z"]["hand"][0], "pay": []}, h.get("uid"), None)
+    ck("keine Zauber wirken" in str((r_ or {}).get("error")), "Silence gilt auch für Menschen", str(r_)[:200])
+    g, s, h, y, ok_ = sp454("Silence", "Instant", "Your opponents can't cast spells this turn.", still454(False))
+    ck(not ok_, "Silence bleibt auf der Hand, wenn der Gegner kein Mana offen hat")
+    g, s, h, y, ok_ = sp454("Summoner's Pact", "Instant", "Search your library for a green creature card, reveal it, put it into your hand, then shuffle.\nAt the beginning of your next upkeep, pay {2}{G}{G}. If you don't, you lose the game.", lambda g, s, h: [mk_(g, 1, "Forest", "Basic Land — Forest", "", "{T}: Add {G}.", "bf") for _ in range(6)] and mk_(g, 1, "Hydra", "Creature — Hydra", "{4}{G}{G}", "Trample", "lib", "9/9") and None)
+    ck(ok_ and [g["cards"][x]["n"] for x in s["z"]["hand"]] == ["Hydra"] and g.get("pakt"), "Summoner's Pact holt die Hydra, die Rechnung folgt", g.get("pakt"))
+
+
 # ---- Version 453: weitere Zauber (Nexus of Fate, Wild Magic Surge, Creative Technique)
 with M.OT_LOCK:
     def dau453(*karten, wer=1):

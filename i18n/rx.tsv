@@ -1,3 +1,6 @@
+^(.+?): (.+?) können in diesem Zug keine Zauber wirken\.$	$1: $2 can't cast spells this turn.
+^(.+?): Zauber und bleibende Karten von (.+?) sind in diesem Zug vor Blau und Schwarz geschützt\.$	$1: $2's spells and permanents are protected from blue and black this turn.
+^(.+?): In diesem Zug kannst du keine Zauber wirken \(Regel 101\.2\)\.$	$1: You can't cast spells this turn (rule 101.2).
 ^(.+?): (.+?) mischt (.+?) in die Bibliothek\.$	$1: $2 shuffles $3 into the library.
 ^(.+?): (.+?) deckt (.+?) Karten auf und bringt (.+?) ins Spiel\.$	$1: $2 reveals $3 cards and puts $4 onto the battlefield.
 ^(.+?): (.+?) deckt (.+?) Karte auf und bringt (.+?) ins Spiel\.$	$1: $2 reveals $3 card and puts $4 onto the battlefield.
