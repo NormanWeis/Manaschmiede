@@ -1,3 +1,4 @@
+^So läuft sie: jedes neue Eichhörnchen lässt Ivy Lane Denizen eine Marke auf Scurry Oak legen, und jede Marke bringt das nächste Eichhörnchen\.$	How it works: each new Squirrel makes Ivy Lane Denizen put a counter on Scurry Oak, and each counter creates the next Squirrel.
 ^(.+?): Einladungsmarke (.+?)\.$	$1: invitation counter $2.
 ^(.+?): (.+?) geht ins Exil, (.+?) darf die Karte bis Zugende spielen\.$	$1: $2 is exiled, $3 may play it until end of turn.
 ^(.+?): (.+?) zahlt \{2\}; im nächsten Endsegment entsteht eine Kopie von (.+?)\.$	$1: $2 pays {2}; at the next end step a copy of $3 is created.

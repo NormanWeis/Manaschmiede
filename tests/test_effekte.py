@@ -640,6 +640,171 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 504: Schaden umlenken und verhindern, Kombos mit Abdel, Laboratory Maniac, Twinning Staff
+with M.OT_LOCK:
+    def tisch504(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus504(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk504(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus504(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig504(g, j)
+
+    def fertig504(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr504(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt504 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg504 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg504 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t504(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch504(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr504(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n504 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort504 = lambda s, h, x: weg504(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld504(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t504(name_, xv_=xv_)
+        A = [kr504(g, 0, *q_) for q_ in gegner_]
+        B = [kr504(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass504 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross504 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge504(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk504(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD504 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt504 = lambda g, x: M.ot_bot_pt(g, x)
+    boden504 = lambda g, k, n_, wie_: [kr504(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im504 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff504(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch504k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo504k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf504k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A504k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E504k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    # Scurry Oak und Ivy Lane Denizen
+    for da504_, hd504_, key504_ in (("Scurry Oak", "Ivy Lane Denizen", "eiche"), ("Ivy Lane Denizen", "Scurry Oak", "eiche2")):
+        g, s, h, k_ = tisch504k([(da504_, "Creature — Elf", "{2}{G}", "", "2/3")], [(hd504_, "Creature — Treefolk", "{2}{G}", "", "1/2")])
+        ck(kombo504k(g)[0] == key504_, f"504 {hd504_}: Schleife mit {da504_}", kombo504k(g))
+        lauf504k(g, key504_, k_[hd504_])
+        ck(mass504(g, 1, "Squirrel") >= 50, f"504 {key504_}: viele Eichhörnchen", (mass504(g, 1, "Squirrel"), lg504(g)))
+    # Approach of the Second Sun
+    APP504 = "If this spell was cast from your hand and you've cast another spell named Approach of the Second Sun this game, you win the game. Otherwise, put Approach of the Second Sun into its owner's library seventh from the top and you gain 7 life."
+    for w_, zone_, sieg_ in ((1, "hand", False), (2, "hand", True), (2, "gy", False)):
+        g, s, h, k_ = tisch504k([], [("Approach of the Second Sun", "Sorcery", "{6}{W}", APP504, "")])
+        x504 = k_["Approach of the Second Sun"]
+        M.ot_move(g, 1, x504, "hand", "gy")
+        s["approachw"], x504["czone"] = w_, zone_
+        M.ot_tfe(g, 1, x504, "Ausl spapproach.")
+        ck(bool(h.get("altlose")) == sieg_ and sum("schon einmal gewirkt" in l_[2] for l_ in g["log"]) == int(sieg_), f"504 Approach: {w_}. Wirken aus {zone_}", (g.get("status"), lg504(g)))
+        ck(sieg_ or s["z"]["lib"][-7] == x504["id"], "504 Approach: siebte Stelle von oben", lg504(g))
+    g, s, h, k_ = tisch504k([], [("Approach of the Second Sun", "Sorcery", "{6}{W}", APP504, "")])
+    x504 = k_["Approach of the Second Sun"]
+    vor504 = M.ot_bot_card_value(g, 1, x504)
+    M.ot_ev(g, "cast", o=1, c=dict(x504), prev=[], zone="hand")
+    M.ot_ev_flush(g)
+    ck(s.get("approachw") == 1 and vor504 < 100 < M.ot_bot_card_value(g, 1, x504), "504 Approach: nach dem ersten Wirken gesucht", (s.get("approachw"), vor504))
+    # Vilis: nicht die eigene Bibliothek leer ziehen
+    for lib_, darf_ in ((40, True), (13, False)):
+        g, s, h, k_ = tisch504k([("Vilis, Broker of Blood", "Legendary Creature — Demon", "{5}{B}{B}{B}", "", "8/8"), ("K'rrik, Son of Yawgmoth", "Legendary Creature — Phyrexian Minion", "{4}{B/P}{B/P}{B/P}", "", "2/2")],
+                                [("Grimm504", "Sorcery", "{1}{B}{B}", "Search your library for a card, put that card into your hand, then shuffle. You lose 3 life.", "")])
+        del s["z"]["lib"][lib_:]
+        for x_ in s["z"]["bf"]:
+            g["cards"][x_]["tap"] = "Land" in g["cards"][x_]["t"]
+        ck((M.ot_phy(g, 1, "{B}{B}") is not None) == darf_, f"504 Vilis: Leben für Mana bei {lib_} Karten", M.ot_phy(g, 1, "{B}{B}"))
+        ck(M.ot_vv_kostet(g, k_["Grimm504"]) == 3 and bool(M.ot_nocast(g, 1, k_["Grimm504"])) != darf_, f"504 Vilis: Zauber mit Lebensverlust bei {lib_} Karten", M.ot_vv_kostet(g, k_["Grimm504"]))
+
+
 # ---- Version 503: restliche Auslöser mit Bedingungen im Satz
 with M.OT_LOCK:
     def tisch503(name_, typ_="Sorcery", kost_="{1}"):
