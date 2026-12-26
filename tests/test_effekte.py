@@ -640,6 +640,85 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 475: Schaden außerhalb des Kampfes löst aus
+with M.OT_LOCK:
+    ck475 = lambda n_, w_, mehr_="": ck(bool(w_), f"{n_}" if w_ else f"{n_}: {mehr_}")
+    def tisch475(leben_=30, laender_=6):
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        for k_ in (0, 1):
+            for i_ in range(20):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        return g, s, h
+
+    def kr475(g, k, n, pt="3/3", text="", t="Creature — Bear", m="{3}{G}", zone="bf"):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def angriff475(g, *cs):
+        for c in cs:
+            c["tap"], c["atkd"] = True, g["tn"]
+        M.ot_ev(g, "atk", o=1, to=0, pw=False, ids=[c["id"] for c in cs], p_=None)
+        M.ot_ev_flush(g)
+    lg475 = lambda g: " | ".join(e[2] for e in g["log"][-8:])
+    PING = "{T}: This creature deals 1 damage to any target."
+    CUR = "Enchant creature\nWhenever enchanted creature deals damage to an opponent, you may draw a card."
+    def aura475(g, an, n="Curiosity", text=CUR):
+        x = mk_(g, 1, n, "Enchantment — Aura", "{U}", text, "bf")
+        x["att"] = an["id"]
+        return x
+    def schuss475(g, c, n=1, k=0):
+        M.ot_tfe(g, 1, c, f"it deals {n} damage to that player.", player=k)
+        M.ot_ev_flush(g)
+
+    g, s, h = tisch475()
+    c = kr475(g, 1, "Prodigal Sorcerer", "1/1", PING, "Creature — Human Wizard")
+    aura475(g, c)
+    schuss475(g, c)
+    ck475("475 Curiosity zieht bei Schaden außerhalb des Kampfes", len(s["z"]["hand"]) == 1 and h["life"] == 29, lg475(g))
+
+    g, s, h = tisch475()
+    c = kr475(g, 1, "Hypnotic Specter", "2/2", "Flying\nWhenever this creature deals damage to an opponent, that player discards a card at random.", "Creature — Specter")
+    mk_(g, 0, "Handkarte", "Creature — Bear", "{G}", "", "hand", "1/1")
+    schuss475(g, c)
+    ck475("475 Hypnotic Specter: Abwerfen auch bei anderem Schaden", not h["z"]["hand"], lg475(g))
+
+    g, s, h = tisch475()
+    v = kr475(g, 1, "Chandra's Spitfire", "1/3", "Flying\nWhenever an opponent is dealt noncombat damage, this creature gets +3/+0 until end of turn.", "Creature — Elemental")
+    c = kr475(g, 1, "Prodigal Sorcerer", "1/1", PING, "Creature — Human Wizard")
+    schuss475(g, c)
+    ck475("475 Chandra's Spitfire wächst", M.ot_bot_pt(g, v)[0] == 4, lg475(g))
+
+    NIV = "Flying\nWhenever you draw a card, Niv-Mizzet deals 1 damage to any target.\n{T}: Draw a card."
+    g, s, h = tisch475(leben_=12)
+    c = kr475(g, 1, "Niv-Mizzet, the Firemind", "4/4", NIV, "Legendary Creature — Dragon Wizard")
+    aura475(g, c)
+    M.ot_draw(g, 1, 1); M.ot_ev_flush(g)
+    ck475("475 Niv-Mizzet mit Curiosity besiegt den Gegner", h["life"] <= 0 or h["conceded"], lg475(g))
+    ck475("475 … und behält Karten in der Bibliothek", len(s["z"]["lib"]) > 0, str(len(s["z"]["lib"])))
+
+    g, s, h = tisch475(leben_=60)
+    c = kr475(g, 1, "Niv-Mizzet, the Firemind", "4/4", NIV, "Legendary Creature — Dragon Wizard")
+    aura475(g, c)
+    M.ot_draw(g, 1, 1); M.ot_ev_flush(g)
+    ck475("475 Bremse: ohne Sieg nicht die ganze Bibliothek ziehen", len(s["z"]["lib"]) >= 5 and h["life"] > 0, f"{len(s['z']['lib'])} {h['life']}")
+
+    g, s, h = tisch475()
+    v = kr475(g, 1, "Niv-Mizzet, Visionary", "5/5", "Flying\nYou have no maximum hand size.\nWhenever a source you control deals noncombat damage to an opponent, you draw that many cards.", "Legendary Creature — Dragon Wizard")
+    c = kr475(g, 1, "Prodigal Sorcerer", "1/1", PING, "Creature — Human Wizard")
+    schuss475(g, c, 3)
+    ck475("475 Niv-Mizzet, Visionary zieht 3", len(s["z"]["hand"]) == 3, lg475(g))
+
+
 # ---- Version 474: Exert und Zusatzkampf
 with M.OT_LOCK:
     ck474 = lambda n_, w_, mehr_="": ck(bool(w_), f"{n_}" if w_ else f"{n_}: {mehr_}")

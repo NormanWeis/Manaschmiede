@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 475: Fügt eine Karte des Computers außerhalb des Kampfes Schaden zu, gilt das jetzt überall als Ereignis: Curiosity, Ophidian Eye, Hypnotic Specter, Chandra's Spitfire, Niv-Mizzet, Visionary und ähnliche Karten lösen auch bei Pingern und Zaubern aus. Freiwilliges Ziehen lehnt der Computer ab, wenn die Kette nur die eigene Bibliothek leeren würde.
 Version 474: Der Computer beherrscht jetzt Exert (Regel 701.43): Er erschöpft Glorybringer, Combat Celebrant, Champion of Rhonas und rund 30 weitere Kreaturen beim Angriff, wenn die Wirkung es wert ist, und lässt sie im nächsten Zug getappt. Auch „Exert“ als Kosten (Steward of Solidarity, Pride Sovereign) geht. Aggravated Assault rechnet mit den Kreaturen, die gerade angegriffen haben, und greift damit mehrmals an. Mit Repercussion und Blasphemous Act nimmt jeder Spieler 13 Schaden je eigener Kreatur; der Computer spielt das, wenn ein Gegner daran stirbt und er selbst nicht. Niv-Mizzet mit Curiosity, Ophidian Eye oder Niv-Mizzet, Visionary führt er jetzt als Schleife bis zum Sieg. Karten, die durch Mühlen in den Friedhof gehen, lösen jetzt überall Auslöser wie den von Bloodchief Ascension aus; mit Mindcrank gewinnt das die Partie.
 Version 473: Der Computer erkennt und spielt jetzt die beliebtesten Kombos aus normalen Commander-Runden, nicht nur die aus Turnieren: Todeskreise (Gravecrawler, Forsaken Miner, Reassembling Skeleton, Chatterfang, Mikaeus und Persist-Kreaturen mit Opferaltären und Blood Artist, Zulaport Cutthroat oder Impact Tremors), den Lebenskreis aus Exquisite Blood und Sanguine Bond in allen Fassungen, Walking Ballista mit Heliod, Sensei's Divining Top mit Mystic Forge, Bruvac mit Maddening Cacophony, Splinter Twin sowie viele Manakombos (Basalt Monolith, Staff of Domination, Umbral Mantle, Freed from the Real, Deadeye Navigator, Ghostly Flicker). Er spielt fehlende Teile aus, sucht gezielt danach und führt eine Manakombo nur vor, wenn er das Mana verwenden kann. Außerdem lösen die Karten der übrigen Computer weiter aus, wenn der einzige Mensch ausgeschieden ist, und Vito verteilt Lifelink nur noch einmal je Zug.
 Version 472: Der Computer wirkt 48 weitere Zauber selbst: Auswahl und Verlockung (Winnowing, Make an Example, Disorienting Choice, Decoy Gambit, Tempt with Immortality, Tempt with Reflections), Verwandlung (Mass Diminish, Candlekeep Inspiration, Rise and Shine, Awakening of Vitu-Ghazi), Kartenvorteil (Portent of Calamity, Hostile Negotiations, Reprocess, Fateful Handoff, Ideas Unbound), Tausch und Kontrolle (Legerdemain, Sakashima's Will, Soul Exchange) sowie Würfel und Zusammenstoß (Cone of Cold, Six-Sided Die, Arcane Endeavor, Pulling Teeth, Revive the Fallen). Wo die Mitspieler entscheiden dürfen, bekommen sie die Auswahl angezeigt.
@@ -747,7 +748,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "474"
+APP_VERSION = "475"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -8219,7 +8220,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 474)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 475)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -9446,7 +9447,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='474';
+const PAGE_VERSION='475';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -23186,8 +23187,9 @@ def ot_bot_fx_plan_(g, j, c, text, ctx=None):
                 pw_ = max(0, ot_bot_pt(g, b_)[0])
                 ot_touch(g, f"{src}: {b_['n']} verursacht {pw_} Schaden an jeder anderen Kreatur und jedem Gegner.", j)
                 for k in opp:
-                    ot_lose(g["seats"][k], pw_)
-                    ot_touch(g, f"{src}: {pw_} Schaden an {g['seats'][k]['name']}, Leben {g['seats'][k]['life']}.", j)
+                    nd_ = ot_schaden_mehr(g, j, b_, k, pw_)
+                    ot_lose(g["seats"][k], nd_)
+                    ot_touch(g, f"{src}: {nd_} Schaden an {g['seats'][k]['name']}, Leben {g['seats'][k]['life']}.", j)
                 if pw_:
                     s["bot_wipe"] = {"what": [f"t{min(pw_, 99)}"], "act": "destroy", "src": src, "foes": False, "dmg": True, "skip": [b_["id"]]}
             steps.append(f); continue
@@ -34954,6 +34956,8 @@ def ot_evr_dmg(g, j, p, m, ev):
         if ev["tgt"] or not re.fullmatch(OT_EV_ZIEL, z) or not ot_ev_ziel(g, j, p, z, ev["to"]):
             return None
     base = {"player": ev["to"], "evo": ev["o"], "n": ev["n"], "tgt": ev["tgt"]}
+    if not ev["combat"] and not ev["tgt"] and ot_ev_subj(g, j, p, subj, c, ev["o"], ev["pt"]) and ot_zieh_bremse(g, j, p):  # Version 475
+        return None
     if subj.startswith("one or more "):
         if ev["o"] != j and " you control" in subj or not ot_ev_subj(g, j, p, subj, c, ev["o"], ev["pt"]):
             return None
@@ -34968,10 +34972,10 @@ def ot_evr_dmg(g, j, p, m, ev):
     return {**base, "it": c, "evpt": ev["pt"]}
 
 
-@ot_evr(r"(.+?) (?:is|are|you're|'re) dealt (combat )?damage( for the first time each turn)?|(you)'re dealt (?:combat )?damage", "dmg")
+@ot_evr(r"(.+?) (?:is|are|you're|'re) dealt ((?:non)?combat )?damage( for the first time each turn)?|(you)'re dealt (?:combat )?damage", "dmg")
 def ot_evr_dealt(g, j, p, m, ev):
     subj = m.group(4) or m.group(1)
-    if m.group(2) and not ev["combat"]:
+    if m.group(2) and ev["combat"] == m.group(2).startswith("non"):  # Version 475: auch „noncombat“
         return None
     if subj in ("you", "your opponents", "an opponent", "a player"):
         k = ev["to"]
@@ -38471,8 +38475,9 @@ def ot_sd_nebel(g, j, c, a, ctx):
 def ot_sd_sturm(g, j, c, a, ctx):
     for k, x in enumerate(g["seats"]):
         if not x["conceded"]:
-            ot_lose(x, 1)
-            ot_touch(g, f"{c['n']}: 1 Schaden an {x['name']}, Leben {x['life']}.", j)
+            n_ = ot_schaden_mehr(g, j, c, k, 1)
+            ot_lose(x, n_)
+            ot_touch(g, f"{c['n']}: {n_} Schaden an {x['name']}, Leben {x['life']}.", j)
     ys = [y for k, x in enumerate(g["seats"]) for y in ot_bot_creatures(g, k, False) if ot_bot_has(g, y, "Flying") and ot_bot_pt(g, y)[1] <= 1 and not ot_bot_has(g, y, "Indestructible")]
     if ys:
         ot_ev_todo(g, j, c, ys, "destroy", "1 Schaden, tödlich")
@@ -42089,7 +42094,7 @@ def ot_evr_genaueins(g, j, p, m, ev):
 
 @ot_evr(r"a source you control deals noncombat damage to an opponent", "dmg")
 def ot_evr_nichtkampf(g, j, p, m, ev):
-    return {"player": ev["to"], "n": ev["n"]} if ev["o"] == j and not ev["combat"] and not ev["tgt"] and ev["to"] != j else None
+    return {"player": ev["to"], "n": ev["n"]} if ev["o"] == j and not ev["combat"] and not ev["tgt"] and ev["to"] != j and not ot_zieh_bremse(g, j, p) else None
 
 
 @ot_evr(r"damage is dealt to one of the chosen players", "dmg")
@@ -49509,6 +49514,7 @@ def ot_tf_bsfeuer(g, j, c, ctx, a):
     n = max(0, ot_bot_pt(g, c)[0])
     if a:
         k = int(a[1:])
+        n = ot_schaden_mehr(g, j, c, k, n)
         ot_lose(g["seats"][k], n)
         return ot_touch(g, f"{c['n']}: {n} Schaden an {ot_br_ziel(g, k)}, Leben {g['seats'][k]['life']}.", j)
     y = next(iter(ot_sd_ziele(g, j, "nonland permanent")), None)
@@ -50547,8 +50553,9 @@ def ot_tf_btdogge(g, j, c, ctx, a):
     ot_touch(g, f"{c['n']}: {ot_br_ziel(g, j)} würfelt mit dem W20 eine {w}.", j)
     for q in ziele:
         if q is not None:
-            ot_lose(g["seats"][q], n)
-            ot_touch(g, f"{c['n']}: {n} Schaden an {ot_br_ziel(g, q)}, Leben {g['seats'][q]['life']}.", j)
+            nd_ = ot_schaden_mehr(g, j, c, q, n)
+            ot_lose(g["seats"][q], nd_)
+            ot_touch(g, f"{c['n']}: {nd_} Schaden an {ot_br_ziel(g, q)}, Leben {g['seats'][q]['life']}.", j)
 
 
 @ot_tf("btschwarm")
@@ -52061,7 +52068,25 @@ def ot_faelle(g, j):
 
 def ot_schaden_mehr(g, j, c, k, n):
     """Schaden der Karte c (Spieler j) an Spieler k außerhalb des Kampfes, mit City on Fire, Torbran, Solphim … (Regel 614.1a)."""
-    return ot_ers_schaden(g, {**c, "o": j}, n, k, True, False) if c and c.get("t") is not None else n
+    n = ot_ers_schaden(g, {**c, "o": j}, n, k, True, False) if c and c.get("t") is not None else n
+    if n > 0 and c and c.get("id") is not None and c.get("t") is not None:  # Version 475: ein Ereignis für „deals damage to an opponent“
+        ot_ev(g, "dmg", o=j, c=dict(c), pt=(0, 0), n=n, to=k, tgt=None, combat=False)
+    return n
+
+
+def ot_zieh_bremse(g, j, p):
+    """„You may draw a card“ bei Schaden außerhalb des Kampfes: ablehnen, wenn die Kette die eigene Bibliothek leert, ohne zu gewinnen (Version 475)."""
+    if not any(re.search(r"(?i)deals (?:noncombat )?damage to (?:an opponent|a player), you may (?:draw|exile that many)", z) for z in ot_lines(g, p)):
+        return False
+    s = g["seats"][j]
+    lib = len(s["z"]["lib"])
+    if lib > sum(max(0, x["life"]) for k, x in enumerate(g["seats"]) if k != j and not x["conceded"]) + 2:
+        return False
+    z = s.get("ziehbr") or {}
+    if z.get("tn") != g.get("tn", 0):
+        z = s["ziehbr"] = {"tn": g.get("tn", 0), "n": 0}
+    z["n"] += 1
+    return z["n"] > 5 or lib <= 5
 
 
 # ---- Version 444: weitere Auslöser beliebter Karten
