@@ -640,6 +640,64 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 447: Phyrexianisches Mana, verliehener Schutz
+with M.OT_LOCK:
+    def dau447(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    def wirk447(name_, kost_, typ_, laender_, leben_=40, *karten):
+        code, g, s, h, cs = dau447(*karten)
+        s["z"]["cz"][:] = []
+        s["bot_land"], s["life"] = g.get("tn", 0), leben_
+        for l_, t_ in laender_:
+            mk_(g, 1, l_, "Basic Land — " + t_, "", "", "bf")["etb"] = -5
+        y = mk_(g, 1, name_, typ_, kost_, "", "hand", "3/3")
+        r_ = M.ot_bot_next(g, 1)
+        if r_ and r_[0] == "play" and r_[1].get("id") == y["id"]:
+            M.ot_act(code, s["client"], r_[0], r_[1], s.get("uid"), None)
+        return g, s, y, r_
+    W_, S_u, B_u = ("Forest", "Forest"), ("Swamp", "Swamp"), ("Island", "Island")
+    g, s, y, r_ = wirk447("Metamorph", "{3}{U/P}", "Artifact Creature — Shapeshifter", [W_] * 3)
+    ck(s["life"] == 38 and y["id"] not in s["z"]["hand"], "Phyrexianisches Mana: 2 Leben statt {U}", (s["life"], r_))
+    ck(any("zahlt 2 Leben für 1 Manasymbol von Metamorph" in l_[2] for l_ in g["log"]), "Lebenszahlung steht im Protokoll")
+    g, s, y, r_ = wirk447("Metamorph", "{3}{U/P}", "Artifact Creature — Shapeshifter", [W_] * 3 + [B_u])
+    ck(s["life"] == 40 and y["id"] not in s["z"]["hand"], "mit blauer Quelle kein Leben zahlen", s["life"])
+    g, s, y, r_ = wirk447("Metamorph", "{3}{U/P}", "Artifact Creature — Shapeshifter", [W_] * 3, 13)
+    ck(s["life"] == 13 and y["id"] in s["z"]["hand"], "bei wenig Leben nicht zahlen", s["life"])
+    g, s, y, r_ = wirk447("Metamorph", "{3}{U/P}", "Artifact Creature — Shapeshifter", [W_] * 2)
+    ck(y["id"] in s["z"]["hand"], "allgemeine Kosten lassen sich nicht mit Leben bezahlen")
+    K_ = ("K'rrik, Son of Yawgmoth", "Legendary Creature — Horror", "For each {B} in a cost, you may pay 2 life rather than pay that mana.")
+    g, s, y, r_ = wirk447("Nachtwesen", "{1}{B}{B}", "Creature — Horror", [W_], 40, K_)
+    ck(s["life"] == 36 and y["id"] not in s["z"]["hand"], "K'rrik: 2 Leben je {B}", (s["life"], r_))
+    g, s, y, r_ = wirk447("Nachtwesen", "{1}{B}{B}", "Creature — Horror", [W_] * 3)
+    ck(y["id"] in s["z"]["hand"] and s["life"] == 40, "ohne K'rrik zählt {B} normal")
+    def schutz447(k_, text_, typ_="Artifact — Equipment", held_="Legendary Creature — Bird"):
+        code, g, s, h, cs = dau447((k_, typ_, text_), ("Vogel", held_, ""))
+        if "Equipment" in typ_:
+            cs[0]["att"] = cs[1]["id"]
+        return g, cs[1]
+    H_ = "Equipped creature gets +2/+2.\nAs long as equipped creature is legendary, it has hexproof."
+    g, y = schutz447("Champion's Helm", H_)
+    ck(M.ot_bot_has(g, y, "Hexproof"), "Champion's Helm schützt Legendäres")
+    g, y = schutz447("Champion's Helm", H_, held_="Creature — Bird")
+    ck(not M.ot_bot_has(g, y, "Hexproof"), "Champion's Helm schützt nur Legendäres")
+    g, y = schutz447("Whispersilk Cloak", "Equipped creature can't be blocked and has shroud.")
+    ck(M.ot_bot_has(g, y, "Shroud"), "Whispersilk Cloak gibt Shroud")
+    g, y = schutz447("Shalai, Voice of Plenty", "Flying\nYou, planeswalkers you control, and other creatures you control have hexproof.", "Legendary Creature — Angel")
+    ck(M.ot_bot_has(g, y, "Hexproof"), "Shalai schützt die anderen Kreaturen")
+
+
 # ---- Version 446: Zauberverbote, ausgelassene Kampfphasen, kleine Kampfauslöser
 with M.OT_LOCK:
     def dau446(*karten, wer=1):

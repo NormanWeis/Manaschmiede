@@ -1,3 +1,5 @@
+^(.+?) zahlt (.+?) Leben für (.+?) Manasymbol von (.+?) \(Regel 107\.4f\), Leben (.+?)\.$	$1 pays $2 life for $3 mana symbol of $4 (rule 107.4f), life $5.
+^(.+?) zahlt (.+?) Leben für (.+?) Manasymbole von (.+?) \(Regel 107\.4f\), Leben (.+?)\.$	$1 pays $2 life for $3 mana symbols of $4 (rule 107.4f), life $5.
 ^(.+?): Schaden an (.+?) ist bis zum nächsten Zug von (.+?) verdoppelt \(Regel 701\.10e\)\.$	$1: Damage to $2 is doubled until the next turn of $3 (rule 701.10e).
 ^(.+?): (.+?) kann in diesem Zug keine Zauber wirken\.$	$1: $2 can't cast spells this turn.
 ^(.+?): (.+?) lässt die nächste Kampfphase aus\.$	$1: $2 skips their next combat phase.

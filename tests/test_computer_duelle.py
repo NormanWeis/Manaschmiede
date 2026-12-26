@@ -613,6 +613,10 @@ def check_bot(before, after):
     # Zugwechsel nachvollziehen: tn bei jedem Logeintrag
     tn = before["tn"]
     pend = STATE.setdefault("pend", [])
+    if len(after["log"]) >= 300 and new_log and len(new_log) == len(after["log"]):  # Version 447: mehr Zeilen, als das Protokollfenster fasst; der Anfang fehlt
+        if pend:
+            note("hinweis", "Protokollfenster übergelaufen, offen waren: " + ", ".join(sorted({x_[0] for x_ in pend})))
+        pend.clear()
     for l_ in new_log:
         mev = re.match(r".+: Everything-Marke auf (.+) \(Land jeder Landart", l_[2])
         if mev:
@@ -1123,6 +1127,14 @@ def check_bot(before, after):
             STATE["anycol"].discard(name)
             gen_, col_ = pips(cost)
             cost = "{%d}" % (gen_ + len(col_))
+        mph_ = next((x_ for x_ in (re.match(re.escape(nm) + r" zahlt ([0-9]+) Leben für ([0-9]+) Manasymbole? von " + re.escape(name) + r" [(]", l_[2]) for l_ in new_log) if x_), None)
+        if mph_:  # Phyrexianisches Mana (Version 447): 2 Leben je Symbol, mit K'rrik auch je {B}
+            krr_ = any(x_["n"].startswith("K'rrik") for v_ in (before, after) for x_ in v_["seats"][B]["bf"])
+            sy_ = [p_ for p_ in re.findall(r"[{][^}]+[}]", cost) if "/P}" in p_ or krr_ and "B" in p_]
+            if int(mph_.group(1)) != 2 * int(mph_.group(2)) or int(mph_.group(2)) > len(sy_):
+                note("regel", f"{nm} zahlt {mph_.group(1)} Leben für {name}, die Kosten {cost} erlauben das nicht.")
+            for p_ in sy_[-int(mph_.group(2)):]:
+                cost = (cost[::-1].replace(p_[::-1], "", 1))[::-1]
         if cost and not can_pay(cost, tax - less, sources):
             note("regel", f"{nm} wirkt {name} ({cost}{' + Steuer ' + str(tax) if tax else ''}) ohne ausreichendes Mana: bezahlt mit {paid or 'nichts'}.")
         # Zeitpunkt: nur im eigenen Zug in einer Hauptphase (außer Spontanzauber / Aufblitzen)
