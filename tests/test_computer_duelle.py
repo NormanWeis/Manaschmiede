@@ -905,9 +905,9 @@ def check_bot(before, after):
         less += alt_less
         eig_ = max([i_ for i_, l_ in enumerate(after['log']) if ' ist am Zug.' in l_[2] and nm + " ist am Zug" in l_[2]] or [0])
         for l_ in after['log'][eig_:]:  # Version 413: „until your next turn“ (Ral, Leyline Prodigy)
-            mb_ = re.search(r": (Spontanzauber und Hexereien|Artefaktzauber|Kreaturenzauber) von " + re.escape(nm) + r" kosten bis zum nächsten eigenen Zug [{]([0-9]+)[}] weniger", l_[2])
+            mb_ = re.search(r": (Spontanzauber und Hexereien|Artefaktzauber|Kreaturenzauber|Exilzauber) von " + re.escape(nm) + r" kosten bis zum nächsten eigenen Zug [{]([0-9]+)[}] weniger", l_[2])
             tz_ = (info.get("type") or "").split(" // ")[0]
-            if mb_ and re.search({"S": "Instant|Sorcery", "A": "Artifact", "K": "Creature"}[mb_.group(1)[0]], tz_):
+            if mb_ and re.search({"S": "Instant|Sorcery", "A": "Artifact", "K": "Creature", "E": "." if zone_ == "ex" else "-"}[mb_.group(1)[0]], tz_):
                 less += int(mb_.group(2))
         ab_ = max([i_ for i_, l_ in enumerate(after['log']) if ' ist am Zug.' in l_[2]] or [0])
         for l_ in after['log'][ab_:]:  # Version 396: Kaza, Wand of the Worldsoul (auch vor dem Kampf aktiviert)

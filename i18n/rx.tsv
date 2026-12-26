@@ -1,3 +1,51 @@
+^(.+?): kein Land wird zur Kreatur\.$	$1: no land becomes a creature.
+^(.+?): (.+?) erzeugt einen Wizard 0/1 \(1 Schaden an jeden Gegner je Nichtkreaturzauber\)\.$	$1: $2 creates a 0/1 Wizard (1 damage to each opponent per noncreature spell).
+^(.+?): Flutmarke auf (.+?), das Land ist zusätzlich eine Insel\.$	$1: flood counter on $2, the land is also an Island.
+^(.+?): (.+?) enttappt alle Länder\.$	$1: $2 untaps all lands.
+^(.+?): zusätzliche Kampfphase, in der nur Landkreaturen angreifen\.$	$1: additional combat phase in which only land creatures attack.
+^(.+?): Kopien von (.+?) greifen an\.$	$1: copies of $2 attack.
+^(.+?): (.+?) greift (.+?) im nächsten eigenen Zug nicht an\.$	$1: $2 will not attack $3 during their next turn.
+^(.+?): Kopie von (.+?), sie wird im nächsten Versorgungssegment geopfert\.$	$1: copy of $2, it is sacrificed at the next upkeep.
+^(.+?) spielt (.+?) aus dem Exil\.$	$1 plays $2 from exile.
+^(.+?): (.+?) kehrt angreifend zurück und bleibt, solange ein legendärer Vampir da ist\.$	$1: $2 returns attacking and stays as long as there is a legendary Vampire.
+^(.+?) geht ins Exil, kein legendärer Vampir mehr da\.$	$1 is exiled, no legendary Vampire left.
+^(.+?): (.+?) wirkt eine Kopie von (.+?) \(bezahlt mit (.+?)\)\.$	$1: $2 casts a copy of $3 (paid with $4).
+^(.+?): (.+?) wirkt eine Kopie von (.+?)\.$	$1: $2 casts a copy of $3.
+^(.+?): keine passende Karte in den Friedhöfen\.$	$1: no suitable card in the graveyards.
+^(.+?): (.+?) × Fungus 1/1 \(kann nicht blocken\)\.$	$1: $2 × Fungus 1/1 (can't block).
+^(.+?): (.+?) wird aufgedeckt\.$	$1: $2 is turned face up.
+^(.+?): (.+?) geht ins Exil, (.+?) darf die Karte bis zum nächsten Endsegment von (.+?) spielen\.$	$1: $2 is exiled, $3 may play the card until $4's next end step.
+^(.+?): (.+?) geht mit 3 Zeitmarken ins Exil \(Suspend\)\.$	$1: $2 is exiled with 3 time counters (suspend).
+^(.+?): (.+?) würfelt mit dem W20 eine (.+?)\.$	$1: $2 rolls a $3 on the d20.
+^(.+?): (.+?) erhält eine Kopie von (.+?) und darf neue Ziele wählen\.$	$1: $2 gets a copy of $3 and may choose new targets.
+^(.+?): Marken auf (.+?) verdoppelt, Kopien von (.+?) angelegt\.$	$1: counters on $2 doubled, copies of $3 attached.
+^(.+?): (.+?) hatte Flashback und geht ins Exil\.$	$1: $2 had flashback and is exiled.
+^(.+?): kein bezahlbarer Zauber im Friedhof\.$	$1: no affordable spell in the graveyard.
+^(.+?): keine Kreatur beim getroffenen Spieler\.$	$1: the player hit has no creature.
+^(.+?): zu wenig Karten im Friedhof für Beweise\.$	$1: too few cards in the graveyard to collect evidence.
+^(.+?): (.+?) sammelt Beweise (.+?) \((.+?) ins Exil\)\.$	$1: $2 collects evidence $3 ($4 exiled).
+^(.+?): (.+?) geht mit einer Erinnerungsmarke ins Exil\.$	$1: $2 is exiled with a memory counter.
+^(.+?): (.+?) übernimmt (.+?)\.$	$1: $2 takes control of $3.
+^(.+?): (.+?) × Treasure \(getappt\), (.+?) verliert (.+?) Leben\.$	$1: $2 × Treasure (tapped), $3 loses $4 life.
+^(.+?): keine bezahlbare Karte im Friedhof\.$	$1: no affordable card in the graveyard.
+^(.+?): (.+?) erhält \+2/\+0 bis Zugende und (.+?)\.$	$1: $2 gets +2/+0 until end of turn and $3.
+^(.+?): (.+?) erhält \+2/\+0 bis Zugende\.$	$1: $2 gets +2/+0 until end of turn.
+^(.+?): (.+?) spielt mit offener Hand; (.+?) darf Karten daraus spielen\.$	$1: $2 plays with their hand revealed; $3 may play cards from it.
+^(.+?): (.+?) spielt (.+?) aus der Hand von (.+?)\.$	$1: $2 plays $3 from $4's hand.
+^(.+?): kein lohnender Tausch\.$	$1: no worthwhile exchange.
+^(.+?): keine Karte zum Kopieren\.$	$1: no card to copy.
+^(.+?): (.+?) wird getappt und erhält eine Betäubungsmarke\.$	$1: $2 becomes tapped and gets a stun counter.
+^(.+?): (.+?) erzeugt einen Tarmogoyf\.$	$1: $2 creates a Tarmogoyf.
+^(.+?): eigene Kreaturen erhalten bis Zugende (.+?)\.$	$1: its own creatures get $2 until end of turn.
+^(.+?): keine eigene Karte unter fremder Kontrolle\.$	$1: no own card under foreign control.
+^(.+?): \+3/\+3 bis Zugende für (.+?) \((.+?)\)\.$	$1: +3/+3 until end of turn for $2 ($3).
+^(.+?): (.+?) erzeugt Keimi 3/3\.$	$1: $2 creates Keimi 3/3.
+^(.+?): (.+?) erzeugt Darkstar 2/2\.$	$1: $2 creates Darkstar 2/2.
+^(.+?): (.+?) erzeugt einen Ooze (.+?)/(.+?)\.$	$1: $2 creates a $3/$4 Ooze.
+^1 Karte ziehen, dafür (.+?) im nächsten Zug nicht angreifen$	Draw 1 card, but don't attack $1 next turn
+^Nichts abwerfen$	Discard nothing
+^(.+?): Exilzauber von (.+?) kosten bis zum nächsten eigenen Zug \{(.+?)\} weniger\.$	$1: $2's spells cast from exile cost {$3} less until their next turn.
+^(.+?): (.+?) gibt keine Karte ab\.$	$1: $2 gives away no card.
 ^(.+?) kehrt aus dem Exil zurück\.$	$1 returns from exile.
 ^(.+?): jetzt (.+?) Sammelmarke\.$	$1: now $2 collection counter.
 ^(.+?): jetzt (.+?) Sammelmarken\.$	$1: now $2 collection counters.
