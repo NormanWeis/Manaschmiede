@@ -640,6 +640,213 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 462: Zauber aus bekannten Sätzen und kleine Suchzauber
+with M.OT_LOCK:
+    def tisch462(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus462(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk462(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus462(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+
+    def kr462(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt462 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg462 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg462 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t462(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch462(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr462(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n462 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort462 = lambda s, h, x: weg462(s, x) or x["id"] not in h["z"]["bf"]
+
+    # Massenentfernung: zwei große Gegner, eine kleine eigene Kreatur
+    for n_, x_, wieviele_ in (("Shatter the Sky", 0, 3), ("Blood on the Snow", 0, 3), ("Day of Black Sun", 4, 3), ("Delete", 5, 3), ("Rolling Earthquake", 5, 3), 
+                              ("What Must Be Done", 0, 3), ("Engulf the Shore", 0, 3), ("Faerie Slumber Party", 0, 3), ("Don't Move", 0, 2)):
+        g, s, h, y = t462(n_, xv_=x_)
+        a_, b_ = kr462(g, 0, "Riese", "5/5"), kr462(g, 0, "Drache", "5/5")
+        e_ = kr462(g, 1, "Maus", "1/1")
+        a_["tap"] = b_["tap"] = True
+        for i_ in range(5):
+            kr462(g, 1, "Island", "", "", "Basic Land — Island")
+            kr462(g, 1, f"Tot{i_}", "1/1", zone="gy")
+        ck(lohnt462(g, y), n_ + " lohnt")
+        wirk462(g, y)
+        ck(fort462(s, h, a_) and fort462(s, h, b_) and (e_["id"] not in s["z"]["bf"]) == (wieviele_ == 3), n_ + " wirkt", lg462(g))
+    g, s, h, y = t462("Terror Tide")
+    kr462(g, 0, "Riese", "5/5"), kr462(g, 0, "Drache", "5/5")
+    for i_ in range(5):
+        kr462(g, 1, f"Tot{i_}", "1/1", zone="gy")
+    ck(lohnt462(g, y), "Terror Tide lohnt")
+    wirk462(g, y)
+    ck(s["bot_wipe"]["what"] == ["t5"] and not s["bot_wipe"].get("dmg"), "Terror Tide: alle bis Widerstandskraft 5", s.get("bot_wipe"))
+    g, s, h, y = t462("Rolling Earthquake", xv_=4)
+    leb462_ = (s["life"], h["life"])
+    wirk462(g, y)
+    ck((leb462_[0] - s["life"], leb462_[1] - h["life"]) == (4, 4), "Rolling Earthquake: X Schaden an jedem Spieler", lg462(g))
+    for n_, zaeh_ in (("Anger of the Gods", 3), ("Into the Fire", 2)):
+        g, s, h, y = t462(n_)
+        a_, b_ = kr462(g, 0, "Riese", f"5/{zaeh_}"), kr462(g, 0, "Fels", f"0/{zaeh_ + 1}")
+        c_ = kr462(g, 0, "Ork", f"5/{zaeh_}")
+        ck(lohnt462(g, y), n_ + " lohnt")
+        wirk462(g, y)
+        ck(fort462(s, h, a_) and not fort462(s, h, b_), n_ + " tötet genau die kleinen", lg462(g))
+    g, s, h, y = t462("Faerie Slumber Party")
+    kr462(g, 0, "Riese", "5/5")
+    wirk462(g, y)
+    ck(n462(g, s["z"]["bf"]) == ["Faerie", "Faerie"], "Faerie Slumber Party: zwei Feen", lg462(g))
+
+    # einzelne Ziele
+    for n_ in ("Slaughter Pact", "Abstruse Appropriation", "Soul Partition", "Combustion Technique", "Dragon's Fire", "Chain Lightning", "Gandalf's Sanction"):
+        g, s, h, y = t462(n_, "Instant")
+        for i_ in range(3):
+            kr462(g, 1, "Swamp", "", "", "Basic Land — Swamp", text="{T}: Add {B}.")["etb"] = -5
+            kr462(g, 1, f"Blitz{i_}", "", "{R}", "Instant", "gy")
+        a_ = kr462(g, 0, "Riese", "6/2", "{4}{G}")
+        ck(lohnt462(g, y), n_ + " lohnt")
+        wirk462(g, y)
+        ck(fort462(s, h, a_), n_ + " trifft", lg462(g))
+        if n_ == "Slaughter Pact":
+            ck(g["pakt"][-1]["kost"] == "{2}{B}", "Slaughter Pact: Rechnung in der nächsten Versorgung")
+    g, s, h, y = t462("Slaughter Pact", "Instant")
+    kr462(g, 0, "Riese", "6/2", "{4}{G}")
+    ck(not lohnt462(g, y), "Slaughter Pact nicht ohne Mana für die Rechnung")
+    for n_, z_ in (("Pilfer", "gy"), ("Cruelclaw's Heist", "ex")):
+        g, s, h, y = t462(n_)
+        kr462(g, 0, "Drache", "5/5", "{5}{R}", zone="hand")
+        kr462(g, 0, "Wald", "", "", "Basic Land — Forest", "hand")
+        ck(lohnt462(g, y), n_ + " lohnt")
+        wirk462(g, y)
+        ck(n462(g, h["z"][z_]) == ["Drache"], n_, lg462(g))
+
+    # Karten
+    for n_, x_, hd462_ in (("Stargaze", 3, 3), ("Once Upon a Time", 0, 1), ("See the Truth", 0, 1), ("Rush of Inspiration", 0, 1), ("Decode Transmissions", 0, 2), ("Lock and Load", 0, 1), ("Wheel and Deal", 0, 1), ("Celestial Reunion", 2, 1)):
+        g, s, h, y = t462(n_, xv_=x_, lib_=20)
+        ck(lohnt462(g, y), n_ + " lohnt")
+        wirk462(g, y)
+        ck(len(s["z"]["hand"]) == hd462_, n_, (len(s["z"]["hand"]), lg462(g)))
+    g, s, h, y = t462("Contact Other Plane")
+    wirk462(g, y)
+    ck(len(s["z"]["hand"]) in (2, 3) and "würfelt eine" in lg462(g), "Contact Other Plane", lg462(g))
+    g, s, h, y = t462("Loyal Tutor")
+    kr462(g, 1, "Vivien", "", "{4}{G}", "Legendary Planeswalker — Vivien", "lib")
+    wirk462(g, y)
+    ck(g["cards"][s["z"]["lib"][-1]]["n"] == "Vivien" and len(s["z"]["lib"]) == 13, "Loyal Tutor: oben auf der Bibliothek", lg462(g))
+    g, s, h, y = t462("Congregation at Dawn", "Instant")
+    wirk462(g, y)
+    ck(len(s["z"]["lib"]) == 12 and "sucht" in lg462(g), "Congregation at Dawn", lg462(g))
+    for n_ in ("Dig Up", "Analyze the Pollen"):
+        g, s, h, y = t462(n_)
+        kr462(g, 1, "Forest", "", "", "Basic Land — Forest", "lib")
+        ck(lohnt462(g, y), n_ + " lohnt")
+        wirk462(g, y)
+        ck(n462(g, s["z"]["hand"]) == ["Forest"], n_, lg462(g))
+    g, s, h, y = t462("Vision of Love", "Instant")
+    for i_ in range(2):
+        kr462(g, 1, f"Hand{i_}", "2/2", zone="hand")
+    wirk462(g, y)
+    ck(len(s["z"]["hand"]) == 3, "Vision of Love: eine weg, zwei dazu", lg462(g))
+    g, s, h, y = t462("Risk Factor", "Instant")
+    h["bot"] = True
+    wirk462(g, y)
+    ck(h["life"] == 26, "Risk Factor: Computer mit viel Leben nimmt Schaden", lg462(g))
+    g, s, h, y = t462("Risk Factor", "Instant")
+    h["bot"], h["life"] = True, 6
+    wirk462(g, y)
+    ck(len(s["z"]["hand"]) == 3, "Risk Factor: sonst drei Karten", lg462(g))
+    g, s, h, y = t462("Risk Factor", "Instant")
+    wirk462(g, y)
+    ck(any(p_.get("to") == 0 and p_["state"] == "open" for p_ in g["prompts"]), "Risk Factor: Mensch wird gefragt", g["prompts"])
+    g, s, h, y = t462("Seasons Past")
+    for i_, m_ in enumerate(("{1}", "{1}", "{2}", "{3}")):
+        kr462(g, 1, f"Alt{i_}", "2/2", m_, zone="gy")
+    ck(lohnt462(g, y), "Seasons Past lohnt")
+    M.ot_move(g, 1, y, "hand", "gy")
+    wirk462(g, y)
+    ck(len(s["z"]["hand"]) == 3 and s["z"]["lib"][0] == y["id"], "Seasons Past: je Manawert eine, dann unter die Bibliothek", (n462(g, s["z"]["hand"]), lg462(g)))
+    for n_ in ("Faith's Reward", "Continue?"):
+        g, s, h, y = t462(n_, "Instant")
+        for i_ in range(2):
+            M.ot_move(g, 1, kr462(g, 1, f"Gefallen{i_}", "6/6", "{5}{G}"), "bf", "gy")
+        kr462(g, 1, "Früher", "6/6", "{5}{G}", zone="gy")
+        ck(lohnt462(g, y), n_ + " lohnt")
+        wirk462(g, y)
+        ck(n462(g, s["z"]["bf"]) == ["Gefallen0", "Gefallen1"], n_ + ": nur in diesem Zug Gefallene", lg462(g))
+
+    # Spielsteine, Länder, Sonstiges
+    for n_, x_, von_, bis_ in (("Fire Nation Attacks", 0, 2, 2), ("Circuits Act", 0, 1, 3), ("Dark Salvation", 3, 3, 3), ("Valgavoth's Onslaught", 2, 2, 2)):
+        g, s, h, y = t462(n_, xv_=x_, lib_=20)
+        ck(lohnt462(g, y), n_ + " lohnt")
+        wirk462(g, y)
+        ck(von_ <= len(s["z"]["bf"]) <= bis_, n_, (len(s["z"]["bf"]), lg462(g)))
+    ck(all(g["cards"][x]["cnt"] == 2 for x in s["z"]["bf"]), "Valgavoth's Onslaught: je zwei Marken")
+    g, s, h, y = t462("Kindred Charge")
+    for i_ in range(3):
+        kr462(g, 1, f"Bär{i_}", "3/3")
+    ck(lohnt462(g, y), "Kindred Charge lohnt")
+    wirk462(g, y)
+    ck(len(s["z"]["bf"]) == 6, "Kindred Charge: drei Kopien", lg462(g))
+    M.ot_end_step(g)
+    ck(len(s["z"]["bf"]) == 3, "Kindred Charge: Kopien gehen im Endsegment")
+    for n_ in ("Dream Harvest", "Fevered Suspicion"):
+        g, s, h, y = t462(n_)
+        h["z"]["lib"][:] = []
+        for i_ in range(8):
+            kr462(g, 0, f"Fremd{i_}", "3/3", "{2}{G}", zone="lib")
+        wirk462(g, y)
+        ck(len(s["z"]["bf"]) == (2 if n_ == "Dream Harvest" else 1), n_, (len(s["z"]["bf"]), lg462(g)))
+    g, s, h, y = t462("Another Round", xv_=1)
+    x = kr462(g, 1, "Bote", "2/2", text="When this creature enters, draw a card.")
+    ck([z_["id"] for z_ in M.ot_kl_rein(g, 1)] == [x["id"]], "Another Round erkennt lohnende Kreaturen")
+    wirk462(g, y)
+    ck(x["id"] in s["z"]["bf"] and "2 Mal ins Exil und zurück" in lg462(g), "Another Round", lg462(g))
+    g, s, h, y = t462("Gleeful Demolition")
+    kr462(g, 1, "Ring", "", "{1}", "Artifact")
+    kr462(g, 1, "Altmetall", "", "", "Artifact")["tok"] = True
+    wirk462(g, y)
+    ck(n462(g, s["z"]["bf"])[-1] == "Ring" and len(s["z"]["bf"]) == 4, "Gleeful Demolition: drei Goblins", lg462(g))
+    g, s, h, y = t462("Pir's Whim")
+    h["bot"] = True
+    kr462(g, 1, "Forest", "", "", "Basic Land — Forest", "lib")
+    a_ = kr462(g, 0, "Stein", "", "{2}", "Artifact")
+    wirk462(g, y)
+    ck(n462(g, s["z"]["bf"]) == ["Forest"] and a_["id"] in h["z"]["gy"], "Pir's Whim", lg462(g))
+    g, s, h, y = t462("Elemental Teachings", "Instant")
+    for n_ in ("Forest", "Island", "Swamp", "Plains", "Mountain"):
+        kr462(g, 1, n_, "", "", "Basic Land — " + n_, "lib")
+    wirk462(g, y)
+    ck(len(s["z"]["bf"]) == 2 and len(s["z"]["gy"]) == 3, "Elemental Teachings", (n462(g, s["z"]["gy"]), lg462(g)))
+
+
 # ---- Version 461: Auslöser bleibender Karten
 with M.OT_LOCK:
     def tisch461(name_, typ_="Sorcery", kost_="{1}"):

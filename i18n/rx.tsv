@@ -1,3 +1,15 @@
+^(.+?): (.+?) – (.+?) Mal ins Exil und zurück\.$	$1: $2 – exiled and returned $3 times.
+^(.+?): (.+?) erzeugt (.+?) × Faerie 1/1\.$	$1: $2 creates $3 × Faerie 1/1.
+^(.+?): (.+?) verdeckte Kreaturen mit je (.+?) \+1/\+1-Marken\.$	$1: $2 face-down creatures with $3 +1/+1 counters each.
+^(.+?): (.+?) nimmt (.+?) der obersten (.+?) Karten auf die Hand, der Rest kommt in den Friedhof\.$	$1: $2 takes $3 of the top $4 cards into hand, the rest goes to the graveyard.
+^(.+?): (.+?) nimmt (.+?) der obersten (.+?) Karten auf die Hand, der Rest kommt unter die Bibliothek\.$	$1: $2 takes $3 of the top $4 cards into hand, the rest goes to the bottom of the library.
+^(.+?): (.+?) sucht (.+?), mischt und legt das Ergebnis oben auf die Bibliothek\.$	$1: $2 searches for $3, shuffles and puts the result on top of the library.
+^(.+?): (.+?) geht von der Hand von (.+?) ins Exil\.$	$1: $2 is exiled from the hand of $3.
+^(.+?): (.+?) geht von der Hand von (.+?) in den Friedhof\.$	$1: $2 goes from the hand of $3 to the graveyard.
+^(.+?): (.+?) wählt (.+?) und erzeugt (.+?) Kopien mit Eile\.$	$1: $2 chooses $3 and creates $4 copies with haste.
+^(.+?): (.+?) würfelt (.+?), (.+?) und (.+?) \(W6\)\.$	$1: $2 rolls $3, $4 and $5 (d6).
+^(.+?): (.+?) in den Friedhof, (.+?) getappt ins Spiel\.$	$1: $2 to the graveyard, $3 onto the battlefield tapped.
+^(.+?) zieht drei Karten$	$1 draws three cards
 ^(.+?): (.+?) kehrt aus dem Friedhof zurück\.$	$1: $2 returns from the graveyard.
 ^(.+?): (.+?) wirft (.+?) ab \(Wahl von (.+?)\)\.$	$1: $2 discards $3 (chosen by $4).
 ^(.+?): (.+?) festgesetzt bis zum nächsten Zug von (.+?) \(kein Angriff, kein Block, keine aktivierten Fähigkeiten; Regel 701\.35\)\.$	$1: $2 detained until $3's next turn (can't attack or block, activated abilities can't be activated; rule 701.35).
