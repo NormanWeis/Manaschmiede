@@ -1,3 +1,25 @@
+^(.+?): (.+?) verliert bis Zugende alle Fähigkeiten\.$	$1: $2 loses all abilities until end of turn.
+^(.+?): ohne \{C\} bezahlt, keine Spielsteine\.$	$1: paid without {C}, no tokens.
+^(.+?): Verlässt (.+?) in diesem Zug das Spielfeld, geht die Karte ins Exil und hinterlässt einen Elementar 4/4\.$	$1: If $2 leaves the battlefield this turn, it is exiled and leaves a 4/4 Elemental.
+^(.+?): (.+?) geht ins Exil, jedes Land mit diesem Namen gibt ein Mana mehr\.$	$1: $2 is exiled, each land with that name adds one more mana.
+^(.+?): (.+?) Blutmarke, jetzt (.+?)\.$	$1: $2 blood counter, now $3.
+^(.+?): (.+?) Blutmarken, jetzt (.+?)\.$	$1: $2 blood counters, now $3.
+^(.+?): (.+?) ist geplant und darf in einem späteren Zug ohne Manakosten gewirkt werden \(Regel 702\.170\)\.$	$1: $2 is plotted and may be cast on a later turn without paying its mana cost (rule 702.170).
+^(.+?): (.+?) von (.+?) ist nur noch ein Schatz, solange (.+?) im Spiel ist\.$	$1: $3's $2 is just a Treasure as long as $4 is on the battlefield.
+^(.+?) geht ins Exil und kommt im nächsten eigenen Angriff zurück\.$	$1 is exiled and returns in its controller's next attack.
+^(.+?) kommt getappt und angreifend aus dem Exil zurück\.$	$1 returns from exile tapped and attacking.
+^(.+?) kommt getappt aus dem Exil zurück\.$	$1 returns from exile tapped.
+^(.+?): von genau zwei Kreaturen bemannt, Kampfschaden an einem Spieler zieht in diesem Zug zwei Karten\.$	$1: crewed by exactly two creatures, combat damage to a player draws two cards this turn.
+^(.+?) geht stattdessen ins Exil \(Elemental Expressionist\)\.$	$1 is exiled instead (Elemental Expressionist).
+^(.+?): (.+?) geht ins Exil, Zauber mit gleichem Kartentyp kosten \{2\} weniger\.$	$1: $2 is exiled, spells that share a card type cost {2} less.
+^(.+?) kehrt aus dem Friedhof zurück und verzaubert (.+?)\.$	$1 returns from the graveyard and enchants $2.
+^(.+?): (.+?) geht ins Exil, das Land gibt jetzt \{C\}\{C\}\.$	$1: $2 is exiled, the land now adds {C}{C}.
+^(.+?): (.+?) erhält ein zusätzliches Versorgungssegment\.$	$1: $2 gets an additional upkeep step.
+^(.+?): Quest-Marke (.+?)\.$	$1: quest counter $2.
+^(.+?): (.+?) kopiert die ausgelöste Fähigkeit von (.+?)\.$	$1: $2 copies the triggered ability of $3.
+^(.+?): (.+?) kommt mit (.+?) zusätzlichen \+1/\+1-Marke ins Spiel\.$	$1: $2 enters with $3 additional +1/+1 counter.
+^(.+?): (.+?) hat jetzt (.+?) \+1/\+1-Marke\.$	$1: $2 now has $3 +1/+1 counter.
+^(.+?): (.+?) hat jetzt (.+?) \+1/\+1-Marken\.$	$1: $2 now has $3 +1/+1 counters.
 ^(.+?): (.+?) tauscht (.+?) gegen (.+?) von (.+?)\.$	$1: $2 exchanges $3 for $5's $4.
 ^(.+?): (.+?) steuert (.+?) im nächsten Zug \(Regel 723\)\.$	$1: $2 controls $3 during their next turn (rule 723).
 ^(.+?): (.+?) steuert den Zug von (.+?) \(Regel 723\); danach folgt ein Zusatzzug\.$	$1: $2 controls $3's turn (rule 723); an extra turn follows.

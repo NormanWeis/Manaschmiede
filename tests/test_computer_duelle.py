@@ -455,6 +455,8 @@ def mana_feld(c, bf, hand):
         return [(len(sy_) or 1, "".join(dict.fromkeys(sy_)) or "WUBRG")]
     if c["n"] == "Gemstone Caverns" and STATE.get("glueck"):
         return [(1, "WUBRG")]  # mit Glücksmarke
+    if c["n"] == "Ugin's Labyrinth":  # Version 508
+        return [(2 if STATE.get("labor") else 1, "C")]
     if c["n"] == "Chrome Mox":
         return [(1, STATE["praeg"])] if STATE.get("praeg") else None
     if "{T}, Pay 1 life: Add one mana of any color" in t:
@@ -632,6 +634,7 @@ def check_bot(before, after):
         if mev:
             STATE.setdefault("evc", set()).update(x["id"] for x in all_after.values() if x["seat"] == B and is_land(x) and x["n"] in mev.group(1))
     on_turn = before["seats"][before["active"]]["name"]  # wer gerade am Zug ist, aus dem Protokoll mitgelesen
+    einpraegen_508(after["log"])
     for li, (ver, turn, text, who) in enumerate(new_log):
         if re.match(r".+ beendet den Zug\. Runde", text):
             tn += 1
@@ -1106,6 +1109,9 @@ def check_bot(before, after):
                 if x_["id"] not in red_src and any(l[0] < ver and l[2].startswith(f"{x_['n']} von {nm} wird aufgelöst") for l in new_log) \
                         and any(l[0] > ver and l[2].startswith(f"{nm} opfert ") and x_["n"] in l[2] and l[2].endswith("(Zusatzkosten).") for l in new_log):
                     red_src[x_["id"]] = x_
+        if STATE.get("amboss") and any(x_["n"] == "Semblance Anvil" for x_ in red_src.values()):  # Version 508
+            am_ = (TX.get(STATE["amboss"]) or (tx([STATE["amboss"]]) or TX.get(STATE["amboss"], {}))).get("type") or ""
+            less += 2 * any(w_ in am_.split(" // ")[0].split(" — ")[0] and w_ in typ for w_ in ("Artifact", "Creature", "Enchantment", "Instant", "Sorcery", "Planeswalker"))
         for l in new_log:  # im selben Schritt verwandelt (Ral, Monsoon Mage, Version 408): der Rabatt der Vorderseite galt noch
             mv_ = re.match(r"([^:]+) // [^:]+ von " + re.escape(nm) + r" wird aufgelöst", l[2])
             if mv_ and l[0] < ver and any(f": {mv_.group(1)} verwandelt sich in " in q[2] and q[0] > ver for q in new_log):
@@ -1301,10 +1307,19 @@ def paid_sources(paid, before, after, B):
     return out
 
 
+def einpraegen_508(log):
+    """Extraplanar Lens, Ugin's Labyrinth, Semblance Anvil: was liegt laut Protokoll unter der Karte?"""
+    for l_ in log:
+        m_ = re.match(r"(Extraplanar Lens|Ugin's Labyrinth|Semblance Anvil): (.+?) geht ins Exil, (?:jedes Land|das Land|Zauber mit)", l_[2])
+        if m_:
+            STATE[{"E": "linse", "U": "labor", "S": "amboss"}[m_.group(1)[0]]] = m_.group(2)
+
+
 def extra_mana(n, src, bf):
     """Mana Reflection, Nyxbloom Ancient, Mirari's Wake …: Zusatzmana beim Tappen (Version 358) auch in der Prüfung zählen."""
     for c in {x["id"]: x for x in bf}.values():
         t = "" if c["fd"] else front(T(c), "text")
+        n += int(c["n"] == "Extraplanar Lens" and STATE.get("linse") == src.get("n"))  # Version 508
         if re.search(r"If you tap a permanent for mana, it produces twice as much", t):
             n *= 2
         elif re.search(r"If you tap a permanent for mana, it produces three times as much", t):

@@ -640,6 +640,306 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 508: Bleibende Karten mit eigener Regel
+with M.OT_LOCK:
+    def tisch508(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus508(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk508(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus508(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig508(g, j)
+
+    def fertig508(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr508(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt508 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg508 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg508 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t508(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch508(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr508(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n508 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort508 = lambda s, h, x: weg508(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld508(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t508(name_, xv_=xv_)
+        A = [kr508(g, 0, *q_) for q_ in gegner_]
+        B = [kr508(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass508 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross508 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge508(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk508(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD508 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt508 = lambda g, x: M.ot_bot_pt(g, x)
+    boden508 = lambda g, k, n_, wie_: [kr508(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im508 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff508(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch508k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo508k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf508k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A508k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E508k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    PL508 = {
+        "Extraplanar Lens": ("Artifact", "{3}", "Imprint — When this artifact enters, you may exile target land you control.\nWhenever a land with the same name as the exiled card is tapped for mana, its controller adds one mana of any type that land produced.", ""),
+        "Ugin's Labyrinth": ("Land", "", "Imprint — When this land enters, you may exile a colorless card with mana value 7 or greater from your hand.\n{T}: Add {C}. If a card is exiled with this land, add {C}{C} instead.\n{T}: Return the exiled card to its owner's hand.", ""),
+        "Semblance Anvil": ("Artifact", "{3}", "Imprint — When this artifact enters, you may exile a nonland card from your hand.\nSpells you cast that share a card type with the exiled card cost {2} less to cast.", ""),
+        "Paradox Haze": ("Enchantment — Aura", "{2}{U}", "Enchant player\nAt the beginning of enchanted player's first upkeep each turn, that player gets an additional upkeep step after this step.", ""),
+        "Kitesail Larcenist": ("Creature — Human Pirate", "{2}{U}", "Flying, ward {1}\nWhen this creature enters, for each player, choose up to one other target artifact or creature that player controls. For as long as this creature remains on the battlefield, the chosen permanents become Treasure artifacts with \"{T}, Sacrifice this artifact: Add one mana of any color\" and lose all other abilities.", "2/3"),
+        "Mighty Servant of Leuk-o": ("Artifact — Vehicle", "{3}", "Trample\nWard—Discard a card.\nWhenever this Vehicle becomes crewed for the first time each turn, if it was crewed by exactly two creatures, it gains \"Whenever this creature deals combat damage to a player, draw two cards\" until end of turn.\nCrew 4", "6/6"),
+        "Drowner of Truth": ("Creature — Eldrazi", "{5}{G/U}{G/U}", "Devoid\nWhen you cast this spell, if {C} was spent to cast it, create two 0/1 colorless Eldrazi Spawn creature tokens with \"Sacrifice this token: Add {C}.\"", "7/6"),
+        "Font of Agonies": ("Enchantment", "{B}", "Whenever you pay life, put that many blood counters on this enchantment.\n{1}{B}, Remove four blood counters from this enchantment: Destroy target creature.", ""),
+        "Barrow-Blade": ("Artifact — Equipment", "{1}", "Equipped creature gets +1/+1.\nWhenever equipped creature blocks or becomes blocked by a creature, that creature loses all abilities until end of turn.\nEquip {1}", ""),
+        "Smoke Shroud": ("Enchantment — Aura", "{1}{U}", "Enchant creature\nEnchanted creature gets +1/+1 and has flying.\nWhen a Ninja you control enters, you may return this card from your graveyard to the battlefield attached to that creature.", ""),
+        "Kellan Joins Up": ("Legendary Enchantment", "{G}{W}{U}", "When Kellan Joins Up enters, you may exile a nonland card with mana value 3 or less from your hand. If you do, it becomes plotted.\nWhenever a legendary creature you control enters, put a +1/+1 counter on each creature you control.", ""),
+        "Meandering Towershell": ("Creature — Turtle", "{3}{G}{G}", "Islandwalk\nWhenever this creature attacks, exile it. Return it to the battlefield under your control tapped and attacking at the beginning of the declare attackers step on your next turn.", "5/9"),
+        "Turtle Van": ("Artifact — Vehicle", "{3}", "Whenever this Vehicle attacks, put a +1/+1 counter on target creature that crewed it this turn. Then if that creature is a Mutant, Ninja, or Turtle, double the number of +1/+1 counters on it.\nCrew 1", "4/3"),
+        "Conduit of Storms": ("Creature — Werewolf Horror", "{2}{R}", "Whenever this creature attacks, add {R} at the beginning of your next main phase this turn.\n{3}{R}{R}: Transform this creature.", "2/3"),
+        "Elemental Expressionist": ("Creature — Orc Wizard", "{U/R}{U/R}{U/R}{U/R}", "Magecraft — Whenever you cast or copy an instant or sorcery spell, choose target creature you control. Until end of turn, it gains \"If this creature would leave the battlefield, exile it instead of putting it anywhere else\" and \"When this creature is put into exile, create a 4/4 blue and red Elemental creature token.\"", "4/4"),
+        "Wildgrowth Archaic": ("Creature — Avatar", "{2/G}{2/G}", "Reach, trample\nConverge — This creature enters with a +1/+1 counter on it for each color of mana spent to cast it.\nWhenever you cast a creature spell, that creature enters with X additional +1/+1 counters on it, where X is the number of colors of mana spent to cast it.", "0/0"),
+        "Firebender Ascension": ("Enchantment", "{1}{R}", "When this enchantment enters, create a 2/2 red Soldier creature token with firebending 1.\nWhenever a creature you control attacking causes a triggered ability of that creature to trigger, put a quest counter on this enchantment. Then if it has four or more quest counters on it, you may copy that ability. You may choose new targets for the copy.", ""),
+    }
+    P508 = lambda n: (n, *PL508[n])
+    def fl508(g):
+        M.ot_ev_flush(g)
+    def rein508(g, c, von="hand"):
+        """Karte des Computers kommt ins Spiel, Auslöser abarbeiten."""
+        g["evq"] = []
+        M.ot_move(g, 1, c, von, "bf")
+        for s_ in M.ot_bot_triggers(g, c)[0]:
+            M.ot_bot_effect(g, 1, c, s_)
+        fl508(g)
+    # Extraplanar Lens
+    g, s, h, k_ = tisch508k([], [P508("Extraplanar Lens")])
+    for y in M.ot_tfk(g, 1):
+        s["z"]["bf"].remove(y["id"])
+    [kr508(g, 1, "Wald508", "", "", "Basic Land — Forest") for _ in range(4)]
+    l508 = k_["Extraplanar Lens"]
+    M.ot_tfe(g, 1, l508, "Ausl plolinse.")
+    ck(not l508.get("linse"), "508 Lens: ohne die Karte im Spiel nichts")
+    M.ot_move(g, 1, l508, "hand", "bf")
+    M.ot_tfe(g, 1, l508, "Ausl plolinse.")
+    w508 = [y for y in M.ot_tfk(g, 1) if y["n"] == "Wald508"]
+    ck(l508.get("linse") == "Wald508" and len(w508) == 3, "508 Extraplanar Lens: ein Wald ins Exil", lg508(g))
+    for y in M.ot_tfk(g, 1):
+        y["tap"] = y["n"] != "Wald508"
+    ck(M.ot_bot_pay(g, 1, "{5}{G}") is not None and M.ot_bot_pay(g, 1, "{6}{G}") is None, "508 Extraplanar Lens: drei Wälder geben sechs Mana")
+    # Ugin's Labyrinth
+    g, s, h, k_ = tisch508k([], [P508("Ugin's Labyrinth"), ("Riese508", "Artifact Creature — Golem", "{8}", "", "8/8")])
+    b508 = k_["Ugin's Labyrinth"]
+    M.ot_move(g, 1, b508, "hand", "bf")
+    ck(M.ot_bot_mana(g, b508) == [(1, "C")], "508 Labyrinth: ein Mana ohne eingeprägte Karte", M.ot_bot_mana(g, b508))
+    M.ot_tfe(g, 1, b508, "Ausl plolab.")
+    ck(M.ot_bot_mana(g, b508) == [(2, "C")] and im508(s, k_["Riese508"], "ex"), "508 Ugin's Labyrinth: zwei Mana", lg508(g))
+    # Semblance Anvil
+    g, s, h, k_ = tisch508k([], [P508("Semblance Anvil"), ("A508", "Creature — Elf", "{3}{G}", "", "2/2"), ("B508", "Creature — Elf", "{4}{G}", "", "3/3"), ("C508", "Sorcery", "{4}{G}", "Draw two cards.")])
+    a508 = k_["Semblance Anvil"]
+    M.ot_move(g, 1, a508, "hand", "bf")
+    M.ot_tfe(g, 1, a508, "Ausl ploamboss.")
+    rest508 = k_["B508"] if im508(s, k_["A508"], "ex") else k_["A508"]
+    ck(a508.get("amboss") == ["Creature"] and M.ot_cost_less(g, 1, rest508) == 2 and M.ot_cost_less(g, 1, k_["C508"]) == 0, "508 Semblance Anvil: Kreaturen kosten {2} weniger", lg508(g))
+    # Paradox Haze
+    g, s, h, k_ = tisch508k([P508("Paradox Haze"), ("Uhr508", "Artifact", "{2}", "At the beginning of your upkeep, you gain 1 life.")], [])
+    g["active"], g["phase"], g["evph"], g["evq"], s["life"] = 1, "main1", {}, [], 20
+    for _ in range(2):
+        M.ot_tfe(g, 1, k_["Paradox Haze"], "Ausl plodunst.")
+    M.ot_ev_phase(g, "draw")
+    ck(s["life"] == 21, "508 Paradox Haze: genau ein weiteres Versorgungssegment", (s["life"], lg508(g)))
+    # Kitesail Larcenist
+    g, s, h, k_ = tisch508k([], [P508("Kitesail Larcenist")])
+    d508 = kr508(g, 0, "Drache508", "7/7", "{5}{R}{R}", text="Flying")
+    kr508(g, 0, "Maus508", "1/1", "{W}")
+    q508 = k_["Kitesail Larcenist"]
+    M.ot_move(g, 1, q508, "hand", "bf")
+    M.ot_tfe(g, 1, q508, "Ausl ploschatz.")
+    ck(d508["t"] == "Artifact — Treasure" and "Creature" not in d508["t"], "508 Kitesail Larcenist: der Drache ist ein Schatz", lg508(g))
+    g["evq"] = []
+    M.ot_move(g, 1, q508, "bf", "gy")
+    fl508(g)
+    ck(d508["n"] == "Drache508" and "Creature" in d508["t"], "508 Kitesail Larcenist geht: der Drache ist zurück", lg508(g))
+    # Leuk-o und Turtle Van
+    g, s, h, k_ = tisch508k([P508("Mighty Servant of Leuk-o"), P508("Turtle Van"), ("X508", "Creature — Turtle", "{G}", "", "2/2"), ("Y508", "Creature — Elf", "{G}", "", "2/2")], [])
+    v508 = k_["Mighty Servant of Leuk-o"]
+    g["evq"] = []
+    M.ot_ev(g, "crew", o=1, c=dict(v508), mit=[dict(k_["X508"]), dict(k_["Y508"])])
+    fl508(g)
+    ck(any("draw two cards" in z_ for z_ in M.ot_zl(g, v508)), "508 Leuk-o: zieht bei Kampfschaden", (M.ot_zl(g, v508), lg508(g)))
+    t508_ = k_["Turtle Van"]
+    t508_["crewed"], k_["X508"]["cnt"] = {"tn": g["tn"], "ids": [k_["X508"]["id"], k_["Y508"]["id"]]}, 1
+    M.ot_tfe(g, 1, t508_, "Ausl plovan.")
+    ck(k_["X508"]["cnt"] == 4, "508 Turtle Van: Marke und verdoppelt", lg508(g))
+    # Drowner of Truth
+    for q_, z_ in ((["GU", "C"], 2), (["GU", "G"], 0)):
+        g, s, h, k_ = tisch508k([], [P508("Drowner of Truth")])
+        k_["Drowner of Truth"]["farbq"] = q_
+        M.ot_tfe(g, 1, k_["Drowner of Truth"], "Ausl ploertrinken.")
+        ck(sum(1 for y in M.ot_tfk(g, 1) if y["tok"]) == z_, f"508 Drowner of Truth: {z_} Spielsteine", lg508(g))
+    # Font of Agonies
+    g, s, h, k_ = tisch508k([P508("Font of Agonies")], [])
+    g["evq"] = []
+    M.ot_touch(g, "Mana Confluence: Computer zahlt 1 Leben, Leben 19.", 1)
+    M.ot_touch(g, "Griselbrand: Computer zahlt 7 Leben und zieht 7 Karten, Leben 12.", 1)
+    M.ot_touch(g, "Mana Confluence: Mensch zahlt 1 Leben, Leben 19.", 0)
+    fl508(g)
+    ck((k_["Font of Agonies"].get("nc") or {}).get("blood") == 8, "508 Font of Agonies zählt das gezahlte Leben", (k_["Font of Agonies"].get("nc"), lg508(g)))
+    # Barrow-Blade
+    g, s, h, k_ = tisch508k([P508("Barrow-Blade"), ("R508", "Creature — Knight", "{W}", "", "2/2")], [])
+    f508 = kr508(g, 0, "Flieger508", "3/3", "{2}{W}", text="First strike")
+    M.ot_tfanlegen(g, 1, k_["Barrow-Blade"], k_["R508"])
+    g["evq"] = []
+    M.ot_ev(g, "block", o=1, to=0, ids=[k_["R508"]["id"]], pairs={k_["R508"]["id"]: f508["id"]}, bl=[k_["R508"]["id"]], pw=False)
+    fl508(g)
+    ck((f508.get("eot") or {}).get("noab") is True, "508 Barrow-Blade: der Blocker verliert seine Fähigkeiten", lg508(g))
+    # Smoke Shroud
+    g, s, h, k_ = tisch508k([], [("Ninja508", "Creature — Human Ninja", "{U}", "", "1/1"), ("Elf508", "Creature — Elf", "{G}", "", "1/1")])
+    r508 = kr508(g, 1, "Smoke Shroud", "", PL508["Smoke Shroud"][1], PL508["Smoke Shroud"][0], "gy", PL508["Smoke Shroud"][2])
+    rein508(g, k_["Elf508"])
+    ck(im508(s, r508, "gy"), "508 Smoke Shroud bleibt bei einer Elfe liegen")
+    rein508(g, k_["Ninja508"])
+    ck(im508(s, r508) and r508.get("att") == k_["Ninja508"]["id"], "508 Smoke Shroud kehrt an den Ninja zurück", lg508(g))
+    # Kellan Joins Up
+    g, s, h, k_ = tisch508k([P508("Kellan Joins Up")], [("Bär508", "Creature — Bear", "{2}{G}", "", "3/3")])
+    M.ot_tfe(g, 1, k_["Kellan Joins Up"], "Ausl ploplan.")
+    b508 = k_["Bär508"]
+    g["active"], g["phase"], g["stack"] = 1, "main1", []
+    M.ot_dt_vorbereiten(g, 1)
+    ck(im508(s, b508, "ex"), "508 Kellan Joins Up: im selben Zug noch nicht", lg508(g))
+    g["tn"] += 1
+    M.ot_dt_vorbereiten(g, 1)
+    ck(im508(s, b508), "508 Kellan Joins Up: im nächsten Zug ohne Manakosten", lg508(g))
+    # Meandering Towershell
+    g, s, h, k_ = tisch508k([P508("Meandering Towershell"), ("Z508", "Creature — Elf", "{G}", "", "2/2")], [])
+    t508_ = k_["Meandering Towershell"]
+    M.ot_tfe(g, 1, t508_, "Ausl ploturm.")
+    ck(im508(s, t508_, "ex"), "508 Towershell geht ins Exil", lg508(g))
+    g["tn"] += 1
+    a508 = {"kind": "attack", "from": 1, "to": 0, "state": "open", "atk": [{"id": k_["Z508"]["id"], "n": "Z508", "p": 2, "cmd": False}], "total": 2}
+    M.ot_plo_merken(g, {"k": "atk", "o": 1, "p_": a508})
+    ck(im508(s, t508_) and t508_["tap"] and a508["total"] == 7, "508 Towershell kommt angreifend zurück", (a508, lg508(g)))
+    # Conduit of Storms
+    g, s, h, k_ = tisch508k([P508("Conduit of Storms")], [])
+    M.ot_tfe(g, 1, k_["Conduit of Storms"], "Ausl ploleiter R.")
+    M.ot_wk_faellig(g, {"k": "phase", "ph": "main2", "o": 1})
+    ck(s["pool"]["R"] == 1, "508 Conduit of Storms: {R} in der zweiten Hauptphase", (s["pool"], lg508(g)))
+    # Elemental Expressionist
+    g, s, h, k_ = tisch508k([P508("Elemental Expressionist"), ("Opfer508", "Creature — Goblin", "{R}", "", "1/1")], [])
+    M.ot_tfe(g, 1, k_["Elemental Expressionist"], "Ausl ploausdruck.")
+    g["evq"] = []
+    M.ot_move(g, 1, k_["Opfer508"], "bf", "gy")
+    fl508(g)
+    ck(im508(s, k_["Opfer508"], "ex") and any(y["tok"] and y["n"].startswith("Elemental") for y in M.ot_tfk(g, 1)), "508 Elemental Expressionist: Exil und Elementar 4/4", lg508(g))
+    # Wildgrowth Archaic
+    g, s, h, k_ = tisch508k([P508("Wildgrowth Archaic")], [("Bunt508", "Creature — Beast", "{2}{G}{W}", "", "2/2")])
+    y508 = k_["Bunt508"]
+    y508["farbq"] = ["G", "W", "G", "C"]
+    M.ot_tfe(g, 1, k_["Wildgrowth Archaic"], "Ausl plowild.", it=y508)
+    rein508(g, y508)
+    ck(y508.get("cnt") == 2, "508 Wildgrowth Archaic: zwei Farben, zwei Marken", (y508.get("cnt"), lg508(g)))
+    # Firebender Ascension
+    g, s, h, k_ = tisch508k([P508("Firebender Ascension"), ("Held508", "Creature — Soldier", "{R}", "Whenever this creature attacks, you gain 2 life.", "2/2")], [])
+    f508, x508 = k_["Firebender Ascension"], k_["Held508"]
+    s["life"] = 20
+    for i_ in range(4):
+        g["evq"] = []
+        M.ot_ev(g, "atk", o=1, to=0, pw=False, ids=[x508["id"]], p_={"to": 0, "from": 1, "atk": [], "total": 0, "kind": "attack", "state": "open"})
+        fl508(g)
+    ck((f508.get("nc") or {}).get("quest") == 4 and s["life"] == 22, "508 Firebender Ascension: die vierte Marke kopiert den Auslöser", (f508.get("nc"), s["life"], lg508(g)))
+    for n_ in PL508:
+        ck(not M.ot_bot_triggers(g, kr508(g, 1, n_, PL508[n_][3], PL508[n_][1], PL508[n_][0], text=PL508[n_][2]))[1], f"508 {n_}: keine Bitte um Handarbeit")
+
+
 # ---- Version 507: Zauber abfangen und vertauschen
 with M.OT_LOCK:
     def tisch507(name_, typ_="Sorcery", kost_="{1}"):
