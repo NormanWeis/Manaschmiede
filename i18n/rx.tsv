@@ -1,3 +1,22 @@
+^(.+?): (.+?) Kreaturen erhalten bis Zugende \+(.+?)/\+0\.$	$1: $2 creatures get +$3/+0 until end of turn.
+^(.+?): (.+?) opfert keine Kreaturen\.$	$1: $2 sacrifices no creatures.
+^(.+?): (.+?) schickt (.+?) Karten ins Exil\.$	$1: $2 exiles $3 cards.
+^(.+?): (.+?) von (.+?) geht aus der Phase \(Regel 702\.26\)\.$	$1: $2 of $3 phases out (rule 702.26).
+^(.+?): (.+?) von (.+?) gehen aus der Phase \(Regel 702\.26\)\.$	$1: $2 of $3 phase out (rule 702.26).
+^(.+?): (.+?) kann bis Zugende jedem Gegner 1 Schaden zufügen\.$	$1: $2 can deal 1 damage to each opponent until end of turn.
+^(.+?): (.+?) können bis Zugende jedem Gegner 1 Schaden zufügen\.$	$1: $2 can deal 1 damage to each opponent until end of turn.
+^(.+?): (.+?) wirft (.+?) für Eskalieren ab \(Regel 702\.120\)\.$	$1: $2 discards $3 for escalate (rule 702.120).
+^(.+?): (.+?) zeigt die Hand und wirft (.+?) ab\.$	$1: $2 reveals their hand and discards $3.
+^(.+?): (.+?) × (.+?) von (.+?) ins Exil\.$	$1: $2 × $3 of $4 exiled.
+^(.+?): (.+?) Kreaturen erhalten bis Zugende \+1/\+0 und ziehen beim Sterben eine Karte\.$	$1: $2 creatures get +1/+0 until end of turn and draw a card when they die.
+^(.+?): (.+?) wirft (.+?) Karten ab, X = (.+?)\.$	$1: $2 discards $3 cards, X = $4.
+^(.+?): (.+?) aus der Bibliothek in den Friedhof\.$	$1: $2 from the library into the graveyard.
+^(.+?): (.+?) würfelt zusammen (.+?) \(Regel 706\) und nimmt (.+?) auf die Hand\.$	$1: $2 rolls a total of $3 (rule 706) and takes $4 into hand.
+^(.+?): (.+?) wählt 2 und gewinnt beide Münzwürfe \(Regel 705\)\.$	$1: $2 chooses 2 and wins both coin flips (rule 705).
+^(.+?): (.+?) wählt 2 und verliert einen Münzwurf \(Regel 705\)\.$	$1: $2 chooses 2 and loses a coin flip (rule 705).
+^(.+?): (.+?) erhält (.+?) × eine \+1/\+1-Marke und Vigilance bis Zugende\.$	$1: $2 gets $3 × a +1/+1 counter and vigilance until end of turn.
+^(.+?): (.+?) erhält \+1/\+1 und kämpft gegen (.+?) \(Regel 701\.14\)\.$	$1: $2 gets +1/+1 and fights $3 (rule 701.14).
+^(.+?): (.+?) verliert 2 Leben\.$	$1: $2 loses 2 life.
 ^(.+?): (.+?) erhält zwei \+1/\+1-Marken und Trample bis Zugende\.$	$1: $2 gets two +1/+1 counters and trample until end of turn.
 ^(.+?): zusätzliche Anfangsphase, (.+?) Karten enttappt, eine Karte gezogen\.$	$1: additional beginning phase, $2 cards untapped, one card drawn.
 ^(.+?): (.+?) Karten verdeckt ins Exil mit Intel-Marken\.$	$1: $2 cards exiled face down with intel counters.

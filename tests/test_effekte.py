@@ -640,6 +640,194 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 483: weitere Auslöser und Zauber
+with M.OT_LOCK:
+    def tisch483(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus483(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk483(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus483(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig483(g, j)
+
+    def fertig483(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr483(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt483 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg483 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg483 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t483(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch483(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr483(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n483 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort483 = lambda s, h, x: weg483(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld483(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t483(name_, xv_=xv_)
+        A = [kr483(g, 0, *q_) for q_ in gegner_]
+        B = [kr483(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass483 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross483 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge483(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk483(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD483 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt483 = lambda g, x: M.ot_bot_pt(g, x)
+    boden483 = lambda g, k, n_, wie_: [kr483(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im483 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff483(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    KW483 = ("Kreatur", "4/4", "{3}{G}")
+    # Auslöser
+    g, s, h, y, A, B = feld483("Bloodscent", eigene_=(("Hardened Berserker", "3/2"), ("Freund", "2/2")))
+    x_ = kr483(g, 1, "Handbär", "3/3", "{2}{G}", zone="hand")
+    boden483(g, 1, "Forest", 2)
+    M.ot_tf_rabatt483(g, 1, B[0], {}, "1x")
+    ck((s.get("naechst") or {}).get("id") == x_["id"], "Rabatt für den nächsten Zauber", s.get("naechst"))
+    boden483(g, 1, "Mountain", 1)
+    M.ot_tf_archaisch(g, 1, B[0], {"it": x_}, None)
+    ck(pt483(g, B[1])[0] > 2, "Magmablood Archaic", lg483(g))
+    g, s, h, y, A, B = feld483("Bloodscent", eigene_=(("Kylox, Visionary Inventor", "4/4"), ("Goblin", "3/1", "{R}")))
+    z_ = kr483(g, 1, "Tiefblick", "", "{2}{U}", "Sorcery", "lib", "Draw three cards.")
+    M.ot_tf_kylox(g, 1, B[0], {}, None)
+    ck("schickt" in lg483(g) or "opfert keine" in lg483(g), "Kylox", lg483(g))
+    g, s, h, y, A, B = feld483("Bloodscent", eigene_=(("Freund", "2/2"),))
+    boden483(g, 0, "Island", 3); boden483(g, 1, "Island", 1)
+    M.ot_tf_gleichgewicht(g, 1, B[0], {}, None)
+    ck(len(h["z"]["bf"]) == 2 and "aus der Phase" in lg483(g), "Equipoise", (len(h["z"]["bf"]), lg483(g)))
+    g, s, h, y, A, B = feld483("Bloodscent", eigene_=(("Lorehold Apprentice", "2/1"), ("Geist", "3/2", "{R}", "Creature — Spirit")))
+    M.ot_tf_geisterstich(g, 1, B[0], {}, None); M.ot_tf_geisterstich(g, 1, B[0], {}, None)
+    ck(M.ot_lines(g, B[1]).count(M.OT_GEISTERSTICH) == 1 and len(M.ot_akt_zeilen(g, B[1])) == 1, "Lorehold Apprentice", M.ot_lines(g, B[1]))
+    for n_, w_ in (("Hardened Berserker", "Whenever this creature attacks, the next spell you cast this turn costs {1} less to cast."),
+                   ("Equipoise", "At the beginning of your upkeep, for each land target player controls in excess of the number you control, choose a land that player controls, then the chosen permanents phase out. Repeat this process for artifacts and creatures.")):
+        ck(M.OT_EV_KARTE[n_][0] in w_.lower(), "Kartenwort " + n_)
+    # Zauber
+    g, s, h, y, A, B = feld483("Collective Brutality", gegner_=(("Riese", "5/5"), ("Zwerg", "2/2", "{G}")))
+    boden483(g, 1, "Swamp", 6)
+    l_ = [kr483(g, 1, "Swamp", "", "", "Basic Land — Swamp", "hand") for i_ in range(3)]
+    kr483(g, 0, "Tiefblick", "", "{2}{U}", "Sorcery", "hand", "Draw three cards.")
+    ck(lohnt483(g, y), "Collective Brutality lohnt")
+    a_ = h["life"], s["life"]
+    wirk483(g, y)
+    ck((h["life"], s["life"]) == (a_[0] - 2, a_[1] + 2) and not h["z"]["hand"] and fort483(s, h, A[1]) and len(s["z"]["hand"]) == 1, "Collective Brutality mit Eskalieren", lg483(g))
+    g, s, h, y, A, B = feld483("Extirpate")
+    x_ = [kr483(g, 0, "Koloss", "9/9", "{9}", zone=z_) for z_ in ("gy", "lib", "hand")]
+    ck(lohnt483(g, y), "Extirpate lohnt")
+    wirk483(g, y)
+    ck(all(q_["id"] in h["z"]["ex"] for q_ in x_), "Extirpate", lg483(g))
+    g, s, h, y, A, B = feld483("Second Sunrise")
+    x_ = kr483(g, 1, "Koloss", "9/9", "{9}", zone="gy"); x_["gytn"] = g["tn"]
+    ck(lohnt483(g, y), "Second Sunrise lohnt")
+    wirk483(g, y)
+    ck(im483(s, x_), "Second Sunrise", lg483(g))
+    g, s, h, y, A, B = feld483("Rabid Attack", eigene_=(("Maus", "1/1"), ("Ratte", "2/2"), ("Bär", "3/3")))
+    ck(lohnt483(g, y), "Rabid Attack lohnt")
+    wirk483(g, y)
+    ck(pt483(g, B[2]) == (4, 3), "Rabid Attack", lg483(g))
+    g, s, h, y, A, B = feld483("Firestorm", gegner_=(("Riese", "4/2"), ("Ork", "4/2")))
+    for i_ in range(3):
+        kr483(g, 1, "Swamp", "", "", "Basic Land — Swamp", "hand")
+    ck(M.ot_eu_feuer(g, 1, y)[0] == 2, "Firestorm X = 2", M.ot_eu_feuer(g, 1, y))
+    wirk483(g, y)
+    ck(len(s["z"]["hand"]) == 1 and fort483(s, h, A[0]) and fort483(s, h, A[1]), "Firestorm", lg483(g))
+    g, s, h, y, A, B = feld483("Quiet Speculation")
+    for n_ in ("Rückruf A", "Rückruf B"):
+        kr483(g, 1, n_, "", "{3}{U}", "Sorcery", "lib", "Draw two cards.\nFlashback {2}{U}")
+    ck(lohnt483(g, y), "Quiet Speculation lohnt")
+    wirk483(g, y)
+    ck(n483(g, s["z"]["gy"]).count("Rückruf A") == 1 and len(s["z"]["gy"]) == 3, "Quiet Speculation", n483(g, s["z"]["gy"]))
+    g, s, h, y, A, B = feld483("Pair o' Dice Lost")
+    kr483(g, 1, "Kleiner", "1/1", "{1}", zone="gy"); kr483(g, 1, "Großer", "6/6", "{6}", zone="gy")
+    ck(lohnt483(g, y), "Pair o' Dice Lost lohnt")
+    wirk483(g, y)
+    ck("Kleiner" in n483(g, s["z"]["hand"]) or "Großer" in n483(g, s["z"]["hand"]), "Pair o' Dice Lost", lg483(g))
+    g, s, h, y, A, B = feld483("Squee's Revenge")
+    wirk483(g, y)
+    ck(len(s["z"]["hand"]) in (0, 4) and "wählt 2" in lg483(g), "Squee's Revenge", lg483(g))
+    g, s, h, y, A, B = feld483("Setessan Tactics", eigene_=(("Bär", "5/5"),))
+    ck(lohnt483(g, y), "Setessan Tactics lohnt")
+    wirk483(g, y)
+    ck(fort483(s, h, A[0]) or fort483(s, h, A[1]), "Setessan Tactics", lg483(g))
+    ck(B[0].get("dmg", 0) == 5 and im483(s, B[0]), "Kampfschaden an der eigenen Kreatur", B[0].get("dmg"))
+    g, s, h, y, A, B = feld483("Show of Confidence")
+    wirk483(g, y)
+    ck(B[0].get("cnt", 0) == 1 and M.ot_bot_has(g, B[0], "Vigilance"), "Show of Confidence", lg483(g))
+    g, s, h, y, A, B = feld483("Skullcrack")
+    h["life"] = 9
+    ck(lohnt483(g, y), "Skullcrack lohnt")
+    wirk483(g, y)
+    ck(h["life"] == 6, "Skullcrack", (h["life"], lg483(g)))
+    g, s, h, y, A, B = feld483("Wail of the Nim", gegner_=(("Elf", "1/1", "{G}"),))
+    wirk483(g, y)
+    ck(h["life"] == 29 and s["life"] == 29, "Wail of the Nim", lg483(g))
+    g, s, h, y, A, B = feld483("Gollum's Bite", gegner_=(("Ork", "4/2"),))
+    ck(lohnt483(g, y), "Gollum's Bite lohnt")
+    wirk483(g, y)
+    ck(fort483(s, h, A[0]), "Gollum's Bite", lg483(g))
+    # Rettungszauber
+    m_ = M.OT_WIEDER_RX.fullmatch('Until end of turn, target creature gains deathtouch and "When this creature dies, return it to the battlefield tapped under its owner\'s control." You gain 2 life.')
+    ck(bool(m_) and "tapped" in m_.group(3), "Infuse with Vitality erkannt")
+    for n_, w_ in (("Hardened Berserker", "ausl rabatt483 1x."), ("Maelstrom Muse", "ausl rabatt483 ps.")):  # über den echten Weg
+        g, s, h, y, A, B = feld483("Bloodscent", eigene_=((n_, "3/2"),))
+        kr483(g, 1, "Tiefblick", "", "{2}{U}", "Sorcery", "hand", "Draw three cards.")
+        boden483(g, 1, "Island", 3)
+        ck(M.OT_EV_KARTE[n_][1] == w_, "Angabe " + n_)
+        M.ot_tfe(g, 1, B[0], w_[:1].upper() + w_[1:])
+        ck((s.get("naechst") or {}).get("n") == (1 if "1x" in w_ else 3), "Rabatt über den Auslöserweg " + n_, s.get("naechst"))
+
+
 # ---- Version 482: Power-up, Living metal, Split second, Cipher
 with M.OT_LOCK:
     def tisch482(name_, typ_="Sorcery", kost_="{1}"):
