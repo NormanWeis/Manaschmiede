@@ -1,3 +1,22 @@
+^(.+?): (.+?) schickt (.+?) Handkarten ins Exil und zieht ebenso viele; (.+?) darf sie spielen\.$	$1: $2 exiles $3 cards from hand and draws that many; $4 may play them.
+^(.+?): (.+?) schickt (.+?) Handkarte ins Exil und zieht ebenso viele; (.+?) darf sie spielen\.$	$1: $2 exiles $3 card from hand and draws that many; $4 may play it.
+^(.+?): (.+?) geht ins Exil, (.+?) darf die Karte bis Zugende spielen\.$	$1: $2 is exiled, $3 may play the card until end of turn.
+^(.+?): (.+?) erzeugt (.+?) getappte Spielstein-Kopie\.$	$1: $2 creates $3 tapped token copy.
+^(.+?): (.+?) erzeugt (.+?) getappte Spielstein-Kopien\.$	$1: $2 creates $3 tapped token copies.
+^(.+?): (.+?) opfert (.+?) bleibende Karte\.$	$1: $2 sacrifices $3 permanent.
+^(.+?): (.+?) opfert (.+?) bleibende Karten\.$	$1: $2 sacrifices $3 permanents.
+^(.+?): (.+?) Punktmarken\.$	$1: $2 point counters.
+^(.+?): (.+?) geht unter die Bibliothek\.$	$1: $2 goes to the bottom of the library.
+^(.+?): (.+?) schickt (.+?) Karte aus der Bibliothek ins Exil\.$	$1: $2 exiles $3 card from the library.
+^(.+?): (.+?) schickt (.+?) Karten aus der Bibliothek ins Exil\.$	$1: $2 exiles $3 cards from the library.
+^(.+?): (.+?) wird zum Feigling \(Coward\)\.$	$1: $2 becomes a Coward.
+^(.+?): (.+?) wird vorgezeigt, (.+?) erhält drei Mana\.$	$1: $2 is revealed, $3 gets three mana.
+^(.+?): (.+?) ins Exil, (.+?) ist bis Zugende spielbar\.$	$1: $2 exiled, $3 can be played until end of turn.
+^(.+?): (.+?) kommt unter die Kontrolle von (.+?)\.$	$1: $2 comes under $3's control.
+^(.+?): (.+?) geht mit einer Vorratsmarke ins Exil\.$	$1: $2 is exiled with a stash counter.
+^(.+?): (.+?) wird an (.+?) angelegt\.$	$1: $2 is attached to $3.
+^(.+?): (.+?) würfelt eine (.+?)\.$	$1: $2 rolls a $3.
+^(.+?): (.+?) erhält eine -1/-1-Marke\.$	$1: $2 gets a -1/-1 counter.
 ^(.+?): (.+?) erhält die Marken \((.+?)/(.+?)\)\.$	$1: $2 gets the counters ($3/$4).
 ^(.+?): (.+?) erhält die Marken \((.+?)/(.+?), (.+?)\)\.$	$1: $2 gets the counters ($3/$4, $5).
 ^(.+?): (.+?) andere erhalten je (.+?) \+1/\+1-Marke\.$	$1: $2 others get $3 +1/+1 counter each.

@@ -640,6 +640,394 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 500: Auslöser in Kampf, Versorgungs- und Endsegment
+with M.OT_LOCK:
+    def tisch500(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus500(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk500(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus500(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig500(g, j)
+
+    def fertig500(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr500(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt500 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg500 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg500 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t500(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch500(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr500(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n500 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort500 = lambda s, h, x: weg500(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld500(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t500(name_, xv_=xv_)
+        A = [kr500(g, 0, *q_) for q_ in gegner_]
+        B = [kr500(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass500 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross500 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge500(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk500(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD500 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt500 = lambda g, x: M.ot_bot_pt(g, x)
+    boden500 = lambda g, k, n_, wie_: [kr500(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im500 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff500(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch500k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo500k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf500k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A500k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E500k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    def quelle500(name_, typ_, pt_, text_, zone_="bf"):
+        """Tisch mit einer Karte des Computers, deren Auslöser geprüft wird -> (g, s, h, Karte)"""
+        g, s, h, kc_ = tisch500k([], ())
+        p500 = mk_(g, 1, name_, typ_, "{3}", text_, zone_, pt_)
+        p500["etb"] = -5
+        M.ot_ev_flush(g)
+        g.pop("evq", None)
+        return g, s, h, p500
+
+    def melde500(g, art500, **d500):
+        """Ereignis melden und die Auslöser abarbeiten"""
+        M.ot_ev(g, art500, **d500)
+        if art500 == "phase" and d500["o"] == 1 and d500["ph"] in ("end", "combat"):  # eigene Phasen laufen über den älteren Weg
+            M.ot_phase_triggers(g, 1, M.OT_ENDSTEP if d500["ph"] == "end" else M.OT_BEGCOMBAT)
+        M.ot_ev_flush(g)
+        fertig500(g, 1)
+    hand500 = lambda s: len(s["z"]["hand"])
+    tok500 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if n_ in g["cards"][x]["n"] or n_ in g["cards"][x]["t"])
+
+    def tot500(g, *ys_):
+        """Karten gleichzeitig in den Friedhof legen und die Auslöser abarbeiten"""
+        for y_ in ys_:
+            M.ot_move(g, y_["o"], y_, "bf", "gy")
+        M.ot_ev_flush(g)
+        fertig500(g, 1)
+
+    def endseg500(g):
+        melde500(g, "phase", ph="end", o=g["active"])
+
+    def zieht500(g, *ys_, an=0):
+        """Angriff melden"""
+        for y_ in ys_:
+            y_["tap"], y_["atkd"] = True, g["tn"]
+        ang500 = {"atk": [{"id": y_["id"], "n": y_["n"], "p": M.ot_bot_pt(g, y_)[0], "cmd": False} for y_ in ys_], "to": an}
+        ang500["total"] = sum(x["p"] for x in ang500["atk"])
+        if ys_[0]["o"] == 1:
+            M.ot_attack_triggers(g, 1, ang500)
+        melde500(g, "atk", o=ys_[0]["o"], to=an, pw=None, ids=[y_["id"] for y_ in ys_], p_=ang500)
+
+    def trifft500(g, y_, n_=None, an=0, tgt=None):
+        """Kampfschaden melden"""
+        if y_["o"] == 1 and not tgt:
+            M.ot_damage_triggers(g, 1, an, [{"id": y_["id"], "p": n_ or M.ot_bot_pt(g, y_)[0]}])
+        melde500(g, "dmg", o=y_["o"], c=dict(y_), pt=M.ot_bot_pt(g, y_), n=n_ or M.ot_bot_pt(g, y_)[0], to=an, tgt=tgt, combat=True)
+
+    g, s, h, q500 = quelle500("Choco, Seeker of Paradise", "Legendary Creature — Bird", "3/5", "Whenever one or more Birds you control attack, look at that many cards from the top of your library. You may put one of them into your hand. Then put any number of land cards from among them onto the battlefield tapped and the rest into your graveyard.")
+    v500 = kr500(g, 1, "Vogel500", "1/1", t="Creature — Bird")
+    kr500(g, 1, "Fund500", "6/6", zone="lib")
+    mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+    zieht500(g, q500, v500)
+    ck(any(g["cards"][x]["n"] == "Fund500" for x in s["z"]["hand"]) and tok500(g, 1, "Forest") == 1, "500 Choco: Karte auf die Hand, Land ins Spiel", lg500(g))
+    g, s, h, q500 = quelle500("All Will Be One", "Enchantment", "", "Whenever you put one or more counters on a permanent or player, this enchantment deals that much damage to target opponent, creature an opponent controls, or planeswalker an opponent controls.")
+    b500 = kr500(g, 1, "Bär500", "2/2")
+    M.ot_ev(g, "ctr", o=1, c=b500, d=3, by=1)
+    M.ot_ev_flush(g)
+    ck(h["life"] == 27, "500 All Will Be One: Marken werden Schaden", (h["life"], lg500(g)))
+    g, s, h, q500 = quelle500("Bladewing, Deathless Tyrant", "Legendary Creature — Dragon Skeleton", "6/6", "Flying, haste\nWhenever Bladewing deals combat damage to a player or planeswalker, for each creature card in your graveyard, create a 2/2 black Zombie Knight creature token with menace.")
+    for i_ in range(3):
+        kr500(g, 1, f"Tot{i_}", "1/1", zone="gy")
+    trifft500(g, q500)
+    ck(tok500(g, 1, "Zombie Knight") == 3, "500 Bladewing: ein Ritter je Kreatur im Friedhof", lg500(g))
+    g, s, h, q500 = quelle500("Elder Brain", "Creature — Horror", "6/6", "Menace\nWhenever this creature attacks a player, exile all cards from that player's hand, then they draw that many cards. You may play lands and cast spells from among the exiled cards for as long as they remain exiled. If you cast a spell this way, you may spend mana as though it were mana of any color to cast it.")
+    x500 = [kr500(g, 0, f"Hand{i_}", "2/2", zone="hand") for i_ in range(3)]
+    zieht500(g, q500)
+    ck(all(x["id"] in h["z"]["ex"] and x["imp"]["o"] == 1 for x in x500) and len(h["z"]["hand"]) == 3, "500 Elder Brain: Hand ins Exil, drei neue Karten", lg500(g))
+    g, s, h, q500 = quelle500("Curse of Hospitality", "Enchantment — Aura Curse", "", "Enchant player\nCreatures attacking enchanted player have trample.\nWhenever a creature deals combat damage to enchanted player, that player exiles the top card of their library. Until end of turn, that creature's controller may play that card and they may spend mana as though it were mana of any color to cast that spell.")
+    q500["attp"] = 0
+    b500 = kr500(g, 1, "Bär500", "2/2")
+    n500 = len(h["z"]["lib"])
+    trifft500(g, b500)
+    ck(len(h["z"]["lib"]) == n500 - 1 and (g["cards"][h["z"]["ex"][-1]].get("imp") or {}).get("o") == 1 if h["z"]["ex"] else False, "500 Curse of Hospitality: der Angreifer darf die Karte spielen", lg500(g))
+    g, s, h, q500 = quelle500("Kambal, Profiteering Mayor", "Legendary Creature — Human Advisor", "2/4", "Whenever one or more tokens your opponents control enter, for each of them, create a tapped token that's a copy of it. This ability triggers only once each turn.")
+    M.ot_make_token(g, 0, "Elf Warrior", "Token Creature — Elf Warrior", "1/1", "G", n=3)
+    M.ot_ev_flush(g)
+    ck(tok500(g, 1, "Elf Warrior") == 3, "500 Kambal: kopiert alle drei Spielsteine einmal", (tok500(g, 1, "Elf Warrior"), lg500(g)))
+    g, s, h, q500 = quelle500("Phyrexian Obliterator", "Creature — Phyrexian Horror", "5/5", "Trample\nWhenever a source deals damage to this creature, that source's controller sacrifices that many permanents of their choice.")
+    x500 = kr500(g, 0, "Angreifer500", "2/2")
+    trifft500(g, x500, 2, an=1, tgt=q500)
+    ck(any(p["to"] == 0 and p["state"] == "open" for p in g["prompts"]) or len(h["z"]["bf"]) == 0, "500 Phyrexian Obliterator: der Gegner muss opfern", (g["prompts"], lg500(g)))
+    g, s, h, q500 = quelle500("Amalia Benavides Aguirre", "Legendary Creature — Vampire Scout", "20/20", "Ward—Pay 3 life.\nWhenever you gain life, Amalia Benavides Aguirre explores. Then destroy all other creatures if its power is exactly 20.")
+    mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+    b500, x500 = kr500(g, 1, "Eigen500", "2/2"), kr500(g, 0, "Fremd500", "2/2")
+    M.ot_tfe(g, 1, q500, "You gain 1 life.")
+    M.ot_ev_flush(g)
+    fertig500(g, 1)
+    ck(b500["id"] in s["z"]["gy"] and fort500(s, h, x500) and q500["id"] in s["z"]["bf"], "500 Amalia: erkundet und räumt bei Stärke 20 ab", lg500(g))
+    g, s, h, q500 = quelle500("Raiyuu, Storm's Edge", "Legendary Creature — Human Samurai", "3/3", "First strike\nWhenever a Samurai or Warrior you control attacks alone, untap it. If it's the first combat phase of the turn, there is an additional combat phase after this phase.")
+    g["phase"] = "combat"
+    zieht500(g, q500)
+    ck(not q500["tap"] and "zusätzliche Kampfphase" in lg500(g), "500 Raiyuu: enttappt und kämpft noch einmal", lg500(g))
+    g, s, h, q500 = quelle500("Strixhaven Stadium", "Artifact", "", "Whenever a creature you control deals combat damage to an opponent, put a point counter on this artifact. Then if it has ten or more point counters on it, remove them all and that player loses the game.")
+    b500 = kr500(g, 1, "Bär500", "2/2")
+    trifft500(g, b500)
+    a500 = (q500.get("nc") or {}).get("point")
+    q500["nc"]["point"] = 9
+    trifft500(g, b500)
+    ck(a500 == 1 and "Mensch verliert die Partie" in lg500(g), "500 Strixhaven Stadium: zehnte Marke gewinnt", (a500, h["life"], g["status"], lg500(g)))
+    g, s, h, q500 = quelle500("Unlucky Cabbage Merchant", "Creature — Human Citizen", "2/2", "Whenever you sacrifice a Food, you may search your library for a basic land card and put it onto the battlefield tapped. If you search your library this way, put this creature on the bottom of its owner's library, then shuffle.")
+    mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+    e500 = mk_(g, 1, "Food", "Token Artifact — Food", "", "", "bf", "")
+    M.ot_sac(g, 1, e500, "Test")
+    M.ot_ev_flush(g)
+    ck(tok500(g, 1, "Forest") == 1 and q500["id"] in s["z"]["lib"], "500 Cabbage Merchant: Land suchen, Händler unter die Bibliothek", lg500(g))
+    g, s, h, q500 = quelle500("Angelic Skirmisher", "Creature — Angel", "4/4", "Flying\nAt the beginning of each combat, choose first strike, vigilance, or lifelink. Creatures you control gain that ability until end of turn.")
+    s["life"] = 12
+    b500 = kr500(g, 1, "Bär500", "2/2")
+    melde500(g, "phase", ph="combat", o=1)
+    ck(M.ot_bot_has(g, b500, "Lifelink"), "500 Angelic Skirmisher: bei wenig Leben Lebensverknüpfung", lg500(g))
+    g, s, h, q500 = quelle500("Botanical Brawler", "Creature — Elemental Warrior", "0/0", "Trample\nWhenever one or more +1/+1 counters are put on another permanent you control, if it's the first time +1/+1 counters have been put on that permanent this turn, put a +1/+1 counter on this creature.")
+    q500["cnt"] = 2
+    b500 = kr500(g, 1, "Bär500", "2/2")
+    for _ in range(2):
+        M.ot_ev(g, "ctr", o=1, c=b500, d=1, by=1)
+        M.ot_ev_flush(g)
+    ck(q500["cnt"] == 3, "500 Botanical Brawler: nur die ersten Marken je Karte", q500["cnt"])
+    g, s, h, q500 = quelle500("Elvish Mariner", "Creature — Elf Pilot", "2/2", "Whenever you scry, tap up to X target nonland permanents, where X is the number of cards looked at while scrying this way.")
+    x500 = [kr500(g, 0, f"Wache{i_}", "3/3") for i_ in range(3)]
+    melde500(g, "scry", o=1, n=2)
+    ck(sum(x["tap"] for x in x500) == 2, "500 Elvish Mariner: tappt so viele, wie angesehen wurden", lg500(g))
+    g, s, h, q500 = quelle500("Elrond, Master of Healing", "Legendary Creature — Elf Noble", "3/3", "Whenever you scry, put a +1/+1 counter on each of up to X target creatures, where X is the number of cards looked at while scrying this way.")
+    b500 = kr500(g, 1, "Bär500", "2/2")
+    melde500(g, "scry", o=1, n=2)
+    ck((q500["cnt"], b500["cnt"]) == (1, 1), "500 Elrond: Marken beim Hellsehen", lg500(g))
+    g, s, h, q500 = quelle500("High Perfect Morcant", "Legendary Creature — Elf Noble", "4/4", "Whenever High Perfect Morcant or another Elf you control enters, each opponent blights 1.")
+    x500 = kr500(g, 0, "Einzel500", "3/3")
+    e500 = kr500(g, 1, "Elf500", "1/1", t="Creature — Elf")
+    M.ot_ev(g, "move", o=1, src="hand", dst="bf", c=dict(e500), pt=(1, 1), att=[])
+    M.ot_ev_flush(g)
+    ck(x500["cnt"] == -1, "500 High Perfect Morcant: Gegner verdirbt eine Kreatur", (x500["cnt"], lg500(g)))
+    g, s, h, q500 = quelle500("Kratos, God of War", "Legendary Creature — God Warrior", "4/4", "Double strike\nAll creatures have haste.\nAt the beginning of each player's end step, Kratos deals damage to that player equal to the number of creatures that player controls that didn't attack this turn.")
+    for i_ in range(3):
+        kr500(g, 0, f"Faul{i_}", "1/1")
+    g["active"] = 0
+    melde500(g, "phase", ph="end", o=0)
+    ck(h["life"] == 27, "500 Kratos: Schaden je untätiger Kreatur", (h["life"], lg500(g)))
+    g, s, h, q500 = quelle500("Old Rutstein", "Legendary Creature — Human Peasant", "1/4", "When Old Rutstein enters and at the beginning of your upkeep, mill a card. If a land card is milled this way, create a Treasure token. If a creature card is milled this way, create a 1/1 green Insect creature token. If a noncreature, nonland card is milled this way, create a Blood token.")
+    mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+    melde500(g, "phase", ph="upkeep", o=1)
+    melde500(g, "phase", ph="upkeep", o=1)
+    ck(tok500(g, 1, "Treasure") == 1 and tok500(g, 1, "Insect") == 1, "500 Old Rutstein: Schatz für Land, Insekt für Kreatur", lg500(g))
+    g, s, h, q500 = quelle500("Radagast the Brown", "Legendary Creature — Avatar Wizard", "2/5", "Whenever Radagast or another nontoken creature you control enters, look at the top X cards of your library, where X is that creature's mana value. You may reveal a creature card that doesn't share a creature type with a creature you control from among those cards and put it into your hand. Put the rest on the bottom of your library in a random order.")
+    kr500(g, 1, "Adler500", "4/4", t="Creature — Eagle", zone="lib")
+    e500 = kr500(g, 1, "Bote500", "1/1")
+    M.ot_ev(g, "move", o=1, src="hand", dst="bf", c=dict(e500), pt=(1, 1), att=[])
+    M.ot_ev_flush(g)
+    ck([g["cards"][x]["n"] for x in s["z"]["hand"]] == ["Adler500"], "500 Radagast: neue Kreaturenart auf die Hand", lg500(g))
+    g, s, h, q500 = quelle500("Umbris, Fear Manifest", "Legendary Creature — Nightmare Horror", "1/1", "Whenever Umbris or another Nightmare or Horror you control enters, target opponent exiles cards from the top of their library until they exile a land card.")
+    h["z"]["lib"][:] = []
+    mk_(g, 0, "Swamp", "Basic Land — Swamp", "", "", "lib")
+    for i_ in range(2):
+        kr500(g, 0, f"Oben{i_}", "1/1", zone="lib")
+    M.ot_ev(g, "move", o=1, src="hand", dst="bf", c=dict(q500), pt=(1, 1), att=[])
+    M.ot_ev_flush(g)
+    ck(len(h["z"]["ex"]) == 3, "500 Umbris: Exil bis zum ersten Land", (len(h["z"]["ex"]), lg500(g)))
+    g, s, h, q500 = quelle500("Doran, Besieged by Time", "Legendary Creature — Treefolk Druid", "0/5", "Whenever a creature you control attacks or blocks, it gets +X/+X until end of turn, where X is the difference between its power and toughness.")
+    zieht500(g, q500)
+    ck(M.ot_bot_pt(g, q500)[:2] == (5, 10), "500 Doran: Unterschied als Bonus", (M.ot_bot_pt(g, q500), lg500(g)))
+    g, s, h, q500 = quelle500("Gornog, the Red Reaper", "Legendary Creature — Minotaur Warrior", "2/3", "Haste\nCowards can't block Warriors.\nWhenever one or more Warriors you control attack a player, target creature that player controls becomes a Coward.")
+    x500 = kr500(g, 0, "Held500", "3/3")
+    zieht500(g, q500)
+    ck("Coward" in x500["t"], "500 Gornog: Ziel wird zum Feigling", (x500["t"], lg500(g)))
+    g, s, h, q500 = quelle500("Omnath, Locus of All", "Legendary Creature — Phyrexian Elemental", "4/4", "At the beginning of your first main phase, look at the top card of your library. You may reveal that card if it has three or more colored mana symbols in its mana cost. If you do, add three mana in any combination of its colors and put it into your hand. If you don't reveal it, put it into your hand.")
+    kr500(g, 1, "Bunt500", "4/4", "{G}{G}{W}", zone="lib")
+    melde500(g, "phase", ph="main1", o=1)
+    ck(hand500(s) == 1 and "drei Mana" in lg500(g), "500 Omnath: Karte und drei Mana", lg500(g))
+    g, s, h, q500 = quelle500("Marina Vendrell's Grimoire", "Artifact", "", "Whenever you lose life, discard that many cards. Then if you have no cards in hand, you lose the game.")
+    for i_ in range(4):
+        kr500(g, 1, f"H{i_}", "1/1", zone="hand")
+    M.ot_tfe(g, 1, q500, "You lose 2 life.")
+    M.ot_ev_flush(g)
+    ck(hand500(s) == 2 and g["status"] == "play", "500 Marina Vendrell's Grimoire: wirft ab statt zu verlieren", (hand500(s), lg500(g)))
+    g, s, h, q500 = quelle500("Party Thrasher", "Creature — Lizard Wizard", "1/4", "At the beginning of your first main phase, you may discard a card. If you do, exile the top two cards of your library, then choose one of them. You may play that card this turn.")
+    mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "hand")
+    melde500(g, "phase", ph="main1", o=1)
+    ck(len(s["z"]["ex"]) == 2 and sum(1 for x in s["z"]["ex"] if g["cards"][x].get("imp")) == 1, "500 Party Thrasher: zwei ins Exil, eine spielbar", lg500(g))
+    g, s, h, q500 = quelle500("Tergrid, God of Fright", "Legendary Creature — God", "4/5", "Menace\nWhenever an opponent sacrifices a nontoken permanent or discards a permanent card, you may put that card from a graveyard onto the battlefield under your control.")
+    x500 = kr500(g, 0, "Beute500", "5/5")
+    M.ot_sac(g, 0, x500, "Test")
+    M.ot_ev_flush(g)
+    ck(x500["id"] in s["z"]["bf"], "500 Tergrid: geopferte Kreatur wechselt die Seite", lg500(g))
+    g, s, h, q500 = quelle500("Tinybones, Bauble Burglar", "Legendary Creature — Skeleton Rogue", "1/2", "Whenever an opponent discards a card, exile it from their graveyard with a stash counter on it.")
+    x500 = kr500(g, 0, "Tand500", "2/2", zone="gy")
+    melde500(g, "disc", o=0, c=dict(x500), cyc=False, nr=1)
+    ck(x500["id"] in h["z"]["ex"] and x500["imp"]["o"] == 1, "500 Tinybones: abgeworfene Karte wird gehortet", lg500(g))
+    g, s, h, q500 = quelle500("Balor", "Creature — Demon", "5/5", "Flying\nWhenever this creature attacks or dies, choose one or more. Each mode must target a different player.\n• Target opponent draws three cards, then discards three cards at random.\n• Target opponent sacrifices a nontoken artifact of their choice.\n• This creature deals damage to target opponent equal to the number of cards in their hand.")
+    for i_ in range(5):
+        kr500(g, 0, f"H{i_}", "1/1", zone="hand")
+    zieht500(g, q500)
+    ck(h["life"] == 25, "500 Balor: Schaden nach Handkarten", (h["life"], lg500(g)))
+    g, s, h, q500 = quelle500("Sab-Sunen, Luxa Embodied", "Legendary Creature — God", "6/6", "Reach, trample, indestructible\nAt the beginning of your first main phase, put a +1/+1 counter on Sab-Sunen. Then if it has an odd number of counters on it, draw two cards.")
+    melde500(g, "phase", ph="main1", o=1)
+    a500 = hand500(s)
+    melde500(g, "phase", ph="main1", o=1)
+    ck((a500, hand500(s), q500["cnt"]) == (2, 2, 2), "500 Sab-Sunen: zieht bei ungerader Zahl", (a500, hand500(s), q500["cnt"]))
+    g, s, h, q500 = quelle500("Captain Howler, Sea Scourge", "Legendary Creature — Shark Pirate", "5/4", "Whenever you discard one or more cards, target creature gets +2/+0 until end of turn for each card discarded this way. Whenever that creature deals combat damage to a player this turn, you draw a card.")
+    x500 = kr500(g, 1, "Weg500", "1/1", zone="gy")
+    melde500(g, "disc", o=1, c=dict(x500), cyc=False, nr=1)
+    ck(M.ot_bot_pt(g, q500)[0] == 7, "500 Captain Howler: +2/+0 je Karte", (M.ot_bot_pt(g, q500), lg500(g)))
+    g, s, h, q500 = quelle500("Battle Angels of Tyr", "Creature — Angel Knight", "4/4", "Flying, myriad\nWhenever this creature deals combat damage to a player, draw a card if that player has more cards in hand than each other player. Then you create a Treasure token if that player controls more lands than each other player. Then you gain 3 life if that player has more life than each other player.")
+    kr500(g, 0, "H1", "1/1", zone="hand")
+    h["life"] = 40
+    trifft500(g, q500)
+    ck(hand500(s) == 1 and s["life"] == 33 and tok500(g, 1, "Treasure") == 0, "500 Battle Angels of Tyr: drei Vergleiche", (hand500(s), s["life"], lg500(g)))
+    g, s, h, q500 = quelle500("Agent of Treachery", "Creature — Human Rogue", "2/3", "At the beginning of your end step, if you control three or more permanents you don't own, draw three cards.")
+    endseg500(g)
+    a500 = hand500(s)
+    for i_ in range(3):
+        kr500(g, 1, f"Diebesgut{i_}", "1/1")["own"] = 0
+    endseg500(g)
+    ck((a500, hand500(s)) == (0, 3), "500 Agent of Treachery: ab drei fremden Karten", (a500, hand500(s)))
+    g, s, h, q500 = quelle500("Ezio Auditore da Firenze", "Legendary Creature — Human Assassin", "3/2", "Menace\nWhenever Ezio deals combat damage to a player, you may pay {W}{U}{B}{R}{G} if that player has 10 or less life. When you do, that player loses the game.")
+    h["life"] = 9
+    trifft500(g, q500)
+    ck("Mensch verliert die Partie" in lg500(g), "500 Ezio: Attentat bei höchstens 10 Leben", lg500(g))
+    g, s, h, q500 = quelle500("Ayara's Oathsworn", "Creature — Human Knight", "2/2", "Menace\nWhenever this creature deals combat damage to a player, if it has fewer than four +1/+1 counters on it, put a +1/+1 counter on it. Then if it has exactly four +1/+1 counters on it, search your library for a card, put it into your hand, then shuffle.")
+    q500["cnt"] = 3
+    trifft500(g, q500)
+    ck(q500["cnt"] == 4 and hand500(s) == 1, "500 Ayara's Oathsworn: vierte Marke sucht eine Karte", (q500["cnt"], lg500(g)))
+    g, s, h, q500 = quelle500("Aclazotz, Deepest Betrayal", "Legendary Creature — Bat God", "4/4", "Flying, lifelink\nWhenever Aclazotz attacks, each opponent discards a card. For each opponent who can't, you draw a card.")
+    zieht500(g, q500)
+    ck(hand500(s) == 1, "500 Aclazotz: leere Hand bringt eine Karte", lg500(g))
+    g, s, h, q500 = quelle500("Doors of Durin", "Legendary Artifact", "", "Whenever you attack, scry 2, then you may reveal the top card of your library. If a creature card is revealed this way, put it onto the battlefield tapped and attacking. Until your next turn, it gains trample if you control a Dwarf and hexproof if you control an Elf.")
+    b500 = kr500(g, 1, "Zwerg500", "2/2", t="Creature — Dwarf")
+    n500 = len(s["z"]["bf"])
+    zieht500(g, b500)
+    ck(len(s["z"]["bf"]) == n500 + 1, "500 Doors of Durin: Kreatur stürmt aus dem Tor", lg500(g))
+    g, s, h, q500 = quelle500("Ephara, God of the Polis", "Legendary Enchantment Creature — God", "6/5", "Indestructible\nAt the beginning of each upkeep, if you had another creature enter the battlefield under your control last turn, draw a card.")
+    e500 = kr500(g, 1, "Neu500", "1/1")
+    melde500(g, "move", o=1, src="hand", dst="bf", c=dict(e500), pt=(1, 1), att=[])
+    g["tn"] += 1
+    melde500(g, "phase", ph="upkeep", o=0)
+    a500 = hand500(s)
+    g["tn"] += 1
+    melde500(g, "phase", ph="upkeep", o=0)
+    ck((a500, hand500(s)) == (1, 1), "500 Ephara: nur nach einem Zug mit neuer Kreatur", (a500, hand500(s), lg500(g)))
+    g, s, h, q500 = quelle500("Luminarch Ascension", "Enchantment", "", "At the beginning of each opponent's end step, if you didn't lose life this turn, you may put a quest counter on this enchantment.")
+    g["active"] = 0
+    melde500(g, "phase", ph="end", o=0)
+    ck("1 Quest-Marke" in lg500(g), "500 Luminarch Ascension: Questmarke ohne Lebensverlust", (q500.get("nc"), lg500(g)))
+    g, s, h, q500 = quelle500("Cloudstone Curio", "Artifact", "", "Whenever a nonartifact permanent you control enters, you may return another permanent you control that shares a permanent type with it to its owner's hand.")
+    b500 = kr500(g, 1, "Bote500", "1/1", "{1}", text="When this creature enters, draw two cards.")
+    e500 = kr500(g, 1, "Neu500", "1/1")
+    melde500(g, "move", o=1, src="hand", dst="bf", c=dict(e500), pt=(1, 1), att=[])
+    ck(b500["id"] in s["z"]["hand"], "500 Cloudstone Curio: Karte mit gutem Auslöser zurück auf die Hand", lg500(g))
+    g, s, h, q500 = quelle500("Halvar, God of Battle", "Legendary Creature — God", "4/4", "Creatures you control that are enchanted or equipped have double strike.\nAt the beginning of each combat, you may attach target Aura or Equipment attached to a creature you control to target creature you control.")
+    b500, x500 = kr500(g, 1, "Träger500", "1/1"), kr500(g, 1, "Flieger500", "6/6", text="Flying")
+    e500 = mk_(g, 1, "Schwert500", "Artifact — Equipment", "{2}", "Equipped creature gets +2/+2.\nEquip {2}", "bf", "")
+    e500["att"] = b500["id"]
+    melde500(g, "phase", ph="combat", o=1)
+    ck(e500["att"] == x500["id"], "500 Halvar: Ausrüstung wandert zur besten Kreatur", lg500(g))
+    g, s, h, q500 = quelle500("Y'shtola Rhul", "Legendary Creature — Cat Druid", "3/5", "At the beginning of your end step, exile target creature you control, then return it to the battlefield under its owner's control. Then if it's the first end step of the turn, there is an additional end step after this step.")
+    b500 = kr500(g, 1, "Bote500", "1/1", text="When this creature enters, draw a card.")
+    endseg500(g)
+    ck(lg500(g).count("kehrt ins Spiel zurück") == 2, "500 Y'shtola Rhul: blinkt zweimal im ersten Endsegment", (hand500(s), lg500(g)))
+
+
 # ---- Version 499: Wirkungen beim Sterben und Verlassen
 with M.OT_LOCK:
     def tisch499(name_, typ_="Sorcery", kost_="{1}"):
