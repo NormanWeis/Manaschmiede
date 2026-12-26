@@ -27,7 +27,7 @@ ME = "7465737465720000aaaa"  # gültige Kennung (hex)
 
 def act(op, **a):
     r = P("/api/ot_act", code=CODE, client=ME, op=op, args=json.dumps(a))
-    if r.get("error") and not r.get("wait") and "Partie läuft gerade nicht" not in r["error"] and "verbietet das" not in r["error"] and ": In diesem Kampf d" not in r["error"]:  # nach Spielende: keine Rückfrage mehr offen
+    if r.get("error") and not r.get("wait") and "Partie läuft gerade nicht" not in r["error"] and "verbietet das" not in r["error"] and ": In diesem Kampf d" not in r["error"] and "muss geblockt werden, wenn du kannst" not in r["error"]:  # nach Spielende: keine Rückfrage mehr offen
         note("fehler" if str(r["error"]).startswith(("Fehler:", "Interner Fehler")) else "tester", f"Eigene Aktion {op} abgelehnt: {r['error']}", a)
     return r
 
@@ -1461,6 +1461,23 @@ def answer_prompts(v):
         elif p.get("to") == me and p["kind"] == "attack":
             bl_ = my_blocks(v, p)
             r_ = act("answer", pid=p["id"], blocks=bl_); n += 1
+            for _ in range(6):  # Version 479: Blockpflicht (Regel 509.1c) erfüllen
+                name_ = re.match(r"(.+?) muss geblockt werden, wenn du kannst", str(r_.get("error") or ""))
+                ziel_ = next((x["id"] for x in p["atk"] if name_ and x["n"] == name_.group(1) and x["id"] not in bl_), None)
+                if ziel_ is None:
+                    break
+                eig_ = [c["id"] for c in v["seats"][me]["bf"] if (is_creature(c) or c["fd"]) and not c["tap"]]
+                eig_.sort(key=lambda c: any(c in str(w).split(",") for w in bl_.values()))
+                for c_ in eig_ + [f"{x},{y}" for x in eig_ for y in eig_ if x != y]:
+                    neu_ = {k: w for k, w in bl_.items() if not set(str(w).split(",")) & set(c_.split(","))}
+                    neu_[ziel_] = c_
+                    r2_ = P("/api/ot_act", code=CODE, client=ME, op="answer", args=json.dumps({"pid": p["id"], "blocks": neu_}))
+                    if not r2_.get("error") or "muss geblockt werden" in r2_["error"] and not r2_["error"].startswith(name_.group(1) + " muss"):
+                        bl_, r_ = neu_, r2_
+                        break
+                else:
+                    note("fehler", f"Blockpflicht nicht erfüllbar: {r_['error']}", {"blocks": bl_})
+                    break
             if "nur mit einer Kreatur blocken" in str(r_.get("error")):  # Mirri (Version 389)
                 r_ = act("answer", pid=p["id"], blocks=dict(list(bl_.items())[:1]))
             if r_.get("error"):  # Version 403: abgelehnter Block (bleibt als Hinweis im Bericht), dann ohne Blocker

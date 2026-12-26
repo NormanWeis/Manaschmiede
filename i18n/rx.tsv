@@ -1,3 +1,13 @@
+^Blockzwang \(Regel 509\.1c\): (.+?) muss blocken: (.+?)\.$	Forced block (rule 509.1c): $1 must block: $2.
+^(.+?) muss geblockt werden, wenn du kannst \(Regel 509\.1c\)\. Wähle bitte einen Blocker\.$	$1 must be blocked if able (rule 509.1c). Please choose a blocker.
+^(.+?): Alle Kreaturen, die (.+?) in diesem Zug blocken können, müssen es tun \(Regel 509\.1c\)\.$	$1: All creatures able to block $2 this turn do so (rule 509.1c).
+^(.+?): (.+?) muss in diesem Zug geblockt werden, wenn möglich \(Regel 509\.1c\)\.$	$1: $2 must be blocked this turn if able (rule 509.1c).
+^(.+?): (.+?) muss in diesem Zug blocken, wenn möglich \(Regel 509\.1c\)\.$	$1: $2 blocks this turn if able (rule 509.1c).
+^(.+?): (.+?) muss in diesem Zug (.+?) blocken, wenn möglich \(Regel 509\.1c\)\.$	$1: $2 blocks $3 this turn if able (rule 509.1c).
+^(.+?): (.+?) Kreaturen erhalten \+3/\+3 bis Zugende; der Gegner muss blocken, wenn möglich \(Regel 509\.1c\)\.$	$1: $2 creatures get +3/+3 until end of turn; the opponent must block if able (rule 509.1c).
+^(.+?): Die anderen Kreaturen von (.+?) können in diesem Zug nicht blocken\.$	$1: Other creatures of $2 can't block this turn.
+^Blockzwang: Alle deine Kreaturen, die diesen Angreifer blocken können, müssen es tun\. Der Tisch teilt sie automatisch ein\.$	Forced block: all your creatures able to block this attacker must do so. The table assigns them automatically.
+^Blockzwang: Dieser Angreifer muss geblockt werden, wenn du kannst\.$	Forced block: this attacker must be blocked if able.
 ^(.+?): (.+?) behält (.+?) und opfert (.+?) Karten\.$	$1: $2 keeps $3 and sacrifices $4 cards.
 ^(.+?): Das Enttappsegment von (.+?) entfällt im Zusatzzug\.$	$1: $2 skips the untap step of the extra turn.
 ^(.+?): (.+?) zeigt (.+?) und bringt die Karte ins Spiel\.$	$1: $2 reveals $3 and puts it onto the battlefield.

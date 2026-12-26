@@ -640,6 +640,198 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 479: Blockzwang
+with M.OT_LOCK:
+    def tisch479(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus479(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk479(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus479(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig479(g, j)
+
+    def fertig479(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr479(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt479 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg479 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg479 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t479(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch479(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr479(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n479 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort479 = lambda s, h, x: weg479(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld479(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t479(name_, xv_=xv_)
+        A = [kr479(g, 0, *q_) for q_ in gegner_]
+        B = [kr479(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass479 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross479 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge479(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk479(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD479 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt479 = lambda g, x: M.ot_bot_pt(g, x)
+    boden479 = lambda g, k, n_, wie_: [kr479(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im479 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff479(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    LURE_ = "All creatures able to block this creature do so."
+    MUSS_ = "This creature must be blocked if able."
+
+    g, s, h, y, A, B = feld479("Bloodscent", gegner_=(("Riese", "3/3"), ("Drache", "2/2"), ("Wurm", "1/4")))
+    e = kr479(g, 1, "Lockelf", "1/1", "{G}", text=LURE_)
+    x = kr479(g, 1, "Held", "5/5")
+    p = angriff479(g, 1, 0, [e, x])
+    pa, zw, me, fe_ = M.ot_blockzwang(g, 0, p, {}, {})
+    ck(not fe_ and set(pa) == {e["id"]} and len(zw) == 1 and len(me[e["id"]]) == 1, "Lure: alle drei blocken den Köder", (pa, zw, me, fe_))
+    pa, zw, me, fe_ = M.ot_blockzwang(g, 0, p, {x["id"]: A[0]["id"]}, {})
+    ck(set(pa) == {e["id"]} and len(me[e["id"]]) == 1, "Lure: Blocker werden umgeteilt", (pa, zw, me))
+    ck("Blockzwang" in lg479(g), "Lure im Protokoll", lg479(g))
+    A[0]["tap"] = True
+    pa, zw, me, fe_ = M.ot_blockzwang(g, 0, p, {}, {})
+    ck(not me and A[0]["id"] not in (list(pa.values()) + list(zw.values())), "Lure: getappte blocken nicht", (pa, zw, me))
+    ck(M.ot_frage_sicht(g, p, 0)["lock"] == [e["id"]], "Anzeige kennt den Köder")
+
+    g, s, h, y, A, B = feld479("Bloodscent", gegner_=(("Riese", "3/3"),))
+    e = kr479(g, 1, "Drängler", "4/4", text=MUSS_)
+    p = angriff479(g, 1, 0, [e])
+    pa, zw, me, fe_ = M.ot_blockzwang(g, 0, p, {}, {})
+    ck("muss geblockt werden" in fe_ and M.ot_frage_sicht(g, p, 0)["muss"] == [e["id"]], "Mensch muss blocken", fe_)
+    ck(M.ot_blockzwang(g, 0, p, {e["id"]: A[0]["id"]}, {})[3] == "", "mit Blocker erlaubt")
+    e.setdefault("eot", {"p": 0, "t": 0, "kw": []})["kw"] = ["Flying"]
+    ck(M.ot_blockzwang(g, 0, p, {}, {})[3] == "", "unerreichbarer Angreifer: kein Zwang")
+    h["bot"], e["eot"]["kw"] = True, []
+    pa = M.ot_blockzwang(g, 0, p, {}, {})[0]
+    ck(pa == {e["id"]: A[0]["id"]}, "Computer blockt pflichtgemäß", pa)
+    e["eot"]["kw"] = ["Menace"]
+    ck(not M.ot_blockzwang(g, 0, p, {}, {})[0], "Menace: ein Blocker reicht nicht")
+    h["bot"] = False
+
+    # Ausrüstung und Aura
+    g, s, h, y, A, B = feld479("Bloodscent", eigene_=(("Maus", "1/1", "{G}"), ("Held", "5/5"), ("Ritter", "4/4")))
+    m = kr479(g, 1, "Lockmaske", "", "{3}", "Artifact — Equipment", text="All creatures able to block equipped creature do so.\nEquip {3}")
+    m["att"] = B[0]["id"]
+    ck(M.ot_lock_regel(g, B[0]) == ("creatures", False) and M.ot_lock_regel(g, B[1]) == ("", False), "Ausrüstung: nur der Träger")
+    ck(M.ot_lock_plan(g, 1, 0) is B[0] and len(M.ot_bot_safe_attackers(g, 1, 0)) == 3, "Computer greift mit allen an", M.ot_bot_safe_attackers(g, 1, 0))
+    x = kr479(g, 1, "Lockruf", "", "{1}{G}{G}", "Enchantment — Aura", text="Enchant creature\nAll creatures able to block enchanted creature do so.", zone="hand")
+    ck(M.ot_bot_aura_target(g, 1, x, "Enchant creature\nAll creatures able to block enchanted creature do so.") == B[0]["id"], "Lure auf den schwächsten")
+
+    # ganzer Kampf: der Mensch hat drei Kreaturen, der Köder stirbt, der Held kommt durch
+    g, s, h, y, A, B = feld479("Bloodscent", gegner_=(("Riese", "3/3"), ("Drache", "2/2"), ("Wurm", "1/4")))
+    e, x = kr479(g, 1, "Lockelf", "1/1", "{G}", text=LURE_), kr479(g, 1, "Held", "5/5")
+    code_ = next(k for k, v in M.OT.items() if v is g)
+    p = angriff479(g, 1, 0, [e, x])
+    M.ot_act(code_, h.get("client") or HUMAN, "answer", {"pid": p["id"], "act": "take", "blocks": {}, "blocked": []}, 1, None)
+    ck(h["life"] == 25 and not im479(s, e) and im479(s, x), "Kampf mit Köder", (h["life"], lg479(g)))
+
+    # Zauber
+    H_ = (("Maus", "1/1", "{G}"), ("Held", "5/5"), ("Ritter", "4/4"))
+    for n_ in ("Alluring Scent", "Bloodscent", "Taunting Challenge", "Roar of Challenge", "You Look Upon the Tarrasque", "Revenge of the Hunted", "Declare Dominance"):
+        g, s, h, y, A, B = feld479(n_, eigene_=H_)
+        ck(lohnt479(g, y), n_ + " lohnt")
+        wirk479(g, y)
+        ck(M.ot_lock_regel(g, B[0])[0] == "creatures" and (B[0].get("mussan") or {}).get("tn") == g["tn"], n_, lg479(g))
+    ck(pt479(g, B[0]) == (4, 4), "Declare Dominance +3/+3", pt479(g, B[0]))
+    for n_, w_ in (("Enlarge", (12, 12)), ("Compelled Duel", (8, 8)), ("Emergent Growth", (10, 10)), ("Deadly Allure", (5, 5)), ("King Harald's Revenge", (8, 8))):
+        g, s, h, y, A, B = feld479(n_, eigene_=H_)
+        ck(lohnt479(g, y), n_ + " lohnt")
+        wirk479(g, y)
+        ck(pt479(g, B[1]) == w_ and M.ot_lock_regel(g, B[1])[1], n_, (pt479(g, B[1]), lg479(g)))
+    for n_ in ("Joraga Invocation", "Predatory Rampage"):
+        g, s, h, y, A, B = feld479(n_, eigene_=H_)
+        ck(lohnt479(g, y), n_ + " lohnt")
+        wirk479(g, y)
+        ck(pt479(g, B[2]) == (7, 7) and (M.ot_lock_regel(g, B[2])[1] or M.ot_lock_pflicht(g, A[0]) == ""), n_, lg479(g))
+    for n_ in ("Hunt Down", "Culling Mark", "Mark for Death", "Provoke"):
+        g, s, h, y, A, B = feld479(n_, gegner_=(("Riese", "3/3", "{4}{G}"), ("Drache", "4/4", "{4}{G}")), eigene_=(("Held", "7/7"),))
+        ck(lohnt479(g, y), n_ + " lohnt")
+        wirk479(g, y)
+        z_ = next((x for x in A if x.get("blockt")), None)
+        p = angriff479(g, 1, 0, B)
+        ck(bool(z_) and M.ot_blockzwang(g, 0, p, {}, {})[0] == {B[0]["id"]: z_["id"]}, n_, lg479(g))
+
+    # Sätze aus Auslösern und Fähigkeiten
+    def satz479(g, c, text, **ctx):
+        g["active"], g["phase"] = 1, "main1"
+        M.ot_tfe(g, 1, c, text, **ctx)
+        M.ot_ev_flush(g)
+    g, s, h, y, A, B = feld479("Bloodscent", gegner_=(("Riese", "3/3", "{4}{G}"),), eigene_=(("Held", "7/7"),))
+    satz479(g, B[0], "Target creature blocks this creature this turn if able.")
+    ck((A[0].get("blockt") or {}).get("a") == B[0]["id"], "Tangle Angler", lg479(g))
+    g, s, h, y, A, B = feld479("Bloodscent", gegner_=(("Riese", "9/9", "{4}{G}"),), eigene_=(("Held", "7/7"),))
+    satz479(g, B[0], "Target creature blocks this creature this turn if able.")
+    ck(not A[0].get("blockt"), "kein Zwang gegen einen Stärkeren", lg479(g))
+    satz479(g, B[0], "This creature must be blocked this turn if able.")
+    ck(M.ot_lock_regel(g, B[0])[1], "Loathsome Catoblepas", lg479(g))
+    satz479(g, B[0], "All creatures able to block this creature this turn do so.")
+    ck(M.ot_lock_regel(g, B[0])[0] == "creatures", "Mortipede", lg479(g))
+    g, s, h, y, A, B = feld479("Bloodscent", gegner_=(("Riese", "3/3", "{4}{G}"),), eigene_=(("Held", "7/7"),))
+    g["active"], g["phase"] = 1, "combat"
+    M.ot_tfe(g, 1, B[0], "Ausl eseber.", player=0, defp=0)
+    M.ot_ev_flush(g)
+    ck("Riese" in str(g["prompts"]) + lg479(g), "Crashing Boars fragt den Verteidiger", (g["prompts"], lg479(g)))
+    M.OT_TF["eseberja"](g, 1, B[0], {}, A[0]["id"])
+    ck((A[0].get("blockt") or {}).get("a") == B[0]["id"], "Crashing Boars", lg479(g))
+    g, s, h, y, A, B = feld479("Bloodscent", gegner_=(("Riese", "3/3"),))
+    e, x = kr479(g, 1, "Drängler", "4/4", text=MUSS_), kr479(g, 1, "Schieber", "4/4", text=MUSS_)
+    p = angriff479(g, 1, 0, [e, x])
+    ck([M.ot_blockzwang(g, 0, p, {q["id"]: A[0]["id"]}, {})[3] for q in (e, x)] == ["", ""], "zwei Pflichten, ein Blocker: freie Wahl")
+
+
 # ---- Version 478: Aufteilen, Tauschen und große Wirkungen
 with M.OT_LOCK:
     def tisch478(name_, typ_="Sorcery", kost_="{1}"):
