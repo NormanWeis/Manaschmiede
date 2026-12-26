@@ -1,3 +1,26 @@
+^(.+?): (.+?) würfelt (.+?) und (.+?)\.$	$1: $2 rolls $3 and $4.
+^(.+?): (.+?) geht mit einer Treffermarke ins Exil\.$	$1: $2 is exiled with a hit counter on it.
+^(.+?): (.+?) geht zurück in die Bibliothek\.$	$1: $2 is shuffled into the library.
+^(.+?): (.+?) geht zurück in die Kommandozone\.$	$1: $2 returns to the command zone.
+^(.+?): (.+?) verliert eine Kapitelmarke, (.+?) wächst um (.+?)\.$	$1: $2 loses a lore counter, $3 grows by $4.
+^(.+?): (.+?) verlieren je eine Kapitelmarke, (.+?) wächst um (.+?)\.$	$1: $2 each lose a lore counter, $3 grows by $4.
+^(.+?): (.+?) gehen ins Exil\.$	$1: $2 are exiled.
+^(.+?): (.+?) übernimmt die Kontrolle, (.+?) erhält eine \+1/\+1-Marke und Eile\.$	$1: $2 gains control, $3 gets a +1/+1 counter and haste.
+^(.+?): (.+?) kehrt auf die Hand zurück\.$	$1: $2 returns to its owner's hand.
+^(.+?): (.+?) zieht zwei Karten, zahlt (.+?) Leben und legt (.+?) zurück\.$	$1: $2 draws two cards, pays $3 life and puts $4 back.
+^(.+?): (.+?) zieht zwei Karten, zahlt (.+?) Leben\.$	$1: $2 draws two cards and pays $3 life.
+^(.+?): (.+?) zieht zwei Karten und legt (.+?) zurück\.$	$1: $2 draws two cards and puts $3 back.
+^(.+?): (.+?) legt (.+?) Handkarten unter die Bibliothek und zieht ebenso viele\.$	$1: $2 puts $3 cards from hand on the bottom of the library and draws that many.
+^(.+?): (.+?) legt (.+?) Handkarte unter die Bibliothek und zieht ebenso viele\.$	$1: $2 puts $3 card from hand on the bottom of the library and draws that many.
+^(.+?): (.+?) zahlt \{2\} und kopiert (.+?)\.$	$1: $2 pays {2} and copies $3.
+^(.+?): (.+?) erzeugt eine Spielstein-Kopie von (.+?)\.$	$1: $2 creates a token copy of $3.
+^(.+?): (.+?) schickt eine Karte von (.+?) ins Exil und darf sie spielen\.$	$1: $2 exiles a card from $3 and may play it.
+^(.+?): (.+?) bringt (.+?) mit einer Endgültigkeitsmarke ins Spiel\.$	$1: $2 puts $3 onto the battlefield with a finality counter on it.
+^(.+?): (.+?) schickt (.+?) Karten verdeckt ins Exil, sechs bleiben in der Bibliothek\.$	$1: $2 exiles $3 cards face down, six remain in the library.
+^(.+?): (.+?) werden getappt\.$	$1: $2 become tapped.
+^(.+?): (.+?) wird verdeckt\.$	$1: $2 is turned face down.
+^(.+?): (.+?) Ladungsmarken, jetzt (.+?)\.$	$1: $2 charge counters, now $3.
+^(.+?): (.+?) zahlt \{E\}\.$	$1: $2 pays {E}.
 ^(.+?): (.+?) schickt (.+?) Handkarten ins Exil und zieht ebenso viele; (.+?) darf sie spielen\.$	$1: $2 exiles $3 cards from hand and draws that many; $4 may play them.
 ^(.+?): (.+?) schickt (.+?) Handkarte ins Exil und zieht ebenso viele; (.+?) darf sie spielen\.$	$1: $2 exiles $3 card from hand and draws that many; $4 may play it.
 ^(.+?): (.+?) geht ins Exil, (.+?) darf die Karte bis Zugende spielen\.$	$1: $2 is exiled, $3 may play the card until end of turn.

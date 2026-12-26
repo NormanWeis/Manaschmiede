@@ -101,11 +101,13 @@ def kw(c, word):
         return False  # Darksteel Mutation (Version 433)
     if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwg") or []) + (c.get("kwc") or []) + (c.get("paarkw") or [])):
         return True  # dauerhaft verliehene Schlüsselwörter und Schlüsselwortmarken (Storm of Souls, Version 262)
-    if not c.get("fd") and re.search(r"(^|\n|, )" + word + r"\b", T(c).get("text", ""), re.I):
-        return True
+    if not c.get("fd") and re.search(r"(^|\n|, )" + word + r"\b", re.sub(r"(?m)^(?:At|When|Whenever) .*$", "", T(c).get("text", "") or ""), re.I):
+        return True  # Auslöserzeilen zählen nicht: Akroma, Vision of Ixidor zählt Schlüsselwörter nur auf (Version 501)
     for m in re.finditer(r"(?m)^(\d+)\+ \| (.+)$", T(c).get("text", "") or ""):  # Station (Version 392): Schlüsselwörter ab N Charge-Marken
         if max(0, c.get("cnt") or 0) + ((c.get("nc") or {}).get("charge") or 0) >= int(m.group(1)) and re.search(r"\b" + word + r"\b", m.group(2), re.I):
             return True
+    if "Legendary" in c.get("t", "") and any(re.search(r"As long as equipped creature is legendary, it has [^.]*[^a-z]" + word + r"[^a-z]", T(a).get("text", "") or "", re.I) for a in attached(c)):
+        return True  # Hero's Heirloom (Version 501)
     return any(re.search(r"\b" + word + r"\b", m.group(1), re.I) for a in attached(c)
                for m in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature (?:gets [+-]\d+/[+-]\d+ and )?has ([^\n.]+)", T(a).get("text", "")))
 
@@ -788,6 +790,13 @@ def check_bot(before, after):
         if mlu:  # Version 493
             STATE.setdefault("imp", set()).add(mlu.group(1))
             STATE.setdefault("luft", set()).add(mlu.group(1))
+        mpt = re.match(r".+: .+ ins Exil, (.+) ist bis Zugende spielbar[.]$", text) if on_turn == nm else re.match(r".+?: (.+) geht ins Exil, " + re.escape(nm) + r" darf die Karte bis Zugende spielen[.]$", text)
+        mpt = mpt or re.match(r".+?: (.+) geht ins Exil, " + re.escape(nm) + r" darf die Karte bis Zugende spielen[.]$", text)
+        if mpt:  # Version 501: Party Thrasher, Curse of Hospitality
+            STATE.setdefault("imp", set()).add(mpt.group(1))
+        mel = re.match(r".+: .+ schickt ([0-9]+|eine) (?:Handkarten? ins Exil und zieht ebenso viele; " + re.escape(nm) + r" darf sie spielen|Karte von .+ ins Exil und darf sie spielen)", text)
+        if mel:  # Version 501: Elder Brain, Gonti (Mana jeder Farbe)
+            STATE["imp_any"] = STATE.get("imp_any", 0) + (int(mel.group(1)) if mel.group(1).isdigit() else 1)
         mla = re.match(r".+: " + re.escape(nm) + r" darf (.+) aus dem Exil (?:spielen|wirken)(?: \(|\.|, bis )", text)
         if mla:  # Laelia und andere Auslöser (Version 348): Karte aus dem Exil spielbar
             STATE.setdefault("imp", set()).add(mla.group(1))
