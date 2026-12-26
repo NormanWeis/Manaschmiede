@@ -1054,6 +1054,7 @@ def check_bot(before, after):
         red_src = dict(bb)  # auch Senker, die erst im selben Prüfschritt ins Spiel kamen (Foundry Inspector vor dem Artefakt)
         for x_ in after["seats"][B]["bf"]:
             if x_["id"] not in red_src and any((l[2].startswith(f"{x_['n']} von {nm} wird aufgelöst")
+                                                or ("phasen wieder ein" in l[2] or "phast wieder ein" in l[2]) and x_["n"] in l[2]  # Version 450
                                                 or (": " in l[2] and x_["n"] in l[2].split(": ", 1)[1])) and l[0] < ver for l in new_log):  # auch aus Friedhof/Bibliothek geholt (Boneyard Parley, Version 200)
                 red_src[x_["id"]] = x_
         for l in new_log:  # im selben Schritt verwandelt (Ral, Monsoon Mage, Version 408): der Rabatt der Vorderseite galt noch

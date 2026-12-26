@@ -640,6 +640,69 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 450: Rettungszauber
+with M.OT_LOCK:
+    def dau450(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    def rett450(name_, kost_, text_, land_, fremd_, ziel_=True, held_="Creature — Dragon"):
+        """Der Mensch wirkt einen Zauber auf den Drachen des Computers -> Zustand nach Antwort und Auflösung."""
+        code, g, s, h, cs = dau450()
+        s["z"]["cz"][:] = []
+        g["active"], s["bot_land"] = 0, g["tn"]
+        for i_ in range(4):
+            mk_(g, 1, land_, "Basic Land — " + land_, "", "", "bf")["etb"] = -5
+        d_ = mk_(g, 1, "Drache", held_, "{5}", "Flying", "bf", "6/6")
+        d_["etb"] = -5
+        if not ziel_:
+            mk_(g, 1, "Riese", "Creature — Giant", "{6}", "", "bf", "7/7")["etb"] = -5
+        y = mk_(g, 1, name_, "Instant", kost_, text_, "hand")
+        f_ = mk_(g, 0, "Fremdzauber", "Instant", "{2}", fremd_, "hand")
+        r_ = M.ot_act(code, h["client"], "play", {"id": f_["id"], "pay": [], "ziele": [d_["id"]] if ziel_ else []}, h.get("uid"), None)
+        for _ in range(12):
+            if y["id"] in s["z"]["hand"] or not g["stack"]:
+                break
+            M.ot_resolve(g, g["stack"][-1])
+            for z_ in range(4):
+                if (g["cards"][y["id"]].get("botspell") or {}) and not y["id"] in g["stack"]:
+                    r2_ = M.ot_bot_next(g, 1)
+                    if r2_:
+                        M.ot_act(code, s["client"], r2_[0], r2_[1], s.get("uid"), None)
+        return code, g, s, h, d_, y, f_, r_
+    BL_ = "Exile target creature you control, then return it to the battlefield under its owner's control.\nRebound"
+    code, g, s, h, d_, y, f_, r_ = rett450("Ephemerate", "{W}", BL_, "Plains", "Destroy target creature.")
+    ck(any("antwortet auf Fremdzauber mit Ephemerate" in l_[2] for l_ in g["log"]), "Ephemerate rettet als Antwort")
+    ck(d_["id"] in s["z"]["bf"] and any("Fremdzauber von Mensch hat kein zulässiges Ziel mehr" in l_[2] for l_ in g["log"]), "Ephemerate: neues Objekt, der fremde Zauber verliert sein Ziel")
+    WI_ = 'Until end of turn, target creature gains "When this creature dies, return it to the battlefield tapped under its owner\'s control with a +1/+1 counter on it."'
+    code, g, s, h, d_, y, f_, r_ = rett450("Undying Malice", "{B}", WI_, "Swamp", "Destroy target creature.")
+    ck(any("antwortet auf Fremdzauber mit Undying Malice" in l_[2] for l_ in g["log"]), "Undying Malice rettet als Antwort")
+    M.ot_move(g, 1, d_, "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(d_["id"] in s["z"]["bf"] and d_["tap"] and d_["cnt"] == 1, "Undying Malice: getappt mit Marke zurück", (M.ot_owner(g, d_["id"]), d_["tap"], d_["cnt"]))
+    M.ot_move(g, 1, d_, "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(d_["id"] in s["z"]["gy"], "Undying Malice: beim zweiten Sterben kein Auslöser mehr (neues Objekt)")
+    code, g, s, h, d_, y, f_, r_ = rett450("Undying Malice", "{B}", WI_, "Swamp", "Exile target creature.")
+    ck(y["id"] in s["z"]["hand"], "gegen Exil hilft Undying Malice nicht")
+    TP_ = "Until your next turn, your life total can't change and you gain protection from everything. All permanents you control phase out.\nExile Teferi's Protection."
+    code, g, s, h, d_, y, f_, r_ = rett450("Teferi's Protection", "{2}{W}", TP_, "Plains", "Destroy all creatures.", False, "Creature — Dragon")
+    ck(d_["id"] in s["z"]["ex"] and d_.get("phased") and y["id"] in s["z"]["ex"], "Teferi's Protection: alles phast aus", (M.ot_owner(g, d_["id"]), M.ot_owner(g, y["id"])))
+    vor_ = s["life"]
+    M.ot_lose(s, 5)
+    ck(s["life"] == vor_ and M.ot_schutz(g, 1), "Teferi's Protection: Leben bleibt fest")
+
+
 # ---- Version 449: Zauber mit eigener Umsetzung
 with M.OT_LOCK:
     def dau449(*karten, wer=1):

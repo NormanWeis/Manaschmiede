@@ -1,3 +1,7 @@
+^(.+?): das Ziel ist nicht mehr da, keine Wirkung \(Regel 608\.2b\)\.$	$1: the target is gone, no effect (rule 608.2b).
+^(.+?): (.+?) geht ins Exil und kehrt sofort als neues Objekt zurück \(Regel 400\.7\)\.$	$1: $2 is exiled and returns at once as a new object (rule 400.7).
+^(.+?): (.+?) kehrt aufs Spielfeld zurück, falls sie in diesem Zug stirbt\.$	$1: $2 returns to the battlefield if it dies this turn.
+^(.+?): (.+?) hat bis zum eigenen nächsten Zug Schutz vor allem und festes Leben, (.+?) bleibende Karten phasen aus \(Regel 702\.26\)\.$	$1: $2 has protection from everything and a fixed life total until their next turn, $3 permanents phase out (rule 702.26).
 ^(.+?): (.+?) bringt (.+?) getappt ins Spiel und mischt\.$	$1: $2 puts $3 onto the battlefield tapped and shuffles.
 ^(.+?): (.+?) legt (.+?) Handkarten unter die Bibliothek\.$	$1: $2 puts $3 cards from hand on the bottom of the library.
 ^(.+?): (.+?) legt (.+?) Handkarte unter die Bibliothek\.$	$1: $2 puts $3 card from hand on the bottom of the library.
