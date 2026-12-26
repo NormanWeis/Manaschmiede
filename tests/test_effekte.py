@@ -640,6 +640,253 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 460: Apex of Power, Dance with Calamity, Primal Surge und weitere Zauber
+with M.OT_LOCK:
+    def tisch460(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus460(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk460(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus460(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+
+    def kr460(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt460 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg460 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg460 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t460(name_, typ_="Sorcery", kost_="{1}"):
+        g, s, h, y = tisch460(name_, typ_, kost_)
+        s["z"]["lib"][:] = []
+        return g, s, h, y
+    namen460 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+
+    def lib460(g, n, k=1, t="Creature — Bear", m="{1}{G}", pt="2/2", praefix="Lib"):
+        return [kr460(g, k, f"{praefix}{i_}", pt, m, t, "lib") for i_ in range(n)]
+
+    g, s, h, y = t460("Apex of Power")
+    lib460(g, 15)
+    ck(lohnt460(g, y), "Apex of Power lohnt")
+    wirk460(g, y)
+    ck(len(s["z"]["ex"]) == 7 and sum((s.get("pool") or {}).values()) == 10 and all(g["cards"][x].get("imp") for x in s["z"]["ex"]), "Apex of Power: sieben Karten spielbar, zehn Mana", (len(s["z"]["ex"]), s.get("pool"), lg460(g)))
+
+    g, s, h, y = t460("Test Pilotin")
+    lib460(g, 8)
+    M.OT_TF["btliara"](g, 1, y, {}, None)
+    ck(len(s["z"]["ex"]) == 1 and g["cards"][s["z"]["ex"][0]].get("imp"), "Exilkarte eines Bausteins ist spielbar", lg460(g))
+    g, s, h, y = t460("Dance with Calamity")
+    lib460(g, 25, m="{3}{G}")
+    wirk460(g, y)
+    ck(len(s["z"]["bf"]) == 3 and not s["z"]["ex"], "Dance with Calamity: drei Karten zu je 4, alle gratis", (len(s["z"]["bf"]), len(s["z"]["ex"]), lg460(g)))
+
+    g, s, h, y = t460("Invoke Calamity", "Instant")
+    lib460(g, 20)
+    kr460(g, 1, "Divination", "", "{2}{U}", "Sorcery", "gy", "Draw two cards.")
+    kr460(g, 1, "Divination Zwei", "", "{2}{U}", "Sorcery", "gy", "Draw two cards.")
+    ck(lohnt460(g, y), "Invoke Calamity lohnt")
+    wirk460(g, y)
+    ck(len(s["z"]["hand"]) == 4 and len(s["z"]["ex"]) == 3, "Invoke Calamity: zwei Zauber aus dem Friedhof, alles ins Exil", (len(s["z"]["hand"]), namen460(g, s["z"]["ex"]), lg460(g)))
+
+    g, s, h, y = t460("Primal Surge")
+    lib460(g, 3, t="Sorcery", pt="")
+    lib460(g, 5, praefix="Oben")
+    ck(not lohnt460(g, y), "Primal Surge lohnt nur in Decks fast ohne Zauber")
+    wirk460(g, y)
+    ck(len(s["z"]["bf"]) == 5 and len(s["z"]["ex"]) == 1, "Primal Surge: bis zur ersten Hexerei", (len(s["z"]["bf"]), lg460(g)))
+
+    g, s, h, y = t460("Majestic Genesis")
+    lib460(g, 25)
+    x_ = kr460(g, 1, "Chefin", "6/6", "{5}{G}")
+    x_["cmd"] = True
+    ck(lohnt460(g, y), "Majestic Genesis lohnt")
+    wirk460(g, y)
+    ck(len(s["z"]["bf"]) == 7, "Majestic Genesis: sechs Karten", (len(s["z"]["bf"]), lg460(g)))
+
+    g, s, h, y = t460("Through the Forest Gate")
+    lib460(g, 10, t="Creature — Bear")
+    lib460(g, 16, t="Basic Land — Forest", m="", pt="", praefix="Wald")
+    wirk460(g, y)
+    ck(len(s["z"]["bf"]) == 16 and s["life"] == 38, "Through the Forest Gate", (len(s["z"]["bf"]), s["life"]))
+    g, s, h, y = t460("Expand the Sphere")
+    x_ = kr460(g, 1, "Bär", "2/2")
+    x_["cnt"] = 1
+    lib460(g, 5)
+    lib460(g, 1, t="Basic Land — Forest", m="", pt="", praefix="Wald")
+    wirk460(g, y)
+    ck(x_["cnt"] == 2 and len(s["z"]["bf"]) == 2, "Expand the Sphere: ein Land, einmal Wuchern", (x_["cnt"], lg460(g)))
+
+    g, s, h, y = t460("Conflux")
+    for f_ in "WUBRG":
+        lib460(g, 2, m="{1}{%s}" % f_, praefix="Farbe" + f_)
+    wirk460(g, y)
+    ck(len(s["z"]["hand"]) == 5 and len({n_[5] for n_ in namen460(g, s["z"]["hand"])}) == 5, "Conflux: je Farbe eine Karte", namen460(g, s["z"]["hand"]))
+
+    g, s, h, y = t460("Jarad's Orders")
+    kr460(g, 1, "Klein", "2/2", "{1}{G}", zone="lib")
+    kr460(g, 1, "Groß", "9/9", "{8}{G}", zone="lib")
+    wirk460(g, y)
+    ck(namen460(g, s["z"]["hand"]) == ["Klein"] and "Groß" in namen460(g, s["z"]["gy"]), "Jarad's Orders", lg460(g))
+
+    g, s, h, y = t460("Thirst for Meaning", "Instant")
+    lib460(g, 12)
+    v_ = kr460(g, 1, "Aura", "", "{1}{W}", "Enchantment", "hand")
+    wirk460(g, y)
+    ck(len(s["z"]["hand"]) == 3 and v_["id"] in s["z"]["gy"], "Thirst for Meaning: Verzauberung statt zwei Karten", lg460(g))
+    g, s, h, y = t460("Winternight Stories")
+    lib460(g, 12, t="Artifact", pt="")
+    wirk460(g, y)
+    ck(len(s["z"]["hand"]) == 1, "Winternight Stories: ohne Kreatur zwei Karten", (len(s["z"]["hand"]), lg460(g)))
+    g, s, h, y = t460("Winding Way")
+    lib460(g, 8, t="Artifact", pt="")
+    lib460(g, 3)
+    wirk460(g, y)
+    ck(len(s["z"]["hand"]) == 3 and len(s["z"]["gy"]) == 2, "Winding Way: drei Kreaturen", lg460(g))
+
+    g, s, h, y = t460("Creeping Renaissance")
+    for i_ in range(3):
+        kr460(g, 1, f"Tot{i_}", "2/2", zone="gy")
+    kr460(g, 1, "Stein", "", "{2}", "Artifact", "gy")
+    ck(lohnt460(g, y), "Creeping Renaissance lohnt")
+    wirk460(g, y)
+    ck(len(s["z"]["hand"]) == 3, "Creeping Renaissance: alle Kreaturen", lg460(g))
+
+    g, s, h, y = t460("Bring to Light")
+    lib460(g, 3)
+    wirk460(g, y)
+    ck(len(s["z"]["bf"]) == 1, "Bring to Light: Karte mit Manawert 2 gratis", lg460(g))
+    g, s, h, y = t460("Lunar Insight")
+    lib460(g, 12)
+    kr460(g, 1, "A", "2/2", "{1}{G}")
+    kr460(g, 1, "B", "2/2", "{2}{G}")
+    kr460(g, 1, "C", "2/2", "{2}{R}")
+    wirk460(g, y)
+    ck(len(s["z"]["hand"]) == 2, "Lunar Insight: zwei verschiedene Manawerte", lg460(g))
+    g, s, h, y = t460("Morbid Curiosity")
+    lib460(g, 12)
+    kr460(g, 1, "Stein", "", "{4}", "Artifact")
+    ck(lohnt460(g, y), "Morbid Curiosity lohnt")
+    wirk460(g, y)
+    ck(len(s["z"]["hand"]) == 4, "Morbid Curiosity: vier Karten", lg460(g))
+    g, s, h, y = t460("Paradoxical Outcome", "Instant")
+    lib460(g, 12)
+    for i_ in range(3):
+        kr460(g, 1, f"Juwel{i_}", "", "{0}", "Artifact")
+    wirk460(g, y)
+    ck(len(s["z"]["hand"]) == 6 and not s["z"]["bf"], "Paradoxical Outcome", (len(s["z"]["hand"]), lg460(g)))
+    g, s, h, y = t460("Scrap Mastery")
+    kr460(g, 1, "Koloss", "9/9", "{9}", "Artifact Creature — Golem", "gy")
+    kr460(g, 0, "Stein", "", "{4}", "Artifact")
+    wirk460(g, y)
+    ck(namen460(g, s["z"]["bf"]) == ["Koloss"] and not h["z"]["bf"], "Scrap Mastery", lg460(g))
+    g, s, h, y = t460("Mass Polymorph")
+    kr460(g, 1, "Token A", "1/1", "")
+    kr460(g, 1, "Token B", "1/1", "")
+    lib460(g, 3, m="{7}{G}", pt="8/8")
+    ck(lohnt460(g, y), "Mass Polymorph lohnt")
+    wirk460(g, y)
+    ck(len(s["z"]["bf"]) == 2 and all(n_.startswith("Lib") for n_ in namen460(g, s["z"]["bf"])), "Mass Polymorph", namen460(g, s["z"]["bf"]))
+    g, s, h, y = t460("Repay in Kind")
+    s["life"] = 5
+    ck(lohnt460(g, y), "Repay in Kind lohnt")
+    wirk460(g, y)
+    ck(h["life"] == 5 and s["life"] == 5, "Repay in Kind", (h["life"], s["life"]))
+    g, s, h, y = t460("Acidic Soil")
+    for i_ in range(4):
+        kr460(g, 0, "Wald", "", "", "Basic Land — Forest")
+    h["life"] = 4
+    ck(lohnt460(g, y), "Acidic Soil gewinnt")
+    wirk460(g, y)
+    ck(h["life"] <= 0, "Acidic Soil: vier Schaden", h["life"])
+    g, s, h, y = t460("Polliwallop", "Instant")
+    kr460(g, 1, "Frosch", "3/3")
+    a_ = kr460(g, 0, "Riese", "6/6")
+    ck(lohnt460(g, y), "Polliwallop lohnt")
+    wirk460(g, y)
+    ck(weg460(s, a_) or a_["id"] in h["z"]["gy"], "Polliwallop: doppelte Stärke", lg460(g))
+    g, s, h, y = t460("Breathe Your Last", "Instant")
+    a_ = kr460(g, 0, "Riese", "6/6", "{4}{R}{G}")
+    wirk460(g, y)
+    ck(weg460(s, a_) and s["life"] == 32, "Breathe Your Last: zwei Farben, zwei Leben", (s["life"], lg460(g)))
+    g, s, h, y = t460("Hate Mirage")
+    kr460(g, 0, "Riese", "6/6")
+    kr460(g, 0, "Ork", "5/5")
+    ck(lohnt460(g, y), "Hate Mirage lohnt")
+    wirk460(g, y)
+    ck(len(s["z"]["bf"]) == 2 and all(M.ot_bot_has(g, g["cards"][x], "Haste") for x in s["z"]["bf"]), "Hate Mirage: zwei Kopien mit Eile", lg460(g))
+    M.ot_end_step(g)
+    ck(not s["z"]["bf"], "Hate Mirage: Kopien gehen im Endsegment")
+    g, s, h, y = t460("Elminster's Simulacrum", "Instant")
+    kr460(g, 0, "Riese", "6/6")
+    wirk460(g, y)
+    M.ot_end_step(g)
+    ck(len(s["z"]["bf"]) == 1, "Elminster's Simulacrum: Kopie bleibt", lg460(g))
+    g, s, h, y = t460("Slime Against Humanity")
+    kr460(g, 1, "Slime Against Humanity", "", "{2}{G}", "Sorcery", "gy")
+    wirk460(g, y)
+    ck(len(s["z"]["bf"]) == 1 and M.ot_bot_pt(g, g["cards"][s["z"]["bf"][0]])[0] == 3, "Slime Against Humanity: 3/3", lg460(g))
+    g, s, h, y = t460("Kitsune's Technique", "Instant")
+    h["z"]["lib"][:] = []
+    lib460(g, 11, 0)
+    wirk460(g, y)
+    ck(len(h["z"]["lib"]) == 5 and len(h["z"]["gy"]) == 6, "Kitsune's Technique: die Hälfte aufgerundet")
+    g, s, h, y = t460("Command the Dreadhorde")
+    kr460(g, 0, "Drache", "7/7", "{6}{R}", zone="gy")
+    kr460(g, 1, "Riese", "6/6", "{4}{G}", zone="gy")
+    ck(lohnt460(g, y), "Command the Dreadhorde lohnt")
+    wirk460(g, y)
+    ck(len(s["z"]["bf"]) == 2 and s["life"] == 18, "Command the Dreadhorde: auch fremde Friedhöfe", (len(s["z"]["bf"]), s["life"], lg460(g)))
+    g, s, h, y = t460("Rite of Consumption")
+    kr460(g, 1, "Riese", "6/6")
+    h["life"] = 6
+    ck(lohnt460(g, y), "Rite of Consumption gewinnt")
+    wirk460(g, y)
+    ck(h["life"] <= 0 and s["life"] == 36, "Rite of Consumption", (h["life"], s["life"]))
+    g, s, h, y = t460("Cosmic Rebirth", "Instant")
+    kr460(g, 1, "Riese", "6/6", "{6}{G}", zone="gy")
+    wirk460(g, y)
+    ck(namen460(g, s["z"]["hand"]) == ["Riese"] and s["life"] == 33, "Cosmic Rebirth: teure Karte auf die Hand", lg460(g))
+    for n_, soll_, mk_n in (("Behold the Sinister Six!", 4, 0), ("Evil Reawakened", 1, 2), ("Recommission", 1, 1), ("Squirming Emergence", 1, 0), ("Dewdrop Cure", 2, 0)):
+        g, s, h, y = t460(n_)
+        for i_ in range(4):
+            kr460(g, 1, f"Tot{i_}", "2/2", "{1}{B}", zone="gy")
+        ck(lohnt460(g, y), n_ + " lohnt")
+        wirk460(g, y)
+        ck(len(s["z"]["bf"]) == soll_ and all((g["cards"][x].get("cnt") or 0) == mk_n for x in s["z"]["bf"]), n_, (len(s["z"]["bf"]), lg460(g)))
+    g, s, h, y = t460("Edge of Autumn")
+    lib460(g, 3, t="Basic Land — Forest", m="", pt="", praefix="Wald")
+    ck(lohnt460(g, y), "Edge of Autumn lohnt")
+    wirk460(g, y)
+    ck(len(s["z"]["bf"]) == 1, "Edge of Autumn: ein Land", lg460(g))
+    g, s, h, y = t460("Midnight Tilling", "Instant")
+    lib460(g, 13)
+    wirk460(g, y)
+    ck(len(s["z"]["hand"]) == 1 and len(s["z"]["gy"]) == 4, "Midnight Tilling", (len(s["z"]["gy"]), lg460(g)))
+    ck(all(M.OT_SPR_KARTE[n_][0] in M.OT_TF for n_ in M.OT_SPR_KARTE), "alle Zauber haben einen Baustein", [n_ for n_ in M.OT_SPR_KARTE if M.OT_SPR_KARTE[n_][0] not in M.OT_TF])
+
+
 # ---- Version 459: Consuming Tide, Transmute Artifact, Mnemonic Deluge und weitere Zauber
 with M.OT_LOCK:
     def tisch459(name_, typ_="Sorcery", kost_="{1}"):

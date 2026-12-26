@@ -1,3 +1,10 @@
+^(.+?): (.+?) tauscht (.+?) Kreatur gegen (.+?)\.$	$1: $2 swaps $3 creature for $4.
+^(.+?): (.+?) tauscht (.+?) Kreaturen gegen (.+?)\.$	$1: $2 swaps $3 creatures for $4.
+^(.+?): (.+?) bleibt im Exil, der Vorgang endet\.$	$1: $2 stays in exile, the process ends.
+^(.+?): alle haben jetzt (.+?) Leben\.$	$1: everyone is now at $2 life.
+^(.+?): (.+?) deckt (.+?) auf und nimmt (.+?)\.$	$1: $2 reveals $3 and takes $4.
+^(.+?): (.+?) exiliert (.+?), Manawert zusammen (.+?)\.$	$1: $2 exiles $3, total mana value $4.
+^(.+?): der Schlamm bekommt (.+?) \+1/\+1-Marken\.$	$1: the Ooze gets $2 +1/+1 counters.
 ^(.+?): (.+?) verrät\.$	$1: $2 snitches.
 ^(.+?): (.+?) schweigt\.$	$1: $2 stays silent.
 ^(.+?): (.+?) erhält (.+?) bis zum nächsten Zug von (.+?)\.$	$1: $2 gains $3 until $4's next turn.
