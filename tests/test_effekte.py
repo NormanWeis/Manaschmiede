@@ -640,6 +640,259 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 497: Effekte beim Betreten einzelner Karten
+with M.OT_LOCK:
+    def tisch497(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus497(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk497(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus497(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig497(g, j)
+
+    def fertig497(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr497(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt497 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg497 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg497 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t497(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch497(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr497(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n497 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort497 = lambda s, h, x: weg497(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld497(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t497(name_, xv_=xv_)
+        A = [kr497(g, 0, *q_) for q_ in gegner_]
+        B = [kr497(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass497 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross497 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge497(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk497(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD497 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt497 = lambda g, x: M.ot_bot_pt(g, x)
+    boden497 = lambda g, k, n_, wie_: [kr497(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im497 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff497(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch497k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo497k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf497k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A497k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E497k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    # Jeder Baustein läuft auf einem vollen und auf einem leeren Tisch durch
+    def voll497(name_="Quelle", typ_="Creature — Bear", text_="", gr_="3/3"):
+        g, s, h, k_ = tisch497k([("Bär", "Creature — Bear", "{1}{G}", "", "2/2"), ("Ork", "Creature — Orc", "{2}{R}", "", "4/2"), ("Ring", "Artifact", "{1}", "{T}: Add {C}{C}.", "")],
+                                [("Riese", "Creature — Giant", "{4}{G}", "", "5/5"), ("Wald", "Basic Land — Forest", "", "", ""), ("Blitz", "Instant", "{R}", "Lightning deals 3 damage to any target.", "")])
+        for q_, k2_ in ((s, 1), (h, 0)):
+            for n_, t_, m_, p2_ in (("Zombie", "Creature — Zombie", "{1}{B}", "2/2"), ("Drache", "Legendary Creature — Dragon", "{4}{R}{R}", "6/6"), ("Segen", "Enchantment", "{2}{W}", ""), ("Wüste", "Land — Desert", "", ""), ("Uhr", "Artifact", "{2}", "")):
+                mk_(g, k2_, n_, t_, m_, "", "gy", p2_)
+            for n_, t_, m_, p2_ in (("Kobold", "Creature — Goblin", "{R}", "1/1"), ("Kobold2", "Creature — Goblin Warrior", "{1}{R}", "2/2"), ("Berg", "Basic Land — Mountain", "", ""), ("Insel", "Basic Land — Island", "", ""), ("Maschine", "Artifact", "{4}", ""), ("Lehre", "Sorcery", "{2}{U}", "")):
+                mk_(g, k2_, n_, t_, m_, "", "lib", p2_)
+        mk_(g, 0, "Troll", "Creature — Troll", "{4}{G}{G}", "", "bf", "7/7")
+        mk_(g, 0, "Elf", "Creature — Elf", "{G}", "", "bf", "1/1")
+        mk_(g, 0, "Kelch", "Artifact", "{3}", "", "bf")
+        for n_ in ("Handkarte", "Handkarte2"):
+            mk_(g, 0, n_, "Sorcery", "{3}{B}", "", "hand")
+        qu497_ = mk_(g, 1, name_, typ_, "{3}{U}", text_, "bf", gr_)
+        return g, s, h, qu497_
+    alle497 = sorted(k_ for k_ in M.OT_TF if k_.startswith("et") and "ot_tf_et" in M.OT_TF[k_].__name__)
+    ck(len(alle497) >= 48, "Bausteine vorhanden", len(alle497))
+    for k_ in alle497:
+        arg_ = " goblin" if k_ == "etoben" else ""
+        for leer_ in (False, True):
+            g, s, h, qu497_ = voll497()
+            if leer_:
+                for q_ in (s, h):
+                    for z_ in ("hand", "gy", "lib"):
+                        q_["z"][z_][:] = []
+                h["z"]["bf"][:] = []
+                s["z"]["bf"][:] = [qu497_["id"]]
+            try:
+                M.ot_tfe(g, 1, qu497_, f"Ausl {k_}{arg_}.")
+                fehl_ = ""
+            except Exception as e_:
+                fehl_ = repr(e_)
+            ck(not fehl_, f"Baustein {k_} läuft ({'leer' if leer_ else 'voll'})", fehl_)
+            ids_ = [x_ for q_ in g["seats"] for z_ in q_["z"].values() for x_ in z_]
+            ck(len(ids_) == len(set(ids_)) and all(x_ in g["cards"] for x_ in ids_), f"Zonen stimmen nach {k_}")
+    lauf497 = lambda g, c, k: (M.ot_tfe(g, 1, c, f"Ausl {k}."), M.ot_ev_flush(g))
+    na497 = lambda g, k, z: [g["cards"][x_]["n"] for x_ in g["seats"][k]["z"][z]]
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etoben goblin")
+    ck(na497(g, 1, "lib")[-1] in ("Kobold", "Kobold2"), "Harbinger: Goblin liegt oben", na497(g, 1, "lib")[-3:])
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etatraxa")
+    ck(sorted(set(na497(g, 1, "hand")) & {"Maschine", "Lehre", "Berg", "Insel"}).__len__() == 3 and len(s["z"]["hand"]) == 7, "Atraxa: je Kartentyp eine Karte", na497(g, 1, "hand"))
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etdrake")
+    ck("Troll" in na497(g, 1, "bf") and qu497_["id"] in h["z"]["bf"], "Gilded Drake: Tausch gegen den Troll", (na497(g, 1, "bf"), lg497(g)))
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etsturmdrake")
+    ck("Troll" not in na497(g, 1, "bf") and s.get("energy", 0) == 4, "Volatile Stormdrake: vier Energie reichen nicht für den Troll", (s.get("energy"), lg497(g)))
+    g, s, h, qu497_ = voll497()
+    n_ = len(s["z"]["bf"])
+    lauf497(g, qu497_, "etalle")
+    ck(s["z"]["bf"] == [qu497_["id"]], "Worldgorger Dragon: alles andere im Exil")
+    M.ot_move(g, 1, qu497_, "bf", "gy"); M.ot_ev_flush(g)
+    ck(len(s["z"]["bf"]) == n_ - 1, "Worldgorger Dragon geht: alles kehrt zurück", (len(s["z"]["bf"]), n_))
+    ck(M.ot_et_halten(g, 1, {"n": "Leveler"}) and not M.ot_et_halten(g, 1, {"n": "Bär"}), "Leveler wird nicht einfach so gespielt")
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etsphinx")
+    ck(h["life"] == 10 and s["life"] == 30, "Magister Sphinx: Gegner auf 10", (h["life"], s["life"]))
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etdenker")
+    fr_ = [pr497_ for pr497_ in g["prompts"] if pr497_["kind"] == "choice" and pr497_["to"] == 0]
+    ck(len(fr_) == 1, "Intellect Devourer: der Mensch wählt die Handkarte", lg497(g))
+    M.ot_ev_wahl(g, fr_[0], 0)
+    ck(len(h["z"]["hand"]) == 1 and len(h["z"]["ex"]) == 1, "Intellect Devourer: Karte im Exil", na497(g, 0, "ex"))
+    M.ot_move(g, 1, qu497_, "bf", "gy"); M.ot_ev_flush(g)
+    ck(len(h["z"]["hand"]) == 2, "Intellect Devourer geht: Karte zurück auf die Hand", na497(g, 0, "hand"))
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etfeige")
+    tr_ = next(g["cards"][x_] for x_ in h["z"]["bf"] if g["cards"][x_]["n"] == "Troll")
+    ck(M.ot_bot_pt(g, tr_) == (1, 1), "Curious Colossus: Troll ist 1/1", M.ot_bot_pt(g, tr_))
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etdrachen")
+    ck(sum(1 for x_ in s["z"]["bf"] if "Dragon" in g["cards"][x_]["t"]) == 2, "Astral Dragon: zwei Drachen", na497(g, 1, "bf"))
+    dr_ = next(g["cards"][x_] for x_ in s["z"]["bf"] if "Dragon" in g["cards"][x_]["t"])
+    ck(M.ot_bot_pt(g, dr_) == (3, 3) and M.ot_bot_has(g, dr_, "Flying"), "Astral Dragon: 3/3 fliegend", M.ot_bot_pt(g, dr_))
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etdritte")
+    ck(na497(g, 0, "lib")[-3] == "Troll", "Riptide Gearhulk: Troll an dritter Stelle", na497(g, 0, "lib")[-4:])
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etkatze")
+    ck(len([1 for x_ in h["z"]["ex"] if (g["cards"][x_].get("imp") or {}).get("o") == 1]) == 2, "Black Cat: zwei Karten spielbar im Exil")
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etgyruda")
+    ck("Maschine" not in na497(g, 1, "lib") and len(s["z"]["gy"]) >= 9 - 1, "Gyruda: vier Karten gemahlt", na497(g, 1, "gy"))
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etgeschenk")
+    ck("Drache" in na497(g, 1, "bf") and "Bär" not in na497(g, 1, "bf") and "Troll" not in na497(g, 0, "bf") and "Zombie" in na497(g, 0, "bf"), "Bringer of the Last Gift: Tote zurück", (na497(g, 1, "bf"), na497(g, 0, "bf")))
+    g, s, h, qu497_ = voll497()
+    spz497_ = mk_(g, 1, "Schub", "Sorcery", "{1}{U}", "Draw two cards.", "gy")
+    spz497_["fbk"] = g["tn"]
+    ck("Flashback {1}{U}" in M.ot_fb_text(g, 1, spz497_, "Draw two cards."), "Snapcaster Mage: Flashback für die Manakosten")
+    g["tn"] += 1
+    ck("Flashback" not in M.ot_fb_text(g, 1, spz497_, "Draw two cards."), "Snapcaster Mage: nur in diesem Zug")
+    g, s, h, qu497_ = voll497()
+    for i_ in range(3):
+        mk_(g, 1, "Food", "Token Artifact — Food", "", "", "bf")["tok"] = True
+    lauf497(g, qu497_, "etabdel")
+    ck(mass497(g, 1, "Soldier") == 3 and mass497(g, 1, "Food") == 0, "Abdel Adrian: drei Soldaten für drei Essen", na497(g, 1, "bf"))
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "etwurzel")
+    fr_ = [pr497_ for pr497_ in g["prompts"] if pr497_["kind"] == "choice" and pr497_["to"] == 0]
+    ck(len(fr_) == 1, "Rootweaver Druid: der Mensch entscheidet", lg497(g))
+    M.ot_ev_wahl(g, fr_[0], 0)
+    ck(sum(1 for x_ in h["z"]["bf"] if "Basic" in g["cards"][x_]["t"]) == 1 and any(n_ in ("Berg", "Insel") for n_ in na497(g, 1, "bf")), "Rootweaver Druid: ein Land für jeden", (na497(g, 0, "bf"), na497(g, 1, "bf")))
+    g, s, h, qu497_ = voll497()
+    lauf497(g, qu497_, "eteowyn")
+    ck((s.get("bot_todo") or {}).get("act") == "exile", "Éowyn: Troll soll ins Exil", s.get("bot_todo"))
+
+    # Zeitgrenze: Aufzählungen von Schlüsselwörtern dürfen kein Suchmuster festhalten
+    import time as zeitm497
+    zeit497 = zeitm497.time()
+    for zl497 in ("Flying, vigilance, deathtouch, lifelink", "Menace, lifelink, indestructible", "Creature and enchantment spells you control can't be countered.",
+                  "Instant, sorcery, and Dragon spells you control can't be countered.", "Green spells you control can't be countered.", "Spells you control can't be countered."):
+        erg497 = [m_.group(1) for a_, rx_ in M.OT_DAUER_RX for m_ in [rx_.match(zl497)] if m_]
+        soll497 = {"Cr": ["Creature and enchantment"], "In": ["Instant, sorcery, and Dragon"], "Gr": ["Green"], "Sp": [None]}.get(zl497[:2], [])
+        ck(erg497 == soll497, f"497 Dauerwirkung: {zl497[:44]}", str(erg497))
+    ck(zeitm497.time() - zeit497 < 1, "497 Dauerwirkung: Schlüsselwortzeilen kosten keine Rechenzeit", str(round(zeitm497.time() - zeit497, 2)))
+
+
 # ---- Version 496: Ward, verliehene Auslöser, Boni unter Bedingungen, kein Lebensgewinn
 with M.OT_LOCK:
     def tisch496(name_, typ_="Sorcery", kost_="{1}"):

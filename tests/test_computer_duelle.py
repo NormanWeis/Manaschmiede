@@ -95,6 +95,8 @@ def kw(c, word):
         return False  # Turn to Frog (Version 164)
     if word == "Flying" and (c.get("eot") or {}).get("noflug"):
         return False  # Fear of Falling (Version 463)
+    if c.get("aurab"):  # Curious Colossus (Version 497): hat alle Fähigkeiten verloren
+        return any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwc") or []))
     if any(re.search(r"loses all (?:other )?abilities", T(a_).get("text", ""), re.I) for a_ in attached(c)) and word not in ("Indestructible",):
         return False  # Darksteel Mutation (Version 433)
     if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwg") or []) + (c.get("kwc") or []) + (c.get("paarkw") or [])):
@@ -335,6 +337,8 @@ def pt(c):
     s = (T(c).get("pt") or "").split(" // ")[0]
     if (c.get("anim") or {}).get("pt"):
         s = c["anim"]["pt"]  # belebtes Artefakt (Cyberdrive Awakener, Version 253)
+    if c.get("aurab") == "feige" and c.get("aurpt"):
+        s = c["aurpt"]  # Curious Colossus (Version 497)
     if not s:
         mn = re.search(r"\b(\d+)/(\d+)\b", c["n"])  # Token wie „Zombie 2/2“
         s = mn.group(0) if mn else ""
@@ -386,6 +390,8 @@ def mana_of(c):
     if c["id"] in STATE.get("evc", set()) and is_land(c):  # Everything-Marke (Omo): jede Landart, also jede Farbe (Regel 305.6)
         out.append((1, "WUBRG"))
     out += [(n_, "WUBRG") for n_ in STATE.get("amana", {}).get(c["id"], [])]  # Mana durch eine Aura (Settlement, Harold and Bob)
+    if c["n"] == "Mutavault" and c.get("tok"):
+        return [(1, "C")]  # Mutable Explorer (Version 497)
     if c["n"] == "Replicated Ring" and c.get("tok"):
         return [(1, "WUBRG")]  # Spielstein von Replicating Ring
     if re.search(r"(?m)^{T}, Tap an untapped creature you control: Add one mana of any color", T(c).get("text", "") or ""):
@@ -663,6 +669,7 @@ def check_bot(before, after):
                 continue
             if text.startswith((cn + ":", cn.split(" // ")[0] + " ist vorbereitet:", cn.split(" // ")[0] + ": ")) or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text \
                     or f" mit {cn}:" in text or f"Massenentfernung durch {cn}." in text or f"Massenentfernung durch {cn} (" in text or text == f"{cn} von {nm} wurde neutralisiert (Friedhof)." \
+                    or f" {cn} wird neutralisiert (Regel 702.21a)." in text \
                     or text.startswith((f"{nm}: {cn} neutralisiert ", f"{nm}: {cn} schickt ")) \
                     or cn == "Goblin Dark-Dwellers" and text.endswith(" ohne Manakosten.") or cn == "Oversimplify" and re.match(r".+ räumt ab \(", text):
                 pend.remove(item)
@@ -953,7 +960,7 @@ def check_bot(before, after):
         alt_less, alt_help = 0, ""
         if ((mc and not mc.group(1)) or m) and not ("Land" in front(info, "type") and "Creature" not in front(info, "type")):
             ftext = front(info, "text")
-            fb_all_ = akw == "Flashback" and STATE.get("fb_all") == on_turn == nm and re.search(r"Instant|Sorcery", front(info, "type"))
+            fb_all_ = akw == "Flashback" and (STATE.get("fb_all") == on_turn == nm or any(f": {name} hat bis Zugende Flashback für die Manakosten." in l_[2] for l_ in after["log"])) and re.search(r"Instant|Sorcery", front(info, "type"))
             if fb_all_ and not re.search(r"(?m)^Flashback\b", ftext):
                 ftext = ftext + "\nFlashback " + (info.get("mana", "") or "").split(" // ")[0]
             if akw == "Escape" and (STATE.get("escape") or {}).get(name) == on_turn and not re.search(r"(?m)^Escape\b", ftext):  # Desdemona
