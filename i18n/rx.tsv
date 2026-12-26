@@ -1,3 +1,17 @@
+^(.+?): (.+?) ist ein fliegender Geist 1/1 mit (.+?) Marken\.$	$1: $2 is a 1/1 flying Spirit with $3 counters.
+^(.+?): (.+?) legt (.+?) getappt ins Spiel und mischt\.$	$1: $2 puts $3 onto the battlefield tapped and shuffles.
+^(.+?): (.+?) bekommt eine Fluchsicher- und eine Unzerstörbar-Marke\.$	$1: $2 gets a hexproof counter and an indestructible counter.
+^(.+?): (.+?) mahlt (.+?)\.$	$1: $2 mills $3.
+^(.+?): gewürfelt (.+?) und (.+?) \(W4\): (.+?) Bestien, (.+?) Länder\.$	$1: rolled $2 and $3 (d4): $4 Beasts, $5 lands.
+^(.+?): (.+?) mit Eile, geht im nächsten Endsegment ins Exil\.$	$1: $2 with haste, exiled in the next end step.
+^(.+?): (.+?) mischt eine Handkarte in die Bibliothek\.$	$1: $2 shuffles a card from hand into the library.
+^(.+?): (.+?) mischt Hand und Friedhof in die Bibliothek\.$	$1: $2 shuffles hand and graveyard into the library.
+^(.+?): (.+?) nimmt eine der obersten drei Karten auf die Hand, eine kommt in den Friedhof, eine unter die Bibliothek\.$	$1: $2 takes one of the top three cards, puts one into the graveyard and one on the bottom of the library.
+^(.+?): (.+?) sieht die obersten (.+?) Karten an und bringt (.+?) ins Spiel\.$	$1: $2 looks at the top $3 cards and puts $4 onto the battlefield.
+^(.+?): (.+?) sieht die obersten (.+?) Karten an und nimmt (.+?) auf die Hand\.$	$1: $2 looks at the top $3 cards and takes $4.
+^(.+?): (.+?) zeigt (.+?) – Länder kommen getappt ins Spiel, Kreaturen auf die Hand\.$	$1: $2 reveals $3 – lands enter tapped, creatures go to hand.
+^(.+?): (.+?) zeigt (.+?) und nimmt zufällig (.+?) auf die Hand\.$	$1: $2 reveals $3 and takes $4 at random.
+^(.+?): die obersten (.+?) Karten gehen ins Exil\.$	$1: the top $2 cards are exiled.
 ^(.+?): (.+?) geht in die Bibliothek und wird hineingemischt\.$	$1: $2 is shuffled into the library.
 ^(.+?): zwei −(.+?)/−(.+?)-Marken auf (.+?)\.$	$1: two −$2/−$3 counters on $4.
 ^(.+?): (.+?) geht aus dem Friedhof ins Exil – (.+?) Schaden\.$	$1: $2 is exiled from the graveyard – $3 damage.

@@ -640,6 +640,303 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 469: Friedhof, Karten ziehen, Suchen, Handkarten
+with M.OT_LOCK:
+    def tisch469(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus469(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk469(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus469(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig469(g, j)
+
+    def fertig469(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr469(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt469 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg469 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg469 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t469(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch469(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr469(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n469 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort469 = lambda s, h, x: weg469(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld469(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t469(name_, xv_=xv_)
+        A = [kr469(g, 0, *q_) for q_ in gegner_]
+        B = [kr469(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass469 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross469 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge469(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk469(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    TITAN469 = (("Titan", "6/6", "{4}{G}{G}"),)
+    BAER469 = (("Baer", "3/3", "{2}{G}"), ("Wolf", "2/2", "{1}{G}"), ("Riese", "5/5", "{4}{G}"))
+
+    def grab469(name_, tote_=TITAN469, xv_=0, dein_=()):
+        """Leeres Feld, eigene (tote_) und fremde (dein_) Friedhofskreaturen."""
+        g, s, h, y = t469(name_, xv_=xv_)
+        return g, s, h, y, [kr469(g, 1, *q_, zone="gy") for q_ in tote_], [kr469(g, 0, *q_, zone="gy") for q_ in dein_]
+
+    def karte469(g, k, n_, t_="Instant", m_="{1}{U}", z_="gy"):
+        return mk_(g, k, n_, t_, m_, "", z_)
+    da469 = lambda s, ys: [y["n"] for y in ys if y["id"] in s["z"]["bf"]]
+    # aus dem Friedhof ins Spiel
+    for n_, x_, tote_, raus_ in (("Leonardo's Technique", 0, BAER469, ["Baer", "Wolf"]), ("Patch Up", 0, BAER469, ["Baer"]), ("Against All Odds", 0, BAER469, ["Baer"]), ("Defossilize", 0, BAER469, ["Riese"]),
+                                  ("Edgar's Awakening", 0, TITAN469, ["Titan"]), ("Heroic Return", 0, TITAN469, ["Titan"]), ("Shallow Grave", 0, BAER469, ["Riese"]), ("Corpse Dance", 0, BAER469, ["Riese"]), ("Geth's Summons", 0, BAER469, ["Riese"]),
+                                  ("Immortal Servitude", 5, BAER469 + (("Riese2", "5/5", "{4}{G}"),), ["Riese", "Riese2"]), ("Rally the Ancestors", 5, BAER469, ["Baer", "Wolf", "Riese"]), ("Fix What's Broken", 0, BAER469, ["Riese"]), ("Perennation", 0, TITAN469, ["Titan"])):
+        g, s, h, y, A, D = grab469(n_, (), x_)
+        ck(not lohnt469(g, y), n_ + ": leerer Friedhof lohnt nicht")
+        g, s, h, y, A, D = grab469(n_, tote_, x_)
+        ck(lohnt469(g, y), n_ + " lohnt")
+        wirk469(g, y)
+        ck(da469(s, A) == raus_ and "selbst" not in lg469(g), n_ + " holt zurück", (da469(s, A), lg469(g)))
+        r_ = next(q_ for q_ in A if q_["n"] == raus_[0])
+        if n_ in ("Shallow Grave", "Corpse Dance", "Rally the Ancestors"):
+            ck(M.ot_bot_has(g, r_, "Haste") and r_.get("exend") is True, n_ + ": Eile, dann Exil", lg469(g))
+        if n_ == "Rally the Ancestors":
+            ck(y["id"] in s["z"]["ex"], "Rally the Ancestors geht ins Exil")
+        if n_ == "Fix What's Broken":
+            ck(s["life"] == 25, "Fix What's Broken kostet 5 Leben", s["life"])
+        if n_ == "Perennation":
+            ck(M.ot_bot_has(g, r_, "Hexproof") and M.ot_bot_has(g, r_, "Indestructible"), "Perennation: fluchsicher und unzerstörbar")
+        if n_ == "Defossilize":
+            ck(sum("erkundet" in e[2] for e in g["log"]) == 2 or r_.get("cnt") == 2, "Defossilize erkundet zweimal", (r_.get("cnt"), lg469(g)))
+    g, s, h, y, A, D = grab469("Heroic Return", (("Held", "6/6", "{4}{W}{W}", "Creature — Human Hero"),))
+    wirk469(g, y)
+    ck(A[0].get("cnt") == 2, "Heroic Return: Held mit zwei Marken", A[0].get("cnt"))
+    g, s, h, y, A, D = grab469("Geth's Summons", TITAN469, 0, TITAN469)
+    wirk469(g, y)
+    ck(D[0]["id"] in h["z"]["gy"], "Geth's Summons ohne Gift nur aus dem eigenen Friedhof")
+    g, s, h, y, A, D = grab469("Geth's Summons", TITAN469, 0, TITAN469)
+    h["poison"] = 3
+    wirk469(g, y)
+    ck(D[0]["id"] in s["z"]["bf"], "Geth's Summons: Verderbt holt auch die fremde", lg469(g))
+    g, s, h, y, A, D = grab469("Ghouls' Night Out", TITAN469, 0, BAER469)
+    ck(lohnt469(g, y), "Ghouls' Night Out lohnt")
+    wirk469(g, y)
+    ck(A[0]["id"] in s["z"]["bf"] and D[2]["id"] in s["z"]["bf"] and "Zombie" in D[2]["t"] and M.ot_bot_has(g, D[2], "Decayed"), "Ghouls' Night Out: je Friedhof eine, Zombie, Verwesend", lg469(g))
+    g, s, h, y, A, D = grab469("Twilight's Call", BAER469, 0, (("Elf", "1/1", "{G}"),))
+    ck(lohnt469(g, y), "Twilight's Call lohnt")
+    wirk469(g, y)
+    ck(len(da469(s, A)) == 3 and D[0]["id"] in h["z"]["bf"], "Twilight's Call: alle holen alles", lg469(g))
+    g, s, h, y, A, D = grab469("Twilight's Call", (("Elf", "1/1", "{G}"),), 0, BAER469)
+    ck(not lohnt469(g, y), "Twilight's Call: Gegner hätte mehr davon")
+    g, s, h, y, A, D = grab469("Triumphant Reckoning", (("Ofen", "", "{5}", "Artifact"), ("Segen", "", "{4}{W}", "Enchantment"), ("Baer", "2/2", "{G}")))
+    ck(lohnt469(g, y), "Triumphant Reckoning lohnt")
+    wirk469(g, y)
+    ck(sorted(da469(s, A)) == ["Ofen", "Segen"], "Triumphant Reckoning: Artefakt und Verzauberung", lg469(g))
+    g, s, h, y, A, D = grab469("Abuelo's Awakening", (("Ofen", "", "{5}", "Artifact"),), 3)
+    ck(lohnt469(g, y), "Abuelo's Awakening lohnt")
+    wirk469(g, y)
+    ck(A[0]["id"] in s["z"]["bf"] and M.ot_bot_pt(g, A[0]) == (4, 4) and "Creature" in A[0]["t"] and M.ot_bot_has(g, A[0], "Flying"), "Abuelo's Awakening: Geist 1/1 mit drei Marken", (A[0]["t"], M.ot_bot_pt(g, A[0])))
+    M.ot_move(g, 1, A[0], "bf", "gy")
+    ck(A[0]["t"] == "Artifact", "Abuelo's Awakening: im Friedhof wieder nur Artefakt", A[0]["t"])
+    g, s, h, y, A, D = grab469("Sinister Waltz", BAER469)
+    ck(lohnt469(g, y), "Sinister Waltz lohnt")
+    wirk469(g, y)
+    ck(len(da469(s, A)) == 2 and s["z"]["lib"][0] in [q_["id"] for q_ in A], "Sinister Waltz: zwei ins Spiel, eine nach unten", lg469(g))
+    # auf die Hand
+    for n_, x_, zahl469_ in (("Bygone Marvels", 0, 1), ("Pyretic Rebirth", 0, 1), ("Lie in Wait", 0, 1), ("Virtus's Maneuver", 0, 1), ("Druidic Ritual", 0, 1), ("Rite of Renewal", 0, 2), ("Reap the Past", 2, 2)):
+        g, s, h, y, A, D = grab469(n_, BAER469, x_)
+        z_ = kr469(g, 0, "Opfer", "4/4", "{3}{G}")
+        ck(lohnt469(g, y), n_ + " lohnt")
+        wirk469(g, y)
+        ck(sum(1 for q_ in A if q_["id"] in s["z"]["hand"]) == zahl469_ and "selbst" not in lg469(g), n_ + " holt auf die Hand", lg469(g))
+        if n_ in ("Pyretic Rebirth", "Lie in Wait"):
+            ck(z_["id"] in h["z"]["gy"], n_ + ": Schaden tötet", lg469(g))
+        if n_ in ("Bygone Marvels", "Rite of Renewal", "Reap the Past"):
+            ck(y["id"] in s["z"]["ex"], n_ + " geht ins Exil")
+    g, s, h, y, A, D = grab469("Bygone Marvels", tuple((f"Baer{i_}", "2/2", "{1}{G}") for i_ in range(8)))
+    wirk469(g, y)
+    ck(len(s["z"]["hand"]) == 3, "Bygone Marvels: ab acht Karten drei", lg469(g))
+    # Karten ziehen
+    for n_, zahl469_ in (("Donatello's Technique", 2), ("Twinned Vision", 1), ("Pore Over the Pages", 2), ("Careful Consideration", 2), ("Precognitive Perception", 3), ("Practical Research", 2), ("See Beyond", 1), ("Moment of Truth", 1),
+                      ("Glimpse the Cosmos", 1), ("Hymn of the Faller", 1), ("Heartwarming Redemption", 1), ("Zimone's Experiment", 2), ("You Meet in a Tavern", 5), ("Thunderous Debut", 2), ("Follow the Lumarets", 1), ("Adventure Awaits", 1)):
+        g, s, h, y = t469(n_, lib_=30)
+        ck(lohnt469(g, y), n_ + " lohnt")
+        wirk469(g, y)
+        ck(len(s["z"]["hand"]) == zahl469_ and "selbst" not in lg469(g), n_ + " Karten auf der Hand", (len(s["z"]["hand"]), lg469(g)))
+        g, s, h, y = t469(n_, lib_=1)
+        ck(not lohnt469(g, y), n_ + ": fast leere Bibliothek nicht")
+    g, s, h, y, A, B = feld469("Golden Ratio", eigene_=(("Maus", "1/1", "{G}"), ("Ratte", "1/1", "{G}"), ("Wolf", "2/2", "{G}"), ("Baer", "3/3", "{G}")))
+    ck(lohnt469(g, y), "Golden Ratio lohnt")
+    wirk469(g, y)
+    ck(len(s["z"]["hand"]) == 3, "Golden Ratio: drei verschiedene Stärken", lg469(g))
+    for voll_, zahl469_ in ((0, 0), (1, 2), (4, 3)):
+        g, s, h, y = t469("Teachings of the Archaics")
+        for i_ in range(voll_):
+            karte469(g, 0, f"H{i_}", z_="hand")
+        ck(lohnt469(g, y) == bool(zahl469_), f"Teachings of the Archaics bei {voll_} mehr")
+        wirk469(g, y)
+        ck(len(s["z"]["hand"]) == zahl469_, f"Teachings of the Archaics zieht {zahl469_}", lg469(g))
+    g, s, h, y, A, B = feld469("Winged Portent", eigene_=(("Maus", "1/1", "{G}", "Creature — Rat", "bf", "Flying"), ("Vogel", "1/1", "{G}", "Creature — Bird", "bf", "Flying"), ("Wolf", "2/2", "{G}")))
+    wirk469(g, y)
+    ck(len(s["z"]["hand"]) == 2, "Winged Portent: je Flieger", lg469(g))
+    g, s, h, y = t469("Breakthrough", xv_=3)
+    ck(lohnt469(g, y), "Breakthrough lohnt")
+    wirk469(g, y)
+    ck(len(s["z"]["hand"]) == 3, "Breakthrough behält X", lg469(g))
+    g, s, h, y, A, D = grab469("Eldritch Pact", tuple((f"Baer{i_}", "2/2", "{1}{G}") for i_ in range(5)))
+    ck(lohnt469(g, y), "Eldritch Pact lohnt")
+    wirk469(g, y)
+    ck(len(s["z"]["hand"]) == 5 and s["life"] == 25, "Eldritch Pact: fünf Karten, fünf Leben", (s["life"], lg469(g)))
+    g, s, h, y, A, B = feld469("First Family", eigene_=(("Maus", "1/1", "{G}"), ("Fisch", "1/1", "{U}")))
+    ck(lohnt469(g, y), "First Family lohnt")
+    wirk469(g, y)
+    ck(len(s["z"]["hand"]) == 2 and s["life"] == 32, "First Family: zwei Farben", (s["life"], lg469(g)))
+    for n_, zahl469_, l_ in (("Borrowed Knowledge", 5, 30), ("Khorvath's Fury", 2, 25), ("Tales of the Ancestors", 5, 30)):
+        g, s, h, y = t469(n_, lib_=30)
+        karte469(g, 1, "Alt", z_="hand")
+        for i_ in range(5):
+            karte469(g, 0, f"H{i_}", z_="hand")
+        ck(lohnt469(g, y), n_ + " lohnt")
+        wirk469(g, y)
+        ck(len(s["z"]["hand"]) == zahl469_ and h["life"] == l_, n_ + " wirkt", (len(s["z"]["hand"]), h["life"], lg469(g)))
+    for n_ in ("Emergency Powers", "Step Between Worlds"):
+        g, s, h, y = t469(n_, lib_=20)
+        for i_ in range(20):
+            kr469(g, 0, f"L{i_}", "2/2", "{1}{G}", zone="lib")
+        T469_ = kr469(g, 1, "Titan", "6/6", "{4}{G}{G}", zone="gy")
+        ck(lohnt469(g, y), n_ + " lohnt")
+        wirk469(g, y)
+        pw_ = n_ == "Emergency Powers"
+        ck(len(s["z"]["hand"]) == 7 - pw_ and len(s["z"]["bf"]) == pw_ and len(h["z"]["hand"]) == 7 and y["id"] in s["z"]["ex"] and not s["z"]["gy"], n_ + ": neu gemischt, sieben Karten", (len(s["z"]["hand"]), lg469(g)))
+    # die obersten Karten
+    for n_, zahl469_ in (("See the Unwritten", 1), ("Earth's Mightiest Heroes", 1), ("Michelangelo's Technique", 2)):
+        g, s, h, y = t469(n_, lib_=20)
+        ck(lohnt469(g, y), n_ + " lohnt")
+        wirk469(g, y)
+        ck(len(s["z"]["bf"]) == zahl469_ and (len(s["z"]["gy"]) == 8 or n_.startswith("Mich")), n_ + " bringt ins Spiel", (len(s["z"]["gy"]), lg469(g)))
+    g, s, h, y = t469("See the Unwritten", lib_=20)
+    kr469(g, 1, "Riese", "5/5")
+    wirk469(g, y)
+    ck(len(s["z"]["bf"]) == 3, "See the Unwritten: Wild bringt zwei", lg469(g))
+    g, s, h, y = t469("Glacial Revelation")
+    ck(not lohnt469(g, y), "Glacial Revelation ohne Schnee nicht")
+    for i_ in range(3):
+        mk_(g, 1, "Snow-Covered Forest", "Basic Snow Land — Forest", "", "", "lib")
+    ck(lohnt469(g, y), "Glacial Revelation lohnt")
+    wirk469(g, y)
+    ck(len(s["z"]["hand"]) == 3, "Glacial Revelation: alle Schneekarten", lg469(g))
+    g, s, h, y = t469("Zimone's Experiment")
+    mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+    wirk469(g, y)
+    ck(len(s["z"]["bf"]) == 1 and len(s["z"]["hand"]) == 1, "Zimone's Experiment: Land ins Spiel, Kreatur auf die Hand", lg469(g))
+    g, s, h, y = t469("Random Encounter")
+    ck(lohnt469(g, y), "Random Encounter lohnt")
+    wirk469(g, y)
+    ck(len(s["z"]["bf"]) == 4 and all(g["cards"][x].get("exend") == "hand" for x in s["z"]["bf"]), "Random Encounter: vier Kreaturen bis zum Endsegment", lg469(g))
+    # suchen
+    def laender469(name_, n_=6, xv_=0, typ_=("Forest", "Plains")):
+        g, s, h, y = t469(name_, xv_=xv_)
+        for t_ in typ_:
+            for i_ in range(n_):
+                mk_(g, 1, t_, f"Basic Land — {t_}", "", "", "lib")
+        return g, s, h, y
+    for n_, bf_, hd_, x_ in (("Caravan Vigil", 0, 1, 0), ("Nissa's Triumph", 0, 1, 0), ("Land Grant", 0, 1, 0), ("Tithe", 0, 1, 0), ("Verdant Mastery", 2, 2, 0), ("New Frontiers", 3, 0, 3)):
+        g, s, h, y = laender469(n_, xv_=x_)
+        ck(lohnt469(g, y), n_ + " lohnt")
+        wirk469(g, y)
+        ck((len(s["z"]["bf"]), len(s["z"]["hand"])) == (bf_, hd_) and "selbst" not in lg469(g), n_ + " sucht Länder", (len(s["z"]["bf"]), len(s["z"]["hand"]), lg469(g)))
+        g, s, h, y = t469(n_, xv_=x_)
+        ck(not lohnt469(g, y), n_ + ": ohne Länder nicht")
+    g, s, h, y = laender469("Celebrate the Harvest")
+    ck(not lohnt469(g, y), "Celebrate the Harvest ohne Kreaturen nicht")
+    for i_ in range(3):
+        kr469(g, 1, f"Baer{i_}", f"{i_ + 1}/3")
+    ck(lohnt469(g, y), "Celebrate the Harvest lohnt")
+    wirk469(g, y)
+    ck(sum(1 for x in s["z"]["bf"] if M.ot_tfland(g["cards"][x])) == 3, "Celebrate the Harvest: drei Länder", lg469(g))
+    g, s, h, y = laender469("Wild Endeavor")
+    folge469(g, y, [0, 2])
+    ck(mass469(g, 1, "Beast") == 1 and len(s["z"]["bf"]) == 4, "Wild Endeavor: eine Bestie, drei Länder", lg469(g))
+    g, s, h, y = t469("Federation Resupply")
+    ck(not lohnt469(g, y), "Federation Resupply ohne Ziel nicht")
+    A469_ = karte469(g, 1, "Schwert", "Artifact — Equipment", "{2}", "lib")
+    ck(lohnt469(g, y), "Federation Resupply lohnt")
+    wirk469(g, y)
+    ck(A469_["id"] in s["z"]["hand"], "Federation Resupply sucht Ausrüstung", lg469(g))
+    g, s, h, y = t469("Demonic Bargain", lib_=40)
+    ck(lohnt469(g, y), "Demonic Bargain lohnt")
+    wirk469(g, y)
+    ck(len(s["z"]["ex"]) == 13 and len(s["z"]["hand"]) == 1, "Demonic Bargain: dreizehn ins Exil", lg469(g))
+    g, s, h, y = t469("Uncage the Menagerie", xv_=2)
+    ck(lohnt469(g, y), "Uncage the Menagerie lohnt")
+    wirk469(g, y)
+    ck(len(s["z"]["hand"]) == 2, "Uncage the Menagerie: X Kreaturen", lg469(g))
+    g, s, h, y = t469("Signal the Clans")
+    ck(lohnt469(g, y), "Signal the Clans lohnt")
+    wirk469(g, y)
+    ck(len(s["z"]["hand"]) == 1, "Signal the Clans: eine zufällig", lg469(g))
+    # Handkarten
+    for n_, weg469_, ziel469_ in (("Inquisition of Kozilek", "Klein", "gy"), ("Divest", "Baer", "gy"), ("Auntie's Sentence", "Baer", "gy"), ("The Torment of Gollum", "Flut", "gy"), ("Aggressive Negotiations", "Flut", "ex")):
+        g, s, h, y = t469(n_)
+        ck(not lohnt469(g, y), n_ + ": leere Hand nicht")
+        E469_ = kr469(g, 1, "Eigene", "2/2")
+        for q_ in (("Klein", "Instant", "{2}{U}"), ("Flut", "Sorcery", "{7}{U}"), ("Baer", "Creature — Bear", "{4}{G}"), ("Forest", "Basic Land — Forest", "")):
+            karte469(g, 0, *q_, z_="hand")
+        ck(lohnt469(g, y), n_ + " lohnt")
+        wirk469(g, y)
+        ck(n469(g, h["z"][ziel469_]) == [weg469_] and len(h["z"]["hand"]) == 3, n_ + " nimmt die richtige Karte", lg469(g))
+        ck(n_ != "Aggressive Negotiations" or E469_.get("cnt") == 1, "Aggressive Negotiations: +1/+1-Marke")
+    for n_, x_, l_ in (("Heartless Pillage", 0, 30), ("Rakdos's Return", 2, 28)):
+        g, s, h, y = t469(n_, xv_=x_)
+        for i_ in range(4):
+            karte469(g, 0, f"H{i_}", z_="hand")
+        ck(lohnt469(g, y), n_ + " lohnt")
+        wirk469(g, y)
+        ck(h["life"] == l_ and (len(h["z"]["hand"]) == 2 or g["prompts"]) and "selbst ausf" not in lg469(g), n_ + " wirkt", (h["life"], lg469(g)))
+
+
 # ---- Version 468: gezielter Schaden, Entfernung, Massenentfernung
 with M.OT_LOCK:
     def tisch468(name_, typ_="Sorcery", kost_="{1}"):
