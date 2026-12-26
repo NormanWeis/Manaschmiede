@@ -640,6 +640,245 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 461: Auslöser bleibender Karten
+with M.OT_LOCK:
+    def tisch461(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus461(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk461(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus461(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+
+    def kr461(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt461 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg461 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg461 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def au461(name_, typ_="Creature — Human", pt="3/3", text_=""):
+        g, s, h, y = tisch461("Leer")
+        M.ot_move(g, 1, y, "hand", "ex")
+        s["z"]["ex"][:] = []
+        for q_ in (s, h):
+            q_["z"]["lib"][:] = []
+        return g, s, h, kr461(g, 1, name_, pt, "{3}", typ_, "bf", text_)
+
+    def los461(g, c, eff, **ctx):
+        """Wirkungstext der Karte über die Kartentabelle ausführen wie beim echten Auslöser."""
+        t_ = M.ot_ev_text(g, 1, c, eff, dict(ctx))
+        ck("ausl au" in (t_ or "").lower(), c["n"] + ": Baustein gebunden", t_)
+        M.ot_tfe(g, 1, c, t_, **ctx)
+        M.ot_ev_flush(g)
+    n461 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+
+    def angriff461(g, c):
+        p_ = {"kind": "attack", "from": 1, "to": 0, "state": "open", "atk": [{"id": c["id"], "n": c["n"], "p": 3, "cmd": False}], "total": 3, "id": 9461}
+        g["prompts"].append(p_)
+        c["atkd"] = g["tn"]
+        return {"atkp": p_, "defp": 0, "player": 0}
+
+    g, s, h, c = au461("Gisa's Favorite Shovel", "Legendary Artifact — Equipment", "")
+    kr461(g, 0, "Bär", "2/2")
+    los461(g, c, "defending player sacrifices a creature of their choice. If they do, you create a Walker token.", defp=0, player=0)
+    ck("Walker" in n461(g, s["z"]["bf"]), "Shovel: Walker", lg461(g))
+    g, s, h, c = au461("Black Widow, Super Spy")
+    kr461(g, 0, "Zauber", "", "{1}{U}", "Instant", "lib")
+    kr461(g, 0, "Insel", "", "", "Basic Land — Island", "lib")
+    los461(g, c, "that player exiles cards from the top of their library until they exile a nonland card. You may put a +1/+1 counter on Black Widow.", defp=0, player=0, n=3)
+    ck(len(h["z"]["ex"]) == 2 and c.get("cnt") == 1, "Black Widow: Marke statt Spontanzauber", (c.get("cnt"), lg461(g)))
+    g, s, h, c = au461("Reckless Detective")
+    kr461(g, 1, "Wald", "", "", "Basic Land — Forest", "hand")
+    kr461(g, 1, "Karte", "2/2", zone="lib")
+    los461(g, c, "you may sacrifice an artifact or discard a card. If you do, draw a card and this creature gets +2/+0 until end of turn.")
+    ck(n461(g, s["z"]["hand"]) == ["Karte"] and M.ot_bot_pt(g, c)[0] == 5, "Reckless Detective", lg461(g))
+    g, s, h, c = au461("Thunderkin Awakener")
+    kr461(g, 1, "Funke", "4/1", t="Creature — Elemental", zone="gy")
+    los461(g, c, "choose target Elemental creature card in your graveyard with toughness less than this creature's toughness. Return that card.", **angriff461(g, c))
+    ck("Funke" in n461(g, s["z"]["bf"]) and len(g["prompts"][-1]["atk"]) == 2, "Thunderkin Awakener: greift mit an", lg461(g))
+    M.ot_end_step(g)
+    ck("Funke" in n461(g, s["z"]["gy"]), "Thunderkin Awakener: Opfer im Endsegment")
+    g, s, h, c = au461("Custodi Soulcaller")
+    kr461(g, 1, "Klein", "1/1", "{W}", zone="gy")
+    kr461(g, 1, "Groß", "5/5", "{4}{W}", zone="gy")
+    los461(g, c, "return target creature card with mana value X or less from your graveyard to the battlefield, where X is the number of players you attacked this combat.", **angriff461(g, c))
+    ck("Klein" in n461(g, s["z"]["bf"]) and "Groß" in n461(g, s["z"]["gy"]), "Custodi Soulcaller", lg461(g))
+    g, s, h, c = au461("Anthem of Rakdos", "Enchantment", "")
+    x = kr461(g, 1, "Bär", "2/2")
+    los461(g, c, "it gets +2/+0 until end of turn and this enchantment deals 1 damage to you.", it=x)
+    ck(M.ot_bot_pt(g, x)[0] == 4 and s["life"] == 29, "Anthem of Rakdos", (M.ot_bot_pt(g, x), s["life"]))
+    g, s, h, c = au461("Parasitic Implant", "Enchantment — Aura", "")
+    x = kr461(g, 0, "Riese", "6/6")
+    c["att"] = x["id"]
+    los461(g, c, "enchanted creature's controller sacrifices it and you create a 1/1 colorless Phyrexian Myr artifact creature token.")
+    ck("Riese" in n461(g, h["z"]["gy"]) and any("Myr" in n_ for n_ in n461(g, s["z"]["bf"])), "Parasitic Implant", lg461(g))
+    g, s, h, c = au461("Nivix Cyclops", "Creature — Cyclops", "1/4", "Defender")
+    ck(not M.ot_bot_safe_attackers(g, 1, 0), "Defender greift nicht an")
+    los461(g, c, "this creature gets +3/+0 until end of turn and can attack this turn as though it didn't have defender.")
+    ck([x["id"] for x in M.ot_bot_safe_attackers(g, 1, 0)] == [c["id"]], "Nivix Cyclops darf angreifen", M.ot_bot_safe_attackers(g, 1, 0))
+    g, s, h, c = au461("Doomsday Specter")
+    kr461(g, 0, "Wald", "", "", "Basic Land — Forest", "hand")
+    kr461(g, 0, "Drache", "5/5", "{5}{R}", zone="hand")
+    los461(g, c, "look at that player's hand and choose a card from it. The player discards that card.", defp=0, player=0)
+    ck(n461(g, h["z"]["gy"]) == ["Drache"], "Doomsday Specter: beste Karte", lg461(g))
+    g, s, h, c = au461("Kuldotha Cackler")
+    c["nc"] = {"oil": 2}
+    los461(g, c, "it gets +X/+0 until end of turn, where X is the number of permanents you control with oil counters on them.")
+    ck(M.ot_bot_pt(g, c)[0] == 4, "Kuldotha Cackler", M.ot_bot_pt(g, c))
+    for n_, eff_, pr_ in (("Nantuko Shrine", "that player creates X 1/1 green Squirrel creature tokens, where X", lambda: len(h["z"]["bf"]) == 2), ("Aven Shrine", "that player gains X life, where X", lambda: h["life"] == 32),
+                          ("Cabal Shrine", "that player discards X cards, where X", lambda: len(h["z"]["hand"]) == 1), ("Dwarven Shrine", "this enchantment deals X damage to that player, where X", lambda: h["life"] == 26)):
+        g, s, h, c = au461(n_, "Enchantment", "")
+        h["bot"] = True
+        z_ = kr461(g, 0, "Ritual", "", "{B}", "Instant", "gy")
+        for i_ in range(2):
+            kr461(g, 1, "Ritual", "", "{B}", "Instant", "gy")
+        for i_ in range(3):
+            kr461(g, 0, f"Hand{i_}", "2/2", zone="hand")
+        los461(g, c, eff_, it=z_, zauber=z_, evo=0, player=0)
+        ck(pr_(), n_, (h["life"], len(h["z"]["hand"]), lg461(g)))
+    g, s, h, c = au461("Hans Eriksson", pt="1/4")
+    kr461(g, 1, "Riese", "2/6", zone="lib")
+    los461(g, c, "reveal the top card of your library. If it's a creature card, put it onto the battlefield tapped and attacking defending player.", **angriff461(g, c))
+    ck("Riese" in n461(g, s["z"]["bf"]) and "2 Schaden an Hans Eriksson" in lg461(g) and len(g["prompts"][-1]["atk"]) == 2, "Hans Eriksson: Kreatur greift an und kämpft", (c.get("dmg"), lg461(g)))
+    g, s, h, c = au461("Hiveheart Shaman")
+    kr461(g, 1, "Wald", "", "", "Basic Land — Forest")
+    for n_ in ("Forest", "Island"):
+        kr461(g, 1, n_, "", "", "Basic Land — " + n_, "lib")
+    los461(g, c, "you may search your library for a basic land card that doesn't share a land type with a land you control, put that card onto the battlefield, then shuffle.")
+    ck("Island" in n461(g, s["z"]["bf"]), "Hiveheart Shaman: neuer Landtyp", lg461(g))
+    g, s, h, c = au461("Will Riker, First in the Field")
+    for i_ in range(6):
+        kr461(g, 1, f"Unten{i_}", "2/2", zone="lib")
+    for n_ in ("Forest", "Bär", "Island"):
+        kr461(g, 1, n_, "", "", "Basic Land — " + n_ if n_ != "Bär" else "Creature — Bear", "lib")
+    los461(g, c, "reveal cards from the top of your library until you reveal two land cards. Put those land cards onto the battlefield")
+    ck({"Forest", "Island"} <= set(n461(g, s["z"]["bf"])) and g["cards"][s["z"]["lib"][0]]["n"] == "Bär", "Will Riker", lg461(g))
+    M.ot_end_step(g)
+    ck(n461(g, s["z"]["gy"]) == ["Forest", "Island"], "Will Riker: Länder im Endsegment geopfert")
+    g, s, h, c = au461("Stangg, Echo Warrior")
+    sw_ = kr461(g, 1, "Schwert", "", "{2}", "Artifact — Equipment", text="Equipped creature gets +2/+2.\nEquip {2}")
+    sw_["att"] = c["id"]
+    los461(g, c, "create Stangg Twin, a legendary 3/4 red and green Human Warrior creature token. It enters tapped and attacking.", **angriff461(g, c))
+    zw_ = next(x for x in g["cards"].values() if x["n"] == "Stangg Twin")
+    ck(len(M.ot_attached(g, zw_)) == 1 and len(g["prompts"][-1]["atk"]) == 2, "Stangg: Zwilling mit Schwertkopie", lg461(g))
+    M.ot_end_step(g)
+    ck(n461(g, s["z"]["bf"]) == ["Schwert", "Stangg, Echo Warrior"], "Stangg: Spielsteine geopfert", n461(g, s["z"]["bf"]))
+    g, s, h, c = au461("Exploratory Mission", "Enchantment", "")
+    c["nc"] = {"quest": 4}
+    y_ = kr461(g, 1, "Riese", "6/6", zone="lib")
+    los461(g, c, "put a quest counter on this enchantment. Then exile cards from the top of your library until you exile a nonland card. You may play that card this turn.")
+    ck(y_.get("imp") and (s.get("pool") or {}).get("R") == 2, "Exploratory Mission", (s.get("pool"), lg461(g)))
+    g, s, h, c = au461("Borborygmos and Fblthp")
+    for i_ in range(3):
+        kr461(g, 1, f"Land{i_}", "", "", "Basic Land — Forest", "hand")
+    kr461(g, 1, "Karte", "2/2", zone="lib")
+    x = kr461(g, 0, "Riese", "4/4")
+    los461(g, c, "draw a card, then you may discard any number of land cards. When you discard one or more cards this way")
+    ck(len(s["z"]["gy"]) == 2 and (x["id"] in h["z"]["gy"] or weg461(s, x)), "Borborygmos and Fblthp: genau zwei Länder", (n461(g, s["z"]["gy"]), lg461(g)))
+    g, s, h, c = au461("Odric, Lunarch Marshal")
+    kr461(g, 1, "Vogel", "1/1", text="Flying, lifelink")
+    x = kr461(g, 1, "Bär", "2/2")
+    los461(g, c, "creatures you control gain first strike until end of turn if a creature you control has first strike. The same is true for flying, deathtouch, double strike.")
+    ck(M.ot_bot_has(g, x, "Flying") and M.ot_bot_has(g, c, "Lifelink") and not M.ot_bot_has(g, x, "Trample"), "Odric teilt Flugfähigkeit und Lifelink", lg461(g))
+    g, s, h, c = au461("Shimian Specter")
+    for z_ in ("hand", "lib", "gy"):
+        kr461(g, 0, "Drache", "5/5", "{5}{R}", zone=z_)
+    los461(g, c, "that player reveals their hand. You choose a nonland card from it. Search that player's graveyard, hand, and library", defp=0, player=0)
+    ck(len(h["z"]["ex"]) == 3, "Shimian Specter: alle drei Exemplare", lg461(g))
+    g, s, h, c = au461("The Weaver King")
+    for i_ in range(4):
+        kr461(g, 0, f"Riese{i_}", "5/5", zone="lib")
+    los461(g, c, "they mill that many cards. Then for each opponent, put a creature card from that player's graveyard", defp=0, player=0, n=3)
+    ck(len(h["z"]["gy"]) == 2 and len(s["z"]["bf"]) == 2, "The Weaver King übernimmt eine Kreatur", lg461(g))
+    g, s, h, c = au461("Form of the Dinosaur", "Enchantment", "")
+    x = kr461(g, 0, "Riese", "6/6")
+    los461(g, c, "this enchantment deals 15 damage to target creature an opponent controls and that creature deals damage equal to its power to you.")
+    ck(s["life"] == 24 and (weg461(s, x) or x["id"] in h["z"]["gy"]), "Form of the Dinosaur", (s["life"], lg461(g)))
+    g, s, h, c = au461("Mark of Eviction", "Enchantment — Aura", "")
+    x = kr461(g, 0, "Riese", "6/6")
+    c["att"] = x["id"]
+    los461(g, c, "return enchanted creature and all Auras attached to that creature to their owners' hands.")
+    ck(x["id"] in h["z"]["hand"] and c["id"] in s["z"]["hand"], "Mark of Eviction", lg461(g))
+    g, s, h, c = au461("Martial Law", "Enchantment", "")
+    x = kr461(g, 0, "Riese", "6/6")
+    los461(g, c, "detain target creature an opponent controls.")
+    ck(M.ot_cant_block(g, x) and M.ot_akt_gesperrt(g, 0, x) and x["nichtan"] == g["tn"], "Martial Law setzt fest", lg461(g))
+    x.pop("eot", None)
+    g["tn"], g["active"] = g["tn"] + 1, 0
+    M.ot_haft_weiter(g)
+    ck(M.ot_cant_block(g, x) and x["nichtan"] == g["tn"], "Festgesetzt auch im Zug des Gegners")
+    x.pop("eot", None)
+    g["tn"], g["active"] = g["tn"] + 1, 1
+    M.ot_haft_weiter(g)
+    ck(not M.ot_cant_block(g, x) and not x.get("haft"), "Festsetzung endet mit dem eigenen nächsten Zug")
+    g, s, h, c = au461("Demilich", pt="4/3")
+    for i_ in range(3):
+        kr461(g, 1, "Insel", "", "", "Basic Land — Island", text="{T}: Add {U}.")["etb"] = -5
+        kr461(g, 1, f"Karte{i_}", "2/2", zone="lib")
+    y_ = kr461(g, 1, "Rat", "", "{2}{U}", "Sorcery", "gy", "Draw two cards.")
+    los461(g, c, "exile up to one target instant or sorcery card from your graveyard. Copy it. You may cast the copy.")
+    ck(len(s["z"]["hand"]) == 2 and y_["id"] in s["z"]["ex"], "Demilich wirkt eine bezahlte Kopie", lg461(g))
+    g, s, h, c = au461("Erg Raiders")
+    c["etb"] = -5
+    los461(g, c, "if this creature didn't attack this turn, it deals 2 damage to you unless it came under your control this turn.")
+    ck(s["life"] == 28, "Erg Raiders", s["life"])
+    g, s, h, c = au461("Telim'Tor", text_="Flanking")
+    los461(g, c, "all attacking creatures with flanking get +1/+1 until end of turn.", **angriff461(g, c))
+    ck(M.ot_bot_pt(g, c) == (4, 4), "Telim'Tor", M.ot_bot_pt(g, c))
+    g, s, h, c = au461("Vivien's Talent", "Enchantment — Aura", "")
+    x = kr461(g, 1, "Vivien", "", "{4}{G}", "Legendary Planeswalker — Vivien")
+    x["cnt"], c["att"] = 3, x["id"]
+    los461(g, c, "put a loyalty counter on enchanted planeswalker.")
+    ck(x["cnt"] == 4, "Vivien's Talent", x["cnt"])
+    g, s, h, c = au461("Endless Horizons", "Enchantment", "")
+    for i_ in range(5):
+        kr461(g, 1, "Plains", "", "", "Basic Land — Plains", "lib")
+    M.ot_tfe(g, 1, c, "Search your library for any number of Plains cards, exile them, then shuffle.")
+    ck(len(s["z"]["ex"]) == 3, "Endless Horizons exiliert Ebenen", lg461(g))
+    los461(g, c, "you may put a card you own exiled with this enchantment into your hand.")
+    ck(len(s["z"]["hand"]) == 1 and len(s["z"]["ex"]) == 2, "Endless Horizons: eine je Zug auf die Hand", lg461(g))
+    g, s, h, c = au461("Bottled Cloister", "Artifact", "")
+    for i_ in range(3):
+        kr461(g, 1, f"Hand{i_}", "2/2", zone="hand")
+    kr461(g, 1, "Karte", "2/2", zone="lib")
+    M.ot_tfe(g, 1, c, "Exile all cards from your hand face down.")
+    ck(len(s["z"]["ex"]) == 3 and all(g["cards"][x]["fd"] for x in s["z"]["ex"]), "Bottled Cloister: Hand verdeckt im Exil", lg461(g))
+    los461(g, c, "return all cards you own exiled with this artifact to your hand, then draw a card.")
+    ck(len(s["z"]["hand"]) == 4 and not any(g["cards"][x]["fd"] for x in s["z"]["hand"]), "Bottled Cloister: zurück und eine Karte", lg461(g))
+    g, s, h, c = au461("Spellbinder", "Artifact — Equipment", "")
+    kr461(g, 1, "Einsicht", "", "{1}{U}", "Instant", "hand", "Draw two cards.")
+    for i_ in range(4):
+        kr461(g, 1, f"Karte{i_}", "2/2", zone="lib")
+    M.ot_tfe(g, 1, c, "You may exile an instant card from your hand.")
+    los461(g, c, "you may copy the exiled card. If you do, you may cast the copy without paying its mana cost.")
+    ck(len(s["z"]["hand"]) == 2 and len(s["z"]["ex"]) == 1, "Spellbinder wirkt die geprägte Karte", lg461(g))
+    for text_, wort_, soll_ in (("Flying, haste", "Haste", True), ("Defender; reach", "Reach", True), ("Protection from black, first strike", "First strike", True), ("When this enters, draw a card.\nTrample", "Trample", True),
+                                ("The same is true for flying, menace, reach, skulk, and trample.", "Reach", False), ("Other Soldiers you control have vigilance, trample, and haste.", "Trample", False)):
+        ck(M.ot_kw_zeile(text_, wort_) == soll_, "Schlüsselwortzeile: " + text_, wort_)
+
+
 # ---- Version 460: Apex of Power, Dance with Calamity, Primal Surge und weitere Zauber
 with M.OT_LOCK:
     def tisch460(name_, typ_="Sorcery", kost_="{1}"):

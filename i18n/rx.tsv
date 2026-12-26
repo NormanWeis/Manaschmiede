@@ -1,3 +1,18 @@
+^(.+?): (.+?) kehrt aus dem Friedhof zurück\.$	$1: $2 returns from the graveyard.
+^(.+?): (.+?) wirft (.+?) ab \(Wahl von (.+?)\)\.$	$1: $2 discards $3 (chosen by $4).
+^(.+?): (.+?) festgesetzt bis zum nächsten Zug von (.+?) \(kein Angriff, kein Block, keine aktivierten Fähigkeiten; Regel 701\.35\)\.$	$1: $2 detained until $3's next turn (can't attack or block, activated abilities can't be activated; rule 701.35).
+^(.+?): alle eigenen Kreaturen mit (.+?) bis Zugende\.$	$1: all own creatures gain $2 until end of turn.
+^(.+?): Stangg Twin 3/4 greift mit an, (.+?) Kopie von Auren und Ausrüstungen\.$	$1: Stangg Twin 3/4 joins the attack, $2 copy of Auras and Equipment.
+^(.+?): Stangg Twin 3/4 greift mit an, (.+?) Kopien von Auren und Ausrüstungen\.$	$1: Stangg Twin 3/4 joins the attack, $2 copies of Auras and Equipment.
+^(.+?): (.+?) kehrt angreifend zurück und wird im Endsegment geopfert\.$	$1: $2 returns attacking and is sacrificed at the end step.
+^(.+?): (.+?) bekommt eine Loyalitätsmarke \(jetzt (.+?)\)\.$	$1: $2 gets a loyalty counter (now $3).
+^(.+?): (.+?) bringt (.+?) ins Spiel \(bis zum Endsegment\)\.$	$1: $2 puts $3 onto the battlefield (until the end step).
+^(.+?): (.+?) nimmt (.+?) auf die Hand, (.+?) bleiben im Exil\.$	$1: $2 takes $3 into hand, $4 remain in exile.
+^(.+?): (.+?) von (.+?) enttappt\.$	$1: $2 of $3 untapped.
+^(.+?): (.+?) wirkt eine Kopie von (.+?), die Karte geht ins Exil\.$	$1: $2 casts a copy of $3, the card is exiled.
+^(.+?): (.+?) wirft (.+?) ab und hat jetzt (.+?) Erfahrungsmarken\.$	$1: $2 discards $3 and now has $4 experience counters.
+^(.+?): (.+?) exiliert (.+?) Ebenen und mischt\.$	$1: $2 exiles $3 Plains and shuffles.
+^(.+?): (.+?) legt (.+?) Handkarten verdeckt ins Exil\.$	$1: $2 exiles $3 cards from hand face down.
 ^(.+?): (.+?) tauscht (.+?) Kreatur gegen (.+?)\.$	$1: $2 swaps $3 creature for $4.
 ^(.+?): (.+?) tauscht (.+?) Kreaturen gegen (.+?)\.$	$1: $2 swaps $3 creatures for $4.
 ^(.+?): (.+?) bleibt im Exil, der Vorgang endet\.$	$1: $2 stays in exile, the process ends.
