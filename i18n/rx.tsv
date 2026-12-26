@@ -1,3 +1,43 @@
+^(.+?) enttappt alle eigenen Kreaturen zu Beginn der zusätzlichen Kampfphase\.$	$1 untaps all their creatures at the beginning of the additional combat phase.
+^(.+?): 1 von (.+?) Karten auf die Hand, der Rest in den Friedhof\.$	$1: 1 of $2 cards goes to hand, the rest to the graveyard.
+^(.+?): Landspielstein Everywhere mit allen Standardlandtypen kommt getappt ins Spiel\.$	$1: the land token Everywhere with every basic land type enters tapped.
+^(.+?): je eine \+1/\+1-Marke auf (.+?)\.$	$1: one +1/+1 counter each on $2.
+^(.+?): keine Ausrüstung oder keine Kreatur zum Anlegen\.$	$1: no Equipment or no creature to attach it to.
+^(.+?): keine Kreaturkarte in gegnerischen Friedhöfen\.$	$1: no creature card in opposing graveyards.
+^(.+?): keine bezahlbare Karte im Friedhof von (.+?)\.$	$1: no affordable card in $2's graveyard.
+^(.+?): keine farbige Karte als Ziel\.$	$1: no coloured card to target.
+^(.+?): nicht in der eigenen Hauptphase, keine zusätzliche Kampfphase\.$	$1: not in its own main phase, no additional combat phase.
+^(.+?): nichts zu opfern\.$	$1: nothing to sacrifice.
+^(.+?): niemand opfert eine Kreatur\.$	$1: nobody sacrifices a creature.
+^(.+?): (.+?) × Plaguebearer of Nurgle 1/3\.$	$1: $2 × Plaguebearer of Nurgle 1/3.
+^(.+?): (.+?) deckt (.+?) Karten auf\.$	$1: $2 reveals $3 cards.
+^(.+?): (.+?) erzeugt ein Drachenei 0/2 \(Defender\); stirbt es, schlüpft ein Drache 2/2 \(Flying\)\.$	$1: $2 creates a 0/2 Dragon Egg (defender); when it dies, a 2/2 Dragon (flying) hatches.
+^(.+?): (.+?) sieht sich die obersten (.+?) Karten an und bringt (.+?) ins Spiel\.$	$1: $2 looks at the top $3 cards and puts $4 onto the battlefield.
+^(.+?): (.+?) sieht sich die obersten (.+?) Karten an und findet keine Ausrüstung\.$	$1: $2 looks at the top $3 cards and finds no Equipment.
+^(.+?): (.+?) sieht sich die obersten (.+?) Karten an\.$	$1: $2 looks at the top $3 cards.
+^(.+?): (.+?) wählt den Kreaturentyp (.+?)\.$	$1: $2 chooses the creature type $3.
+^(.+?): (.+?) mahlt die halbe Bibliothek \((.+?) Karten\)\.$	$1: $2 mills half their library ($3 cards).
+^(.+?): (.+?) opfert nichts\.$	$1: $2 sacrifices nothing.
+^(.+?): (.+?) verliert die Partie\.$	$1: $2 loses the game.
+^(.+?): (.+?) hat jetzt (.+?) Leben\.$	$1: $2 now has $3 life.
+^(.+?): (.+?) zahlt (.+?) Leben und zieht (.+?) Karten, Leben (.+?)\.$	$1: $2 pays $3 life and draws $4 cards, life $5.
+^(.+?): (.+?) zahlt (.+?) Leben und zieht (.+?) Karte, Leben (.+?)\.$	$1: $2 pays $3 life and draws $4 card, life $5.
+^(.+?): (.+?) zieht (.+?) und zeigt sie \(Manawert (.+?)\)\.$	$1: $2 draws $3 and reveals it (mana value $4).
+^(.+?): (.+?) bekommt eine weitere Marke der gleichen Art\.$	$1: $2 gets another counter of the same kind.
+^(.+?): (.+?) kommt aus dem Friedhof ins Spiel\.$	$1: $2 enters the battlefield from the graveyard.
+^(.+?): (.+?) kommt von der Hand ins Spiel\.$	$1: $2 enters the battlefield from hand.
+^(.+?) wird geopfert\.$	$1 is sacrificed.
+^(.+?): eine Hoffnungsmarke weniger \((.+?) übrig\), (.+?) zieht 1 Karte\.$	$1: one hope counter fewer ($2 left), $3 draws 1 card.
+^(.+?): jetzt (.+?) Blight-Marke\.$	$1: now $2 blight counter.
+^(.+?): jetzt (.+?) Blight-Marken\.$	$1: now $2 blight counters.
+^(.+?): jetzt (.+?) Lade-Marke\.$	$1: now $2 charge counter.
+^(.+?): jetzt (.+?) Lade-Marken\.$	$1: now $2 charge counters.
+^(.+?): noch (.+?) Ölmarken\.$	$1: $2 oil counters left.
+^(.+?) wirkt (.+?) aus dem fremden Friedhof(.+?)\.$	$1 casts $2 from the opposing graveyard$3.
+^Zwei bleibende Karten opfern \(keine Länder, keine Spielsteine\)$	Sacrifice two permanents (no lands, no tokens)
+^Ablehnen: (.+?) zieht zwei Karten$	Decline: $1 draws two cards
+^4 Leben verlieren$	Lose 4 life
+^Schwächste Kreatur opfern: (.+?) wird getappt, (.+?) gewinnt 3 Leben und zieht 1 Karte$	Sacrifice your weakest creature: $1 becomes tapped, $2 gains 3 life and draws 1 card
 ^(.+?): Für die vielen Zauber fehlt inzwischen der Ausgang\.$	$1: The payoff for the many spells is gone by now.
 ^So läuft sie: Reiterate mit Buyback kopiert Seething Song, und Birgi gibt für jeden Zauber \{R\} dazu; so wird Reiterate beliebig oft gewirkt\.$	How it works: Reiterate with buyback copies Seething Song, and Birgi adds {R} for every spell, so Reiterate is cast any number of times.
 ^So läuft sie: Reiterate mit Buyback wird von Bonus Round kopiert und kopiert (.+?) zweimal je Runde; das bezahlt das nächste Reiterate\.$	How it works: Reiterate with buyback is copied by Bonus Round and copies $1 twice per loop, which pays for the next Reiterate.

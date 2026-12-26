@@ -614,6 +614,114 @@ MA433 = [("Baum 433", "Land"), ("Tier 433", "Creature — Bear"), ("Spruch 433",
 hand_ = lambda g: sorted(g["cards"][i_]["n"] for i_ in g["seats"][1]["z"]["hand"])
 
 
+# ---- Version 436: beliebte Karten mit eigenem Ablauf
+with M.OT_LOCK:
+    def karte436(name, typ, satz, mit=(), feind=(), lib=(), gy=(), **ctx):
+        """Computer (Platz 1) mit der Karte name; der Satz läuft ab -> (Tisch, Platz, Karte, Protokoll)"""
+        code, g, s, c = tisch429(name, typ, "")
+        for k in (0, 1):
+            for zn in ("hand", "gy"):
+                g["seats"][k]["z"][zn].clear()
+        for x_ in list(g["seats"][0]["z"]["bf"]):
+            M.ot_move(g, 0, g["cards"][x_], "bf", "ex")
+        for k, liste in ((1, mit), (0, feind)):
+            for n_, t_, p_ in liste:
+                mk_(g, k, n_, t_, "{2}{G}", "", "bf", *([p_] if p_ else []))["etb"] = -5
+        for n_, t_ in lib:
+            y_ = mk_(g, 1, n_, t_, "{1}{G}", "", "lib", "2/2")
+            s["z"]["lib"].remove(y_["id"]), s["z"]["lib"].append(y_["id"])
+        for k, n_, t_ in gy:
+            mk_(g, k, n_, t_, "{1}{G}", "", "gy", "2/2")
+        M.ot_ev_flush(g)
+        g["evq"], n_ = [], len(g["log"])
+        cx_ = {"player": 0, "it": c, "self": c, "defp": 0, "evo": 0, **ctx}
+        M.ot_bot_effect(g, 1, c, satz, cx_)
+        M.ot_ev_flush(g)
+        return g, s, c, [y[2] for y in g["log"][n_:]]
+    B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wolf", "3/3")]
+    zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
+    g, s, c, l_ = karte436("Sword of Feast and Famine", "Artifact — Equipment", "that player discards a card and you untap all lands you control.")
+    ck(not any("selbst" in x_ for x_ in l_), "Feast and Famine: verstanden", l_)
+    g, s, c, l_ = karte436("Guide of Souls", "Creature — Human", "you gain 1 life and get {E}.")
+    ck(s["life"] == 41 or any("Energie" in x_ for x_ in l_), "Guide of Souls: Leben und Energie", l_)
+    g, s, c, l_ = karte436("Creeping Bloodsucker", "Creature — Vampire", "this creature deals 1 damage to each opponent. You gain life equal to the damage dealt this way.")
+    ck(g["seats"][0]["life"] == 39, "Creeping Bloodsucker: Schaden", l_)
+    g, s, c, l_ = karte436("Moraug, Fury of Akoum", "Legendary Creature — Minotaur", "if it's your main phase, there's an additional combat phase after this phase. At the beginning of that combat, untap all creatures you control.")
+    ck((s.get("xcombat") or {}).get("auf") == 1 and s["xcombat"]["n"] == 1, "Moraug: Zusatzkampf mit Enttappen", [s.get("xcombat"), l_])
+    c["tap"], c["etb"], g["phase"], s["bot_atk"], s["bot_bc"] = True, -5, "main2", g["tn"], g["tn"]
+    s["z"]["bf"] = [i_ for i_ in s["z"]["bf"] if i_ == c["id"]]
+    M.ot_bot_next(g, 1)
+    ck(not s["xcombat"].get("auf") and any("enttappt alle eigenen" in y[2] for y in g["log"][-8:]), "… zu Beginn des Kampfs enttappt", [y[2] for y in g["log"][-4:]])
+    g, s, c, l_ = karte436("Ardenn, Intrepid Archaeologist", "Legendary Creature — Kor", "you may attach any number of Auras and Equipment you control to target permanent or player.", mit=B436 + [("Schwert 436", "Artifact — Equipment", None)])
+    w_ = next(y for y in g["cards"].values() if y["n"] == "Schwert 436")
+    ck(g["cards"].get(w_.get("att") or "", {}).get("n") == "Wolf 436", "Ardenn legt die Ausrüstung an", l_)
+    g, s, c, l_ = karte436("Overlord of the Hauntwoods", "Enchantment Creature — Avatar", "create a tapped colorless land token named Everywhere that is every basic land type.")
+    e_ = next((y for y in g["cards"].values() if y["n"] == "Everywhere"), None)
+    ck(e_ and e_["tap"] and set("WUBRG") <= set("".join(q_ for _, q_ in M.ot_bot_mana(g, dict(e_, tap=False)))), "Everywhere gibt alle Farben", [l_, e_ and M.ot_bot_mana(g, dict(e_, tap=False))])
+    g, s, c, l_ = karte436("Ojer Kaslem, Deepest Growth", "Legendary Creature — God", "reveal that many cards from the top of your library. You may put a creature card and/or a land card from among them onto the battlefield. Put the rest on the bottom in a random order.",
+                           lib=[("Tier 436", "Creature — Bear"), ("Wald 436", "Land"), ("Spruch 436", "Sorcery")], n=3)
+    ck(zahl_(g, 1, "Tier 436") == 1 and zahl_(g, 1, "Wald 436") == 1, "Ojer Kaslem: Kreatur und Land", l_)
+    g, s, c, l_ = karte436("Overlord of the Balemurk", "Enchantment Creature — Avatar", "mill four cards, then you may return a non-Avatar creature card or a planeswalker card from your graveyard to your hand.", lib=[("Tier 436", "Creature — Bear")] + [("Spruch 436", "Sorcery")] * 3)
+    ck("Tier 436" in hand_(g), "Overlord of the Balemurk: Kreatur auf die Hand", l_)
+    g, s, c, l_ = karte436("Sovereign Okinec Ahau", "Legendary Creature — Cat", "for each creature you control with power greater than that creature's base power, put a number of +1/+1 counters on that creature equal to the difference.", mit=B436)
+    ck(not any("selbst" in x_ for x_ in l_), "Okinec Ahau: ohne Boni keine Marken", l_)
+    y_ = next(y for y in g["cards"].values() if y["n"] == "Bär 436")
+    y_["cnt"] = 3
+    M.ot_tfe(g, 1, c, "Ausl brahau.")
+    ck(y_["cnt"] == 6, "… drei Marken werden sechs", y_["cnt"])
+    g, s, c, l_ = karte436("The Endstone", "Legendary Artifact", "your life total becomes half your starting life total, rounded up.")
+    ck(s["life"] == 20, "The Endstone: 20 Leben", [s["life"], l_])
+    g, s, c, l_ = karte436("Ovika, Enigma Goliath", "Legendary Creature — Phyrexian", "create X 1/1 red Phyrexian Goblin creature tokens, where X is the mana value of that spell. They gain haste until end of turn.", zauber={"id": "x", "n": "Spruch", "t": "Sorcery", "m": "{3}{U}"})
+    ck(zahl_(g, 1, "Goblin") == 4, "Ovika: vier Goblins für Manawert 4", l_)
+    g, s, c, l_ = karte436("Nesting Dragon", "Creature — Dragon", 'create a 0/2 red Dragon Egg creature token with defender and "When this token dies, create a 2/2 red Dragon creature token with flying and \'{R}: This token gets +1/+0 until end of turn.\'"')
+    e_ = next((y for y in g["cards"].values() if y["n"] == "Dragon Egg"), None)
+    ck(e_ is not None, "Nesting Dragon: Drachenei", l_)
+    M.ot_move(g, 1, e_, "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(zahl_(g, 1, "Dragon") >= 1 and any("Dragon" in g["cards"][i_]["n"] and g["cards"][i_]["tok"] for i_ in s["z"]["bf"]), "… daraus schlüpft ein Drache", [y[2] for y in g["log"][-4:]])
+    g, s, c, l_ = karte436("Rose Room Treasurer", "Creature — Ogre", "create a Treasure token if this is the first or second time this ability has resolved this turn. Otherwise, you may pay {X}. When you do, this creature deals X damage to any target.")
+    for _ in range(3):
+        M.ot_tfe(g, 1, c, "Ausl brrose.")
+    ck(zahl_(g, 1, "Treasure") == 3, "Rose Room Treasurer: nur zwei Schätze je Zug", zahl_(g, 1, "Treasure"))
+    g, s, c, l_ = karte436("Orcrist, Goblin-cleaver", "Legendary Artifact — Equipment", "choose a creature type. Create a Treasure token for each creature you control of that type.", mit=B436 + [("Bär 437", "Creature — Bear", "2/2")])
+    ck(zahl_(g, 1, "Treasure") == 2, "Orcrist: zwei Bären, zwei Schätze", l_)
+    g, s, c, l_ = karte436("Bonny Pall, Clearcutter", "Legendary Creature — Giant", "draw a card, then you may put a land card from your hand or graveyard onto the battlefield.", gy=[(1, "Wald 436", "Land")])
+    ck(zahl_(g, 1, "Wald 436") == 1, "Bonny Pall: Land aus dem Friedhof", l_)
+    g, s, c, l_ = karte436("Rug of Smothering", "Artifact Creature — Construct", "they lose 1 life for each spell they've cast this turn.")
+    ck(g["seats"][0]["life"] == 39, "Rug of Smothering: 1 Leben beim ersten Zauber", l_)
+    g, s, c, l_ = karte436("Dawn of a New Age", "Enchantment", "remove a hope counter from this enchantment. If you do, draw a card. Then if this enchantment has no hope counters on it, sacrifice it and you gain 4 life.")
+    ck(c["id"] not in s["z"]["bf"] and s["life"] == 44, "Dawn of a New Age: ohne Marken geopfert, 4 Leben", l_)
+    g, s, c, l_ = karte436("Thundering Raiju", "Creature — Spirit", "put a +1/+1 counter on target creature you control. Then this creature deals X damage to each opponent, where X is the number of modified creatures you control other than this creature.", mit=B436)
+    ck(g["seats"][0]["life"] in (39, 40) and not any("selbst" in x_ for x_ in l_), "Thundering Raiju", [g["seats"][0]["life"], l_])
+    g, s, c, l_ = karte436("Gilgamesh, Master-at-Arms", "Legendary Creature — Human Samurai", "look at the top six cards of your library. You may put any number of Equipment cards from among them onto the battlefield. Put the rest on the bottom of your library in a random order. When you put one or more Equipment onto the battlefield this way, you may attach one of them to a Samurai you control.", lib=[("Klinge 436", "Artifact — Equipment")] * 2 + [("Spruch 436", "Sorcery")] * 4)
+    ck(zahl_(g, 1, "Klinge 436") == 2 and any(y.get("att") == c["id"] for y in g["cards"].values()), "Gilgamesh: Ausrüstungen ins Spiel und angelegt", l_)
+    g, s, c, l_ = karte436("Finneas, Ace Archer", "Legendary Creature — Rabbit", "put a +1/+1 counter on each other creature you control that's a token or a Rabbit. Then if creatures you control have total power 10 or greater, draw a card.", mit=[("Hase 436", "Creature — Rabbit", "9/9"), ("Bär 436", "Creature — Bear", "2/2")])
+    ck([y["cnt"] for y in g["cards"].values() if y["n"] in ("Hase 436", "Bär 436")] == [1, 0] and len(s["z"]["hand"]) == 1, "Finneas: nur der andere Hase, Karte ab Stärke 10", l_)
+    g, s, c, l_ = karte436("Kroxa, Titan of Death's Hunger", "Legendary Creature — Elder Giant", "each opponent discards a card, then each opponent who didn't discard a nonland card this way loses 3 life.")
+    ck(g["seats"][0]["life"] == 37, "Kroxa: leere Hand kostet 3 Leben", [g["seats"][0]["life"], l_])
+    g, s, c, l_ = karte436("Great Unclean One", "Creature — Demon", "each opponent loses 2 life. Then for each opponent who has less life than you, create a 1/3 black Demon creature token named Plaguebearer of Nurgle.")
+    ck(zahl_(g, 1, "Plaguebearer") == 1 and g["seats"][0]["life"] == 38, "Great Unclean One", l_)
+    g, s, c, l_ = karte436("Hollowhenge Overlord", "Creature — Wolf", "for each creature you control that's a Wolf or a Werewolf, create a 2/2 green Wolf creature token.", mit=B436)
+    ck(sum("Wolf" in g["cards"][i_]["t"] for i_ in s["z"]["bf"]) == 4, "Hollowhenge Overlord verdoppelt die Wölfe", l_)
+    g, s, c, l_ = karte436("Terisian Mindbreaker", "Artifact Creature — Juggernaut", "defending player mills half their library, rounded up.")
+    ck(not any("selbst" in x_ for x_ in l_) and any("halbe Bibliothek" in x_ for x_ in l_), "halbe Bibliothek mahlen", l_)
+    g, s, c, l_ = karte436("Phage the Untouchable", "Legendary Creature — Avatar Minion", "that player loses the game.")
+    ck(g["seats"][0].get("altlose") or g["seats"][0]["conceded"], "Phage: der getroffene Spieler verliert", l_)
+    g, s, c, l_ = karte436("Plague Reaver", "Creature — Phyrexian Beast", "sacrifice each other creature you control.", mit=B436)
+    ck(zahl_(g, 1, "Bär 436") == 0 and c["id"] in s["z"]["bf"], "Plague Reaver opfert alle anderen", l_)
+    g, s, c, l_ = karte436("Cadira, Caller of the Small", "Legendary Creature — Centaur", "for each token you control, create a 1/1 white Rabbit creature token.")
+    ck(not any("selbst" in x_ for x_ in l_), "Cadira ohne Spielsteine: keine Meldung zum Selbstausführen", l_)
+    M.ot_make_token(g, 1, "Schaf", "Creature — Sheep", "0/1", "W", "", 3)
+    M.ot_bot_effect(g, 1, c, "for each token you control, create a 1/1 white Rabbit creature token.", {"player": 0, "it": c, "self": c})
+    ck(zahl_(g, 1, "Rabbit") == 3, "… drei Spielsteine geben drei Hasen", zahl_(g, 1, "Rabbit"))
+    g, s, c, l_ = karte436("Avatar Roku, Firebender", "Legendary Creature — Avatar", "add six {R}. Until end of combat, you don't lose this mana as steps end.")
+    ck(not any("selbst" in x_ for x_ in l_), "Avatar Roku: sechs rotes Mana", [l_, s.get("pool")])
+    g, s, c, l_ = karte436("Necrodominance", "Legendary Enchantment", "you may pay any amount of life. If you do, draw that many cards.")
+    ck(len(s["z"]["hand"]) in (4, 5) and s["life"] < 40, "Necrodominance füllt die Hand auf fünf Karten", [len(s["z"]["hand"]), s["life"], l_])
+    g, s, c, l_ = karte436("Rottenmouth Viper", "Creature — Elemental Snake", "put a blight counter on it. Then for each blight counter on it, each opponent loses 4 life unless that player sacrifices a nonland permanent of their choice or discards a card.")
+    ck(g["seats"][0]["life"] == 36, "Rottenmouth Viper: ohne Karten 4 Leben", [g["seats"][0]["life"], l_])
+
+
 # ---- Version 435: Schleifen mit Storm, Springheart, Breath of Fury
 with M.OT_LOCK:
     def lab435(karten, hand, laender=9):
