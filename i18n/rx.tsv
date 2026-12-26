@@ -1,3 +1,22 @@
+^(.+?): (.+?) übernimmt (.+?) Kreaturen von (.+?)\.$	$1: $2 gains control of $3 creatures from $4.
+^(.+?): (.+?) Karten aus der Bibliothek von (.+?) gehen ins Exil\.$	$1: $2 cards from $3's library are exiled.
+^(.+?): (.+?) behält die Handkarten\.$	$1: $2 keeps the cards in hand.
+^(.+?): (.+?) manifestiert (.+?) Handkarten\.$	$1: $2 manifests $3 cards from hand.
+^(.+?): (.+?) legt (.+?) oben auf die Bibliothek\.$	$1: $2 puts $3 on top of the library.
+^(.+?): (.+?) findet keine passende Karte\.$	$1: $2 finds no matching card.
+^(.+?): (.+?) bezahlt (.+?) für (.+?) aus dem Friedhof\.$	$1: $2 pays $3 for $4 from the graveyard.
+^(.+?): kopiert den Zauber\.$	$1: copies the spell.
+^(.+?): 3 Schaden an jedem Gegner\.$	$1: 3 damage to each opponent.
+^(.+?): tappt eine bleibende Karte\.$	$1: taps a permanent.
+^(.+?): geht oben auf die Bibliothek\.$	$1: is put on top of the library.
+^(.+?): (.+?) kommt mit (.+?) zusätzlichen \+1/\+1-Marken ins Spiel\.$	$1: $2 enters with $3 additional +1/+1 counters.
+^(.+?): (.+?) geht ins Exil und kommt im nächsten Endsegment auf die Hand zurück\.$	$1: $2 is exiled and returns to hand at the next end step.
+^(.+?): (.+?) kommt auf die Hand zurück\.$	$1: $2 returns to hand.
+^Storm: (.+?) Kopien von (.+?) \(Regel 702\.40a\)\.$	Storm: $1 copies of $2 (rule 702.40a).
+^(.+?): (.+?) deckt (.+?) auf \(Ripple 4\)\.$	$1: $2 reveals $3 (ripple 4).
+^(.+?): (.+?) erzeugt (.+?) × Token Pilot 1/1\.$	$1: $2 creates $3 × Token Pilot 1/1.
+^\{2\} zahlen$	Pay {2}
+^(.+?) darf (.+?) kopieren$	$1 may copy $2
 ^(.+?): (.+?) würfelt (.+?) und (.+?)\.$	$1: $2 rolls $3 and $4.
 ^(.+?): (.+?) geht mit einer Treffermarke ins Exil\.$	$1: $2 is exiled with a hit counter on it.
 ^(.+?): (.+?) geht zurück in die Bibliothek\.$	$1: $2 is shuffled into the library.

@@ -640,6 +640,338 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 502: Wirkungen beim Wirken von Zaubern
+with M.OT_LOCK:
+    def tisch502(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus502(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk502(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus502(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig502(g, j)
+
+    def fertig502(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr502(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt502 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg502 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg502 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t502(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch502(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr502(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n502 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort502 = lambda s, h, x: weg502(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld502(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t502(name_, xv_=xv_)
+        A = [kr502(g, 0, *q_) for q_ in gegner_]
+        B = [kr502(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass502 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross502 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge502(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk502(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD502 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt502 = lambda g, x: M.ot_bot_pt(g, x)
+    boden502 = lambda g, k, n_, wie_: [kr502(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im502 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff502(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch502k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo502k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf502k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A502k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E502k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    def quelle502(name_, typ_, pt_, text_, zone_="bf"):
+        """Tisch mit einer Karte des Computers, deren Auslöser geprüft wird -> (g, s, h, Karte)"""
+        g, s, h, kc_ = tisch502k([], ())
+        p502 = mk_(g, 1, name_, typ_, "{3}", text_, zone_, pt_)
+        p502["etb"] = -5
+        M.ot_ev_flush(g)
+        g.pop("evq", None)
+        return g, s, h, p502
+
+    def melde502(g, art502, **d502):
+        """Ereignis melden und die Auslöser abarbeiten"""
+        M.ot_ev(g, art502, **d502)
+        if art502 == "phase" and d502["o"] == 1 and d502["ph"] in ("end", "combat"):  # eigene Phasen laufen über den älteren Weg
+            M.ot_phase_triggers(g, 1, M.OT_ENDSTEP if d502["ph"] == "end" else M.OT_BEGCOMBAT)
+        M.ot_ev_flush(g)
+        fertig502(g, 1)
+    hand502 = lambda s: len(s["z"]["hand"])
+    tok502 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if n_ in g["cards"][x]["n"] or n_ in g["cards"][x]["t"])
+
+    def tot502(g, *ys_):
+        """Karten gleichzeitig in den Friedhof legen und die Auslöser abarbeiten"""
+        for y_ in ys_:
+            M.ot_move(g, y_["o"], y_, "bf", "gy")
+        M.ot_ev_flush(g)
+        fertig502(g, 1)
+
+    def endseg502(g):
+        melde502(g, "phase", ph="end", o=g["active"])
+
+    def zieht502(g, *ys_, an=0):
+        """Angriff melden"""
+        for y_ in ys_:
+            y_["tap"], y_["atkd"] = True, g["tn"]
+        ang502 = {"atk": [{"id": y_["id"], "n": y_["n"], "p": M.ot_bot_pt(g, y_)[0], "cmd": False} for y_ in ys_], "to": an}
+        ang502["total"] = sum(x["p"] for x in ang502["atk"])
+        if ys_[0]["o"] == 1:
+            M.ot_attack_triggers(g, 1, ang502)
+        melde502(g, "atk", o=ys_[0]["o"], to=an, pw=None, ids=[y_["id"] for y_ in ys_], p_=ang502)
+
+    def trifft502(g, y_, n_=None, an=0, tgt=None):
+        """Kampfschaden melden"""
+        if y_["o"] == 1 and not tgt:
+            M.ot_damage_triggers(g, 1, an, [{"id": y_["id"], "p": n_ or M.ot_bot_pt(g, y_)[0]}])
+        melde502(g, "dmg", o=y_["o"], c=dict(y_), pt=M.ot_bot_pt(g, y_), n=n_ or M.ot_bot_pt(g, y_)[0], to=an, tgt=tgt, combat=True)
+
+    def wirkt502(g, name, typ, mana, text="", o=1, pt="", zone="hand", selbst=None):
+        """Zauber auf den Stapel legen und das Ereignis melden"""
+        x_ = selbst or mk_(g, o, name, typ, mana, text, "hand", pt)
+        for z_ in ("hand", "bf"):
+            if x_["id"] in g["seats"][o]["z"][z_]:
+                M.ot_move(g, o, x_, z_, "st")
+        x_["dest"] = "gy" if M.otspell_type(typ) else "bf"
+        g.setdefault("stack", []).append(x_["id"])
+        x_["czone"] = zone
+        M.ot_spell_cast(g)
+        M.ot_cast_triggers(g, o, x_)
+        M.ot_ev_flush(g)
+        return x_
+
+    ZIEH502 = "Draw two cards."
+    g, s, h, q502 = quelle502('Emrakul, the World Anew', 'Legendary Creature — Eldrazi', '12/12', 'When you cast this spell, gain control of all creatures target player controls.\nFlying, protection from spells and from permanents that were cast this turn\nWhen Emrakul leaves the battlefield, sacrifice all creatures you control.\nMadness—Pay six {C}.')
+    x502 = [kr502(g, 0, f"Beute{i_}", "3/3") for i_ in range(2)]
+    wirkt502(g, "", 'Legendary Creature — Eldrazi', "", selbst=q502)
+    ck(all(x["id"] in s["z"]["bf"] for x in x502), "502 Emrakul: übernimmt alle Kreaturen eines Spielers", (lg502(g)))
+    g, s, h, q502 = quelle502('Ulamog, the Defiler', 'Legendary Creature — Eldrazi', '7/7', 'When you cast this spell, target opponent exiles the top half of their library, rounded up.\nWard—Sacrifice two permanents.\nUlamog enters with a number of +1/+1 counters on it equal to the greatest mana value among cards in exile.\nUlamog has annihilator X, where X is the number of +1/+1 counters on it.')
+    n502 = len(h["z"]["lib"])
+    wirkt502(g, "", 'Legendary Creature — Eldrazi', "", selbst=q502)
+    ck(len(h["z"]["lib"]) == n502 // 2, "502 Ulamog: halbe Bibliothek ins Exil", (n502, len(h["z"]["lib"]), lg502(g)))
+    g, s, h, q502 = quelle502('Herigast, Erupting Nullkite', 'Legendary Creature — Eldrazi Dragon', '6/6', "Emerge {6}{R}{R} (You may cast this spell by sacrificing a creature and paying the emerge cost reduced by that creature's mana value.)\nWhen you cast this spell, you may exile your hand. If you do, draw three cards.\nFlying\nEach creature spell you cast has emerge. The emerge cost is equal to its mana cost.")
+    x502 = kr502(g, 1, "Rest502", "1/1", zone="hand")
+    wirkt502(g, "", 'Legendary Creature — Eldrazi Dragon', "", selbst=q502)
+    ck(hand502(s) == 3 and x502["id"] in s["z"]["ex"], "502 Herigast: Hand ins Exil, drei neue Karten", (hand502(s), lg502(g)))
+    g, s, h, q502 = quelle502('Kozilek, the Broken Reality', 'Legendary Creature — Eldrazi', '9/9', "When you cast this spell, up to two target players each manifest two cards from their hands. For each card manifested this way, you draw a card. (To manifest a card, put it onto the battlefield face down as a 2/2 creature. Turn it face up any time for its mana cost if it's a creature card.)\nOther colorless creatures you control get +3/+2.")
+    x502 = [kr502(g, 1, f"Rest{i_}", "1/1", zone="hand") for i_ in range(3)]
+    wirkt502(g, "", 'Legendary Creature — Eldrazi', "", selbst=q502)
+    ck(sum(1 for x in x502 if x["fd"] and x["id"] in s["z"]["bf"]) == 2 and hand502(s) == 3, "502 Kozilek: manifestiert zwei Handkarten und zieht zwei", (hand502(s), lg502(g)))
+    g, s, h, q502 = quelle502('Conduit of Ruin', 'Creature — Eldrazi', '5/5', 'When you cast this spell, you may search your library for a colorless creature card with mana value 7 or greater, reveal it, then shuffle and put that card on top.\nThe first creature spell you cast each turn costs {2} less to cast.')
+    x502 = kr502(g, 1, "Riese502", "9/9", "{9}", zone="lib")
+    s["z"]["lib"].remove(x502["id"]); s["z"]["lib"].insert(0, x502["id"])
+    wirkt502(g, "", 'Creature — Eldrazi', "", selbst=q502)
+    ck(s["z"]["lib"][-1] == x502["id"], "502 Conduit of Ruin: Riese oben auf die Bibliothek", (lg502(g)))
+    g, s, h, q502 = quelle502('Flayer of Loyalties', 'Creature — Eldrazi', '10/10', 'When you cast this spell, gain control of target creature until end of turn. Untap that creature. Until end of turn, it has base power and toughness 10/10 and gains trample, annihilator 2, and haste.\nAnnihilator 2 (Whenever this creature attacks, defending player sacrifices two permanents of their choice.)\nTrample')
+    x502 = kr502(g, 0, "Beute502", "4/4")
+    x502["tap"] = True
+    wirkt502(g, "", 'Creature — Eldrazi', "", selbst=q502)
+    ck(x502["id"] in s["z"]["bf"] and not x502["tap"] and M.ot_bot_pt(g, x502)[:2] == (10, 10), "502 Flayer of Loyalties: Kreatur als 10/10 übernommen", (M.ot_bot_pt(g, x502), lg502(g)))
+    g, s, h, q502 = quelle502('Storm of Saruman', 'Enchantment', '', "Ward {3}\nWhenever you cast your second spell each turn, copy it, except the copy isn't legendary. You may choose new targets for the copy. (A copy of a permanent spell becomes a token.)")
+    wirkt502(g, "Erster502", "Instant", "{U}", ZIEH502)
+    a502 = hand502(s)
+    wirkt502(g, "Zweiter502", "Instant", "{U}", ZIEH502)
+    ck((a502, hand502(s)) == (0, 2), "502 Storm of Saruman: kopiert den zweiten Zauber", (a502, hand502(s), lg502(g)))
+    g, s, h, q502 = quelle502('Jin-Gitaxias, Progress Tyrant', 'Legendary Creature — Phyrexian Praetor', '5/5', 'Whenever you cast an artifact, instant, or sorcery spell, copy that spell. You may choose new targets for the copy. This ability triggers only once each turn. (A copy of a permanent spell becomes a token.)\nWhenever an opponent casts an artifact, instant, or sorcery spell, counter that spell. This ability triggers only once each turn.')
+    wirkt502(g, "Eigen502", "Sorcery", "{U}", ZIEH502)
+    x502 = wirkt502(g, "Fremd502", "Sorcery", "{U}", ZIEH502, o=0)
+    ck(hand502(s) == 2 and x502["id"] in h["z"]["gy"], "502 Jin-Gitaxias: eigener Zauber kopiert, fremder neutralisiert", (hand502(s), lg502(g)))
+    g, s, h, q502 = quelle502('Jodah, the Unifier', 'Legendary Creature — Human Wizard', '5/5', 'Legendary creatures you control get +X/+X, where X is the number of legendary creatures you control.\nWhenever you cast a legendary spell from your hand, exile cards from the top of your library until you exile a legendary nonland card with lesser mana value. You may cast that card without paying its mana cost. Put the rest on the bottom of your library in a random order.')
+    x502 = kr502(g, 1, "Held502", "3/3", "{2}{G}", t="Legendary Creature — Elf", zone="lib")
+    kr502(g, 1, "Niemand502", "1/1", "{G}", zone="lib")
+    wirkt502(g, "Sagenheld502", "Legendary Creature — Elf", "{4}{G}", pt="4/4")
+    ck(x502["id"] in s["z"]["bf"] and not s["z"]["ex"], "502 Jodah: kleinere Legende ohne Manakosten", (lg502(g)))
+    g, s, h, q502 = quelle502('Gale, Waterdeep Prodigy', 'Legendary Creature — Human Wizard', '1/3', 'Whenever you cast an instant or sorcery spell from your hand, you may cast up to one target card of the other type from your graveyard. If a spell cast from your graveyard this way would be put into your graveyard, exile it instead.\nChoose a Background (You can have a Background as a second commander.)')
+    for i_ in range(3):
+        mk_(g, 1, "Island", "Basic Land — Island", "", "{T}: Add {U}.", "bf")
+    x502 = mk_(g, 1, "Alt502", "Sorcery", "{1}{U}", ZIEH502, "gy")
+    wirkt502(g, "Neu502", "Instant", "{U}", ZIEH502)
+    ck(x502["id"] in s["z"]["ex"] and hand502(s) == 2 and sum(1 for x in s["z"]["bf"] if g["cards"][x]["tap"]) >= 2, "502 Gale: Hexerei aus dem Friedhof, bezahlt und danach im Exil", (hand502(s), lg502(g)))
+    g, s, h, q502 = quelle502('Spider-Verse', 'Enchantment', '', 'The "legend rule" doesn\'t apply to Spiders you control.\nWhenever you cast a spell from anywhere other than your hand, you may copy it. If you do, you may choose new targets for the copy. If the copy is a permanent spell, it gains haste. Do this only once each turn.')
+    n502 = len(s["z"]["bf"])
+    wirkt502(g, "Netz502", "Creature — Spider", "{2}{G}", pt="3/3", zone="ex")
+    y502 = [g["cards"][x] for x in s["z"]["bf"][n502:]]
+    ck(len(y502) == 1 and y502[0]["tok"] and M.ot_bot_has(g, y502[0], "Haste"), "502 Spider-Verse: Kopie mit Eile", (lg502(g)))
+    g, s, h, q502 = quelle502('Judith, Carnage Connoisseur', 'Legendary Creature — Human Shaman', '3/4', 'Whenever you cast an instant or sorcery spell, choose one —\n• That spell gains deathtouch and lifelink.\n• Create a 2/2 red Imp creature token with "When this token dies, it deals 2 damage to each opponent."')
+    wirkt502(g, "Feuer502", "Instant", "{R}", ZIEH502)
+    ck(tok502(g, 1, "Imp") == 1, "502 Judith: Imp", (lg502(g)))
+    g, s, h, q502 = quelle502('Gandalf the Grey', 'Legendary Creature — Avatar Wizard', '3/4', "Whenever you cast an instant or sorcery spell, choose one that hasn't been chosen —\n• You may tap or untap target permanent.\n• Gandalf deals 3 damage to each opponent.\n• Copy target instant or sorcery spell you control. You may choose new targets for the copy.\n• Put Gandalf on top of its owner's library.")
+    for i_ in range(3):
+        wirkt502(g, f"Spruch{i_}", "Sorcery", "{U}", ZIEH502)
+    a502 = (h["life"], hand502(s), q502["id"] in s["z"]["bf"])
+    wirkt502(g, "Spruch9", "Sorcery", "{U}", ZIEH502)
+    ck(a502 == (27, 2, True) and q502["id"] in s["z"]["lib"], "502 Gandalf: jede Möglichkeit einmal, zuletzt auf die Bibliothek", (a502, lg502(g)))
+    g, s, h, q502 = quelle502("Light-Paws, Emperor's Voice", 'Legendary Creature — Fox Advisor', '2/2', 'Whenever an Aura you control enters, if you cast it, you may search your library for an Aura card with mana value less than or equal to that Aura and with a different name than each Aura you control, put that card onto the battlefield attached to Light-Paws, then shuffle.')
+    x502 = mk_(g, 1, "Rüstung502", "Enchantment — Aura", "{W}", "Enchant creature" + chr(10) + "Enchanted creature gets +2/+2.", "lib")
+    y502 = mk_(g, 1, "Schleier502", "Enchantment — Aura", "{1}{W}", "Enchant creature" + chr(10) + "Enchanted creature gets +1/+1.", "bf")
+    y502["att"], y502["wz"] = q502["id"], "hand"
+    melde502(g, "move", o=1, src="st", dst="bf", c=dict(y502), pt=(0, 0), att=[])
+    ck(x502["id"] in s["z"]["bf"] and x502.get("att") == q502["id"], "502 Light-Paws: legt eine kleinere Aura an", (lg502(g)))
+    g, s, h, q502 = quelle502('Kaervek, the Punisher', 'Legendary Creature — Human Warlock', '3/3', 'Whenever you commit a crime, exile up to one target black card from your graveyard and copy it. You may cast the copy. If you do, you lose 2 life. (Targeting opponents, anything they control, and/or cards in their graveyards is a crime. Copies of permanent spells become tokens.)')
+    for i_ in range(3):
+        mk_(g, 1, "Swamp", "Basic Land — Swamp", "", "{T}: Add {B}.", "bf")
+    x502 = kr502(g, 1, "Schatten502", "3/3", "{2}{B}", zone="gy")
+    M.ot_tf_wskaervek(g, 1, q502, {}, "")
+    ck(x502["id"] in s["z"]["ex"] and s["life"] in (28, 38) and tok502(g, 1, "Schatten502") == 1, "502 Kaervek: Kopie der schwarzen Karte für 2 Leben", (s["life"], lg502(g)))
+    g, s, h, q502 = quelle502('Sword of Wealth and Power', 'Artifact — Equipment', '', 'Equipped creature gets +2/+2 and has protection from instants and from sorceries.\nWhenever equipped creature deals combat damage to a player, create a Treasure token. When you next cast an instant or sorcery spell this turn, copy that spell. You may choose new targets for the copy.\nEquip {2}')
+    b502 = kr502(g, 1, "Träger502", "3/3")
+    q502["att"] = b502["id"]
+    trifft502(g, b502)
+    ck(tok502(g, 1, "Treasure") == 1 and s.get("kopnext"), "502 Sword of Wealth and Power: Schatz und Kopie des nächsten Zaubers", (lg502(g)))
+    g, s, h, q502 = quelle502('Torgal, A Fine Hound', 'Legendary Creature — Wolf', '2/2', 'Whenever you cast your first Human creature spell each turn, that creature enters with an additional +1/+1 counter on it for each Dog and/or Wolf you control.\n{T}: Add one mana of any color.')
+    x502 = wirkt502(g, "Mensch502", "Creature — Human", "{G}", pt="2/2")
+    M.ot_resolve(g, x502["id"])
+    ck(x502["cnt"] == 1, "502 Torgal: Mensch kommt mit Marke", (x502["cnt"], lg502(g)))
+    g, s, h, q502 = quelle502('Feather, the Redeemed', 'Legendary Creature — Angel', '3/4', 'Flying\nWhenever you cast an instant or sorcery spell that targets a creature you control, exile that card instead of putting it into your graveyard as it resolves. If you do, return it to your hand at the beginning of the next end step.')
+    b502 = kr502(g, 1, "Held502", "2/2")
+    x502 = mk_(g, 1, "Schub502", "Instant", "{W}", "Target creature you control gets +1/+1 until end of turn.", "hand")
+    x502["dest"] = "gy"
+    M.ot_move(g, 1, x502, "hand", "st")
+    x502["dest"] = "gy"
+    g["stack"].append(x502["id"])
+    M.ot_tf_wsfeder(g, 1, q502, {"it": dict(x502)}, "")
+    M.ot_resolve(g, x502["id"])
+    a502 = x502["id"] in s["z"]["ex"]
+    endseg502(g)
+    ck(a502 and x502["id"] in s["z"]["hand"], "502 Feather: Zauber kommt im Endsegment zurück", (a502, lg502(g)))
+    g, s, h, q502 = quelle502('Alania, Divergent Storm', 'Legendary Creature — Otter Wizard', '3/5', "Whenever you cast a spell, if it's the first instant spell, the first sorcery spell, or the first Otter spell other than Alania you've cast this turn, you may have target opponent draw a card. If you do, copy that spell. You may choose new targets for the copy.")
+    wirkt502(g, "Erster502", "Instant", "{U}", ZIEH502)
+    a502 = (hand502(s), len(h["z"]["hand"]))
+    wirkt502(g, "Zweiter502", "Instant", "{U}", ZIEH502)
+    ck(a502 == (2, 1) and hand502(s) == 2, "502 Alania: kopiert nur den ersten Spontanzauber", (a502, hand502(s), lg502(g)))
+    g, s, h, q502 = quelle502('Wandering Archaic', 'Creature — Avatar', '4/4', "Whenever an opponent casts an instant or sorcery spell, they may pay {2}. If they don't, you may copy that spell. You may choose new targets for the copy.")
+    wirkt502(g, "Fremd502", "Sorcery", "{U}", ZIEH502, o=0)
+    fr502 = [x for x in g.get("prompts", []) if x["state"] != "done"]
+    ck(fr502 or hand502(s) == 2, "502 Wandering Archaic: Frage nach {2} oder Kopie", (fr502, hand502(s), lg502(g)))
+    g, s, h, q502 = quelle502('Black Waltz No. 3', 'Legendary Creature — Wizard', '2/2', 'Flying, deathtouch\nWhenever you cast a noncreature spell, Black Waltz No. 3 deals 2 damage to each opponent.')
+    wirkt502(g, "Funke502", "Instant", "{R}", ZIEH502)
+    ck(h["life"] == 28, "502 Black Waltz No. 3: 2 Schaden", (h["life"], lg502(g)))
+    g, s, h, q502 = quelle502('Pensive Professor', 'Creature — Human Wizard', '0/2', "Increment (Whenever you cast a spell, if the amount of mana you spent is greater than this creature's power or toughness, put a +1/+1 counter on this creature.)\nWhenever one or more +1/+1 counters are put on this creature, draw a card.")
+    wirkt502(g, "Klein502", "Instant", "{U}", "")
+    a502 = q502["cnt"]
+    wirkt502(g, "Klein503", "Instant", "{U}", "")
+    wirkt502(g, "Groß502", "Instant", "{4}{U}", "")
+    ck((a502, q502["cnt"]) == (1, 2), "502 Pensive Professor: wächst nur bei genug Mana", (a502, q502["cnt"], lg502(g)))
+    g, s, h, q502 = quelle502("Liberator, Urza's Battlethopter", 'Legendary Artifact Creature — Thopter', '1/1', "Flash\nFlying\nYou may cast colorless spells and artifact spells as though they had flash.\nWhenever you cast a spell, if the amount of mana spent to cast that spell is greater than Liberator's power, put a +1/+1 counter on Liberator.")
+    wirkt502(g, "Klein502", "Artifact", "{1}", "")
+    a502 = q502["cnt"]
+    wirkt502(g, "Groß502", "Artifact", "{3}", "")
+    ck((a502, q502["cnt"]) == (0, 1), "502 Liberator: wächst bei mehr Mana als Stärke", (a502, q502["cnt"], lg502(g)))
+    g, s, h, q502 = quelle502('Wildsear, Scouring Maw', 'Legendary Creature — Elemental Wolf', '6/6', 'Trample\nEnchantment spells you cast from your hand have cascade. (Whenever you cast an enchantment spell from your hand, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)')
+    x502 = kr502(g, 1, "Fund502", "2/2", "{1}{G}", zone="lib")
+    wirkt502(g, "Zauber502", "Enchantment", "{3}{G}", "")
+    ck(x502["id"] in s["z"]["bf"], "502 Wildsear: Kaskade für Verzauberungen", (lg502(g)))
+    g, s, h, q502 = quelle502('Prismari, the Inspiration', 'Legendary Creature — Elder Dragon', '7/7', 'Flying\nWard—Pay 5 life.\nInstant and sorcery spells you cast have storm. (Whenever you cast an instant or sorcery spell, copy it for each spell cast before it this turn. You may choose new targets for the copies.)')
+    wirkt502(g, "Erster502", "Instant", "{U}", ZIEH502)
+    x502 = wirkt502(g, "Zweiter502", "Instant", "{U}", ZIEH502)
+    ck(x502.get("storm") == M.ot_spells_now(g) - 1 > 0, "502 Prismari: Storm für Spontanzauber", (x502.get("storm"), M.ot_spells_now(g), lg502(g)))
+    g, s, h, q502 = quelle502('Thrumming Stone', 'Legendary Artifact', '', 'Spells you cast have ripple 4. (Whenever you cast a spell, you may reveal the top four cards of your library. You may cast spells with the same name as that spell from among the revealed cards without paying their mana costs. Put the rest on the bottom of your library.)')
+    x502 = [kr502(g, 1, "Ratte502", "2/2", "{2}{B}", zone="lib") for i_ in range(2)]
+    wirkt502(g, "Ratte502", "Creature — Rat", "{2}{B}", pt="2/2")
+    ck(all(x["id"] in s["z"]["bf"] for x in x502) and not s["z"]["ex"], "502 Thrumming Stone: gleiche Karten aus Ripple 4", (lg502(g)))
+    g, s, h, q502 = quelle502('Bilbo, Thief in the Night', 'Legendary Creature — Halfling Rogue', '2/2', 'Spells you cast from anywhere other than your hand cost {1} less to cast.\nWhenever Bilbo attacks, you may cast an artifact, instant, or sorcery spell from your graveyard. If an instant or sorcery spell cast this way would be put into your graveyard, exile it instead.')
+    for i_ in range(3):
+        mk_(g, 1, "Island", "Basic Land — Island", "", "{T}: Add {U}.", "bf")
+    x502 = mk_(g, 1, "Alt502", "Sorcery", "{1}{U}", ZIEH502, "gy")
+    zieht502(g, q502)
+    ck(x502["id"] in s["z"]["ex"] and hand502(s) == 2, "502 Bilbo: wirkt aus dem Friedhof, danach ins Exil", (hand502(s), lg502(g)))
+    g, s, h, q502 = quelle502('Toph, Hardheaded Teacher', 'Legendary Creature — Human Warrior Ally', '3/3', "When Toph enters, you may discard a card. If you do, return target instant or sorcery card from your graveyard to your hand.\nWhenever you cast a spell, earthbend 1. If that spell is a Lesson, put an additional +1/+1 counter on that land. (Target land you control becomes a 0/0 creature with haste that's still a land. Put a +1/+1 counter on it. When it dies or is exiled, return it to the battlefield tapped.)")
+    x502 = mk_(g, 1, "Forest", "Basic Land — Forest", "", "{T}: Add {G}.", "bf")
+    wirkt502(g, "Lektion502", "Sorcery — Lesson", "{R}", "")
+    ck(max(g["cards"][x]["cnt"] for x in s["z"]["bf"]) == 2, "502 Toph: Lektion bringt zwei Marken", (lg502(g)))
+
+
 # ---- Version 501: weitere Phasen-, Schadens- und Betreten-Wirkungen
 with M.OT_LOCK:
     def tisch501(name_, typ_="Sorcery", kost_="{1}"):
