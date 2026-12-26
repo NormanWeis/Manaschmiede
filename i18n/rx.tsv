@@ -1,3 +1,18 @@
+^☀ Es wird Tag \(Regel 731\)\.$	☀ It becomes day (rule 731).
+^🌙 Es wird Nacht \(Regel 731\)\.$	🌙 It becomes night (rule 731).
+^(.+?): ☀ Es wird Tag \(Regel 731\)\.$	$1: ☀ It becomes day (rule 731).
+^(.+?): 🌙 Es wird Nacht \(Regel 731\)\.$	$1: 🌙 It becomes night (rule 731).
+^Es kann nicht Nacht werden \(Angel of Eternal Dawn\)\.$	It can't become night (Angel of Eternal Dawn).
+^Tageszeit: 🌙 Nacht$	Time of day: 🌙 Night
+^Tageszeit: ☀ Tag$	Time of day: ☀ Day
+^Tageszeit: noch keine$	Time of day: none yet
+^☀ Es wird Tag$	☀ It becomes day
+^🌙 Es wird Nacht$	🌙 It becomes night
+^Beginnt mit der ersten Karte mit Daybound\. Wirkt der aktive Spieler in seinem Zug keinen Zauber, wird es Nacht; bei zwei oder mehr wird es wieder Tag \(übernimmt der Tisch\)\.$	Starts with the first daybound card. If the active player casts no spells on their turn, it becomes night; with two or more it becomes day again (the table handles this).
+^Runde (.+?) · 🌙 Nacht · Du bist am Zug$	Round $1 · 🌙 Night · Your turn
+^Runde (.+?) · 🌙 Nacht · (.+?) ist am Zug$	Round $1 · 🌙 Night · $2's turn
+^Runde (.+?) · ☀ Tag · Du bist am Zug$	Round $1 · ☀ Day · Your turn
+^Runde (.+?) · ☀ Tag · (.+?) ist am Zug$	Round $1 · ☀ Day · $2's turn
 ^(.+?): (.+?) wählt, was bleibt \(Artefakt\)\.$	$1: $2 chooses what stays (artifact).
 ^(.+?): (.+?) wählt, was bleibt \(Kreatur\)\.$	$1: $2 chooses what stays (creature).
 ^(.+?): (.+?) wählt, was bleibt \(Verzauberung\)\.$	$1: $2 chooses what stays (enchantment).

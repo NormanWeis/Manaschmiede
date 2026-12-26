@@ -584,6 +584,73 @@ def zug429(code, g, s, ph):
     M.ot_ev_flush(g)
 
 
+# ---- Version 433: weitere Sätze der Kartensprache
+def satz433(text, gy=(), mit=(), feind=(), lib=(), pt="2/2", wort=""):
+    """Computer (Platz 1) führt einen Satz aus -> (Tisch, Karte, Protokoll, Lebensgewinn, eigene, fremde)"""
+    code, g, s, c = tisch429("Bote 433", "Creature — Elf", wort)
+    for k in (0, 1):
+        g["seats"][k]["z"]["gy"] = []
+    for x in list(g["seats"][0]["z"]["bf"]):
+        M.ot_move(g, 0, g["cards"][x], "bf", "ex")
+    for n_, (k, nm_, t_, m_) in enumerate(gy):
+        mk_(g, k, nm_, t_, m_, "", "gy", "2/2")
+    ei_ = [mk_(g, 1, f"Freund 433 {i_}", "Creature — Bear", "{1}{G}", "", "bf", p_) for i_, p_ in enumerate(mit)]
+    fe_ = [mk_(g, 0, f"Feind 433 {i_}", "Creature — Orc", "{1}{B}", "", "bf", p_) for i_, p_ in enumerate(feind)]
+    for y in ei_ + fe_:
+        y["etb"] = -5
+    for nm_, t_ in lib:
+        y = mk_(g, 1, nm_, t_, "{1}{G}", "", "lib", "2/2")
+        s["z"]["lib"].remove(y["id"])
+        s["z"]["lib"].append(y["id"])
+    if pt != "2/2":
+        c["cnt"] = int(pt.split("/")[1]) - 2
+    M.ot_ev_flush(g)
+    g["evq"], l_, n_ = [], s["life"], len(g["log"])
+    cx_ = {"player": 0, "it": c, "self": c}
+    M.ot_bot_effect(g, 1, c, M.ot_ev_text(g, 1, c, text, dict(cx_)), cx_)
+    return g, c, [y[2] for y in g["log"][n_:]], s["life"] - l_, ei_, fe_
+
+
+with M.OT_LOCK:
+    MA433 = [("Baum 433", "Land"), ("Tier 433", "Creature — Bear"), ("Spruch 433", "Sorcery")]
+    hand_ = lambda g: sorted(g["cards"][i_]["n"] for i_ in g["seats"][1]["z"]["hand"])
+    r_ = satz433("Mill three cards. You may put a land card from among them into your hand.", lib=MA433)
+    ck(hand_(r_[0]) == ["Baum 433"] and len(r_[0]["seats"][1]["z"]["gy"]) == 2, "Mahlen und ein Land davon auf die Hand", r_[2])
+    r_ = satz433("Mill three cards. You may put a creature card and/or a land card from among them into your hand.", lib=MA433)
+    ck(hand_(r_[0]) == ["Baum 433", "Tier 433"], "Mahlen: Kreatur und/oder Land auf die Hand", r_[2])
+    G433 = [(0, "Tot 433 a", "Creature — Orc", "{1}{B}"), (0, "Tot 433 b", "Creature — Orc", "{1}{B}"), (0, "Rest 433", "Sorcery", "{B}")]
+    r_ = satz433("Exile up to two target cards from graveyards. For each creature card exiled this way, you gain 1 life.", gy=G433)
+    ck(r_[3] == 2 and len(r_[0]["seats"][0]["z"]["ex"]) >= 2, "Karten aus Friedhöfen ins Exil, je Kreatur 1 Leben", r_[2])
+    r_ = satz433("Roll a six-sided die. Create a number of 1/1 red Goblin creature tokens equal to the result.")
+    n_ = int(re.search(r"würfelt eine (\d)", " ".join(r_[2])).group(1))
+    ck(sum(1 for i_ in r_[0]["seats"][1]["z"]["bf"] if r_[0]["cards"][i_]["tok"]) == n_, "Würfeln und so viele Spielsteine", r_[2])
+    B433 = [(1, "Akte 433 a", "Sorcery", "{3}{B}"), (1, "Akte 433 b", "Sorcery", "{2}{B}")]
+    ck(satz433("You may collect evidence 6. If you do, you gain 4 life.", gy=B433)[3] == 4, "Beweise sammeln: Karten mit Manawert 6 genügen")
+    ck(satz433("You may collect evidence 8. If you do, you gain 4 life.", gy=B433)[3] == 0, "Beweise sammeln: zu wenig im Friedhof, keine Wirkung")
+    r_ = satz433("Target creature other than this creature gets +2/+2 until end of turn.", mit=["3/3"])
+    ck(M.ot_bot_pt(r_[0], r_[4][0]) == (5, 5), "„target creature other than this creature“", r_[2])
+    r_ = satz433("Exile target nonland permanent other than this creature.", feind=["3/3"])
+    ck(r_[5][0]["id"] in r_[0]["seats"][0]["z"]["ex"], "„other than this creature“: gegnerische Karte ins Exil", r_[2])
+    r_ = satz433("This creature gains your choice of flying or first strike until end of turn.")
+    ck(M.ot_bot_has(r_[0], r_[1], "Flying"), "„gains your choice of …“", r_[2])
+    r_ = satz433("This creature gains intimidate until end of turn.")
+    ck(M.ot_bot_has(r_[0], r_[1], "Intimidate"), "Intimidate bis Zugende", r_[2])
+    r_ = satz433("Switch this creature's power and toughness until end of turn.", pt="2/2")
+    r_ = satz433("This creature can attack this turn as though it didn't have defender.", wort="Defender")
+    ck(not M.ot_bot_has(r_[0], r_[1], "Defender"), "Verteidiger darf in diesem Zug angreifen", r_[2])
+    r_ = satz433("Return target Goblin card from your graveyard to your hand.", gy=[(1, "Kobold 433", "Creature — Goblin", "{R}"), (1, "Elf 433", "Creature — Elf", "{G}")])
+    ck(hand_(r_[0]) == ["Kobold 433"], "Karte eines Kreaturentyps aus dem Friedhof zurück", r_[2])
+    r_ = satz433("Exchange control of two other target creatures.", mit=["1/1"], feind=["6/6"])
+    ck(r_[5][0]["o"] == 1 and r_[4][0]["o"] == 0, "Kontrolle zweier Kreaturen tauschen", r_[2])
+    r_ = satz433("Goad each creature target player controls.", feind=["3/3", "2/2"])
+    ck(all(y.get("goad") == [1] for y in r_[5]), "alle Kreaturen eines Spielers reizen", r_[2])
+    r_ = satz433("This creature deals 2 damage to each of up to one target creature, up to one target player, and/or up to one target planeswalker.", feind=["2/2"])
+    ck(r_[0]["seats"][0]["life"] == 38 and r_[5][0]["id"] in r_[0]["seats"][0]["z"]["gy"], "Schaden an Kreatur und Spieler", [r_[0]["seats"][0]["life"], r_[2]])
+    r_ = satz433("At the beginning of the next end step, return this creature to its owner's hand.")
+    M.ot_end_step(r_[0])
+    ck(r_[1]["id"] in r_[0]["seats"][1]["z"]["hand"], "Rückkehr auf die Hand im nächsten Endsegment", r_[2])
+
+
 # ---- Version 431: Sagen, Rückkehr und Auswahl für Menschen
 def mensch431(text, name="Sage 431"):
     """Mensch (Platz 0) bekommt eine Wirkung angeboten und führt sie aus -> (Schritte, Tisch, Karte)"""
