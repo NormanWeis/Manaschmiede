@@ -1,3 +1,21 @@
+^(.+?) kürzt eine Schleife ab: (.+?) Durchläufe \(Regel 732\.2\)\.$	$1 shortcuts a loop: $2 iterations (rule 732.2).
+^(.+?) unterbricht die Schleife nach Durchlauf (.+?) \(Regel 732\.2b\)\.$	$1 interrupts the loop after iteration $2 (rule 732.2b).
+^(.+?) ist nicht mehr bereit, die Schleife findet nicht statt\.$	$1 is no longer ready, the loop does not happen.
+^Die Schleife lässt sich so oft nicht mehr ausführen und findet nicht statt\.$	The loop can no longer run that many times and does not happen.
+^Schleife ausgeführt, (.+?) Durchläufe: (.+?)\.$	Loop executed, $1 iterations: $2.
+^Schleife, (.+?) Durchläufe: (.+?)$	Loop, $1 iterations: $2
+^Intruder Alarm: Alle Kreaturen sind enttappt, auch die der Mitspieler\.$	Intruder Alarm: All creatures are untapped, including the other players'.
+^(.+?) kann jetzt antworten\. Danach folgen die übrigen (.+?) Durchläufe\.$	$1 may respond now. The remaining $2 iterations follow after that.
+^(.+?) bietet ein Unentschieden an\.$	$1 offers a draw.
+^🤝 (.+?) bietet ein Unentschieden an$	🤝 $1 offers a draw
+^(.+?) lehnt das Unentschieden ab\.$	$1 declines the draw.
+^(.+?) stimmt dem Unentschieden zu\.$	$1 agrees to the draw.
+^(.+?) kann die Schleife beenden, die Partie geht weiter\.$	$1 can end the loop, the game goes on.
+^Bitte eine ganze Zahl von 1 bis (.+?) eingeben\.$	Please enter a whole number from 1 to $1.
+^die letzten (.+?) Schritte$	the last $1 steps
+^(.+?) von (.+?) haben zugestimmt\.$	$1 of $2 have agreed.
+^Angezeigt sind 40 von (.+?)\.$	Showing 40 of $1.
+^(.+?) möchte eine Schleife abkürzen \((.+?) Durchläufe\)\. Einverstanden\?$	$1 wants to shortcut a loop ($2 iterations). Do you agree?
 ^(.+?): je (.+?) Kopien von (.+?)\.$	$1: $2 copies each of $3.
 ^(.+?): je 1 Kopie von (.+?)\.$	$1: 1 copy of $2.
 ^(.+?): keine Kopie\.$	$1: no copy.

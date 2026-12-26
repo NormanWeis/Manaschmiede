@@ -1,0 +1,45 @@
+Die Partie endet unentschieden.	The game ends in a draw.
+Diese Schleife läuft von selbst weiter. Kann sie niemand beenden, endet die Partie unentschieden (Regel 104.4b).	This loop keeps going on its own. If nobody can end it, the game is a draw (rule 104.4b).
+🔁 Schleife erkannt.	🔁 Loop detected.
+Du hast dieselben Schritte zweimal mit derselben Wirkung gespielt.	You played the same steps twice with the same effect.
+Abkürzen …	Shortcut …
+Einzeln weiterspielen	Keep playing step by step
+🔁 Schleife abkürzen	🔁 Shortcut a loop
+🔁 Schleife abkürzen …	🔁 Shortcut a loop …
+Spiele die Schleife zuerst einmal von Hand vor, bis alles wieder so liegt wie am Anfang. Danach kannst du hier festlegen, wie oft sie läuft.	First play the loop once by hand until everything is back as it was at the start. Then you can set here how often it runs.
+Der Tisch vergleicht den Stand vor und nach der Runde. Liegt noch etwas auf dem Stapel oder ist eine Frage offen, wartet er.	The table compares the state before and after the iteration. It waits while something is on the stack or a question is open.
+nur der letzte Schritt	only the last step
+Eine Runde sind:	One iteration is:
+Das passiert in einer Runde	What happens in one iteration
+Durchläufe:	Iterations:
+Das kommt dazu	What this adds
+Vorschlagen	Propose
+Karten gezogen	cards drawn
+Karten in den Friedhof	cards into the graveyard
+Karten ins Exil	cards into exile
+Spielsteine: höchstens 200 je Schleife. Neue Kreaturen dürfen ohne Eile erst in deinem nächsten Zug angreifen.	Tokens: at most 200 per loop. New creatures without haste can't attack until your next turn.
+⚠ Eine der Kreaturen in dieser Schleife ist neu im Spiel. Ohne Eile darf sie für {T} noch nicht getappt werden (Regel 302.6).	⚠ One of the creatures in this loop is new on the battlefield. Without haste it can't be tapped for {T} yet (rule 302.6).
+„Unendlich“ gibt es nicht: Du nennst eine Zahl, und die anderen dürfen antworten oder früher unterbrechen (Regel 732.2).	There is no "infinite": you name a number, and the others may respond or interrupt earlier (rule 732.2).
+Unterbrechen nach Durchlauf	Interrupt after iteration
+🔁 Diese Schleife läuft von selbst weiter	🔁 This loop keeps going on its own
+Sie besteht nach Ansicht des Tisches nur aus Pflichtschritten. Kann sie niemand beenden, endet die Partie unentschieden (Regel 104.4b).	As far as the table can tell, it consists only of mandatory steps. If nobody can end it, the game is a draw (rule 104.4b).
+Die Partie endet nur unentschieden, wenn alle zustimmen.	The game only ends in a draw if everyone agrees.
+Ich kann sie beenden	I can end it
+Weiterspielen	Keep playing
+Unentschieden zustimmen	Agree to a draw
+🤝 Unentschieden	🤝 Draw
+🤝 Unentschieden anbieten	🤝 Offer a draw
+Alle Mitspieler müssen zustimmen	All other players must agree
+Eine Endloskombo mit fester Zahl von Durchläufen in einem Schritt ausführen	Run an infinite combo with a fixed number of iterations in one step
+Wie viele greifen an?	How many attack?
+⚠ Diese Kreaturen sind neu im Spiel und dürfen ohne Eile noch nicht angreifen.	⚠ These creatures are new on the battlefield and can't attack yet without haste.
+Das geht gerade nicht.	That isn't possible right now.
+Das ist keine Schleife.	That isn't a loop.
+Es liegt kein Angebot für ein Unentschieden vor.	There is no draw offer.
+Der Tisch hat sich inzwischen geändert. Bitte die Schleife noch einmal vorspielen.	The table has changed in the meantime. Please play the loop once more.
+Gift	Poison
+Energie	Energy
+Erfahrung	Experience
+Strahlung	Radiation
+bis Zugende	until end of turn
+B:<b>Endloskombos abkürzen:</b> Spiele eine Runde der Kombo von Hand vor und wähle „Mehr → 🔁 Schleife abkürzen“. Nach zwei gleichen Runden bietet der Tisch das von selbst an. Du nennst eine feste Zahl von Durchläufen, die anderen dürfen zustimmen, antworten oder nach einem bestimmten Durchlauf unterbrechen. Eine Schleife nur aus Pflichtschritten, die niemand beenden kann, endet unentschieden; „🤝 Unentschieden anbieten“ gilt nur, wenn alle zustimmen.	<b>Shortcut infinite combos:</b> Play one iteration of the combo by hand and choose “More → 🔁 Shortcut a loop”. After two identical iterations the table offers this on its own. You name a fixed number of iterations; the others may agree, respond, or interrupt after a certain iteration. A loop of only mandatory steps that nobody can end is a draw; “🤝 Offer a draw” only counts if everyone agrees.

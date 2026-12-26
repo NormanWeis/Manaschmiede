@@ -640,6 +640,101 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 456: Schleifen abkürzen, unterbrechen, Unentschieden
+with M.OT_LOCK:
+    def tisch456(wirt=0, bot=True):
+        """Dreadsire und Intruder Alarm beim Menschen (Platz 0) -> (code, g, tun, Dreadsire)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"], g["react"] = 0, "main1", [], [], True
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        dr = mk_(g, 0, "Ulamog's Dreadsire", "Creature — Eldrazi", "{10}", "Vigilance\n{T}: Create a 10/10 colorless Eldrazi creature token.", "bf", "10/10")
+        al = mk_(g, 0, "Intruder Alarm", "Enchantment", "{2}{U}", "Creatures don't untap during their controllers' untap steps.\nWhenever a creature enters, untap all creatures.", "bf")
+        dr["etb"] = al["etb"] = -5
+        g["seats"][1]["bot"] = bot
+        M.OT_LOOP.pop(code, None)
+        def tun(op, wer=0, **a):
+            return M.ot_act_schritt(code, g["seats"][wer]["client"], op, a, g["seats"][wer]["uid"], None)
+        return code, g, tun, dr, al
+    def runde456(tun, dr):
+        tun("tap", id=dr["id"])
+        tun("token", name="Eldrazi 10/10", type="Token Creature — Eldrazi", n=1)
+        return tun("tap", id=dr["id"])
+    tok456 = lambda g: [x for x in M.ot_tfk(g, 0) if x["tok"]]
+    code, g, tun, dr, al = tisch456()
+    v_ = runde456(tun, dr)
+    ck(v_["loop"] and not v_["loop"]["auto"] and any(x["p"] == 3 and x["erg"] == [["tok", 0, "Eldrazi 10/10", 1]] for x in v_["loop"]["cand"]), "Schleife: nach einer Runde von Hand wählbar", v_["loop"])
+    v_ = runde456(tun, dr)
+    ck(v_["loop"]["auto"] == 3 and next(x for x in v_["loop"]["cand"] if x["p"] == 3)["max"] == 200, "Schleife: nach zwei gleichen Runden erkannt", v_["loop"])
+    ck("error" in tun("schleife", p=3, n=201) and "error" in tun("schleife", p=3, n=0) and "error" in tun("schleife", p=2, n=5), "Schleife: ungültige Angaben abgelehnt")
+    ries_ = mk_(g, 1, "Riese", "Creature — Giant", "{5}", "", "bf", "5/5")
+    ries_.update(etb=-5, tap=True)
+    runde456(tun, dr); runde456(tun, dr)
+    v_ = tun("schleife", p=3, n=20)
+    ck(len(tok456(g)) == 24 and not dr["tap"] and not g["stack"], "Schleife: 20 Durchläufe in einem Schritt, der Computer lässt sie zu", (len(tok456(g)), v_.get("error"), g["log"][-4:]))
+    ck(not ries_["tap"] and all(x["etb"] == g["tn"] for x in tok456(g)), "Schleife: Intruder Alarm enttappt auch Gegner, neue Kreaturen sind einsatzverzögert")
+    ck(v_["loop"] is None, "Schleife: danach kein altes Angebot")
+    # Zwei Menschen: unterbrechen nach Durchlauf 3, danach Rest
+    code, g, tun, dr, al = tisch456(bot=False)
+    runde456(tun, dr); runde456(tun, dr)
+    tun("schleife", p=3, n=20)
+    p_ = next(p for p in g["prompts"] if p["kind"] == "react" and p["state"] == "open")
+    ck(len(tok456(g)) == 2 and g["cards"][p_["stack"]]["abil"]["loop"] == 20, "Schleife: Mitspieler wird erst gefragt")
+    ck("error" in tun("reply", wer=1, pid=p_["id"], r="pass", stop=20), "Schleife: Unterbrechen nur vor dem letzten Durchlauf")
+    tun("reply", wer=1, pid=p_["id"], r="pass", stop=3)
+    p2_ = next(p for p in g["prompts"] if p["kind"] == "react" and p["state"] == "open")
+    ck(len(tok456(g)) == 5 and g["cards"][p2_["stack"]]["abil"]["loop"] == 17, "Schleife: nach Durchlauf 3 unterbrochen, 17 bleiben angekündigt", len(tok456(g)))
+    M.ot_move(g, 0, al, "bf", "gy")
+    tun("reply", wer=1, pid=p2_["id"], r="pass")
+    ck(len(tok456(g)) == 5 and "findet nicht statt" in "".join(e[2] for e in g["log"][-3:]), "Schleife: ohne Intruder Alarm kein Rest", g["log"][-3:])
+    # Leben, Marken und Ziehen
+    code, g, tun, dr, al = tisch456()
+    for i_ in range(12):
+        mk_(g, 0, "Forest", "Basic Land — Forest", "", "", "lib")
+    lib0_ = len(g["seats"][0]["z"]["lib"])
+    g["seats"][0]["life"] = 40
+    for _ in range(2):
+        tun("tap", id=dr["id"]); tun("draw", n=1); tun("life", d=-2); tun("cnt", id=dr["id"], d=1); v_ = tun("tap", id=dr["id"])
+    c5_ = next((x for x in v_["loop"]["cand"] if x["p"] == 5), {})
+    ck(v_["loop"]["auto"] == 5 and c5_["max"] == min(17, lib0_ - 2), "Schleife: höchstens bis Leben 1 und solange Karten da sind", (c5_, lib0_))
+    tun("schleife", p=5, n=4)
+    ck(g["seats"][0]["life"] == 28 and dr["cnt"] == 6 and len(g["seats"][0]["z"]["hand"]) == 6, "Schleife: Leben, Marken und Karten viermal", (g["seats"][0]["life"], dr["cnt"], len(g["seats"][0]["z"]["hand"])))
+    # keine falschen Treffer
+    code, g, tun, dr, al = tisch456()
+    for _ in range(4):
+        v_ = tun("life", d=1)
+    ck(v_["loop"] is None, "Schleife: nur Leben ändern ist keine")
+    for _ in range(4):
+        v_ = tun("tap", id=dr["id"])
+    ck(not (v_["loop"] or {}).get("auto"), "Schleife: Tappen und Enttappen ohne Wirkung ist keine", v_["loop"])
+    # Unentschieden
+    code, g, tun, dr, al = tisch456()
+    tun("remis")
+    ck(g["status"] == "play" and not g.get("remis") and "lehnt das Unentschieden ab" in g["log"][-1][2], "Unentschieden: der Computer lehnt ein bloßes Angebot ab", g["log"][-1])
+    M.ot_remis_frage(g, None, "pflicht")
+    ck(g["remis"]["ja"] == [1], "Unentschieden: Pflichtschleife, der Computer stimmt zu")
+    tun("remis_ok", ja=0)
+    ck(g["status"] == "play" and not g.get("remis"), "Unentschieden: wer die Schleife beenden kann, spielt weiter")
+    M.ot_remis_frage(g, None, "pflicht")
+    sp_ = M.ot_record
+    erg_ = []
+    M.ot_record = lambda save, code: erg_.append(save)
+    v_ = tun("remis_ok", ja=1)
+    M.ot_record = sp_
+    ck(v_["status"] == "done" and v_["gleich"] and v_["winner"] == -1 and erg_ and erg_[0]["note"] == "unentschieden", "Unentschieden: alle stimmen zu, die Partie endet", (v_["status"], erg_))
+    # Abbruch einer zu langen Auslöserkette: der Tisch schlägt das Unentschieden selbst vor, einmal je Zug
+    code, g, tun, dr, al = tisch456()
+    g["evq"] = [{"k": "nichts456"} for _ in range(1501)]
+    M.ot_ev_flush(g)
+    ck((g.get("remis") or {}).get("grund") == "pflicht" and g["status"] == "play", "Unentschieden: nach abgebrochener Auslöserkette vorgeschlagen", g["log"][-2:])
+    tun("remis_ok", ja=0)
+    g["evq"] = [{"k": "nichts456"} for _ in range(1501)]
+    M.ot_ev_flush(g)
+    ck(not g.get("remis"), "Unentschieden: im selben Zug nicht noch einmal gefragt")
+
+
 # ---- Version 455: Saw in Half, High Tide, Chain of Vapor
 with M.OT_LOCK:
     def dau455(*karten, wer=1):
