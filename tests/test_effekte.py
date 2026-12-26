@@ -640,6 +640,359 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 498: weitere Bedingungen von Auslösern
+with M.OT_LOCK:
+    def tisch498(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus498(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk498(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus498(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig498(g, j)
+
+    def fertig498(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr498(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt498 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg498 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg498 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t498(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch498(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr498(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n498 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort498 = lambda s, h, x: weg498(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld498(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t498(name_, xv_=xv_)
+        A = [kr498(g, 0, *q_) for q_ in gegner_]
+        B = [kr498(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass498 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross498 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge498(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk498(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD498 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt498 = lambda g, x: M.ot_bot_pt(g, x)
+    boden498 = lambda g, k, n_, wie_: [kr498(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im498 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff498(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch498k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo498k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf498k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A498k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E498k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+
+    def quelle498(name_, typ_, pt_, text_, zone_="bf"):
+        """Tisch mit einer Karte des Computers, deren Auslöser geprüft wird -> (g, s, h, Karte)"""
+        g, s, h, kc_ = tisch498k([], ())
+        p498 = mk_(g, 1, name_, typ_, "{3}", text_, zone_, pt_)
+        p498["etb"] = -5
+        M.ot_ev_flush(g)
+        g.pop("evq", None)
+        return g, s, h, p498
+
+    def melde498(g, art498, **d498):
+        """Ereignis melden und die Auslöser abarbeiten"""
+        M.ot_ev(g, art498, **d498)
+        M.ot_ev_flush(g)
+        fertig498(g, 1)
+    hand498 = lambda s: len(s["z"]["hand"])
+    tok498 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if n_ in g["cards"][x]["n"] or n_ in g["cards"][x]["t"])
+
+    # Vermehren
+    g, s, h, q498 = quelle498("Ezuri, Stalker of Spheres", "Legendary Creature — Phyrexian Elf", "3/3", "Whenever you proliferate, draw a card.")
+    M.ot_tfe(g, 1, q498, "Proliferate.")
+    M.ot_ev_flush(g)
+    ck(hand498(s) == 1, "498 Ezuri: Vermehren zieht eine Karte", lg498(g))
+    g, s, h, q498 = quelle498("Voidwing Hybrid", "Creature — Phyrexian Bat", "2/1", "Flying\nToxic 1\nWhen you proliferate, return this card from your graveyard to your hand.", "gy")
+    melde498(g, "prolif", o=1)
+    ck(q498["id"] in s["z"]["hand"], "498 Voidwing Hybrid: kommt beim Vermehren aus dem Friedhof zurück", lg498(g))
+    g, s, h, q498 = quelle498("Voidwing Hybrid", "Creature — Phyrexian Bat", "2/1", "Flying\nToxic 1\nWhen you proliferate, return this card from your graveyard to your hand.")
+    melde498(g, "prolif", o=1)
+    ck(q498["id"] in s["z"]["bf"], "498 Voidwing Hybrid: auf dem Spielfeld passiert nichts", lg498(g))
+    # Hellsicht oder Überwachen
+    g, s, h, q498 = quelle498("Matoya, Archon Elder", "Legendary Creature — Human Warlock", "1/4", "Whenever you scry or surveil, draw a card.")
+    melde498(g, "scry", o=1, n=2)
+    melde498(g, "surveil", o=1, n=1)
+    melde498(g, "scry", o=0, n=1)
+    ck(hand498(s) == 2, "498 Matoya: Hellsicht und Überwachen ziehen je eine Karte", lg498(g))
+    # Ziehen
+    g, s, h, q498 = quelle498("The Watcher in the Water", "Legendary Creature — Kraken", "9/9", "Whenever you draw a card during an opponent's turn, create a 1/1 blue Tentacle creature token.")
+    M.ot_draw(g, 1, 1)
+    M.ot_ev_flush(g)
+    eig498 = tok498(g, 1, "Tentacle")
+    g["active"] = 0
+    M.ot_draw(g, 1, 2)
+    M.ot_ev_flush(g)
+    ck(eig498 == 0 and tok498(g, 1, "Tentacle") == 2, "498 Watcher in the Water: nur im Zug eines Gegners", (eig498, tok498(g, 1, "Tentacle")))
+    g, s, h, q498 = quelle498("The Council of Four", "Legendary Creature — Human Noble", "0/8", "Whenever a player draws their second card during their turn, you draw a card.")
+    g["active"] = 0
+    M.ot_draw(g, 0, 3)
+    M.ot_ev_flush(g)
+    ck(hand498(s) == 1, "498 Council of Four: zweite Karte im eigenen Zug des Spielers", hand498(s))
+    # Der Ring
+    g, s, h, q498 = quelle498("Ringwraiths", "Creature — Wraith Knight", "5/5", "When the Ring tempts you, return this card from your graveyard to your hand.", "gy")
+    kr498(g, 1, "Bär", "2/2")
+    M.ot_tfe(g, 1, q498, "The Ring tempts you.")
+    M.ot_ev_flush(g)
+    ck(q498["id"] in s["z"]["hand"], "498 Ringwraiths: der Ring holt sie zurück", lg498(g))
+    g, s, h, q498 = quelle498("Gandalf, Friend of the Shire", "Legendary Creature — Avatar Wizard", "2/4", "Whenever the Ring tempts you, if you chose a creature other than Gandalf as your Ring-bearer, draw a card.")
+    M.ot_tfe(g, 1, q498, "The Ring tempts you.")
+    M.ot_ev_flush(g)
+    allein498 = hand498(s)
+    q498.pop("ringb", None)
+    kr498(g, 1, "Drache", "5/5", text="Flying")["ringb"] = True
+    M.ot_tfe(g, 1, q498, "The Ring tempts you.")
+    M.ot_ev_flush(g)
+    ck((allein498, hand498(s)) == (0, 1), "498 Gandalf: nur wenn eine andere Kreatur Ringträger ist", (allein498, hand498(s), lg498(g)))
+    # Verlassen ohne Sterben
+    g, s, h, q498 = quelle498("Dour Port-Mage", "Creature — Frog Wizard", "1/3", "Whenever one or more other creatures you control leave the battlefield without dying, draw a card.")
+    b498 = [kr498(g, 1, f"Bär{i_}", "2/2") for i_ in range(4)]
+    M.ot_move(g, 1, b498[0], "bf", "gy")
+    M.ot_ev_flush(g)
+    tot498 = hand498(s)
+    M.ot_move(g, 1, b498[1], "bf", "ex")
+    M.ot_move(g, 1, b498[2], "bf", "ex")
+    M.ot_ev_flush(g)
+    ck((tot498, hand498(s)) == (0, 1), "498 Dour Port-Mage: Exil zieht einmal je Vorgang, Sterben nicht", (tot498, hand498(s)))
+    g, s, h, q498 = quelle498("Suki, Courageous Rescuer", "Legendary Creature — Human Warrior Ally", "2/4", "Whenever another permanent you control leaves the battlefield during your turn, create a 1/1 white Ally creature token. This ability triggers only once each turn.")
+    for i_ in range(2):
+        M.ot_move(g, 1, kr498(g, 1, f"Ding{i_}", "", t="Artifact"), "bf", "gy")
+        M.ot_ev_flush(g)
+    ck(tok498(g, 1, "Token") + tok498(g, 1, "Ally 1/1") >= 1 and sum(1 for x in s["z"]["bf"] if g["cards"][x]["tok"]) == 1, "498 Suki: ein Verbündeter je Zug", lg498(g))
+    g, s, h, q498 = quelle498("Syr Vondam, Sunstar Exemplar", "Legendary Creature — Human Knight", "2/2", "Whenever another creature you control dies or is put into exile, put a +1/+1 counter on Syr Vondam and you gain 1 life.\nWhen Syr Vondam dies or is put into exile while its power is 4 or greater, destroy up to one target nonland permanent.")
+    M.ot_move(g, 1, kr498(g, 1, "A498", "1/1"), "bf", "gy")
+    M.ot_move(g, 1, kr498(g, 1, "B498", "1/1"), "bf", "ex")
+    M.ot_ev_flush(g)
+    ck(q498["cnt"] == 2 and s["life"] == 32, "498 Syr Vondam: Tod und Exil zählen", (q498["cnt"], s["life"]))
+    z498 = kr498(g, 0, "Ziel498", "6/6", "{6}")
+    M.ot_move(g, 1, q498, "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(fort498(s, h, z498), "498 Syr Vondam: stirbt mit Stärke 4 und zerstört", lg498(g))
+    g, s, h, q498 = quelle498("Dreadhound", "Creature — Demon Dog", "6/6", "Whenever a creature dies or a creature card is put into a graveyard from a library, each opponent loses 1 life.")
+    M.ot_move(g, 0, kr498(g, 0, "C498", "1/1"), "bf", "gy")
+    M.ot_ev_flush(g)
+    M.ot_mahl1(g, 1)
+    M.ot_ev_flush(g)
+    ck(h["life"] == 28, "498 Dreadhound: Sterben und Mahlen", h["life"])
+    g, s, h, q498 = quelle498("Kaya's Ghostform", "Enchantment — Aura", "", "Enchant creature or planeswalker you control\nWhen enchanted permanent dies or is put into exile, return that card to the battlefield under your control.")
+    x498 = kr498(g, 1, "Wiederkehr498", "4/4")
+    q498["att"] = x498["id"]
+    M.ot_ev_flush(g)
+    M.ot_move(g, 1, x498, "bf", "ex")
+    M.ot_ev_flush(g)
+    ck(x498["id"] in s["z"]["bf"], "498 Kaya's Ghostform: Rückkehr auch aus dem Exil", lg498(g))
+    g, s, h, q498 = quelle498("Valkyrie's Call", "Enchantment", "", "Whenever a nontoken, non-Angel creature you control dies, return that card to the battlefield under its owner's control with a +1/+1 counter on it. It has flying and is an Angel in addition to its other types.")
+    x498 = kr498(g, 1, "Bote498", "2/2")
+    e498 = kr498(g, 1, "Engel498", "4/4", t="Creature — Angel")
+    M.ot_move(g, 1, x498, "bf", "gy")
+    M.ot_move(g, 1, e498, "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(x498["id"] in s["z"]["bf"] and x498["cnt"] == 1 and e498["id"] in s["z"]["gy"], "498 Valkyrie's Call: Bär kommt zurück, Engel nicht", lg498(g))
+    # Friedhof und Exil im eigenen Zug
+    g, s, h, q498 = quelle498("Crawling Infestation", "Enchantment", "", "Whenever one or more creature cards are put into your graveyard from anywhere during your turn, create a 1/1 green Insect creature token. This ability triggers only once each turn.")
+    M.ot_mahl1(g, 1)
+    M.ot_mahl1(g, 1)
+    M.ot_ev_flush(g)
+    ck(sum(1 for x in s["z"]["bf"] if g["cards"][x]["tok"]) == 1, "498 Crawling Infestation: ein Insekt", lg498(g))
+    g, s, h, q498 = quelle498("Ketramose, the New Dawn", "Legendary Creature — God", "4/4", "Whenever one or more cards are put into exile from graveyards and/or the battlefield during your turn, you draw a card and lose 1 life.")
+    x498 = kr498(g, 0, "Leiche498", "2/2", zone="gy")
+    M.ot_move(g, 0, x498, "gy", "ex")
+    M.ot_ev_flush(g)
+    ck((hand498(s), s["life"]) == (1, 29), "498 Ketramose: Karte ziehen, 1 Leben verlieren", (hand498(s), s["life"]))
+    # Kampf
+    g, s, h, q498 = quelle498("Ruby, Daring Tracker", "Legendary Creature — Human Scout", "1/2", "Haste\nWhenever Ruby attacks while you control a creature with power 4 or greater, Ruby gets +2/+2 until end of turn.\n{T}: Add {R} or {G}.")
+    kr498(g, 1, "Riese498", "5/5")
+    M.ot_ev(g, "atk", o=1, to=0, pw=False, ids=[q498["id"]], p_={"atk": []})
+    M.ot_ev_flush(g)
+    ck(M.ot_bot_pt(g, q498) == (3, 4), "498 Ruby: +2/+2 mit einer starken Kreatur", M.ot_bot_pt(g, q498))
+    g, s, h, q498 = quelle498("Preacher of the Schism", "Creature — Vampire Cleric", "2/4", "Whenever this creature attacks while you have the most life or are tied for most life, you draw a card and you lose 1 life.")
+    h["life"] = 31
+    M.ot_ev(g, "atk", o=1, to=0, pw=False, ids=[q498["id"]], p_={"atk": []})
+    M.ot_ev_flush(g)
+    vor498 = hand498(s)
+    h["life"] = 30
+    M.ot_ev(g, "atk", o=1, to=0, pw=False, ids=[q498["id"]], p_={"atk": []})
+    M.ot_ev_flush(g)
+    ck((vor498, hand498(s)) == (0, 1), "498 Preacher of the Schism: nur mit dem meisten Leben", (vor498, hand498(s)))
+    g, s, h, q498 = quelle498("Quilled Greatwurm", "Creature — Wurm", "7/7", "Trample\nWhenever a creature you control deals combat damage during your turn, put that many +1/+1 counters on it.")
+    x498 = kr498(g, 1, "Beißer498", "3/3")
+    M.ot_ev(g, "dmg", o=1, c=dict(x498), pt=(3, 3), n=3, to=0, tgt=None, combat=True)
+    M.ot_ev_flush(g)
+    ck(x498["cnt"] == 3, "498 Quilled Greatwurm: drei Marken auf den Angreifer", x498["cnt"])
+    g, s, h, q498 = quelle498("Emberwilde Captain", "Creature — Djinn Pirate", "4/2", "Whenever an opponent attacks you while you're the monarch, this creature deals damage to that player equal to the number of cards in their hand.")
+    for i_ in range(3):
+        kr498(g, 0, f"Hand{i_}", "1/1", zone="hand")
+    g["monarch"] = 1
+    M.ot_ev(g, "atk", o=0, to=1, pw=False, ids=[], p_={"atk": []})
+    M.ot_ev_flush(g)
+    ck(h["life"] == 27, "498 Emberwilde Captain: Schaden nach Handkarten", h["life"])
+    g, s, h, q498 = quelle498("Neyith of the Dire Hunt", "Legendary Creature — Human Warrior", "3/3", "Whenever one or more creatures you control fight or become blocked, draw a card.")
+    x498 = kr498(g, 1, "Bär498", "2/2")
+    M.ot_ev(g, "block", o=1, to=0, ids=[x498["id"]], pairs={}, bl=[x498["id"]], pw=False)
+    M.ot_ev_flush(g)
+    M.ot_ev(g, "block", o=1, to=0, ids=[x498["id"]], pairs={}, bl=[], pw=False)
+    M.ot_ev_flush(g)
+    ck(hand498(s) == 1, "498 Neyith: geblockt zieht eine Karte", hand498(s))
+    # Überschussschaden
+    g, s, h, q498 = quelle498("Fall of Cair Andros", "Enchantment", "", "Whenever a creature an opponent controls is dealt excess noncombat damage, amass Orcs X, where X is that excess damage.")
+    x498 = kr498(g, 0, "Opfer498", "2/2")
+    M.ot_ev(g, "dmg", o=1, c=dict(q498), pt=(0, 0), n=5, to=0, tgt=dict(x498), combat=False)
+    M.ot_ev_flush(g)
+    armee498 = [g["cards"][x] for x in s["z"]["bf"] if "Army" in g["cards"][x]["t"]]
+    ck(len(armee498) == 1 and armee498[0]["cnt"] == 3, "498 Fall of Cair Andros: Armee mit dem Überschuss", lg498(g))
+    M.ot_ev(g, "dmg", o=1, c=dict(q498), pt=(0, 0), n=2, to=0, tgt=dict(x498), combat=False)
+    M.ot_ev_flush(g)
+    ck(armee498[0]["cnt"] == 3, "498 Fall of Cair Andros: genau tödlich ist kein Überschuss", armee498[0]["cnt"])
+    # Energie, Ziele, Loyalität, Tappen
+    g, s, h, q498 = quelle498("Aether Revolt", "Enchantment", "", "Whenever you get one or more {E}, this enchantment deals that much damage to any target.")
+    M.ot_seat_cnt(g, 1, "energy", 3)
+    M.ot_ev_flush(g)
+    ck(h["life"] == 27, "498 Aether Revolt: Schaden in Höhe der Energie", (h["life"], lg498(g)))
+    g, s, h, q498 = quelle498("Willbreaker", "Creature — Human Wizard", "2/3", "Whenever a creature an opponent controls becomes the target of a spell or ability you control, gain control of that creature for as long as you control this creature.")
+    x498 = kr498(g, 0, "Beute498", "4/4")
+    melde498(g, "target", o=0, by=1, c=dict(x498))
+    ck(x498["id"] in s["z"]["bf"], "498 Willbreaker: Kontrolle über das Ziel", lg498(g))
+    M.ot_move(g, 1, q498, "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(x498["id"] in h["z"]["bf"], "498 Willbreaker: nach seinem Tod geht sie zurück", lg498(g))
+    g, s, h, q498 = quelle498("Ajani Unrelenting", "Creature — Cat Warrior", "3/3", "Whenever you activate a loyalty ability, create a 2/2 colorless Wizard Soldier creature token named Cadet.")
+    melde498(g, "loyakt", o=1, c=dict(q498))
+    ck(sum(1 for x in s["z"]["bf"] if g["cards"][x]["tok"]) == 1, "498 Loyalitätsfähigkeit löst aus", lg498(g))
+    g, s, h, q498 = quelle498("Sharae of Numbing Depths", "Legendary Creature — Merfolk Wizard", "2/2", "Whenever you tap one or more untapped creatures your opponents control, draw a card. This ability triggers only once each turn.")
+    x498 = [kr498(g, 0, f"T{i_}", "2/2") for i_ in range(2)]
+    M.ot_ev_snap(g)
+    M.ot_tfe(g, 1, q498, "Tap all creatures your opponents control.")
+    M.ot_ev_flush(g)
+    ck(hand498(s) == 1 or not x498[0]["tap"], "498 Sharae: Tappen gegnerischer Kreaturen zieht", (x498[0]["tap"], hand498(s), lg498(g)))
+    g, s, h, q498 = quelle498("Deeproot Pilgrimage", "Enchantment", "", "Whenever one or more nontoken Merfolk you control become tapped, create a 1/1 blue Merfolk creature token with hexproof.")
+    x498 = [kr498(g, 1, f"M{i_}", "2/2", t="Creature — Merfolk") for i_ in range(2)]
+    M.ot_ev_flush(g)
+    for y_ in x498:
+        y_["tap"] = True
+    M.ot_ev_flush(g)
+    ck(sum(1 for x in s["z"]["bf"] if g["cards"][x]["tok"]) == 1, "498 Deeproot Pilgrimage: ein Spielstein je Vorgang", lg498(g))
+    # Saga, Enttappen, Kontrollverlust, Marken weg
+    g, s, h, q498 = quelle498("Historian's Boon", "Enchantment", "", "Whenever the final chapter ability of a Saga you control triggers, create a 4/4 white Angel creature token with flying and vigilance.")
+    melde498(g, "saga", o=1, c=dict(q498))
+    ck(sum(1 for x in s["z"]["bf"] if g["cards"][x]["tok"]) == 1, "498 Historian's Boon: Engel beim letzten Kapitel", lg498(g))
+    g, s, h, q498 = quelle498("The Millennium Calendar", "Legendary Artifact", "", "Whenever you untap one or more permanents during your untap step, put that many time counters on The Millennium Calendar.")
+    melde498(g, "enttapp", o=1, n=6)
+    ck((q498.get("nc") or {}).get("time") == 6, "498 Millennium Calendar: Zeitmarken nach enttappten Karten", q498.get("nc"))
+    g, s, h, q498 = quelle498("Khârn the Betrayer", "Legendary Creature — Astartes Berserker", "5/1", "Sigil of Corruption — When you lose control of Khârn the Betrayer, draw two cards.")
+    M.ot_ev_steal(g, 0, q498, q498, "gibt")
+    M.ot_ev_flush(g)
+    ck(hand498(s) == 2, "498 Khârn: Kontrollverlust zieht zwei Karten", (hand498(s), lg498(g)))
+    # Zauberwerte
+    g, s, h, q498 = quelle498("Kozilek's Unsealing", "Enchantment", "", "Devoid\nWhenever you cast a creature spell with mana value 4, 5, or 6, create two 0/1 colorless Eldrazi Spawn creature tokens with \"Sacrifice this token: Add {C}.\"\nWhenever you cast a creature spell with mana value 7 or greater, draw three cards.")
+    x498 = kr498(g, 1, "Fünfer498", "5/5", "{4}{G}", zone="hand")
+    melde498(g, "cast", o=1, c=x498, prev=[], zone="hand")
+    spw498 = sum(1 for x in s["z"]["bf"] if g["cards"][x]["tok"])
+    ck(spw498 == 2 and hand498(s) == 1, "498 Kozilek's Unsealing: zwei Spielsteine bei Manawert 5", (spw498, hand498(s), lg498(g)))
+    g, s, h, q498 = quelle498("Talion, the Kindly Lord", "Legendary Creature — Faerie Noble", "3/4", "Flying\nAs Talion enters, choose a number between 1 and 10.\nWhenever an opponent casts a spell with mana value, power, or toughness equal to the chosen number, that player loses 2 life and you draw a card.")
+    x498 = kr498(g, 0, "Zweier498", "3/3", "{1}{G}", zone="hand")
+    melde498(g, "cast", o=0, c=x498, prev=[], zone="hand")
+    x498 = kr498(g, 0, "Dreier498", "3/3", "{2}{G}", zone="hand")
+    melde498(g, "cast", o=0, c=x498, prev=[], zone="hand")
+    ck((h["life"], hand498(s)) == (28, 1) and any("wählt die Zahl 2" in e_[2] for e_ in g["log"]), "498 Talion: gewählte Zahl 2", (h["life"], hand498(s), lg498(g)))
+    # Ward: den Zauber behalten, wenn die Kosten danach nicht mehr bezahlbar sind
+    for l498_, soll498 in ((4, True), (7, False)):
+        g, s, h, kc_ = tisch498k([], [("Utter End", "Instant", "{2}{W}{B}", "Exile target nonland permanent.", "")], laender_=l498_)
+        kr498(g, 0, "Wandel498", "6/6", text="Flying, ward {3}")
+        ck(M.ot_ward_halten(g, 1, kc_["Utter End"]) is soll498, f"498 Ward {{3}} mit {l498_} Ländern: {'zurückhalten' if soll498 else 'wirken'}")
+
+
 # ---- Version 497: Effekte beim Betreten einzelner Karten
 with M.OT_LOCK:
     def tisch497(name_, typ_="Sorcery", kost_="{1}"):

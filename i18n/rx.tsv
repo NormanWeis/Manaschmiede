@@ -1,3 +1,6 @@
+^Talion, the Kindly Lord: (.+?) wählt die Zahl 2\.$	Talion, the Kindly Lord: $1 chooses the number 2.
+^(.+?): (.+?) Zeitmarken, jetzt (.+?)\.$	$1: $2 time counters, now $3.
+^(.+?): (.+?) kehrt mit einer \+1/\+1-Marke als fliegender Engel zurück\.$	$1: $2 returns with a +1/+1 counter as a flying Angel.
 ^(.+?): (.+?) bleibende Karten von (.+?) ins Exil, bis (.+?) das Spielfeld verlässt\.$	$1: $2 permanents of $3 exiled until $4 leaves the battlefield.
 ^(.+?): (.+?) bleibende Karte von (.+?) ins Exil, bis (.+?) das Spielfeld verlässt\.$	$1: $2 permanent of $3 exiled until $4 leaves the battlefield.
 ^(.+?): Artefakte und Kreaturen von (.+?) enttappen im nächsten Enttappsegment nicht\.$	$1: Artifacts and creatures of $2 don't untap during the next untap step.
