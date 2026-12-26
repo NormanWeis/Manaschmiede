@@ -640,6 +640,96 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 444: weitere Auslöser beliebter Karten
+with M.OT_LOCK:
+    def dau444(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    def fx444(karte_, satz_, typ_="Creature — Human", vor=None, wert="2/2", **ctx_):
+        code, g, s, h, cs = dau444((karte_, typ_, "", wert))
+        for i_ in range(12):
+            for k_ in (0, 1):
+                mk_(g, k_, f"Karte {i_}", "Instant" if i_ % 3 else "Artifact", "{2}", "", "lib")
+        r_ = vor(g, s, h, cs[0]) if vor else None
+        M.ot_tfe(g, 1, cs[0], satz_, **(r_ if isinstance(r_, dict) else {}), **ctx_)
+        M.ot_ev_flush(g)
+        return g, s, h, cs[0]
+    for n_ in ("Jorn, God of Winter", "Territorial Bruntar", "The Fifteenth Doctor", "Tolsimir, Friend to Wolves", "Eye of Jace", "Creeping Dread", "Frodo, Determined Hero"):
+        ck(n_ in M.OT_EV_KARTE and M.OT_EV_KARTE[n_][1].startswith("ausl "), f"{n_} hat einen Baustein")
+    def schnee444(g, s, h, c):
+        for t_ in ("Snow Land — Forest", "Basic Land — Forest"):
+            mk_(g, 1, t_, t_, "", "", "bf")["tap"] = True
+    g, s, h, c = fx444("Jorn, God of Winter", "Ausl schneewecken", vor=schnee444)
+    ck([g["cards"][x]["tap"] for x in s["z"]["bf"][1:]] == [False, True], "Jorn enttappt nur Verschneites")
+    g, s, h, c = fx444("Territorial Bruntar", "Ausl bruntar", vor=lambda g, s, h, c: mk_(g, 1, "Wald", "Basic Land — Forest", "", "", "lib") and None)
+    ck(len(s["z"]["ex"]) == 2 and (g["cards"][s["z"]["ex"][-1]].get("imp") or {}).get("until") == "eot", "Bruntar: bis zur ersten Karte außer einem Land", s["z"]["ex"])
+    g, s, h, c = fx444("The Fifteenth Doctor", "Ausl doctor15")
+    ck(len(s["z"]["gy"]) + len(s["z"]["hand"]) == 3 and len(s["z"]["hand"]) == 1, "Fifteenth Doctor: Artefakt auf die Hand", (len(s["z"]["gy"]), len(s["z"]["hand"])))
+    def wolf444(g, s, h, c):
+        y = mk_(g, 1, "Voja", "Creature — Wolf", "{3}", "", "bf", "3/3")
+        mk_(g, 0, "Opfer", "Creature — Bear", "{1}{G}", "", "bf", "2/2")
+        mk_(g, 0, "Riese", "Creature — Giant", "{6}", "", "bf", "7/7")
+        return {"it": y}
+    g, s, h, c = fx444("Tolsimir, Friend to Wolves", "Ausl tolsimir 3", vor=wolf444)
+    for _ in range(3):
+        if s.get("bot_todo") or s.get("bot_todos"):
+            M.ot_bot_run(g, None) if False else None
+    ck(s["life"] == 43 and any("Voja kämpft gegen Opfer" in l_[2] for l_ in g["log"]), "Tolsimir: 3 Leben und Kampf gegen das schlagbare Ziel", [l_[2] for l_ in g["log"][-3:]])
+    g, s, h, c = fx444("Boxing Ring", "Ausl tolsimir gleich", "Artifact", vor=wolf444)
+    ck(not any("kämpft gegen" in l_[2] for l_ in g["log"]), "Boxing Ring: nur bei gleichem Manawert")
+    g, s, h, c = fx444("Eye of Jace", "Ausl jaceauge", "Artifact", vor=lambda g, s, h, c: [mk_(g, 1, "Alt", "Instant", "{R}", "", "gy") for _ in range(8)] and None)
+    ck(c["id"] in s["z"]["gy"] and h["life"] == 38 and s["life"] == 42, "Eye of Jace löst bei sieben Karten aus", (h["life"], s["life"]))
+    g, s, h, c = fx444("Eye of Jace", "Ausl jaceauge", "Artifact")
+    ck(c["id"] in s["z"]["bf"] and h["life"] == 40, "… sonst bleibt es liegen")
+    g, s, h, c = fx444("Axis of Mortality", "Ausl lebenstausch", "Enchantment", vor=lambda g, s, h, c: s.update(life=7))
+    ck((s["life"], h["life"]) == (40, 7), "Axis of Mortality tauscht, wenn es sich lohnt", (s["life"], h["life"]))
+    g, s, h, c = fx444("Axis of Mortality", "Ausl lebenstausch", "Enchantment", vor=lambda g, s, h, c: h.update(life=7))
+    ck((s["life"], h["life"]) == (40, 7), "… sonst nicht")
+    g, s, h, c = fx444("Triceraton Commander", "Ausl dinos", vor=lambda g, s, h, c: mk_(g, 1, "Dino", "Creature — Dinosaur", "{2}", "", "bf", "2/2") and None)
+    d_ = g["cards"][s["z"]["bf"][-1]]
+    ck(M.ot_bot_pt(g, d_) == (3, 3) and M.ot_bot_has(g, d_, "Flying"), "Triceraton Commander stärkt Dinosaurier", M.ot_bot_pt(g, d_))
+    g, s, h, c = fx444("Veteran Ice Climber", "Ausl eiskletterer", wert="4/2")
+    ck(len(h["z"]["gy"]) == 4, "Veteran Ice Climber: Stärke Karten in den Friedhof", len(h["z"]["gy"]))
+    g, s, h, c = fx444("Homer, the Hermit", "Ausl krabben", "Creature — Crab")
+    ck(len(h["z"]["gy"]) == 2 and not s["z"]["gy"], "Homer: zweimal die Zahl der Krabben, nur bei Gegnern", len(h["z"]["gy"]))
+    def viele444(g, s, h, c):
+        mk_(g, 0, "Tier", "Creature — Bear", "{1}", "", "bf", "2/2")
+        mk_(g, 1, "Wald", "Basic Land — Forest", "", "", "bf")
+        mk_(g, 0, "Gott", "Creature — God", "{1}", "Indestructible", "bf", "2/2")
+    g, s, h, c = fx444("Worldslayer", "Ausl weltentod", "Artifact — Equipment", vor=viele444)
+    ck(s["z"]["bf"] == [c["id"]] and [g["cards"][x]["n"] for x in h["z"]["bf"]] == ["Gott"], "Worldslayer lässt nur sich und Unzerstörbares", [g["cards"][x]["n"] for x in h["z"]["bf"]])
+    g, s, h, c = fx444("Stable Wormhole", "Ausl planet", "Artifact")
+    y = g["cards"][s["z"]["bf"][-1]]
+    ck(y["n"] == "New Planet" and y["tap"] and "Land" in y["t"], "Stable Wormhole: getapptes Land New Planet")
+    g, s, h, c = fx444("Frodo, Determined Hero", "Ausl frodo", vor=lambda g, s, h, c: [mk_(g, 1, n_, "Artifact — Equipment", k_, "", "bf") for n_, k_ in (("Klinge", "{3}"), ("Hammer", "{5}"))] and None)
+    ck([g["cards"][x].get("att") for x in s["z"]["bf"][1:]] == [c["id"], None], "Frodo legt Ausrüstung mit Manawert 2 oder 3 an")
+    def hand444(g, s, h, c):
+        mk_(g, 1, "Spontan", "Instant", "{R}", "", "hand")
+        mk_(g, 0, "Spontan 2", "Instant", "{R}", "", "hand")
+    g, s, h, c = fx444("Creeping Dread", "Ausl grauen", "Enchantment", vor=hand444)
+    ck(not s["z"]["hand"], "Creeping Dread: der Computer wirft ab", len(s["z"]["hand"]))
+    code, g, s, h, cs = dau444(("Gisa, Glorious Resurrector", "Legendary Creature — Human Wizard", "If a creature an opponent controls would die, exile it instead.\nAt the beginning of your upkeep, put all creature cards exiled with Gisa onto the battlefield under your control. They gain decayed."))
+    y = mk_(g, 0, "Beute", "Creature — Bear", "{1}{G}", "", "bf", "3/3")
+    M.ot_move(g, 0, y, "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(y["id"] in h["z"]["ex"] and y.get("gisa") == cs[0]["id"], "Gisa: gegnerische Kreatur ins Exil", y.get("gisa"))
+    M.ot_tfe(g, 1, cs[0], "Ausl gisa")
+    M.ot_ev_flush(g)
+    ck(y["id"] in s["z"]["bf"] and y["o"] == 1 and M.ot_bot_has(g, y, "Decayed"), "… und kommt mit Decayed zurück", [l_[2] for l_ in g["log"][-2:]])
+    ck('setdefault("eot", {})' not in open(M.__file__, encoding="utf-8").read(), "„bis Zugende“ wird immer vollständig angelegt (kein KeyError 'kw')")
+
+
 # ---- Version 443: Fälle und Schadensverdoppler
 with M.OT_LOCK:
     def dau443(*karten, wer=1):

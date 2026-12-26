@@ -38,6 +38,7 @@ def view():
 
 # ------------------------------------------------------------------ Kartenwissen (Oracle-Texte aus der Datenbank)
 TX = {}
+TX["New Planet"] = {"type": "Land — Planet", "text": "{T}: Add one mana of any color.", "mana": "", "pt": "", "loy": ""}  # Stable Wormhole (Version 444)
 
 
 def tx(names):

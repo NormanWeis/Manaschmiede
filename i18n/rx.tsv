@@ -1,3 +1,17 @@
+^(.+?): (.+?) verschneite Karten enttappt\.$	$1: untapped $2 snow permanents.
+^(.+?): (.+?) verschneite Karte enttappt\.$	$1: untapped $2 snow permanent.
+^(.+?): (.+?) schickt (.+?) Karten von der Bibliothek ins Exil\.$	$1: $2 exiles $3 cards from the library.
+^(.+?): (.+?) schickt (.+?) Karte von der Bibliothek ins Exil\.$	$1: $2 exiles $3 card from the library.
+^(.+?): (.+?) nimmt (.+?) aus dem Friedhof auf die Hand\.$	$1: $2 puts $3 from the graveyard into their hand.
+^(.+?): (.+?) kämpft gegen (.+?) von (.+?)\.$	$1: $2 fights $3 of $4.
+^(.+?) stirbt im Kampf\.$	$1 dies in the fight.
+^(.+?): (.+?) kommen unter der Kontrolle von (.+?) ins Spiel \(Decayed\)\.$	$1: $2 enter under the control of $3 (decayed).
+^(.+?): (.+?) kommt unter der Kontrolle von (.+?) ins Spiel \(Decayed\)\.$	$1: $2 enters under the control of $3 (decayed).
+^(.+?): (.+?) und (.+?) tauschen ihre Lebenspunkte: (.+?) und (.+?)\.$	$1: $2 and $3 exchange life totals: $4 and $5.
+^(.+?): (.+?) bleibende Karten zerstört, nur (.+?) bleibt\.$	$1: $2 permanents destroyed, only $3 remains.
+^(.+?): Landspielstein New Planet kommt getappt ins Spiel\.$	$1: land token New Planet enters tapped.
+^(.+?): (.+?) wird angelegt\.$	$1: $2 becomes attached.
+^(.+?): (.+?) darf (.+?) aus dem Exil wirken \(bis Zugende\)\.$	$1: $2 may cast $3 from exile (until end of turn).
 ^(.+?): (.+?) hat den Fall gelöst \(Regel 719\.3a\)\.$	$1: $2 solved the case (rule 719.3a).
 ^(.+?) verbietet das: (.+?) kann gerade nicht gewirkt werden \(Regel 101\.2\)\.$	$1 forbids this: $2 can't be cast right now (rule 101.2).
 ^(.+?): In diesem Kampf darf hier höchstens 1 Kreatur angreifen\.$	$1: No more than one creature can attack here this combat.
