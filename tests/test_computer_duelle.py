@@ -1205,7 +1205,7 @@ def check_bot_dead(v):
         nm = v["seats"][b]["name"]
         moved |= {(b, re.match(re.escape(nm) + r": (.+) → ", l[2]).group(1)) for l in v["log"][-60:]
                   if l[3] == b and re.match(re.escape(nm) + r": (.+) → ", l[2])}
-    if v.get("status") == "done":
+    if v.get("status") == "done" or len(v["seats"]) == 2 and any("scheidet aus" in l[2] for l in v["log"][-6:]):
         lst = []  # Version 220: Partie mit diesem Kampfschaden beendet, keine zustandsbasierten Aktionen mehr
     shd = {l[2].split(" von ")[0] for l in v["log"][-60:] if "Eine Schildmarke wird entfernt" in l[2]}  # Schildmarke (Regel 122.1c)
     for cid, n in lst:

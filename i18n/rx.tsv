@@ -1,3 +1,9 @@
+^(.+?) kommt mit (.+?) zusätzlichen \+1/\+1-Marke ins Spiel\.$	$1 enters with $2 additional +1/+1 counter.
+^(.+?) kommt mit (.+?) zusätzlichen \+1/\+1-Marken ins Spiel\.$	$1 enters with $2 additional +1/+1 counters.
+^(.+?): (.+?) hat keine Karten mit gleichem Manawert auf der Hand\.$	$1: $2 has no cards with the same mana value in hand.
+^(.+?): keine passende Saga in den Friedhöfen\.$	$1: no suitable Saga in any graveyard.
+^(.+?): (.+?) geht ins Exil, Kapitel (.+?) wirkt\.$	$1: $2 is exiled, chapter $3 takes effect.
+^(.+?): (.+?) notiert (.+?)\.$	$1: $2 notes $3.
 ^(.+?) kann in diesem Zug trotz Verteidiger angreifen\.$	$1 can attack this turn despite defender.
 ^(.+?): (.+?) und (.+?) wechseln die Seiten\.$	$1: $2 and $3 switch sides.
 ^(.+?): Kreaturen von (.+?) sind gereizt \(Goad\): (.+?)\.$	$1: $2's creatures are goaded: $3.

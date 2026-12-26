@@ -584,6 +584,99 @@ def zug429(code, g, s, ph):
     M.ot_ev_flush(g)
 
 
+def satz433(text, gy=(), mit=(), feind=(), lib=(), pt="2/2", wort=""):
+    """Computer (Platz 1) führt einen Satz aus -> (Tisch, Karte, Protokoll, Lebensgewinn, eigene, fremde)"""
+    code, g, s, c = tisch429("Bote 433", "Creature — Elf", wort)
+    for k in (0, 1):
+        g["seats"][k]["z"]["gy"] = []
+    for x in list(g["seats"][0]["z"]["bf"]):
+        M.ot_move(g, 0, g["cards"][x], "bf", "ex")
+    for n_, (k, nm_, t_, m_) in enumerate(gy):
+        mk_(g, k, nm_, t_, m_, "", "gy", "2/2")
+    ei_ = [mk_(g, 1, f"Freund 433 {i_}", "Creature — Bear", "{1}{G}", "", "bf", p_) for i_, p_ in enumerate(mit)]
+    fe_ = [mk_(g, 0, f"Feind 433 {i_}", "Creature — Orc", "{1}{B}", "", "bf", p_) for i_, p_ in enumerate(feind)]
+    for y in ei_ + fe_:
+        y["etb"] = -5
+    for nm_, t_ in lib:
+        y = mk_(g, 1, nm_, t_, "{1}{G}", "", "lib", "2/2")
+        s["z"]["lib"].remove(y["id"])
+        s["z"]["lib"].append(y["id"])
+    if pt != "2/2":
+        c["cnt"] = int(pt.split("/")[1]) - 2
+    M.ot_ev_flush(g)
+    g["evq"], l_, n_ = [], s["life"], len(g["log"])
+    cx_ = {"player": 0, "it": c, "self": c}
+    M.ot_bot_effect(g, 1, c, M.ot_ev_text(g, 1, c, text, dict(cx_)), cx_)
+    return g, c, [y[2] for y in g["log"][n_:]], s["life"] - l_, ei_, fe_
+
+
+MA433 = [("Baum 433", "Land"), ("Tier 433", "Creature — Bear"), ("Spruch 433", "Sorcery")]
+hand_ = lambda g: sorted(g["cards"][i_]["n"] for i_ in g["seats"][1]["z"]["hand"])
+
+
+# ---- Version 434: Dinosaurier, W6, gleiche Manawerte, Sagen in Friedhöfen
+with M.OT_LOCK:
+    c434 = lambda g: ([g["cards"][i_]["n"] for i_ in g["seats"][1]["z"]["bf"] if not g["cards"][i_]["n"].startswith("Bote")])
+    code, g, s, c = tisch429("Bote 434", "Creature — Dinosaur", "")
+    for n_, t_ in (("Saurier 434 a", "Creature — Dinosaur"), ("Bär 434", "Creature — Bear"), ("Saurier 434 b", "Creature — Dinosaur")):
+        y = mk_(g, 1, n_, t_, "{3}{G}", "", "lib", "4/4")
+        s["z"]["lib"].remove(y["id"]); s["z"]["lib"].append(y["id"])
+    cx_ = {"player": 0, "it": c, "self": c, "n": 3}
+    M.ot_bot_effect(g, 1, c, M.ot_ev_text(g, 1, c, "Reveal that many cards from the top of your library. Put any number of Dinosaur creature cards from among them onto the battlefield and the rest on the bottom of your library in a random order.", dict(cx_)), cx_)
+    ck(sorted(c434(g)) == ["Saurier 434 a", "Saurier 434 b"], "Gishath: alle Dinosaurier ins Spiel", [c434(g), [y[2] for y in g["log"][-3:]]])
+    r_ = satz433("Mill three cards. You may put a land card from among them into your hand. If you don't, put a +1/+1 counter on this creature.", lib=[("Tier 434", "Creature — Bear")] * 3)
+    ck(r_[1]["cnt"] == 1, "Mahlen ohne Land: dafür eine Marke", r_[2])
+    r_ = satz433("Mill three cards. You may put a land card from among them into your hand. If you don't, put a +1/+1 counter on this creature.", lib=MA433)
+    ck(r_[1]["cnt"] == 0 and hand_(r_[0]) == ["Baum 433"], "Mahlen mit Land: Karte, keine Marke", r_[2])
+    r_ = satz433("Roll a six-sided die. This creature gets +X/+0 until end of turn, where X is the result minus 1.")
+    n_ = int(re.search(r"würfelt eine (\d)", " ".join(r_[2])).group(1))
+    ck(M.ot_bot_pt(r_[0], r_[1]) == (1 + n_, 2), "W6: Stärke um das Ergebnis minus 1", [M.ot_bot_pt(r_[0], r_[1]), r_[2]])
+    r_ = satz433("Roll a six-sided die. If you roll a 1 or higher, you gain 4 life.")
+    ck(r_[3] == 4, "W6 mit Bedingung", r_[2])
+    r_ = satz433("When you next cast a creature spell this turn, that creature enters with an additional +1/+1 counter on it.")
+    g = r_[0]
+    x_ = mk_(g, 1, "Nächster 434", "Creature — Bear", "{1}{G}", "", "hand", "2/2")
+    M.ot_move(g, 1, x_, "hand", "bf")
+    z_ = mk_(g, 1, "Übernächster 434", "Creature — Bear", "{1}{G}", "", "hand", "2/2")
+    M.ot_move(g, 1, z_, "hand", "bf")
+    ck((x_["cnt"], z_["cnt"]) == (1, 0), "nur die nächste Kreatur bekommt die Marke", [x_["cnt"], z_["cnt"]])
+    code, g, s, c = tisch429("Bote 434", "Creature — Elf", "")
+    for n_, mz_ in (("Eins", "{2}{G}"), ("Zwei", "{1}{B}{B}"), ("Drei", "{R}"), ("Vier", "{3}{U}")):
+        mk_(g, 1, n_ + " 434", "Sorcery", mz_, "", "hand")
+    M.ot_tfe(g, 1, c, "Ausl gleichwert.")
+    ck(sum(g["cards"][i_]["n"] == "Treasure" for i_ in s["z"]["bf"]) == 2, "zwei Handkarten mit gleichem Manawert: zwei Schätze", [y[2] for y in g["log"][-2:]])
+    code, g, s, c = tisch429("Bote 434", "Creature — Elf", "")
+    sa_ = mk_(g, 0, "Alte Sage 434", "Enchantment — Saga", "{1}{W}", "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after II.)\nI — You gain 2 life.\nII — You gain 5 life.", "gy")
+    l_ = s["life"]
+    M.ot_bot_effect(g, 1, c, M.ot_ev_text(g, 1, c, "Exile up to one target Saga card from a graveyard. Copy its chapter II ability.", {"player": 0}), {"player": 0})
+    ck(s["life"] == l_ + 5 and sa_["id"] in g["seats"][0]["z"]["ex"], "Kapitel einer Saga aus dem Friedhof", [s["life"] - l_, [y[2] for y in g["log"][-3:]]])
+    wurf_ = lambda r: int(re.search(r"würfelt eine (\d)", " ".join(r[2])).group(1))
+    r_ = satz433("Roll a six-sided die. You gain life equal to the result.")
+    ck(r_[3] == wurf_(r_), "W6: Leben in Höhe des Ergebnisses", [r_[3], r_[2]])
+    for _ in range(4):
+        r_ = satz433("Roll a six-sided die and put a number of +1/+1 counters on this creature equal to the result.")
+        ck(r_[1]["cnt"] == wurf_(r_), "W6: Marken in Höhe des Ergebnisses", [r_[1]["cnt"], r_[2]])
+    for _ in range(6):
+        r_ = satz433("Roll a six-sided die. On a 3 or 4, put a +1/+1 counter on this creature. On a 5 or higher, put two +1/+1 counters on it. On a 1, you gain 9 life.")
+        n_ = wurf_(r_)
+        ck((r_[1]["cnt"], r_[3]) == ({3: 1, 4: 1, 5: 2, 6: 2}.get(n_, 0), 9 if n_ == 1 else 0), "W6 mit Stufen", [n_, r_[1]["cnt"], r_[3], r_[2]])
+    code, g, s, c = tisch429("Liste 434", "Creature — Treefolk", "")
+    x_ = mk_(g, 1, "Orkbär 434", "Creature — Ork", "{1}{G}", "", "hand", "2/2")
+    y_ = mk_(g, 1, "Orkbär 434 b", "Creature — Ork", "{1}{G}", "", "hand", "2/2")
+    M.ot_bot_effect(g, 1, c, M.ot_ev_text(g, 1, c, "Note a creature type that hasn't been noted for this Saga. When you next cast a creature spell of that type this turn, that creature enters with an additional +1/+1 counter on it.", {"player": 0}), {"player": 0})
+    e_ = mk_(g, 1, "Elfe 434", "Creature — Elf", "{1}{G}", "", "hand", "2/2")
+    M.ot_move(g, 1, e_, "hand", "bf")
+    M.ot_move(g, 1, x_, "hand", "bf")
+    ck(c.get("notiert") == ["Ork"] and (e_["cnt"], x_["cnt"]) == (0, 1), "notierter Typ: nur die passende Kreatur bekommt die Marke", [c.get("notiert"), e_["cnt"], x_["cnt"], [z_[2] for z_ in g["log"][-4:]]])
+    for zahl_, soll_ in ((1, 1), (3, 2)):
+        code, g, s, c = tisch429("Worf 434", "Legendary Creature — Klingon Warrior", "Whenever you attack while creatures you control have total power 8 or greater, double Worf 434's power until end of turn.")
+        for k_ in range(zahl_):
+            mk_(g, 1, f"Freund 434 {k_}", "Creature — Bear", "{3}{G}", "", "bf", "3/3")["etb"] = -5
+        n_ = M.ot_bot_pt(g, c)[0]
+        M.ot_attack_triggers(g, 1, {"to": 0, "total": n_, "atk": [{"id": c["id"], "p": n_}]})
+        ck(M.ot_bot_pt(g, c)[0] == n_ * soll_, f"Worf mit {zahl_} Helfern: Stärke mal {soll_}", [n_, M.ot_bot_pt(g, c), [z_[2] for z_ in g["log"][-3:]]])
+
+
 # ---- Version 433: Tag und Nacht, Werwölfe
 def wolf432(name, vorn, hinten, k=1):
     code, g, s, c = tisch429("Bote 432", "Creature — Elf", "")
@@ -663,32 +756,6 @@ with M.OT_LOCK:
 
 
 # ---- Version 433: weitere Sätze der Kartensprache
-def satz433(text, gy=(), mit=(), feind=(), lib=(), pt="2/2", wort=""):
-    """Computer (Platz 1) führt einen Satz aus -> (Tisch, Karte, Protokoll, Lebensgewinn, eigene, fremde)"""
-    code, g, s, c = tisch429("Bote 433", "Creature — Elf", wort)
-    for k in (0, 1):
-        g["seats"][k]["z"]["gy"] = []
-    for x in list(g["seats"][0]["z"]["bf"]):
-        M.ot_move(g, 0, g["cards"][x], "bf", "ex")
-    for n_, (k, nm_, t_, m_) in enumerate(gy):
-        mk_(g, k, nm_, t_, m_, "", "gy", "2/2")
-    ei_ = [mk_(g, 1, f"Freund 433 {i_}", "Creature — Bear", "{1}{G}", "", "bf", p_) for i_, p_ in enumerate(mit)]
-    fe_ = [mk_(g, 0, f"Feind 433 {i_}", "Creature — Orc", "{1}{B}", "", "bf", p_) for i_, p_ in enumerate(feind)]
-    for y in ei_ + fe_:
-        y["etb"] = -5
-    for nm_, t_ in lib:
-        y = mk_(g, 1, nm_, t_, "{1}{G}", "", "lib", "2/2")
-        s["z"]["lib"].remove(y["id"])
-        s["z"]["lib"].append(y["id"])
-    if pt != "2/2":
-        c["cnt"] = int(pt.split("/")[1]) - 2
-    M.ot_ev_flush(g)
-    g["evq"], l_, n_ = [], s["life"], len(g["log"])
-    cx_ = {"player": 0, "it": c, "self": c}
-    M.ot_bot_effect(g, 1, c, M.ot_ev_text(g, 1, c, text, dict(cx_)), cx_)
-    return g, c, [y[2] for y in g["log"][n_:]], s["life"] - l_, ei_, fe_
-
-
 with M.OT_LOCK:
     MA433 = [("Baum 433", "Land"), ("Tier 433", "Creature — Bear"), ("Spruch 433", "Sorcery")]
     hand_ = lambda g: sorted(g["cards"][i_]["n"] for i_ in g["seats"][1]["z"]["hand"])
