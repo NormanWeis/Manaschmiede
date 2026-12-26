@@ -971,7 +971,7 @@ def check_bot(before, after):
                 base_ = (info.get("mana", "") or "").split(" // ")[0]
                 k = kw_cost(ftext, akw)
                 follow = [l[2] for l in new_log[li + 1:li + 5] if l[3] == B]
-                if akw in ("Flashback", "Escape", "Overload", "Foretell", "Mutate"):
+                if akw in ("Flashback", "Escape", "Overload", "Foretell", "Mutate", "More Than Meets the Eye"):
                     info = dict(info, mana=k or "")
                 elif akw in ("Kicker", "Buyback"):
                     info = dict(info, mana=base_ + (k or ""))
@@ -1223,7 +1223,7 @@ NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven":
 def alt_note(log, li, B):
     """Kostenregel, die der Tisch direkt nach einer Aktion des Computers ins Protokoll schreibt (z. B. „Flashback (Regel 702.34a): …“)."""
     for l in log[li + 1:li + 6]:
-        m = re.match(r"([A-Z][a-z]+(?:-[a-z]+)?) \(Regel 702\.\d+[a-z]\): ", l[2])
+        m = re.match(r"([A-Z][a-z]+(?:-[a-z]+)?|More Than Meets the Eye) \(Regel 702\.\d+[a-z]\): ", l[2])
         if m and l[3] == B:
             return m.group(1)
         if l[3] == B and (re.match(r".+ (?:wirkt|spielt|legt eine Karte verdeckt) ", l[2]) or " → " in l[2]):
