@@ -1,3 +1,30 @@
+^(.+?): (.+?) kommt mit Eile ins Spiel und geht im Endsegment auf die Hand zurück\.$	$1: $2 enters with haste and returns to hand in the end step.
+^(.+?): gewürfelt (.+?) \(W6\)\.$	$1: rolled $2 (d6).
+^(.+?): (.+?) kommt unter Kontrolle von (.+?) ins Spiel und wird im nächsten Endsegment geopfert\.$	$1: $2 enters under the control of $3 and is sacrificed in the next end step.
+^(.+?): aus (.+?) wird (.+?)\.$	$1: $2 becomes $3.
+^(.+?): (.+?) erzeugt (.+?) als Artefakt\.$	$1: $2 creates $3 as an artifact.
+^(.+?): (.+?) Münzwürfe gewonnen \(Regel 705\)\.$	$1: $2 coin flips won (rule 705).
+^(.+?): nach (.+?) gewonnenen Münzwürfen verloren, keine Wirkung \(Regel 705\)\.$	$1: lost after $2 won coin flips, no effect (rule 705).
+^(.+?): (.+?) in die Bibliothek gemischt\.$	$1: $2 shuffled into the library.
+^(.+?): Münzwürfe – (.+?)-mal Zahl für (.+?), (.+?)-mal für (.+?) \(Regel 705\)\.$	$1: coin flips – $2 × tails for $3, $4 × for $5 (rule 705).
+^(.+?): (.+?) findet (.+?)\.$	$1: $2 finds $3.
+^(.+?): (.+?) −1/−1-Marken auf (.+?)\.$	$1: $2 −1/−1 counters on $3.
+^(.+?): (.+?) und (.+?) bekommen \+(.+?)/\+(.+?) und Trampeln\.$	$1: $2 and $3 get +$4/+$5 and trample.
+^(.+?): (.+?) zahlt (.+?) Mana\.$	$1: $2 pays $3 mana.
+^(.+?): (.+?) zahlt (.+?) Energie; eigene Kreaturen mit Stärke (.+?) sind unzerstörbar\.$	$1: $2 pays $3 energy; their creatures with power $4 are indestructible.
+^(.+?): (.+?) zahlt keine Energie\.$	$1: $2 pays no energy.
+^(.+?): (.+?) bis Zugende übernommen, enttappt und mit Eile\.$	$1: $2 taken until end of turn, untapped and with haste.
+^(.+?): (.+?) kommt auf die Hand\.$	$1: $2 goes to hand.
+^(.+?): (.+?) wird in die Bibliothek gemischt\.$	$1: $2 is shuffled into the library.
+^(.+?): (.+?) sucht (.+?) und schickt die Karten ins Exil\.$	$1: $2 searches for $3 and exiles the cards.
+^(.+?): (.+?) ins Exil; (.+?) wirkt die Kopien\.$	$1: $2 exiled; $3 casts the copies.
+^(.+?): (.+?) erzeugt (.+?) × Token Zombie Druid 2/2 \(getappt\)\.$	$1: $2 creates $3 × Zombie Druid token 2/2 (tapped).
+^(.+?): (.+?) erzeugt (.+?) × Token Storm Crow 1/2 mit Fliegen\.$	$1: $2 creates $3 × Storm Crow token 1/2 with flying.
+^(.+?): (.+?) erzeugt 1 × Token Horror (.+?)\.$	$1: $2 creates 1 × Horror token $3.
+^(.+?): (.+?) erzeugt (.+?) × Token Citizen 2/2\.$	$1: $2 creates $3 × Citizen token 2/2.
+^(.+?) zurückmischen$	Shuffle back $1
+^Endsegment: (.+?) von (.+?) wird auf die Hand zurückgenommen\.$	End step: $1 of $2 is returned to hand.
+^(.+?): (.+?) hat die Grundwerte (.+?)\.$	$1: $2 has base power and toughness $3.
 ^(.+?): Todesberührungsmarke auf (.+?), Bedrohungsmarke auf (.+?)\.$	$1: deathtouch counter on $2, menace counter on $3.
 ^(.+?): gewürfelt (.+?) und (.+?) \(W10\) – (.+?) Marken, (.+?) Leben\.$	$1: rolled $2 and $3 (d10) – $4 counters, $5 life.
 ^(.+?): (.+?) bekommt vier \+1/\+1-Marken\.$	$1: $2 gets four +1/+1 counters.

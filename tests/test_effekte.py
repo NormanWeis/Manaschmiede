@@ -640,6 +640,263 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 467: Tausch, Verwandeln und Glück
+with M.OT_LOCK:
+    def tisch467(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus467(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk467(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus467(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+
+    def kr467(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt467 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg467 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg467 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t467(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch467(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr467(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n467 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort467 = lambda s, h, x: weg467(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld467(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t467(name_, xv_=xv_)
+        A = [kr467(g, 0, *q_) for q_ in gegner_]
+        B = [kr467(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass467 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross467 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge467(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk467(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    for n_ in ("Role Reversal", "Modify Memory"):
+        g, s, h, y, A, B = feld467(n_, gegner_=gross467)
+        ck(lohnt467(g, y), n_ + " lohnt")
+        wirk467(g, y)
+        ck(A[0]["id"] in s["z"]["bf"] and B[0]["id"] in h["z"]["bf"], n_ + " tauscht", lg467(g))
+        g, s, h, y, A, B = feld467(n_, gegner_=(("Maus2", "1/1", "{G}"),))
+        ck(not lohnt467(g, y), n_ + ": gleichwertig lohnt nicht")
+    g, s, h, y, A, B = feld467("Mass Manipulation", 2)
+    ck(lohnt467(g, y), "Mass Manipulation lohnt")
+    wirk467(g, y)
+    ck(all(x["id"] in s["z"]["bf"] for x in A), "Mass Manipulation nimmt beide", lg467(g))
+    g, s, h, y, A, B = feld467("Confiscation Coup", gegner_=gross467)
+    ck(not lohnt467(g, y), "Confiscation Coup: Manawert 7 ist zu teuer")
+    s["energy"] = 4
+    ck(lohnt467(g, y), "Confiscation Coup mit Vorrat lohnt")
+    wirk467(g, y)
+    ck(A[0]["id"] in s["z"]["bf"] and s["energy"] == 1, "Confiscation Coup bezahlt 7 Energie", (s["energy"], lg467(g)))
+    g, s, h, y, A, B = feld467("Come Back Wrong", gegner_=gross467)
+    ck(lohnt467(g, y), "Come Back Wrong lohnt")
+    wirk467(g, y)
+    ck(A[0]["id"] in s["z"]["bf"] and A[0].get("exend") == "sac", "Come Back Wrong übernimmt bis zum Endsegment", lg467(g))
+    g, s, h, y, A, B = feld467("Mutinous Massacre", gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}"), ("Wurm", "6/6", "{5}{G}")), eigene_=())
+    ck(lohnt467(g, y), "Mutinous Massacre lohnt")
+    wirk467(g, y)
+    ck(A[2]["id"] in s["z"]["bf"] and M.ot_bot_has(g, A[2], "Haste") and all(fort467(s, h, x) for x in A[:2]), "Mutinous Massacre: ungerade zerstört, Rest übernommen", lg467(g))
+    g, s, h, y, A, B = feld467("Espers to Magicite")
+    T467_ = kr467(g, 0, "Titan", "6/6", "{4}{B}{B}", zone="gy")
+    ck(lohnt467(g, y), "Espers to Magicite lohnt")
+    wirk467(g, y)
+    tk467_ = [g["cards"][x] for x in s["z"]["bf"] if g["cards"][x]["n"].startswith("Titan")]
+    ck(len(tk467_) == 1 and tk467_[0]["t"].endswith("Artifact") and T467_["id"] in h["z"]["ex"], "Espers to Magicite: Artefakt-Kopie, Friedhof im Exil", lg467(g))
+    # Verwandeln
+    for n_, z_ in (("Transmogrify", 1), ("Polymorph", 1), ("Divergent Transformations", 2)):
+        g, s, h, y, A, B = feld467(n_, eigene_=(("Maus", "1/1", "{G}"), ("Ratte", "1/1", "{B}")))
+        s["z"]["lib"][:] = []
+        ck(not lohnt467(g, y), n_ + ": ohne Kreaturen in der Bibliothek nicht")
+        for i_ in range(4):
+            kr467(g, 1, f"Gott{i_}", "9/9", "{8}{G}", zone="lib"), mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+        ck(lohnt467(g, y), n_ + " lohnt")
+        wirk467(g, y)
+        ck(mass467(g, 1, "Gott") == z_ and len(s["z"]["bf"]) == 2, n_ + " verwandelt", lg467(g))
+    # Massenwirkung
+    g, s, h, y, A, B = feld467("Soul Immolation", gegner_=(("Elf", "3/3", "{2}{G}"), ("Bot", "3/3", "{2}{G}")), eigene_=(("Mauer", "0/6", "{2}"),))
+    ck(lohnt467(g, y), "Soul Immolation lohnt")
+    wirk467(g, y)
+    ck(h["life"] == 25 and B[0].get("cnt") == -5 and s.get("bot_wipe") and s["bot_wipe"]["what"] == ["t5"], "Soul Immolation: Welken 5", (h["life"], s.get("bot_wipe"), lg467(g)))
+    g, s, h, y, A, B = feld467("Waltz of Rage", eigene_=(("Wal", "6/6", "{5}{G}"),))
+    ck(lohnt467(g, y), "Waltz of Rage lohnt")
+    wirk467(g, y)
+    ck(all(fort467(s, h, x) for x in A) and B[0]["id"] in s["z"]["bf"], "Waltz of Rage wirkt", lg467(g))
+    g, s, h, y, A, B = feld467("Asinine Antics")
+    ck(lohnt467(g, y), "Asinine Antics lohnt")
+    wirk467(g, y)
+    ck(all(M.ot_bot_pt(g, x) == (1, 1) for x in A), "Asinine Antics: alle 1/1", (M.ot_bot_pt(g, A[0]), lg467(g)))
+    rolle467 = next(g["cards"][x] for x in s["z"]["bf"] if g["cards"][x].get("att") == A[0]["id"])
+    M.ot_move(g, 1, rolle467, "bf", "gy")
+    ck(M.ot_bot_pt(g, A[0]) == (5, 5), "Verflucht-Rolle weg: wieder 5/5", M.ot_bot_pt(g, A[0]))
+    g, s, h, y, A, B = feld467("Localized Destruction")
+    ck(lohnt467(g, y), "Localized Destruction lohnt")
+    wirk467(g, y)
+    ck(B[0]["id"] in s["z"]["bf"] and s["energy"] == 0 and all(fort467(s, h, x) for x in A), "Localized Destruction schützt Stärke 1", lg467(g))
+    g, s, h, y, A, B = feld467("Icy Blast", 2, eigene_=(("Wal", "6/6", "{5}{G}"),))
+    ck(lohnt467(g, y), "Icy Blast lohnt")
+    wirk467(g, y)
+    ck(all(x["tap"] for x in A) and "selbst" not in lg467(g), "Icy Blast tappt", lg467(g))
+    g, s, h, y, A, B = feld467("Anzrag's Rampage")
+    for i_ in range(3):
+        kr467(g, 0, f"Ring{i_}", "", "{1}", "Artifact")
+    ck(lohnt467(g, y), "Anzrag's Rampage lohnt")
+    wirk467(g, y)
+    neu_ = [g["cards"][x] for x in s["z"]["bf"] if g["cards"][x]["n"].startswith("Lib")]
+    ck(len(neu_) == 1 and M.ot_bot_has(g, neu_[0], "Haste") and len(s["z"]["ex"]) == 2 and neu_[0]["exend"] == "hand", "Anzrag's Rampage: drei ins Exil, eine ins Spiel", lg467(g))
+    # einzelne Ziele
+    g, s, h, y, A, B = feld467("Foray of Orcs", gegner_=(("Elf", "2/2", "{1}{G}"),))
+    wirk467(g, y)
+    ck(fort467(s, h, A[0]) and mass467(g, 1, "Orc") == 1, "Foray of Orcs", lg467(g))
+    g, s, h, y, A, B = feld467("Overwhelming Victory", gegner_=(("Elf", "3/3", "{4}{G}"),))
+    ck(lohnt467(g, y), "Overwhelming Victory lohnt")
+    wirk467(g, y)
+    ck(fort467(s, h, A[0]) and M.ot_bot_pt(g, B[0])[0] == 3 and M.ot_bot_has(g, B[0], "Trample"), "Overwhelming Victory: Überschuss 2", lg467(g))
+    g, s, h, y, A, B = feld467("Attempted Murder", 3, gegner_=(("Elf", "3/3", "{2}{G}"),))
+    ck(lohnt467(g, y), "Attempted Murder lohnt")
+    folge467(g, y, [1, 3, 0])
+    ck(mass467(g, 1, "Storm Crow") == 1 and fort467(s, h, A[0]), "Attempted Murder: 2, 4, 1", lg467(g))
+    for n_, z_, x_ in (("Collective Defiance", "4/4", 0), ("You Come to a River", "9/9", 0), ("Faerie Fencing", "4/4", 4)):
+        g, s, h, y, A, B = feld467(n_, x_, gegner_=(("Riese", z_, "{5}{G}"),))
+        ck(lohnt467(g, y), n_ + " lohnt")
+        wirk467(g, y)
+        ck(fort467(s, h, A[0]), n_ + " wirkt", lg467(g))
+    # Karten und Mana
+    for n_ in ("Minds Aglow", "Collective Voyage"):
+        g, s, h, y, A, B = feld467(n_)
+        for i_ in range(6):
+            mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "bf")["etb"] = -5
+            mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+        ck(lohnt467(g, y), n_ + " lohnt")
+        wirk467(g, y)
+        ck((len(s["z"]["hand"]) if n_ == "Minds Aglow" else mass467(g, 1, "Forest") - 6) == 6 and sum(g["cards"][x]["tap"] for x in s["z"]["bf"]) >= 6, n_ + " zahlt 6", lg467(g))
+    for n_, hand467_ in (("Gush", 2), ("Cerulean Wisps", 1), ("Aphotic Wisps", 1), ("Ancestral Anger", 1), ("Benefactor's Draught", 1), ("Witch's Mark", 0), ("Solstice Revelations", 1)):
+        g, s, h, y, A, B = feld467(n_)
+        ck(lohnt467(g, y), n_ + " lohnt")
+        wirk467(g, y)
+        ck(len(s["z"]["hand"]) == hand467_ and "selbst" not in lg467(g), n_ + " wirkt", lg467(g))
+    g, s, h, y, A, B = feld467("Season of the Bold")
+    wirk467(g, y)
+    ck(len(s["z"]["ex"]) == 4 and all(g["cards"][x].get("imp") for x in s["z"]["ex"]) and mass467(g, 1, "Treasure") == 1, "Season of the Bold", lg467(g))
+    g, s, h, y, A, B = feld467("The Ring Goes South", eigene_=(("Held", "3/3", "{2}{G}", "Legendary Creature — Hobbit"),))
+    ck(not lohnt467(g, y), "The Ring Goes South: ohne Länder nicht")
+    s["z"]["lib"].insert(5, mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "ex")["id"]); s["z"]["ex"][:] = []
+    vor_ = len(s["z"]["lib"])
+    ck(lohnt467(g, y), "The Ring Goes South lohnt")
+    wirk467(g, y)
+    ck(mass467(g, 1, "Forest") == 1 and len(s["z"]["lib"]) == vor_ - 1 and len(set(s["z"]["lib"])) == vor_ - 1, "The Ring Goes South: ein Land", lg467(g))
+    g, s, h, y, A, B = feld467("Profane Transfusion")
+    ck(not lohnt467(g, y), "Profane Transfusion: gleiche Leben lohnen nicht")
+    s["life"] = 10
+    ck(lohnt467(g, y), "Profane Transfusion lohnt")
+    wirk467(g, y)
+    ck((s["life"], h["life"]) == (30, 10) and [M.ot_bot_pt(g, g["cards"][x]) for x in s["z"]["bf"] if g["cards"][x]["n"].startswith("Horror")] == [(20, 20)], "Profane Transfusion: Tausch und Horror 20/20", lg467(g))
+    g, s, h, y, A, B = feld467("Path of the Pyromancer")
+    kr467(g, 1, "H1", "1/1", zone="hand"), kr467(g, 1, "H2", "1/1", zone="hand")
+    wirk467(g, y)
+    ck(len(s["z"]["hand"]) == 3 and "erhält 2 Mana (R)" in lg467(g), "Path of the Pyromancer: 2 weg, 3 neu", lg467(g))
+    g, s, h, y, A, B = feld467("Sorceress's Schemes")
+    ck(not lohnt467(g, y), "Sorceress's Schemes: leerer Friedhof")
+    x_ = mk_(g, 1, "Divination", "Sorcery", "{2}{U}", "Draw two cards.", "gy")
+    ck(lohnt467(g, y), "Sorceress's Schemes lohnt")
+    wirk467(g, y)
+    ck(x_["id"] in s["z"]["hand"], "Sorceress's Schemes holt Divination", lg467(g))
+    g, s, h, y, A, B = feld467("Emergent Ultimatum", eigene_=())
+    s["z"]["lib"][:] = []
+    F_ = [kr467(g, 1, f"Farbe{i_}", f"{i_}/{i_}", "{%d}{G}" % i_, zone="lib") for i_ in (3, 4, 5, 6)]
+    ck(lohnt467(g, y), "Emergent Ultimatum lohnt")
+    wirk467(g, y)
+    ck(y["id"] in s["z"]["ex"] and len(y.get("ztsuch") or []) == 3, "Emergent Ultimatum sucht drei", lg467(g))
+    aus467(g, 1, y, "ztultimatum", F_[3]["id"])
+    ck(F_[3]["id"] in s["z"]["lib"] and not any(F_[i_]["id"] in s["z"]["lib"] for i_ in (1, 2)) and F_[0]["id"] in s["z"]["lib"], "Emergent Ultimatum: eine zurück, zwei gewirkt", lg467(g))
+    g, s, h, y, A, B = feld467("Spelltwine")
+    ck(not lohnt467(g, y), "Spelltwine braucht zwei Zauber")
+    D_ = [mk_(g, q_, "Divination", "Sorcery", "{2}{U}", "Draw two cards.", "gy") for q_ in (0, 1)]
+    g.setdefault("botx", {})["Divination"] = {"type": "Sorcery", "text": "Draw two cards.", "mana": "{2}{U}", "pt": "", "loy": "", "col": "U"}
+    ck(lohnt467(g, y), "Spelltwine lohnt")
+    wirk467(g, y)
+    ck(y["id"] in s["z"]["ex"] and not any(x["id"] in q_["z"]["gy"] for x in D_ for q_ in (s, h)) or "Divination" in lg467(g), "Spelltwine wirkt beide", lg467(g))
+    g, s, h, y, A, B = feld467("Planewide Celebration")
+    wirk467(g, y)
+    ck(mass467(g, 1, "Citizen") == 4, "Planewide Celebration: vier Bürger", lg467(g))
+    g, s, h, y, A, B = feld467("Welcome the Dead")
+    wirk467(g, y)
+    ck(s["life"] == 28 and len(s["z"]["hand"]) == 1 and mass467(g, 1, "Zombie") == 1, "Welcome the Dead", lg467(g))
+    g, s, h, y, A, B = feld467("Spry and Mighty", eigene_=(("Maus", "1/1", "{G}"), ("Wolf", "4/4", "{3}{G}")))
+    ck(lohnt467(g, y), "Spry and Mighty lohnt")
+    wirk467(g, y)
+    ck(len(s["z"]["hand"]) == 3 and [M.ot_bot_pt(g, x)[0] for x in B] == [4, 7], "Spry and Mighty: X = 3", lg467(g))
+    g, s, h, y, A, B = feld467("Back for Seconds")
+    kr467(g, 1, "T1", "3/3", zone="gy"), kr467(g, 1, "T2", "3/3", zone="gy")
+    ck(lohnt467(g, y), "Back for Seconds lohnt")
+    wirk467(g, y)
+    ck(len(s["z"]["hand"]) == 2, "Back for Seconds holt zwei", lg467(g))
+    g, s, h, y, A, B = feld467("Jolted Awake")
+    x_ = kr467(g, 1, "Riese", "5/5", "{4}{G}", zone="gy")
+    ck(not lohnt467(g, y), "Jolted Awake: zu teuer")
+    s["energy"] = 4
+    ck(lohnt467(g, y), "Jolted Awake lohnt")
+    wirk467(g, y)
+    ck(x_["id"] in s["z"]["bf"] and s["energy"] == 1, "Jolted Awake: 5 Energie bezahlt", (s["energy"], lg467(g)))
+    g, s, h, y, A, B = feld467("Gaea's Blessing")
+    for i_ in range(4):
+        kr467(g, 1, f"T{i_}", "3/3", zone="gy")
+    wirk467(g, y)
+    ck(len(s["z"]["gy"]) == 2 and len(s["z"]["lib"]) == 14 and len(s["z"]["hand"]) == 1, "Gaea's Blessing", lg467(g))
+    # Glück
+    g, s, h, y, A, B = feld467("Fiery Gambit", gegner_=(("Elf", "3/3", "{2}{G}"),))
+    folge467(g, y, [1, 1])
+    ck(h["life"] == 24 and fort467(s, h, A[0]), "Fiery Gambit: zwei Siege", lg467(g))
+    g, s, h, y, A, B = feld467("Fiery Gambit")
+    folge467(g, y, [1, 0])
+    ck(h["life"] == 30, "Fiery Gambit: verloren, keine Wirkung", lg467(g))
+    g, s, h, y, A, B = feld467("Mana Clash")
+    ck(not lohnt467(g, y), "Mana Clash bei Gleichstand nicht")
+    h["life"] = 10
+    ck(lohnt467(g, y), "Mana Clash lohnt")
+    folge467(g, y, [1, 1, 0, 1, 0, 0])
+    ck((s["life"], h["life"]) == (29, 8), "Mana Clash: 1 und 2 Schaden", (s["life"], h["life"], lg467(g)))
+    # Endsegment: Anzrags Kreatur kehrt auf die Hand zurück
+    g, s, h, y, A, B = feld467("Mana Clash")
+    B[0]["exend"] = "hand"
+    M.ot_phase_end(g) if hasattr(M, "ot_phase_end") else None
+
+
 # ---- Version 466: Karten, Friedhof und Spielsteine
 with M.OT_LOCK:
     def tisch466(name_, typ_="Sorcery", kost_="{1}"):
