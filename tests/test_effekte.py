@@ -640,6 +640,93 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 439: Karten von oben auf der Bibliothek spielen
+with M.OT_LOCK:
+    def oben439(name, typ, satz, oben, wald=6, bf=(), pt="2/4", **feld):
+        """Computer (Platz 1) mit der Karte, sechs Wäldern und „oben“ auf der Bibliothek -> (g, s, Karte, oberste, nächste Aktion)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        s = g["seats"][1]
+        s["bot_land"] = None
+        for z in ("hand", "bf"):
+            s["z"][z][:] = []
+        for _ in range(wald):
+            mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "bf")["etb"] = -5
+        c = mk_(g, 1, name, typ, "{2}{G}", satz, "bf", pt)
+        c["etb"] = -5
+        c.update(feld)
+        for n_, t_, p_ in bf:
+            mk_(g, 1, n_, t_, "{1}{G}", "", "bf", p_)["etb"] = -5
+        y = mk_(g, 1, oben[0], oben[1], oben[2], oben[3] if len(oben) > 3 else "", "lib", oben[4] if len(oben) > 4 else "2/2")
+        s["z"]["lib"].remove(y["id"])
+        s["z"]["lib"].append(y["id"])
+        return code, g, s, c, y
+    LAND439, TIER439, DING439 = ("Island", "Basic Land — Island", ""), ("Tier 439", "Creature — Bear", "{1}{G}"), ("Ding 439", "Artifact", "{2}")
+    SATZ_L = "Play with the top card of your library revealed.\nYou may play lands from the top of your library."
+    code, g, s, c, y = oben439("Courser of Kruphix", "Enchantment Creature — Centaur", SATZ_L, LAND439)
+    a_ = M.ot_bot_next(g, 1)
+    ck(a_ and a_[0] == "play" and a_[1]["id"] == y["id"], "Courser: Land von oben gespielt", a_)
+    r_ = M.ot_act(code, s["client"], "play", a_[1], s["uid"], None)
+    ck(y["id"] in s["z"]["bf"] and "aus der Bibliothek" in " ".join(l_[2] for l_ in g["log"][-4:]), "… liegt im Spiel", (r_ or {}).get("error"))
+    code, g, s, c, y = oben439("Courser of Kruphix", "Enchantment Creature — Centaur", SATZ_L, TIER439)
+    ck(M.ot_oben_karte(g, 1) is None, "Courser: keine Zauber von oben")
+    FALL439 = [
+        ("Mystic Forge", "Artifact", "You may cast artifact spells and colorless spells from the top of your library.", DING439, True),
+        ("Mystic Forge", "Artifact", "You may cast artifact spells and colorless spells from the top of your library.", TIER439, False),
+        ("Vizier of the Menagerie", "Creature — Snake Cleric", "You may cast creature spells from the top of your library.", TIER439, True),
+        ("Vizier of the Menagerie", "Creature — Snake Cleric", "You may cast creature spells from the top of your library.", DING439, False),
+        ("Thundermane Dragon", "Creature — Dragon", "You may cast creature spells with power 4 or greater from the top of your library. If you cast a creature spell this way, it gains haste until end of turn.", TIER439, False),
+        ("Thundermane Dragon", "Creature — Dragon", "You may cast creature spells with power 4 or greater from the top of your library. If you cast a creature spell this way, it gains haste until end of turn.", ("Riese 439", "Creature — Giant", "{3}{G}", "", "5/5"), True),
+        ("Glarb, Calamity's Augur", "Legendary Creature — Frog", "You may play lands and cast spells with mana value 4 or greater from the top of your library.", TIER439, False),
+        ("Glarb, Calamity's Augur", "Legendary Creature — Frog", "You may play lands and cast spells with mana value 4 or greater from the top of your library.", LAND439, True),
+        ("Sigarda, Font of Blessings", "Legendary Creature — Angel", "You may cast Angel spells and Human spells from the top of your library.", ("Mensch 439", "Creature — Human", "{1}{G}"), True),
+        ("Nalia de'Arnise", "Legendary Creature — Human", "You may cast Cleric, Rogue, Warrior, and Wizard spells from the top of your library.", ("Dieb 439", "Creature — Rogue", "{1}{G}"), True),
+        ("Crystal Skull, Isu Spyglass", "Legendary Artifact", "You may play historic lands and cast historic spells from the top of your library.", LAND439, False),
+        ("Crystal Skull, Isu Spyglass", "Legendary Artifact", "You may play historic lands and cast historic spells from the top of your library.", DING439, True),
+        ("Future Sight", "Enchantment", "You may play lands and cast spells from the top of your library.", TIER439, True),
+        ("Errant and Giada", "Legendary Creature — Human", "You may cast spells with flash or flying from the top of your library.", ("Vogel 439", "Creature — Bird", "{1}{G}", "Flying"), True),
+        ("Errant and Giada", "Legendary Creature — Human", "You may cast spells with flash or flying from the top of your library.", TIER439, False),
+        ("The Reality Chip", "Legendary Artifact Creature — Equipment", "As long as The Reality Chip is attached to a creature, you may play lands and cast spells from the top of your library.", TIER439, False),
+        ("Fortune Teller's Talent", "Enchantment", "As long as you've cast a spell this turn, you may play cards from the top of your library.", TIER439, False),
+        ("Into the Pit", "Enchantment", "You may cast spells from the top of your library by sacrificing a nonland permanent in addition to paying their other costs.", TIER439, False),
+        ("Case of the Locked Hothouse", "Enchantment — Case", "Solved — You may look at the top card of your library any time, and you may play lands and cast creature and enchantment spells from the top of your library.", TIER439, False),
+        ("Radha, Heart of Keld", "Legendary Creature — Elf", "You may look at the top card of your library any time, and you may play lands from the top of your library.", LAND439, True),
+    ]
+    for n_, t_, x_, o_, soll_ in FALL439:
+        code, g, s, c, y = oben439(n_, t_, x_, o_)
+        ck(bool(M.ot_oben_recht(g, 1, y)) == soll_, f"{n_}: {o_[0]} {'erlaubt' if soll_ else 'nicht erlaubt'}")
+    code, g, s, c, y = oben439("Realmwalker", "Creature — Shapeshifter", "You may cast creature spells of the chosen type from the top of your library.", TIER439, chosen="Bear")
+    ck(M.ot_oben_recht(g, 1, y), "Realmwalker: gewählter Typ")
+    c["chosen"] = "Elf"
+    ck(not M.ot_oben_recht(g, 1, y), "… anderer Typ nicht")
+    code, g, s, c, y = oben439("Augur of Autumn", "Creature — Human", "You may play lands from the top of your library.\nCoven — As long as you control three or more creatures with different powers, you may cast creature spells from the top of your library.", TIER439)
+    vor_ = bool(M.ot_oben_recht(g, 1, y))
+    for p_ in ("1/1", "3/3"):
+        mk_(g, 1, "Wesen " + p_, "Creature — Bear", "{G}", "", "bf", p_)
+    ck(not vor_ and M.ot_oben_recht(g, 1, y), "Augur of Autumn: erst mit Coven")
+    code, g, s, c, y = oben439("Assemble the Players", "Enchantment", "Once each turn, you may cast a creature spell with power 2 or less from the top of your library.", TIER439)
+    a_ = M.ot_bot_next(g, 1)
+    ck(a_ and a_[0] == "play" and a_[1].get("oben") and len(a_[1]["pay"]) == 2, "Assemble the Players: Zauber mit Mana bezahlt", a_)
+    M.ot_act(code, s["client"], "play", a_[1], s["uid"], None)
+    y2_ = mk_(g, 1, *TIER439, "", "lib", "2/2")
+    s["z"]["lib"].remove(y2_["id"])
+    s["z"]["lib"].append(y2_["id"])
+    ck(y["id"] not in s["z"]["lib"] and not M.ot_oben_recht(g, 1, y2_), "… nur einmal je Zug")
+    ZIT_ = "You may play lands and cast spells from the top of your library. If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost."
+    code, g, s, c, y = oben439("Bolas's Citadel", "Legendary Artifact", ZIT_, ("Riese 439", "Creature — Giant", "{4}{R}", "", "5/5"), wald=0)
+    a_ = M.ot_bot_next(g, 1)
+    ck(a_ and a_[0] == "play" and not a_[1]["pay"], "Bolas's Citadel: ohne Mana", a_)
+    M.ot_act(code, s["client"], "play", a_[1], s["uid"], None)
+    ck(s["life"] == 35 and y["id"] not in s["z"]["lib"], "… 5 Leben bezahlt", s["life"])
+    code, g, s, c, y = oben439("Bolas's Citadel", "Legendary Artifact", ZIT_, ("Riese 439", "Creature — Giant", "{4}{R}", "", "5/5"), wald=0)
+    s["life"] = 9
+    a_ = M.ot_bot_next(g, 1)
+    ck(not a_ or a_[0] != "play", "… bei wenig Leben nicht", a_)
+    code, g, s, c, y = oben439("Gwenom, Remorseless", "Legendary Creature — Symbiote", "", TIER439)
+    M.ot_tfe(g, 1, c, "Ausl obengwenom.")
+    ck((M.ot_oben_recht(g, 1, y) or {}).get("leben"), "Gwenom: bis Zugende gegen Leben")
+
+
 # ---- Version 438: knifflige beliebte Karten
 with M.OT_LOCK:
     def k438(name, satz, typ="Legendary Creature — Human", **kw):

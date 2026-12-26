@@ -1,3 +1,7 @@
+^(.+?) zahlt (.+?) Leben statt der Manakosten von (.+?) \(Regel 118\.9\), Leben (.+?)\.$	$1 pays $2 life rather than the mana cost of $3 (rule 118.9), life $4.
+^(.+?): (.+?) darf bis Zugende Karten von oben auf der Bibliothek spielen und zahlt dafür Leben\.$	$1: $2 may play cards from the top of their library until end of turn and pays life for them.
+^(.+?) hat bis Zugende Eile\.$	$1 has haste until end of turn.
+^(.+?) kommt mit einer zusätzlichen \+1/\+1-Marke ins Spiel\.$	$1 enters with an additional +1/+1 counter.
 ^(.+?): kein Land wird zur Kreatur\.$	$1: no land becomes a creature.
 ^(.+?): (.+?) erzeugt einen Wizard 0/1 \(1 Schaden an jeden Gegner je Nichtkreaturzauber\)\.$	$1: $2 creates a 0/1 Wizard (1 damage to each opponent per noncreature spell).
 ^(.+?): Flutmarke auf (.+?), das Land ist zusätzlich eine Insel\.$	$1: flood counter on $2, the land is also an Island.

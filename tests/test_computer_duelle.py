@@ -264,6 +264,8 @@ def mana_feld(c, bf, hand):
         return [(2 * sum(1 for y in hand if "Artifact" in (y.get("t") or "")), "C")]
     if c["n"] == "Selvala, Heart of the Wilds":
         return [(max([int(y.get("pw") or 0) if str(y.get("pw") or "").isdigit() else 12 for y in z if is_creature(y)] or [1]), "WUBRG")]
+    if "{T}: Add two mana in any combination of colors" in t:  # Sage of the Maze (Version 439)
+        return [(2, "WUBRG")]
     if c["n"] == "Incubation Druid":
         return [(3 if (c.get("cnt") or 0) > 0 else 1, "WUBRGC")]
     if "any type that a land you control could produce" in t:
@@ -503,11 +505,14 @@ def check_bot(before, after):
                 note("regel", f"{nm} aktiviert {ma.group(1)} mehr als einmal im selben Zug (Regel 606.3).")
         me = who == B and re.match(re.escape(nm) + r" rüstet (.+?) mit (.+?) aus(?: \(bezahlt mit (.+)\))?\.$", text)
         if me:
-            tx([me.group(2)])
+            tx([me.group(2)] + [c["n"] for c in all_after.values() if c["seat"] == B and c["zone"] == "bf"])
             mq = re.search(r"(?:^|\n)Equip (\{[^\n]*?\})(?:\s|$)", TX[me.group(2)].get("text", ""))
             srcs = []
             for pn in split_paid(me.group(3), before, after, B):
                 cand = [c for c in all_after.values() if c["seat"] == B and c["n"] == pn.replace("🗑 ", "")]
+                if cand and not pn.startswith("🗑 ") and max([0] + [n_ for n_, _ in paid_sources(pn, before, after, B)]) > 0:
+                    srcs += paid_sources(pn, before, after, B)  # Version 439: wie beim Wirken gerechnet
+                    continue
                 srcs.append((1, "WUBRG") if pn.startswith("🗑 ") or not cand or pn in ("Chrome Mox", "Mox Diamond", "Mox Amber", "Mox Opal", "Mana Confluence", "Faeburrow Elder", "Bloom Tender") else max(mana_of(cand[0]) or [(0, "")], key=lambda o: (o[0], len(o[1]))))
             hojo = STATE.get("hojo_tn") != tn and any(c["n"] == "Professor Hojo" and c["seat"] == B for c in all_after.values())  # erste Fähigkeit des Zuges {2} billiger
             STATE["hojo_tn"] = tn
@@ -703,7 +708,7 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1  # Triumph of Saint Katherine: eine Karte kommt dazu
         mcy = re.match(re.escape(nm) + r": (.+) → Friedhof(?: \(bezahlt mit (.+)\))?\.$", text)
         if mcy and akw == "Cycling":  # Regel 702.29a
-            tx([mcy.group(1)])
+            tx([mcy.group(1)] + [x["n"] for v_ in (before, after) for x in v_["seats"][B]["bf"]])
             k = kw_cost(TX.get(mcy.group(1), {}).get("text", ""), "Cycling")
             if k is None or not can_pay(k, 0, paid_sources(mcy.group(2), before, after, B)):
                 note("regel", f"{nm} nutzt Cycling mit {mcy.group(1)} ohne Cycling-Kosten bzw. ohne genug Mana ({mcy.group(2) or 'nichts'}).")
@@ -731,6 +736,12 @@ def check_bot(before, after):
         zone_ = {"aus dem Friedhof": "gy", "aus dem Exil": "ex", "aus der Bibliothek": "lib"}[mzn.group(2)] if mzn else "hand"
         if mzn:
             name = mzn.group(1)
+        if zone_ == "lib":  # Version 439: von oben auf der Bibliothek, nur mit einer Karte, die es erlaubt
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) + (on_turn == nm)
+            felder_ = [x["n"] for v_ in (before, after) for x in v_["seats"][B]["bf"] + v_["seats"][B]["gy"] + v_["seats"][B]["ex"] if not x.get("fd")]
+            tx(list(set(felder_)))
+            if not any("from the top of your library" in (TX.get(x, {}).get("text") or "") for x in felder_):
+                note("regel", f"{nm} spielt {name} von der Bibliothek, ohne dass eine Karte das erlaubt.")
         mad = re.fullmatch(r"(.+?) als Abenteuer „(.+)“", name)
         if mad:  # Version 255: Abenteuer-Hälfte gewirkt (Regel 715.3)
             name = f"{mad.group(1)} // {mad.group(2)}"
@@ -931,6 +942,8 @@ def check_bot(before, after):
             elif not any(x.get("cmd") for x in list(bb.values()) + after["seats"][B]["bf"]):
                 note("regel", f"{nm} wirkt {name} ohne Manakosten ohne eigenen Commander im Spiel.")
             cost = ""  # Flawless Maneuver, Fierce Guardianship u. Ä. (Version 98)
+        if zone_ == "lib" and any(re.match(re.escape(nm) + r" zahlt [0-9]+ Leben statt der Manakosten von " + re.escape(name) + " ", l_[2]) for l_ in new_log):
+            cost = ""  # Bolas's Citadel, Gwenom (Version 439)
         if cost and name in STATE.get("anycol", set()) and "{X}" not in cost:  # Mana wie Mana jeder Farbe (Siphon Insight, The Ruinous Powers)
             STATE["anycol"].discard(name)
             gen_, col_ = pips(cost)
@@ -1027,7 +1040,9 @@ def paid_sources(paid, before, after, B):
             out += [(1, mpo_.group(2))] * int(mpo_.group(1))
             continue
         cand = [c for s_ in (before, after) for c in s_["seats"][B]["bf"] if c["n"] == pn.replace("🗑 ", "")]
-        ms = mana_of(cand[0]) if cand and not pn.startswith("🗑 ") else [(1, "WUBRG")]
+        tx([x["n"] for s_ in (before, after) for x in s_["seats"][B]["bf"]])
+        feld_ = list({x["id"]: x for s_ in (before, after) for x in s_["seats"][B]["bf"]}.values())
+        ms = ((mana_feld(cand[0], feld_, before["seats"][B].get("hand") or []) or []) + (mana_of(cand[0]) or [])) if cand and not pn.startswith("🗑 ") else [(1, "WUBRG")]
         n_, cols_ = max(ms or [(0, "")], key=lambda o: (o[0], len(o[1])))
         if n_ and cand:
             n_ = extra_mana(n_, cand[0], before["seats"][B]["bf"])
