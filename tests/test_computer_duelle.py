@@ -639,6 +639,8 @@ def check_bot(before, after):
                 tx([cn])
                 if cn == "Charmbreaker Devils" and not any(re.search(r"Instant|Sorcery", x["t"]) for x in after["seats"][B].get("gy", []) + before["seats"][B].get("gy", [])):
                     continue  # leerer Friedhof: nichts zurückzuholen
+                if cn == "Canopy Gargantuan" and sum(1 for x in after["seats"][B]["bf"] + before["seats"][B]["bf"] if is_creature(x) and x["n"] != cn) == 0:
+                    continue  # keine andere Kreatur (Version 457)
                 if any(l2[2].startswith(cn.split(" // ")[0] + " ist vorbereitet:") for l2 in after["log"] if l2[0] < ver):
                     continue  # schon vorbereitet: der Auslöser ändert nichts
                 if re.search(r"(^|\n)At the beginning of (your|each) upkeep", TX.get(cn, {}).get("text", "")):
@@ -954,6 +956,8 @@ def check_bot(before, after):
                 STATE.setdefault("anycol", set()).add(name)
             elif zone_ == "gy" and not akw and any(l_[2].startswith(f"{name}: drei andere Karten aus dem Friedhof gehen für Escape") for l_ in after["log"]):
                 pass  # Schleife mit Underworld Breach (Version 406): Escape-Kosten stehen in der nächsten Zeile
+            elif zone_ == "gy" and not akw and any(l_[2].startswith(f"Yawgmoth's Will: {nm} darf in diesem Zug") for l_ in after["log"]):
+                pass  # Version 457
             elif zone_ == "gy" and not akw and any("from your graveyard" in (T(x_).get("text") or "") and re.search(r"[Yy]ou may (?:play|cast)", T(x_).get("text") or "") for v_ in (before, after) for x_ in v_["seats"][B]["bf"]) \
                     or zone_ == "gy" and not akw and "You may cast this card from your graveyard" in ftext:
                 pass  # Version 442: Muldrotha, Lurrus, Gravecrawler

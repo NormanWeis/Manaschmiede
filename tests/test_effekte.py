@@ -640,6 +640,140 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 457: Paradigma, Yawgmoth's Will, Full Throttle, Wheel of Misfortune …
+with M.OT_LOCK:
+    def tisch457():
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"], s["life"] = None, 40
+        g["evph"] = {}
+        return g
+    def z457(g, key, name, k=1, a=""):
+        c = mk_(g, k, name, "Sorcery", "{2}{B}", "", "gy")
+        M.OT_SP_LAUF.append(c["id"])
+        try:
+            M.OT_TF[key](g, k, c, {}, a or None)
+        finally:
+            M.OT_SP_LAUF.remove(c["id"])
+        return c
+    lohnt457 = lambda g, n: bool(M.OT_SPR_KARTE[n][1](g, 1, {"n": n, "id": "0", "t": "Sorcery", "m": ""}))
+    ges457 = lambda g: " | ".join(e[2] for e in g["log"])
+    kr457 = lambda g, k, n, pt="3/3", **kw: (lambda y: (y.update(etb=-5, **kw), y)[1])(mk_(g, k, n, "Creature — Bear", "{2}{G}", "", "bf", pt))
+
+    g = tisch457()
+    b1_, b2_ = kr457(g, 1, "Bär A", tap=True, atkd=g["tn"]), kr457(g, 1, "Bär B", tap=True)
+    z457(g, "spvollgas", "Full Throttle")
+    g["phase"], g["seats"][1]["bot_atk"] = "main2", g["tn"]
+    g["seats"][1]["bot_bc"] = g["tn"]
+    ck(g["seats"][1]["xcombat"]["n"] == 2, "Full Throttle: zwei Kampfphasen mehr", g["seats"][1]["xcombat"])
+    M.ot_bot_next(g, 1)
+    ck(not b1_["tap"] and b2_["tap"], "Full Throttle: nur Angreifer enttappen", (b1_["tap"], b2_["tap"]))
+
+    g = tisch457()
+    for k in (0, 1):
+        for i_ in range(12):
+            mk_(g, k, "Swamp", "Basic Land — Swamp", "", "", "lib")
+        for i_ in range(2):
+            mk_(g, k, f"Handkarte {i_}", "Creature — Bear", "{G}", "", "hand", "1/1")
+    sp_ = M.ot_sp_ungluecksrad_zahl
+    M.ot_sp_ungluecksrad_zahl = lambda g, k, z: 3
+    z457(g, "spunglueck", "Wheel of Misfortune")
+    M.ot_sp_ungluecksrad_zahl = sp_
+    p_ = next((p for p in g["prompts"] if p.get("do") and p["to"] == 0), None)
+    ck(bool(p_) and "wählt 3" not in ges457(g) and "aufgedeckt" not in ges457(g) and len(g["seats"][1]["z"]["hand"]) == 2, "Wheel of Misfortune: wartet auf die geheime Zahl", ges457(g))
+    M.ot_ev_wahl(g, p_, 1)
+    ck(g["seats"][1]["life"] == 37 and g["seats"][0]["life"] == 40 and len(g["seats"][1]["z"]["hand"]) == 7 and len(g["seats"][0]["z"]["hand"]) == 2, "Wheel of Misfortune: höchste Zahl nimmt Schaden, niedrigste behält die Hand",
+       (g["seats"][1]["life"], g["seats"][0]["life"], len(g["seats"][1]["z"]["hand"]), len(g["seats"][0]["z"]["hand"])))
+    ck("hat eine Zahl gewählt" in ges457(g) and "Geheime Zahl" not in ges457(g), "Wheel of Misfortune: die Zahl steht nicht vorab im Protokoll")
+
+    g = tisch457()
+    r_ = kr457(g, 0, "Riese", "6/6", tap=True)
+    z457(g, "spruhm", "Seize the Spotlight", a="0")
+    ck(r_["o"] == 1 and not r_["tap"] and M.ot_bot_has(g, r_, "Haste"), "Seize the Spotlight: Ruhm leiht die beste Kreatur", (r_["o"], r_["tap"]))
+    z457(g, "spreichtum", "Seize the Spotlight", a="0")
+    ck(any("Treasure" in y["n"] for y in M.ot_tfk(g, 1)), "Seize the Spotlight: Reichtum gibt einen Schatz")
+
+    g = tisch457()
+    for n_ in "ABC":
+        kr457(g, 0, "Mensch " + n_), kr457(g, 1, "Rechner " + n_)
+    z457(g, "spzweikampf", "Single Combat")
+    p_ = next((p for p in g["prompts"] if p["kind"] == "wipe"), {})
+    ck(len(M.ot_tfk(g, 1)) == 1 and p_.get("pick") == 2, "Single Combat: jeder behält eine Karte", (len(M.ot_tfk(g, 1)), p_.get("pick")))
+    kz_, zz_ = {"n": "X", "id": "0", "t": "Creature — Bear", "m": "{G}"}, {"n": "Y", "id": "0", "t": "Sorcery", "m": "{G}"}
+    ck(M.ot_verbot(g, 0, kz_) == "Single Combat" and not M.ot_verbot(g, 0, zz_), "Single Combat: keine Kreaturenzauber")
+    g["krsperre"]["zug"] = g["tn"] + 2
+    g["tn"] += 2
+    ck(M.ot_verbot(g, 1, kz_) == "Single Combat", "Single Combat: gilt noch im nächsten eigenen Zug")
+    g["tn"] += 1
+    ck(not M.ot_verbot(g, 1, kz_), "Single Combat: danach nicht mehr")
+
+    g = tisch457()
+    r_, a_, b_ = kr457(g, 0, "Riese", "6/6"), kr457(g, 1, "Bär A", "2/2"), kr457(g, 1, "Bär B", "3/3")
+    vz_ = mk_(g, 0, "Rhystic Study", "Enchantment", "{2}{U}", "", "bf")
+    z457(g, "spkollektiv", "Collective Effort")
+    ck({r_["id"], vz_["id"]} == {t["target"] for t in [g["seats"][1]["bot_todo"]] + g["seats"][1].get("bot_todoq", [])} and a_["tap"] and not b_["tap"], "Collective Effort: mehrere Modi gegen getappte Kreaturen", g["seats"][1].get("bot_todo"))
+
+    g = tisch457()
+    a_ = kr457(g, 1, "Bär A", "4/4")
+    mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+    z457(g, "spschattenriss", "Shadow Rift")
+    ck(M.ot_bot_has(g, a_, "Shadow") and len(g["seats"][1]["z"]["hand"]) == 1, "Shadow Rift: Shadow und eine Karte")
+
+    g = tisch457()
+    for i_ in range(6):
+        mk_(g, 1, "Island", "Basic Land — Island", "", "", "bf")
+        mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+        mk_(g, 1, "Swamp", "Basic Land — Swamp", "", "", "gy")
+    c_ = z457(g, "spgeisterwasser", "Spirit Water Revival")
+    ck(len(g["seats"][1]["z"]["hand"]) == 7 and g["seats"][1]["nomax"] and c_["id"] in g["seats"][1]["z"]["ex"] and not g["seats"][1]["z"]["gy"], "Spirit Water Revival: sieben Karten mit Waterbend", len(g["seats"][1]["z"]["hand"]))
+
+    g = tisch457()
+    a_, b_ = kr457(g, 1, "Bär A"), kr457(g, 1, "Bär B")
+    c_ = z457(g, "spkeimen", "Germination Practicum")
+    ck(a_["cnt"] == 2 and c_["id"] in g["seats"][1]["z"]["ex"] and g["seats"][1]["parad"] == [c_["id"]], "Paradigm: Zauber geht ins Exil")
+    g["tn"] += 2
+    g["evph"] = {}
+    M.ot_ev_phase(g, "main1")
+    ck(a_["cnt"] == 4 and c_["id"] in g["seats"][1]["z"]["ex"], "Paradigm: Kopie in der ersten Hauptphase", (a_["cnt"], ges457(g)[-200:]))
+    M.ot_ev_phase(g, "main1")
+    ck(a_["cnt"] == 4, "Paradigm: nur einmal je Zug")
+    z457(g, "specho", "Echocasting Symposium")
+    ck(sum(1 for y in M.ot_tfk(g, 1) if y["tok"]) == 1, "Echocasting Symposium: Kopie als Spielstein")
+    d_ = mk_(g, 1, "Titan", "Creature — Giant", "{6}", "", "gy", "8/8")
+    z457(g, "spseminar", "Restoration Seminar")
+    ck(d_["id"] in g["seats"][1]["z"]["bf"], "Restoration Seminar: beste Karte kommt zurück")
+
+    g = tisch457()
+    for n_, t_, m_ in (("Bär unten", "Creature — Bear", "{1}{G}"), ("Riese", "Creature — Giant", "{4}{G}"), ("Forest", "Basic Land — Forest", ""), ("Bär oben", "Creature — Bear", "{1}{G}")):
+        mk_(g, 1, n_, t_, m_, "", "lib", "2/2")
+    z457(g, "spstegreif", "Improvisation Capstone")
+    ck(sorted(y["n"] for y in M.ot_tfk(g, 1)) == ["Bär oben", "Riese"], "Improvisation Capstone: bis Gesamtwert 4 und alles wirken", [y["n"] for y in M.ot_tfk(g, 1)])
+    g = tisch457()
+    g["seats"][1]["z"]["lib"][:] = []
+    for n_, t_, m_ in (("Riese", "Creature — Giant", "{4}{G}"), ("Bär", "Creature — Bear", "{1}{G}"), ("Forest", "Basic Land — Forest", ""), ("Stein", "Artifact", "{2}")):
+        mk_(g, 1, n_, t_, m_, "", "lib", "2/2")
+    z457(g, "spaugurium", "Aminatou's Augury")
+    ck(sorted(y["n"] for y in M.ot_tfk(g, 1)) == ["Forest", "Riese", "Stein"], "Aminatou's Augury: Land und je Kartentyp ein Zauber", [y["n"] for y in M.ot_tfk(g, 1)])
+
+    g = tisch457()
+    for i_ in range(7):
+        mk_(g, 1, "Swamp", "Basic Land — Swamp", "", "", "bf")["etb"] = -5
+    a_, l_ = mk_(g, 1, "Bär", "Creature — Bear", "{1}{B}", "", "gy", "2/2"), mk_(g, 1, "Swamp", "Basic Land — Swamp", "", "", "gy")
+    ck(not lohnt457(g, "Yawgmoth's Will"), "Yawgmoth's Will: nicht für eine Karte")
+    mk_(g, 1, "Wolf", "Creature — Wolf", "{1}{B}", "", "gy", "2/2")
+    ck(lohnt457(g, "Yawgmoth's Will") and not M.ot_gruft_karten(g, 1), "Yawgmoth's Will: für zwei Karten")
+    c_ = z457(g, "spwille", "Yawgmoth's Will")
+    ck(c_["id"] in g["seats"][1]["z"]["ex"] and len(M.ot_gruft_karten(g, 1)) == 2 and len(M.ot_gruft_karten(g, 1, True)) == 1, "Yawgmoth's Will: Friedhof ist spielbar", [y["n"] for y in M.ot_gruft_karten(g, 1)])
+    b_ = kr457(g, 1, "Opfer")
+    M.ot_move(g, 1, b_, "bf", "gy")
+    ck(b_["id"] in g["seats"][1]["z"]["ex"], "Yawgmoth's Will: Karten gehen ins Exil statt in den Friedhof")
+    g["tn"] += 1
+    ck(not M.ot_gruft_karten(g, 1), "Yawgmoth's Will: nur in diesem Zug")
+
+
 # ---- Version 456: Schleifen abkürzen, unterbrechen, Unentschieden
 with M.OT_LOCK:
     def tisch456(wirt=0, bot=True):

@@ -1,3 +1,21 @@
+^(.+?): (.+?) exiliert (.+?) und (.+?) weitere\.$	$1: $2 exiles $3 and $4 more.
+^(.+?): (.+?) exiliert (.+?)\.$	$1: $2 exiles $3.
+^(.+?): eine Kopie von (.+?)\.$	$1: a copy of $2.
+^(.+?): nach dieser Hauptphase folgen zwei zusätzliche Kampfphasen \(Regel 505\.1a\)\.$	$1: two additional combat phases follow after this main phase (rule 505.1a).
+^(.+?): (.+?) hat bis zum Ende des Zuges Shadow\.$	$1: $2 has shadow until end of turn.
+^(.+?): Bis zum Ende des nächsten Zuges von (.+?) kann niemand Kreaturen- oder Planeswalkerzauber wirken\.$	$1: Until the end of $2's next turn, nobody can cast creature or planeswalker spells.
+^(.+?): (.+?) hat eine Zahl gewählt\.$	$1: $2 has chosen a number.
+^(.+?): aufgedeckt werden (.+?)\.$	$1: revealed: $2.
+^(.+?): (.+?) wählt Ruhm\.$	$1: $2 chooses fame.
+^(.+?): (.+?) wählt Reichtum\.$	$1: $2 chooses fortune.
+^(.+?): (.+?) übernimmt (.+?) bis zum Ende des Zuges, enttappt und mit Eile\.$	$1: $2 gains control of $3 until end of turn, untapped and with haste.
+^(.+?): (.+?) wird für die Eskalation getappt\.$	$1: $2 is tapped for escalate.
+^(.+?): (.+?) tappt für Waterbend \{6\} (.+?)\.$	$1: $2 taps $3 for waterbend {6}.
+^(.+?): (.+?) kommt aus dem Friedhof ins Spiel\.$	$1: $2 enters from the graveyard.
+^(.+?): (.+?) wirkt eine Kopie aus dem Exil ohne Manakosten \(Paradigm\)\.$	$1: $2 casts a copy from exile without paying its mana cost (Paradigm).
+^(.+?): (.+?) darf in diesem Zug Karten aus dem Friedhof spielen; was in den Friedhof käme, geht ins Exil\.$	$1: $2 may play cards from the graveyard this turn; whatever would go to the graveyard is exiled.
+^Geheime Zahl: (.+?)$	Secret number: $1
+^Reichtum: (.+?) zieht eine Karte und erzeugt einen Schatz$	Fortune: $1 draws a card and creates a Treasure
 ^(.+?) kürzt eine Schleife ab: (.+?) Durchläufe \(Regel 732\.2\)\.$	$1 shortcuts a loop: $2 iterations (rule 732.2).
 ^(.+?) unterbricht die Schleife nach Durchlauf (.+?) \(Regel 732\.2b\)\.$	$1 interrupts the loop after iteration $2 (rule 732.2b).
 ^(.+?) ist nicht mehr bereit, die Schleife findet nicht statt\.$	$1 is no longer ready, the loop does not happen.
