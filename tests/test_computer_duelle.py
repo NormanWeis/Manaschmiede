@@ -1100,6 +1100,11 @@ def check_bot(before, after):
             less += sum(1 for k_, s_ in enumerate(before["seats"]) if k_ != B and not s_.get("conceded"))
         cost = (info.get("mana", "") or "").split(" // ")[0]
         less += alt_less
+        snk_ = next((x_ for x_ in (re.match(re.escape(name) + ": " + re.escape(nm) + r" nimmt .+ auf die Hand und wirkt die Karte mit Sneak für ([{].+[}])[.]$", l_[2]) for l_ in new_log) if x_), None)
+        if snk_:  # Version 480: Sneak statt der Manakosten
+            cost = snk_.group(1)
+            if "Sneak " + cost not in (info.get("text") or ""):
+                note("regel", f"{nm} wirkt {name} mit Sneak für {cost}, die Karte erlaubt das nicht.")
         eig_ = max([i_ for i_, l_ in enumerate(after['log']) if ' ist am Zug.' in l_[2] and nm + " ist am Zug" in l_[2]] or [0])
         for l_ in after['log'][eig_:]:  # Version 413: „until your next turn“ (Ral, Leyline Prodigy)
             mb_ = re.search(r": (Spontanzauber und Hexereien|Artefaktzauber|Kreaturenzauber|Exilzauber) von " + re.escape(nm) + r" kosten bis zum nächsten eigenen Zug [{]([0-9]+)[}] weniger", l_[2])

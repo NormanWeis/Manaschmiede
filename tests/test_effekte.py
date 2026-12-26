@@ -640,6 +640,179 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 480: Ninjutsu und Sneak
+with M.OT_LOCK:
+    def tisch480(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus480(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk480(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus480(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig480(g, j)
+
+    def fertig480(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr480(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt480 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg480 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg480 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t480(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch480(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr480(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n480 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort480 = lambda s, h, x: weg480(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld480(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t480(name_, xv_=xv_)
+        A = [kr480(g, 0, *q_) for q_ in gegner_]
+        B = [kr480(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass480 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross480 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge480(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk480(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD480 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt480 = lambda g, x: M.ot_bot_pt(g, x)
+    boden480 = lambda g, k, n_, wie_: [kr480(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im480 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff480(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    TREFFER_ = "Whenever this creature deals combat damage to a player, you may draw a card."
+
+    def ninja480(gegner_=(), eigene_=(("Schleicher", "1/1", "{U}"),), karten_=(), inseln_=4):
+        """Laufender Angriff des Computers -> (g, s, h, A, B, Handkarten, code)"""
+        g, s, h, y, A, B = feld480("Donatello's Technique", gegner_=gegner_, eigene_=eigene_)
+        s["z"]["hand"][:] = []
+        for i_ in range(inseln_):
+            mk_(g, 1, "Island", "Basic Land — Island", "", "{T}: Add {U}.", "bf")
+        HK480 = [kr480(g, 1, n, ptx_, m_, t="Creature — Human Ninja", zone="hand", text=x_) for n, ptx_, m_, x_ in karten_]
+        return g, s, h, A, B, HK480, next(k for k, v in M.OT.items() if v is g)
+    DEEP_ = ("Tiefer Ninja", "2/2", "{3}{U}", "Ninjutsu {1}{U}\n" + TREFFER_)
+
+    g, s, h, A, B, HK480, code_ = ninja480(karten_=(DEEP_,))
+    p = angriff480(g, 1, 0, B)
+    ck(M.ot_nj_art(g, 1, HK480[0], "hand") == ("Ninjutsu", "{1}{U}"), "Ninjutsu erkannt", M.ot_nj_text(g, HK480[0]))
+    ck(M.ot_nj_fenster(g, p, set()), "Computer will einwechseln", M.ot_nj_karten(g, 1))
+    M.ot_act(code_, HUMAN, "answer", {"pid": p["id"], "act": "take", "blocks": {}, "blocked": []}, 1, None)
+    ck(im480(s, HK480[0]) and not B[0]["tap"] and h["life"] == 28, "Ninja kommt durch", (h["life"], lg480(g)))
+    ck("setzt Ninjutsu ein" in str([e[2] for e in g["log"]]) and "blockt nicht" in str([e[2] for e in g["log"]]), "Ninjutsu im Protokoll")
+    ck("bezahlt mit Island, Island" in str([e[2] for e in g["log"]]), "Ninjutsu mit zwei Ländern bezahlt")
+    ck(HK480[0]["tap"] and HK480[0].get("atkd") == g["tn"], "Ninja ist getappt und angreifend")
+
+    g, s, h, A, B, HK480, code_ = ninja480(karten_=(DEEP_,), inseln_=1)
+    p = angriff480(g, 1, 0, B)
+    M.ot_act(code_, HUMAN, "answer", {"pid": p["id"], "act": "take", "blocks": {}, "blocked": []}, 1, None)
+    ck(h["life"] == 29 and im480(s, B[0]) and p["state"] == "done", "ohne Mana kein Ninjutsu", (h["life"], lg480(g)))
+
+    # geblockte Angreifer zählen nicht
+    g, s, h, A, B, HK480, code_ = ninja480(gegner_=(("Riese", "5/5"),), karten_=(DEEP_,))
+    p = angriff480(g, 1, 0, B)
+    ck(not M.ot_nj_fenster(g, p, {B[0]["id"]}), "geblockter Angreifer: kein Ninjutsu")
+
+    # Commander-Ninjutsu aus der Kommandozone: Commander-Schaden, keine Steuer
+    g, s, h, A, B, HK480, code_ = ninja480(karten_=(("Yuriko Probe", "1/3", "{1}{U}{U}", "Commander ninjutsu {U}{U}\nWhenever a Ninja you control deals combat damage to a player, draw a card."),))
+    M.ot_move(g, 1, HK480[0], "hand", "cz"); HK480[0]["cmd"], HK480[0]["casts"] = True, 3
+    p = angriff480(g, 1, 0, B)
+    M.ot_act(code_, HUMAN, "answer", {"pid": p["id"], "act": "take", "blocks": {}, "blocked": []}, 1, None)
+    ck(im480(s, HK480[0]) and HK480[0]["casts"] == 3 and p["atk"][0]["cmd"] and "Commander-Schaden" in str([e[2] for e in g["log"]]), "Commander-Ninjutsu", lg480(g))
+
+    # Satoru Umezawa gibt jeder Kreaturenkarte Ninjutsu
+    g, s, h, A, B, HK480, code_ = ninja480(karten_=(("Koloss", "9/9", "{9}", ""),), eigene_=(("Schleicher", "1/1", "{U}"), ("Satoru Umezawa", "2/4", "{1}{U}{B}")))
+    ck(M.ot_nj_art(g, 1, HK480[0], "hand") == ("Ninjutsu", "{2}{U}{B}"), "Satoru Umezawa", M.ot_nj_art(g, 1, HK480[0], "hand"))
+
+    # Sneak: Kreatur und Zauber
+    g, s, h, A, B, HK480, code_ = ninja480(karten_=(("Schleichkröte", "4/3", "{4}{U}", "Sneak {1}{U}"),))
+    g["react"] = False
+    p = angriff480(g, 1, 0, B)
+    M.ot_act(code_, HUMAN, "answer", {"pid": p["id"], "act": "take", "blocks": {}, "blocked": []}, 1, None)
+    ck(im480(s, HK480[0]) and h["life"] == 26 and "mit Sneak" in str([e[2] for e in g["log"]]), "Sneak-Kreatur greift an", (h["life"], lg480(g)))
+    g, s, h, A, B, HK480, code_ = ninja480()
+    g["react"] = False
+    z_ = mk_(g, 1, "Donatellos Kniff", "Sorcery", "{2}{U}", "Sneak {U}\nDraw two cards.", "hand")
+    p = angriff480(g, 1, 0, B)
+    n_ = len(s["z"]["hand"])
+    M.ot_act(code_, HUMAN, "answer", {"pid": p["id"], "act": "take", "blocks": {}, "blocked": []}, 1, None)
+    ck(im480(s, z_, "gy") and "Donatellos Kniff: Computer zieht 2 Karten" in str([e[2] for e in g["log"]]) and p["state"] == "done", "Sneak-Zauber: zwei Karten", (len(s["z"]["hand"]), n_, lg480(g)))
+
+    # Vorausplanung: der Ninja wird in der Hauptphase nicht einfach gewirkt
+    g, s, h, A, B, HK480, code_ = ninja480(karten_=(DEEP_,))
+    s["bot_atk"] = None
+    r_ = M.ot_nj_plan(g, 1)
+    ck(bool(r_) and r_[0] == HK480[0]["id"] and len(r_[1]) == 2, "Ninja und Mana aufheben", (r_, s.get("bot_atk"), g["tn"], g["phase"], len(M.ot_bot_attackers(g, 1)), len(M.ot_nj_karten(g, 1))))
+    ck(M.ot_bot_cast(g, 1, [0]) is None, "Ninja wird nicht vorher gewirkt")
+    kr480(g, 0, "Wächter", "0/4")
+    ck(M.ot_nj_plan(g, 1) is None, "mit Blocker: normal wirken")
+
+    # Mensch
+    g, s, h, A, B, HK480, code_ = ninja480()
+    u_ = kr480(g, 0, "Schleicher", "1/1", "{U}")
+    n1_ = kr480(g, 0, "Tiefer Ninja", "2/2", "{3}{U}", t="Creature — Human Ninja", zone="hand", text=DEEP_[3])
+    for i_ in range(2):
+        mk_(g, 0, "Island", "Basic Land — Island", "", "{T}: Add {U}.", "bf")
+    p = angriff480(g, 0, 1, [u_])
+    r_ = M.ot_act(code_, HUMAN, "ninja", {"pid": p["id"], "id": n1_["id"], "atk": u_["id"]}, 1, None)
+    ck("nachdem die Blocker feststehen" in str(r_.get("error")), "vor dem Blocken abgelehnt", r_.get("error"))
+    p["state"], p["pairs"], p["blocked"] = "blocked", {}, []
+    ck([x["id"] for x in M.ot_frage_sicht(g, p, 0)["ninja"]] == [n1_["id"]], "Knopf für Menschen")
+    ck("ninja" not in M.ot_frage_sicht(g, p, 1), "Gegner sieht die Ninjas nicht")
+    M.ot_act(code_, HUMAN, "ninja", {"pid": p["id"], "id": n1_["id"], "atk": u_["id"]}, 1, None)
+    ck(im480(h, n1_) and im480(h, u_, "hand") and n1_["tap"], "Mensch setzt Ninjutsu ein", lg480(g))
+    M.ot_act(code_, HUMAN, "combat", {"pid": p["id"], "powers": {}}, 1, None)
+    ck(s["life"] == 28, "Schaden des Ninjas", (s["life"], lg480(g)))
+
+
 # ---- Version 479: Blockzwang
 with M.OT_LOCK:
     def tisch479(name_, typ_="Sorcery", kost_="{1}"):

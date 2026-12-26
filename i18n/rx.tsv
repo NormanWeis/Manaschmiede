@@ -1,3 +1,17 @@
+^(.+?): (.+?) setzt Ninjutsu ein \((.+?), bezahlt mit (.+?)\): (.+?) geht auf die Hand, (.+?) kommt angreifend ins Spiel \(Regel 702\.49\)\.$	$1: $2 activates ninjutsu ($3, paid with $4): $5 returns to hand, $6 enters attacking (rule 702.49).
+^(.+?): (.+?) nimmt (.+?) auf die Hand und wirkt die Karte mit Sneak für (.+?)\.$	$1: $2 returns $3 to hand and casts the card with sneak for $4.
+^(.+?): kommt getappt und angreifend ins Spiel \(Sneak\)\.$	$1: enters tapped and attacking (sneak).
+^(.+?): Sieh dir die obersten drei Karten deiner Bibliothek an, nimm eine auf die Hand und lege den Rest darunter\.$	$1: Look at the top three cards of your library, put one into your hand and the rest on the bottom.
+^(.+?) blockt nicht\. (.+?) kann noch Ninjutsu, Sneak oder Spontanzauber einsetzen und verrechnet danach den Kampfschaden\.$	$1 doesn't block. $2 can still use ninjutsu, sneak or instants, then deals combat damage.
+^(.+?) blockt nicht\. Jetzt kann jeder noch reagieren \(z\. B\. Spontanzauber\)\. Danach verrechnest du den Kampfschaden\.$	$1 doesn't block. Everyone can still respond now (e.g. instants). Then you deal combat damage.
+^Ninjutsu und Sneak: Nimm einen ungeblockten Angreifer auf die Hand und bring dafür diese Karte ins Spiel\. Der Tisch tappt das Mana dafür\.$	Ninjutsu and sneak: return an unblocked attacker to your hand and put this card onto the battlefield instead. The table taps the mana for it.
+^(.+?) \(Ninjutsu (.+?)\) statt (.+?)$	$1 (ninjutsu $2) instead of $3
+^(.+?) \(Sneak (.+?)\) statt (.+?)$	$1 (sneak $2) instead of $3
+^Ninjutsu und Sneak gehen nur im eigenen Angriff, nachdem die Blocker feststehen \(Regel 702\.49\)\.$	Ninjutsu and sneak only work during your own attack after blockers are declared (rule 702.49).
+^Zuerst muss aufgelöst werden, was auf dem Stapel liegt\.$	What is on the stack has to resolve first.
+^Bitte einen eigenen ungeblockten Angreifer wählen \(Regel 702\.49a\)\.$	Please choose an unblocked attacker you control (rule 702.49a).
+^Diese Karte hat weder Ninjutsu noch Sneak, oder dein Mana reicht nicht\.$	This card has neither ninjutsu nor sneak, or you don't have enough mana.
+^Der Angreifer ist schon getappt und kann nicht zum Bezahlen dienen\.$	The attacker is already tapped and can't be used to pay.
 ^Blockzwang \(Regel 509\.1c\): (.+?) muss blocken: (.+?)\.$	Forced block (rule 509.1c): $1 must block: $2.
 ^(.+?) muss geblockt werden, wenn du kannst \(Regel 509\.1c\)\. Wähle bitte einen Blocker\.$	$1 must be blocked if able (rule 509.1c). Please choose a blocker.
 ^(.+?): Alle Kreaturen, die (.+?) in diesem Zug blocken können, müssen es tun \(Regel 509\.1c\)\.$	$1: All creatures able to block $2 this turn do so (rule 509.1c).
