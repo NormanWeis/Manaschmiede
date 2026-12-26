@@ -640,6 +640,190 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 482: Power-up, Living metal, Split second, Cipher
+with M.OT_LOCK:
+    def tisch482(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus482(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk482(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus482(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig482(g, j)
+
+    def fertig482(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr482(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt482 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg482 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg482 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t482(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch482(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr482(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n482 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort482 = lambda s, h, x: weg482(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld482(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t482(name_, xv_=xv_)
+        A = [kr482(g, 0, *q_) for q_ in gegner_]
+        B = [kr482(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass482 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross482 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge482(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk482(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD482 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt482 = lambda g, x: M.ot_bot_pt(g, x)
+    boden482 = lambda g, k, n_, wie_: [kr482(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im482 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff482(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    # Power-up
+    ck(M.ot_pw_minder("{6}{R}{G}", "{2}{R}{G}") == "{4}" and M.ot_pw_minder("{4}{R}", "{1}{R}{R}") == "{2}" and M.ot_pw_minder("{2}", "{3}{G}") == "{0}", "Kostenminderung",
+       (M.ot_pw_minder("{6}{R}{G}", "{2}{R}{G}"), M.ot_pw_minder("{4}{R}", "{1}{R}{R}"), M.ot_pw_minder("{2}", "{3}{G}")))
+    PU_ = "Power-up — {4}{R}: Put two +1/+1 counters on this creature. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)"
+    g, s, h, y, A, B = feld482("Bloodscent", eigene_=(("Volt", "2/2", "{2}{R}", "Creature — Human", "bf", PU_),))
+    z_ = M.ot_akt_zeilen(g, B[0])
+    ck(z_ and z_[0][1] == "Power-up" and z_[0][2] == "{4}{R}", "Power-up erkannt", z_)
+    B[0]["etb"] = g["tn"]
+    ck(M.ot_akt_zeilen(g, B[0])[0][2] == "{2}", "billiger im Zug des Erscheinens", M.ot_akt_zeilen(g, B[0]))
+    s["bot_akt1"] = [f"{B[0]['id']}#{B[0].get('seq', 0)}.{z_[0][0]}"]
+    ck(not M.ot_akt_darf(g, 1, B[0], z_[0][0], "Power-up", []), "nur einmal")
+
+    # Living metal
+    g, s, h, y, A, B = feld482("Bloodscent", eigene_=(("Robo, Fahrer", "3/2", "{3}{R}", "Legendary Artifact — Vehicle", "bf", "Living metal (During your turn, this Vehicle is also a creature.)\nHaste"), ("Kuh", "3/3")))
+    M.ot_ev_flush(g)
+    ck("Creature" in B[0]["t"] and "Vehicle" in B[0]["t"], "eigener Zug: Kreatur", B[0]["t"])
+    g["active"] = 0; M.ot_ev_flush(g)
+    ck("Creature" not in B[0]["t"], "fremder Zug: keine Kreatur", B[0]["t"])
+    g["active"] = 1; M.ot_ev_flush(g)
+    ck(M.ot_wandeltext("Living metal\nWhenever Slicer attacks, convert it. Convert Jetfire") == "Living metal\nWhenever Slicer attacks, transform it. Transform Jetfire", "convert")
+    s["lost_t"] = None; h["lost_t"] = {"tn": g["tn"], "n": 5}; l_ = h["life"]
+    M.OT_TF["blitzwing"](g, 1, B[0], {}, None)
+    ck(h["life"] == l_ - 5, "Blitzwing", lg482(g))
+    M.OT_TF["optimus"](g, 1, B[0], {}, None)
+    ck(B[0]["cnt"] == 2 and M.ot_bot_has(g, B[0], "Trample") and "optimusw" in str(B[0]["eot"]["zeilen"]), "Optimus Prime", (B[0], lg482(g)))
+
+    # Split second
+    g, s, h, y, A, B = feld482("Bloodscent")
+    ck(not M.ot_sperrsek(g), "nichts gesperrt")
+    x = kr482(g, 1, "Blitzschlag", "", "{1}{R}", "Instant", "hand", "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nBlitzschlag deals 2 damage to any target.")
+    M.ot_move(g, 1, x, "hand", "st"); g["stack"] = [x["id"]]
+    q = kr482(g, 0, "Konter", "", "{U}", "Instant", "hand", "Counter target spell.")
+    r_ = M.ot_act(next(k for k, v in M.OT.items() if v is g), HUMAN, "play", {"id": q["id"]}, 1, None)
+    ck("Split second" in str(r_.get("error")), "Split second sperrt Antworten", str(r_)[:200])
+    r_ = M.ot_act(next(k for k, v in M.OT.items() if v is g), HUMAN, "abil", {"id": A[0]["id"] if A else q["id"], "text": "x"}, 1, None)
+    ck("Split second" in str(r_.get("error")), "auch Fähigkeiten", str(r_)[:200])
+
+    # Cipher
+    g, s, h, y, A, B = feld482("Bloodscent", eigene_=(("Maus", "1/1"), ("Vogel", "2/2", "{U}", "Creature — Bird", "bf", "Flying")))
+    x = kr482(g, 1, "Denkspur", "", "{3}{U}", "Sorcery", "gy", "Draw a card.\nCipher (Then you may exile this spell card encoded on a creature you control.)")
+    M.ot_chiffre(g, 1, x, "Draw a card.\nCipher")
+    ck(im482(s, x, "ex") and "chiffre" in str(B[1].get("zeilen")), "codiert auf den Vogel", lg482(g))
+    n_ = len(s["z"]["hand"])
+    M.ot_damage_triggers(g, 1, 0, [{"id": B[1]["id"], "p": 2}]); M.ot_ev_flush(g)
+    ck(len(s["z"]["hand"]) == n_ + 1 and "Kopie ohne Manakosten" in lg482(g) and im482(s, x, "ex"), "Kopie bei Kampfschaden", lg482(g))
+
+    # Abwerfen nach spätem Ziehen
+    g, s, h, y, A, B = feld482("Bloodscent")
+    while len(s["z"]["hand"]) < 9: kr482(g, 1, "Handkarte", "1/1", "{1}", "Creature", "hand")
+    M.ot_nachwurf(g, 1)
+    ck(len(s["z"]["hand"]) == 7 and "Handkartenlimit" in lg482(g), "bis auf sieben", lg482(g))
+
+    # Einzelfälle
+    g, s, h, y, A, B = feld482("Bloodscent", gegner_=(("Riese", "5/5", "{3}{G}"), ("Zwerg", "1/1", "{G}")), eigene_=(("Thanos, the Mad Titan", "4/4", "{2}{C}"), ("Freund", "2/2", "{G}")))
+    M.OT_SONDER["pwthanos"][1](g, 1, B[0], None, {})
+    ck("wählt gerade" in lg482(g) and B[0]["cnt"] == 2, "Thanos", lg482(g))
+    M.OT_SONDER["pwimmortus"][1](g, 1, B[0], None, {})
+    ck(len(s["z"]["hand"]) == 7 and len(h["z"]["hand"]) == 7 and not h["z"]["gy"], "Immortus", lg482(g))
+    M.OT_SONDER["pwkwmarke"][1](g, 1, B[0], "double", {})
+    ck(M.ot_bot_has(g, B[0], "Double Strike") and B[0]["cnt"] == 4, "Quicksilver")
+    M.OT_SONDER["pwkang"][1](g, 1, B[0], None, {})
+    ck(g.get("xturns") == [1], "Kang")
+    M.OT_SONDER["pwfury"][1](g, 1, B[0], None, {}); M.OT_SONDER["pwgrotesk"][1](g, 1, B[0], None, {})
+    ck("sieht sich" in lg482(g) and B[0]["cnt"] == 10, "Nick Fury und Gamma Grotesque", (B[0]["cnt"], lg482(g)))
+    # Sudden Spoiling
+    g, s, h, y, A, B = feld482("Bloodscent", gegner_=(("Riese", "5/5"), ("Vogel", "3/3", "{U}", "Creature — Bird", "bf", "Flying")))
+    A[0]["cnt"] = 1
+    ck(M.ot_kz_art("Split second\nUntil end of turn, creatures target player controls lose all abilities and have base power and toughness 0/2.") == "schwach", "Sudden Spoiling erkannt")
+    M.ot_ls_schwach(g, 1, dict(A[0], n="Sudden Spoiling"), {"von": 0})
+    ck(pt482(g, A[0]) == (1, 3) and pt482(g, A[1]) == (0, 2) and not M.ot_bot_has(g, A[1], "Flying"), "Sudden Spoiling 0/2", (pt482(g, A[0]), pt482(g, A[1])))
+    # Whispering Madness, Inventory Management, Arcane Heist
+    g, s, h, y, A, B = feld482("Bloodscent", eigene_=(("Ritter", "3/3"), ("Schwert", "", "{2}", "Artifact — Equipment", "bf", "Equipped creature gets +2/+2.\nEquip {2}")))
+    n_ = max(len(s["z"]["hand"]), len(h["z"]["hand"]))
+    M.ot_et_wahnsinn(g, 1, B[0])
+    ck(len(s["z"]["hand"]) == n_ == len(h["z"]["hand"]), "Whispering Madness", lg482(g))
+    M.ot_et_inventartut(g, 1, B[0])
+    ck(B[1].get("att") == B[0]["id"], "Inventory Management", lg482(g))
+    kr482(g, 0, "Tiefblick", "", "{2}{U}", "Sorcery", "gy", "Draw three cards.")
+    n_ = len(s["z"]["hand"])
+    ck(M.ot_et_heist(g, 1) is not None, "Arcane Heist findet ein Ziel")
+    M.ot_et_heisttut(g, 1, B[0])
+    ck(len(s["z"]["hand"]) == n_ + 3, "Arcane Heist", lg482(g))
+
+    # 0/0 ohne Marken stirbt
+    g, s, h, y, A, B = feld482("Bloodscent", eigene_=(("Hydra Null", "0/0", "{X}{G}{G}", "Creature — Hydra", "bf", "This creature enters with X +1/+1 counters on it.\nThis creature has trample as long as it has ten or more +1/+1 counters on it."), ("Freund", "2/2", "{G}")))
+    B[0]["cnt"], B[0]["rein"] = 4, True
+    ck(not M.ot_bot_zero(g, B[0]), "Hydra mit Marken lebt")
+    fmv482 = M.ot_trs_movecnt(g, 1, y, M.re.match(r"move (a|an|one|two|any number of|all|up to \\w+) (?:([+]1/[+]1) )?counters? from (.+?) onto (.+)", "move all counters from target nonland permanent you control onto another target nonland permanent you control"), {})
+    if callable(fmv482):
+        fmv482()
+    ck(B[0]["cnt"] == 4, "Eigene Hydra behält ihre Marken", B[0]["cnt"])
+    B[0]["cnt"] = 0
+    ck(M.ot_bot_zero(g, B[0]), "Hydra ohne Marken stirbt")
+
+
 # ---- Version 481: Soulbond, Saddle und Soulshift
 with M.OT_LOCK:
     def tisch481(name_, typ_="Sorcery", kost_="{1}"):

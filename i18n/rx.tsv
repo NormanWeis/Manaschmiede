@@ -1,3 +1,26 @@
+^(.+?): (.+?) erhält zwei \+1/\+1-Marken und Trample bis Zugende\.$	$1: $2 gets two +1/+1 counters and trample until end of turn.
+^(.+?): zusätzliche Anfangsphase, (.+?) Karten enttappt, eine Karte gezogen\.$	$1: additional beginning phase, $2 cards untapped, one card drawn.
+^(.+?): (.+?) Karten verdeckt ins Exil mit Intel-Marken\.$	$1: $2 cards exiled face down with intel counters.
+^(.+?): (.+?) Karten mit Intel-Marken auf die Hand\.$	$1: $2 cards with intel counters to hand.
+^(.+?): kein passendes Artefakt im Friedhof, keine Umwandlung\.$	$1: no matching artifact in the graveyard, not converted.
+^(.+?): (.+?) kommt getappt aus dem Friedhof ins Spiel\.$	$1: $2 returns from the graveyard tapped.
+^(.+?): keine Artefaktkreatur auf der Hand\.$	$1: no artifact creature in hand.
+^(.+?): (.+?) kommt getappt und angreifend ins Spiel\.$	$1: $2 enters tapped and attacking.
+^(.+?): (.+?) bis Zugende unzerstörbar\.$	$1: $2 indestructible until end of turn.
+^(.+?): codiert auf (.+?) \(Cipher, Regel 702\.99\)\.$	$1: encoded on $2 (cipher, rule 702.99).
+^(.+?): (.+?) wirkt keine Kopie \(Cipher\)\.$	$1: $2 casts no copy (cipher).
+^(.+?): (.+?) wirkt eine Kopie ohne Manakosten \(Cipher, (.+?)\)\.$	$1: $2 casts a copy without paying its mana cost (cipher, $3).
+^(.+?) hat Split second: Solange der Zauber auf dem Stapel liegt, kann niemand Zauber wirken \(Regel 702\.61\)\.$	$1 has split second: as long as the spell is on the stack, players can't cast spells (rule 702.61).
+^(.+?) hat Split second: Solange der Zauber auf dem Stapel liegt, sind nur Manafähigkeiten erlaubt \(Regel 702\.61\)\.$	$1 has split second: as long as the spell is on the stack, only mana abilities are allowed (rule 702.61).
+^(.+?) wirft (.+?) ab \(Handkartenlimit, Regel 514\.1\)\.$	$1 discards $2 (hand size limit, rule 514.1).
+^(.+?): erhält eine \+1/\+1-Marke\.$	$1: gets a +1/+1 counter.
+^(.+?): erhält (.+?) \+1/\+1-Marken\.$	$1: gets $2 +1/+1 counters.
+^(.+?): (.+?) mischt Hand und Friedhof in die Bibliothek und zieht (.+?) Karten\.$	$1: $2 shuffles hand and graveyard into the library and draws $3 cards.
+^(.+?): (.+?) sieht sich (.+?) Karten an und bringt nichts ins Spiel\.$	$1: $2 looks at $3 cards and puts nothing onto the battlefield.
+^(.+?): erhält eine Marke für (.+?)\.$	$1: gets a $2 counter.
+^(.+?): (.+?) wirft (.+?) Karten ab und zieht (.+?)\.$	$1: $2 discards $3 cards and draws $4.
+^(.+?): kein passender Zauber in einem gegnerischen Friedhof\.$	$1: no matching spell in an opponent's graveyard.
+^(.+?): (.+?) Kreaturen von (.+?) verlieren bis Zugende alle Fähigkeiten und sind 0/2\.$	$1: $2 creatures of $3 lose all abilities and are 0/2 until end of turn.
 ^(.+?): (.+?) und (.+?) sind verbunden \(Soulbond, Regel 702\.95\)\.$	$1: $2 and $3 are paired (soulbond, rule 702.95).
 ^Mit (.+?) verbinden$	Pair with $1
 ^Nicht verbinden$	Don't pair
