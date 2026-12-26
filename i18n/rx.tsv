@@ -1,3 +1,9 @@
+^Repercussion: (.+?) nimmt (.+?) Schaden, 13 für jede eigene Kreatur, Leben (.+?)\.$	Repercussion: $1 takes $2 damage, 13 for each creature they control, life $3.
+^(.+?): (.+?) erschöpft diese Karte \(Exert, Regel 701\.43\)\. Sie enttappt im nächsten eigenen Zug nicht\.$	$1: $2 exerts this card (rule 701.43). It won't untap during their next untap step.
+^So läuft sie: Blasphemous Act fügt jeder Kreatur 13 Schaden zu, Repercussion ebenso viel dem Spieler, der sie kontrolliert\.$	How it works: Blasphemous Act deals 13 damage to each creature, and Repercussion deals the same to the player who controls it.
+^(.+?): (.+?) × 1 Schaden an (.+?), Leben (.+?); (.+?) zieht dafür (.+?) Karten\.$	$1: $2 × 1 damage to $3, life $4; $5 draws $6 cards for it.
+^So läuft sie: jede gezogene Karte lässt Niv-Mizzet 1 Schaden zufügen, jeder Schaden zieht eine neue Karte\.$	How it works: every card drawn makes Niv-Mizzet deal 1 damage, and every damage draws a new card.
+^(.+?): (.+?) verliert 2 Leben, Leben (.+?); (.+?) gewinnt 2, Leben (.+?)\.$	$1: $2 loses 2 life, life $3; $4 gains 2, life $5.
 ^(.+?): (.+?) millt (.+?) Karten, die Bibliothek ist leer\.$	$1: $2 mills $3 cards, the library is empty.
 ^Heliod, Sun-Crowned: jeder Schaden bringt Leben und die Marke zurück \((.+?) Gegner\)\.$	Heliod, Sun-Crowned: every point of damage gives life and the counter back ($1 opponents).
 ^(.+?): (.+?) rüstet (.+?) aus\.$	$1: $2 equips $3.

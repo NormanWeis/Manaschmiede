@@ -640,6 +640,186 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 474: Exert und Zusatzkampf
+with M.OT_LOCK:
+    ck474 = lambda n_, w_, mehr_="": ck(bool(w_), f"{n_}" if w_ else f"{n_}: {mehr_}")
+    def tisch474(leben_=30, laender_=6):
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        for k_ in (0, 1):
+            for i_ in range(20):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        return g, s, h
+
+    def kr474(g, k, n, pt="3/3", text="", t="Creature — Bear", m="{3}{G}", zone="bf"):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def angriff474(g, *cs):
+        for c in cs:
+            c["tap"], c["atkd"] = True, g["tn"]
+        M.ot_ev(g, "atk", o=1, to=0, pw=False, ids=[c["id"] for c in cs], p_=None)
+        M.ot_ev_flush(g)
+    lg474 = lambda g: " | ".join(e[2] for e in g["log"][-8:])
+    EX474 = "You may exert this creature as it attacks. When you do, "
+    ENDE474 = " (An exerted creature won't untap during your next untap step.)"
+
+    g, s, h = tisch474()
+    c = kr474(g, 1, "Glorybringer", "4/4", "Flying, haste\n" + EX474 + "it deals 4 damage to target non-Dragon creature an opponent controls." + ENDE474, "Creature — Dragon")
+    y = kr474(g, 0, "Riese", "4/4")
+    angriff474(g, c)
+    ck474("474 Glorybringer erschöpft sich", c.get("exert") == g["tn"] and int(c.get("nountap") or 0) == 1, lg474(g))
+    ck474("474 Glorybringer: 4 Schaden auf den Riesen", y["id"] in str([s.get("bot_todo"), s.get("bot_todoq")]) or y["id"] not in h["z"]["bf"], lg474(g))
+    g, s, h = tisch474()
+    c = kr474(g, 1, "Glorybringer", "4/4", "Flying, haste\n" + EX474 + "it deals 4 damage to target non-Dragon creature an opponent controls." + ENDE474, "Creature — Dragon")
+    angriff474(g, c)
+    ck474("474 Glorybringer ohne Ziel: nicht erschöpft", not c.get("exert"), lg474(g))
+
+    g, s, h = tisch474()
+    c = kr474(g, 1, "Combat Celebrant", "4/1", "If this creature hasn't been exerted this turn, you may exert it as it attacks. When you do, untap all other creatures you control and after this phase, there is an additional combat phase." + ENDE474)
+    y = kr474(g, 1, "Bär")
+    angriff474(g, c, y)
+    ck474("474 Combat Celebrant: Zusatzkampf", (s.get("xcombat") or {}).get("n") == 1, lg474(g))
+    ck474("474 Combat Celebrant: nur die anderen enttappen", not y["tap"] and c["tap"], lg474(g))
+    angriff474(g, c)
+    ck474("474 Combat Celebrant: nur einmal je Zug", s["xcombat"]["n"] == 1, lg474(g))
+
+    for n_, eff_, wahr_ in (("Watchful Naga", "draw a card.", lambda g, s, h, c: len(s["z"]["hand"]) == 1),
+                            ("Hooded Brawler", "it gets +2/+2 until end of turn.", lambda g, s, h, c: M.ot_bot_pt(g, c) == (5, 5)),
+                            ("Gust Walker", "it gets +1/+1 and gains flying until end of turn.", lambda g, s, h, c: M.ot_bot_pt(g, c) == (4, 4) and M.ot_bot_has(g, c, "Flying")),
+                            ("Glory-Bound Initiate", "it gets +1/+3 and gains lifelink until end of turn.", lambda g, s, h, c: M.ot_bot_pt(g, c) == (4, 6) and M.ot_bot_has(g, c, "Lifelink")),
+                            ("Tah-Crop Elite", "creatures you control get +1/+1 until end of turn.", lambda g, s, h, c: M.ot_bot_pt(g, c) == (4, 4)),
+                            ("Clockwork Droid", "it can't be blocked this turn and you scry 1.", lambda g, s, h, c: "Clockwork Droid" in lg474(g)),
+                            ("Anep, Vizier of Hazoret", "exile the top two cards of your library. Until the end of your next turn, you may play those cards.", lambda g, s, h, c: len(s["z"]["ex"]) == 2)):
+        g, s, h = tisch474()
+        c = kr474(g, 1, n_, "3/3", (EX474.replace("this creature", "Anep") if n_[0] == "A" else EX474) + eff_ + ENDE474)
+        angriff474(g, c)
+        ck474(f"474 {n_}", c.get("exert") == g["tn"] and wahr_(g, s, h, c), (M.ot_bot_pt(g, c), lg474(g)))
+
+    g, s, h = tisch474()
+    c = kr474(g, 1, "Devoted Crop-Mate", "3/2", EX474 + "return target creature card with mana value 2 or less from your graveyard to the battlefield." + ENDE474)
+    y = kr474(g, 1, "Elf", "1/1", m="{G}", zone="gy")
+    angriff474(g, c)
+    ck474("474 Devoted Crop-Mate holt den Elf zurück", y["id"] in s["z"]["bf"], lg474(g))
+    g, s, h = tisch474()
+    c = kr474(g, 1, "Champion of Rhonas", "3/3", EX474 + "you may put a creature card from your hand onto the battlefield." + ENDE474)
+    y = kr474(g, 1, "Koloss", "9/9", m="{8}{G}", zone="hand")
+    angriff474(g, c)
+    ck474("474 Champion of Rhonas bringt den Koloss", y["id"] in s["z"]["bf"], lg474(g))
+    g, s, h = tisch474()
+    c = kr474(g, 1, "Hooded Brawler", "3/2", EX474 + "it gets +2/+2 until end of turn." + ENDE474)
+    s["life"] = 6
+    kr474(g, 0, "Riese", "5/5")
+    angriff474(g, c)
+    ck474("474 Hooded Brawler wird bei Gefahr nicht erschöpft", not c.get("exert"), lg474(g))
+
+    g, s, h = tisch474()
+    c = kr474(g, 1, "Resolute Survivors", "3/3", "You may exert this creature as it attacks. (It won't untap during your next untap step.)\nWhenever you exert a creature, this creature deals 1 damage to each opponent and you gain 1 life.")
+    angriff474(g, c)
+    ck474("474 Resolute Survivors: 1 Schaden und 1 Leben", h["life"] == 29 and s["life"] == 31, lg474(g))
+    g, s, h = tisch474()
+    c = kr474(g, 1, "Vizier of the True", "3/2", "You may exert this creature as it attacks. (It won't untap during your next untap step.)\nWhenever you exert a creature, tap target creature an opponent controls.")
+    y = kr474(g, 0, "Riese", "5/5")
+    angriff474(g, c)
+    ck474("474 Vizier of the True tappt den Riesen", y["tap"] or y["id"] in str([s.get("bot_todo"), s.get("bot_todoq")]), lg474(g))
+
+    # Exert als Kosten
+    g, s, h = tisch474()
+    g["phase"] = "main2"
+    s["bot_atk"] = g["tn"]
+    c = kr474(g, 1, "Steward of Solidarity", "2/2", "{T}, Exert this creature: Create a 1/1 white Warrior creature token with vigilance." + ENDE474)
+    r_ = M.ot_bot_akt(g, 1)
+    ck474("474 Steward of Solidarity: Fähigkeit wird gewählt", r_ and r_[0] == "botfx" and r_[1]["id"] == c["id"], r_)
+    if r_:
+        M.ot_akt_tun(g, 1, r_[1])
+        ck474("474 Steward of Solidarity: getappt und erschöpft", c["tap"] and c.get("nountap") == 1, lg474(g))
+    ck474("474 erschöpft bleibt es ein Enttappsegment getappt", M.ot_betaeubt(c) and not M.ot_betaeubt(c), c.get("nountap"))
+
+    # Aggravated Assault rechnet mit den getappten Angreifern
+    AGG474 = "{3}{R}{R}: Untap all creatures you control. After this main phase, there is an additional combat phase followed by an additional main phase. Activate only as a sorcery."
+    for tap_, soll_ in ((True, True), (False, False)):
+        g, s, h = tisch474()
+        g["phase"] = "main2"
+        s["bot_atk"] = g["tn"]
+        a_ = mk_(g, 1, "Aggravated Assault", "Enchantment", "{2}{R}", AGG474, "bf")
+        c = kr474(g, 1, "Riese", "6/6")
+        c["tap"] = True
+        c["atkd"] = g["tn"]
+        if not soll_:
+            s["z"]["bf"].remove(c["id"])
+        r_ = M.ot_bot_akt(g, 1)
+        ck474(f"474 Aggravated Assault mit getapptem Angreifer: {soll_}", bool(r_ and r_[1]["id"] == a_["id"]) == soll_, r_)
+        if soll_ and r_:
+            M.ot_akt_tun(g, 1, r_[1])
+            ck474("474 Aggravated Assault: enttappt und Zusatzkampf", not c["tap"] and (s.get("xcombat") or {}).get("n") == 1, lg474(g))
+            c["tap"] = False
+            r_ = M.ot_bot_akt(g, 1)
+            ck474("474 Aggravated Assault nicht zweimal vor demselben Kampf", not (r_ and r_[1]["id"] == a_["id"]), r_)
+
+    # Repercussion und Blasphemous Act
+    for n_, soll_ in ((3, True), (2, False)):
+        g, s, h = tisch474()
+        mk_(g, 1, "Repercussion", "Enchantment", "{1}{R}{R}", "Whenever a creature is dealt damage, Repercussion deals that much damage to that creature's controller.", "bf")
+        b_ = mk_(g, 1, "Blasphemous Act", "Sorcery", "{8}{R}", "This spell costs {1} less to cast for each creature on the battlefield.\nBlasphemous Act deals 13 damage to each creature.", "hand")
+        ys = [kr474(g, 0, f"Bär{i_}") for i_ in range(n_)]
+        kr474(g, 1, "Maus", "1/1")
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == "rueckschlag")
+        r_ = M.ot_bot_combo(g, 1)
+        ck474(f"474 Repercussion mit {n_} gegnerischen Kreaturen: {soll_}", bool(r_) == soll_, r_)
+        if soll_:
+            M.OT_KO_ERG["repercussion"](g, 1, b_, M.OT_COMBOS[i_], M.ot_ko_lage(g, 1))
+            ck474("474 Repercussion: 39 Schaden, Kreaturen weg", h["life"] == -9 and s["life"] == 17 and not any(y["id"] in h["z"]["bf"] for y in ys), lg474(g))
+
+    # Niv-Mizzet und Curiosity
+    for aura_, leben_, soll_ in ((True, 12, True), (False, 12, False), (True, 60, False)):
+        g, s, h = tisch474(leben_)
+        n_ = kr474(g, 1, "Niv-Mizzet, Parun", "5/5", t="Legendary Creature — Dragon Wizard", m="{U}{U}{U}{R}{R}{R}")
+        a_ = kr474(g, 1, "Curiosity", "", t="Enchantment — Aura", m="{U}")
+        if aura_:
+            a_["att"] = n_["id"]
+        r_ = M.ot_bot_combo(g, 1)
+        ck474(f"474 Niv-Mizzet mit Curiosity ({aura_}, {leben_} Leben): {soll_}", bool(r_ and r_[0] == "botfx" and M.OT_COMBOS[r_[1]["k"]]["k"] == "niv") == soll_, r_)
+        if soll_:
+            M.ot_ko_e_niv(g, 1, n_, M.OT_COMBOS[r_[1]["k"]], M.ot_ko_lage(g, 1))
+            ck474("474 Niv-Mizzet: 12 Schaden, 12 Karten gezogen", h["life"] == 0 and len(s["z"]["hand"]) == 12 and len(s["z"]["lib"]) == 8, lg474(g))
+
+    g, s, h = tisch474()
+    kr474(g, 1, "Niv-Mizzet, Parun", "5/5", t="Legendary Creature — Dragon Wizard", m="{U}{U}{U}{R}{R}{R}")
+    a_ = kr474(g, 1, "Ophidian Eye", "", t="Enchantment — Aura", m="{2}{U}", zone="hand")
+    r_ = M.ot_bot_combo(g, 1)
+    ck474("474 Ophidian Eye wird auf Niv-Mizzet gewirkt", bool(r_ and r_[0] == "play" and r_[1]["id"] == a_["id"]), r_)
+    g, s, h = tisch474()
+    c = kr474(g, 1, "Rhonas's Stalwart", "2/2", EX474 + "it gets +1/+1 until end of turn and can't be blocked by creatures with power 2 or less this turn." + ENDE474)
+    angriff474(g, c)
+    ck474("474 Rhonas's Stalwart: +1/+1 und schwer zu blocken", M.ot_bot_pt(g, c) == (3, 3) and "power 2 or less" in str(M.ot_lines(g, c)[1:]), lg474(g))
+
+    # Bloodchief Ascension und Mindcrank
+    ASC474 = "At the beginning of each end step, if an opponent lost 2 or more life this turn, you may put a quest counter on this enchantment. (Damage causes loss of life.)\nWhenever a card is put into an opponent's graveyard from anywhere, if this enchantment has three or more quest counters on it, you may have that player lose 2 life. If you do, you gain 2 life."
+    for q_, soll_ in ((3, 28), (2, 30)):
+        g, s, h = tisch474()
+        a_ = mk_(g, 1, "Bloodchief Ascension", "Enchantment", "{B}", ASC474, "bf")
+        a_["cnt"] = q_
+        M.ot_move(g, 0, g["cards"][h["z"]["lib"][-1]], "lib", "gy")
+        M.ot_ev_flush(g)
+        ck474(f"474 Bloodchief Ascension mit {q_} Marken", h["life"] == soll_ and s["life"] == 60 - soll_, (h["life"], s["life"], lg474(g)))
+    g, s, h = tisch474()
+    a_ = mk_(g, 1, "Bloodchief Ascension", "Enchantment", "{B}", ASC474, "bf")
+    a_["cnt"] = 3
+    mk_(g, 1, "Mindcrank", "Artifact", "{2}", "Whenever an opponent loses life, that player mills that many cards.", "bf")
+    M.ot_move(g, 0, g["cards"][h["z"]["lib"][-1]], "lib", "gy")
+    M.ot_ev_flush(g)
+    ck474("474 Bloodchief Ascension mit Mindcrank besiegt den Gegner", h["life"] <= 0, (h["life"], lg474(g)))
+
+
 # ---- Version 473: beliebte Kombos
 with M.OT_LOCK:
     def tisch473(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
