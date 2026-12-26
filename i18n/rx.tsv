@@ -1,3 +1,49 @@
+^(.+?): (.+?) millt (.+?) Karten, die Bibliothek ist leer\.$	$1: $2 mills $3 cards, the library is empty.
+^Heliod, Sun-Crowned: jeder Schaden bringt Leben und die Marke zurück \((.+?) Gegner\)\.$	Heliod, Sun-Crowned: every point of damage gives life and the counter back ($1 opponents).
+^(.+?): (.+?) rüstet (.+?) aus\.$	$1: $2 equips $3.
+^Mindcrank: (.+?) millt (.+?) Karten und verliert dabei (.+?) Leben, Leben (.+?)\.$	Mindcrank: $1 mills $2 cards and loses $3 life, life $4.
+^So läuft sie: Gravecrawler opfern gibt \{B\}, damit kommt er aus dem Friedhof zurück\.$	How it works: sacrificing Gravecrawler gives {B}, which brings it back from the graveyard.
+^So läuft sie: Gravecrawler opfern bringt mit Pitiless Plunderer einen Schatz, der ihn aus dem Friedhof zurückholt\.$	How it works: sacrificing Gravecrawler gives a Treasure with Pitiless Plunderer, which brings it back from the graveyard.
+^So läuft sie: Warren Soultrader opfert Gravecrawler für einen Schatz, der Schatz holt ihn zurück\.$	How it works: Warren Soultrader sacrifices Gravecrawler for a Treasure, and the Treasure brings it back.
+^So läuft sie: Rooftop Storm lässt Gravecrawler nach jedem Opfer kostenlos zurückkommen\.$	How it works: Rooftop Storm lets Gravecrawler come back for free after every sacrifice.
+^So läuft sie: jeder Tod zielt auf einen Gegner, das ist ein Verbrechen und holt Forsaken Miner für \{B\} zurück\.$	How it works: every death targets an opponent, which is a crime and brings Forsaken Miner back for {B}.
+^So läuft sie: jedes Opfer bringt zwei Schätze, das Skelett kostet \{1\}\{B\}\.$	How it works: every sacrifice gives two Treasures, the Skeleton costs {1}{B}.
+^So läuft sie: Opfer und Auslöser geben zusammen mindestens \{1\}\{B\}, damit kommt das Skelett zurück\.$	How it works: the sacrifice and the trigger together give at least {1}{B}, which brings the Skeleton back.
+^So läuft sie: Pitiless Plunderer löst zweimal aus und bringt zwei Schätze, das Skelett kostet \{1\}\{B\}\.$	How it works: Pitiless Plunderer triggers twice and gives two Treasures, the Skeleton costs {1}{B}.
+^So läuft sie: Chatterfang opfert ein Eichhörnchen, das bringt einen Schatz und ein neues Eichhörnchen\.$	How it works: Chatterfang sacrifices a Squirrel, which gives a Treasure and a new Squirrel.
+^So läuft sie: Warren Soultrader opfert ein Eichhörnchen, das bringt einen Schatz und ein neues Eichhörnchen\.$	How it works: Warren Soultrader sacrifices a Squirrel, which gives a Treasure and a new Squirrel.
+^So läuft sie: die Kreatur kehrt abwechselnd mit Persist und mit Undying zurück\.$	How it works: the creature returns alternately with persist and undying.
+^So läuft sie: Triskelion schießt seine Marken ab, die letzten auf sich selbst, und kehrt mit Undying zurück\.$	How it works: Triskelion shoots its counters, the last ones at itself, and returns with undying.
+^So läuft sie: die Kreatur kehrt mit Persist zurück und verliert ihre -1/-1-Marke wieder\.$	How it works: the creature returns with persist and loses its -1/-1 counter again.
+^So läuft sie: die Kreatur kehrt abwechselnd mit Undying und mit Luminous Broodmoth zurück\.$	How it works: the creature returns alternately with undying and Luminous Broodmoth.
+^So läuft sie: Yawgmoth opfert die eine Kreatur und nimmt der anderen mit einer -1/-1-Marke die \+1/\+1-Marke\.$	How it works: Yawgmoth sacrifices one creature and removes the other one's +1/+1 counter with a -1/-1 counter.
+^So läuft sie: 50 Leben zahlen für 50 Schaden, der Lebensverlust des Gegners bringt die 50 Leben zurück\.$	How it works: pay 50 life for 50 damage, the opponent's life loss gives the 50 life back.
+^So läuft sie: Walking Ballista hat Lifelink; jeder Schaden bringt Leben, und Heliod legt dafür die Marke wieder auf Walking Ballista\.$	How it works: Walking Ballista has lifelink; every point of damage gains life, and Heliod puts the counter back on Walking Ballista.
+^So läuft sie: Chain of Smog zielt auf den eigenen Spieler und wird beliebig oft kopiert; jede Kopie nimmt den Gegnern Leben\.$	How it works: Chain of Smog targets its own caster and is copied any number of times; every copy makes the opponents lose life.
+^So läuft sie: Sensei's Divining Top wird immer wieder von der Bibliothek gewirkt; jedes Mal entsteht eine Brut, die den nächsten Durchlauf bezahlt\.$	How it works: Sensei's Divining Top is cast from the library again and again; each time a Spawn is created that pays for the next loop.
+^So läuft sie: Sensei's Divining Top kostet nichts und wird immer wieder von der Bibliothek gewirkt; Aetherflux Reservoir bringt jedes Mal mehr Leben\.$	How it works: Sensei's Divining Top costs nothing and is cast from the library again and again; Aetherflux Reservoir gains more life each time.
+^So läuft sie: jede gemillte Karte kostet ein Leben, jedes verlorene Leben millt eine Karte\.$	How it works: every milled card costs one life, every life lost mills a card.
+^So läuft sie: Sensei's Divining Top zieht eine Karte, legt sich oben auf die Bibliothek und wird von dort kostenlos wieder gewirkt\.$	How it works: Sensei's Divining Top draws a card, goes on top of the library and is cast from there again for free.
+^So läuft sie: drei Essen opfern zieht eine Karte und bringt drei Spielsteine, zu jedem gibt es ein neues Essen\.$	How it works: sacrificing three Foods draws a card and creates three tokens, each with a new Food.
+^So läuft sie: Restoration Angel und Felidar Guardian schicken sich gegenseitig ins Exil und zurück\.$	How it works: Restoration Angel and Felidar Guardian exile and return each other.
+^So läuft sie: Deadeye Navigator schickt die Kreatur ins Exil und zurück; das enttappt mehr Länder, als es kostet\.$	How it works: Deadeye Navigator exiles the creature and returns it; that untaps more lands than it costs.
+^So läuft sie: jede Kopie enttappt das Original mit Splinter Twin\.$	How it works: every copy untaps the original with Splinter Twin.
+^So läuft sie: Basalt Monolith gibt mit Forsaken Monument \{C\}\{C\}\{C\}\{C\}, Enttappen kostet \{3\}\.$	How it works: Basalt Monolith gives {C}{C}{C}{C} with Forsaken Monument, untapping costs {3}.
+^So läuft sie: Rings of Brighthearth kopiert das Enttappen für \{2\}; Basalt Monolith gibt dadurch zweimal \{C\}\{C\}\{C\}\.$	How it works: Rings of Brighthearth copies the untap ability for {2}, so Basalt Monolith gives {C}{C}{C} twice.
+^So läuft sie: das Enttappen kostet mit Forensic Gadgeteer nur \{2\}, Basalt Monolith gibt \{C\}\{C\}\{C\}\.$	How it works: untapping costs only {2} with Forensic Gadgeteer, Basalt Monolith gives {C}{C}{C}.
+^So läuft sie: der Monolith gibt ein Vielfaches seines Manas, das Enttappen kostet weniger\.$	How it works: the Monolith gives a multiple of its mana, untapping costs less.
+^So läuft sie: das Enttappen kostet mit Power Artifact \{2\} weniger, der Monolith gibt \{C\}\{C\}\{C\}\.$	How it works: untapping costs {2} less with Power Artifact, the Monolith gives {C}{C}{C}.
+^So läuft sie: die Manakreatur gibt mindestens fünf Mana, Staff of Domination enttappt sie und sich selbst für \{4\}\.$	How it works: the mana creature gives at least five mana, Staff of Domination untaps it and itself for {4}.
+^So läuft sie: die Manakreatur gibt mindestens vier Mana, mit Umbral Mantle enttappt sie sich für \{3\}\.$	How it works: the mana creature gives at least four mana and untaps for {3} with Umbral Mantle.
+^So läuft sie: die Manakreatur gibt mindestens vier Mana, Sword of the Paruns enttappt sie für \{3\}\.$	How it works: the mana creature gives at least four mana, Sword of the Paruns untaps it for {3}.
+^So läuft sie: die Manakreatur gibt mindestens zwei Mana, davon eines blau, und enttappt sich für \{U\}\.$	How it works: the mana creature gives at least two mana, one of it blue, and untaps for {U}.
+^So läuft sie: (.+?) schickt beide Kreaturen ins Exil und zurück; die eine enttappt fünf Länder, die andere holt den Zauber wieder\.$	How it works: $1 exiles both creatures and returns them; one untaps five lands, the other gets the spell back.
+^So läuft sie: jede Kopie von Ghostly Flicker lässt Dualcaster Mage und ein Land neu ins Spiel kommen\.$	How it works: every copy of Ghostly Flicker makes Dualcaster Mage and a land enter again.
+^So läuft sie: Reiterate mit Buyback kopiert Mana Geyser; die getappten Länder der Gegner geben mehr Mana, als die Kopie kostet\.$	How it works: Reiterate with buyback copies Mana Geyser; the opponents' tapped lands give more mana than the copy costs.
+^So läuft sie: Valley Floodcaller nimmt den Manastein immer wieder auf die Hand; jedes neue Wirken enttappt Valley Floodcaller und bringt Mana\.$	How it works: Valley Floodcaller returns the mana rock to hand again and again; every new cast untaps Valley Floodcaller and gives mana.
+^So läuft sie: zwei billige Manasteine abwechselnd wirken; Tidespout Tyrant nimmt jeweils den getappten auf die Hand zurück\.$	How it works: cast two cheap mana rocks in turn; Tidespout Tyrant returns the tapped one to hand each time.
+^So läuft sie: Worldgorger Dragon und Animate Dead schicken sich immer wieder weg und bringen dabei alle Länder ungetappt zurück; am Ende holt Animate Dead eine andere Kreatur\.$	How it works: Worldgorger Dragon and Animate Dead keep removing each other and bring all lands back untapped; at the end Animate Dead returns another creature.
+^So läuft sie: jedes Opfer bringt mehr Mana, als die Rückkehr der Kreatur kostet\.$	How it works: every sacrifice gives more mana than returning the creature costs.
 ^(.+?): (.+?) und (.+?) getappt\.$	$1: $2 and $3 tapped.
 ^(.+?): (.+?) getappt und mit einer Betäubungsmarke versehen\.$	$1: $2 tapped and given a stun counter.
 ^(.+?): gewürfelt (.+?) und (.+?) \(W8\)\.$	$1: rolled $2 and $3 (d8).

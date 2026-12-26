@@ -640,6 +640,213 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 473: beliebte Kombos
+with M.OT_LOCK:
+    def tisch473(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo473(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf473(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A473 = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E473 = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    Z473 = lambda n, m="{1}{B}", t="Sorcery": (n, t, m, "", "")
+    zom_ = ("Zombie", "Creature — Zombie", "{B}", "", "2/2")
+    KILL473 = [
+        ("grab-altar", ["Gravecrawler", A473("Phyrexian Altar"), "Zulaport Cutthroat", zom_], []),
+        ("grab-pirat", ["Gravecrawler", "Pitiless Plunderer", "Viscera Seer", "Blood Artist", zom_], []),
+        ("grab-seele", ["Gravecrawler", ("Warren Soultrader", "Creature — Zombie Wizard"), "Blood Artist"], []),
+        ("grab-dach", ["Gravecrawler", E473("Rooftop Storm"), "Carrion Feeder", E473("Impact Tremors"), zom_], []),
+        ("schuerfer-seele", ["Forsaken Miner", "Warren Soultrader", "Blood Artist"], []),
+        ("schuerfer-altar", ["Forsaken Miner", A473("Phyrexian Altar"), "Sephiroth, Fabled SOLDIER"], []),
+        ("skelett-seele", ["Reassembling Skeleton", "Pitiless Plunderer", "Warren Soultrader", "Zulaport Cutthroat"], []),
+        ("skelett-altar", ["Reassembling Skeleton", "Pawn of Ulamog", A473("Phyrexian Altar"), "Blood Artist"], []),
+        ("skelett-zwei", ["Reassembling Skeleton", "Pitiless Plunderer", "Teysa Karlov", E473("Goblin Bombardment")], []),
+        ("chatter-pirat", ["Chatterfang, Squirrel General", "Pitiless Plunderer", "Blood Artist", ("Hörnchen", "Creature — Squirrel", "{G}", "", "1/1")], []),
+        ("chatter-seele", ["Chatterfang, Squirrel General", "Warren Soultrader", "Zulaport Cutthroat", "Bär"], []),
+        ("mikaeus", ["Mikaeus, the Unhallowed", "Kitchen Finks", E473("Goblin Bombardment")], []),
+        ("mikaeus-tris", ["Mikaeus, the Unhallowed", "Triskelion"], []),
+        ("marken", [E473("Cathars' Crusade"), "Kitchen Finks", "Viscera Seer", "Blood Artist"], []),
+        ("motte", ["Luminous Broodmoth", "Young Wolf", "Viscera Seer", E473("Impact Tremors")], []),
+        ("yawgmoth", ["Yawgmoth, Thran Physician", "Young Wolf", "Strangleroot Geist", "Zulaport Cutthroat"], []),
+        ("heliod", [("Heliod, Sun-Crowned", "Legendary Enchantment — God", "{2}{W}", "", ""), "Walking Ballista"], []),
+        ("smog", ["Witherbloom Apprentice"], [Z473("Chain of Smog")]),
+        ("topbrut", [A473("Sensei's Divining Top", "{1}"), "Glaring Fleshraker", A473("Mystic Forge", "{4}")], []),
+        ("topsturm", [A473("Sensei's Divining Top", "{1}"), A473("Aetherflux Reservoir", "{4}"), A473("Cloud Key"), A473("Mystic Forge", "{4}")], []),
+        ("guildmage", ["Duskmantle Guildmage", A473("Mindcrank", "{2}")], []),
+        ("peer-underworld", [E473("Underworld Dreams")], [Z473("Peer into the Abyss", "{4}{B}{B}{B}")]),
+        ("engel", ["Restoration Angel", E473("Impact Tremors")], [("Felidar Guardian", "Creature — Cat Beast", "{3}{W}", "", "1/4")]),
+        ("engel2", ["Felidar Guardian", E473("Impact Tremors")], [("Restoration Angel", "Creature — Angel", "{3}{W}", "", "3/4")]),
+        ("seefahrt", ["Deadeye Navigator", "Peregrine Drake", E473("Impact Tremors")], []),
+    ]
+    for k_, bf_, hd_ in KILL473:
+        g, s, h, kc_ = tisch473(bf_, hd_)
+        for n_, m_ in (("Triskelion", 3), ("Walking Ballista", 2)):
+            if n_ in kc_:
+                kc_[n_]["cnt"] = m_
+        w_, r_ = kombo473(g)
+        ck(w_ == k_, f"Version 473: Kombo {k_} erkannt", str((w_, r_)))
+        lauf473(g, k_, kc_[hd_[0][0]] if hd_ else None)
+        ck(h["life"] <= 0, f"Version 473: Kombo {k_} besiegt den Gegner", str((h["life"], [e[2] for e in g["log"][-4:]])))
+    # Ohne Ausgang oder ohne nötige Bedingung keine Kombo
+    for k_, bf_ in (("ohne Ausgang", ["Gravecrawler", A473("Phyrexian Altar"), zom_]), ("ohne zweiten Zombie", ["Gravecrawler", A473("Phyrexian Altar"), "Blood Artist"]),
+                    ("Skelett mit Ashnod's Altar und Pawn", ["Reassembling Skeleton", "Pawn of Ulamog", A473("Ashnod's Altar"), "Blood Artist"]),
+                    ("Walking Ballista mit einer Marke", ["Heliod, Sun-Crowned", "Walking Ballista"]), ("Duskmantle ohne Mindcrank", ["Duskmantle Guildmage"])):
+        g, s, h, kc_ = tisch473(bf_)
+        if "Walking Ballista" in kc_:
+            kc_["Walking Ballista"]["cnt"] = 1
+        ck(kombo473(g)[0] is None, f"Version 473: {k_} ist keine Kombo", str(kombo473(g)))
+    g, s, h, kc_ = tisch473(["Gravecrawler", "Warren Soultrader", "Syr Konrad, the Grim"], leben_=20)
+    ck(kombo473(g)[0] is None, "Version 473: Warren Soultrader zahlt nicht mehr Leben, als da ist", str(kombo473(g)))
+    s["life"] = 25
+    ck(kombo473(g)[0] == "grab-seele", "Version 473: Syr Konrad mit genug eigenem Leben", str(kombo473(g)))
+    # Mühle
+    for k_, start_ in (("bruvac", Z473("Maddening Cacophony", "{1}{U}")), ("bruvac-traumatize", Z473("Traumatize", "{3}{U}{U}"))):
+        g, s, h, kc_ = tisch473(["Bruvac the Grandiloquent"], [start_])
+        ck(kombo473(g)[0] == k_, f"Version 473: {start_[0]} mit Bruvac erkannt", str(kombo473(g)))
+        lauf473(g, k_, kc_[start_[0]])
+        ck(not h["z"]["lib"] and len(h["z"]["gy"]) >= 60 and len(s["z"]["lib"]) == 60, f"Version 473: {start_[0]} leert mit Bruvac die Bibliothek des Gegners", str(len(h["z"]["lib"])))
+    g, s, h, kc_ = tisch473(["Mikaeus, the Unhallowed", "Kitchen Finks", A473("Altar of Dementia", "{2}")])
+    lauf473(g, "mikaeus")
+    ck(not h["z"]["lib"] and h["life"] == 30, "Version 473: Altar of Dementia leert die Bibliothek", str((len(h["z"]["lib"]), h["life"])))
+    # Psychosis Crawler zieht die eigene halbe Bibliothek
+    g, s, h, kc_ = tisch473([("Psychosis Crawler", "Artifact Creature — Phyrexian Horror", "{5}", "Whenever you draw a card, each opponent loses 1 life.", "*/*")], [Z473("Peer into the Abyss", "{4}{B}{B}{B}")])
+    ck(kombo473(g)[0] == "peer-crawler", "Version 473: Peer into the Abyss mit Psychosis Crawler erkannt", str(kombo473(g)))
+    lauf473(g, "peer-crawler", kc_["Peer into the Abyss"])
+    M.ot_ev_flush(g)
+    ck(len(s["z"]["hand"]) >= 30 and s["life"] == 15 and h["life"] <= 0, "Version 473: Psychosis Crawler trifft für jede gezogene Karte", str((len(s["z"]["hand"]), s["life"], h["life"])))
+    # Karten ziehen
+    g, s, h, kc_ = tisch473([A473("Sensei's Divining Top", "{1}"), A473("Foundry Inspector"), A473("Mystic Forge", "{4}")])
+    ck(kombo473(g)[0] == "topzieh", "Version 473: Sensei's Divining Top mit Mystic Forge zieht", str(kombo473(g)))
+    lauf473(g, "topzieh")
+    ck(len(s["z"]["hand"]) >= 20 and len(s["z"]["lib"]) >= 30, "Version 473: ohne Schluss bleibt ein Rest der Bibliothek", str((len(s["z"]["hand"]), len(s["z"]["lib"]))))
+    kc_["Sensei's Divining Top"]["tap"] = True
+    s["bot_ko"] = None
+    ck(kombo473(g)[0] is None, "Version 473: ein getappter Kreisel startet nichts", str(kombo473(g)))
+    g, s, h, kc_ = tisch473([A473("Sensei's Divining Top", "{1}"), A473("Foundry Inspector"), ("The Reality Chip", "Legendary Artifact Creature — Equipment Jellyfish", "{1}{U}", "", "0/4")])
+    ck(kombo473(g)[0] is None, "Version 473: The Reality Chip muss angelegt sein", str(kombo473(g)))
+    g, s, h, kc_ = tisch473(["Peregrin Took", A473("Nuka-Cola Vending Machine")])
+    ck(kombo473(g)[0] is None, "Version 473: Peregrin Took braucht drei Essen", str(kombo473(g)))
+    for i_ in range(3):
+        mk_(g, 1, "Food", "Artifact — Food", "", "", "bf")
+    ck(kombo473(g)[0] == "took", "Version 473: Peregrin Took mit drei Essen", str(kombo473(g)))
+    # Mana
+    exs_ = Z473("Exsanguinate", "{X}{B}{B}")
+    dork_ = ("Priest of Titania", "Creature — Elf Druid", "{1}{G}", "{T}: Add {G}{G}{G}{G}{G}.", "1/1")
+    bt_ = ("Bloom Tender", "Creature — Elf Druid", "{1}{G}", "{T}: Add {U}{U}{G}.", "1/1")
+    lapse_ = ("Riese", "Creature — Giant", "{20}", "", "9/9")
+    for k_, bf_, hd_, farbe_ in (("mono-denkmal", [A473("Basalt Monolith"), A473("Forsaken Monument", "{5}")], [], "C"), ("mono-ringe", [A473("Basalt Monolith"), A473("Rings of Brighthearth")], [], "C"),
+                                   ("mono-bastler", [A473("Basalt Monolith"), "Forensic Gadgeteer"], [], "C"), ("mono-ahn", [A473("Grim Monolith"), "Nyxbloom Ancient"], [], "C"),
+                                   ("mono-kraft", [A473("Basalt Monolith")], [Z473("Power Artifact", "{U}{U}", "Enchantment — Aura")], "C"),
+                                   ("stab", [A473("Staff of Domination"), dork_], [], "G"), ("mantel", [("Umbral Mantle", "Artifact — Equipment", "{3}", "", ""), dork_], [], "G"),
+                                   ("paruns", [("Sword of the Paruns", "Artifact — Equipment", "{4}", "", ""), dork_], [], "G"),
+                                   ("frei", [bt_, ("Blauling", "Creature — Bear", "{U}{B}", "", "1/1")], [Z473("Freed from the Real", "{2}{U}", "Enchantment — Aura")], "U"),
+                                   ("seemana", ["Deadeye Navigator", "Peregrine Drake"], [], "U"), ("flacker-ghostly", ["Peregrine Drake", "Archaeomancer"], [Z473("Ghostly Flicker", "{2}{U}", "Instant")], "U"),
+                                   ("otter-retraction", ["Valley Floodcaller", A473("Sol Ring", "{1}")], [Z473("Retraction Helix", "{U}", "Instant")], "C"),
+                                   ("tyrann", ["Tidespout Tyrant", A473("Sol Ring", "{1}"), A473("Mana Vault", "{1}")], [], "C"),
+                                   ("mana-grab", ["Gravecrawler", "Pitiless Plunderer", A473("Ashnod's Altar"), zom_], [], "C"),
+                                   ("mana-mikaeus", ["Mikaeus, the Unhallowed", "Kitchen Finks", A473("Ashnod's Altar")], [], "C"),
+                                   ("mana-marken2", [E473("Rhythm of the Wild"), "Kitchen Finks", A473("Phyrexian Altar")], [], "R")):
+        g, s, h, kc_ = tisch473(bf_, [*hd_, lapse_])
+        ck(kombo473(g)[0] == k_, f"Version 473: Manakombo {k_} erkannt", str(kombo473(g)))
+        if hd_:
+            M.ot_move(g, 1, kc_[hd_[0][0]], "hand", "bf" if "Aura" in hd_[0][1] else "gy")
+        lauf473(g, k_, kc_[hd_[0][0]] if hd_ else None)
+        ck(s["pool"].get(farbe_, 0) >= 99, f"Version 473: Manakombo {k_} füllt den Manapool", str((s["pool"], [e[2] for e in g["log"][-3:]])))
+        if k_ == "mantel":
+            ck(kc_["Umbral Mantle"].get("att") == kc_["Priest of Titania"]["id"], "Version 473: Umbral Mantle wird angelegt", str(kc_["Umbral Mantle"].get("att")))
+    g, s, h, kc_ = tisch473([A473("Staff of Domination"), ("Priest of Titania", "Creature — Elf Druid", "{1}{G}", "{T}: Add {G}{G}{G}.", "1/1")], [lapse_])
+    ck(kombo473(g)[0] is None, "Version 473: Staff of Domination braucht fünf Mana aus der Kreatur", str(kombo473(g)))
+    g, s, h, kc_ = tisch473(["Gravecrawler", "Pitiless Plunderer", A473("Ashnod's Altar"), zom_])
+    ck(kombo473(g)[0] is None, "Version 473: beliebig viel Mana ohne Verwendung wird nicht vorgeführt", str(kombo473(g)))
+    # Animate Dead und Worldgorger Dragon nur mit einer anderen Kreatur im Friedhof (sonst endet die Partie remis)
+    g, s, h, kc_ = tisch473([], [Z473("Animate Dead", "{1}{B}", "Enchantment — Aura"), lapse_])
+    mk_(g, 1, "Worldgorger Dragon", "Creature — Nightmare Dragon", "{3}{R}{R}{R}", "", "gy", "7/7")
+    ck(kombo473(g)[0] != "weltfresser", "Version 473: Worldgorger Dragon allein im Friedhof startet nichts", str(kombo473(g)))
+    mk_(g, 1, "Bär", "Creature — Bear", "{1}{G}", "", "gy", "2/2")
+    ck(kombo473(g)[0] == "weltfresser", "Version 473: Worldgorger Dragon mit einer zweiten Kreatur", str(kombo473(g)))
+    # Splinter Twin
+    pest_ = ("Pestermite", "Creature — Faerie Rogue", "{2}{U}", "", "2/1")
+    g, s, h, kc_ = tisch473([pest_], [Z473("Splinter Twin", "{2}{R}{R}", "Enchantment — Aura")])
+    ck(kombo473(g)[0] == "zwilling", "Version 473: Splinter Twin auf Pestermite erkannt", str(kombo473(g)))
+    M.ot_move(g, 1, kc_["Splinter Twin"], "hand", "bf")
+    lauf473(g, "zwilling", kc_["Splinter Twin"])
+    ck(kc_["Splinter Twin"].get("att") == kc_["Pestermite"]["id"] and sum(1 for x in s["z"]["bf"] if g["cards"][x]["n"] == "Pestermite" and g["cards"][x]["tok"]) >= 15, "Version 473: Splinter Twin erzeugt Kopien mit Eile", str(len(s["z"]["bf"])))
+    g, s, h, kc_ = tisch473([pest_], [Z473("Splinter Twin", "{2}{R}{R}", "Enchantment — Aura")])
+    kc_["Pestermite"]["etb"] = g["tn"]
+    ck(kombo473(g)[0] is None, "Version 473: Splinter Twin wartet auf eine wache Kreatur", str(kombo473(g)))
+    # Teile ausspielen und suchen
+    g, s, h, kc_ = tisch473(["Gravecrawler", A473("Phyrexian Altar"), zom_], ["Blood Artist"])
+    ck(kombo473(g)[0] == "teil" and kombo473(g)[1][1]["id"] == kc_["Blood Artist"]["id"], "Version 473: der fehlende Ausgang wird ausgespielt", str(kombo473(g)))
+    ck(M.ot_ko_bonus(g, 1, kc_["Blood Artist"]) == 40, "Version 473: beim Suchen zählt die fehlende Gruppenkarte", str(M.ot_ko_bonus(g, 1, kc_["Blood Artist"])))
+    x_ = mk_(g, 1, "Rooftop Storm", "Enchantment", "{5}{U}", "", "lib", "")
+    M.ot_move(g, 1, kc_["Phyrexian Altar"], "bf", "gy")
+    ck(M.ot_ko_bonus(g, 1, x_) < 40 and M.ot_ko_bonus(g, 1, g["cards"][s["z"]["lib"][0]]) == 0, "Version 473: unvollständige Kombos zählen beim Suchen weniger", str(M.ot_ko_bonus(g, 1, x_)))
+    # Eine Antwort nimmt den Ausgang weg
+    g, s, h, kc_ = tisch473(["Gravecrawler", A473("Phyrexian Altar"), "Blood Artist", zom_])
+    M.ot_move(g, 1, kc_["Blood Artist"], "bf", "gy")
+    lauf473(g, "grab-altar", kc_["Gravecrawler"])
+    ck(h["life"] == 30 and "nicht mehr auf dem Spielfeld" in g["log"][-1][2], "Version 473: ohne Blood Artist findet die Schleife nicht statt", str(g["log"][-1][2]))
+    # Lebenskreis: ein einziger Schaden genügt
+    eb_ = ("Exquisite Blood", "Enchantment", "{4}{B}", "Whenever an opponent loses life, you gain that much life.", "")
+    sb_ = ("Sanguine Bond", "Enchantment", "{3}{B}{B}", "Whenever you gain life, target opponent loses that much life.", "")
+    g, s, h, kc_ = tisch473([eb_, sb_, ("Welpe", "Creature — Wolf", "{G}", "", "1/1")])
+    ck(M.ot_fa_drain(g, 1), "Version 473: Lebenskreis auf dem Spielfeld erkannt")
+    mk_(g, 0, "Riese", "Creature — Giant", "{4}{R}", "", "bf", "5/5")["etb"] = -5
+    ck([a_["id"] for a_ in M.ot_bot_safe_attackers(g, 1, 0)] == [kc_["Welpe"]["id"]], "Version 473: mit dem Lebenskreis greift auch die kleine Kreatur an", str(M.ot_bot_safe_attackers(g, 1, 0)))
+    M.ot_move(g, 1, kc_["Sanguine Bond"], "bf", "gy")
+    ck(not M.ot_bot_safe_attackers(g, 1, 0), "Version 473: ohne Lebenskreis bleibt sie zu Hause", str(M.ot_bot_safe_attackers(g, 1, 0)))
+    g, s, h, kc_ = tisch473([eb_, sb_])
+    M.ot_lose(h, 1)
+    M.ot_ev_flush(g)
+    ck(h["life"] <= 0, "Version 473: der Lebenskreis läuft von selbst bis zum Ende", str((h["life"], s["life"])))
+    # Aktivierte Fähigkeiten ohne neuen Nutzen
+    g, s, h, kc_ = tisch473([("Vito, Thorn of the Dusk Rose", "Legendary Creature — Vampire Cleric", "{2}{B}", "", "3/3")])
+    s["bot_atk"] = None
+    vt_ = "Creatures you control gain lifelink until end of turn."
+    w1_ = M.ot_akt_wert(g, 1, kc_["Vito, Thorn of the Dusk Rose"], vt_)
+    kc_["Vito, Thorn of the Dusk Rose"]["eot"] = {"p": 0, "t": 0, "kw": ["Lifelink"]}
+    ck(w1_ > 0 and M.ot_akt_wert(g, 1, kc_["Vito, Thorn of the Dusk Rose"], vt_) <= 0, "Version 473: Lifelink wird nicht zweimal im selben Zug verteilt", str((w1_, M.ot_akt_wert(g, 1, kc_["Vito, Thorn of the Dusk Rose"], vt_))))
+    g, s, h, kc_ = tisch473([bt_, Z473("Freed from the Real", "{2}{U}", "Enchantment — Aura")])
+    kc_["Freed from the Real"]["att"] = kc_["Bloom Tender"]["id"]
+    ck(M.ot_akt_wert(g, 1, kc_["Freed from the Real"], "Tap enchanted creature.") < 0, "Version 473: die eigene Kreatur wird nicht grundlos getappt")
+
+
 # ---- Version 472: Auswahl, Tausch und Verwandlung
 with M.OT_LOCK:
     def tisch472(name_, typ_="Sorcery", kost_="{1}"):
