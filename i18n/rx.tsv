@@ -1,3 +1,15 @@
+^(.+?): \+1, (.+?) soll eine Karte ziehen, aber die Bibliothek ist leer\.$	$1: +1, $2 should draw a card, but the library is empty.
+^(.+?): (.+?) millt (.+?) Karten, noch (.+?) in der Bibliothek\.$	$1: $2 mills $3 cards, $4 left in the library.
+^(.+?): (.+?) millt (.+?) Karten, die Bibliothek hat noch eine Karte\.$	$1: $2 mills $3 cards, one card is left in the library.
+^(.+?): Das Leben von (.+?) wird (.+?); (.+?) fügt in diesem Kampf keinen Kampfschaden zu\.$	$1: $2's life total becomes $3; $4 assigns no combat damage this combat.
+^(.+?): (.+?) erzeugt fünf Kopien von (.+?) mit Eile; sie werden am Zugende geopfert\.$	$1: $2 creates five copies of $3 with haste; they are sacrificed at end of turn.
+^(.+?): (.+?) Auslöser mit je (.+?) Schaden, Leben der Gegner: (.+?)\.$	$1: $2 triggers with $3 damage each, opponents' life: $4.
+^(.+?): (.+?) überschüssiger Schaden trifft (.+?), Leben (.+?)\.$	$1: $2 excess damage hits $3, life $4.
+^(.+?): 13 Schaden an jeder Kreatur\.$	$1: 13 damage to each creature.
+^(.+?): (.+?) tappt (.+?) für den Bonus \(Kicker, Regel 702\.33\)\.$	$1: $2 taps $3 for the kicker (rule 702.33).
+^(.+?): (.+?) verliert (.+?) Leben, (.+?) gewinnt (.+?) Leben, Leben (.+?)\.$	$1: $2 loses $3 life, $4 gains $5 life, life $6.
+^(.+?): (.+?) Kreaturen der Gegner sterben \((.+?)\); jede enttappt den Schützen wieder\. (.+?) gewinnt (.+?) Leben\.$	$1: $2 opposing creatures die ($3); each one untaps the sharpshooter again. $4 gains $5 life.
+^(.+?): (.+?) erhält (.+?) Giftmarken, jetzt (.+?)\.$	$1: $2 gets $3 poison counters, now $4.
 ^Repercussion: (.+?) nimmt (.+?) Schaden, 13 für jede eigene Kreatur, Leben (.+?)\.$	Repercussion: $1 takes $2 damage, 13 for each creature they control, life $3.
 ^(.+?): (.+?) erschöpft diese Karte \(Exert, Regel 701\.43\)\. Sie enttappt im nächsten eigenen Zug nicht\.$	$1: $2 exerts this card (rule 701.43). It won't untap during their next untap step.
 ^So läuft sie: Blasphemous Act fügt jeder Kreatur 13 Schaden zu, Repercussion ebenso viel dem Spieler, der sie kontrolliert\.$	How it works: Blasphemous Act deals 13 damage to each creature, and Repercussion deals the same to the player who controls it.

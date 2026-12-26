@@ -640,6 +640,185 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 476: Mühlen, Siegkarten, direkte Siegkombos
+with M.OT_LOCK:
+    ck476 = lambda n_, w_, mehr_="": ck(bool(w_), f"{n_}" if w_ else f"{n_}: {mehr_}")
+    def tisch476(leben_=30, laender_=6):
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_; q_["poison"] = 0
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        for k_ in (0, 1):
+            for i_ in range(20):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        return g, s, h
+
+    def kr476(g, k, n, pt="3/3", text="", t="Creature — Bear", m="{3}{G}", zone="bf"):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def angriff476(g, *cs):
+        for c in cs:
+            c["tap"], c["atkd"] = True, g["tn"]
+        M.ot_ev(g, "atk", o=1, to=0, pw=False, ids=[c["id"] for c in cs], p_=None)
+        M.ot_ev_flush(g)
+    lg476 = lambda g: " | ".join(e[2] for e in g["log"][-8:])
+
+    def drei476():
+        """Dritter Platz für Mehrspielerregeln: Kopie des Menschen."""
+        g, s, h = tisch476()
+        d = {k: (dict(v) if isinstance(v, dict) else list(v) if isinstance(v, list) else v) for k, v in h.items()}
+        d.update(name="Dritter", bot=True, z={k: [] for k in h["z"]}, life=30)
+        g["seats"].append(d)
+        for i_ in range(10):
+            mk_(g, 2, f"Dlib{i_}", "Creature — Bear", "{G}", "", "lib", "1/1")
+        return g, s, h, d
+
+    def ko476(g, name, c, **merk):
+        e = next(x for x in M.OT_COMBOS if x["k"] == name)
+        da = M.ot_ko_lage(g, 1)
+        ok = not e.get("bed") or bool(e["bed"](g, 1, da))
+        if ok:
+            M.OT_KO_ERG[e["erg"]](g, 1, c, e, da)
+        return ok
+
+    g, s, h, d = drei476()
+    h["life"] = -5
+    M.ot_ev_tote(g)
+    ck476("476 Ausscheiden in der Kette", h["conceded"] and g["status"] == "play" and not d["conceded"], lg476(g))
+    g, s, h = tisch476()
+    h["life"] = -5
+    M.ot_ev_tote(g)
+    ck476("476 beim letzten Gegner entscheidet weiter die Endprüfung", not h["conceded"], lg476(g))
+
+    g, s, h = tisch476()
+    b = kr476(g, 1, "Bruvac the Grandiloquent", "1/4", "", "Legendary Creature — Human Advisor")
+    M.ot_tf_muehle(g, b, 1, 0, 3)
+    ck476("476 Bruvac verdoppelt beim Gegner", len(h["z"]["gy"]) == 6, lg476(g))
+    M.ot_tf_muehle(g, b, 1, 1, 3)
+    ck476("476 Bruvac verdoppelt nicht bei sich selbst", len(s["z"]["gy"]) == 3, lg476(g))
+    h["z"]["gy"][:] = []
+    M.ot_tfe(g, 1, b, "target player mills four cards.")
+    ck476("476 Bruvac bei „target player mills“", len(h["z"]["gy"]) == 8, lg476(g))
+
+    g, s, h = tisch476()
+    m = mk_(g, 1, "Riverchurn Monument", "Artifact", "{1}{U}", "", "bf")
+    c = mk_(g, 1, "Maddening Cacophony", "Sorcery", "{1}{U}", "", "gy")
+    ck476("476 Riverchurn Monument leert die Bibliothek", ko476(g, "monument", c) and not h["z"]["lib"] and m["tap"], lg476(g))
+    ck476("476 das Monument geht nur einmal", not M.ot_ko_monument(g, M.ot_ko_lage(g, 1)))
+
+    g, s, h = tisch476()
+    fs476 = mk_(g, 1, "Fraying Sanity", "Enchantment — Aura Curse", "{2}{U}", "Enchant player\nAt the beginning of each end step, enchanted player mills X cards, where X is the number of cards put into their graveyard from anywhere this turn.", "bf")
+    fs476["att"] = "p0"
+    c = mk_(g, 1, "Traumatize", "Sorcery", "{3}{U}{U}", "", "gy")
+    ok = ko476(g, "fluch-traumatize", c)
+    M.ot_ev_flush(g)
+    ck476("476 Fraying Sanity: erst die halbe Bibliothek", ok and len(h["z"]["lib"]) == 10, lg476(g))
+    M.ot_ev_phase(g, "end")
+    ck476("476 Fraying Sanity: am Zugende der Rest", not h["z"]["lib"], lg476(g))
+
+    g, s, h = tisch476(leben_=10)
+    kr476(g, 1, "Duskmantle Guildmage", "2/2", "", "Creature — Human Wizard")
+    c = mk_(g, 1, "Maddening Cacophony", "Sorcery", "{1}{U}", "", "gy")
+    ck476("476 Guildmage und Cacophony", ko476(g, "gildencac", c) and h["life"] == 0, lg476(g))
+
+    g, s, h = tisch476(leben_=39)
+    v = kr476(g, 1, "Vito, Thorn of the Dusk Rose", "1/3", "", "Legendary Creature — Vampire Cleric")
+    c = mk_(g, 1, "Blood Tribute", "Sorcery", "{4}{B}{B}", "", "gy")
+    ck476("476 Blood Tribute mit Vito", ko476(g, "tribut", c) and h["life"] == -1 and s["life"] == 59 and v["tap"], (h["life"], s["life"], lg476(g)))
+    v["tap"] = True
+    ck476("476 Blood Tribute: ohne ungetappten Vampir kein Bonus", not ko476(g, "tribut", c))
+
+    g, s, h = tisch476(leben_=22)
+    kr476(g, 1, "Toralf, God of Fury // Toralf's Hammer", "5/4", "", "Legendary Creature — God // Legendary Artifact — Equipment")
+    for _ in range(2):
+        kr476(g, 0, "Bär", "2/2")
+    c = mk_(g, 1, "Blasphemous Act", "Sorcery", "{8}{R}", "", "gy")
+    ck476("476 Toralf und Blasphemous Act", ko476(g, "toralf", c) and h["life"] == 0, (h["life"], lg476(g)))
+
+    g, s, h = tisch476(leben_=100)
+    o = kr476(g, 1, "Orthion, Hero of Lavabrink", "3/3", "", "Legendary Creature — Human Wizard")
+    kr476(g, 1, "Terror of the Peaks", "5/4", "Flying", "Creature — Dragon")
+    ck476("476 Orthion und Terror of the Peaks", ko476(g, "orthion", o) and h["life"] <= 0 and sum(1 for x in s["z"]["bf"] if g["cards"][x]["tok"]) == 5 and o["tap"], (h["life"], lg476(g)))
+
+    g, s, h = tisch476()
+    y = kr476(g, 1, "Goblin Sharpshooter", "1/1", "", "Creature — Goblin")
+    mk_(g, 1, "Basilisk Collar", "Artifact — Equipment", "{1}", "", "bf")
+    kr476(g, 0, "Bär", "2/2"); kr476(g, 0, "Riese", "9/9"); fest = kr476(g, 0, "Fels", "0/9", "Indestructible")
+    ck476("476 Goblin Sharpshooter räumt ab", ko476(g, "schuetze", y) and h["z"]["bf"] == [fest["id"]] and s["life"] == 32, lg476(g))
+
+    g, s, h = tisch476()
+    jc = mk_(g, 1, "Jace, Wielder of Mysteries", "Legendary Planeswalker — Jace", "{1}{U}{U}{U}", "", "bf")
+    jc["cnt"] = 4
+    c = mk_(g, 1, "Demonic Consultation", "Instant", "{B}", "", "gy")
+    ck476("476 Jace und Demonic Consultation", ko476(g, "jace-consult", c) and h.get("altlose") and not s["z"]["lib"], lg476(g))
+
+    g, s, h = tisch476()
+    VR = "0: You draw a card and lose 1 life. Proliferate.\n−9: If target player has fewer than nine poison counters, they get a number of poison counters equal to the difference."
+    VX = "Trample, haste\nIf you would put one or more counters on a permanent or player, put twice that many of each of those kinds of counters on that permanent or player instead."
+    w = mk_(g, 1, "Vraska, Betrayal's Sting", "Legendary Planeswalker — Vraska", "{4}{B}{B/P}", VR, "bf")
+    w["cnt"] = 12
+    ck476("476 Vraska allein nutzt −9 nicht", (M.ot_bot_pw(g, 1) or ("", {}))[1].get("k") != 1)
+    s["bot_pw"] = []
+    kr476(g, 1, "Vorinclex, Monstrous Raider", "6/6", VX, "Legendary Creature — Phyrexian Praetor")
+    z = M.ot_bot_pw(g, 1)
+    ck476("476 Vraska mit Vorinclex wählt −9", z and z[1].get("k") == 1, z)
+    M.ot_tfe(g, 1, w, "Ausl vraskagift.")
+    ck476("476 Vraska: 18 Giftmarken", h["poison"] == 18, h["poison"])
+    TA = "At the beginning of combat on your turn, put a +1/+1 counter on target creature you control.\n{G}: Level 2\nPermanents you control with counters on them have ward {1}.\n{3}{G}: Level 3\nIf you would put one or more counters on a permanent or player, put twice that many of each of those kinds of counters on that permanent or player instead."
+    g, s, h = tisch476()
+    t = mk_(g, 1, "Innkeeper's Talent", "Enchantment — Class", "{1}{G}", TA, "bf")
+    a1 = M.ot_marken_mal(g, 1)
+    t["lvl"] = 3
+    ck476("476 Innkeeper's Talent verdoppelt erst ab Stufe 3", (a1, M.ot_marken_mal(g, 1)) == (1, 2), (a1, M.ot_marken_mal(g, 1)))
+
+    MC = "First strike, deathtouch\nThis creature can only attack alone.\nWhenever this creature attacks a player and isn't blocked, that player's life total becomes 1. This creature assigns no combat damage this combat."
+    g, s, h = tisch476()
+    mc = kr476(g, 1, "Master of Cruelties", "1/4", MC, "Creature — Demon")
+    b = kr476(g, 1, "Bär", "2/2")
+    al = lambda *cs: [x["id"] for x in M.ot_allein(g, 1, 0, [{"id": c["id"], "p": M.ot_bot_pt(g, c)[0]} for c in cs])]
+    ck476("476 Master of Cruelties greift allein an", al(mc, b) == [mc["id"]])
+    kr476(g, 0, "Blocker", "1/1")
+    ck476("476 mit Blockern bleibt der Meister zu Hause", al(mc, b) == [b["id"]])
+    M.ot_ev(g, "block", o=1, to=0, ids=[mc["id"]], pairs={}, bl=[], pw=False)
+    M.ot_ev_flush(g)
+    ck476("476 Master of Cruelties: Leben wird 1", h["life"] == 1 and mc.get("keinks") == g["tn"], lg476(g))
+    kd = kr476(g, 1, "Trusty Companion", "3/2", "Vigilance\nThis creature can't attack alone.", "Creature — Hyena")
+    ck476("476 „can't attack alone“", al(kd) == [] and al(kd, b) == [kd["id"], b["id"]])
+
+    g, s, h = tisch476()
+    mk_(g, 1, "Revel in Riches", "Enchantment", "{4}{B}", "", "bf")
+    ts = [mk_(g, 1, "Treasure", "Token Artifact — Treasure", "", "{T}, Sacrifice this token: Add one mana of any color.", "bf") for _ in range(5)]
+    for x in ts:
+        x["tok"] = True
+    a1 = M.ot_bot_mana(g, ts[0])
+    x = mk_(g, 1, "Treasure", "Token Artifact — Treasure", "", "", "bf"); x["tok"] = True
+    ck476("476 Revel in Riches spart Schätze ab sechs", a1 and not M.ot_bot_mana(g, ts[0]), a1)
+
+    g, s, h = tisch476()
+    p = mk_(g, 1, "Barren Glory", "Enchantment", "{4}{W}{W}", "", "bf")
+    co = "you control no permanents other than this enchantment and have no cards in hand"
+    a1 = M.ot_ev_cond(g, 1, p, co, {})
+    s["z"]["bf"][:] = [p["id"]]
+    ck476("476 Barren Glory", a1 is False and M.ot_ev_cond(g, 1, p, co, {}) is True, a1)
+    ck476("476 Battle of Wits", M.ot_ev_cond(g, 1, p, "you have 200 or more cards in your library", {}) is False)
+    g, s, h = tisch476()
+    hf = mk_(g, 1, "Halo Fountain", "Artifact", "{2}{W}", "", "bf")
+    for i_ in range(15):
+        kr476(g, 1, "Bürger", "1/1")["tap"] = i_ > 0
+    k1 = M.ot_akt_kosten(g, 1, hf, "{T}, Untap fifteen tapped creatures you control")
+    for y in M.ot_tfk(g, 1, "bf", "Creature"):
+        y["tap"] = True
+    ck476("476 Halo Fountain braucht fünfzehn getappte Kreaturen", k1 is None and M.ot_akt_kosten(g, 1, hf, "{T}, Untap fifteen tapped creatures you control"))
+
+
 # ---- Version 475: Schaden außerhalb des Kampfes löst aus
 with M.OT_LOCK:
     ck475 = lambda n_, w_, mehr_="": ck(bool(w_), f"{n_}" if w_ else f"{n_}: {mehr_}")
