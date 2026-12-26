@@ -1,3 +1,20 @@
+^(.+?): (.+?) erhält (.+?) zusätzliches Versorgungssegment \(Regel 500\.8\)\.$	$1: $2 gets $3 additional upkeep step (rule 500.8).
+^(.+?): (.+?) erhält (.+?) zusätzliche Versorgungssegmente \(Regel 500\.8\)\.$	$1: $2 gets $3 additional upkeep steps (rule 500.8).
+^(.+?): (.+?) sagt den Kartentyp (.+?) an und deckt (.+?) auf\.$	$1: $2 names the card type $3 and reveals $4.
+^(.+?): (.+?) sagt den Kartentyp (.+?) an, jeder Spieler opfert eine solche Karte\.$	$1: $2 names the card type $3, each player sacrifices such a card.
+^(.+?): (.+?) kommt auf die Hand\.$	$1: $2 is put into the hand.
+^(.+?): kommt unter die Kontrolle von (.+?), jetzt (.+?) Marke\.$	$1: comes under the control of $2, now $3 counter.
+^(.+?): kommt unter die Kontrolle von (.+?), jetzt (.+?) Marken\.$	$1: comes under the control of $2, now $3 counters.
+^(.+?): (.+?) erzeugt (.+?) × Walker 2/2\.$	$1: $2 creates $3 × Walker 2/2.
+^(.+?): (.+?) geht auf die Hand zurück\.$	$1: $2 returns to the hand.
+^(.+?): (.+?) kopiert als Monarch (.+?) Kreaturenspielsteine\.$	$1: $2, the monarch, copies $3 creature tokens.
+^(.+?): (.+?) kopiert als Monarch (.+?) Kreaturenspielstein\.$	$1: $2, the monarch, copies $3 creature token.
+^(.+?): (.+?) gegnerische Kreaturen erhalten eine \+1/\+1-Marke\.$	$1: $2 opposing creatures get a +1/+1 counter.
+^(.+?): (.+?) gegnerische Kreatur erhält eine \+1/\+1-Marke\.$	$1: $2 opposing creature gets a +1/+1 counter.
+^(.+?): (.+?) hat jetzt (.+?) Leben \(Zahl der bleibenden Karten\)\.$	$1: $2 now has $3 life (number of permanents).
+^(.+?): (.+?) erzeugt Mutant 2/2 mit Eile bis Zugende\.$	$1: $2 creates Mutant 2/2 with haste until end of turn.
+^\{3\} zahlen$	Pay {3}
+^1 Schaden nehmen$	Take 1 damage
 ^(.+?) zahlt (.+?) Leben für (.+?) Manasymbol von (.+?) \(Regel 107\.4f\), Leben (.+?)\.$	$1 pays $2 life for $3 mana symbol of $4 (rule 107.4f), life $5.
 ^(.+?) zahlt (.+?) Leben für (.+?) Manasymbole von (.+?) \(Regel 107\.4f\), Leben (.+?)\.$	$1 pays $2 life for $3 mana symbols of $4 (rule 107.4f), life $5.
 ^(.+?): Schaden an (.+?) ist bis zum nächsten Zug von (.+?) verdoppelt \(Regel 701\.10e\)\.$	$1: Damage to $2 is doubled until the next turn of $3 (rule 701.10e).

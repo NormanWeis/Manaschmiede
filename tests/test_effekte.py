@@ -640,6 +640,83 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 448: Obeka, Jolrael, Alrund, Jinxed Choker und andere
+with M.OT_LOCK:
+    def dau448(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    def fx448(karte_, satz_, typ_="Creature — Human", vor=None, wert="2/2", **ctx_):
+        code, g, s, h, cs = dau448((karte_, typ_, "", wert))
+        for i_ in range(12):
+            for k_ in (0, 1):
+                mk_(g, k_, f"Karte {i_}", "Instant" if i_ % 3 else "Artifact", "{2}", "", "lib")
+        r_ = vor(g, s, h, cs[0]) if vor else None
+        M.ot_tfe(g, 1, cs[0], satz_, **(r_ if isinstance(r_, dict) else {}), **ctx_)
+        M.ot_ev_flush(g)
+        return g, s, h, cs[0]
+    def feld448(g, s, h, c):
+        for k_ in (0, 1):
+            for i_ in range(3):
+                mk_(g, k_, f"Tier {k_} {i_}", "Creature — Bear", "{%d}" % (i_ + 1), "", "bf", f"{i_ + 1}/{i_ + 1}")["etb"] = -5
+            mk_(g, k_, "Hand", "Instant", "{1}", "", "hand")
+        for i_ in range(6):
+            mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "bf")["etb"] = -5
+    def zaehl448(g, s, h, c):
+        mk_(g, 1, "Quelle", "Enchantment", "{2}", "At the beginning of your upkeep, you gain 1 life.", "bf")
+    g, s, h, c = fx448("Obeka, Splitter of Seconds", "Ausl versorgungen", vor=zaehl448, n=3)
+    ck(s["life"] == g["life0"] + 3, "Obeka: drei zusätzliche Versorgungssegmente", s["life"])
+    g, s, h, c = fx448("Alrund, God of the Cosmos", "Ausl alrund", typ_="Legendary Creature — God")
+    ck(len(s["z"]["hand"]) >= 1 and len(s["z"]["hand"]) + len(s["z"]["lib"]) == 12 or any("sagt den Kartentyp" in l_[2] for l_ in g["log"]), "Alrund deckt zwei Karten auf", len(s["z"]["hand"]))
+    g, s, h, c = fx448("Jinxed Choker", "Ausl choker", typ_="Artifact")
+    ck(c["id"] in h["z"]["bf"] and c["cnt"] == 1, "Jinxed Choker wandert mit einer Marke zum Gegner", c.get("cnt"))
+    g, s, h, c = fx448("Hansk, Slayer Zealot", "Ausl walker")
+    ck(sum(y["n"].startswith("Walker") for y in M.ot_tfk(g, 0)) == 3, "Hansk: Gegner bekommt drei Walker")
+    g, s, h, c = fx448("Vampire Lacerator", "Ausl lacerator")
+    ck(s["life"] == g["life0"] - 1, "Lacerator: 1 Leben verlieren", s["life"])
+    def arm448(g, s, h, c):
+        h["life"] = 9
+    g, s, h, c = fx448("Vampire Lacerator", "Ausl lacerator", vor=arm448)
+    ck(s["life"] == g["life0"], "Lacerator: kein Verlust, wenn ein Gegner 10 oder weniger Leben hat", s["life"])
+    g, s, h, c = fx448("Charnel Troll", "Ausl troll")
+    ck(c["id"] in s["z"]["gy"], "Charnel Troll ohne Futter wird geopfert")
+    g, s, h, c = fx448("Charnel Troll", "Ausl troll", vor=lambda g, s, h, c: mk_(g, 1, "Futter", "Creature — Elf", "{1}", "", "gy", "1/1") and None)
+    ck(c["cnt"] == 1 and len(s["z"]["ex"]) == 1, "Charnel Troll frisst und wächst", c.get("cnt"))
+    def ratten448(g, s, h, c):
+        for k_ in (0, 1, 1):
+            mk_(g, k_, "Myr Servitor", "Artifact Creature — Myr", "{1}", "", "gy", "1/1")
+    g, s, h, c = fx448("Myr Servitor", "Ausl servitor", typ_="Artifact Creature — Myr", vor=ratten448)
+    ck((len(M.ot_tfk(g, 1, "bf", "Myr")), len(M.ot_tfk(g, 0, "bf", "Myr"))) == (3, 1), "Myr Servitor holt alle zurück")
+    g, s, h, c = fx448("Tribune of Rot", "Ausl faeulnis", vor=lambda g, s, h, c: [mk_(g, 1, f"Wesen {i_}", "Creature — Elf", "{1}", "", "lib", "1/1") for i_ in range(2)] and None)
+    ck(sum(bool(y["tok"]) for y in M.ot_tfk(g, 1)) == 2 and len(s["z"]["gy"]) == 2, "Tribune of Rot: je Kreatur ein Saproling")
+    def thron448(g, s, h, c):
+        g["monarch"] = 1
+    g, s, h, c = fx448("Chief Magistrate of Mercadia", "Ausl magistrat", vor=thron448)
+    ck(sum("Goblin" in y["n"] for y in M.ot_tfk(g, 1)) == 2, "Chief Magistrate kopiert als Monarch")
+    g, s, h, c = fx448("Culling Scales", "Ausl waage", typ_="Artifact", vor=feld448)
+    ck(g["cards"][s["bot_todo"]["target"]]["n"] == "Tier 0 0", "Culling Scales trifft den kleinsten Manawert beim Gegner")
+    g, s, h, c = fx448("Aku Djinn", "Ausl akudjinn", vor=feld448)
+    ck([y.get("cnt") for y in M.ot_tfk(g, 0)] == [1, 1, 1], "Aku Djinn stärkt die Gegner")
+    g, s, h, c = fx448("Touch of the Eternal", "Ausl ewig", typ_="Enchantment", vor=feld448)
+    ck(s["life"] == 10, "Touch of the Eternal setzt das Leben", s["life"])
+    g, s, h, c = fx448("Lim-Dûl's Hex", "Ausl hex", typ_="Enchantment")
+    ck(s["life"] == g["life0"] - 1 and any(p_["to"] == 0 for p_ in g["prompts"]), "Lim-Dûl's Hex: Schaden für den Computer, Wahl für den Menschen", (s["life"], len(g["prompts"])))
+    g, s, h, c = fx448("Old Hob, Alleycat Blues", "Ausl hob")
+    ck(any(y["n"] == "Mutant 2/2" and M.ot_bot_has(g, y, "Haste") for y in M.ot_tfk(g, 1)), "Old Hob: Mutant mit Eile")
+    g, s, h, c = fx448("World Queller", "Ausl weltfrage", vor=lambda g, s, h, c: mk_(g, 0, "Drache", "Creature — Dragon", "{6}", "", "bf", "6/6") and mk_(g, 1, "Token", "Token Creature — Rat", "", "", "bf", "1/1").update(tok=True))
+    ck(any("sagt den Kartentyp Creature an" in l_[2] for l_ in g["log"]), "World Queller sagt Kreatur an", [l_[2] for l_ in g["log"][-3:]])
+
+
 # ---- Version 447: Phyrexianisches Mana, verliehener Schutz
 with M.OT_LOCK:
     def dau447(*karten, wer=1):
