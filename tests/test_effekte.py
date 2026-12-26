@@ -640,6 +640,496 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 510: Feuerbändigen, Flüche und weniger Handarbeit
+with M.OT_LOCK:
+    def tisch510(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus510(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk510(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus510(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig510(g, j)
+
+    def fertig510(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr510(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt510 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg510 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg510 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t510(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch510(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr510(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n510 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort510 = lambda s, h, x: weg510(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld510(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t510(name_, xv_=xv_)
+        A = [kr510(g, 0, *q_) for q_ in gegner_]
+        B = [kr510(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass510 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross510 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge510(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk510(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD510 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt510 = lambda g, x: M.ot_bot_pt(g, x)
+    boden510 = lambda g, k, n_, wie_: [kr510(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im510 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff510(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch510k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo510k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf510k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A510k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E510k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    LW510 = {
+        "Kellan, Inquisitive Prodigy": ('Legendary Creature — Human Faerie Detective', '{2}{G}{U}', 'Flying, vigilance\nWhenever Kellan attacks, destroy up to one target artifact. If you controlled that permanent, draw a card.', '3/3'),
+        "Mishra, Claimed by Gix": ('Legendary Creature — Phyrexian Human Artificer', '{2}{B}{R}', 'Whenever you attack, each opponent loses X life and you gain X life, where X is the number of attacking creatures. If Mishra, Claimed by Gix and a creature named Phyrexian Dragon Engine are attacking, and you both own and control them, exile them, then meld them into Mishra, Lost to Phyrexia. It enters tapped and attacking.', '3/3'),
+        "Elanor Gardner": ('Legendary Creature — Halfling Scout', '{3}{G}', 'When Elanor enters, create a Food token.\nAt the beginning of your end step, if you sacrificed a Food this turn, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.', '3/3'),
+        "Faramir, Prince of Ithilien": ('Legendary Creature — Human Noble', '{2}{W}{U}', "At the beginning of your end step, choose an opponent. At the beginning of that player's next end step, you draw a card if they didn't attack you that turn. Otherwise, create three 1/1 white Human Soldier creature tokens.", '3/3'),
+        "Kaito Shizuki": ('Legendary Planeswalker — Kaito', '{1}{U}{B}', 'At the beginning of your end step, if Kaito entered this turn, he phases out.\n+1: Draw a card. Then discard a card unless you attacked this turn.\n−2: Create a 1/1 blue Ninja creature token with "This token can\'t be blocked."\n−7: You get an emblem with "Whenever a creature you control deals combat damage to a player, search your library for a blue or black creature card, put it onto the battlefield, then shuffle."', ''),
+        "Wedding Announcement": ('Enchantment', '{2}{W}', 'At the beginning of your end step, put an invitation counter on this enchantment. If you attacked with two or more creatures this turn, draw a card. Otherwise, create a 1/1 white Human creature token. Then if this enchantment has three or more invitation counters on it, transform it.', ''),
+        "Shadow of the Second Sun": ('Enchantment — Aura', '{4}{U}{U}', "Enchant player\nAt the beginning of each of enchanted player's postcombat main phases, there is an additional beginning phase after this phase. (The end step happens after the added untap, upkeep, and draw steps.)", ''),
+        "Aegis Angel": ('Creature — Angel', '{4}{W}{W}', 'Flying (This creature can\'t be blocked except by creatures with flying or reach.)\nWhen this creature enters, another target permanent gains indestructible for as long as you control this creature. (Effects that say "destroy" don\'t destroy it. A creature with indestructible can\'t be destroyed by damage.)', '3/3'),
+        "Kyodai, Soul of Kamigawa": ('Legendary Creature — Dragon Spirit', '{3}{W}', 'Flash\nFlying\nWhen Kyodai enters, another target permanent gains indestructible for as long as you control Kyodai.\n{W}{U}{B}{R}{G}: Kyodai gets +5/+5 until end of turn.', '3/3'),
+        "Detention Sphere": ('Enchantment', '{1}{W}{U}', "When this enchantment enters, you may exile target nonland permanent not named Detention Sphere and all other permanents with the same name as that permanent.\nWhen this enchantment leaves the battlefield, return the exiled cards to the battlefield under their owner's control.", ''),
+        "Stonehorn Dignitary": ('Creature — Rhino Soldier', '{3}{W}', 'When this creature enters, target opponent skips their next combat phase.', '3/3'),
+        "Deep-Cavern Bat": ('Creature — Bat', '{1}{B}', "Flying, lifelink\nWhen this creature enters, look at target opponent's hand. You may exile a nonland card from it until this creature leaves the battlefield.", '3/3'),
+        "Thought-Knot Seer": ('Creature — Eldrazi', '{3}{C}', '({C} represents colorless mana.)\nWhen this creature enters, target opponent reveals their hand. You choose a nonland card from it and exile that card.\nWhen this creature leaves the battlefield, target opponent draws a card.', '3/3'),
+        "Oildeep Gearhulk": ('Artifact Creature — Construct', '{U}{U}{B}{B}', "Lifelink, ward {1}\nWhen this creature enters, look at target player's hand. You may choose a card from it. If you do, that player discards that card, then draws a card.", '3/3'),
+        "Mister Negative": ('Legendary Creature — Human Villain', '{5}{W}{B}', 'Vigilance, lifelink\nDarkforce Inversion — When Mister Negative enters, you may exchange life totals with target opponent. If you lost life this way, draw that many cards.', '3/3'),
+        "Gwen Stacy": ('Legendary Creature — Human Performer Hero', '{1}{R}', 'When Gwen Stacy enters, exile the top card of your library. You may play that card for as long as you control this creature.\n{2}{U}{R}{W}: Transform Gwen Stacy. Activate only as a sorcery.', '3/3'),
+        "Spider-Bot": ('Artifact Creature — Spider Robot Scout', '{2}', 'Reach\nWhen this creature enters, you may search your library for a basic land card, reveal it, then shuffle and put that card on top.', '3/3'),
+        "Dune Mover": ('Artifact Creature — Phyrexian Golem', '{2}', 'Toxic 1 (Players dealt combat damage by this creature also get a poison counter.)\nWhen this creature enters, you may search your library for a basic land card, reveal it, then shuffle and put that card on top.', '3/3'),
+        "Treefolk Harbinger": ('Creature — Treefolk Druid', '{G}', 'When this creature enters, you may search your library for a Treefolk or Forest card, reveal it, then shuffle and put that card on top.', '3/3'),
+        "Merrow Harbinger": ('Creature — Merfolk Wizard', '{3}{U}', "Islandwalk (This creature can't be blocked as long as defending player controls an Island.)\nWhen this creature enters, you may search your library for a Merfolk card, reveal it, then shuffle and put that card on top.", '3/3'),
+        "Boggart Harbinger": ('Creature — Goblin Shaman', '{2}{B}', 'When this creature enters, you may search your library for a Goblin card, reveal it, then shuffle and put that card on top.', '3/3'),
+        "Forerunner of the Heralds": ('Creature — Merfolk Scout', '{3}{G}', 'When this creature enters, you may search your library for a Merfolk card, reveal it, then shuffle and put that card on top.\nWhenever another Merfolk you control enters, put a +1/+1 counter on this creature.', '3/3'),
+        "Smokestack": ('Artifact', '{4}', "At the beginning of your upkeep, you may put a soot counter on this artifact.\nAt the beginning of each player's upkeep, that player sacrifices a permanent of their choice for each soot counter on this artifact.", ''),
+        "Tangle Wire": ('Artifact', '{3}', "Fading 4 (This artifact enters with four fade counters on it. At the beginning of your upkeep, remove a fade counter from it. If you can't, sacrifice it.)\nAt the beginning of each player's upkeep, that player taps an untapped artifact, creature, or land they control for each fade counter on this artifact.", ''),
+        "Angel's Trumpet": ('Artifact', '{3}', "All creatures have vigilance.\nAt the beginning of each player's end step, tap all untapped creatures that player controls that didn't attack this turn. This artifact deals damage to the player equal to the number of creatures tapped this way.", ''),
+        "Desecration Demon": ('Creature — Demon', '{2}{B}{B}', 'Flying\nAt the beginning of each combat, any opponent may sacrifice a creature of their choice. If a player does, tap this creature and put a +1/+1 counter on it.', '3/3'),
+        "Guild Summit": ('Enchantment', '{2}{U}', 'When this enchantment enters, you may tap any number of untapped Gates you control. Draw a card for each Gate tapped this way.\nWhenever a Gate you control enters, draw a card.', ''),
+        "Confounding Conundrum": ('Enchantment', '{1}{U}', "When this enchantment enters, draw a card.\nWhenever a land an opponent controls enters, if that player had another land enter the battlefield under their control this turn, they return a land they control to its owner's hand.", ''),
+        "Belbe, Corrupted Observer": ('Legendary Creature — Phyrexian Zombie Elf', '{B}{G}', 'At the beginning of each postcombat main phase, the active player adds {C}{C} for each of your opponents who lost life this turn. (Damage causes loss of life.)', '3/3'),
+        "Barrin, Tolarian Archmage": ('Legendary Creature — Human Wizard', '{1}{U}{U}', "When Barrin enters, return up to one other target creature or planeswalker to its owner's hand.\nAt the beginning of your end step, if a permanent was put into your hand from the battlefield this turn, draw a card.", '3/3'),
+        "Phoenix Fleet Airship": ('Artifact — Vehicle', '{2}{B}{B}', "Flying\nAt the beginning of your end step, if you sacrificed a permanent this turn, create a token that's a copy of this Vehicle.\nAs long as you control eight or more permanents named Phoenix Fleet Airship, this Vehicle is an artifact creature.\nCrew 1", '3/3'),
+        "Baird, Argivian Recruiter": ('Legendary Creature — Human Soldier', '{R}{W}', 'At the beginning of your end step, if you control a creature with power greater than its base power, create a 1/1 white Soldier creature token.', '3/3'),
+        "Fae Offering": ('Enchantment', '{2}{G}', "At the beginning of each end step, if you've cast both a creature spell and a noncreature spell this turn, create a Clue token, a Food token, and a Treasure token.", ''),
+        "Visions of Phyrexia": ('Enchantment', '{2}{R}{R}', 'At the beginning of your upkeep, exile the top card of your library. You may play that card this turn.\nAt the beginning of your end step, if you didn\'t play a card from exile this turn, create a tapped Powerstone token. (It\'s an artifact with "{T}: Add {C}. This mana can\'t be spent to cast a nonartifact spell.")', ''),
+        "Plagon, Lord of the Beach": ('Legendary Creature — Starfish Wizard', '{2}{U}', 'When Plagon enters, draw a card for each creature you control with toughness greater than its power.\n{W/U}: Target creature you control assigns combat damage equal to its toughness rather than its power this turn.', '3/3'),
+        "The Sentry, Golden Guardian": ('Legendary Creature — Human Hero', '{3}{W}', 'Flying, vigilance, indestructible\nWhen The Sentry enters, target opponent creates The Void, a legendary 5/5 black Horror Villain creature token with flying, indestructible, and "The Void attacks each combat if able."', '3/3'),
+        "Caged Sun": ('Artifact', '{6}', "As this artifact enters, choose a color.\nCreatures you control of the chosen color get +1/+1.\nWhenever a land's ability causes you to add one or more mana of the chosen color, add an additional one mana of that color.", ''),
+        "Gauntlet of Power": ('Artifact', '{5}', 'As this artifact enters, choose a color.\nCreatures of the chosen color get +1/+1.\nWhenever a basic land is tapped for mana of the chosen color, its controller adds an additional one mana of that color.', ''),
+        "Regal Behemoth": ('Creature — Dinosaur', '{4}{G}{G}', "Trample\nWhen this creature enters, you become the monarch.\nWhenever you tap a land for mana while you're the monarch, add an additional one mana of any color.", '3/3'),
+        "Treeguard Duo": ('Creature — Frog Rabbit', '{3}{G}', 'When this creature enters, until end of turn, target creature you control gains vigilance and gets +X/+X, where X is the number of creatures you control.', '3/3'),
+        "Crosis's Catacombs": ('Land — Lair', '', "When this land enters, sacrifice it unless you return a non-Lair land you control to its owner's hand.\n{T}: Add {U}, {B}, or {R}.", ''),
+        "Merfolk Trickster": ('Creature — Merfolk Wizard', '{U}{U}', 'Flash\nWhen this creature enters, tap target creature an opponent controls. It loses all abilities until end of turn.', '3/3'),
+        "Flock Impostor": ('Creature — Shapeshifter', '{2}{W}', "Changeling (This card is every creature type.)\nFlash\nFlying\nWhen this creature enters, return up to one other target creature you control to its owner's hand.", '3/3'),
+        "Stickytongue Sentinel": ('Creature — Frog Warrior', '{2}{G}', "Reach\nWhen this creature enters, return up to one other target permanent you control to its owner's hand.", '3/3'),
+        "Resolute Archangel": ('Creature — Angel', '{5}{W}{W}', 'Flying\nWhen this creature enters, if your life total is less than your starting life total, it becomes equal to your starting life total.', '3/3'),
+        "Seasoned Pyromancer": ('Creature — Human Shaman', '{1}{R}{R}', 'When this creature enters, discard two cards, then draw two cards. For each nonland card discarded this way, create a 1/1 red Elemental creature token.\n{3}{R}{R}, Exile this card from your graveyard: Create two 1/1 red Elemental creature tokens.', '3/3'),
+        "Standstill": ('Enchantment', '{1}{U}', "When a player casts a spell, sacrifice this enchantment. If you do, each of that player's opponents draws three cards.", ''),
+        "Greasefang, Okiba Boss": ('Legendary Creature — Rat Pilot', '{1}{W}{B}', "At the beginning of combat on your turn, return target Vehicle card from your graveyard to the battlefield. It gains haste. Return it to its owner's hand at the beginning of your next end step.", '3/3'),
+        "Yosei, the Morning Star": ('Legendary Creature — Dragon Spirit', '{4}{W}{W}', 'Flying\nWhen Yosei dies, target player skips their next untap step. Tap up to five target permanents that player controls.', '3/3'),
+        "Sun Warriors": ('Creature — Human Warrior Ally', '{2}{R}{W}', 'Firebending X, where X is the number of creatures you control. (Whenever this creature attacks, add X {R}. This mana lasts until end of combat.)\n{5}: Create a 1/1 white Ally creature token.', '3/3'),
+        "Fire Nation Attacks": ('Instant', '{4}{R}', 'Create two 2/2 red Soldier creature tokens with firebending 1. (Whenever a creature with firebending 1 attacks, add {R}. This mana lasts until end of combat.)\nFlashback {8}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)', ''),
+        "Fire Nation Palace": ('Land', '', 'This land enters tapped unless you control a basic land.\n{T}: Add {R}.\n{1}{R}, {T}: Target creature you control gains firebending 4 until end of turn. (Whenever it attacks, add {R}{R}{R}{R}. This mana lasts until end of combat.)', ''),
+        "Sozin's Comet": ('Sorcery', '{3}{R}{R}', 'Each creature you control gains firebending 5 until end of turn. (Whenever it attacks, add {R}{R}{R}{R}{R}. This mana lasts until end of combat.)\nForetell {2}{R} (During your turn, you may pay {2} and exile this card from your hand face down. Cast it on a later turn for its foretell cost.)', ''),
+        "Iroh, Dragon of the West": ('Legendary Creature — Human Noble Ally', '{2}{R}{R}', 'Haste\nMentor (Whenever this creature attacks, put a +1/+1 counter on target attacking creature with lesser power.)\nAt the beginning of combat on your turn, each creature you control with a counter on it gains firebending 2 until end of turn. (Whenever it attacks, add {R}{R}. This mana lasts until end of combat.)', '3/3'),
+        "Fire Lord Zuko": ('Legendary Creature — Human Noble Ally', '{R}{W}{B}', "Firebending X, where X is Fire Lord Zuko's power. (Whenever this creature attacks, add X {R}. This mana lasts until end of combat.)\nWhenever you cast a spell from exile and whenever a permanent you control enters from exile, put a +1/+1 counter on each creature you control.", '3/3'),
+        "Zuko, Exiled Prince": ('Legendary Creature — Human Noble', '{3}{R}', 'Firebending 3 (Whenever this creature attacks, add {R}{R}{R}. This mana lasts until end of combat.)\n{3}: Exile the top card of your library. You may play that card this turn.', '3/3'),
+        "Fire Nation Occupation": ('Enchantment', '{2}{B}', "When this enchantment enters, create a 2/2 red Soldier creature token with firebending 1. (Whenever it attacks, add {R}. This mana lasts until end of combat.)\nWhenever you cast a spell during an opponent's turn, create a 2/2 red Soldier creature token with firebending 1.", ''),
+        "Fire Lord Azula": ('Legendary Creature — Human Noble', '{1}{U}{B}{R}', 'Firebending 2 (Whenever this creature attacks, add {R}{R}. This mana lasts until end of combat.)\nWhenever you cast a spell while Fire Lord Azula is attacking, copy that spell. You may choose new targets for the copy. (A copy of a permanent spell becomes a token.)', '3/3'),
+        "Smaug, Wicked Worm": ('Legendary Creature — Dragon', '{3}{B}{R}', 'Flying\nWhen Smaug enters, create X tapped Treasure tokens, where X is the number of artifacts your opponents control.\nWhenever you cast a spell, if mana from a Treasure was spent to cast it, you draw a card and lose 1 life.', '3/3'),
+        "Brood Monitor": ('Creature — Eldrazi Drone', '{4}{G}{G}', 'Devoid (This card has no color.)\nWhen this creature enters, create three 1/1 colorless Eldrazi Scion creature tokens. They have "Sacrifice this token: Add {C}."', '3/3'),
+        "Eyeless Watcher": ('Creature — Eldrazi Drone', '{3}{G}', 'Devoid (This card has no color.)\nWhen this creature enters, create two 1/1 colorless Eldrazi Scion creature tokens. They have "Sacrifice this token: Add {C}."', '3/3'),
+        "Black Waltz No. 3": ('Legendary Creature — Wizard', '{2}{B}{R}', 'Flying, deathtouch\nWhenever you cast a noncreature spell, Black Waltz No. 3 deals 2 damage to each opponent.', '3/3'),
+        "Liberator, Urza's Battlethopter": ('Legendary Artifact Creature — Thopter', '{3}', "Flash\nFlying\nYou may cast colorless spells and artifact spells as though they had flash.\nWhenever you cast a spell, if the amount of mana spent to cast that spell is greater than Liberator's power, put a +1/+1 counter on Liberator.", '3/3'),
+        "Super Intelligence": ('Enchantment — Aura', '{U}', "Enchant creature\nAt the beginning of the upkeep of enchanted creature's controller, that player draws a card.", ''),
+        "Stab Wound": ('Enchantment — Aura', '{2}{B}', "Enchant creature\nEnchanted creature gets -2/-2.\nAt the beginning of the upkeep of enchanted creature's controller, that player loses 2 life.", ''),
+        "Curse of Thirst": ('Enchantment — Aura Curse', '{4}{B}', "Enchant player\nAt the beginning of enchanted player's upkeep, this Aura deals damage to that player equal to the number of Curses attached to them.", ''),
+        "Curse of Surveillance": ('Enchantment — Aura Curse', '{4}{U}', "Enchant player\nAt the beginning of enchanted player's upkeep, any number of target players other than that player each draw cards equal to the number of Curses attached to that player.", ''),
+        "Cruel Reality": ('Enchantment — Aura Curse', '{5}{B}{B}', "Enchant player\nAt the beginning of enchanted player's upkeep, that player sacrifices a creature or planeswalker of their choice. If the player can't, they lose 5 life.", ''),
+        "Psychic Possession": ('Enchantment — Aura', '{2}{U}{U}', 'Enchant opponent\nSkip your draw step.\nWhenever enchanted opponent draws a card, you may draw a card.', ''),
+        "Questing Druid": ('Creature — Human Druid', '{1}{G}', "Whenever you cast a spell that's white, blue, black, or red, put a +1/+1 counter on this creature.", '3/3'),
+        "Yorvo, Lord of Garenbrig": ('Legendary Creature — Giant Noble', '{G}{G}{G}', "Yorvo enters with four +1/+1 counters on it.\nWhenever another green creature you control enters, put a +1/+1 counter on Yorvo. Then if that creature's power is greater than Yorvo's power, put another +1/+1 counter on Yorvo.", '3/3'),
+        "Power Surge": ('Enchantment', '{R}{R}', "At the beginning of each player's upkeep, this enchantment deals X damage to that player, where X is the number of untapped lands they controlled at the beginning of this turn.", ''),
+        "Black Vise": ('Artifact', '{1}', "As this artifact enters, choose an opponent.\nAt the beginning of the chosen player's upkeep, this artifact deals X damage to that player, where X is the number of cards in their hand minus 4.", ''),
+        "Avengers Assemble!": ('Enchantment', '{4}{W}', 'Flash\nHeroes you control get +2/+2.\nAt the beginning of each end step, if you attacked with a Hero this turn or a Hero entered the battlefield under your control this turn, draw a card.', ''),
+        "Eshki Dragonclaw": ('Legendary Creature — Human Warrior', '{1}{G}{U}{R}', "Vigilance, trample, ward {1}\nAt the beginning of combat on your turn, if you've cast both a creature spell and a noncreature spell this turn, draw a card and put two +1/+1 counters on Eshki Dragonclaw.", '3/3'),
+        "Fearless Swashbuckler": ('Creature — Fish Pirate', '{1}{U}{R}', 'Haste\nVehicles you control have haste.\nWhenever you attack, if a Pirate and a Vehicle attacked this combat, draw three cards, then discard two cards.', '3/3'),
+        "Grub, Storied Matriarch": ('Legendary Creature — Goblin Warlock', '{2}{B}', 'Menace\nWhenever this creature enters or transforms into Grub, Storied Matriarch, return up to one target Goblin card from your graveyard to your hand.\nAt the beginning of your first main phase, you may pay {R}. If you do, transform Grub.', '3/3'),
+        "Sygg, Wanderwine Wisdom": ('Legendary Creature — Merfolk Wizard', '{1}{U}', 'Sygg can\'t be blocked.\nWhenever this creature enters or transforms into Sygg, Wanderwine Wisdom, target creature gains "Whenever this creature deals combat damage to a player or planeswalker, draw a card" until end of turn.\nAt the beginning of your first main phase, you may pay {W}. If you do, transform Sygg.', '3/3'),
+        "Trystan, Callous Cultivator": ('Legendary Creature — Elf Druid', '{2}{G}', 'Deathtouch\nWhenever this creature enters or transforms into Trystan, Callous Cultivator, mill three cards. Then if there is an Elf card in your graveyard, you gain 2 life.\nAt the beginning of your first main phase, you may pay {B}. If you do, transform Trystan.', '3/3'),
+        "Catapult Fodder": ('Creature — Zombie', '{2}{B}', 'At the beginning of combat on your turn, if you control three or more creatures that each have toughness greater than their power, transform this creature.', '3/3'),
+        "Quest for the Nihil Stone": ('Enchantment', '{B}', "Whenever an opponent discards a card, you may put a quest counter on this enchantment.\nAt the beginning of each opponent's upkeep, if that player has no cards in hand and this enchantment has two or more quest counters on it, you may have that player lose 5 life.", ''),
+        "Slurrk, All-Ingesting": ('Legendary Creature — Ooze', '{5}{G}', 'Slurrk enters with five +1/+1 counters on it.\nWhenever Slurrk or another creature you control dies, if it had a +1/+1 counter on it, put a +1/+1 counter on each creature you control that has a +1/+1 counter on it.\nPartner (You can have two commanders if both have partner.)', '3/3'),
+        "Haze Frog": ('Creature — Frog', '{3}{G}{G}', 'Flash (You may cast this spell any time you could cast an instant.)\nWhen this creature enters, prevent all combat damage that other creatures would deal this turn.', '3/3'),
+        "Lightmine Field": ('Enchantment', '{2}{W}{W}', 'Whenever one or more creatures attack, this enchantment deals damage to each of those creatures equal to the number of attacking creatures.', ''),
+        "Tui and La, Moon and Ocean": ('Legendary Creature — Fish Spirit', '{3}{U}', 'Whenever Tui and La become tapped, draw a card.\nWhenever Tui and La become untapped, put a +1/+1 counter on them.', '3/3'),
+        "April O'Neil, Human Element": ('Legendary Creature — Human Detective', '{3}{U}', 'Whenever a player casts an artifact, instant, or sorcery spell, you create a Mutagen token. (It\'s an artifact with "{1}, {T}, Sacrifice this token: Put a +1/+1 counter on target creature. Activate only as a sorcery.")', '3/3'),
+        "Zagras, Thief of Heartbeats": ('Legendary Creature — Vampire Rogue', '{4}{B}{R}', 'This spell costs {1} less to cast for each creature in your party.\nFlying, deathtouch, haste\nOther creatures you control have deathtouch.\nWhenever a creature you control deals combat damage to a planeswalker, destroy that planeswalker.', '3/3'),
+        "She-Hulk, Wallbreaker": ('Legendary Creature — Gamma Hero', '{5}{R}', 'Trample\nOther Heroes you control have trample.\nWhenever a Hero you control becomes blocked, put a +1/+1 counter on that Hero for each creature blocking it.', '3/3'),
+        "Gate to the Aether": ('Artifact', '{6}', "At the beginning of each player's upkeep, that player reveals the top card of their library. If it's an artifact, creature, enchantment, or land card, the player may put it onto the battlefield.", ''),
+        "Dwarven Recruiter": ('Creature — Dwarf', '{2}{R}', 'When this creature enters, search your library for any number of Dwarf cards, reveal them, then shuffle and put those cards on top in any order.', '3/3'),
+        "Niv-Mizzet Reborn": ('Legendary Creature — Dragon Avatar', '{W}{U}{B}{R}{G}', "Flying\nWhen Niv-Mizzet enters, reveal the top ten cards of your library. For each color pair, choose a card that's exactly those colors from among them. Put the chosen cards into your hand and the rest on the bottom of your library in a random order.", '3/3'),
+        "Lotuslight Dancers": ('Creature — Zombie Bard', '{2}{B}{G}{U}', 'Lifelink\nWhen this creature enters, search your library for a black card, a green card, and a blue card. Put those cards into your graveyard, then shuffle.', '3/3'),
+        "Corpse Cur": ('Artifact Creature — Phyrexian Dog', '{4}', 'Infect (This creature deals damage to creatures in the form of -1/-1 counters and to players in the form of poison counters.)\nWhen this creature enters, you may return target creature card with infect from your graveyard to your hand.', '3/3'),
+        "Spirit of the Aldergard": ('Snow Creature — Bear Spirit', '{3}{G}', 'When this creature enters, search your library for a snow land card, reveal it, put it into your hand, then shuffle.\nThis creature gets +1/+0 for each other snow permanent you control.', '3/3'),
+        "Krenko's Buzzcrusher": ('Artifact Creature — Insect Thopter', '{2}{R}{R}', 'Flying, trample\nWhen this creature enters, for each player, destroy up to one nonbasic land that player controls. For each land destroyed this way, its controller may search their library for a basic land card, put it onto the battlefield tapped, then shuffle.', '3/3'),
+        "Luminate Primordial": ('Creature — Avatar', '{5}{W}{W}', 'Vigilance\nWhen this creature enters, for each opponent, exile up to one target creature that player controls and that player gains life equal to its power.', '3/3'),
+        "Legate Lanius, Caesar's Ace": ('Legendary Creature — Human Soldier', '{2}{B}{R}', 'Decimate — When Legate Lanius enters, each opponent sacrifices a tenth of the creatures they control of their choice, rounded up.\nWhenever an opponent sacrifices a creature, put a +1/+1 counter on Legate Lanius.', '3/3'),
+        "Avatar of Growth": ('Creature — Elemental Avatar', '{4}{G}{G}', 'This spell costs {1} less to cast for each opponent you have.\nTrample\nWhen this creature enters, each player searches their library for up to two basic land cards, puts them onto the battlefield, then shuffles.', '3/3'),
+        "Hollow Marauder": ('Creature — Specter Rogue', '{6}{B}', "This spell costs {1} less to cast for each creature card in your graveyard.\nFlying\nWhen this creature enters, any number of target opponents each discard a card. For each of those opponents who didn't discard a card with mana value 4 or greater, draw a card.", '3/3'),
+        "Wernog, Rider's Chaplain": ('Legendary Creature — Human', '{W}{B}', "When Wernog, Rider's Chaplain enters or leaves the battlefield, each opponent may investigate. Each opponent who doesn't loses 1 life. You investigate X times, where X is one plus the number of opponents who investigated this way.\nPartner—Friends forever (You can have two commanders if both have this ability.)", '3/3'),
+        "Vexing Devil": ('Creature — Devil', '{R}', 'When this creature enters, any opponent may have it deal 4 damage to them. If a player does, sacrifice this creature.', '3/3'),
+        "Momentum Breaker": ('Enchantment', '{1}{B}', "Start your engines! (If you have no speed, it starts at 1. It increases once on each of your turns when an opponent loses life. Max speed is 4.)\nWhen this enchantment enters, each opponent sacrifices a creature or Vehicle of their choice. Each opponent who can't discards a card.\n{2}, Sacrifice this enchantment: You gain life equal to your speed.", ''),
+        "Invasion of Kaldheim": ('Battle — Siege', '{3}{R}', "(As a Siege enters, choose an opponent to protect it. You and others can attack it. When it's defeated, exile it, then cast it transformed.)\nWhen this Siege enters, exile all cards from your hand, then draw that many cards. Until the end of your next turn, you may play cards exiled this way.", ''),
+        "Fireglass Mentor": ('Creature — Lizard Warlock', '{B}{R}', 'At the beginning of your second main phase, if an opponent lost life this turn, exile the top two cards of your library. Choose one of them. Until end of turn, you may play that card.', '3/3'),
+        "Heroic Feast": ('Enchantment', '{2}{G}', 'When this enchantment enters, create a Food token. (It\'s an artifact with "{2}, {T}, Sacrifice this token: You gain 3 life.")\nWhenever you gain life, choose up to that many target creatures you control. Put a +1/+1 counter on each of them.', ''),
+        "Guildsworn Prowler": ('Creature — Tiefling Rogue Assassin', '{1}{B}', "Deathtouch\nWhen this creature dies, if it wasn't blocking, draw a card.", '3/3'),
+        "Hidetsugu and Kairi": ('Legendary Creature — Ogre Demon Dragon', '{2}{U}{U}{B}', "Flying\nWhen Hidetsugu and Kairi enters, draw three cards, then put two cards from your hand on top of your library in any order.\nWhen Hidetsugu and Kairi dies, exile the top card of your library. Target opponent loses life equal to its mana value. If it's an instant or sorcery card, you may cast it without paying its mana cost.", '3/3'),
+        "Septic Rats": ('Creature — Phyrexian Rat', '{1}{B}{B}', 'Infect (This creature deals damage to creatures in the form of -1/-1 counters and to players in the form of poison counters.)\nWhenever this creature attacks, if defending player is poisoned, it gets +1/+1 until end of turn.', '3/3'),
+        "Thran Spider": ('Artifact Creature — Spider', '{3}', 'Reach\nWhen this creature enters, you and target opponent each create a tapped Powerstone token.\n{7}: Look at the top four cards of your library. You may reveal an artifact card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.', '3/3'),
+        "Feral Deathgorger": ('Creature — Dragon', '{5}{B}', 'Flying, deathtouch\nWhen this creature enters, exile up to two target cards from a single graveyard.', '3/3'),
+        "Tetzimoc, Primal Death": ('Legendary Creature — Elder Dinosaur', '{4}{B}{B}', 'Deathtouch\n{B}, Reveal this card from your hand: Put a prey counter on target creature. Activate only during your turn.\nWhen Tetzimoc enters, destroy each creature your opponents control with a prey counter on it.', '3/3'),
+        "The Destined Thief": ('Legendary Creature — Human Rogue', '{2}{U}', "The Destined Thief can't be blocked.\n{U}, {T}: Another target creature you control can't be blocked this turn.\nWhenever one or more creatures you control deal combat damage to one or more players, draw a card, then discard a card. If you have a full party, instead draw three cards.", '3/3'),
+        "Shirei, Shizo's Caretaker": ('Legendary Creature — Spirit', '{4}{B}', 'Whenever a creature with power 1 or less is put into your graveyard from the battlefield, you may return that card to the battlefield at the beginning of the next end step if Shirei is still on the battlefield.', '3/3'),
+        "Phytotitan": ('Creature — Plant Elemental', '{4}{G}{G}', "When this creature dies, return it to the battlefield tapped under its owner's control at the beginning of their next upkeep.", '3/3'),
+        "Rith's Grove": ('Land — Lair', '', "When this land enters, sacrifice it unless you return a non-Lair land you control to its owner's hand.\n{T}: Add {R}, {G}, or {W}.", ''),
+    }
+    K510 = lambda n: (n, *LW510[n])
+    n510 = lambda g, k, wort: sum(1 for x_ in g["seats"][k]["z"]["bf"] if wort in g["cards"][x_]["n"])
+    def tf510(name_, bf_=(), hd_=(), **kw_):
+        g, s, h, k_ = tisch510k([K510(name_), *bf_], list(hd_), **kw_)
+        return g, s, h, k_, k_[name_]
+    def ang510(g, *cs_):
+        p5_ = {"kind": "attack", "from": 1, "to": 0, "pw": None, "total": 0, "state": "open", "atk": [{"id": x_["id"], "p": 1} for x_ in cs_]}
+        M.ot_attack_triggers(g, 1, p5_)
+        M.ot_ev(g, "atk", o=1, to=0, pw=False, ids=[x_["id"] for x_ in cs_], p_=p5_)
+        M.ot_ev_flush(g)
+    # Alle Zeilen: der Computer kennt sie und bittet nicht um Handarbeit
+    for n_ in LW510:
+        if LW510[n_][0].startswith(("Instant", "Sorcery")):
+            continue
+        g, s, h, k_, c5_ = tf510(n_)
+        etb_, rest_ = M.ot_bot_triggers(g, c5_)
+        ck(not rest_ and all(M.ot_fx_known(g, 1, c5_, e_) for e_ in etb_), f"510 {n_}: keine Bitte um Handarbeit", (rest_, [e_ for e_ in etb_ if not M.ot_fx_known(g, 1, c5_, e_)]))
+    # Feuerbändigen
+    g, s, h, k_, c5_ = tf510("Zuko, Exiled Prince")
+    ang510(g, c5_)
+    ck(s["pool"].get("R") == 3, "510 Zuko: drei rotes Mana beim Angriff", (s["pool"], lg510(g)))
+    M.ot_set_phase(g, "combat"); s["pool"]["R"] = 3; M.ot_set_phase(g, "main2")
+    ck(not s["pool"].get("R"), "510 Zuko: Mana verfällt nach dem Kampf")
+    g, s, h, k_, c5_ = tf510("Sun Warriors", ["Bär510", "Bär511"])
+    ang510(g, c5_)
+    ck(s["pool"].get("R") == 3, "510 Sun Warriors: X gleich Zahl der Kreaturen", (s["pool"], lg510(g)))
+    g, s, h, k_ = tisch510k(["Bär510", "Bär511"], [])
+    M.ot_tfe(g, 1, k_["Bär510"], "Each creature you control gains firebending 5 until end of turn.")
+    ang510(g, k_["Bär510"], k_["Bär511"])
+    ck(s["pool"].get("R") == 10, "510 Sozin's Comet: verliehenes Feuerbändigen", (s["pool"], lg510(g)))
+    g, s, h, k_ = tisch510k(["Bär510"], [("Blitz510", "Instant", "{R}", "Blitz510 deals 3 damage to any target.", ""), ("Riese510", "Creature — Giant", "{R}", "", "3/3")], laender_=0)
+    g["phase"], s["pool"], s["feuer"] = "combat", {**s["pool"], "R": 1}, g["tn"]
+    z_ = M.ot_lw_feuerzauber(g, 1, [0])
+    ck(z_ and z_[0] == "play" and g["cards"][z_[1]["id"]]["n"] == "Blitz510", "510 Feuermana wird im Kampf für einen Spontanzauber genutzt", z_)
+    ck(len(s["z"]["hand"]) == 2, "510 Feuermana: Hand bleibt vollständig")
+    g, s, h, k_ = tisch510k([], [])
+    q_ = mk_(g, 1, "Fire Nation Attacks", LW510["Fire Nation Attacks"][0], "{4}{R}", LW510["Fire Nation Attacks"][2], "gy")
+    M.ot_tfe(g, 1, q_, "Create two 2/2 red Soldier creature tokens with firebending 1.")
+    ck(n510(g, 1, "Soldier") == 2, "510 Fire Nation Attacks: zwei Soldaten", lg510(g))
+    # Smuggler's Share
+    g, s, h, k_ = tisch510k(["Schmuggel510"], [])
+    for i_ in range(2): M.ot_ev(g, "move", o=0, src="hand", dst="bf", c={"id": f"L{i_}", "n": "Island", "t": "Basic Land — Island", "tok": False, "m": "", "cmd": False}, pt=(0, 0), att=[])
+    M.ot_ev_flush(g); f5_ = next(fn_ for rx_, fn_ in M.OT_TRS if fn_.__name__ == "ot_trs_schmuggel")(g, 1, k_["Schmuggel510"], None, {})
+    f5_(); ck(n510(g, 1, "Treasure") == 1, "510 Smuggler's Share: Schatz für zwei Länder", lg510(g))
+    # Kellan, Mishra, Elanor
+    g, s, h, k_, c5_ = tf510("Kellan, Inquisitive Prodigy")
+    kr510(g, 0, "Ring510", "", "{5}", "Artifact"); M.ot_tfe(g, 1, c5_, "Ausl lwkellan.")
+    ck((s["bot_todo"] or {}).get("act") == "destroy", "510 Kellan zerstört ein gegnerisches Artefakt", lg510(g))
+    g, s, h, k_, c5_ = tf510("Mishra, Claimed by Gix", ["Bär510"])
+    ang510(g, c5_, k_["Bär510"])
+    ck((s["life"], h["life"]) == (32, 28), "510 Mishra: zwei Angreifer, zwei Leben", (s["life"], h["life"], lg510(g)))
+    g, s, h, k_, c5_ = tf510("Elanor Gardner")
+    v_ = len(s["z"]["bf"]); mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib")
+    M.ot_tfe(g, 1, c5_, "Ausl lwelanor."); ck(len(s["z"]["bf"]) == v_, "510 Elanor ohne Food: nichts")
+    M.ot_ev(g, "sac", o=1, c={"id": "f", "n": "Food", "t": "Token Artifact — Food", "tok": True, "m": ""}, pt=(0, 0)); M.ot_ev_flush(g)
+    M.ot_tfe(g, 1, c5_, "Ausl lwelanor."); ck(len(s["z"]["bf"]) == v_ + 1, "510 Elanor nach geopfertem Food: Land", lg510(g))
+    # Faramir
+    for ang_ in (False, True):
+        g, s, h, k_, c5_ = tf510("Faramir, Prince of Ithilien")
+        M.ot_tfe(g, 1, c5_, "Ausl lwfaramir."); hd_ = len(s["z"]["hand"])
+        g["active"] = 0
+        if ang_: M.ot_lw_merken(g, {"k": "atk", "o": 0, "to": 1, "ids": ["1"]})
+        M.ot_tfe(g, 1, c5_, "Ausl lwfaramir.")
+        ck((len(s["z"]["hand"]) - hd_, n510(g, 1, "Human Soldier")) == ((0, 3) if ang_ else (1, 0)), f"510 Faramir, Angriff {ang_}", lg510(g))
+    # Kaito phast aus, Wedding Announcement dreht um
+    g, s, h, k_, c5_ = tf510("Kaito Shizuki"); c5_["etb"] = g["tn"]
+    M.ot_tfe(g, 1, c5_, "Ausl lwkaito."); ck(not im510(s, c5_) and c5_.get("phased"), "510 Kaito phast im ersten Endsegment aus", lg510(g))
+    g, s, h, k_, c5_ = tf510("Wedding Announcement", ["Bär510", "Bär511"])
+    M.ot_tfe(g, 1, c5_, "Ausl lwhochzeit."); ck(n510(g, 1, "Human") == 1, "510 Wedding Announcement: Mensch", lg510(g))
+    M.ot_lw_merken(g, {"k": "atk", "o": 1, "to": 0, "ids": [k_["Bär510"]["id"], k_["Bär511"]["id"]]}); hd_ = len(s["z"]["hand"])
+    M.ot_tfe(g, 1, c5_, "Ausl lwhochzeit."); ck(len(s["z"]["hand"]) == hd_ + 1, "510 Wedding Announcement: Karte nach Angriff", lg510(g))
+    # Schutz, Kugel, Hand
+    g, s, h, k_, c5_ = tf510("Aegis Angel", [("Chef510", "Creature — Human", "{4}{W}", "", "5/5")])
+    M.ot_tfe(g, 1, c5_, "Ausl lwschutz."); ck(M.ot_bot_has(g, k_["Chef510"], "Indestructible"), "510 Aegis Angel schützt", lg510(g))
+    M.ot_move(g, 1, c5_, "bf", "gy"); M.ot_ev_flush(g); ck(not M.ot_bot_has(g, k_["Chef510"], "Indestructible"), "510 Aegis Angel geht, Schutz endet")
+    g, s, h, k_, c5_ = tf510("Detention Sphere")
+    for i_ in range(3): kr510(g, 0, "Zwilling510", "3/3", "{2}{G}")
+    M.ot_tfe(g, 1, c5_, "Ausl lwkugel."); ck(n510(g, 0, "Zwilling510") == 0, "510 Detention Sphere: alle gleichnamigen", lg510(g))
+    M.ot_move(g, 1, c5_, "bf", "gy"); M.ot_ev_flush(g); ck(n510(g, 0, "Zwilling510") == 3, "510 Detention Sphere geht: alle zurück", lg510(g))
+    for n_, a_, z5_ in (("Deep-Cavern Bat", "bat", "ex"), ("Thought-Knot Seer", "seher", "ex"), ("Oildeep Gearhulk", "oel", "gy")):
+        g, s, h, k_, c5_ = tf510(n_)
+        x_ = mk_(g, 0, "Teuer510", "Creature — Giant", "{6}", "", "hand", "7/7"); mk_(g, 0, "Island", "Basic Land — Island", "", "", "hand")
+        M.ot_tfe(g, 1, c5_, f"Ausl lwhand {a_}."); ck(im510(h, x_, z5_) and len(h["z"]["hand"]) == (2 if a_ == "oel" else 1), f"510 {n_}: teuerste Karte weg", lg510(g))
+        if a_ == "bat":
+            M.ot_move(g, 1, c5_, "bf", "gy"); M.ot_ev_flush(g); ck(im510(h, x_, "hand"), "510 Deep-Cavern Bat geht: Karte zurück auf die Hand", lg510(g))
+    g, s, h, k_, c5_ = tf510("Mister Negative"); s["life"], h["life"] = 9, 33
+    M.ot_tfe(g, 1, c5_, "Ausl lwtausch."); ck((s["life"], h["life"]) == (33, 9), "510 Mister Negative tauscht die Lebenspunkte", lg510(g))
+    g, s, h, k_, c5_ = tf510("Gwen Stacy"); M.ot_tfe(g, 1, c5_, "Ausl lwgwen."); x_ = g["cards"][s["z"]["ex"][-1]]; g["tn"] += 4
+    ck(M.ot_imp_ok(g, 1, x_), "510 Gwen Stacy: Karte bleibt spielbar"); M.ot_move(g, 1, c5_, "bf", "gy"); ck(not M.ot_imp_ok(g, 1, x_), "510 Gwen Stacy geht: nicht mehr spielbar")
+    # Suchen nach oben
+    g, s, h, k_, c5_ = tf510("Boggart Harbinger"); x_ = mk_(g, 1, "Kobold510", "Creature — Goblin", "{1}{R}", "", "lib", "2/2"); M.ot_mischen(g, s["z"]["lib"])
+    M.ot_tfe(g, 1, c5_, "You may search your library for a Goblin card, reveal it, then shuffle and put that card on top."); ck(s["z"]["lib"][-1] == x_["id"], "510 Boggart Harbinger legt den Goblin nach oben", lg510(g))
+    # Versorgungssegmente
+    g, s, h, k_, c5_ = tf510("Smokestack"); c5_["nc"] = {"soot": 2}; v_ = len(s["z"]["bf"]); M.ot_tfe(g, 1, c5_, "Ausl lwschlot."); ck(len(s["z"]["bf"]) == v_ - 2, "510 Smokestack: zwei Opfer", (v_, len(s["z"]["bf"]), lg510(g)))
+    g, s, h, k_, c5_ = tf510("Tangle Wire"); c5_["nc"] = {"fade": 3}; M.ot_tfe(g, 1, c5_, "Ausl lwdraht."); ck(sum(1 for x_ in s["z"]["bf"] if g["cards"][x_]["tap"]) == 3 and c5_["tap"], "510 Tangle Wire: drei getappt", lg510(g))
+    g["active"] = 0
+    for i_ in range(5): kr510(g, 0, f"Stein51{i_}", "", "{2}", "Artifact")
+    M.ot_tfe(g, 1, c5_, "Ausl lwdraht."); w_ = [p5_ for p5_ in g["prompts"] if p5_["state"] == "open"]
+    ck(len(w_) == 1 and w_[0]["to"] == 0, "510 Tangle Wire: der Mensch wählt selbst", g["prompts"])
+    for _ in range(3):
+        w_ = [p5_ for p5_ in g["prompts"] if p5_["state"] == "open"]
+        if w_: M.ot_act(g["code"], "abababababababababab", "answer", {"pid": w_[0]["id"], "w": 0}, None, None)
+    ck(sum(1 for x_ in h["z"]["bf"] if g["cards"][x_]["tap"]) == 3, "510 Tangle Wire: Mensch hat drei getappt", lg510(g))
+    g, s, h, k_, c5_ = tf510("Angel's Trumpet", ["Bär510"]); M.ot_tfe(g, 1, c5_, "Ausl lwposaune."); ck(k_["Bär510"]["tap"] and s["life"] == 29, "510 Angel's Trumpet", (s["life"], lg510(g)))
+    g, s, h, k_, c5_ = tf510("Desecration Demon"); x_ = kr510(g, 0, "Opfer510", "1/1", "{G}"); M.ot_tfe(g, 1, c5_, "Ausl lwdaemon.")
+    w_ = [p5_ for p5_ in g["prompts"] if p5_["state"] == "open"]; ck(w_ and w_[0]["to"] == 0, "510 Desecration Demon fragt den Gegner", g["prompts"])
+    if w_: M.ot_act(g["code"], "abababababababababab", "answer", {"pid": w_[0]["id"], "w": 0}, None, None)
+    ck(c5_["tap"] and c5_["cnt"] == 1, "510 Desecration Demon: getappt mit Marke", (c5_["tap"], c5_["cnt"], lg510(g)))
+    # Rest
+    g, s, h, k_, c5_ = tf510("Guild Summit", [("Tor510", "Land — Gate", "", "", ""), ("Tor511", "Land — Gate", "", "", "")]); M.ot_tfe(g, 1, c5_, "Ausl lwgilden."); ck(len(s["z"]["hand"]) == 2, "510 Guild Summit: zwei Karten")
+    g, s, h, k_, c5_ = tf510("Belbe, Corrupted Observer"); M.ot_turn_add(g, 0, "lost_t"); M.ot_tfe(g, 1, c5_, "Ausl lwbelbe."); ck(s["pool"].get("C") == 2, "510 Belbe: zwei farbloses Mana")
+    g, s, h, k_, c5_ = tf510("Barrin, Tolarian Archmage", ["Bär510"]); M.ot_move(g, 1, k_["Bär510"], "bf", "hand"); M.ot_ev_flush(g); M.ot_tfe(g, 1, c5_, "Ausl lwbarrin."); ck(len(s["z"]["hand"]) == 2, "510 Barrin zieht", lg510(g))
+    g, s, h, k_, c5_ = tf510("Baird, Argivian Recruiter", ["Bär510"]); M.ot_tfe(g, 1, c5_, "Ausl lwbaird."); a_ = n510(g, 1, "Soldier"); k_["Bär510"]["cnt"] = 1; M.ot_tfe(g, 1, c5_, "Ausl lwbaird."); ck((a_, n510(g, 1, "Soldier")) == (0, 1), "510 Baird: nur mit verstärkter Kreatur", lg510(g))
+    g, s, h, k_, c5_ = tf510("Visions of Phyrexia"); M.ot_tfe(g, 1, c5_, "Ausl lwvision."); ck(n510(g, 1, "Powerstone") == 1, "510 Visions of Phyrexia", lg510(g))
+    g, s, h, k_, c5_ = tf510("Plagon, Lord of the Beach", [("Mauer510", "Creature — Wall", "{1}", "", "0/4")]); M.ot_tfe(g, 1, c5_, "Ausl lwplagon."); ck(len(s["z"]["hand"]) == 1, "510 Plagon: eine Karte")
+    g, s, h, k_, c5_ = tf510("The Sentry, Golden Guardian"); M.ot_tfe(g, 1, c5_, "Ausl lwleere."); ck(n510(g, 0, "The Void") == 1, "510 The Sentry gibt The Void her")
+    g, s, h, k_, c5_ = tf510("Treeguard Duo", ["Bär510"]); M.ot_tfe(g, 1, c5_, "Ausl lwduo."); ck(M.ot_bot_pt(g, k_["Bär510"]) == (4, 4) or M.ot_bot_pt(g, c5_) == (5, 5), "510 Treeguard Duo: +2/+2", lg510(g))
+    g, s, h, k_, c5_ = tf510("Crosis's Catacombs"); v_ = len(s["z"]["bf"]); M.ot_tfe(g, 1, c5_, "Ausl lwhort."); ck(im510(s, c5_) and len(s["z"]["bf"]) == v_ - 1, "510 Crosis's Catacombs: Land zurück", lg510(g))
+    g, s, h, k_, c5_ = tf510("Crosis's Catacombs", laender_=0); M.ot_tfe(g, 1, c5_, "Ausl lwhort."); ck(im510(s, c5_, "gy"), "510 Crosis's Catacombs ohne Land: geopfert", lg510(g))
+    g, s, h, k_, c5_ = tf510("Merfolk Trickster"); x_ = kr510(g, 0, "Flieger510", "4/4", "{4}", text="Flying"); M.ot_tfe(g, 1, c5_, "Ausl lwtrick."); ck(x_["tap"] and not M.ot_bot_has(g, x_, "Flying"), "510 Merfolk Trickster", lg510(g))
+    g, s, h, k_, c5_ = tf510("Resolute Archangel"); g["life0"] = 40; s["life"] = 5; M.ot_tfe(g, 1, c5_, "Ausl lwerzengel."); ck(s["life"] == 40, "510 Resolute Archangel", s["life"])
+    g, s, h, k_, c5_ = tf510("Seasoned Pyromancer", (), [("Hand510", "Creature — Elf", "{1}", "", "1/1")]); M.ot_tfe(g, 1, c5_, "Ausl lwpyro."); ck(len(s["z"]["hand"]) == 2 and n510(g, 1, "Elemental") == 1, "510 Seasoned Pyromancer", lg510(g))
+    g, s, h, k_, c5_ = tf510("Standstill"); M.ot_tfe(g, 1, c5_, "Ausl lwstille.", player=0, it={"o": 0, "id": "x"}); ck(im510(s, c5_, "gy") and len(s["z"]["hand"]) == 3 and not h["z"]["hand"], "510 Standstill: drei Karten für den Gegner des Wirkenden", lg510(g))
+    g, s, h, k_, c5_ = tf510("Greasefang, Okiba Boss"); x_ = mk_(g, 1, "Wagen510", "Artifact — Vehicle", "{5}", "Crew 2", "gy", "5/5"); M.ot_tfe(g, 1, c5_, "Ausl lwgarage."); ck(im510(s, x_) and M.ot_bot_has(g, x_, "Haste"), "510 Greasefang holt das Fahrzeug", lg510(g))
+    M.ot_ev_phase(g, "end"); M.ot_ev_flush(g); ck(im510(s, x_, "hand"), "510 Greasefang: Fahrzeug im Endsegment auf die Hand", lg510(g))
+    g, s, h, k_, c5_ = tf510("Yosei, the Morning Star"); [kr510(g, 0, f"Block51{i_}", "2/2") for i_ in range(6)]; M.ot_tfe(g, 1, c5_, "Ausl lwyosei."); ck(sum(1 for x_ in h["z"]["bf"] if g["cards"][x_]["tap"]) == 5 and h.get("aus_wecken") == 1, "510 Yosei", lg510(g))
+    g, s, h, k_, c5_ = tf510("Smaug, Wicked Worm"); x_ = mk_(g, 1, "Zauber510", "Sorcery", "{1}", "", "gy"); M.ot_tfe(g, 1, c5_, "Ausl lwsmaug.", it=x_); a_ = len(s["z"]["hand"]); x_["quellart"] = {"k": 0, "s": True}; M.ot_tfe(g, 1, c5_, "Ausl lwsmaug.", it=x_); ck((a_, len(s["z"]["hand"]), s["life"]) == (0, 1, 29), "510 Smaug: nur mit Schatz-Mana", lg510(g))
+    g, s, h, k_, c5_ = tf510("Shadow of the Second Sun", ["Bär510"]); k_["Bär510"]["tap"], c5_["attp"] = True, 1; M.ot_tfe(g, 1, c5_, "Ausl lwsonnenauf 1."); ck(not k_["Bär510"]["tap"] and len(s["z"]["hand"]) == 1, "510 Shadow of the Second Sun", lg510(g))
+    g, s, h, k_, c5_ = tf510("Caged Sun", [("Wald510", "Basic Land — Forest", "", "", "")]); c5_["chc"] = "G"; ck(("aura", k_["Wald510"]["id"], 1) in M.ot_mana_boni(g, 1), "510 Caged Sun: ein Mana mehr", M.ot_mana_boni(g, 1)[:3])
+    g, s, h, k_, c5_ = tf510("Regal Behemoth"); a_ = len(M.ot_mana_boni(g, 1)); g["monarch"] = 1; ck((a_, len(M.ot_mana_boni(g, 1))) == (0, 8), "510 Regal Behemoth nur als Monarch", (a_, len(M.ot_mana_boni(g, 1))))
+    g, s, h, k_, c5_ = tf510("Confounding Conundrum")
+    for i_ in range(2): M.ot_move(g, 0, mk_(g, 0, f"Insel51{i_}", "Basic Land — Island", "", "", "hand"), "hand", "bf"); M.ot_ev_flush(g)
+    w_ = [p5_ for p5_ in g["prompts"] if p5_["state"] == "open"]; ck(w_ and w_[0]["to"] == 0, "510 Confounding Conundrum: zweites Land, Mensch wählt", (g["prompts"], lg510(g)))
+    # Auren auf Spielern: der Computer wirkt sie wirklich und der Auslöser läuft
+    g, s, h, k_ = tisch510k([], [K510("Curse of Thirst")], laender_=9)
+    code_ = g["code"]
+    for _ in range(8):
+        M.ot_bot_run(g, code_)
+        for q_ in list(g["prompts"]):
+            if q_["state"] == "open" and q_.get("to") == 0 or q_["state"] == "open" and q_["kind"] == "react":
+                M.ot_act(code_, "abababababababababab", "reply" if q_["kind"] == "react" else "answer", {"pid": q_["id"], "r": "pass", "w": 0, "blocks": {}}, None, None)
+        if g["stack"]: M.ot_resolve(g, g["stack"][-1], "resolve")
+        if g["active"] != 1: break
+    f5_ = next((g["cards"][x_] for x_ in s["z"]["bf"] if g["cards"][x_]["n"] == "Curse of Thirst"), None)
+    ck(f5_ and f5_.get("attp") == 0 and f5_.get("att") == "p0", "510 Curse of Thirst verzaubert den Gegner", lg510(g))
+    l_ = h["life"]; g["active"] = 0; M.ot_ev(g, "phase", ph="upkeep", o=0); M.ot_ev_flush(g)
+    ck(h["life"] == l_ - 1, "510 Curse of Thirst: Schaden in der Versorgung des Gegners", (l_, h["life"], lg510(g)))
+    def tl510(name_, satz_, bf_=(), hd_=(), vor_=None, laender_=8, **kw_):
+        g, s, h, k_, c5_ = tf510(name_, bf_, hd_, laender_=laender_)
+        if vor_: vor_(g, s, h, k_, c5_)
+        M.ot_tfe(g, 1, c5_, f"Ausl {satz_}.", **{x_: (y_(g, s, h, k_, c5_) if callable(y_) else y_) for x_, y_ in kw_.items()})
+        M.ot_ev_flush(g)
+        return g, s, h, k_, c5_
+    g, s, h, k_, c5_ = tl510("Black Waltz No. 3", "wsnichts"); ck(M.ot_trig_hook(g, c5_, "Whenever you cast a noncreature spell, this creature deals 2 damage to each opponent."), "510 Black Waltz No. 3")
+    g, s, h, k_, c5_ = tl510("Liberator, Urza's Battlethopter", "tlbefreier", hd_=[("Gross510", "Sorcery", "{7}", "", "")], zauber=lambda g, s, h, k_, c5_: g["cards"][s["z"]["hand"][0]]); ck(c5_["cnt"] == 1, "510 Liberator wächst bei teurem Zauber", lg510(g))
+    g, s, h, k_, c5_ = tl510("Questing Druid", "tldruide", hd_=[("Rot510", "Sorcery", "{R}", "", "")], zauber=lambda g, s, h, k_, c5_: g["cards"][s["z"]["hand"][0]]); ck(c5_["cnt"] == 1, "510 Questing Druid", lg510(g))
+    v_ = lambda g, s, h, k_, c5_: (c5_.update(att=kr510(g, 0, "Wirt510", "2/2")["id"]), g.update(active=0))
+    g, s, h, k_, c5_ = tl510("Stab Wound", "tlwirt zwei", vor_=v_); ck(h["life"] == 28, "510 Stab Wound", (h["life"], lg510(g)))
+    g, s, h, k_, c5_ = tl510("Super Intelligence", "tlwirt karte", vor_=v_); ck(len(h["z"]["hand"]) == 1, "510 Super Intelligence: der Beherrscher zieht", lg510(g))
+    g, s, h, k_, c5_ = tl510("Cruel Reality", "tlgrausam", vor_=lambda g, s, h, k_, c5_: c5_.update(attp=0)); ck(h["life"] == 25, "510 Cruel Reality ohne Kreatur: 5 Leben", (h["life"], lg510(g)))
+    g, s, h, k_, c5_ = tl510("Psychic Possession", "tlmitziehen", vor_=lambda g, s, h, k_, c5_: c5_.update(attp=0), player=0); ck(len(s["z"]["hand"]) == 1, "510 Psychic Possession", lg510(g))
+    g, s, h, k_, c5_ = tl510("Yorvo, Lord of Garenbrig", "tlyorvo", [("Gruen510", "Creature — Elf", "{G}", "", "9/9")], it=lambda g, s, h, k_, c5_: k_["Gruen510"]); ck(c5_["cnt"] == 2, "510 Yorvo: zwei Marken", lg510(g))
+    g, s, h, k_, c5_ = tl510("Power Surge", "tlueberspannung", vor_=lambda g, s, h, k_, c5_: g.update(active=0, tlvor={"o": 0, "n": 3})); ck(h["life"] == 27, "510 Power Surge", (h["life"], lg510(g)))
+    g, s, h, k_, c5_ = tl510("Black Vise", "tlschraubstock", vor_=lambda g, s, h, k_, c5_: (g.update(active=0), [mk_(g, 0, f"Hd51{i_}", "Sorcery", "{1}", "", "hand") for i_ in range(6)])); ck(h["life"] == 28, "510 Black Vise", (h["life"], lg510(g)))
+    g, s, h, k_, c5_ = tl510("Avengers Assemble!", "tlhelden", [("Held510", "Creature — Human Hero", "{1}", "", "2/2")], vor_=lambda g, s, h, k_, c5_: M.ot_lw_merken(g, {"k": "atk", "o": 1, "to": 0, "ids": [k_["Held510"]["id"]]})); ck(len(s["z"]["hand"]) == 1, "510 Avengers Assemble!", lg510(g))
+    g, s, h, k_, c5_ = tl510("Eshki Dragonclaw", "tleshki", vor_=lambda g, s, h, k_, c5_: (M.ot_turn_add(g, 1, "cast_t"), M.ot_turn_add(g, 1, "cast_t"), M.ot_turn_add(g, 1, "nccast_t"))); ck(c5_["cnt"] == 2 and len(s["z"]["hand"]) == 1, "510 Eshki Dragonclaw", lg510(g))
+    g, s, h, k_, c5_ = tl510("Quest for the Nihil Stone", "tlnihil", vor_=lambda g, s, h, k_, c5_: (g.update(active=0), c5_.update(nc={"quest": 2}))); ck(h["life"] == 25, "510 Quest for the Nihil Stone", h["life"])
+    g, s, h, k_, c5_ = tl510("Slurrk, All-Ingesting", "tlslurrk", ["Bär510"], vor_=lambda g, s, h, k_, c5_: k_["Bär510"].update(cnt=1), it={"id": "tot", "cnt": 1, "n": "x", "t": "Creature", "o": 1}); ck(k_["Bär510"]["cnt"] == 2, "510 Slurrk", lg510(g))
+    g, s, h, k_, c5_ = tl510("Lightmine Field", "tlminen", vor_=lambda g, s, h, k_, c5_: M.ot_lw_merken(g, {"k": "atk", "o": 0, "to": 1, "ids": [kr510(g, 0, f"Ang51{i_}", "2/2")["id"] for i_ in range(2)]})); ck("angreifenden Kreatur" in lg510(g) and (s.get("bot_todo") or {}).get("act") == "destroy", "510 Lightmine Field: Schaden an beiden Angreifern", (s.get("bot_todo"), lg510(g)))
+    g, s, h, k_, c5_ = tl510("She-Hulk, Wallbreaker", "tlmauer", ["Bär510"], it=lambda g, s, h, k_, c5_: k_["Bär510"]); ck(k_["Bär510"]["cnt"] == 1, "510 She-Hulk", lg510(g))
+    g, s, h, k_, c5_ = tl510("Gate to the Aether", "tltor", vor_=lambda g, s, h, k_, c5_: mk_(g, 1, "Oben510", "Artifact", "{9}", "", "lib")); ck(n510(g, 1, "Oben510") == 1, "510 Gate to the Aether", lg510(g))
+    g, s, h, k_, c5_ = tl510("Dwarven Recruiter", "tlzwerge", vor_=lambda g, s, h, k_, c5_: [mk_(g, 1, f"Zwerg51{i_}", "Creature — Dwarf", "{2}", "", "lib", "2/2") for i_ in range(3)]); ck(all("Zwerg51" in g["cards"][x_]["n"] for x_ in s["z"]["lib"][-3:]), "510 Dwarven Recruiter", lg510(g))
+    g, s, h, k_, c5_ = tl510("Niv-Mizzet Reborn", "tlnivmizzet", vor_=lambda g, s, h, k_, c5_: [mk_(g, 1, f"Zwei{i_}", "Creature — Elf", m_, "", "lib", "2/2") for i_, m_ in enumerate(("{W}{U}", "{B}{R}", "{G}"))]); ck(len(s["z"]["hand"]) == 2 and len(s["z"]["lib"]) >= 50, "510 Niv-Mizzet Reborn: je Farbpaar eine Karte", lg510(g))
+    g, s, h, k_, c5_ = tl510("Lotuslight Dancers", "tllotus", vor_=lambda g, s, h, k_, c5_: [mk_(g, 1, f"Farb{m_[1]}", "Creature — Elf", m_, "", "lib", "2/2") for m_ in ("{B}", "{G}", "{U}")]); ck(len(s["z"]["gy"]) == 3, "510 Lotuslight Dancers", lg510(g))
+    g, s, h, k_, c5_ = tl510("Corpse Cur", "tlzurueck infect", vor_=lambda g, s, h, k_, c5_: mk_(g, 1, "Gift510", "Creature — Rat", "{1}{B}", "Infect", "gy", "1/1")); ck(len(s["z"]["hand"]) == 1, "510 Corpse Cur", lg510(g))
+    g, s, h, k_, c5_ = tl510("Spirit of the Aldergard", "tlschnee", vor_=lambda g, s, h, k_, c5_: mk_(g, 1, "Schnee510", "Snow Land", "", "", "lib")); ck(len(s["z"]["hand"]) == 1, "510 Spirit of the Aldergard", lg510(g))
+    v_ = lambda g, s, h, k_, c5_: (mk_(g, 0, "Sonder510", "Land", "", "{T}: Add {C}.", "bf"), mk_(g, 0, "Forest", "Basic Land — Forest", "", "", "lib"))
+    g, s, h, k_, c5_ = tl510("Krenko's Buzzcrusher", "tlschredder", vor_=v_); ck(n510(g, 0, "Sonder510") == 0 and n510(g, 0, "Forest") == 1, "510 Krenko's Buzzcrusher", lg510(g))
+    g, s, h, k_, c5_ = tl510("Luminate Primordial", "tllicht", vor_=lambda g, s, h, k_, c5_: kr510(g, 0, "Riese510", "7/7")); ck(n510(g, 0, "Riese510") == 0 and h["life"] == 37, "510 Luminate Primordial", (h["life"], lg510(g)))
+    g, s, h, k_, c5_ = tl510("Avatar of Growth", "tlwachstum", vor_=lambda g, s, h, k_, c5_: [mk_(g, k9_, "Forest", "Basic Land — Forest", "", "", "lib") for k9_ in (0, 0, 1, 1)]); ck(n510(g, 0, "Forest") == 2, "510 Avatar of Growth", lg510(g))
+    g, s, h, k_, c5_ = tl510("Hollow Marauder", "tlraeuber", vor_=lambda g, s, h, k_, c5_: mk_(g, 0, "Klein510", "Sorcery", "{1}", "", "hand")); ck(not h["z"]["hand"] and len(s["z"]["hand"]) == 1, "510 Hollow Marauder", lg510(g))
+    g, s, h, k_, c5_ = tl510("Wernog, Rider's Chaplain", "tlwernog"); ck((n510(g, 0, "Clue"), n510(g, 1, "Clue")) == (1, 2), "510 Wernog", lg510(g))
+    g, s, h, k_, c5_ = tl510("Vexing Devil", "tlteufel"); w_ = [q_ for q_ in g["prompts"] if q_["state"] == "open"]
+    if w_: M.ot_act(g["code"], "abababababababababab", "answer", {"pid": w_[0]["id"], "w": 0}, None, None)
+    ck(w_ and h["life"] == 26 and im510(s, c5_, "gy"), "510 Vexing Devil: Gegner nimmt 4 Schaden", (h["life"], lg510(g)))
+    g, s, h, k_, c5_ = tl510("Invasion of Kaldheim", "tlkaldheim", hd_=[("Eins510", "Sorcery", "{1}", "", ""), ("Zwei510", "Sorcery", "{1}", "", "")]); ck(len(s["z"]["hand"]) == 2 and len(s["z"]["ex"]) == 2 and M.ot_imp_ok(g, 1, g["cards"][s["z"]["ex"][0]]), "510 Invasion of Kaldheim", lg510(g))
+    g, s, h, k_, c5_ = tl510("Heroic Feast", "tlfestmahl", ["Bär510", "Bär511"], n=5); ck(k_["Bär510"]["cnt"] == k_["Bär511"]["cnt"] == 1, "510 Heroic Feast", lg510(g))
+    g, s, h, k_, c5_ = tl510("Hidetsugu and Kairi", "tlkairi", vor_=lambda g, s, h, k_, c5_: mk_(g, 1, "Teuer510", "Creature — Elf", "{6}", "", "lib", "2/2")); ck(h["life"] == 24, "510 Hidetsugu and Kairi", (h["life"], lg510(g)))
+    g, s, h, k_, c5_ = tl510("Septic Rats", "tlratten", vor_=lambda g, s, h, k_, c5_: h.update(poison=1), player=0); ck(M.ot_bot_pt(g, c5_) == (4, 4), "510 Septic Rats", lg510(g))
+    g, s, h, k_, c5_ = tl510("Thran Spider", "tlspinne"); ck((n510(g, 0, "Powerstone"), n510(g, 1, "Powerstone")) == (1, 1), "510 Thran Spider", lg510(g))
+    st5_ = [next(g["cards"][x_] for x_ in g["seats"][k9_]["z"]["bf"] if "Powerstone" in g["cards"][x_]["n"]) for k9_ in (0, 1)]
+    ck(st5_[0]["n"] == st5_[1]["n"] and st5_[0]["t"] == st5_[1]["t"] and st5_[0]["tap"] and st5_[1]["tap"], "510 Thran Spider: beide Powerstones sind gleich angelegt", st5_)
+    g, s, h, k_, c5_ = tl510("Feral Deathgorger", "tlfriedhof", vor_=lambda g, s, h, k_, c5_: [mk_(g, 0, f"Grab51{i_}", "Creature — Elf", "{1}", "", "gy", "1/1") for i_ in range(3)]); ck(len(h["z"]["gy"]) == 1, "510 Feral Deathgorger", lg510(g))
+    # Sterben, wie es am Tisch wirklich abläuft
+    g, s, h, k_, c5_ = tf510("Shirei, Shizo's Caretaker", [("Klein510", "Creature — Rat", "{B}", "", "1/1"), ("Gross510", "Creature — Ogre", "{5}", "", "5/5")])
+    for n_ in ("Klein510", "Gross510"): M.ot_move(g, 1, k_[n_], "bf", "gy"); M.ot_ev_flush(g)
+    M.ot_ev_phase(g, "end"); M.ot_ev_flush(g); ck((n510(g, 1, "Klein510"), n510(g, 1, "Gross510")) == (1, 0), "510 Shirei holt nur die kleine Kreatur", lg510(g))
+    g, s, h, k_, c5_ = tf510("Phytotitan"); M.ot_move(g, 1, c5_, "bf", "gy"); M.ot_ev_flush(g); M.ot_ev_phase(g, "upkeep"); M.ot_ev_flush(g); ck(im510(s, c5_) and g["cards"][c5_["id"]]["tap"], "510 Phytotitan kehrt getappt zurück", lg510(g))
+    g, s, h, k_, c5_ = tf510("Guildsworn Prowler"); M.ot_move(g, 1, c5_, "bf", "gy"); M.ot_ev_flush(g); ck(len(s["z"]["hand"]) == 1, "510 Guildsworn Prowler", lg510(g))
+    # Hortland ohne anderes Land bleibt auf der Hand
+    g, s, h, k_ = tisch510k([], [K510("Rith's Grove")], laender_=0)
+    ck(M.ot_tl_landwahl(g, 1, [k9_ for k9_ in map(g["cards"].get, s["z"]["hand"])]) == [], "510 Rith's Grove wartet auf ein anderes Land")
+    g, s, h, k_ = tisch510k([], [])
+    x_ = mk_(g, 1, "Shadow of the Second Sun", LW510["Shadow of the Second Sun"][0], "{4}{U}{U}", LW510["Shadow of the Second Sun"][2], "hand")
+    ck(M.ot_bot_aura_target(g, 1, x_, LW510["Shadow of the Second Sun"][2]) == "p1", "510 Shadow of the Second Sun verzaubert den Computer selbst")
+    M.ot_move(g, 1, x_, "hand", "bf"); M.ot_ev_flush(g); ck((x_["att"], x_["attp"]) == ("p1", 1), "510 Aura ohne Wirken bekommt ihren Spieler", lg510(g))
+    # „Skip your draw step“
+    g, s, h, k_ = tisch510k([("Necropotence", "Enchantment", "{B}{B}{B}", "Skip your draw step.", "")], [])
+    for ph5_, soll_ in (("draw", 0), ("main1", 1)):
+        g["active"], g["phase"], v_ = 1, ph5_, len(s["z"]["hand"])
+        cl_ = s.get("client"); M.ot_act(g["code"], cl_, "draw", {}, None, None)
+        ck((len(s["z"]["hand"]) == v_ and "überspringt das Ziehsegment (Necropotence)" in lg510(g)) if not soll_ else "Computer zieht 1 Karte." in lg510(g), f"510 Necropotence, Phase {ph5_}: {soll_} Karten gezogen", lg510(g))
+    # „Choose one of them“: nur eine der exilierten Karten ist spielbar
+    for n5_, t5_, satz5_ in (
+            ("Fireglass Mentor", "At the beginning of your second main phase, if an opponent lost life this turn, exile the top two cards of your library. Choose one of them. Until end of turn, you may play that card.", "Ausl tlmentor."),
+            ("Unlucky Witness", "When this creature dies, exile the top two cards of your library. Until your next end step, you may play one of those cards.", "Exile the top two cards of your library. Until your next end step, you may play one of those cards."),
+            ("Strongbox Raider", "Raid — When this creature enters, if you attacked this turn, exile the top two cards of your library. Choose one of them. Until the end of your next turn, you may play that card.", "Exile the top two cards of your library. Choose one of them. Until the end of your next turn, you may play that card."),
+            ("Zweier510", "When this creature enters, exile the top two cards of your library. Until end of turn, you may play those cards.", "Exile the top two cards of your library. Until end of turn, you may play those cards.")):
+        g, s, h, k_ = tisch510k([(n5_, "Creature — Human", "{1}{R}", t5_, "2/2")], [])
+        c5_ = next(x_ for x_ in g["cards"].values() if x_["n"] == n5_)
+        for m5_ in ("{1}{R}", "{9}{R}"):
+            y5_ = mk_(g, 1, "Exil510" + m5_[1], "Creature — Giant", m5_, "", "hand"); s["z"]["hand"].remove(y5_["id"]); s["z"]["lib"].append(y5_["id"])
+        h["lost_t"] = {"tn": g.get("tn", 0), "n": 1}
+        M.ot_tfe(g, 1, c5_, satz5_); M.ot_ev_flush(g)
+        imp5_ = [g["cards"][x_]["n"] for x_ in s["z"]["ex"] if g["cards"][x_].get("imp")]
+        ck(len(s["z"]["ex"]) == 2 and (len(imp5_) == 2 if n5_ == "Zweier510" else imp5_ == ["Exil5101"]), f"510 {n5_}: nur die bezahlbare Karte ist spielbar" if n5_ != "Zweier510" else "510 ohne Auswahl bleiben beide spielbar", (imp5_, lg510(g)))
+    # derselbe Auslöser über das echte Betreten
+    g, s, h, k_ = tisch510k([], [("Strongbox Raider", "Creature — Orc Pirate", "{2}{R}{R}", "Raid — When this creature enters, if you attacked this turn, exile the top two cards of your library. Choose one of them. Until the end of your next turn, you may play that card.", "5/2")], laender_=9)
+    x_ = kr510(g, 1, "Angreifer510", "1/1")
+    for _ in range(6):
+        x_["atkd"] = g.get("tn", 0)
+        M.ot_bot_run(g, g["code"])
+        for q_ in list(g["prompts"]):
+            if q_["state"] == "open" and q_["kind"] == "react": M.ot_act(g["code"], "abababababababababab", "reply", {"pid": q_["id"], "r": "pass", "w": 0, "blocks": {}}, None, None)
+        if g["stack"]: M.ot_resolve(g, g["stack"][-1], "resolve")
+        if g["active"] != 1: break
+    ck("darf" in lg510(g) and "Bitte selbst" not in lg510(g), "510 Strongbox Raider: betritt und exiliert", lg510(g))
+    g, s, h, k_, c5_ = tl510("Psychic Possession", "tlmitziehen", vor_=lambda g, s, h, k_, c5_: (c5_.update(attp=0), mk_(g, 1, "Doppelzug510", "Enchantment", "{3}{U}{U}", "If you would draw a card, draw two cards instead.", "bf")), player=0)
+    ck(len(s["z"]["hand"]) == 2 and "Psychic Possession: Computer zieht 2 Karten." in lg510(g), "510 Psychic Possession nennt die echte Zahl", (len(s["z"]["hand"]), lg510(g)))
+
+
 # ---- Version 509: Bändigen, Assassinen und Taskmaster
 with M.OT_LOCK:
     def tisch509(name_, typ_="Sorcery", kost_="{1}"):

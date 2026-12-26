@@ -1,3 +1,57 @@
+^(.+?): (.+?) bekommt (.+?) farbloses Mana\.$	$1: $2 gets $3 colorless mana.
+^(.+?): Feuerbändigen gibt (.+?) (.+?) rotes Mana bis zum Ende des Kampfes\.$	$1: Firebending gives $2 $3 red mana until end of combat.
+^(.+?): Feuerbändigen gibt gerade kein Mana\.$	$1: Firebending gives no mana right now.
+^(.+?) – Feuerbändigen (.+?) bis Zugende\.$	$1 – firebending $2 until end of turn.
+^(.+?) wird geopfert, weil kein anderes Land auf die Hand kann\.$	$1 is sacrificed because no other land can return to hand.
+^(.+?): getappt und mit einer \+1/\+1-Marke\.$	$1: tapped and with a +1/+1 counter.
+^(.+?): (.+?) × (.+?) geht ins Exil, bis (.+?) das Spielfeld verlässt\.$	$1: $2 × $3 goes into exile until $4 leaves the battlefield.
+^(.+?): (.+?) kommt aus dem Friedhof ins Spiel und hat Eile\.$	$1: $2 enters the battlefield from the graveyard and has haste.
+^(.+?): (.+?) geht ins Exil und ist spielbar, solange (.+?) im Spiel ist\.$	$1: $2 goes into exile and can be played as long as $3 is on the battlefield.
+^(.+?) ist in diesem Zug ins Spiel gekommen und phast aus \(Regel 702\.26\)\.$	$1 entered this turn and phases out (rule 702.26).
+^(.+?): (.+?) und (.+?) tauschen ihre Lebenspunkte \((.+?) und (.+?)\)\.$	$1: $2 and $3 exchange life totals ($4 and $5).
+^(.+?): (.+?) tauscht nicht\.$	$1: $2 does not exchange.
+^(.+?): (.+?) wirft (.+?) Karte ab und zieht zwei\.$	$1: $2 discards $3 card and draws two.
+^(.+?): (.+?) wirft (.+?) Karten ab und zieht zwei\.$	$1: $2 discards $3 cards and draws two.
+^(.+?): (.+?) zieht drei Karten\.$	$1: $2 draws three cards.
+^(.+?): Einladungs-Marke (.+?)\.$	$1: invitation counter $2.
+^(.+?): (.+?) zeigt (.+?), mischt und legt die Karte oben auf die Bibliothek\.$	$1: $2 reveals $3, shuffles and puts the card on top of the library.
+^(.+?): (.+?) sucht nichts\.$	$1: $2 does not search.
+^(.+?): (.+?) hat nur Länder auf der Hand\.$	$1: $2 has only lands in hand.
+^(.+?): (.+?) geht aus der Hand von (.+?) ins Exil\.$	$1: $2 goes from the hand of $3 into exile.
+^(.+?): (.+?) kehrt auf die Hand von (.+?) zurück\.$	$1: $2 returns to the hand of $3.
+^(.+?): (.+?) Kreaturen von (.+?) werden getappt\.$	$1: $2 creatures of $3 are tapped.
+^(.+?): (.+?) Kreatur von (.+?) wird getappt\.$	$1: $2 creature of $3 is tapped.
+^(.+?): (.+?) tappt (.+?) Tore und zieht (.+?) Karten\.$	$1: $2 taps $3 Gates and draws $4 cards.
+^(.+?): (.+?) tappt (.+?) Tor und zieht (.+?) Karte\.$	$1: $2 taps $3 Gate and draws $4 card.
+^(.+?): (.+?) erhält den Token The Void 5/5\.$	$1: $2 gets the token The Void 5/5.
+^(.+?): (.+?) bekommt \+(.+?)/\+(.+?) und Wachsamkeit bis Zugende\.$	$1: $2 gets +$3/+$4 and vigilance until end of turn.
+^(.+?): (.+?) wird getappt und verliert bis Zugende alle Fähigkeiten\.$	$1: $2 is tapped and loses all abilities until end of turn.
+^(.+?): (.+?) enttappt, hat ein weiteres Versorgungssegment und zieht eine Karte\.$	$1: $2 untaps, gets another upkeep step and draws a card.
+^(.+?): (.+?) von (.+?) werden getappt\.$	$1: $2 of $3 are tapped.
+^(.+?): (.+?) von (.+?) wird getappt\.$	$1: $2 of $3 is tapped.
+^(.+?) tappen \(noch (.+?)\)$	Tap $1 ($2 left)
+^Eine Kreatur opfern$	Sacrifice a creature
+^Nicht opfern$	Don't sacrifice
+^(.+?): verzaubert (.+?)\.$	$1: enchants $2.
+^(.+?): (.+?) – je eine \+1/\+1-Marke\.$	$1: $2 – one +1/+1 counter each.
+^(.+?): (.+?) wird zerstört\. (.+?) sucht (.+?)\.$	$1: $2 is destroyed. $3 fetches $4.
+^(.+?): (.+?) geht ins Exil\. (.+?) gewinnt (.+?) Leben\.$	$1: $2 goes into exile. $3 gains $4 life.
+^(.+?): (.+?) Schaden an jeder angreifenden Kreatur\.$	$1: $2 damage to each attacking creature.
+^(.+?): (.+?) Kreaturen bekommen eine weitere \+1/\+1-Marke\.$	$1: $2 creatures get another +1/+1 counter.
+^(.+?): (.+?) Kreatur bekommt eine weitere \+1/\+1-Marke\.$	$1: $2 creature gets another +1/+1 counter.
+^(.+?): (.+?) deckt (.+?) Karten auf und nimmt (.+?) auf die Hand\.$	$1: $2 reveals $3 cards and takes $4 into hand.
+^(.+?): (.+?) nimmt (.+?) aus der Bibliothek auf die Hand\.$	$1: $2 takes $3 from the library into hand.
+^(.+?): (.+?) ermittelt und erhält einen Hinweis-Token\.$	$1: $2 investigates and gets a Clue token.
+^(.+?): (.+?) nimmt 4 Schaden, (.+?) wird geopfert\.$	$1: $2 takes 4 damage, $3 is sacrificed.
+^4 Schaden nehmen, Vexing Devil wird geopfert$	Take 4 damage, Vexing Devil is sacrificed
+^Vexing Devil bleibt$	Vexing Devil stays
+^(.+?): (.+?) exiliert (.+?) Karten von der Hand \(bis zum nächsten Zug spielbar\) und zieht (.+?)\.$	$1: $2 exiles $3 cards from hand (playable until next turn) and draws $4.
+^(.+?): \+1/\+1 bis Zugende\.$	$1: +1/+1 until end of turn.
+^(.+?): (.+?) erhält einen getappten Powerstone-Token\.$	$1: $2 gets a tapped Powerstone token.
+^(.+?): (.+?) aus dem Friedhof von (.+?) ins Exil\.$	$1: $2 from the graveyard of $3 into exile.
+^(.+?): (.+?) zieht bis Zugende bei Kampfschaden an einem Spieler eine Karte\.$	$1: $2 draws a card on combat damage to a player until end of turn.
+^(.+?) überspringt das Ziehsegment \((.+?)\)\.$	$1 skips the draw step ($2).
+^(.+?) beendet den Zug\. Runde (.+?): (.+?) ist am Zug\. Enttappt und überspringt das Ziehsegment \((.+?)\)\.$	$1 ends the turn. Round $2: $3's turn. Untapped and skips the draw step ($4).
 ^(.+?): Ein Assassine von (.+?) hat in diesem Zug angegriffen\.$	$1: An Assassin of $2 attacked this turn.
 ^(.+?) kommt angreifend aus dem Exil zurück\.$	$1 returns from exile attacking.
 ^(.+?): (.+?) ist unzerstörbar, solange (.+?) im Spiel ist\.$	$1: $2 is indestructible as long as $3 is on the battlefield.

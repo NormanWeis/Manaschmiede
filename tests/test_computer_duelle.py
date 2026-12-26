@@ -460,7 +460,9 @@ def mana_feld(c, bf, hand):
     if c["n"] == "Chrome Mox":
         return [(1, STATE["praeg"])] if STATE.get("praeg") else None
     if "{T}, Pay 1 life: Add one mana of any color" in t:
-        return [(1, "WUBRG")]
+        return [(1, "WUBRGC" if "{T}: Add {C}" in t else "WUBRG")]  # Spire of Industry, Mana Confluence
+    if "Add {C} for each Locus on the battlefield" in t:  # Cloudpost: auch Länder mit Everything-Marke sind Loci
+        return [(max(1, sum(1 for y in z if "Locus" in (y.get("t") or "") or y["id"] in STATE.get("evc", set()) and is_land(y))), "WUBRGC" if c["id"] in STATE.get("evc", set()) else "C")]
     if "{T}: Add one mana of any color among legendary creatures and planeswalkers you control" in t:
         f = {x for y in z if "Legendary" in (y.get("t") or "") and re.search("Creature|Planeswalker", y["t"]) for x in "WUBRG" if x in (y.get("m") or "").split(" // ")[0]}
         return [(1, "".join(sorted(f)))] if f else []
@@ -1078,7 +1080,7 @@ def check_bot(before, after):
                 bad.append(pn if cand else pn + " (nicht gefunden)")
                 continue
             n_, cols_ = max(ms, key=lambda o: (o[0], len(o[1])))
-            sources.append((extra_mana(n_, c, before["seats"][B]["bf"] + after["seats"][B]["bf"]) if n_ else 0, cols_))
+            sources.append((extra_mana(n_, c, before["seats"][B]["bf"] + after["seats"][B]["bf"] + alle_kelche(before, after)) if n_ else 0, cols_))
             # Einsatzverzögerung der Manaquelle
             copies = [x for x in all_after.values() if x["seat"] == B and x["n"] == pn and x["zone"] == "bf"]
             if copies and all(is_creature(x) and x.get("etb") == tn and not kw(x, "Haste") and not lord_kw(x, "Haste", all_after.values()) for x in copies):
@@ -1302,7 +1304,7 @@ def paid_sources(paid, before, after, B):
         ms = ((mana_feld(cand[0], feld_, before["seats"][B].get("hand") or []) or []) + (mana_of(cand[0]) or [])) if cand and not pn.startswith("🗑 ") else [(1, "WUBRG")]
         n_, cols_ = max(ms or [(0, "")], key=lambda o: (o[0], len(o[1])))
         if n_ and cand:
-            n_ = extra_mana(n_, cand[0], before["seats"][B]["bf"])
+            n_ = extra_mana(n_, cand[0], before["seats"][B]["bf"] + alle_kelche(before))
         out.append((n_, cols_))
     return out
 
@@ -1315,12 +1317,29 @@ def einpraegen_508(log):
             STATE[{"E": "linse", "U": "labor", "S": "amboss"}[m_.group(1)[0]]] = m_.group(2)
 
 
+def alle_kelche(*sichten):
+    """Gauntlet of Power wirkt für alle Spieler (Version 510): die Exemplare auf allen Spielfeldern."""
+    return [x for v in sichten for s_ in v["seats"] for x in s_["bf"] if x["n"] == "Gauntlet of Power"]
+
+
+def zusatzland(c, src):
+    """Caged Sun, Gauntlet of Power (nur Standardländer), Regal Behemoth: ein Mana mehr, bei gewählter Farbe nur, wenn das Land sie geben kann."""
+    if c["n"] not in ("Caged Sun", "Gauntlet of Power", "Regal Behemoth") or c.get("fd") or "Land" not in (src.get("t") or ""):
+        return 0
+    if c["n"] == "Regal Behemoth":
+        return 1
+    if c["n"] == "Gauntlet of Power" and "Basic" not in src["t"]:
+        return 0
+    return int(not c.get("chc") or any(c["chc"] in o_[1] for o_ in mana_of(src)))
+
+
 def extra_mana(n, src, bf):
     """Mana Reflection, Nyxbloom Ancient, Mirari's Wake …: Zusatzmana beim Tappen (Version 358) auch in der Prüfung zählen."""
     for c in {x["id"]: x for x in bf}.values():
         t = "" if c["fd"] else front(T(c), "text")
         n += int(c["n"] == "Extraplanar Lens" and STATE.get("linse") == src.get("n"))  # Version 508
         n += int(c["n"].startswith("Ultima, Origin of Oblivion") and "Land" in (src.get("t") or "") and "{C}" in (front(T(src), "text") or ""))  # Version 509
+        n += zusatzland(c, src)  # Version 510
         if re.search(r"If you tap a permanent for mana, it produces twice as much", t):
             n *= 2
         elif re.search(r"If you tap a permanent for mana, it produces three times as much", t):
@@ -1441,6 +1460,10 @@ def check_turn_start(v):
     if s["n"]["hand"] - late > 7 and not s.get("nomax"):  # „no maximum hand size“ (Praetor's Counsel)
         note("regel", f"{s['name']} beendet den Zug mit {s['n']['hand']} Handkarten (Limit 7).")
     lib, extra = STATE.get("bot_lib"), STATE.pop("bot_extra", 0)
+    zug_ = [l[2] for l in v["log"]]
+    zug_ = zug_[max([k for k, t_ in enumerate(zug_) if ": " + s["name"] + " ist am Zug." in t_] or [0]):]
+    if any("überspringt das Ziehsegment (" in t_ and (t_.startswith(s["name"] + " ") or ": " + s["name"] + " ist am Zug." in t_) for t_ in zug_):
+        extra -= 1  # Version 510: „Skip your draw step“ (Necropotence, Psychic Possession)
     s = dict(s, n=dict(s["n"], lib=s["n"]["lib"] + late - zur))
     if lib is not None and lib - s["n"]["lib"] != 1 + extra and lib > 0 and not (v.get("status") == "done" and lib - s["n"]["lib"] == extra):  # Partie schon in der Versorgungsphase entschieden
         note("regel" if lib - s["n"]["lib"] == 0 else "hinweis",

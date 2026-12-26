@@ -25,6 +25,21 @@ def _make_db(tmp):
                        check=True, stdout=subprocess.DEVNULL)
 
 
+def _aufraeumen(proc, tmp):
+    """Server beenden, abwarten und erst dann den Datenordner löschen: Windows gibt offene Dateien sonst nicht frei."""
+    proc.terminate()
+    try:
+        proc.wait(10)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(5)
+    for _ in range(20):
+        shutil.rmtree(tmp, ignore_errors=True)
+        if not os.path.exists(tmp):
+            return
+        time.sleep(0.25)
+
+
 def start_server():
     """Startet den Testserver einmal je Lauf (oder nutzt CDB_TEST_URL) und gibt die Adresse zurück."""
     global BASE, _proc
@@ -46,7 +61,7 @@ def start_server():
     log = open(os.path.join(tmp, "server.log"), "w")
     _proc = subprocess.Popen([sys.executable, PROG, "serve", "--port", str(port), "--no-browser", "--no-update"],
                              env=env, stdout=log, stderr=subprocess.STDOUT)
-    atexit.register(lambda: (_proc.terminate(), shutil.rmtree(tmp, ignore_errors=True)))
+    atexit.register(_aufraeumen, _proc, tmp)
     BASE = f"http://127.0.0.1:{port}"
     for _ in range(120):
         try:
