@@ -1,3 +1,29 @@
+^(.+?): (.+?) verrät\.$	$1: $2 snitches.
+^(.+?): (.+?) schweigt\.$	$1: $2 stays silent.
+^(.+?): (.+?) erhält (.+?) bis zum nächsten Zug von (.+?)\.$	$1: $2 gains $3 until $4's next turn.
+^(.+?): (.+?) erhalten (.+?) bis zum nächsten Zug von (.+?)\.$	$1: $2 gain $3 until $4's next turn.
+^(.+?): kein Artefakt geopfert\.$	$1: no artifact sacrificed.
+^(.+?): keine Kreatur mit Stärke 4 zum Opfern\.$	$1: no creature with power 4 to sacrifice.
+^(.+?): keine passende Karte\.$	$1: no matching card.
+^(.+?): gewählt sind (.+?)\.$	$1: chosen are $2.
+^(.+?): (.+?) kopiert den Zauber\.$	$1: $2 copies the spell.
+^(.+?): (.+?) behält (.+?)\.$	$1: $2 keeps $3.
+^(.+?): (.+?) legt (.+?) aus der Hand aufs Spielfeld\.$	$1: $2 puts $3 from hand onto the battlefield.
+^(.+?): (.+?) mischt (.+?) Karte ein und zieht ebenso viele\.$	$1: $2 shuffles in $3 card and draws that many.
+^(.+?): (.+?) mischt (.+?) Karten ein und zieht ebenso viele\.$	$1: $2 shuffles in $3 cards and draws that many.
+^(.+?): (.+?) geht ins Exil und kommt sofort zurück\.$	$1: $2 goes into exile and returns immediately.
+^(.+?): (.+?) zeigt (.+?) vor\.$	$1: $2 reveals $3.
+^(.+?): (.+?) fügt jeder anderen Kreatur (.+?) Schaden zu\.$	$1: $2 deals $3 damage to each other creature.
+^(.+?): (.+?) von (.+?) kommt oben auf die Bibliothek\.$	$1: $2 owned by $3 goes on top of the library.
+^(.+?): (.+?) erzeugt eine Kopie von (.+?)\.$	$1: $2 creates a copy of $3.
+^(.+?): (.+?) bringt keinen Dinosaurier aus der Bibliothek ins Spiel und mischt\.$	$1: $2 puts no Dinosaur from the library onto the battlefield and shuffles.
+^(.+?): (.+?) nimmt (.+?) auf die Hand\.$	$1: $2 puts $3 into hand.
+^(.+?): (.+?) zahlt (.+?) nicht, (.+?) geht in den Friedhof\.$	$1: $2 doesn't pay $3, $4 goes to the graveyard.
+^(.+?): (.+?) zahlt (.+?) für (.+?)\.$	$1: $2 pays $3 for $4.
+^(.+?): (.+?) exiliert (.+?) und wirkt drei Kopien\.$	$1: $2 exiles $3 and casts three copies.
+^(.+?): (.+?) wirft zwei Karten ab\.$	$1: $2 discards two cards.
+^(.+?) kopieren: (.+?) wirft zwei Karten ab$	Copy $1: $2 discards two cards
+^(.+?): (.+?) nimmt (.+?) der obersten (.+?) Karten auf die Hand, der Rest kommt unter die Bibliothek\.$	$1: $2 puts $3 of the top $4 cards into hand, the rest goes to the bottom of the library.
 ^(.+?): (.+?) bleibt bei 1 Leben\.$	$1: $2 stays at 1 life.
 ^(.+?): (.+?) kann in diesem Zug nicht verlieren, Schaden senkt das Leben höchstens auf 1\.$	$1: $2 can't lose this turn, damage reduces life to 1 at most.
 ^(.+?): (.+?) Kampfschaden an (.+?) verhindert\.$	$1: $2 combat damage to $3 prevented.

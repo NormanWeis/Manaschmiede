@@ -499,6 +499,7 @@ ck(M.ot_bot_triggers(g, mo) == ([], []), "„turned face up“ wird beim offenen
 
 # Version 90: Disguise (verdeckt mit Ward {2}) und Cloak (als Effekt)
 code, g = table()
+setup(g, 1)  # Starthand zurück in die Bibliothek, sonst fehlt dort zufällig ein Test Bear
 for nm_, t_, m_ in (("Test Masker", "Creature — Human Rogue", "{3}{B}"), ("Test Shroud", "Sorcery", "{2}{U}")):
     x = next(g["cards"][cid] for cid in g["seats"][1]["z"]["lib"] if g["cards"][cid]["n"] == "Test Bear")
     x.update(n=nm_, t=t_, m=m_)  # Karte der Bibliothek umbenennen (nicht im Testdeck)
@@ -512,6 +513,7 @@ life0 = g["seats"][0]["life"]
 bot_turn(g, code)
 ck(not dm["fd"] and "Test Masker: Mensch verliert 2 Leben, Leben " + str(life0 - 2) + "." in logs(g, 10), "Disguise wird aufgedeckt, Auslöser: Gegner verliert 2 Leben", logs(g, 10))
 code, g = table()
+setup(g, 1)
 x = next(g["cards"][cid] for cid in g["seats"][1]["z"]["lib"] if g["cards"][cid]["n"] == "Test Bear")
 x.update(n="Test Shroud", t="Sorcery", m="{2}{U}")
 setup(g, 1, bf=["Island"])

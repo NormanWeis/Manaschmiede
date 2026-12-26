@@ -640,6 +640,215 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 459: Consuming Tide, Transmute Artifact, Mnemonic Deluge und weitere Zauber
+with M.OT_LOCK:
+    def tisch459(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus459(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk459(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus459(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+
+    def kr459(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt459 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg459 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg459 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+    g, s, h, y = tisch459("Consuming Tide")
+    a_, b_, e_ = kr459(g, 0, "Riese", "8/8", "{6}{G}"), kr459(g, 0, "Elf", "4/4"), kr459(g, 1, "Bär", "2/2")
+    f_ = kr459(g, 0, "Ork", "5/5")
+    ck(lohnt459(g, y), "Consuming Tide lohnt gegen drei Kreaturen")
+    wirk459(g, y)
+    ck(weg459(s, b_) and weg459(s, f_) and not weg459(s, a_) and e_["id"] in s["z"]["bf"], "Consuming Tide: jeder behält eine Karte", lg459(g))
+
+    g, s, h, y = tisch459("Flood of Tears")
+    for i_ in range(4):
+        kr459(g, 1, f"Bär{i_}", "2/2")
+    d_ = kr459(g, 1, "Drache", "9/9", "{9}{R}", zone="hand")
+    wirk459(g, y)
+    ck(s["z"]["bf"] == [d_["id"]] and len(s["z"]["hand"]) == 4, "Flood of Tears: alles zurück, danach die teuerste Karte", lg459(g))
+
+    g, s, h, y = tisch459("Contraband Livestock", "Instant")
+    a_ = kr459(g, 0, "Riese", "8/8", "{6}{G}")
+    wirk459(g, y)
+    ck(weg459(s, a_) and any(g["cards"][x]["tok"] for x in h["z"]["bf"]), "Contraband Livestock: Exil und Vieh für den Beherrscher", lg459(g))
+
+    g, s, h, y = tisch459("Titan's Presence", "Instant", "{3}")
+    a_, b_ = kr459(g, 0, "Riese", "8/8", "{6}{G}"), kr459(g, 0, "Ork", "5/5")
+    ck(not lohnt459(g, y), "Titan's Presence: ohne farblose Kreatur auf der Hand nicht")
+    kr459(g, 1, "Eldrazi", "6/6", "{6}", "Creature — Eldrazi", "hand")
+    ck(lohnt459(g, y), "Titan's Presence: mit farbloser Kreatur")
+    wirk459(g, y)
+    ck(weg459(s, b_) and not weg459(s, a_), "Titan's Presence: nur Stärke höchstens 6", lg459(g))
+
+    g, s, h, y = tisch459("Nibelheim Aflame")
+    x_, a_, b_ = kr459(g, 1, "Riese", "6/6"), kr459(g, 0, "Ork", "5/5"), kr459(g, 0, "Elf", "4/4")
+    ck(lohnt459(g, y), "Nibelheim Aflame lohnt")
+    wirk459(g, y)
+    ck(x_["id"] in s["z"]["bf"] and "6 Schaden" in lg459(g) and (weg459(s, a_) or a_["id"] in h["z"]["gy"]) and (weg459(s, b_) or b_["id"] in h["z"]["gy"]), "Nibelheim Aflame: jede andere Kreatur stirbt", (lg459(g), s.get("bot_todo")))
+
+    g, s, h, y = tisch459("Selective Obliteration")
+    a_, b_, e_ = kr459(g, 0, "Grüner", "5/5"), kr459(g, 0, "Roter", "6/6", "{4}{R}"), kr459(g, 0, "Golem", "5/5", "{5}", "Artifact Creature — Golem")
+    ck(M.ot_colors(g, e_) == [] or not M.ot_colors(g, e_), "Golem ist farblos")
+    wirk459(g, y)
+    p_ = [p for p in g["prompts"] if p["state"] == "open" and p["to"] == 0]
+    ck(len(p_) == 1 and "farbw" in g, "Selective Obliteration: der Mensch wählt eine Farbe", (len(p_), lg459(g)))
+    aus459(g, 1, y, "spausradierer", "0_G")
+    ck(weg459(s, b_) and not weg459(s, a_) and not weg459(s, e_) and "farbw" not in g, "Selective Obliteration: Rot geht, Grün und Farblos bleiben", lg459(g))
+
+    g, s, h, y = tisch459("Tail Swipe", "Instant", "{G}")
+    x_, a_ = kr459(g, 1, "Riese", "6/6"), kr459(g, 0, "Ork", "5/5")
+    ck(lohnt459(g, y), "Tail Swipe lohnt")
+    wirk459(g, y)
+    ck((weg459(s, a_) or a_["id"] in h["z"]["gy"]) and x_["id"] in s["z"]["bf"] and M.ot_bot_pt(g, x_)[0] == 7, "Tail Swipe: Kampf mit +1/+1", (lg459(g), M.ot_bot_pt(g, x_)))
+
+    g, s, h, y = tisch459("Submerge", "Instant")
+    a_ = kr459(g, 0, "Riese", "8/8", "{6}{G}")
+    wirk459(g, y)
+    ck(h["z"]["lib"][-1] == a_["id"], "Submerge: oben auf die Bibliothek", lg459(g))
+
+    g, s, h, y = tisch459("Transmute Artifact", "Sorcery", "{U}{U}")
+    s["z"]["lib"][:] = []
+    o_, t_ = kr459(g, 1, "Altes Relikt", "", "{4}", "Artifact"), kr459(g, 1, "Großes Relikt", "", "{4}", "Artifact", "lib", "{T}: Draw two cards.")
+    M.ot_sp_wandel, alt_ = (lambda g, j: (o_, t_)), M.ot_sp_wandel
+    wirk459(g, y)
+    M.ot_sp_wandel = alt_
+    ck(o_["id"] in s["z"]["gy"] and t_["id"] in s["z"]["bf"], "Transmute Artifact: Opfer und Suche", lg459(g))
+    g, s, h, y = tisch459("Transmute Artifact", "Sorcery", "{U}{U}")
+    s["z"]["lib"][:] = []
+    o_, t_ = kr459(g, 1, "Altes Relikt", "", "{1}", "Artifact"), kr459(g, 1, "Großes Relikt", "", "{4}", "Artifact", "lib")
+    M.ot_sp_wandel = lambda g, j: (o_, t_)
+    wirk459(g, y)
+    M.ot_sp_wandel = alt_
+    ck(t_["id"] in s["z"]["gy"], "Transmute Artifact: ohne Aufpreis in den Friedhof", lg459(g))
+
+    g, s, h, y = tisch459("Mnemonic Deluge")
+    kr459(g, 0, "Divination", "", "{2}{U}", "Sorcery", "gy", "Draw two cards.")
+    ck(lohnt459(g, y), "Mnemonic Deluge lohnt mit fremdem Zauber")
+    n_ = len(s["z"]["hand"])
+    wirk459(g, y)
+    ck(len(s["z"]["hand"]) == n_ - 1 + 6 and len(h["z"]["ex"]) == 1 and y["id"] in s["z"]["ex"], "Mnemonic Deluge: drei Kopien, Karten im Exil", (len(s["z"]["hand"]), lg459(g)))
+
+    g, s, h, y = tisch459("Molten Psyche")
+    for i_ in range(3):
+        kr459(g, 1, f"Stein{i_}", "", "{2}", "Artifact")
+    for i_ in range(4):
+        kr459(g, 0, f"Karte{i_}", "", "{2}", "Artifact", "hand")
+    ck(lohnt459(g, y), "Molten Psyche lohnt mit Metalcraft")
+    wirk459(g, y)
+    ck(len(h["z"]["hand"]) == 4 and h["life"] == 26, "Molten Psyche: neue Hand und Schaden", (len(h["z"]["hand"]), h["life"], lg459(g)))
+
+    g, s, h, y = tisch459("Accumulate Wisdom", "Instant — Lesson")
+    o_ = list(s["z"]["lib"][-3:])
+    wirk459(g, y)
+    ck(len(s["z"]["hand"]) == 1 and s["z"]["hand"][0] in o_ and set(s["z"]["lib"][:2]) == set(o_) - set(s["z"]["hand"]), "Accumulate Wisdom: eine von drei, Rest nach unten", lg459(g))
+    for i_ in range(3):
+        kr459(g, 1, f"Lektion{i_}", "", "{1}", "Sorcery — Lesson", "gy")
+    wirk459(g, y)
+    ck(len(s["z"]["hand"]) == 4, "Accumulate Wisdom: mit drei Lektionen alle drei", len(s["z"]["hand"]))
+
+    g, s, h, y = tisch459("Chain of Smog")
+    for i_ in range(3):
+        kr459(g, 0, f"Karte{i_}", "", "{2}", "Artifact", "hand")
+    wirk459(g, y)
+    ck(any(p["state"] == "open" and p["to"] == 0 for p in g["prompts"]), "Chain of Smog: der Mensch wird gefragt", (lg459(g), len(h["z"]["hand"])))
+
+    g, s, h, y = tisch459("Prisoner's Dilemma")
+    wirk459(g, y)
+    ck("dilemma" in g and h["life"] == 30, "Prisoner's Dilemma: wartet auf die Wahl")
+    aus459(g, 1, y, "spgefangener", "0_1")
+    M.ot_ev_flush(g)
+    ck(h["life"] == 22, "Prisoner's Dilemma: alle verraten, 8 Schaden", (h["life"], lg459(g)))
+
+    g, s, h, y = tisch459("Savage Order")
+    s["z"]["lib"][:] = []
+    x_, d_ = kr459(g, 1, "Ork", "4/2", "{2}{R}"), kr459(g, 1, "Echse", "9/9", "{7}{G}", "Creature — Dinosaur", "lib")
+    wirk459(g, y)
+    ck(x_["id"] in s["z"]["gy"] and d_["id"] in s["z"]["bf"] and M.ot_bot_has(g, d_, "Indestructible"), "Savage Order: Opfer, Dinosaurier unzerstörbar", lg459(g))
+
+    g, s, h, y = tisch459("Slip On the Ring", "Instant")
+    x_ = kr459(g, 1, "Bote", "2/2", "{2}{U}", text="When this creature enters, draw a card.")
+    x_["cnt"] = 2
+    ck(lohnt459(g, y), "Slip On the Ring lohnt bei einem Auslöser")
+    wirk459(g, y)
+    r_ = M.ot_bot_next(g, 1)
+    ck(x_["id"] in s["z"]["bf"] and not x_.get("cnt") and r_ and r_[0] == "botfx" and x_["id"] in r_[1]["ids"] and "Der Ring führt" in lg459(g), "Slip On the Ring: neues Objekt, Auslöser, Ring", (x_.get("cnt"), r_, lg459(g)))
+
+    g, s, h, y = tisch459("Cache Grab", "Instant")
+    wirk459(g, y)
+    ck("legt 4" in lg459(g) or len(s["z"]["gy"]) >= 4, "Cache Grab: vier Karten in den Friedhof", (len(s["z"]["gy"]), lg459(g)))
+    for n_, f_ in (("Reach the Horizon", lambda s: len(s["z"]["bf"]) in (1, 2)), ("Aang's Journey", lambda s: len(s["z"]["hand"]) == 1 and s["life"] == 32), ("Waterbending Lesson", lambda s: len(s["z"]["hand"]) == 2), ("Splinter's Technique", lambda s: len(s["z"]["hand"]) == 1)):
+        g, s, h, y = tisch459(n_)
+        ck(lohnt459(g, y), n_ + " lohnt", len(s["z"]["lib"]))
+        wirk459(g, y)
+        ck(f_(s), n_, (len(s["z"]["bf"]), len(s["z"]["hand"]), s["life"], lg459(g)))
+    for n_, t_ in (("Flash Photography", "Creature — Bear"), ("March of Progress", "Artifact Creature — Golem")):
+        g, s, h, y = tisch459(n_)
+        x_ = kr459(g, 1, "Koloss", "7/7", "{7}", t_)
+        ck(lohnt459(g, y), n_ + " lohnt")
+        wirk459(g, y)
+        ck(sum(1 for z_ in s["z"]["bf"] if g["cards"][z_]["n"].startswith("Koloss")) == 2, n_ + ": Kopie", lg459(g))
+    g, s, h, y = tisch459("Tail Swipe", "Instant", "{G}")
+    x_ = kr459(g, 1, "Riese", "6/6")
+    M.ot_kw_bisnaechster(g, 1, y, [x_], ["Indestructible"])
+    x_.pop("eot")
+    g["active"], g["tn"] = 0, g["tn"] + 1
+    M.ot_bisnaechster(g)
+    ck(M.ot_bot_has(g, x_, "Indestructible"), "bis zum nächsten eigenen Zug: gilt im gegnerischen Zug", lg459(g))
+    x_.pop("eot")
+    g["active"], g["tn"] = 1, g["tn"] + 1
+    M.ot_bisnaechster(g)
+    ck(not M.ot_bot_has(g, x_, "Indestructible"), "bis zum nächsten eigenen Zug: danach vorbei")
+    g, s, h, y = tisch459("Reach the Horizon")
+    s["z"]["lib"][:] = []
+    for n_ in ("Forest", "Forest", "Island"):
+        kr459(g, 1, n_, "", "", "Basic Land — " + n_, "lib")
+    wirk459(g, y)
+    ck(sorted(g["cards"][x]["n"] for x in s["z"]["bf"]) == ["Forest", "Island"], "Reach the Horizon: verschiedene Namen", lg459(g))
+    g, s, h, y = tisch459("Transmute Artifact", "Sorcery", "{U}{U}")
+    s["z"]["lib"][:] = []
+    kr459(g, 1, "Sky Diamond", "", "{2}", "Artifact", text="{T}: Add {U}.")
+    kr459(g, 1, "Mind Stone", "", "{2}", "Artifact", "lib", "{T}: Add {C}.")
+    ck(not lohnt459(g, y), "Transmute Artifact: gleichwertiger Tausch lohnt nicht")
+_q459 = open(M.__file__, encoding="utf-8").read()
+_n459 = re.findall(r'(?m)^@ot_tf[(]"([a-z0-9_]+)"[)]', _q459) + [n_ for n_ in re.findall(r"(?m)^def (ot_[a-z0-9_]+)[(]", _q459) if not re.match("ot_(trs|evc|evr)_", n_)]
+_d459 = sorted(n_ for n_, z_ in __import__("collections").Counter(_n459).items() if z_ > 1 and n_ not in ("nichts", "ot_tf_nichts", "ot_draw", "ot_nocast", "ot_regen"))  # die letzten drei sind gewollte Erweiterungen
+ck(not _d459, "keine doppelten Bausteine und Funktionen", _d459)
+with M.OT_LOCK:
+    g, s, h, y = tisch459("Search for Glory")
+    s["z"]["lib"][:] = []
+    kr459(g, 1, "Sagenheld", "3/3", "{2}{W}", "Legendary Creature — Human", "lib")
+    wirk459(g, y)
+    ck(len(s["z"]["hand"]) == 1 and "sucht Sagenheld" in lg459(g), "Search for Glory sucht wieder", lg459(g))
+    g, s, h, y = tisch459("Zauber")
+    v_, x_ = kr459(g, 1, "Mimic Vat", "", "{3}", "Artifact"), kr459(g, 0, "Riese", "6/6", zone="gy")
+    M.OT_TF["mimik"](g, 1, v_, {"it": x_}, None)
+    ck(x_["id"] in h["z"]["ex"] and "ins Exil geprägt" in lg459(g), "Mimic Vat prägt gestorbene Kreaturen wieder", lg459(g))
+
+
 # ---- Version 458: weitere Antworten auf Entfernung und Angriffe
 with M.OT_LOCK:
     def antw458(name_, kost_, text_, land_, fremd_, ziel_=True, laender_=4):
@@ -813,7 +1022,7 @@ with M.OT_LOCK:
 
     g = tisch457()
     r_ = kr457(g, 0, "Riese", "6/6", tap=True)
-    z457(g, "spruhm", "Seize the Spotlight", a="0")
+    z457(g, "sprampruhm", "Seize the Spotlight", a="0")
     ck(r_["o"] == 1 and not r_["tap"] and M.ot_bot_has(g, r_, "Haste"), "Seize the Spotlight: Ruhm leiht die beste Kreatur", (r_["o"], r_["tap"]))
     z457(g, "spreichtum", "Seize the Spotlight", a="0")
     ck(any("Treasure" in y["n"] for y in M.ot_tfk(g, 1)), "Seize the Spotlight: Reichtum gibt einen Schatz")
@@ -3907,7 +4116,7 @@ with M.OT_LOCK:
     M.ot_move(g, 1, pm_, "hand", "bf")
     ck("isn't a token" in M.ot_botx(g, [pm_["n"]])[pm_["n"]]["text"] and M.ot_botx(g, [b_["n"]])[b_["n"]]["text"].count("becomes the target") == 1 and pm_["n"] != b_["n"], "Zwei Kopien derselben Karte mit verschiedenen Ausnahmen", (pm_["n"], b_["n"]))
     vor_ = len(g["seats"][1]["z"]["bf"])
-    M.ot_tfe(g, 1, pm_, "Ausl mimik.")
+    M.ot_tfe(g, 1, pm_, "Ausl mimikprog.")
     ck(len(g["seats"][1]["z"]["bf"]) == vor_ + 1 and g["cards"][g["seats"][1]["z"]["bf"][-1]]["tok"], "Progenitor Mimic erzeugt eine Spielstein-Kopie")
     ck(M.ot_kopf("Test Bär (Kopie 3)") == "Test Bär" and M.ot_kopf("Clone X (Kopie von Test Bär)") == "Test Bär" and M.ot_kopf("Fire // Ice") == "Fire", "Kopien behalten die Kartenregeln ihres Vorbilds")
     ck((M.OT_EV_KARTE.get(M.ot_kopf("Cataclysmic Gearhulk (Kopie 2)")) or ("",))[0].startswith("each player chooses"), "Kopie des Cataclysmic Gearhulk kennt ihre Wirkung")
