@@ -640,6 +640,128 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 458: weitere Antworten auf Entfernung und Angriffe
+with M.OT_LOCK:
+    def antw458(name_, kost_, text_, land_, fremd_, ziel_=True, laender_=4):
+        """Der Mensch wirkt einen Zauber, der Computer antwortet mit name_ -> (g, s, h, Drache, Karte)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["react"], g["prompts"], g["stack"] = 0, "main1", True, [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex"):
+                q_["z"][z_][:] = []
+            q_["life"] = 40
+        s["z"]["cz"][:] = []
+        s["bot_land"] = g["tn"]
+        for i_ in range(laender_):
+            mk_(g, 1, land_, "Basic Land — " + land_, "", "", "bf")["etb"] = -5
+        d_ = mk_(g, 1, "Drache", "Creature — Dragon", "{5}", "Flying", "bf", "6/6")
+        r_ = mk_(g, 1, "Riese", "Creature — Giant", "{6}", "", "bf", "7/7")
+        d_["etb"] = r_["etb"] = -5
+        y = mk_(g, 1, name_, "Instant", kost_, text_, "hand")
+        f_ = mk_(g, 0, "Fremdzauber", "Sorcery", "{4}", fremd_, "hand")
+        M.ot_act(code, h["client"], "play", {"id": f_["id"], "pay": [], "ziele": [d_["id"]] if ziel_ else []}, h.get("uid"), None)
+        for _ in range(12):
+            if y["id"] in s["z"]["hand"] or y["id"] in s["z"]["gy"]:
+                break
+            M.ot_resolve(g, g["stack"][-1])
+            for z_ in range(4):
+                if y.get("botspell") and y["id"] not in g["stack"]:
+                    r2_ = M.ot_bot_next(g, 1)
+                    if r2_:
+                        M.ot_act(code, s["client"], r2_[0], r2_[1], s.get("uid"), None)
+        return g, s, h, d_, r_, y
+    lg458 = lambda g: " | ".join(e[2] for e in g["log"][-14:])
+    hat458 = lambda g, y, w: M.ot_bot_has(g, y, w)
+    RM_ = "Tiered (Choose one additional cost.)\n• Cure — {0} — Target permanent gains hexproof and indestructible until end of turn.\n• Curaga — {3}{W} — Permanents you control gain hexproof and indestructible until end of turn. You gain 6 life."
+    g, s, h, d_, r_, y = antw458("Restoration Magic", "{W}", RM_, "Plains", "Destroy target creature.")
+    ck(hat458(g, d_, "Hexproof") and not hat458(g, r_, "Hexproof") and sum(1 for x in M.ot_tfk(g, 1) if x["tap"]) == 1, "Restoration Magic: kleine Stufe für eine Karte", lg458(g))
+    g, s, h, d_, r_, y = antw458("Restoration Magic", "{W}", RM_, "Plains", "Destroy all creatures.", False, 5)
+    ck(hat458(g, d_, "Indestructible") and hat458(g, r_, "Indestructible") and s["life"] == 46, "Restoration Magic: große Stufe gegen Massenvernichtung", (s["life"], lg458(g)))
+    g, s, h, d_, r_, y = antw458("Restoration Magic", "{W}", RM_, "Plains", "Destroy all creatures.", False, 4)
+    ck(y["id"] in s["z"]["hand"], "Restoration Magic: große Stufe ohne genug Mana nicht")
+    g, s, h, d_, r_, y = antw458("Your Temple Is Under Attack", "{2}{W}", "Choose one —\n• Creatures you control gain indestructible until end of turn.\n• You and target opponent each draw two cards.", "Plains", "Destroy all creatures.", False)
+    ck(hat458(g, d_, "Indestructible"), "Your Temple Is Under Attack: gegen Massenvernichtung", lg458(g))
+    g, s, h, d_, r_, y = antw458("Your Temple Is Under Attack", "{2}{W}", "Choose one —\n• Creatures you control gain indestructible until end of turn.\n• You and target opponent each draw two cards.", "Plains", "Exile all creatures.", False)
+    ck(y["id"] in s["z"]["hand"], "Your Temple Is Under Attack: hilft nicht gegen Exil")
+    g, s, h, d_, r_, y = antw458("Surge of Salvation", "{W}", "You and permanents you control gain hexproof until end of turn. Prevent all damage that black and/or red sources would deal to creatures you control this turn.", "Plains", "Exile target creature.")
+    ck(hat458(g, d_, "Hexproof") and hat458(g, r_, "Hexproof"), "Surge of Salvation: alle fluchsicher", lg458(g))
+    g, s, h, d_, r_, y = antw458("Teferi's Time Twist", "{1}{U}", "Exile target permanent you control. Return that card to the battlefield under its owner's control at the beginning of the next end step.", "Island", "Destroy target creature.")
+    ck(d_["id"] in s["z"]["ex"], "Teferi's Time Twist: Karte weicht ins Exil aus", lg458(g))
+    M.ot_end_step(g)
+    ck(d_["id"] in s["z"]["bf"] and d_["cnt"] == 1, "Teferi's Time Twist: Rückkehr mit Marke")
+    g, s, h, d_, r_, y = antw458("Legolas's Quick Reflexes", "{G}", "Split second\nUntap target creature. Until end of turn, it gains reach, hexproof.", "Forest", "Destroy target creature.")
+    ck(hat458(g, d_, "Hexproof") and hat458(g, d_, "Reach"), "Legolas's Quick Reflexes: fluchsicher", lg458(g))
+    g, s, h, d_, r_, y = antw458("Strength of Will", "{1}{G}", "Until end of turn, target creature you control gains indestructible.", "Forest", "Destroy target creature.")
+    ck(hat458(g, d_, "Indestructible"), "Strength of Will: unzerstörbar", lg458(g))
+    M.ot_ev(g, "dmg", o=0, c=dict(r_), pt=(4, 4), n=4, to=1, tgt=dict(d_), combat=False)
+    ck(d_["cnt"] == 4, "Strength of Will: Schaden wird zu Marken", d_["cnt"])
+    GW_ = "Exile each creature you control. Return those cards to the battlefield under their owner's control at the beginning of the next end step."
+    g, s, h, d_, r_, y = antw458("Ghostway", "{2}{W}", GW_, "Plains", "Destroy all creatures.", False)
+    ck(d_["id"] in s["z"]["ex"] and r_["id"] in s["z"]["ex"], "Ghostway: alle Kreaturen weichen aus", lg458(g))
+    w_ = M.random.randint
+    M.random.randint = lambda a, b: 15 if (a, b) == (1, 20) else w_(a, b)
+    g, s, h, d_, r_, y = antw458("Lae'zel's Acrobatics", "{3}{W}", "Exile all nontoken creatures you control, then roll a d20.", "Plains", "Exile all creatures.", False)
+    M.random.randint = w_
+    ck(d_["id"] in s["z"]["ex"] and "würfelt eine 15" in lg458(g), "Lae'zel's Acrobatics: Wurf und Exil", lg458(g))
+    M.ot_end_step(g)
+    ck(d_["id"] in s["z"]["bf"] and r_["id"] in s["z"]["bf"], "Lae'zel's Acrobatics: Rückkehr im Endsegment")
+
+    def angr458(name_, kost_, land_, kraft_, leben_, art_="Creature — Bear"):
+        """Der Mensch greift mit Kreaturen der Stärken kraft_ an; der Computer darf antworten und nimmt den Schaden."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 0, "combat", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+        s["life"], h["life"], s["bot_land"] = leben_, 40, g["tn"]
+        for i_ in range(4):
+            mk_(g, 1, land_[i_ % len(land_)], "Basic Land — " + land_[i_ % len(land_)], "", "", "bf")["etb"] = -5
+        y = mk_(g, 1, name_, "Instant", kost_, "", "hand")
+        ys = [mk_(g, 0, f"Angreifer {p}", art_, "{4}", "", "bf", f"{p}/9") for p in kraft_]
+        for x in ys:
+            x["etb"] = -5
+        p_ = {"id": "x458", "kind": "attack", "from": 0, "to": 1, "state": "open", "atk": [{"id": x["id"], "n": x["n"], "p": p, "cmd": False} for x, p in zip(ys, kraft_)]}
+        r_ = M.ot_bot_attack_react(g, 1, p_)
+        if r_:
+            M.OT_TF[M.OT_SPR_KARTE[name_][0]](g, 1, y, {}, None)
+            M.ot_combat(g, p_, {}, None)
+            M.ot_ev_flush(g)
+        return g, s, h, ys, r_
+    g, s, h, ys, r_ = angr458("Deflecting Palm", "{R}{W}", ["Mountain", "Plains"], [8, 2], 40)
+    ck(bool(r_) and s["life"] == 38 and h["life"] == 32, "Deflecting Palm: der stärkste Angreifer trifft den eigenen Beherrscher", (bool(r_), s["life"], h["life"], g["log"][-6:]))
+    g, s, h, ys, r_ = angr458("Deflecting Palm", "{R}{W}", ["Mountain", "Plains"], [3, 2], 40)
+    ck(not r_, "Deflecting Palm: nicht für kleine Angriffe")
+    g, s, h, ys, r_ = angr458("Comeuppance", "{3}{W}", ["Plains"], [9, 9], 12)
+    ck(bool(r_) and s["life"] == 12, "Comeuppance: kein Schaden", (bool(r_), s["life"]))
+    ck(any(x["id"] in str([s.get("bot_todo"), s.get("bot_todoq"), g["prompts"]]) or x.get("dmg") == 9 or x["id"] in h["z"]["gy"] for x in ys), "Comeuppance: der Schaden trifft die Angreifer", (s.get("bot_todo"), g["log"][-4:]))
+    g, s, h, ys, r_ = angr458("Angel's Grace", "{W}", ["Plains"], [9, 9], 12)
+    M.ot_check_end(g, {})
+    ck(bool(r_) and s["life"] == 1 and not s["conceded"], "Angel's Grace: bleibt bei 1 Leben", (bool(r_), s["life"], s["conceded"]))
+    s["life"] = -3
+    M.ot_check_end(g, {})
+    ck(not s["conceded"], "Angel's Grace: verliert in diesem Zug nicht")
+    s["gnade"]["tn"] -= 1
+    M.ot_check_end(g, {})
+    ck(s["conceded"], "Angel's Grace: gilt nur in diesem Zug")
+    TT_ = "Exile target permanent you control. Return that card to the battlefield under its owner's control at the beginning of the next end step. If it entered under your control, put a +1/+1 counter on it."
+    code, g = setup(["Forest"])
+    s, h = g["seats"][1], g["seats"][0]
+    g["active"], g["phase"], g["prompts"], g["stack"] = 0, "combat", [], []
+    for q_ in (s, h):
+        for z_ in ("hand", "bf", "gy", "ex", "cz"):
+            q_["z"][z_][:] = []
+    for i_ in range(4):
+        mk_(g, 1, "Island", "Basic Land — Island", "", "", "bf")["etb"] = -5
+    mk_(g, 1, "Drache", "Creature — Dragon", "{5}", "Flying", "bf", "6/6")["etb"] = -5
+    y = mk_(g, 1, "Teferi's Time Twist", "Instant", "{1}{U}", TT_, "hand")
+    x = mk_(g, 0, "Angreifer", "Creature — Bear", "{4}", "", "bf", "2/2")
+    x["etb"] = -5
+    r_ = M.ot_bot_attack_react(g, 1, {"id": "y458", "kind": "attack", "from": 0, "to": 1, "state": "open", "atk": [{"id": x["id"], "n": x["n"], "p": 2, "cmd": False}]})
+    ck(not r_, "Teferi's Time Twist wird nicht grundlos in einem Angriff gewirkt", r_)
+
+
 # ---- Version 457: Paradigma, Yawgmoth's Will, Full Throttle, Wheel of Misfortune …
 with M.OT_LOCK:
     def tisch457():

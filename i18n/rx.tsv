@@ -1,3 +1,20 @@
+^(.+?): (.+?) bleibt bei 1 Leben\.$	$1: $2 stays at 1 life.
+^(.+?): (.+?) kann in diesem Zug nicht verlieren, Schaden senkt das Leben höchstens auf 1\.$	$1: $2 can't lose this turn, damage reduces life to 1 at most.
+^(.+?): (.+?) Kampfschaden an (.+?) verhindert\.$	$1: $2 combat damage to $3 prevented.
+^(.+?): Schaden fremder Quellen an (.+?) wird in diesem Zug verhindert und fällt auf die Quellen zurück\.$	$1: Damage from sources $2 doesn't control is prevented this turn and falls back on the sources.
+^(.+?): Der nächste Schaden von (.+?) an (.+?) wird verhindert und trifft den Beherrscher\.$	$1: The next damage from $2 to $3 is prevented and hits its controller.
+^(.+?): (.+?) gehen ins Exil, Rückkehr im nächsten Endsegment\.$	$1: $2 go into exile, returning at the next end step.
+^(.+?): (.+?) geht ins Exil, Rückkehr im nächsten Endsegment\.$	$1: $2 goes into exile, returning at the next end step.
+^(.+?): (.+?) geht ins Exil und kehrt zu Beginn des nächsten Endsegments zurück\.$	$1: $2 goes into exile and returns at the beginning of the next end step.
+^(.+?): (.+?) ist bis zum Ende des Zuges fluchsicher und unzerstörbar\.$	$1: $2 has hexproof and indestructible until end of turn.
+^(.+?): alle eigenen bleibenden Karten sind bis zum Ende des Zuges fluchsicher und unzerstörbar\.$	$1: all own permanents have hexproof and indestructible until end of turn.
+^(.+?): alle eigenen bleibenden Karten sind bis zum Ende des Zuges fluchsicher\.$	$1: all own permanents have hexproof until end of turn.
+^(.+?): (.+?) ist bis zum Ende des Zuges unzerstörbar; Schaden bringt ihr so viele \+1/\+1-Marken\.$	$1: $2 has indestructible until end of turn; damage gives it that many +1/+1 counters.
+^(.+?): alle eigenen Kreaturen sind bis zum Ende des Zuges unzerstörbar\.$	$1: all own creatures have indestructible until end of turn.
+^(.+?): (.+?) wird enttappt und hat bis zum Ende des Zuges Reichweite und Fluchsicherheit\.$	$1: $2 is untapped and has reach and hexproof until end of turn.
+^(.+?): (.+?) würfelt eine (.+?) \(W20\): Die Kreaturen kehren zwischendurch einmal zurück\.$	$1: $2 rolls a $3 (d20): the creatures return once in between.
+^(.+?): (.+?) würfelt eine (.+?) \(W20\)\.$	$1: $2 rolls a $3 (d20).
+^(.+?) antwortet auf den Angriff mit (.+?)\.$	$1 responds to the attack with $2.
 ^(.+?): (.+?) exiliert (.+?) und (.+?) weitere\.$	$1: $2 exiles $3 and $4 more.
 ^(.+?): (.+?) exiliert (.+?)\.$	$1: $2 exiles $3.
 ^(.+?): eine Kopie von (.+?)\.$	$1: a copy of $2.
