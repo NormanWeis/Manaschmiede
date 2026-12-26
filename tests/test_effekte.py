@@ -640,6 +640,74 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 443: Fälle und Schadensverdoppler
+with M.OT_LOCK:
+    def dau443(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    FALL = lambda n, b, l: (n, "Enchantment — Case", f"{b}To solve — {l[0]}\nSolved — {l[1]}")
+    def faelle443(c_, vor=None):
+        code, g, s, h, cs = dau443(c_)
+        if vor:
+            vor(g, s)
+        M.ot_faelle(g, 1)
+        return code, g, s, h, cs[0]
+    def mach443(n, typ, wert="2/2", mana="{1}{G}"):
+        return lambda g, s: [mk_(g, 1, f"Karte {i_}", typ, mana, "", "bf", wert) for i_ in range(n)]
+    for bed_, vor_, soll_ in (("You control seven or more lands. (If unsolved, solve at the beginning of your end step.)", mach443(7, "Land"), True),
+                              ("You control seven or more lands.", mach443(6, "Land"), False),
+                              ("You've cast four or more instant and sorcery spells this turn.", lambda g, s: M.ot_turn_add(g, 1, "iscast_t", 4), True),
+                              ("You've gained 5 or more life this turn.", lambda g, s: M.ot_turn_add(g, 1, "gain_t", 5), True),
+                              ("You've gained 5 or more life this turn.", None, False),
+                              ("You control no suspected Skeletons.", None, True),
+                              ("There are fifteen or more cards in your graveyard.", lambda g, s: [mk_(g, 1, "Alt", "Instant", "{R}", "", "gy") for _ in range(15)], True),
+                              ("Creatures you control have total power 8 or greater.", mach443(4, "Creature — Bear"), True),
+                              ("Creatures you control have total power 8 or greater.", mach443(3, "Creature — Bear"), False),
+                              ("There are five colors among permanents you control.", mach443(1, "Creature — Bear", "2/2", "{W}{U}{B}{R}{G}"), True),
+                              ("You have no cards in hand.", None, True),
+                              ("You control three or more artifacts.", mach443(3, "Artifact"), True),
+                              ("You control three or more Detectives.", mach443(2, "Creature — Human Detective"), False)):
+        code, g, s, h, c = faelle443(FALL("Case of the Test", "", (bed_, "Whenever you attack, you gain 1 life.")), vor_)
+        ck(bool(c.get("geloest")) == soll_, f"Fall „{bed_[:45]}“ {'gelöst' if soll_ else 'offen'}")
+    code, g, s, h, c = faelle443(FALL("Case of the Gateway Express", "", ("You have no cards in hand.", "Creatures you control get +1/+0.")))
+    c.pop("geloest")
+    ck(not any("get +1/+0" in z_ for z_ in M.ot_lines(g, c)), "ungelöst: die Wirkung fehlt")
+    c["geloest"] = True
+    ck("Creatures you control get +1/+0." in M.ot_lines(g, c), "gelöst: die Wirkung gilt")
+    y = mk_(g, 1, "Tier 443", "Creature — Bear", "{G}", "", "bf", "2/2")
+    ck(M.ot_bot_pt(g, y)[0] == 3, "… und erhöht die Stärke", M.ot_bot_pt(g, y))
+    c.pop("geloest")
+    ck(M.ot_bot_pt(g, y)[0] == 2, "… ungelöst nicht", M.ot_bot_pt(g, y))
+    code, g, s, h, c = faelle443(FALL("Case of the Crimson Pulse", "", ("You have no cards in hand.", "Whenever another creature enters, you gain 2 life.")))
+    y = mk_(g, 1, "Neu 443", "Creature — Bear", "{G}", "", "hand", "2/2")
+    M.ot_move(g, 1, y, "hand", "bf")
+    M.ot_ev_flush(g)
+    ck(s["life"] == 42, "gelöst: der Auslöser wirkt", s["life"])
+    # Schaden
+    for n_, s_, f_ in (("City on Fire", "Convoke\nIf a source you control would deal damage to a permanent or player, it deals triple that damage instead.", 6),
+                       ("Solphim", "If a source you control would deal noncombat damage to an opponent or a permanent an opponent controls, it deals double that damage instead.", 4),
+                       ("Torbran", "If a red source you control would deal damage to an opponent or a permanent an opponent controls, it deals that much damage plus 2 instead.", 4),
+                       ("Gratuitous Violence", "If a creature you control would deal damage to a permanent or player, it deals double that damage instead.", 2)):
+        code, g, s, h, cs = dau443((n_, "Enchantment", s_))
+        q_ = mk_(g, 1, "Funke 443", "Enchantment", "{R}", "", "bf")
+        for satz_ in ("This enchantment deals 2 damage to each opponent.", "Funke 443 deals 2 damage to any target."):
+            v_ = h["life"]
+            M.ot_tfe(g, 1, q_, satz_)
+            M.ot_ev_flush(g)
+            ck(v_ - h["life"] == f_, f"{n_}: „{satz_[-22:]}“ macht {f_} Schaden", v_ - h["life"])
+
+
 # ---- Version 442: aus dem Friedhof spielen, Verbote, Angriffssteuer, fremde Enttappsegmente
 with M.OT_LOCK:
     def dau442(*karten, wer=1):
