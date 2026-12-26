@@ -1,3 +1,4 @@
+^(.+?): (.+?) darf Hexereien bis zum nächsten eigenen Zug jederzeit wirken\.$	$1: $2 may cast sorceries at any time until their next turn.
 ^(.+?): Die Abstimmung beginnt\.$	$1: The vote begins.
 ^(.+?): (.+?) bringt (.+?) aus der Hand ins Spiel\.$	$1: $2 puts $3 from their hand onto the battlefield.
 ^(.+?): (.+?) hat keine passende Karte auf der Hand\.$	$1: $2 has no suitable card in hand.

@@ -554,6 +554,80 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 428: „Whenever … enters or deals combat damage to a player“ und Teferi, Time Raveler
+def schlag428(name, typ, text):
+    code, g = setup(["Forest"])
+    with M.OT_LOCK:
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "combat", [], []
+        g["seats"][1]["z"]["hand"] = []
+        c = mk_(g, 1, name, typ, "{3}{U}", text, "bf", "2/4")
+        n0 = len(g["log"])
+        M.ot_damage_triggers(g, 1, 0, [{"id": c["id"], "p": 2}])
+        M.ot_ev(g, "dmg", o=1, c=dict(c), pt=(2, 4), n=2, to=0, tgt=None, combat=True)
+        M.ot_ev_flush(g)
+    return g, c, [x[2] for x in g["log"][n0:]]
+
+
+g, c, l_ = schlag428("Tomebound Lich", "Creature — Zombie Wizard", "Deathtouch, lifelink\nWhenever this creature enters or deals combat damage to a player, draw a card, then discard a card.")
+ck(sum("zieht 1 Karte" in x for x in l_) == 1, "enters or deals combat damage: Tomebound Lich zieht genau einmal", l_)
+g, c, l_ = schlag428("Tivit, Seller of Secrets", "Legendary Creature — Sphinx Rogue", "Flying, ward {3}\nCouncil's dilemma — Whenever Tivit enters or deals combat damage to a player, starting with you, each player votes for evidence or bribery. For each evidence vote, investigate. For each bribery vote, create a Treasure token.\nWhile voting, you may vote an additional time. (The votes can be for different choices or for the same choice.)")
+ck(sum("Alle Spieler stimmen ab" in x for x in l_) == 1, "Tivit: Kampfschaden startet genau eine Abstimmung", l_)
+with M.OT_LOCK:
+    n0 = len(g["log"])
+    M.ot_bot_effect(g, 1, c, "Until your next turn, you may cast sorcery spells as though they had flash.", {})
+ck(not any("selbst ausführen" in x[2] for x in g["log"][n0:]), "Teferi, Time Raveler: +1 braucht keine Handarbeit", [x[2] for x in g["log"][n0:]])
+
+
+def wort428(wort, satz, tun):
+    code, g = setup(["Forest"])
+    with M.OT_LOCK:
+        s = g["seats"][1]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        s["z"]["hand"] = []
+        for x in list(s["z"]["bf"]):
+            M.ot_move(g, 1, g["cards"][x], "bf", "ex")
+        c = mk_(g, 1, "Test Bote 428", "Creature — Bear", "{3}{U}", wort + satz + ", you gain 3 life.", "bf", "2/4")
+        d = mk_(g, 1, "Test Freund 428", "Creature — Bear", "{1}{G}", "", "bf", "2/2")
+        c["etb"] = d["etb"] = -5
+        M.ot_ev_flush(g)
+        g["evq"], l0 = [], s["life"]
+        tun(code, g, s, d)
+        M.ot_ev_flush(g)
+    return s["life"] - l0
+
+
+def angriff428(code, g, s, d):
+    p_ = M.ot_prompt(g, kind="attack", **{"from": 1}, to=0, atk=[{"id": d["id"], "p": 2, "n": d["n"]}], total=2, pw=None)
+    M.ot_ev(g, "atk", o=1, to=0, pw=False, ids=[d["id"]], p_=p_)
+    M.ot_attack_triggers(g, 1, p_)
+
+
+def treffer428(code, g, s, d):
+    M.ot_damage_triggers(g, 1, 0, [{"id": d["id"], "p": 2}])
+    M.ot_ev(g, "dmg", o=1, c=dict(d), pt=(2, 2), n=2, to=0, tgt=None, combat=True)
+
+
+def phase428(ph, rx):
+    def tun(code, g, s, d):
+        g["phase"] = ph
+        M.ot_ev_phase(g, ph)
+        M.ot_phase_triggers(g, 1, rx)
+    return tun
+
+
+def versorgung428(code, g, s, d):
+    g["phase"], g["_botrun"] = "upkeep", True
+    M.ot_ev_phase(g, "upkeep")
+    M.ot_act(code, s["client"], "botfx", {"kind": "upkeep"}, s["uid"], None)
+
+
+for satz_, tun_ in (("Whenever a creature you control attacks", angriff428), ("Whenever you attack", angriff428), ("Whenever a creature you control deals combat damage to a player", treffer428),
+                    ("Whenever one or more creatures you control deal combat damage to a player", treffer428), ("Whenever you draw a card", lambda code, g, s, d: M.ot_draw(g, 1, 1)),
+                    ("At the beginning of combat on your turn", phase428("combat", M.OT_BEGCOMBAT)), ("At the beginning of your end step", phase428("end", M.OT_ENDSTEP)), ("At the beginning of your upkeep", versorgung428)):
+    w_ = [wort428(x, satz_, tun_) for x in ("", "Pack tactics — ", "Max speed — ")]
+    ck(w_[0] == w_[1] == 3 and w_[2] == 0, "Fähigkeitswort vor dem Auslöser: " + satz_, w_)
+
+
 # ---- Version 427: Abstimmungen und ihre Folgen nach eigener Wahl
 def tisch427(*karten):
     code, g = setup(["Forest", "Island", "Swamp"])
