@@ -640,6 +640,96 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 453: weitere Zauber (Nexus of Fate, Wild Magic Surge, Creative Technique)
+with M.OT_LOCK:
+    def dau453(*karten, wer=1):
+        """karten: (Name, Typ, Text[, Werte]) liegen beim Spieler wer -> (code, g, Computer, Mensch, Karten)."""
+        code, g = setup(["Forest"])
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for s in g["seats"]:
+            for z in ("hand", "bf", "gy", "ex"):
+                s["z"][z][:] = []
+            s["bot_land"] = None
+        cs = []
+        for k_ in karten:
+            c = mk_(g, wer, k_[0], k_[1], "{2}", k_[2], "bf", k_[3] if len(k_) > 3 else "2/2")
+            c["etb"] = -5
+            cs.append(c)
+        return code, g, g["seats"][1], g["seats"][0], cs
+    def sp453(name_, typ_, text_, vor=None, xv=None, prue=True):
+        code, g, s, h, cs = dau453()
+        s["z"]["cz"][:] = []
+        for k_ in (0, 1):
+            for i_ in range(40):
+                mk_(g, k_, ("Forest", "Swamp", "Plains")[i_ % 3], "Basic Land — " + ("Forest", "Swamp", "Plains")[i_ % 3], "", "", "lib")
+        y = mk_(g, 1, name_, typ_, "{3}{B}", text_, "hand")
+        if xv:
+            y["xv"] = xv
+        if vor:
+            vor(g, s, h)
+        ok_ = M.ot_bot_fx_ok(g, 1, y, text_)
+        M.ot_move(g, 1, y, "hand", "gy")
+        M.ot_bot_effect(g, 1, y, text_)
+        return g, s, h, y, ok_
+    def gross453(g, s, h):
+        for i_ in range(3):
+            mk_(g, 0, f"Riese {i_}", "Creature — Giant", "{5}", "", "bf", f"{5 + i_}/{5 + i_}")["etb"] = -5
+        mk_(g, 1, "Maus", "Creature — Mouse", "{1}", "", "bf", "1/1")["etb"] = -5
+    def kr453(k, n_, m_, pt_, z_="bf", typ_="Creature — Elf", txt_=""):
+        return lambda g, s, h: mk_(g, k, n_, typ_, m_, txt_, z_, pt_) and None
+    def alle453(*fs):
+        return lambda g, s, h: [f_(g, s, h) for f_ in fs] and None
+    g, s, h, y, ok_ = sp453("Nexus of Fate", "Instant", "Take an extra turn after this one.\nIf Nexus of Fate would be put into a graveyard from anywhere, reveal Nexus of Fate and shuffle it into its owner's library instead.")
+    ck(ok_ and g.get("xturns") == [1], "Nexus of Fate: ein Extrazug", g.get("xturns"))
+    g, s, h, y, ok_ = sp453("Time Stretch", "Sorcery", "Target player takes two extra turns after this one.")
+    ck(ok_ and g.get("xturns") == [1, 1], "Time Stretch: zwei Extrazüge", g.get("xturns"))
+    g, s, h, y, ok_ = sp453("Beacon of Immortality", "Instant", "Double target player's life total. Shuffle Beacon of Immortality into its owner's library.")
+    ck(s["life"] == 2 * g["life0"] and y["id"] in s["z"]["lib"], "Beacon of Immortality verdoppelt das Leben und geht in die Bibliothek", s["life"])
+    g, s, h, y, ok_ = sp453("Wild Magic Surge", "Instant", "Destroy target permanent an opponent controls.", alle453(kr453(0, "Drache", "{7}", "9/9"), kr453(0, "Neuer", "{2}", "2/2", "lib")))
+    ck(ok_ and s["bot_todo"]["act"] == "destroy" and sum(1 for x in M.ot_tfk(g, 0) if "Creature" in x["t"]) == 2, "Wild Magic Surge: Ersatz mit gemeinsamem Typ", [x["n"] for x in M.ot_tfk(g, 0)])
+    def laender453(g, s, h):
+        for k_, n_ in ((0, 9), (1, 7)):
+            for i_ in range(n_):
+                mk_(g, k_, "Wald", "Basic Land — Forest", "", "", "bf")
+        mk_(g, 0, "Riese", "Creature — Giant", "{6}", "", "bf", "6/6")
+    g, s, h, y, ok_ = sp453("Planetary Annihilation", "Sorcery", "Each player chooses six lands.", laender453)
+    ck(ok_ and len([x for x in M.ot_tfk(g, 1) if "Land" in x["t"]]) == 6, "Planetary Annihilation: sechs Länder bleiben", len(M.ot_tfk(g, 1)))
+    g, s, h, y, ok_ = sp453("Flow State", "Sorcery", "Look at the top three cards.", alle453(kr453(1, "A", "{1}", "", "gy", "Instant"), kr453(1, "B", "{1}", "", "gy", "Sorcery")))
+    ck(len(s["z"]["hand"]) == 2, "Flow State mit Spontanzauber und Hexerei im Friedhof: zwei Karten", len(s["z"]["hand"]))
+    g, s, h, y, ok_ = sp453("Nissa's Pilgrimage", "Sorcery", "Search your library for up to two basic Forest cards.", alle453(*[kr453(1, "Forest", "", "", "lib", "Basic Land — Forest")] * 4))
+    ck(ok_ and [x["tap"] for x in M.ot_tfk(g, 1)] == [True] and len(s["z"]["hand"]) == 1, "Nissa's Pilgrimage: ein Wald ins Spiel, einer auf die Hand")
+    g, s, h, y, ok_ = sp453("Contest of Claws", "Sorcery", "Target creature you control deals damage.", alle453(kr453(1, "Bär", "{3}", "6/6"), kr453(0, "Opfer", "{4}", "4/4", "bf", "Creature — Elf", "Flying")))
+    ck(ok_ and any("Discover 2" in l_[2] for l_ in g["log"]), "Contest of Claws: Überschuss wird entdeckt", [l_[2] for l_ in g["log"][-4:]])
+    g, s, h, y, ok_ = sp453("Bottle-Cap Blast", "Instant", "Bottle-Cap Blast deals 5 damage to any target.", kr453(0, "Opfer", "{4}", "5/3", "bf", "Creature — Elf", "Flying"))
+    ck(ok_ and sum(x.get("n") == "Treasure" and x["tap"] for x in M.ot_tfk(g, 1)) == 2, "Bottle-Cap Blast: 2 getappte Schätze", [(x["n"], x["tap"]) for x in M.ot_tfk(g, 1)])
+    g, s, h, y, ok_ = sp453("Reckless Endeavor", "Sorcery", "Roll two d12.")
+    ck(ok_ and 1 <= len(M.ot_tfk(g, 1)) <= 12, "Reckless Endeavor: Schätze")
+    g, s, h, y, ok_ = sp453("V.A.T.S.", "Instant", "Choose any number of target creatures with equal toughness.", alle453(kr453(0, "A", "{3}", "4/3"), kr453(0, "B", "{3}", "5/3"), kr453(0, "C", "{3}", "4/4")))
+    ck(ok_ and len(s["bot_todo"]["rest"]) == 1, "V.A.T.S.: gleiche Widerstandskraft", s.get("bot_todo"))
+    g, s, h, y, ok_ = sp453("Highway Robbery", "Sorcery", "You may discard a card or sacrifice a land.", laender453)
+    ck(ok_ and len(s["z"]["hand"]) == 2 and len(M.ot_tfk(g, 1)) == 6, "Highway Robbery: ein Land gegen zwei Karten")
+    g, s, h, y, ok_ = sp453("Rite of Flame", "Sorcery", "Add {R}{R}, then add {R} for each card named Rite of Flame in each graveyard.", kr453(0, "Rite of Flame", "{R}", "", "gy", "Sorcery"))
+    ck((s.get("pool") or {}).get("R") == 3, "Rite of Flame zählt die Friedhöfe", s.get("pool"))
+    ck(M.ot_bot_fx_ok(g, 1, mk_(g, 1, "Worldly Tutor", "Instant", "{G}", "Search your library for a creature card, reveal it, then shuffle and put the card on top.", "hand"), "Search your library for a creature card, reveal it, then shuffle and put the card on top."), "Worldly Tutor wird verstanden")
+    NE_ = "Take an extra turn after this one.\nIf Nexus of Fate would be put into a graveyard from anywhere, reveal Nexus of Fate and shuffle it into its owner's library instead."
+    code, g, s, h, cs = dau453()
+    s["z"]["cz"][:] = []
+    s["bot_land"] = g["tn"]
+    for i_ in range(8):
+        mk_(g, 1, "Island", "Basic Land — Island", "", "{T}: Add {U}.", "bf")["etb"] = -5
+    for i_ in range(30):
+        mk_(g, 1, "Island", "Basic Land — Island", "", "", "lib")
+    y = mk_(g, 1, "Nexus of Fate", "Instant", "{5}{U}{U}", NE_, "hand")
+    for _ in range(8):
+        r_ = M.ot_bot_next(g, 1)
+        if y["id"] in s["z"]["lib"] and g.get("xturns") or not r_:
+            break
+        M.ot_act(code, s["client"], r_[0], r_[1], s.get("uid"), None)
+        while g["stack"]:
+            M.ot_resolve(g, g["stack"][-1])
+    ck(y["id"] in s["z"]["lib"] and any("Zusatzzug" in l_[2] for l_ in g["log"]), "Nexus of Fate: in die Bibliothek gemischt und trotzdem ein Extrazug", [l_[2] for l_ in g["log"][-6:]])
+
+
 # ---- Version 452: Opferkosten, Verlockungen, Jahreszeiten
 with M.OT_LOCK:
     def dau452(*karten, wer=1):

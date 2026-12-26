@@ -1,3 +1,9 @@
+^(.+?): (.+?) mischt (.+?) in die Bibliothek\.$	$1: $2 shuffles $3 into the library.
+^(.+?): (.+?) deckt (.+?) Karten auf und bringt (.+?) ins Spiel\.$	$1: $2 reveals $3 cards and puts $4 onto the battlefield.
+^(.+?): (.+?) deckt (.+?) Karte auf und bringt (.+?) ins Spiel\.$	$1: $2 reveals $3 card and puts $4 onto the battlefield.
+^(.+?): (.+?) sieht drei Karten an und nimmt (.+?) auf die Hand\.$	$1: $2 looks at three cards and puts $3 into the hand.
+^(.+?): (.+?) sucht (.+?) Wälder: einer kommt getappt ins Spiel, der Rest auf die Hand\.$	$1: $2 searches for $3 Forests: one enters tapped, the rest go to hand.
+^(.+?): (.+?) würfelt (.+?) und (.+?): (.+?) Schaden an jeder Kreatur, (.+?) Schätze\.$	$1: $2 rolls $3 and $4: $5 damage to each creature, $6 Treasures.
 ^(.+?): (.+?) bringt (.+?) \(Manawert genau (.+?)\) aus der Bibliothek ins Spiel und mischt\.$	$1: $2 puts $3 (mana value exactly $4) from the library onto the battlefield and shuffles.
 ^(.+?): (.+?) bringt (.+?) \(Manawert höchstens (.+?)\) aus der Bibliothek ins Spiel und mischt\.$	$1: $2 puts $3 (mana value at most $4) from the library onto the battlefield and shuffles.
 ^(.+?): (.+?) bringt (.+?) aus der Bibliothek ins Spiel\.$	$1: $2 puts $3 from the library onto the battlefield.
