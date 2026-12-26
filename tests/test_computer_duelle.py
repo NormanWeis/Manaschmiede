@@ -639,7 +639,7 @@ def check_bot(before, after):
         if mu:
             for cn in mu.group(1).split(", "):
                 tx([cn])
-                if cn == "Charmbreaker Devils" and not any(re.search(r"Instant|Sorcery", x["t"]) for x in after["seats"][B].get("gy", []) + before["seats"][B].get("gy", [])):
+                if cn == "Charmbreaker Devils" and not any(re.search(r"Instant|Sorcery", x["t"]) for x in before["seats"][B].get("gy", [])):  # Version 464: Stand vor der Versorgung
                     continue  # leerer Friedhof: nichts zurückzuholen
                 if cn == "Canopy Gargantuan" and sum(1 for x in after["seats"][B]["bf"] + before["seats"][B]["bf"] if is_creature(x) and x["n"] != cn) == 0:
                     continue  # keine andere Kreatur (Version 457)

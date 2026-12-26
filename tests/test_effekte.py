@@ -640,6 +640,113 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 464: Springheart Nantuko an einem Erdland
+with M.OT_LOCK:
+    def tisch464(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus464(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk464(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus464(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+
+    def kr464(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt464 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg464 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg464 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def au464(name_, typ_="Creature — Human", pt="3/3", text_=""):
+        g, s, h, y = tisch464("Leer")
+        M.ot_move(g, 1, y, "hand", "ex")
+        s["z"]["ex"][:] = []
+        for q_ in (s, h):
+            q_["z"]["lib"][:] = []
+        return g, s, h, kr464(g, 1, name_, pt, "{3}", typ_, "bf", text_)
+
+    def los464(g, c, eff, **ctx):
+        """Wirkungstext der Karte über die Kartentabelle ausführen wie beim echten Auslöser."""
+        t_ = M.ot_ev_text(g, 1, c, eff, dict(ctx))
+        ck("ausl ko" in (t_ or "").lower(), c["n"] + ": Baustein gebunden", t_)
+        M.ot_tfe(g, 1, c, t_, **ctx)
+        M.ot_ev_flush(g)
+    n464 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+
+    def angriff464(g, c):
+        p_ = {"kind": "attack", "from": 1, "to": 0, "state": "open", "atk": [{"id": c["id"], "n": c["n"], "p": 3, "cmd": False}], "total": 3, "id": 9464}
+        g["prompts"].append(p_)
+        c["atkd"] = g["tn"]
+        return {"atkp": p_, "defp": 0, "player": 0}
+
+
+    def erd464(engine_="Lotus Cobra", land_=True):
+        """Tisch mit Erdland, Mana-Karte und Springheart auf der Hand."""
+        g, s, h, c = au464(engine_, "Creature — Snake", "2/1", "Landfall — Whenever a land you control enters, you may add one mana of any color.")
+        ls_ = [kr464(g, 1, "Forest", "", "", "Basic Land — Forest", text="{T}: Add {G}.") for _ in range(3)]
+        M.ot_tfe(g, 1, c, "Earthbend 1.")
+        y_ = kr464(g, 1, "Springheart Nantuko", "1/1", "{1}{G}", "Enchantment Creature — Insect Monk", "hand",
+                   "Bestow {1}{G}\nEnchanted creature gets +1/+1.\nLandfall — Whenever a land you control enters, you may pay {1}{G} if this permanent is attached to a creature you control. If you do, create a token that's a copy of that creature. If you didn't create a token this way, create a 1/1 green Insect creature token.")
+        if land_:
+            kr464(g, 1, "Forest", "", "", "Basic Land — Forest", "hand", "{T}: Add {G}.")
+        s["bot_land"], g["combos"] = None, True
+        return g, s, h, y_
+    plan464 = lambda g: M.ot_ko_plan(g, 1) if hasattr(M, "ot_ko_plan") else None
+    g, s, h, y = erd464()
+    ck(M.ot_ko_erdland(g, 1) and M.ot_ko_landfrei(g, 1) and M.ot_ko_erde(g, 1), "Erdland erkannt", lg464(g))
+    e_ = next(q_ for q_ in M.OT_COMBOS if q_["k"] == "erdland")
+    da_ = M.ot_ko_lage(g, 1)
+    ck(M.ot_ko_passt(g, 1, e_, da_) == [] and e_["bed"](g, 1, da_), "Schleife möglich")
+    M.ot_move(g, 1, y, "hand", "bf")
+    M.ot_ko_weiter(g, 1, y, {"k": M.OT_COMBOS.index(e_), "s": 0})
+    M.ot_ev_flush(g)
+    ck(y.get("att") == M.ot_ko_erdland(g, 1)["id"], "Springheart verzaubert das Erdland")
+    neu_ = [g["cards"][x] for x in s["z"]["bf"] if g["cards"][x]["tok"] and g["cards"][x]["n"] == "Forest"]
+    ck(len(neu_) == 60 and all(x["tap"] and x["t"] == "Basic Land — Forest" and not x.get("cnt") for x in neu_), "60 getappte Landkopien, keine Kreaturen", (len(neu_), lg464(g)))
+    ck(sum(1 for x in s["z"]["bf"] if g["cards"][x]["n"].startswith("Insect")) == 0, "keine Insekten nebenbei", n464(g, s["z"]["bf"])[-5:])
+    ck(M.ot_bot_mana(g, dict(neu_[0], tap=False)), "Landkopien geben Mana")
+    g, s, h, y = erd464(land_=False)
+    ck(not e_["bed"](g, 1, M.ot_ko_lage(g, 1)), "ohne Land auf der Hand keine Schleife")
+    g, s, h, y = erd464("Bär")
+    ck(M.ot_ko_passt(g, 1, e_, M.ot_ko_lage(g, 1)) is None, "ohne Mana-Karte keine Schleife")
+    g, s, h, y = erd464()
+    g["active"], g["phase"] = 1, "main1"
+    ck(M.ot_ko_erde_warten(g, 1), "Land bleibt für die Schleife auf der Hand")
+    for x_ in M.ot_tfk(g, 1):
+        x_["tap"] = "Land" in x_["t"]
+    ck(not M.ot_ko_erde_warten(g, 1), "ohne Mana für Springheart wird das Land normal gespielt")
+    g, s, h, y = erd464("Bär")
+    g["active"], g["phase"] = 1, "main1"
+    ck(not M.ot_ko_erde_warten(g, 1), "ohne Mana-Karte wird nicht gewartet")
+    g, s, h, y = erd464()
+    M.ot_move(g, 1, y, "hand", "bf")
+    M.ot_ko_weiter(g, 1, y, {"k": M.OT_COMBOS.index(e_), "s": 0})
+    ck(y["t"] == "Enchantment — Aura" and M.ot_bot_att_ok(g, y), "mit Bestow eine Aura, keine Kreatur", y["t"])
+    M.ot_move(g, 1, M.ot_ko_erdland(g, 1), "bf", "gy")
+    ck("Creature" in y["t"] and y["id"] in s["z"]["bf"] and "anim" not in y, "Wirt weg: wieder eine Kreatur, bleibt liegen", (y["t"], lg464(g)[-300:]))
+
+
 # ---- Version 463: weitere Auslöser
 with M.OT_LOCK:
     def tisch463(name_, typ_="Sorcery", kost_="{1}"):

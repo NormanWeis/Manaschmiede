@@ -1,3 +1,5 @@
+^Springheart Nantuko: (.+?) erzeugt (.+?) getappte Kopien von (.+?) \(Regel 732\.2\)\.$	Springheart Nantuko: $1 creates $2 tapped copies of $3 (rule 732.2).
+^(.+?) verzaubert nichts mehr und ist wieder eine Kreatur \(Regel 702\.103\)\.$	$1 no longer enchants anything and is a creature again (rule 702.103).
 ^(.+?): (.+?) – zurück unter der Kontrolle der Besitzer\.$	$1: $2 – returned to their owners' control.
 ^(.+?): (.+?) verliert alle Fähigkeiten und ist 2/2 bis zum nächsten Zug von (.+?)\.$	$1: $2 loses all abilities and is 2/2 until $3's next turn.
 ^(.+?): (.+?) verliert alle Fähigkeiten bis zum nächsten Zug von (.+?)\.$	$1: $2 loses all abilities until $3's next turn.
