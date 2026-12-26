@@ -640,6 +640,226 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 506: Auslöser, wenn ein Zauber auf etwas zielt
+with M.OT_LOCK:
+    def tisch506(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus506(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk506(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus506(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig506(g, j)
+
+    def fertig506(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr506(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt506 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg506 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg506 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t506(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch506(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr506(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n506 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort506 = lambda s, h, x: weg506(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld506(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t506(name_, xv_=xv_)
+        A = [kr506(g, 0, *q_) for q_ in gegner_]
+        B = [kr506(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass506 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross506 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge506(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk506(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD506 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt506 = lambda g, x: M.ot_bot_pt(g, x)
+    boden506 = lambda g, k, n_, wie_: [kr506(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im506 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff506(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    def tisch506k(bf_, hd_=(), laender_=8, leben_=30, lib_=60):
+        """Karten: (Name, Typ, Kosten, Text, Größe) oder nur der Name -> (g, s, Gegner, {Name: Karte})."""
+        code, g = setup([])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = leben_
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"], s["bot_atk"] = g["tn"], None
+        for i_ in range(laender_):
+            mk_(g, 1, "Regenbogenland", "Land", "", "{T}: Add one mana of any color.", "bf")
+        for k_ in (0, 1):
+            for i_ in range(lib_):
+                mk_(g, k_, f"Lib{k_}{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        kc_ = {}
+        for zone_, liste_ in (("bf", bf_), ("hand", hd_)):
+            for x_ in liste_:
+                n_, t_, m_, tt_, gr_ = (*x_, *("Creature — Bear", "{2}{B}", "", "2/2")[len(x_) - 1:]) if isinstance(x_, tuple) else (x_, "Creature — Bear", "{2}{B}", "", "2/2")
+                kc_[n_] = mk_(g, 1, n_, t_, m_, tt_, zone_, gr_)
+                kc_[n_]["etb"] = -5
+        return g, s, h, kc_
+
+    def kombo506k(g):
+        """Welche Kombo wählt der Computer? -> (Schlüssel, Zug)"""
+        r_ = M.ot_bot_combo(g, 1)
+        if not r_:
+            return None, None
+        if r_[0] == "botfx":
+            return M.OT_COMBOS[r_[1]["k"]]["k"], r_
+        b_ = g["cards"][r_[1]["id"]].get("botspell")
+        return (M.OT_COMBOS[b_["k"]]["k"] if b_ else "teil"), r_
+
+    def lauf506k(g, k_, karte_=None):
+        i_ = next(i for i, e in enumerate(M.OT_COMBOS) if e["k"] == k_)
+        e_ = M.OT_COMBOS[i_]
+        s_ = g["seats"][1]
+        kc_ = karte_ or g["cards"][s_["z"]["bf"][-1]]
+        M.ot_ko_weiter(g, 1, kc_, {"kind": "combo", "k": i_, "s": len(e_.get("mit", []))})
+    art_ = ("X", "Artifact", "{3}", "", "")
+    A506k = lambda n, m="{3}": (n, "Artifact", m, "", "")
+    E506k = lambda n, m="{3}": (n, "Enchantment", m, "", "")
+    # Karten, die auf „that targets“ warten: Name, Text, Zauber, erwartet
+    RW506 = ("Riesenwuchs506", "Instant", "{G}", "Target creature gets +3/+3 until end of turn.", "")
+    def ziel506(name_, text_, pt_="2/2", typ_="Creature — Human Soldier", zauber_=RW506, i_=1, mehr_=(), ziele_=None, vor_=None):
+        """Karte ins Spiel, Zauber wirken, Auslöser abarbeiten -> Spiel, Karte, Zauber."""
+        g, s, h, k_ = tisch506k([(name_, typ_, "{2}{R}", text_, pt_), *mehr_], [])
+        kr506(g, 0, "Oger506", "4/4", "{4}{R}", "Creature — Ogre")
+        if vor_:
+            vor_(g, k_)
+        x = mk_(g, i_, zauber_[0], zauber_[1], zauber_[2], zauber_[3], "hand")
+        M.ot_move(g, i_, x, "hand", "bf")
+        g["seats"][i_]["z"]["bf"].remove(x["id"])
+        g["seats"][i_]["z"].setdefault("st", []).append(x["id"])
+        g["stack"], x["dest"] = [x["id"]], "gy" if "Aura" not in x["t"] else "bf"
+        if ziele_:
+            x["ziele"] = [{"id": y["id"], "z": "bf", "n": y["n"]} for y in ziele_(g, k_)]
+        elif i_ == 1:
+            x["botspell"] = {"kind": "spell"}
+        g["evq"] = []
+        M.ot_cast_triggers(g, i_, x)
+        M.ot_ev_flush(g)
+        fertig506(g, 1)
+        return g, k_, x
+    HE506 = "Heroic — Whenever you cast a spell that targets this creature, put a +1/+1 counter on this creature."
+    g, k_, x506 = ziel506("Skyguard506", HE506)
+    ck(k_["Skyguard506"].get("cnt") == 1, "506 Heroic löst beim eigenen Zauber aus (Ziel aus dem Probelauf)", lg506(g))
+    ck(pt506(g, k_["Skyguard506"]) == (3, 3) and x506["id"] in g["stack"], "506 Der Probelauf verändert das Spiel nicht", (pt506(g, k_["Skyguard506"]), lg506(g)))
+    g, k_, _ = ziel506("Skyguard506", HE506, mehr_=(("Dicker506", "Creature — Beast", "{6}{G}{G}", "", "9/9"),), ziele_=lambda g, k_: [k_["Dicker506"]])
+    ck(not k_["Skyguard506"].get("cnt"), "506 Heroic: anderes Ziel löst nicht aus", lg506(g))
+    g, k_, _ = ziel506("Skyguard506", HE506, i_=0, ziele_=lambda g, k_: [k_["Skyguard506"]])
+    ck(not k_["Skyguard506"].get("cnt"), "506 Heroic: Zauber des Gegners löst nicht aus", lg506(g))
+    g, k_, _ = ziel506("Skyguard506", HE506, zauber_=("Zieh506", "Sorcery", "{2}{U}", "Draw two cards.", ""))
+    ck(not k_["Skyguard506"].get("cnt"), "506 Heroic: Zauber ohne Ziel löst nicht aus", lg506(g))
+    g, k_, _ = ziel506("Dichter506", "Repartee — Whenever you cast an instant or sorcery spell that targets a creature, each opponent loses 1 life and you gain 1 life.", zauber_=("Mord506", "Instant", "{1}{B}", "Destroy target creature.", ""))
+    ck(g["seats"][1]["life"] == 31 and g["seats"][0]["life"] == 29, "506 Repartee: eigenes Entfernen zielt auf eine gegnerische Kreatur", (g["seats"][1]["life"], g["seats"][0]["life"], lg506(g)))
+    g, k_, _ = ziel506("Ausgleich506", "Whenever an opponent casts a spell that targets you or a creature you control, you may draw a card.", "", "Enchantment", i_=0, mehr_=(("Dicker506", "Creature — Beast", "{6}{G}{G}", "", "9/9"),), ziele_=lambda g, k_: [k_["Dicker506"]])
+    ck(len(g["seats"][1]["z"]["hand"]) >= 1 and "zieht" in lg506(g), "506 Reparations: Karte, wenn der Gegner auf eine eigene Kreatur zielt", lg506(g))
+    g, k_, x506 = ziel506("Feder506", "Flying\nWhenever you cast an instant or sorcery spell that targets a creature you control, exile that card instead of putting it into your graveyard as it resolves. If you do, return it to your hand at the beginning of the next end step.", "3/4")
+    ck(x506.get("dest") == "ex", "506 Feather: der Zauber geht ins Exil", lg506(g))
+    # Kopien
+    KL506 = (("Klein506", "Creature — Elf", "{G}", "", "1/1"), ("Kleiner506", "Creature — Elf", "{G}", "", "1/1"))
+    g, k_, _ = ziel506("Zada, Hedron Grinder", "Whenever you cast an instant or sorcery spell that targets only this creature, copy that spell for each other creature you control that the spell could target. Each copy targets a different one of those creatures.", "3/3", mehr_=KL506, ziele_=lambda g, k_: [k_["Zada, Hedron Grinder"]])
+    ck(pt506(g, k_["Klein506"]) == (4, 4) and pt506(g, k_["Kleiner506"]) == (4, 4), "506 Zada: Kopie für jede andere Kreatur", lg506(g))
+    VD506 = "Whenever you cast a spell that targets only a single artifact or creature you control, create a token that's a copy of that artifact or creature, except it's not legendary."
+    g, k_, _ = ziel506("Doppel506", VD506, "", "Enchantment", mehr_=(("Legende506", "Legendary Creature — Elf", "{3}{G}", "", "5/5"),))
+    t506_ = [g["cards"][x_] for x_ in g["seats"][1]["z"]["bf"] if g["cards"][x_]["tok"]]
+    ck(len(t506_) == 1 and t506_[0]["n"].startswith("Legende506") and "Legendary" not in t506_[0]["t"], "506 Vesuvan Duplimancy: Spielstein-Kopie, nicht legendär", lg506(g))
+    g, k_, _ = ziel506("Doppel506", VD506, "", "Enchantment", ziele_=lambda g, k_: [g["cards"][x_] for x_ in g["seats"][0]["z"]["bf"] if "Creature" in g["cards"][x_]["t"]][:1])
+    ck(not any(g["cards"][x_]["tok"] for x_ in g["seats"][1]["z"]["bf"]), "506 Vesuvan Duplimancy: gegnerische Kreatur zählt nicht", lg506(g))
+    g, k_, _ = ziel506("Orvar506", "Changeling\nWhenever you cast an instant or sorcery spell, if it targets one or more other permanents you control, create a token that's a copy of one of those permanents.", "3/3", mehr_=(("Dicker506", "Creature — Beast", "{6}{G}{G}", "", "9/9"),), ziele_=lambda g, k_: [k_["Dicker506"]])
+    ck(sum(g["cards"][x_]["n"].startswith("Dicker506") for x_ in g["seats"][1]["z"]["bf"]) == 2, "506 Orvar kopiert das Ziel", lg506(g))
+    IV506 = "Flying\nWhenever a player casts a spell that targets only a single creature other than Ivy506, you may copy that spell. The copy targets Ivy506."
+    OG506 = lambda g, k_: [g["cards"][x_] for x_ in g["seats"][0]["z"]["bf"] if "Creature" in g["cards"][x_]["t"]][:1]
+    g, k_, _ = ziel506("Ivy506", IV506, "2/1", i_=0, ziele_=OG506)
+    ck(pt506(g, k_["Ivy506"]) == (5, 4), "506 Ivy kopiert die Verstärkung eines Gegners auf sich", lg506(g))
+    g, k_, _ = ziel506("Ivy506", IV506, "2/1", mehr_=KL506, zauber_=("Mord506", "Instant", "{1}{B}", "Destroy target creature.", ""), i_=0, ziele_=lambda g, k_: [k_["Klein506"]])
+    ck(im506(g["seats"][1], k_["Ivy506"]), "506 Ivy kopiert kein Entfernen auf sich", lg506(g))
+    g, k_, _ = ziel506("Ivy506", IV506, "2/1", mehr_=KL506, zauber_=("Stärke506", "Enchantment — Aura", "{G}", "Enchant creature\nEnchanted creature gets +2/+2.", ""), ziele_=lambda g, k_: [k_["Klein506"]])
+    ck(any(g["cards"][x_]["tok"] and g["cards"][x_].get("att") == k_["Ivy506"]["id"] for x_ in g["seats"][1]["z"]["bf"]), "506 Ivy: Kopie einer Aura wird ein Spielstein an Ivy", lg506(g))
+    g, k_, _ = ziel506("Front506", "Whenever you cast a spell that targets only a single creature you control, create a 1/1 red Soldier creature token with haste, then copy that spell. The copy targets that token.", "", "Enchantment", mehr_=KL506)
+    ck([pt506(g, g["cards"][x_]) for x_ in g["seats"][1]["z"]["bf"] if g["cards"][x_]["tok"]] == [(4, 4)], "506 Frontline Heroism: Soldat bekommt die Kopie", lg506(g))
+    g, k_, _ = ziel506("Golem506", "Whenever a player casts an instant or sorcery spell that targets only a single Golem, that player copies that spell for each other Golem that spell could target. Each copy targets a different one of those Golems.", "3/3", "Artifact Creature — Golem", mehr_=(("Golemkind506", "Artifact Creature — Golem", "{3}", "", "3/3"),), ziele_=lambda g, k_: [k_["Golem506"]])
+    ck(pt506(g, k_["Golemkind506"]) == (6, 6), "506 Precursor Golem: Kopie für den anderen Golem", lg506(g))
+    g, k_, _ = ziel506("Loki506", "Whenever you cast a spell that targets only a single creature, gain control of that creature until end of turn. If it's your turn, untap that creature and it gains haste until end of turn.", "3/3", ziele_=OG506)
+    ck(any(g["cards"][x_]["n"] == "Oger506" for x_ in g["seats"][1]["z"]["bf"]), "506 Loki, God of Lies übernimmt das Ziel", lg506(g))
+    g, k_, _ = ziel506("Sturm506", "Whenever you cast a spell that targets one or more creatures, those creatures gain flying until end of turn.", "3/3", mehr_=KL506, ziele_=lambda g, k_: [k_["Klein506"], k_["Kleiner506"]])
+    ck(M.ot_bot_has(g, k_["Klein506"], "Flying") and M.ot_bot_has(g, k_["Kleiner506"], "Flying") and not M.ot_bot_has(g, k_["Sturm506"], "Flying"), "506 Storm, Windrider: beide Ziele fliegen", lg506(g))
+    g, k_, _ = ziel506("Danitha506", "Whenever you cast an Equipment spell or a spell that targets a creature you control, draw a card. This ability triggers only once each turn.", "2/2", zauber_=("Schwert506", "Artifact — Equipment", "{1}", "Equipped creature gets +1/+1.\nEquip {1}", ""))
+    ck("zieht" in lg506(g), "506 Danitha: Ausrüstungszauber zählt auch", lg506(g))
+    g, k_, _ = ziel506("Bill506", "Whenever you cast an instant or sorcery spell that targets only Bill506 or activate an ability that targets only Bill506, copy that spell or ability. You may choose new targets for the copy. This ability triggers only once each turn.", "2/2", ziele_=lambda g, k_: [k_["Bill506"]])
+    ck(pt506(g, k_["Bill506"]) == (5, 5), "506 Bill Potts kopiert den Zauber", lg506(g))
+    # der Tisch bittet bei übersetzten Zeilen nicht mehr um Handarbeit
+    for n_ in ("Vesuvan Duplimancy", "Feather, the Redeemed", "Ivy, Gleeful Spellthief"):
+        g, k_, _ = ziel506(n_, {"V": VD506, "F": "Flying\nWhenever you cast an instant or sorcery spell that targets a creature you control, exile that card instead of putting it into your graveyard as it resolves. If you do, return it to your hand at the beginning of the next end step.", "I": IV506.replace("Ivy506", "Ivy")}[n_[0]], ziele_=OG506)
+        ck(not M.ot_bot_triggers(g, k_[n_])[1], f"506 {n_}: keine Bitte um Handarbeit", M.ot_bot_triggers(g, k_[n_]))
+    g, k_, _ = ziel506("Iron Fist, Living Weapon", "Whenever you cast a spell that targets a creature you control, Iron Fist gains \"{T}: Iron Fist deals damage equal to his power to any other target\" until end of turn.", "3/3", vor_=lambda g, k_: k_["Iron Fist, Living Weapon"].update(etb=-5), ziele_=lambda g, k_: [k_["Iron Fist, Living Weapon"]])
+    ck(k_["Iron Fist, Living Weapon"]["tap"], "506 Iron Fist nutzt die Fähigkeit", lg506(g))
+    g, k_, _ = ziel506("Ms. Marvel, Kamala Khan", "Whenever you cast a spell that targets a creature you control, draw a card. Until end of turn, Ms. Marvel gains \"Ms. Marvel's base power is equal to the number of cards in your hand.\"", "0/3", ziele_=lambda g, k_: [k_["Ms. Marvel, Kamala Khan"]])
+    ck(pt506(g, k_["Ms. Marvel, Kamala Khan"])[0] == len(g["seats"][1]["z"]["hand"]) > 0, "506 Ms. Marvel: Stärke gleich Handkarten", lg506(g))
+    g, k_, _ = ziel506("Speedball, New Warrior", "Whenever a player casts a spell that targets Speedball, he gets +2/+2 until end of turn. You may choose new targets for that spell.", "2/2", i_=0, ziele_=lambda g, k_: [k_["Speedball, New Warrior"]])
+    ck(pt506(g, k_["Speedball, New Warrior"]) == (4, 4), "506 Speedball +2/+2", lg506(g))
+    g, k_, _ = ziel506("Favored Hoplite", "Heroic — Whenever you cast a spell that targets this creature, put a +1/+1 counter on this creature and prevent all damage that would be dealt to it this turn.", "1/2", ziele_=lambda g, k_: [k_["Favored Hoplite"]])
+    ck(k_["Favored Hoplite"].get("cnt") == 1, "506 Favored Hoplite", lg506(g))
+    g, k_, _ = ziel506("Scolding Administrator", "Repartee — Whenever you cast an instant or sorcery spell that targets a creature, put a +1/+1 counter on this creature.\nWhen this creature dies, if it had counters on it, put those counters on up to one target creature.", "2/2", mehr_=KL506, ziele_=OG506)
+    M.ot_move(g, 1, k_["Scolding Administrator"], "bf", "gy")
+    M.ot_ev_flush(g)
+    ck(k_["Klein506"].get("cnt", 0) + k_["Kleiner506"].get("cnt", 0) == 1, "506 Scolding Administrator vererbt die Marke", lg506(g))
+
+
 # ---- Version 505: Doomsday, Druiden-Schleifen und weitere Antwortzauber
 with M.OT_LOCK:
     def tisch505(name_, typ_="Sorcery", kost_="{1}"):

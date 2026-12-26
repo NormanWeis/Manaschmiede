@@ -1096,6 +1096,11 @@ def check_bot(before, after):
                                                 or ("phasen wieder ein" in l[2] or "phast wieder ein" in l[2]) and x_["n"] in l[2]  # Version 450
                                                 or (": " in l[2] and x_["n"] in l[2].split(": ", 1)[1])) and l[0] < ver for l in new_log):  # auch aus Friedhof/Bibliothek geholt (Boneyard Parley, Version 200)
                 red_src[x_["id"]] = x_
+        for z_ in ("gy", "ex", "cz"):  # Version 506: Senker, der im selben Schritt kam und erst als Zusatzkosten dieses Zaubers ging (Regel 601.2f vor 601.2h)
+            for x_ in after["seats"][B].get(z_) or []:
+                if x_["id"] not in red_src and any(l[0] < ver and l[2].startswith(f"{x_['n']} von {nm} wird aufgelöst") for l in new_log) \
+                        and any(l[0] > ver and l[2].startswith(f"{nm} opfert ") and x_["n"] in l[2] and l[2].endswith("(Zusatzkosten).") for l in new_log):
+                    red_src[x_["id"]] = x_
         for l in new_log:  # im selben Schritt verwandelt (Ral, Monsoon Mage, Version 408): der Rabatt der Vorderseite galt noch
             mv_ = re.match(r"([^:]+) // [^:]+ von " + re.escape(nm) + r" wird aufgelöst", l[2])
             if mv_ and l[0] < ver and any(f": {mv_.group(1)} verwandelt sich in " in q[2] and q[0] > ver for q in new_log):

@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 506: Karten mit „Whenever you cast a spell that targets …“ lösen beim Computer-Gegner jetzt wirklich aus: Heroic-Kreaturen, Zada, Feather, Vesuvan Duplimancy, Orvar, Ivy, Leyline of Resonance, Mirrorwing Dragon, Precursor Golem, Loki, God of Lies und rund 80 weitere. Bisher blieben sie still.
 Version 505: Der Computer-Gegner beherrscht weitere Turnierkombos: Doomsday mit Thassa's Oracle, Devoted Druid über Agatha's Soul Cauldron und Hazel's Brewmaster. Dazu kommen 17 Zauber, die er bisher nicht verstand, darunter March of Swirling Mist, Repulsive Mutation, Sudden Substitution, Trickbind, Discontinuity, Glorious End, Capsize und Worldfire.
 Version 504: Der Computer-Gegner sucht nach dem ersten Wirken von Approach of the Second Sun gezielt nach der Karte und gewinnt mit dem zweiten Wirken. Neue Kombo: Scurry Oak mit Ivy Lane Denizen. Mit Vilis, Broker of Blood zieht er sich nicht mehr selbst die Bibliothek leer.
 Version 503: Der Computer-Gegner führt rund 20 weitere Karten mit Bedingungen mitten im Satz aus, zum Beispiel Wedding Announcement, Vraska the Silencer, Faramir Prince of Ithilien, Mishra Claimed by Gix, Grist Voracious Larva, Thada Adel, Esoteric Duplicator und City of Traitors.
@@ -778,7 +779,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "505"
+APP_VERSION = "506"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -8250,7 +8251,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 505)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 506)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -9478,7 +9479,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='505';
+const PAGE_VERSION='506';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -26249,7 +26250,7 @@ def ot_ev_lines(g, p):
         if re.search(r" isn't a creature until end of turn", ln):
             ln = ln.replace("this creature isn't a creature until end of turn", "versteinern")
         ln = re.sub(r"^Whenever you attack while ([^,]+), ", r"Whenever you attack, if \1, ", ln)  # Worf (Version 434)
-        ln = ot_ev_zeile(ln)  # Version 498 bis 502
+        ur_, ln = ln, ot_ev_zeile(ln)  # Version 498 bis 502
         roh_, vor_ = ln, len(out)
         out += ot_ev_kwlines(ln)
         out += ot_ev_geben(p, ln)
@@ -26305,6 +26306,8 @@ def ot_ev_lines(g, p):
         if conds:
             out.append((conds, eff[:1].upper() + eff[1:]))
             ot_ev_merken(p, roh_, out[-1:])
+            if ur_ != roh_:
+                ot_ev_merken(p, ur_, out[-1:])  # Version 506: auch unter dem gedruckten Wortlaut, sonst bittet der Tisch unnötig um Handarbeit
     if p["n"] == "Level Up":
         out.append((["enchanted creature attacks"], "Levelaufstieg."))
     if len(OT_EV_CACHE) > 5000:
@@ -70288,7 +70291,7 @@ def ot_ev_zeile(ln):
     """Alle Zeilen-Übersetzungen der Versionen 498 bis 502 nacheinander, mit Zwischenspeicher."""
     r = OT_WS_CACHE.get(ln)
     if r is None:
-        r = ot_vz_zeile(ot_ws_zeile(ot_rk_zeile(ot_kv_zeile(ot_wk_zeile(ot_ab_zeile(ln))))))  # Version 503
+        r = ot_zz_zeile(ot_vz_zeile(ot_ws_zeile(ot_rk_zeile(ot_kv_zeile(ot_wk_zeile(ot_ab_zeile(ln)))))))  # Version 503, 506
         if len(OT_WS_CACHE) > 60000:
             OT_WS_CACHE.clear()
         OT_WS_CACHE[ln] = r
@@ -71057,6 +71060,284 @@ def ot_bot_vergeltung(g, j, tc):
     c["botspell"] = {"kind": "kopier", "t": tc["id"], "zurueck": False, "mal": 2}
     ot_touch(g, f"{g['seats'][j]['name']} antwortet auf {tc['n']} mit {c['n']} aus dem Friedhof.", j)
     return ("play", {"id": c["id"], "pay": pay, "alt": "Flashback"})
+
+
+# ---- Version 506: „Whenever you cast a spell that targets …“ (Heroic, Zada, Vesuvan Duplimancy, Ivy, Orvar, Loki)
+OT_ZZ_LAUF = []  # läuft gerade ein Probelauf?
+OT_ZZ_OHNE = ("pay", "sac", "by", "zone", "kost", "opfer")
+
+
+def ot_zz_wo(g, x):
+    """Wer beherrscht die Karte x auf dem Spielfeld? None = liegt nicht dort."""
+    return next((k for k, s in enumerate(g["seats"]) if x in s["z"]["bf"]), None)
+
+
+def ot_zz_ids(w):
+    """Alle Kartennummern in den Angaben eines geplanten Zaubers."""
+    if isinstance(w, dict):
+        for k, v in w.items():
+            if k not in OT_ZZ_OHNE:
+                yield from ot_zz_ids(v)
+    elif isinstance(w, (list, tuple)):
+        for v in w:
+            yield from ot_zz_ids(v)
+    elif isinstance(w, str):
+        yield w
+
+
+def ot_zz_probe(g, i, c, text):
+    """Der Computer wählt seine Ziele erst beim Auflösen: in einer Kopie des Spiels auflösen und nachsehen, was getroffen wurde."""
+    import copy
+    if OT_ZZ_LAUF:
+        return []
+    zufall = random.getstate()
+    memo = {id(g[k]): g[k] for k in ("botx",) if k in g}
+    log, g["log"] = g["log"], []
+    try:
+        h = copy.deepcopy(g, memo)
+    finally:
+        g["log"] = log
+    h["evq"] = []
+    OT_ZZ_LAUF.append(1)
+    try:
+        ot_bot_effect(h, i, h["cards"][c["id"]], ot_alt_text(text), {"zone": "hand"})
+    except Exception:
+        return []
+    finally:
+        OT_ZZ_LAUF.pop()
+        random.setstate(zufall)
+    neu = [str(e["c"]["id"]) for e in h.get("evq") or [] if e["k"] == "target" and e.get("c")]
+    neu += [str(p["card"]) for p in h["prompts"][len(g["prompts"]):] if p.get("kind") == "target" and p.get("card")]
+    s = h["seats"][i]
+    for td in [s.get("bot_todo"), *(s.get("bot_todoq") or [])]:
+        if td and td not in [g["seats"][i].get("bot_todo"), *(g["seats"][i].get("bot_todoq") or [])]:
+            neu += [str(x) for x in [td.get("target"), *(td.get("rest") or [])] if x]
+    for k, q in enumerate(g["seats"]):
+        for x in q["z"]["bf"]:
+            if x != c["id"] and (x not in h["seats"][k]["z"]["bf"] or h["cards"].get(x) != g["cards"][x]):
+                neu.append(x)
+    arten = [w for w in ("creature", "artifact", "enchantment", "land", "planeswalker") if re.search(r"(?i)\btarget\b[^.]*\b" + w, text)]
+    frei = re.search(r"(?i)\btarget (?:[a-z]+ )*?permanent|any target|any other target", text) or not arten
+    neu = [x for x in dict.fromkeys(neu) if ot_zz_wo(g, x) is not None and (frei or any(w.capitalize() in g["cards"][x]["t"] for w in arten))]
+    n = 9 if re.search(r"(?i)any number of (?:other )?target|\bX target", text) else 0
+    for m in re.finditer(r"(?i)(?:(two|three|four|five) (?:other )?)?\btarget\b", text):
+        n += OT_NUM.get((m.group(1) or "").lower(), 1)
+    return neu[:n]
+
+
+def ot_zz_ziele(g, i, c):
+    """Ziele eines eben gewirkten Zaubers: Kartennummern auf dem Spielfeld und „p<Platz>“ für Spieler."""
+    z = [str(x) for x in ot_ziele(g, c)]
+    if z:
+        return z
+    b = c.get("botspell") or {}
+    z = [x for x in dict.fromkeys(ot_zz_ids(b)) if ot_zz_wo(g, x) is not None and x != c["id"]]
+    if z:
+        return z
+    text = re.sub(r"\([^)]*\)", "", ot_front(ot_botx(g, [c["n"]])[c["n"]].get("text", "") or ""))
+    if c.get("fd") or not g["seats"][i].get("bot") or not otspell_type(ot_front(c["t"])) or not re.search(r"(?i)\btarget\b", text) or b.get("kind") == "counter":
+        return []
+    z = ot_zz_probe(g, i, c, text)
+    if not z and re.search(r"(?i)\btarget (?:opponent|player)\b|\bany target\b", text):
+        ks = ot_ko_gegner(g, i)
+        z = [f"p{min(ks, key=lambda k: g['seats'][k]['life'])}"] if ks else []
+    return z
+
+
+def ot_zz_passt(g, j, p, w, x):
+    """Passt das Ziel x zu „a creature you control“, „SELF“, „an opponent or a creature an opponent controls“ …?"""
+    if x[:1] == "p":
+        k = int(x[1:]) if x[1:].isdigit() else None
+        return bool(re.match(r"you or ", w)) and k == j or bool(re.match(r"an opponent or ", w)) and k != j
+    y = g["cards"].get(x)
+    if not y:
+        return False
+    w = re.sub(r"^(?:you|an opponent) or ", "", w)
+    if w == "SELF":
+        return x == p["id"]
+    if w.endswith(" other than SELF"):
+        if x == p["id"]:
+            return False
+        w = w[:-16]
+    w = re.sub(r"^(?:a single|an?|one or more) ", "", w)
+    if w.startswith("other "):
+        if x == p["id"]:
+            return False
+        w = w[6:]
+    w = re.sub(r"\b(creature|permanent|artifact|land|Vehicle|Golem)s\b", r"\1", w)
+    return ot_ev_fits(g, j, p, ("an " if w[:1] in "aeiou" else "a ") + w, y, ot_zz_wo(g, x))
+
+
+@ot_evr(r"(you|an opponent|a player) casts? (an?) (Equipment spell or a )?(.*?)spell (that targets|zielend auf) (only )?(.+)", "cast")
+def ot_evr_zielt(g, j, p, m, ev):
+    c, i = ev["c"], ev["o"]
+    if not ot_ev_who(g, j, p, m.group(1), i) or c["id"] == p["id"]:
+        return None
+    ctx = {"player": i, "evo": i, "it": c, "n": 1}
+    if m.group(3) and "Equipment" in ot_front(c["t"]):
+        return ctx
+    if m.group(4).strip() and not ot_ev_fits(g, j, p, f"{m.group(2)} {m.group(4)}card", c, i):
+        return None
+    if "zz" not in ev:
+        ev["zz"] = ot_zz_ziele(g, i, c)
+    ys = [x for x in ev["zz"] if ot_zz_passt(g, j, p, m.group(7), x)]
+    if not ys or m.group(6) and len(ev["zz"]) != 1:
+        return None
+    ctx["n"], ctx["zz"] = len(ys), ys
+    if m.group(5) == "that targets":
+        return ctx
+    return [{**ctx, "it": g["cards"][x], "spruch": c} for x in ys if x in g["cards"]] or None
+
+
+OT_ZZ_RX = re.compile(r"^(Whenever (?:you cast|an opponent casts|a player casts) [^,]*?spell) that targets ([^,]+), (.+)$", re.S)
+OT_ZZ_FEST = (  # Anfang der Zeile, neue Zeile
+    ("Whenever you cast an instant or sorcery spell, if it targets one or more other permanents you control, create",
+     "Whenever you cast an instant or sorcery spell that targets one or more other permanents you control, Ausl zzorvar."),
+    ("Whenever a player casts a spell that targets only a single creature other than", "Whenever a player casts a spell that targets only a single creature other than SELF, Ausl zzivy."),
+    ("Whenever you cast a spell that targets only a single creature you control, create a 1/1 red Soldier",
+     "Whenever you cast a spell that targets only a single creature you control, Ausl zzfront."),
+    ("Whenever a player casts an instant or sorcery spell that targets only a single Golem", "Whenever a player casts an instant or sorcery spell that targets only a single Golem, Ausl zzgolem."),
+    ("Whenever you cast an instant or sorcery spell that targets only a single nonland permanent an opponent controls, if another",
+     "Whenever you cast an instant or sorcery spell that targets only a single nonland permanent an opponent controls, Ausl zzzweiter."),
+)
+
+
+def ot_zz_zeile(ln):
+    """Zeilen mit „that targets“ in die Auslösersprache übersetzen."""
+    if "target" not in ln or "cast" not in ln:
+        return ln
+    for a, b in OT_ZZ_FEST:
+        if ln.startswith(a):
+            return b
+    ln = re.sub(r" or activate an ability that targets only ([^,]+), copy that spell or ability\.", ", copy that spell.", ln)
+    m = OT_ZZ_RX.match(ln)
+    if not m:
+        return ln
+    a, w, t = m.groups()
+    if w.startswith("only this creature") and t.startswith("if you control one or more other creatures"):
+        return f"{a} that targets {w}, Ausl zzeine."
+    if re.search(r"that spell|that card", t) or not re.search(r"\b(?:that|those) (?:creatures?|permanents?|artifact or creature)\b", t):
+        return ln
+    t = re.sub(r"\bthose (creature|permanent)s\b", r"that \1", t).replace("that artifact or creature", "that permanent")
+    t = re.sub(r"\bthat (creature|permanent) gain\b", r"that \1 gains", t)
+    return f"{a} zielend auf {w}, {t}"
+
+
+def ot_zz_kopie(g, j, c, sp, zs):
+    """Kopien des Zaubers sp, je eine auf jede Kreatur aus zs (Regel 707.10c); eine Aura-Kopie wird ein Spielstein (707.10f)."""
+    vorn = ot_front(sp["t"])
+    for z in [z for z in zs if z["id"] in g["cards"]]:
+        if "Aura" in vorn:
+            ot_ev_copytok(g, j, sp)
+            neu = next((g["cards"][x] for x in reversed(g["seats"][j]["z"]["bf"]) if g["cards"][x]["tok"] and g["cards"][x]["n"].startswith(sp["n"].split(" // ")[0])), None)
+            if neu:
+                ot_tfanlegen(g, j, neu, z)
+                ot_touch(g, f"{c['n']}: Eine Kopie von {sp['n']} liegt an {z['n']}.", j)
+            continue
+        if not otspell_type(vorn):
+            continue
+        t = ot_alt_text(re.sub(r"\s*\([^)]*\)", "", ot_front(ot_botx(g, [sp["n"]])[sp["n"]].get("text") or "")))
+        ot_touch(g, f"{c['n']}: Kopie von {sp['n']} mit dem Ziel {z['n']} (Regel 707.10).", j)
+        ot_ev(g, "kopie", o=j, c=dict(sp))
+        for satz in re.split(r"(?<=\.)\s+", t.replace(chr(10), " ")):
+            s_ = re.sub(r"(?i)\b(?:another |up to one )?target (?:[a-z]+ )*?(?:creature|permanent)(?: you control| an opponent controls)?\b", "that creature", satz)
+            if s_ and z["id"] in g["cards"]:
+                ot_tfe(g, j, c, s_[:1].upper() + s_[1:], it=z)
+
+
+def ot_zz_freundlich(g, i, x):
+    """Zielt Spieler i mit dem Zauber auf eine eigene Karte? Dann hilft er ihr vermutlich."""
+    return ot_zz_wo(g, x) == i
+
+
+@ot_tf("zzorvar")
+def ot_tf_zzorvar(g, j, c, ctx, a):
+    ys = [g["cards"][x] for x in ctx.get("zz") or [] if x in g["seats"][j]["z"]["bf"] and x in g["cards"]]
+    if ys:
+        ys.sort(key=lambda y: ("Legendary" not in ot_front(y["t"]), ot_bot_card_value(g, j, y)))
+        ot_tfe(g, j, c, "Create a token that's a copy of that permanent.", it=ys[-1])
+
+
+@ot_tf("zzivy")
+def ot_tf_zzivy(g, j, c, ctx, a):
+    sp, zz = ctx.get("it"), ctx.get("zz") or []
+    if sp and zz and ot_zz_freundlich(g, ctx.get("player", j), zz[0]) and c["id"] in g["seats"][j]["z"]["bf"]:
+        ot_zz_kopie(g, j, c, sp, [g["cards"][c["id"]]])
+
+
+@ot_tf("zzfront")
+def ot_tf_zzfront(g, j, c, ctx, a):
+    vor = set(g["seats"][j]["z"]["bf"])
+    ot_tfe(g, j, c, "Create a 1/1 red Soldier creature token with haste.")
+    neu = [g["cards"][x] for x in g["seats"][j]["z"]["bf"] if x not in vor]
+    if neu and ctx.get("it") and ot_zz_freundlich(g, j, (ctx.get("zz") or ["-"])[0]):
+        ot_zz_kopie(g, j, c, ctx["it"], neu[:1])
+
+
+@ot_tf("zzgolem")
+def ot_tf_zzgolem(g, j, c, ctx, a):
+    k, sp = ctx.get("player", j), ctx.get("it")
+    if not sp or not g["seats"][k].get("bot"):
+        return
+    zs = [y for q in range(len(g["seats"])) for y in ot_tfk(g, q) if "Golem" in ot_front(y["t"]) and y["id"] not in (ctx.get("zz") or [])]
+    ot_zz_kopie(g, k, c, sp, zs)
+
+
+@ot_tf("zzeine")
+def ot_tf_zzeine(g, j, c, ctx, a):
+    zs = [y for y in ot_tfk(g, j, "bf", "Creature") if y["id"] != c["id"]]
+    if zs and ctx.get("it"):
+        ot_zz_kopie(g, j, c, ctx["it"], [max(zs, key=lambda y: (ot_bot_card_value(g, j, y), y["id"]))])
+
+
+@ot_tf("zzzweiter")
+def ot_tf_zzzweiter(g, j, c, ctx, a):
+    weg = {ot_zz_wo(g, x) for x in ctx.get("zz") or []}
+    if ctx.get("it") and any(k not in weg and any(not ot_tfland(y) for y in ot_tfk(g, k)) for k in ot_ko_gegner(g, j)):
+        ot_tfe(g, j, c, "Copy that spell.", it=ctx["it"])
+
+
+@ot_tf("zzfaust")
+def ot_tf_zzfaust(g, j, c, ctx, a):
+    """Iron Fist: die verliehene Fähigkeit nutzt der Computer sofort (nur ungetappt und ohne Einsatzverzögerung)."""
+    if c["id"] in g["seats"][j]["z"]["bf"] and not c.get("tap") and (c.get("etb") != g.get("tn", 0) or ot_bot_has(g, c, "Haste")):
+        c["tap"] = True
+        ot_tfe(g, j, c, "This creature deals damage equal to its power to any target.")
+
+
+@ot_tf("zzmarvel")
+def ot_tf_zzmarvel(g, j, c, ctx, a):
+    ot_tfe(g, j, c, "Draw a card.")
+    n = len(g["seats"][j]["z"]["hand"]) - (ot_bot_pt(g, c)[0] if c["id"] in g["seats"][j]["z"]["bf"] else 99)
+    if n > 0:
+        ot_tfe(g, j, c, f"This creature gets +{n}/+0 until end of turn.")
+
+
+@ot_tf("zzanthousa")
+def ot_tf_zzanthousa(g, j, c, ctx, a):
+    if g.get("active") != j or g.get("phase") != "main1":
+        return
+    for y in [y for y in ot_tfk(g, j) if ot_tfland(y) and not y.get("tap") and y.get("etb") != g.get("tn", 0)][:3]:
+        ot_tfe(g, j, y, "This land becomes a 2/2 creature until end of turn.")
+
+
+@ot_tf("zzverwalter")
+def ot_tf_zzverwalter(g, j, c, ctx, a):
+    n, ys = (ctx.get("it") or c).get("cnt") or 0, ot_tfk(g, j, "bf", "Creature")
+    if n > 0 and ys:
+        y = max(ys, key=lambda y: (ot_bot_card_value(g, j, y), y["id"]))
+        y["cnt"] = y.get("cnt", 0) + n
+        ot_touch(g, f"{c['n']}: {y['n']} bekommt {n} +1/+1-Marke{'n' if n != 1 else ''}.", j)
+
+
+OT_EV_KARTE.update({
+    "Iron Fist, Living Weapon": ("iron fist gains", "Ausl zzfaust."),
+    "Ms. Marvel, Kamala Khan": ("draw a card. until end of turn", "Ausl zzmarvel."),
+    "Anthousa, Setessan Hero": ("up to three target lands", "Ausl zzanthousa."),
+    "Favored Hoplite": ("put a +1/+1 counter on this creature and prevent", "Put a +1/+1 counter on this creature. This creature gains indestructible until end of turn."),
+    "Speedball, New Warrior": ("he gets +2/+2 until end of turn", "This creature gets +2/+2 until end of turn."),
+    "Scolding Administrator": ("if it had counters on it", "Ausl zzverwalter."),
+})
 
 
 def ot_akt_text(g, c, eff, kosten, x):
