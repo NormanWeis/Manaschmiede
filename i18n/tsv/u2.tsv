@@ -101,7 +101,6 @@ Kampf	Combat
 Karte	Card
 Karte antippen: Aktionen · ziehen: auf Spielfeld, 🪦, 🌀, 📚 oder Hand legen · lange drücken / Rechtsklick: groß ansehen · Doppelklick bzw. zweimal antippen: tappen. Tasten: Leertaste = Zug beenden, D = ziehen, T = tappen, Z = rückgängig, Esc = schließen. Regeln prüft der Tisch nicht.	Tap a card: actions · drag: onto the battlefield, 🪦, 🌀, 📚 or hand · long press / right-click: enlarge · double-click or double-tap: tap. Keys: Space = end turn, D = draw, T = tap, Z = undo, Esc = close. The table does not enforce the rules.
 Karte fürs Maybeboard	Card for the maybeboard
-Karte gerade und formatfüllend vor einen ruhigen Hintergrund halten, gutes Licht, der Kartenname muss gut lesbar sein. Erkannt wird der Name (englisch oder deutsch); notfalls Set-Kürzel und Sammlernummer unten links.	Hold the card straight and filling the frame in front of a plain background with good light; the card name must be easy to read. The name is recognized (English or German); if necessary, the set code and collector number at the bottom left.
 Karte hinzufügen (Enter)	Add card (Enter)
 Karte hinzufügen, z. B. Sol Ring	Add card, e.g. Sol Ring
 Karte liegt schräg? Versuche gedreht (	Card at an angle? Try rotated (
@@ -398,3 +397,8 @@ Schließen und mischen	Close and shuffle
 Schlüsselkarten	Key cards
 Schlüsselkarten sind nur ein Hinweis, denn bei wenigen Partien spielt der Zufall mit. „🔎 Verlauf“ bei einer Partie zeigt jeden Zug.	Key cards are only a hint, because chance plays a role with few games. “🔎 History” on a game shows every turn.
 Schlüsselwörter	Keywords
+Karte gerade und formatfüllend vor einen ruhigen Hintergrund halten, gutes Licht, der Kartenname muss gut lesbar sein. Erkannt werden der Name (englisch oder deutsch) und unten links Set-Kürzel und Sammlernummer für den genauen Druck. Dauerscan erfasst nur den Namen.	Hold the card straight and filling the frame in front of a plain background, in good light; the card name must be clearly legible. The scanner reads the name (English or German) and, at the bottom left, the set code and collector number for the exact printing. Continuous scan records the name only.
+Das sieht nach einem Spielstein aus. Spielsteine werden nicht in der Sammlung geführt.	This looks like a token. Tokens are not kept in the collection.
+– Druck nicht festgelegt –	– printing not specified –
+Set und Nummer waren nicht sicher lesbar. Du kannst den Druck hier wählen oder offen lassen.	Set and number could not be read reliably. You can choose the printing here or leave it open.
+Lese Set und Nummer …	Reading set and number …
