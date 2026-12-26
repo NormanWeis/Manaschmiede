@@ -97,7 +97,7 @@ def kw(c, word):
         return False  # Fear of Falling (Version 463)
     if any(re.search(r"loses all (?:other )?abilities", T(a_).get("text", ""), re.I) for a_ in attached(c)) and word not in ("Indestructible",):
         return False  # Darksteel Mutation (Version 433)
-    if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwg") or []) + (c.get("kwc") or [])):
+    if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwg") or []) + (c.get("kwc") or []) + (c.get("paarkw") or [])):
         return True  # dauerhaft verliehene Schlüsselwörter und Schlüsselwortmarken (Storm of Souls, Version 262)
     if not c.get("fd") and re.search(r"(^|\n|, )" + word + r"\b", T(c).get("text", ""), re.I):
         return True

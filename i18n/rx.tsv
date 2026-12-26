@@ -1,3 +1,20 @@
+^(.+?): (.+?) und (.+?) sind verbunden \(Soulbond, Regel 702\.95\)\.$	$1: $2 and $3 are paired (soulbond, rule 702.95).
+^Mit (.+?) verbinden$	Pair with $1
+^Nicht verbinden$	Don't pair
+^(.+?): keine Verbindung \(Soulbond\)\.$	$1: not paired (soulbond).
+^(.+?): (.+?) sattelt mit (.+?) \(Saddle (.+?), Regel 702\.171\)\.$	$1: $2 saddles it with $3 (saddle $4, rule 702.171).
+^(.+?): (.+?) ist bis Zugende gesattelt\.$	$1: $2 is saddled until end of turn.
+^(.+?): kein Reiter geopfert\.$	$1: no rider sacrificed.
+^(.+?): (.+?) geopfert, (.+?) Karten gezogen, (.+?) Länder getappt ins Spiel gebracht\.$	$1: $2 sacrificed, $3 cards drawn, $4 lands put onto the battlefield tapped.
+^(.+?): kein nichtlegendärer Reiter\.$	$1: no nonlegendary rider.
+^(.+?): zwei angreifende Kopien von (.+?), sie werden im nächsten Endsegment geopfert\.$	$1: two attacking copies of $2, sacrificed at the beginning of the next end step.
+^(.+?): (.+?) auf die Hand, jeder Gegner verliert (.+?) Leben\.$	$1: $2 to hand, each opponent loses $3 life.
+^(.+?): (.+?) auf die Hand, (.+?) verliert (.+?) Leben\.$	$1: $2 to hand, $3 loses $4 life.
+^(.+?): (.+?) geht ins Exil und kommt zurück\.$	$1: $2 is exiled and returned.
+^(.+?): die Reiter bleiben im Spiel\.$	$1: the riders stay on the battlefield.
+^(.+?): keine passende Geist-Karte im Friedhof \(Soulshift (.+?)\)\.$	$1: no matching Spirit card in the graveyard (soulshift $2).
+^(.+?): (.+?) kommt aus dem Friedhof auf die Hand \(Soulshift (.+?), Regel 702\.46\)\.$	$1: $2 returns from the graveyard to hand (soulshift $3, rule 702.46).
+^(.+?): \+(.+?)/\+(.+?) bis Zugende\.$	$1: +$2/+$3 until end of turn.
 ^(.+?): (.+?) setzt Ninjutsu ein \((.+?), bezahlt mit (.+?)\): (.+?) geht auf die Hand, (.+?) kommt angreifend ins Spiel \(Regel 702\.49\)\.$	$1: $2 activates ninjutsu ($3, paid with $4): $5 returns to hand, $6 enters attacking (rule 702.49).
 ^(.+?): (.+?) nimmt (.+?) auf die Hand und wirkt die Karte mit Sneak für (.+?)\.$	$1: $2 returns $3 to hand and casts the card with sneak for $4.
 ^(.+?): kommt getappt und angreifend ins Spiel \(Sneak\)\.$	$1: enters tapped and attacking (sneak).

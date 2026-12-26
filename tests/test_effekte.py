@@ -640,6 +640,178 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 481: Soulbond, Saddle und Soulshift
+with M.OT_LOCK:
+    def tisch481(name_, typ_="Sorcery", kost_="{1}"):
+        """Leerer Tisch, Computer am Zug, mit dem Zauber auf der Hand -> (g, s, h, Zauber)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["bot_land"] = g["tn"]
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", "hand")
+
+    def aus481(g, j, y, key, a):
+        M.OT_SP_LAUF.append(y["id"])
+        try:
+            M.OT_TF[key](g, j, y, {}, a)
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def wirk481(g, y, j=1):
+        """Wirkung ausführen wie nach dem Auflösen (Karte liegt im Friedhof)."""
+        if y["id"] in g["seats"][j]["z"]["hand"]:
+            M.ot_move(g, j, y, "hand", "gy")
+        aus481(g, j, y, M.OT_SPR_KARTE[y["n"]][0], None)
+        M.ot_ev_flush(g)
+        fertig481(g, j)
+
+    def fertig481(g, j):
+        """Die aufgeschobenen Wirkungen auf gegnerische Karten vollziehen (niemand antwortet)."""
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def kr481(g, k, n, pt, m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+    lohnt481 = lambda g, y: bool(M.OT_SPR_KARTE[y["n"]][1](g, 1, y))
+    lg481 = lambda g: " | ".join(e[2] for e in g["log"][-5:])
+    weg481 = lambda s, x: x["id"] in str([s.get("bot_todo"), s.get("bot_todoq")])
+
+
+    def t481(name_, typ_="Sorcery", xv_=0, lib_=12):
+        g, s, h, y = tisch481(name_, typ_, "{1}")
+        s["z"]["lib"][:] = []
+        for i_ in range(lib_):
+            kr481(g, 1, f"Lib{i_}", "2/2", "{1}{G}", zone="lib")
+        if xv_:
+            y["xv"] = xv_
+        return g, s, h, y
+    n481 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
+    fort481 = lambda s, h, x: weg481(s, x) or x["id"] not in h["z"]["bf"]
+
+    def feld481(name_, xv_=0, gegner_=(("Riese", "5/5", "{4}{G}"), ("Drache", "5/5", "{4}{G}")), eigene_=(("Maus", "1/1", "{G}{G}"),)):
+        g, s, h, y = t481(name_, xv_=xv_)
+        A = [kr481(g, 0, *q_) for q_ in gegner_]
+        B = [kr481(g, 1, *q_) for q_ in eigene_]
+        return g, s, h, y, A, B
+
+    mass481 = lambda g, k, n_: sum(1 for x in g["seats"][k]["z"]["bf"] if g["cards"][x]["n"].startswith(n_))
+    gross481 = (("Riese", "7/7", "{5}{G}{G}"),)
+
+    def folge481(g, y, werte_, key_=None):
+        """Wirkung mit festen Zufallswerten ausführen."""
+        alt_, w_ = M.secrets.randbelow, list(werte_)
+        M.secrets.randbelow = lambda n_: w_.pop(0) if w_ else alt_(n_)
+        try:
+            wirk481(g, y)
+        finally:
+            M.secrets.randbelow = alt_
+
+    HELD481 = (("Held", "4/4", "{2}{W}"), ("Ritter", "3/3", "{1}{W}"))
+    pt481 = lambda g, x: M.ot_bot_pt(g, x)
+    boden481 = lambda g, k, n_, wie_: [kr481(g, k, n_, "", "", "Basic Land — " + n_) for i_ in range(wie_)]
+
+    im481 = lambda s, x, z="bf": x["id"] in s["z"][z]
+
+    def angriff481(g, von, an, ys):
+        """Angriffsfrage stellen -> Frage"""
+        g["active"], g["phase"] = von, "combat"
+        atk = [{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in ys]
+        return M.ot_prompt(g, kind="attack", **{"from": von}, to=an, atk=atk, total=sum(x["p"] for x in atk), pw=None, pwn=None)
+    SB_ = "Soulbond (You may pair this creature with another unpaired creature when either enters.)\n"
+
+    def seele481(name_, text_, pt_="2/2", eigene_=(("Maus", "1/1", "{G}"), ("Held", "4/4"))):
+        g, s, h, y, A, B = feld481("Bloodscent", eigene_=eigene_)
+        x = kr481(g, 1, name_, pt_, text=SB_ + text_)
+        x["etb"] = g["tn"]
+        M.ot_ev_flush(g)
+        return g, s, h, A, B, x
+
+    g, s, h, A, B, x = seele481("Wolfseele", "As long as this creature is paired with another creature, each of those creatures gets +4/+4.")
+    ck(x.get("paar") == B[1]["id"] and pt481(g, B[1]) == (8, 8) and pt481(g, x) == (6, 6) and pt481(g, B[0]) == (1, 1), "Soulbond +4/+4 mit dem Stärksten", lg481(g))
+    M.ot_move(g, 1, x, "bf", "gy"); M.ot_ev_flush(g)
+    ck(pt481(g, B[1]) == (4, 4) and not B[1].get("paar"), "Partner fort: Bonus weg")
+    g, s, h, A, B, x = seele481("Flugseele", "As long as this creature is paired with another creature, both creatures have flying.")
+    ck(M.ot_bot_has(g, B[1], "Flying") and M.ot_bot_has(g, x, "Flying") and not M.ot_bot_has(g, B[0], "Flying"), "Soulbond verleiht Flugfähigkeit")
+    n1_ = kr481(g, 1, "Spätling", "9/9"); n1_["etb"] = g["tn"]; M.ot_ev_flush(g)
+    ck(x["paar"] == B[1]["id"] and not n1_.get("paar"), "verbunden bleibt verbunden")
+
+    # verliehene Auslöser: Tod, Zauber des Gegners, Angriff
+    g, s, h, A, B, x = seele481("Webseele", 'As long as this creature is paired with another creature, each of those creatures has "When this creature dies, draw cards equal to its power."')
+    n_ = len(s["z"]["hand"])
+    M.ot_move(g, 1, B[1], "bf", "gy"); M.ot_ev_flush(g)
+    ck(len(s["z"]["hand"]) == n_ + 4, "Doom Weaver: Partner stirbt, vier Karten", lg481(g))
+    g, s, h, A, B, x = seele481("Blinkseele", 'As long as this creature is paired with another creature, each of those creatures has "{1}{U}: Exile this creature, then return it to the battlefield under your control."')
+    ck(any("Exile this creature" in q[3] for q in M.ot_akt_zeilen(g, B[1])), "verliehene aktivierte Fähigkeit", M.ot_akt_zeilen(g, B[1]))
+
+    # Mensch wird gefragt
+    g, s, h, y, A, B = feld481("Bloodscent", gegner_=(("Riese", "3/3"),))
+    x = kr481(g, 0, "Menschenseele", "2/2", text=SB_ + "As long as this creature is paired with another creature, each of those creatures gets +2/+2."); x["etb"] = g["tn"]
+    M.ot_ev_flush(g)
+    ck("verbinden" in str(g["prompts"]) and not x.get("paar"), "Mensch wählt den Partner", g["prompts"][-1:])
+    M.ot_act(next(k for k, v in M.OT.items() if v is g), HUMAN, "answer", {"pid": g["prompts"][-1]["id"], "act": "do", "w": 0}, 1, None)
+    ck(pt481(g, A[0]) == (5, 5), "Soulbond beim Menschen", lg481(g))
+
+    # Saddle
+    R_ = "Whenever this creature attacks while saddled, create a Treasure token.\nSaddle 2 (Tap any number of other creatures you control with total power 2 or more.)"
+    g, s, h, y, A, B = feld481("Bloodscent", gegner_=(), eigene_=(("Reitkuh", "3/3", "{2}{G}", "Creature — Ox Mount", "bf", R_), ("Frischling", "2/2")))
+    B[1]["etb"] = g["tn"]
+    s["bot_atk"] = None
+    M.ot_attack_triggers(g, 1, angriff481(g, 1, 0, [B[0]])); M.ot_ev_flush(g); g["prompts"].clear(); g["phase"] = "main1"
+    ck(mass481(g, 1, "Token Treasure") + mass481(g, 1, "Treasure") == 0, "ungesattelt: kein Schatz", lg481(g))
+    r_ = M.ot_bot_satteln(g, 1)
+    ck(bool(r_) and r_[1]["art"] == "saddle" and r_[1]["mit"] == [B[1]["id"]], "Computer sattelt mit dem Frischling", (r_, M.ot_greift(g, 1)))
+    M.ot_akt_art(g, 1, r_[1])
+    ck(M.ot_satt(g, B[0]) and B[1]["tap"] and "sattelt mit Frischling" in lg481(g), "gesattelt", lg481(g))
+    p = angriff481(g, 1, 0, [B[0]])
+    M.ot_attack_triggers(g, 1, p); M.ot_ev_flush(g)
+    ck("Treasure" in lg481(g), "gesattelt: Schatz", lg481(g))
+    g["tn"] += 1
+    ck(not M.ot_satt(g, B[0]), "nur bis Zugende")
+    g["tn"] -= 1
+    M.OT_TF["sabiber"](g, 1, B[0], {}, None)
+    ck(B[1].get("cnt") == 1, "Giant Beaver", lg481(g))
+    M.OT_TF["sagitrog"](g, 1, B[0], {}, None)
+    ck(im481(s, B[1], "gy") and "geopfert, 3 Karten" in lg481(g), "The Gitrog", lg481(g))
+    g, s, h, y, A, B = feld481("Bloodscent", gegner_=(), eigene_=(("Reitkuh", "3/3", "{2}{G}", "Creature — Ox Mount", "bf", R_), ("Frischling", "2/2")))
+    M.ot_satt_an(g, 1, B[0], [B[1]["id"]])
+    p = angriff481(g, 1, 0, [B[0]])
+    M.OT_TF["sacalamity"](g, 1, B[0], {"atkp": p}, None)
+    ck(len(p["atk"]) == 3 and mass481(g, 1, "Frischling") == 3, "Calamity: zwei angreifende Kopien", (len(p["atk"]), lg481(g)))
+    M.OT_TF["sabronco"](g, 1, B[0], {}, None)
+    ck(h["life"] == 28, "Caustic Bronco gesattelt", (h["life"], lg481(g)))
+    B[0].pop("satt")
+    M.OT_TF["sabronco"](g, 1, B[0], {}, None)
+    ck(s["life"] == 28, "Caustic Bronco ungesattelt", (s["life"], lg481(g)))
+
+    # Soulshift
+    g, s, h, y, A, B = feld481("Bloodscent", eigene_=(("Altgeist", "3/3", "{3}{G}", "Creature — Spirit", "bf", "Soulshift 3 (When this creature dies, you may return target Spirit card.)"),))
+    k_, d_ = kr481(g, 1, "Kleingeist", "1/1", "{1}{G}", "Creature — Spirit", "gy"), kr481(g, 1, "Dickgeist", "5/5", "{4}{G}", "Creature — Spirit", "gy")
+    M.ot_move(g, 1, B[0], "bf", "gy"); M.ot_ev_flush(g)
+    ck(im481(s, k_, "hand") and im481(s, d_, "gy"), "Soulshift 3", lg481(g))
+
+    # Donna Noble, Stubborn Burrowfiend
+    g, s, h, y, A, B = feld481("Bloodscent", eigene_=(("Donna Noble", "2/4", "{3}{R}", "Legendary Creature — Human"), ("Maulwurf", "2/2", "{1}{G}", "Creature — Badger Mount", "bf", "Whenever this creature becomes saddled for the first time each turn, mill two cards, then this creature gets +X/+X until end of turn, where X is the number of creature cards in your graveyard.\nSaddle 2")))
+    M.OT_TF["noble"](g, 1, B[0], {"n": 3}, None)
+    ck(h["life"] == 37 or h["life"] == 27, "Donna Noble", lg481(g))
+    ck(any("becomes saddled" in str(q) for q in M.ot_ev_lines(g, B[1])), "Auslöser erkannt", M.ot_ev_lines(g, B[1]))
+    M.ot_satt_an(g, 1, B[1], [B[0]["id"]]); M.ot_ev_flush(g)
+    gy_ = sum(1 for q in s["z"]["gy"] if "Creature" in g["cards"][q]["t"])
+    M.OT_TF["sabau"](g, 1, B[1], {}, None)
+    ck("Zugende" in lg481(g) and "Maulwurf: +" in lg481(g), "Stubborn Burrowfiend", lg481(g))
+
+
 # ---- Version 480: Ninjutsu und Sneak
 with M.OT_LOCK:
     def tisch480(name_, typ_="Sorcery", kost_="{1}"):
