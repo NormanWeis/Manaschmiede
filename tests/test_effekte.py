@@ -554,6 +554,79 @@ def ev_(g, code, f):
         M.ot_ev_flush(g)
 
 
+# ---- Version 426: Adamant, Vivid-Länder, Nexos, Subtlety
+AD426 = {"Slaying Fire": ("Slaying Fire deals 3 damage to any target.\nAdamant — If at least three red mana was spent to cast this spell, it deals 4 damage instead.", "R", "deals 4 damage"),
+         "Unexplained Vision": ("Draw three cards.\nAdamant — If at least three blue mana was spent to cast this spell, scry 3.", "U", "Scry 3."),
+         "Rally for the Throne": ("Create two 1/1 white Human creature tokens.\nAdamant — If at least three white mana was spent to cast this spell, you gain 1 life for each creature you control.", "W", "Ausl lebenkreatur")}
+code, g = setup(["Forest"])
+for n_, (tx_, f_, soll_) in AD426.items():
+    with M.OT_LOCK:
+        c_ = mk_(g, 1, n_, "Instant", "{2}{%s}" % f_, tx_, "hand")
+    ohne_ = M.ot_x_fill(c_, tx_)
+    c_["farbq"] = [f_, f_, f_]
+    mit_ = M.ot_x_fill(c_, tx_)
+    ck("damant" not in ohne_ + mit_ and soll_ not in ohne_ and soll_ in mit_, f"Adamant: {n_}", (ohne_, mit_))
+    ck(M.ot_bot_fx_ok(g, 1, c_, mit_), f"Adamant: {n_} versteht der Computer", mit_)
+    c_["farbq"] = [f_, "C", f_]
+    ck(soll_ not in M.ot_x_fill(c_, tx_), f"Adamant: {n_} mit nur zwei Mana der Farbe")
+with M.OT_LOCK:
+    vt_ = "This land enters tapped with two charge counters on it.\n{T}: Add {U}.\n{T}, Remove a charge counter from this land: Add one mana of any color."
+    v_ = mk_(g, 1, "Vivid Creek", "Land", "", vt_, "bf")
+    f_ = mk_(g, 1, "Test Wald 426", "Basic Land — Forest", "", "", "bf")
+    v_["cnt"] = 2
+    ck(M.ot_bot_mana(g, v_) == [(1, "WUBRG")], "Vivid Creek: jede Farbe mit Marke")
+    q_ = M.ot_vivid_zahlt(g, 1, "{U}{G}", [v_, f_])
+    ck(v_["cnt"] == 2, "Vivid Creek: eigene Farbe kostet keine Marke", (v_["cnt"], q_))
+    M.ot_vivid_zahlt(g, 1, "{R}{G}", [v_, f_])
+    ck(v_["cnt"] == 1, "Vivid Creek: fremde Farbe kostet eine Marke", v_["cnt"])
+    v_["cnt"] = 0
+    ck(M.ot_bot_mana(g, v_) == [(1, "U")], "Vivid Creek: ohne Marken nur Blau", M.ot_bot_mana(g, v_))
+    M.ot_move(g, 1, v_, "bf", "gy")
+    for x_ in list(g["seats"][1]["z"]["bf"]):
+        M.ot_move(g, 1, g["cards"][x_], "bf", "gy")
+    for _ in range(4):
+        mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "bf")
+    h_ = mk_(g, 1, "Test Hydra 426", "Creature — Hydra", "{X}{G}", "This creature enters with X +1/+1 counters on it.", "hand", "0/0")
+    b_ = mk_(g, 1, "Test Bär 426", "Creature — Bear", "{5}{G}", "", "hand", "6/6")
+    ck(M.ot_bot_pay(g, 1, "{6}{G}", skip=h_["id"]) is None, "Nexos: ohne ihn reichen vier Wälder nicht für X = 6")
+    mk_(g, 1, "Nexos", "Creature — Human Tyranid Advisor", "{1}{G}", 'Strategic Coordinator — Basic lands you control have "{T}: Add {C}{C}. Spend this mana only on costs that contain {X}."', "bf", "2/2")
+    ck(len(M.ot_bot_pay(g, 1, "{6}{G}", skip=h_["id"]) or []) == 4, "Nexos: vier Wälder zahlen X = 6")
+    ck(M.ot_bot_pay(g, 1, "{5}{G}", skip=b_["id"]) is None, "Nexos: nicht für Kosten ohne X")
+    for _ in range(4):
+        mk_(g, 1, "Island", "Basic Land — Island", "", "", "bf")
+    s_ = mk_(g, 1, "Subtlety", "Creature — Elemental Incarnation", "{2}{U}{U}", "Flash\nFlying\nWhen this creature enters, choose up to one target creature spell or planeswalker spell. Its owner puts it on their choice of the top or bottom of their library.\nEvoke—Exile a blue card from your hand.", "hand", "3/3")
+    t1_ = mk_(g, 0, "Test Riese 426", "Creature — Giant", "{6}{G}", "", "hand", "7/7")
+    t2_ = mk_(g, 0, "Test Zauber 426", "Sorcery", "{6}{G}", "Draw three cards.", "hand")
+    for x_ in (t2_, t1_):
+        g["seats"][0]["z"]["hand"].remove(x_["id"])
+        g["seats"][0]["z"].setdefault("st", []).append(x_["id"])
+    g["stack"] = [t2_["id"], t1_["id"]]
+    r_ = M.ot_bot_counter2(g, 1, t1_)
+    ck(bool(r_) and r_[1]["id"] == s_["id"] and len(r_[1]["pay"]) >= 3, "Subtlety: Reaktion auf einen Kreaturenzauber", r_)
+    ck(M.ot_bot_counter2(g, 1, t2_) is None, "Subtlety: nicht auf eine Hexerei")
+ck("' counter from this land: Add '" in M.PAGE, "Länder mit Marken geben auch Menschen Mana")
+
+
+def kampf426(tx, pt="4/4"):
+    code, g = setup(["Forest"])
+    with M.OT_LOCK:
+        g["active"], g["phase"], g["prompts"], g["stack"], g["_botrun"] = 1, "main1", [], [], True
+        mk_(g, 0, "Test Drache 426", "Creature — Dragon", "{4}{R}", "", "bf", "3/5")
+        b_ = mk_(g, 1, "Test Kämpfer 426", "Creature — Bear", "{1}{G}", "", "bf", pt)
+        c_ = mk_(g, 1, "Test Kampf 426", "Sorcery", "{3}{G}", tx, "hand")
+        ok_ = M.ot_bot_fx_ok(g, 1, c_, tx)
+        M.ot_bot_effect(g, 1, c_, tx, {})
+    return ok_, g["seats"][1].get("bot_todo") or {}, b_, M.ot_bot_pt(g, b_)
+
+
+for tx_, pt_ in (("Put a +1/+1 counter on target creature you control, then it fights target creature you don't control.", (5, 5)),
+                 ("Put two +1/+1 counters on target creature you control. Then it fights target creature an opponent controls.", (6, 6)),
+                 ("Target creature you control gets +1/+2 until end of turn. Then it fights target creature you don't control.", (5, 6)),
+                 ("Target creature you control gets +2/+2 until end of turn. It fights up to one target creature you don't control.", (6, 6))):
+    ok_, td_, b_, p_ = kampf426(tx_)
+    ck(ok_ and td_.get("act") == "destroy" and p_ == pt_, "Zweikampf nach Marke oder Bonus: " + tx_[:60], (ok_, td_, p_))
+
+
 # ---- Version 425: Opfern, Abwerfen und Exil nach eigener Wahl per Dialog
 def wahl425(zeile, fuell, k=0):
     code, g = setup(["Forest"])

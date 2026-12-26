@@ -1,3 +1,4 @@
+^(.+?): (.+?) entfernt eine Lade-Marke für eine andere Farbe, übrig (.+?)\.$	$1: $2 removes a charge counter for another color, $3 left.
 ^Ohne Auswahl nimmt der Tisch die Karte mit dem geringsten Wert\.$	Without a choice, the table takes the card with the lowest value.
 ^Ohne Auswahl nimmt der Tisch die schwächste\. Commander gehen in die Kommandozone\.$	Without a choice, the table takes the weakest. Commanders go to the command zone.
 ^Abwerfen$	Discard

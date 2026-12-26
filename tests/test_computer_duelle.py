@@ -273,6 +273,10 @@ def mana_feld(c, bf, hand):
                 return [(1, "G" if "G" in mk_.group(1) else "WUBRG")]
     if c["n"] == "Urza's Saga":
         return [(1, "C")]
+    mk_ = re.search(r"{T}, Remove an? [a-z]+ counter from this land: Add ([^.]+)[.]", t)  # Version 426: Vivid Creek, Gemstone Mine
+    if mk_ and (c.get("cnt") or 0) > 0:
+        sy_ = re.findall(r"[{]([WUBRGC])[}]", mk_.group(1))
+        return [(len(sy_) or 1, "".join(dict.fromkeys(sy_)) or "WUBRG")]
     if c["n"] == "Gemstone Caverns" and STATE.get("glueck"):
         return [(1, "WUBRG")]  # mit Glücksmarke
     if c["n"] == "Chrome Mox":
@@ -904,6 +908,8 @@ def check_bot(before, after):
             less += int(mn_.group(1)) if mn_ else 0
         if (STATE.get("sopran") or ("", -1, 0))[1] == tn and re.search(r"Instant|Sorcery", typ):
             less += STATE["sopran"][2]
+        if "{X}" in cost and any(x["n"] == "Nexos" for x in before["seats"][B]["bf"] + after["seats"][B]["bf"]):  # Version 426: Standardländer geben {C}{C}
+            less += sum(1 for pn in names if pn in ("Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes") or pn.startswith("Snow-Covered "))
         if "{X}" in cost:  # X-Zauber (Version 110): das angesagte X muss bezahlt sein (Regel 107.3a)
             mxl = next((re.match(re.escape(nm) + r" wählt für " + re.escape(name) + r" X = (\d+) ", l[2]) for l in new_log
                         if l[2].startswith(f"{nm} wählt für {name} X = ")), None)
