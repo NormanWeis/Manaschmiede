@@ -820,6 +820,12 @@ def check_bot(before, after):
             tx([q_])
             if re.search(r"(?i)mana of any (?:type|color) can be spent|as though it were mana of any", TX[q_].get("text", "") or ""):
                 STATE.setdefault("anycol", set()).add(mla.group(1))  # Klaw, Thief of Sanity (Version 386): Mana jeder Art
+        mgr = re.match(r"[^:]+: (.+) ins Exil; " + re.escape(nm) + r" darf (?:die Karte|sie) (?:im nächsten|bis zum nächsten|spielen, )", text)
+        if mgr:  # Version 517: Galvanic Relay und andere, erst später oder länger spielbar
+            t_ = mgr.group(1).split(", ")
+            STATE.setdefault("imp", set()).update(t_ + [t_[i] + ", " + t_[i + 1] for i in range(len(t_) - 1)])
+            if on_turn == nm:
+                STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
         if on_turn == nm and re.search(r"(?:wird|werden) enttappt\.$|enttappt [1-9][0-9]* Länder\.$", text):
             STATE["taplands"] = {}  # Sphinx of the Second Sun (Version 386): Länder wieder enttappt
         mru = re.match(r".+: " + re.escape(nm) + r" legt (.+) von der Bibliothek von .+ ins Exil \(zufällig gewählt; bis Zugende spielbar, Mana jeder Farbe\)\.$", text)

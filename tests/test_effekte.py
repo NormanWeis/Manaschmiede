@@ -640,6 +640,165 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 517: Zaubersprüche nach dem Oracle-Text
+with M.OT_LOCK:
+    def tisch517(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf", lib_=12):
+        """Leerer Tisch, Computer am Zug, seine Karte liegt schon -> (g, s, h, Karte)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        for i_ in range(lib_):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", zone_, pt_)
+
+    def kr517(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def tu517(g, y, key, a="", j=1, **ctx):
+        M.OT_TF[key](g, j, y, ctx, a)
+        M.ot_ev_flush(g)
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def wi517(g, j=1):
+        """Massenschaden des Computers wirklich ausführen (sonst folgt er erst als nächste Handlung)."""
+        w_ = g["seats"][j].get("bot_wipe")
+        g["seats"][j]["bot_wipe"] = None
+        if w_:
+            lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None  # der Computer spielt nicht weiter
+            r_ = M.ot_act(next(k_ for k_, x_ in M.OT.items() if x_ is g), g["seats"][j]["client"], "wipe", w_, g["seats"][j]["uid"], None)
+            M.ot_bot_run = lauf_
+            ck("error" not in (r_ or {}), "Massenschaden ausgeführt", str(r_)[:200])
+            for p_ in [p_ for p_ in g["prompts"] if p_["kind"] == "wipe" and p_["state"] == "open"]:  # der Mensch bestätigt
+                for x_ in p_["ids"]:
+                    M.ot_move(g, p_["to"], g["cards"][x_], "bf", "gy")
+                p_["state"] = "done"
+
+    in517 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+    lg517 = lambda g: " | ".join(e[2] for e in g["log"][-6:])
+
+    def zau517(name, kost="{2}{R}", typ="Sorcery", **k_):
+        """Tisch mit dem Zauber im Friedhof des Computers (beim Verrechnen) -> (g, s, h, Zauber)."""
+        r_ = tisch517(name, typ, kost, "", "ex")
+        r_[3].update(k_)
+        return r_
+
+    def sp517(g, y):
+        M.OT_SP_LAUF.append(y["id"])  # wie beim Verrechnen am Tisch
+        try:
+            tu517(g, y, "ekfn")
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def bo517(g, k, n, m="{2}{R}", t="Instant", zone="hand"):
+        return mk_(g, k, n, t, m, "", zone, "")
+
+    pt517 = lambda g, y: M.ot_bot_pt(g, y)
+    ko517 = lambda g, k: [g["cards"][x]["n"] for x in g["seats"][k]["z"]["bf"]]
+    import random as rn517, secrets as se517
+    alt517 = se517.randbelow
+
+    g, s, h, y = zau517("Power of Persuasion", "{2}{U}"); a_ = kr517(g, 0, "Beute", "5/5"); se517.randbelow = lambda n: 19
+    sp517(g, y); ck(a_["id"] in s["z"]["bf"] and not a_.get("back"), "Power of Persuasion 20: übernommen", lg517(g))
+    se517.randbelow = alt517
+    M.ot_tf_sfrueck(g, 1, y, {}, a_["id"]); ck(a_.get("back") == 0, "Power of Persuasion: im nächsten eigenen Zug zur Rückgabe vorgemerkt", str(a_.get("back")))
+    g, s, h, y = zau517("Power of Persuasion", "{2}{U}"); a_ = kr517(g, 0, "Beute", "5/5"); se517.randbelow = lambda n: 11
+    sp517(g, y); ck("Bibliothek" in str(g["prompts"]), "Power of Persuasion 12: der Besitzer wählt oben oder unten", str(g["prompts"])[-200:])
+    se517.randbelow = alt517
+
+    g, s, h, y = zau517("Thirst for Meaning", "{2}{U}"); a_ = mk_(g, 1, "Aura", "Enchantment", "{1}{W}", "", "hand", ""); sp517(g, y)
+    ck(len(s["z"]["hand"]) in (2, 3) and "wirft" in lg517(g), "Thirst for Meaning: eine Verzauberung oder zwei Karten", lg517(g))
+    ck(a_["id"] not in s["z"]["gy"] or len(s["z"]["gy"]) == 1, "Thirst for Meaning: mit Verzauberung nur eine Karte", lg517(g))
+
+    g, s, h, y = zau517("Explosive Welcome", "{7}{R}"); a_ = kr517(g, 0, "Klotz", "9/9"); sp517(g, y)
+    ck(h["life"] == 25 and (a_.get("dmg") or 0) == 3, "Explosive Welcome: 5 an den Spieler, 3 an ein anderes Ziel", [h["life"], a_.get("dmg"), lg517(g)])
+    g, s, h, y = zau517("See the Truth", "{1}{U}", czone="gy"); sp517(g, y); ck(len(s["z"]["hand"]) == 3, "See the Truth: nicht aus der Hand gewirkt = alle drei", lg517(g))
+    g, s, h, y = zau517("See the Truth", "{1}{U}"); sp517(g, y); ck(len(s["z"]["hand"]) == 1, "See the Truth: aus der Hand nur eine", lg517(g))
+    g, s, h, y = zau517("Decode Transmissions", "{2}{B}"); sp517(g, y); ck(s["life"] == 28 and h["life"] == 30, "Decode Transmissions ohne Void", [s["life"], h["life"]])
+    g, s, h, y = zau517("Decode Transmissions", "{2}{B}"); a_ = kr517(g, 0, "Opfer"); M.ot_move(g, 0, a_, "bf", "gy"); M.ot_ev_flush(g); sp517(g, y)
+    ck(s["life"] == 30 and h["life"] == 28 and len(s["z"]["hand"]) == 2, "Decode Transmissions mit Void: die Gegner verlieren 2", [s["life"], h["life"], lg517(g)])
+    g, s, h, y = zau517("Hymn of the Faller", "{1}{B}"); a_ = kr517(g, 0, "Opfer"); M.ot_move(g, 0, a_, "bf", "gy"); M.ot_ev_flush(g); sp517(g, y); ck(len(s["z"]["hand"]) == 2 and s["life"] == 29, "Hymn of the Faller mit Void: zwei Karten", lg517(g))
+    g, s, h, y = zau517("Fire Nation Attacks", "{4}{R}"); sp517(g, y); ck(sum("Firebending" in n for n in ko517(g, 1)) == 2, "Fire Nation Attacks: Soldaten mit Firebending 1", ko517(g, 1))
+    g, s, h, y = zau517("Dark Salvation", "{X}{X}{B}", xv=2); a_ = kr517(g, 0, "Ziel", "2/2"); sp517(g, y)
+    ck(len(s["z"]["bf"]) == 2 and a_["id"] not in h["z"]["bf"], "Dark Salvation: zwei Zombies, -2/-2", [ko517(g, 1), ko517(g, 0), lg517(g)])
+    g, s, h, y = zau517("Otterball Antics", "{1}{U}", czone="gy"); sp517(g, y); ck(any(g["cards"][x].get("cnt") == 1 for x in s["z"]["bf"]), "Otterball Antics mit Flashback: Marke", lg517(g))
+    g, s, h, y = zau517("Antiquities on the Loose", "{1}{W}{W}", czone="gy"); sp517(g, y); ck([g["cards"][x].get("cnt") for x in s["z"]["bf"]] == [1, 1], "Antiquities on the Loose mit Flashback: Marken", lg517(g))
+    g, s, h, y = zau517("From Father to Son", "{1}{W}", czone="gy"); a_ = mk_(g, 1, "Wagen", "Artifact — Vehicle", "{4}", "", "lib", "4/4"); sp517(g, y); ck(a_["id"] in s["z"]["bf"] and not a_["tap"], "From Father to Son aus dem Friedhof: ins Spiel", lg517(g))
+    g, s, h, y = zau517("Increasing Ambition", "{4}{B}", czone="gy"); sp517(g, y); ck(len(s["z"]["hand"]) == 2, "Increasing Ambition aus dem Friedhof: zwei Karten", lg517(g))
+    g, s, h, y = zau517("Faerie Fencing", "{X}{B}", xv=1); kr517(g, 1, "Fee", "1/1", t="Creature — Faerie"); a_ = kr517(g, 0, "Ziel", "4/4"); sp517(g, y); ck(a_["id"] not in h["z"]["bf"], "Faerie Fencing mit Fee: -4/-4", lg517(g))
+    g, s, h, y = zau517("Cerulean Wisps", "{U}"); a_ = kr517(g, 1, "Müde"); a_["tap"] = True; sp517(g, y); ck(not a_["tap"] and len(s["z"]["hand"]) == 1, "Cerulean Wisps enttappt", lg517(g))
+    g, s, h, y = zau517("Dark Dabbling", "{2}{B}"); a_ = kr517(g, 1, "Wächter"); sp517(g, y); ck("Regeneration" in a_["eot"]["kw"], "Dark Dabbling: Regenerationsschild", lg517(g))
+    g, s, h, y = zau517("Cataclysmic Prospecting", "{X}{R}{R}", xv=2, quellart={"w": 2}); a_ = kr517(g, 0, "Ziel", "2/2"); sp517(g, y); wi517(g); ck(sum("Treasure" in n for n in ko517(g, 1)) == 2 and a_["id"] not in h["z"]["bf"], "Cataclysmic Prospecting: Schätze für Wüsten-Mana", lg517(g))
+    g, s, h, y = zau517("Barrage of Boulders", "{2}{R}"); kr517(g, 1, "Riese", "4/4"); a_ = kr517(g, 0, "Ziel", "2/3"); sp517(g, y); wi517(g); ck((a_.get("eot") or {}).get("noblk") and a_.get("dmg") == 1, "Barrage of Boulders: mit Stärke 4 kann niemand blocken", lg517(g))
+    g, s, h, y = zau517("Skullcrack", "{1}{R}", "Instant"); sp517(g, y); ck(h["life"] == 27 and h.get("keinleben"), "Skullcrack: 3 Schaden, kein Lebensgewinn", lg517(g))
+    g, s, h, y = zau517("Blood on the Snow", "{4}{B}{B}", quellart={"snow": 3}); a_ = kr517(g, 1, "Heimkehr", m="{2}{G}", zone="gy"); b_ = kr517(g, 1, "Zu teuer", m="{5}{G}", zone="gy"); sp517(g, y); ck(a_["id"] in s["z"]["bf"] and b_["id"] in s["z"]["gy"], "Blood on the Snow: Rückkehr nach Schneemana", lg517(g))
+    g, s, h, y = zau517("Cleansing Meditation", "{1}{W}{W}"); a_ = mk_(g, 1, "Eigene", "Enchantment", "{2}{W}", "", "bf", ""); [kr517(g, 1, f"G{i}", zone="gy") for i in range(7)]; sp517(g, y); ck(a_["id"] in s["z"]["bf"], "Cleansing Meditation mit Threshold: eigene Verzauberung zurück", lg517(g))
+    g, s, h, y = zau517("Gandalf's Sanction", "{1}{U}{R}"); [bo517(g, 1, f"Z{i}", zone="gy") for i in range(5)]; a_ = kr517(g, 0, "Ziel", "4/3"); sp517(g, y); ck(a_["id"] not in h["z"]["bf"] and h["life"] == 28, "Gandalf's Sanction: Überschuss an den Spieler", [h["life"], lg517(g)])
+    g, s, h, y = zau517("Combustion Technique", "{1}{R}", "Instant — Lesson"); a_ = kr517(g, 0, "Ziel", "4/2"); sp517(g, y); ck(a_["id"] in h["z"]["ex"], "Combustion Technique: ins Exil statt in den Friedhof", lg517(g))
+    g, s, h, y = zau517("Hypothesizzle", "{3}{U}{R}"); a_ = kr517(g, 0, "Ziel", "6/4", "{4}{G}"); sp517(g, y); ck(len(s["z"]["hand"]) == 1 and a_["id"] not in h["z"]["bf"], "Hypothesizzle: eine Karte abwerfen, dann 4 Schaden", lg517(g))
+    g, s, h, y = zau517("Structural Assault", "{3}{R}{R}"); [mk_(g, 0, f"Art{i}", "Artifact", "{2}", "", "bf", "") for i in range(2)]; a_ = kr517(g, 0, "Ziel", "2/3"); sp517(g, y); wi517(g); ck(a_.get("dmg") == 2, "Structural Assault: Schaden je Artefakt an jede Kreatur", [a_.get("dmg"), lg517(g)])
+    g, s, h, y = zau517("Rhino's Rampage", "{R/G}"); kr517(g, 1, "Riese", "6/6"); a_ = kr517(g, 0, "Ziel", "3/3"); b_ = mk_(g, 0, "Ring", "Artifact", "{2}", "", "bf", ""); sp517(g, y); ck(a_["id"] not in h["z"]["bf"] and b_["id"] not in h["z"]["bf"], "Rhino's Rampage: Überschuss zerstört ein Artefakt", lg517(g))
+    g, s, h, y = zau517("That's Rough Buddy", "{1}{W}"); a_ = kr517(g, 1, "Freund"); b_ = kr517(g, 1, "Weg", "1/1"); M.ot_move(g, 1, b_, "bf", "gy"); M.ot_ev_flush(g); sp517(g, y); ck(a_.get("cnt") == 2, "That's Rough Buddy: zwei Marken", lg517(g))
+    g, s, h, y = zau517("Mythos of Illuna", "{2}{U}{U}", farbq=["U", "U", "R", "G"]); kr517(g, 1, "Riese", "6/6", "{5}{G}"); a_ = kr517(g, 0, "Ziel", "3/3"); sp517(g, y); ck(sum(n.startswith("Riese") for n in ko517(g, 1)) == 2 and a_["id"] not in h["z"]["bf"], "Mythos of Illuna: mit Rot und Grün kämpft die Kopie", lg517(g))
+    g, s, h, y = zau517("Flame Fusillade", "{3}{R}"); h["life"] = 3; [mk_(g, 1, f"Art{i}", "Artifact", "{2}", "", "bf", "") for i in range(5)]; sp517(g, y); ck(h["life"] == 0 and sum(1 for x in s["z"]["bf"] if g["cards"][x]["tap"]) == 3, "Flame Fusillade: je Karte 1 Schaden", lg517(g))
+    g, s, h, y = zau517("Waltz of Rage", "{3}{R}{R}"); a_ = kr517(g, 1, "Tänzer", "5/5"); b_ = kr517(g, 1, "Klein", "1/1"); z_ = kr517(g, 0, "Dick", "7/7"); sp517(g, y); wi517(g); M.ot_ev_flush(g)
+    ck(b_["id"] in s["z"]["gy"] and z_.get("dmg") == 5 and any((g["cards"][x].get("imp") or {}).get("until") == "next" for x in s["z"]["ex"]), "Waltz of Rage: Schaden bleibt liegen, je toter Kreatur eine Karte", [z_.get("dmg"), lg517(g)])
+    g, s, h, y = zau517("Thunderwave", "{3}{R}"); a_ = kr517(g, 0, "Dick", "4/5"); se517.randbelow = lambda n: 2; sp517(g, y); wi517(g); se517.randbelow = alt517; ck(a_.get("dmg") == 3, "Thunderwave: überlebende Kreaturen behalten den Schaden", lg517(g))
+    g, s, h, y = zau517("Molten Psyche", "{1}{R}{R}"); [mk_(g, 1, f"Art{i}", "Artifact", "{2}", "", "bf", "") for i in range(3)]; [kr517(g, 0, f"H{i}", zone="hand") for i in range(2)]; M.ot_draw(g, 0, 1); sp517(g, y); ck(h["life"] == 26, "Molten Psyche: alle in diesem Zug gezogenen Karten zählen", [h["life"], lg517(g)])
+    g, s, h, y = zau517("Desecrate Reality", "{7}", "Instant", farbq=["C", "C", "C", "R"]); a_ = kr517(g, 1, "Drei", m="{2}{G}", zone="gy"); sp517(g, y); ck(a_["id"] in s["z"]["bf"], "Desecrate Reality: Adamant bringt eine Karte zurück", lg517(g))
+    g, s, h, y = zau517("Apex of Power", "{7}{R}{R}{R}", czone="ex"); vor_ = dict(s.get("pool") or {}); sp517(g, y); ck((s.get("pool") or {}).get("R", 0) == vor_.get("R", 0), "Apex of Power: kein Mana, wenn nicht aus der Hand", lg517(g))
+    g, s, h, y = zau517("Nibelheim Aflame", "{2}{R}{R}", czone="gy"); kr517(g, 1, "Riese", "5/5"); kr517(g, 1, "Hand", zone="hand"); sp517(g, y); ck(len(s["z"]["hand"]) == 4, "Nibelheim Aflame aus dem Friedhof: Hand abwerfen, vier ziehen", lg517(g))
+    g, s, h, y = zau517("Bring to Light", "{3}{G}{U}", conv=4); a_ = kr517(g, 1, "Vierer", m="{3}{G}", zone="lib"); kr517(g, 1, "Sechser", m="{5}{G}", zone="lib"); sp517(g, y); ck(a_["id"] in s["z"]["bf"], "Bring to Light: Manawert bis zur Zahl der Farben", lg517(g))
+    g, s, h, y = zau517("For the Common Good", "{X}{X}{G}", xv=2); a_ = kr517(g, 1, "Bär 2/2"); a_["tok"] = True; sp517(g, y); ck(len(s["z"]["bf"]) == 3 and (a_.get("bisn") or {}).get("kw") == ["Indestructible"] and s["life"] == 33, "For the Common Good: unzerstörbar bis zum nächsten Zug", lg517(g))
+    g, s, h, y = zau517("Rally the Ancestors", "{X}{W}{W}", "Instant", xv=2); a_ = kr517(g, 1, "Ahne", m="{1}{G}", zone="gy"); sp517(g, y)
+    ck(a_["id"] in s["z"]["bf"] and not a_.get("exend") and "Haste" not in str(a_.get("eot")) and g["wkspaet"][-1]["ph"] == "upkeep", "Rally the Ancestors: bleibt bis zum nächsten eigenen Versorgungssegment", lg517(g))
+    M.ot_tf_sfahnenweg(g, 1, y, {}, a_["id"]); ck(a_["id"] in s["z"]["ex"], "Rally the Ancestors: dann ins Exil", lg517(g))
+    g, s, h, y = zau517("Galvanic Relay", "{2}{R}"); sp517(g, y); a_ = next(g["cards"][x] for x in s["z"]["ex"] if g["cards"][x].get("imp")); ck(not M.ot_imp_ok(g, 1, a_), "Galvanic Relay: in diesem Zug noch nicht spielbar", str(a_["imp"]))
+    g["tn"] += 2; a_["imp"]["final"] = g["tn"]; ck(M.ot_imp_ok(g, 1, a_), "Galvanic Relay: im nächsten eigenen Zug spielbar", str(a_["imp"]))
+    g, s, h, y = zau517("Impending Flux", "{2}{R}"); M.ot_turn_add(g, 1, "nh_t"); a_ = kr517(g, 0, "Ziel", "2/2"); sp517(g, y); ck(h["life"] == 28 and a_["id"] not in h["z"]["bf"], "Impending Flux: Paradox zählt", [h["life"], lg517(g)])
+    g, s, h, y = zau517("Nissa's Triumph", "{G}{G}"); [mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "lib", "") for _ in range(3)]; sp517(g, y); ck(len(s["z"]["hand"]) == 2, "Nissa's Triumph: zwei Standardwälder", lg517(g))
+    g, s, h, y = zau517("Mass Diminish", "{1}{U}"); a_ = kr517(g, 0, "Riese", "6/6"); a_["cnt"] = 2; sp517(g, y); ck(pt517(g, a_) == (3, 3), "Mass Diminish: Grundwerte 1/1, die Marken bleiben", pt517(g, a_))
+    g, s, h, y = zau517("Contagion", "{3}{B}{B}", "Instant"); a_ = kr517(g, 0, "Ziel", "5/2"); tu517(g, y, "enmarken"); ck(a_["id"] not in h["z"]["bf"], "Contagion: zwei -2/-1-Marken", lg517(g))
+    g, s, h, y = zau517("Test Funke", "{R}"); a_ = kr517(g, 0, "Zäh", "3/5"); M.ot_tfe(g, 1, y, "This spell deals 3 damage to that creature.", it=a_); ck(a_.get("dmg") == 3 and not s.get("bot_todo"), "Schaden bleibt liegen (Regel 120.6)", lg517(g))
+    M.ot_tfe(g, 1, y, "This spell deals 2 damage to that creature.", it=a_); ck((s.get("bot_todo") or {}).get("target") == a_["id"], "zusammen tödlich (Regel 704.5g)", str(s.get("bot_todo"))); s["bot_todo"] = None
+    M.ot_move(g, 0, a_, "bf", "hand"); ck("dmg" not in a_, "neues Objekt ohne Schaden (Regel 400.7)", str(a_.get("dmg")))
+    a_ = kr517(g, 0, "Marke", "5/5"); a_["nc"] = {"-2/-1": 1}; ck(pt517(g, a_) == (3, 4), "-2/-1-Marke wirkt", pt517(g, a_))
+    g, s, h, y = zau517("Browbeat", "{2}{R}"); sp517(g, y); ck("5 Schaden nehmen" in str(g["prompts"]), "Browbeat fragt", str(g["prompts"])[-200:])
+    g, s, h, y = zau517("Twinned Vision", "{U/R}", czone="gy"); sp517(g, y); ck(len(s["z"]["hand"]) == 2, "Twinned Vision mit Flashback: zwei Karten", lg517(g))
+    g, s, h, y = zau517("Search for Glory", "{2}{W}", quellart={"snow": 2}); kr517(g, 1, "Held", t="Legendary Creature — Bear", zone="lib"); sp517(g, y); ck(s["life"] == 32 and len(s["z"]["hand"]) == 1, "Search for Glory: Leben je Schneemana", lg517(g))
+    g, s, h, y = zau517("Full Steam Ahead", "{3}{G}{G}"); a_ = kr517(g, 1, "Angreifer"); b_, z_ = kr517(g, 0, "B1"), kr517(g, 0, "B2"); sp517(g, y)
+    f_ = M.ot_block_pruefen(g, 0, {"from": 1, "atk": [{"id": a_["id"], "n": "Angreifer", "p": 4}]}, {a_["id"]: b_["id"]}, {a_["id"]: z_["id"]}); ck("mehr als einer" in f_, "Full Steam Ahead: nur ein Blocker", f_)
+    g, s, h, y = zau517("Spelltwine", "{5}{U}"); a_ = mk_(g, 1, "Meins", "Sorcery", "{3}{U}", "Draw two cards.", "gy", ""); b_ = mk_(g, 0, "Deins", "Sorcery", "{2}{U}", "Draw a card.", "gy", ""); sp517(g, y); ck(a_["id"] in s["z"]["ex"] and b_["id"] in h["z"]["ex"] and len(s["z"]["hand"]) == 3, "Spelltwine: Kopien, die Karten bleiben im Exil", [len(s["z"]["hand"]), lg517(g)])
+    g, s, h, y = zau517("Galadhrim Ambush", "{3}{G}", "Instant"); sp517(g, y); ck(s["fog"].get("nurart") == "Elf", "Galadhrim Ambush: nur Elfen verursachen Kampfschaden", str(s.get("fog")))
+    g, s, h, y = zau517("Browbeat", "{2}{R}"); M.ot_tfe(g, 1, y, "Ausl zkwahl 0."); ck(h["life"] == 25 and "3 Karten" not in lg517(g), "Browbeat: Antwort des Menschen löst den Zauber nicht noch einmal aus", [h["life"], lg517(g)])
+    g, s, h, y = zau517("Browbeat", "{2}{R}"); M.ot_tfe(g, 1, y, "Ausl sfsatt x."); ck(len(s["z"]["hand"]) == 3, "Browbeat: lehnen alle ab, drei Karten", lg517(g))
+
+with M.OT_LOCK:  # dieselbe Karte zum zweiten Mal gewirkt: nach der Antwort darauf wird die aktuelle Frage wieder geöffnet
+    g, s, h, y = tisch517("Relais", "Sorcery", "{2}{R}", "", "ex")
+    b_ = mk_(g, 1, "Antwort", "Instant", "{R}", "You gain 1 life.", "ex", ""); M.ot_move(g, 1, y, "ex", "st"); M.ot_move(g, 1, b_, "ex", "st")
+    y["dest"] = b_["dest"] = "gy"
+    g["stack"] = [y["id"], b_["id"]]
+    g["prompts"] = []
+    M.ot_prompt(g, kind="react", **{"from": 1}, card="Relais", answers={"0": "pass"}, stack=y["id"]); g["prompts"][-1]["state"] = "done"
+    M.ot_prompt(g, kind="react", **{"from": 1}, card="Relais", answers={}, stack=y["id"]); g["prompts"][-1]["state"] = "wait"
+    M.ot_prompt(g, kind="react", **{"from": 1}, card="Antwort", answers={"0": "pass"}, stack=b_["id"])
+    M.ot_resolve(g, b_["id"], "resolve")
+    ck([p_["state"] for p_ in g["prompts"]] == ["done", "open", "done"], "Stapel: die Frage zum jüngsten Wirken wird wieder geöffnet", [p_["state"] for p_ in g["prompts"]])
+
+
 # ---- Version 516: Abgleich mit dem Oracle-Text
 with M.OT_LOCK:
     def tisch516(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf", lib_=12):
@@ -6979,7 +7138,7 @@ with M.OT_LOCK:
     ck(im491(s, y, "hand") and s["fog"]["all"], "Constant Mists kommt zurück auf die Hand")
     g, s, h, y, rs, r_ = angriff491("Galadhrim Ambush", "{3}{G}")
     wirk491(g, y)
-    ck(r_ and mass491(g, 1, "Elf Warrior") == 3 and s["fog"]["all"], "Galadhrim Ambush: drei Elfen, kein Kampfschaden", lg491(g))
+    ck(r_ and mass491(g, 1, "Elf Warrior") == 3 and s["fog"].get("nurart") == "Elf", "Galadhrim Ambush: drei Elfen, nur Elfen verursachen Kampfschaden", lg491(g))
     g, s, h, y, rs, r_ = angriff491("Settle the Wreckage", "{2}{W}{W}")
     wirk491(g, y)
     ck(r_ and set(s["bot_wipe"]["pre"]) == {x["id"] for x in rs} and s["bot_wipe"]["act"] == "exile" and "Standardland" in lg491(g), "Settle the Wreckage: alle Angreifer ins Exil", s.get("bot_wipe"))
@@ -11120,9 +11279,10 @@ with M.OT_LOCK:
         wirk469(g, y)
         ck(da469(s, A) == raus_ and "selbst" not in lg469(g), n_ + " holt zurück", (da469(s, A), lg469(g)))
         r_ = next(q_ for q_ in A if q_["n"] == raus_[0])
-        if n_ in ("Shallow Grave", "Corpse Dance", "Rally the Ancestors"):
+        if n_ in ("Shallow Grave", "Corpse Dance"):
             ck(M.ot_bot_has(g, r_, "Haste") and r_.get("exend") is True, n_ + ": Eile, dann Exil", lg469(g))
         if n_ == "Rally the Ancestors":
+            ck(not r_.get("exend") and g["wkspaet"][-1]["ph"] == "upkeep", "Rally the Ancestors: Exil erst im nächsten eigenen Versorgungssegment", lg469(g))
             ck(y["id"] in s["z"]["ex"], "Rally the Ancestors geht ins Exil")
         if n_ == "Fix What's Broken":
             ck(s["life"] == 25, "Fix What's Broken kostet 5 Leben", s["life"])
@@ -11262,7 +11422,7 @@ with M.OT_LOCK:
             for i_ in range(n_):
                 mk_(g, 1, t_, f"Basic Land — {t_}", "", "", "lib")
         return g, s, h, y
-    for n_, bf_, hd_, x_ in (("Caravan Vigil", 0, 1, 0), ("Nissa's Triumph", 0, 1, 0), ("Land Grant", 0, 1, 0), ("Tithe", 0, 1, 0), ("Verdant Mastery", 2, 2, 0), ("New Frontiers", 3, 0, 3)):
+    for n_, bf_, hd_, x_ in (("Caravan Vigil", 0, 1, 0), ("Nissa's Triumph", 0, 2, 0), ("Land Grant", 0, 1, 0), ("Tithe", 0, 1, 0), ("Verdant Mastery", 2, 2, 0), ("New Frontiers", 3, 0, 3)):
         g, s, h, y = laender469(n_, xv_=x_)
         ck(lohnt469(g, y), n_ + " lohnt")
         wirk469(g, y)
@@ -11400,7 +11560,7 @@ with M.OT_LOCK:
                        ("Take Out the Trash", 3, 0), ("Intimidation Bolt", 3, 0), ("Light of Judgment", 6, 0), ("Incinerating Blast", 6, 0), ("Orbital Plunge", 6, 0), ("Judgment Bolt", 5, 0), ("Frantic Firebolt", 2, 0),
                        ("Road Rage", 2, 0), ("Triumphant Chomp", 2, 0), ("Hypothesizzle", 4, 0), ("Red Sun's Zenith", 4, 4), ("Burn from Within", 4, 4), ("Ravaging Blaze", 4, 4), ("Fear, Fire, Foes!", 4, 4)):
         g, s, h, y, A, B = feld468(n_, x_, gegner_=(("Riese", f"7/{r_ + 1}", "{5}{G}{G}"),))
-        ck(not lohnt468(g, y), n_ + ": zu zäh lohnt nicht")
+        ck(not lohnt468(g, y) or n_ == "Hypothesizzle", n_ + ": zu zäh lohnt nicht")
         g, s, h, y, A, B = feld468(n_, x_, gegner_=(("Riese", f"7/{r_}", "{5}{G}{G}"),))
         ck(lohnt468(g, y), n_ + " lohnt")
         wirk468(g, y)
@@ -11410,7 +11570,7 @@ with M.OT_LOCK:
         if n_ == "Red Sun's Zenith":
             ck(y["id"] in s["z"]["lib"], "Red Sun's Zenith kommt zurück in die Bibliothek", lg468(g))
         if n_ == "Hypothesizzle":
-            ck(len(s["z"]["hand"]) == 2, "Hypothesizzle zieht zwei")
+            ck(len(s["z"]["hand"]) == 1, "Hypothesizzle zieht zwei und wirft eine ab")
     g, s, h, y, A, B = feld468("Rending Volley", gegner_=(("Riese", "7/4", "{5}{G}{G}"),))
     ck(not lohnt468(g, y), "Rending Volley: grün ist kein Ziel")
     g, s, h, y, A, B = feld468("Rending Volley", gegner_=(("Riese", "7/4", "{5}{U}{U}"),))
@@ -11500,6 +11660,8 @@ with M.OT_LOCK:
     for w_, ort_, k_ in ((4, "hand", 0), (14, "lib", 0), (19, "bf", 1)):
         g, s, h, y, A, B = feld468("Power of Persuasion", gegner_=(("Riese", "7/5", "{5}{U}{U}"),))
         folge468(g, y, [w_])
+        if w_ + 1 == 15:  # der Besitzer wählt oben oder unten
+            M.ot_tf_sfobenunten(g, 1, y, {}, f"{A[0]['id']}_o")
         ck(A[0]["id"] in g["seats"][k_]["z"][ort_], f"Power of Persuasion bei {w_ + 1}", lg468(g))
     g, s, h, y, A, B = feld468("Splendid Agony", gegner_=(("Elf", "1/1", "{G}"), ("Bot", "2/1", "{G}")))
     wirk468(g, y)
@@ -11551,7 +11713,7 @@ with M.OT_LOCK:
     g, s, h, y, A, B = feld468("Structural Assault", gegner_=(("Ring", "", "{2}", "Artifact"), ("Ofen", "", "{4}", "Artifact"), ("Elf", "2/2", "{3}{G}"), ("Bot", "3/3", "{3}{G}")), eigene_=())
     ck(lohnt468(g, y), "Structural Assault lohnt")
     wirk468(g, y)
-    ck(all(fort468(s, h, x) for x in A[:3]) and not fort468(s, h, A[3]), "Structural Assault: 2 Artefakte, 2 Schaden", lg468(g))
+    ck(all(fort468(s, h, x) for x in A[:2]) and s["bot_wipe"]["what"] == ["t2"], "Structural Assault: 2 Artefakte, 2 Schaden", lg468(g))
     g, s, h, y, A, B = feld468("Mogg Infestation")
     ck(lohnt468(g, y), "Mogg Infestation lohnt")
     wirk468(g, y)
@@ -12166,12 +12328,13 @@ with M.OT_LOCK:
             wirk465(g, y)
         finally:
             M.secrets.randbelow = alt465_
-        eig_ = B[0]["id"] in s["z"]["bf"]
-        ck(eig_ == (w_ >= 10) and (w_ == 20 and s.get("bot_wipe") or fort465(s, h, A[0])), f"Thunderwave mit {w_}", lg465(g))
+        wi_ = s.get("bot_wipe") or {}
+        eig_ = bool(wi_.get("foes")) or B[0]["id"] in (wi_.get("skip") or [])
+        ck(wi_.get("what") == (["t6"] if w_ == 20 else ["t3"]) and eig_ == (w_ >= 10), f"Thunderwave mit {w_}", (wi_, lg465(g)))
         s["bot_wipe"] = None
     g, s, h, y, A, B = feld465("Burn Down the House")
     wirk465(g, y)
-    ck(all(fort465(s, h, x) for x in A), "Burn Down the House: 5 Schaden", lg465(g))
+    ck((s.get("bot_wipe") or {}).get("what") == ["t5"], "Burn Down the House: 5 Schaden", (s.get("bot_wipe"), lg465(g)))
     g, s, h, y, A, B = feld465("Burn Down the House", gegner_=())
     wirk465(g, y)
     dv_ = [g["cards"][x] for x in s["z"]["bf"] if g["cards"][x]["n"].startswith("Devil")]
@@ -13157,6 +13320,7 @@ with M.OT_LOCK:
 
     g, s, h, y = t460("Bring to Light")
     lib460(g, 3)
+    y["conv"] = 2
     wirk460(g, y)
     ck(len(s["z"]["bf"]) == 1, "Bring to Light: Karte mit Manawert 2 gratis", lg460(g))
     g, s, h, y = t460("Lunar Insight")

@@ -1,3 +1,11 @@
+^(.+): (\d+) Kreaturen erhalten bis Zugende \+2/\+2 und Trample und können nur von je einer Kreatur geblockt werden\.$	$1: $2 creatures get +2/+2 and gain trample until end of turn and can't be blocked by more than one creature each.
+^(.+): (.+) ins Exil; (.+) darf die Karte im nächsten eigenen Zug spielen\.$	$1: $2 is exiled; $3 may play the card on their next turn.
+^(.+) oben auf die Bibliothek$	$1 on top of the library
+^(.+) unter die Bibliothek$	$1 on the bottom of the library
+^Die verdeckte Karte kann nicht von mehr als einer Kreatur geblockt werden \(Regel 509\.1b\)\.$	The face-down card can't be blocked by more than one creature (rule 509.1b).
+^(.+) kann nicht von mehr als einer Kreatur geblockt werden \(Regel 509\.1b\)\.$	$1 can't be blocked by more than one creature (rule 509.1b).
+^(.+): (\d+) Kreaturen haben bis zum nächsten eigenen Zug Grundwerte 1/1\.$	$1: $2 creatures have base power and toughness 1/1 until the caster's next turn.
+^(.+): (\d+) Kampfschaden von Kreaturen, die keine Elfen sind, verhindert \((.+)\)\.$	$1: $2 combat damage from non-Elf creatures prevented ($3).
 ^(.+): (.+) sucht (.+) \(ins Spiel\)\.$	$1: $2 searches for $3 (onto the battlefield).
 ^(.+): (.+) sucht (.+) \(auf die Hand\)\.$	$1: $2 searches for $3 (into hand).
 ^(.+): (.+) findet keine passende Karte\.$	$1: $2 finds no matching card.
