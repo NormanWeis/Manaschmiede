@@ -1,3 +1,9 @@
+^(.+): (.+) ins Exil; (.+) darf sie bis zum nächsten Endsegment von (.+) spielen\.$	$1: $2 is exiled; $3 may play it until $4's next end step.
+^(.+): der Kampfschaden aller anderen Kreaturen wird in diesem Zug verhindert\.$	$1: combat damage dealt by all other creatures is prevented this turn.
+^(.+): (\d+) Kampfschaden von anderen Kreaturen verhindert \((.*)\)\.$	$1: $2 combat damage from other creatures prevented ($3).
+^(.+): (.+) darf in diesem Zug Zauber aus der Hand ohne Manakosten wirken\.$	$1: $2 may cast spells from hand without paying their mana costs this turn.
+^Ermitteln \((.+) ermittelt dann auch einmal mehr\)$	Investigate ($1 then also investigates one more time)
+^Nicht ermitteln: 1 Leben verlieren$	Don't investigate: lose 1 life
 ^(.+): Federmarke auf (.+), Grundwerte 3/1 und Flying\.$	$1: feather counter on $2, base power and toughness 3/1 and flying.
 ^(.+): (.+) ins Exil; (.+) darf sie bis zum nächsten eigenen Endsegment spielen\.$	$1: $2 exiled; $3 may play them until their next end step.
 ^(.+): (.+) kommt mit einer Finality-Marke ins Spiel zurück\.$	$1: $2 returns to the battlefield with a finality counter.

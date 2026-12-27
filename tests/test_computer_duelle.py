@@ -1076,6 +1076,9 @@ def check_bot(before, after):
                 continue
             cand = [c for c in list(bb.values()) + [x for x in all_after.values() if x["seat"] == B] if c["n"] == pn.replace("🗑 ", "")]
             c = cand[0] if cand else {"n": pn, "t": "", "id": "?"}
+            if not cand and any(l_[2].startswith(f"{nm} spielt {pn}") for l_ in after["log"][-40:]) and any("Massenentfernung" in l_[2] for l_ in after["log"][-10:]):
+                tx([pn])  # Version 519: im selben Schritt gespielt und wieder zerstört (Dismantling Wave mit Cycling)
+                c["t"] = (TX.get(pn) or {}).get("type") or ""
             if pn.startswith("🗑 ") or (not cand and after["seats"][B].get("conceded")):
                 sources.append((extra_mana(1, {"id": "?", "n": pn, "t": "Artifact"}, before["seats"][B]["bf"] + after["seats"][B]["bf"]), "WUBRG"))  # Schatz (auch er zählt für Mana Reflection), oder: Computer schied danach aus, seine Karten verließen das Spiel
                 continue
@@ -1197,7 +1200,8 @@ def check_bot(before, after):
                 note("hinweis", f"{nm} wirkt {name} mit {{X}} ohne Ansage von X.")
         nxt = new_log[li + 1][2] if li + 1 < len(new_log) else ""
         if not paid and any(re.fullmatch(r"(.+): " + re.escape(nm) + " wirkt " + re.escape(name) + r" ohne Manakosten\.", l_[2]) for l_ in new_log[li + 1:li + 4]):
-            if not any(re.search(r"(?m)^You may cast (?:\w+ )?spells (?:from your hand )?without paying their mana costs", T(x_).get("text") or "") for v_ in (before, after) for x_ in v_["seats"][B]["bf"]):
+            if not any(re.search(r"(?m)^You may cast (?:\w+ )?spells (?:from your hand )?without paying their mana costs", T(x_).get("text") or "") for v_ in (before, after) for x_ in v_["seats"][B]["bf"]) \
+                    and not any(l_[2].endswith(f"{nm} darf in diesem Zug Zauber aus der Hand ohne Manakosten wirken.") for l_ in after["log"][ab_:]):  # Version 519: Yusri
                 note("regel", f"{nm} wirkt {name} ohne Manakosten, keine Karte erlaubt das.")
             cost = ""  # Version 442: Omniscience
         if nxt == f"{nm} wirkt {name} für die Ersatzkosten." and not paid:  # Version 492: Force of Vigor, Commandeer …
@@ -1322,6 +1326,9 @@ def paid_sources(paid, before, after, B):
         cand = [c for s_ in (before, after) for c in s_["seats"][B]["bf"] if c["n"] == pn.replace("🗑 ", "")]
         tx([x["n"] for s_ in (before, after) for x in s_["seats"][B]["bf"]])
         feld_ = list({x["id"]: x for s_ in (before, after) for x in s_["seats"][B]["bf"]}.values())
+        if not cand and not pn.startswith("🗑 ") and any(re.search(r" spielt " + re.escape(pn) + r"[ .]", l_[2]) for l_ in after["log"][-40:]):
+            tx([pn])  # Version 519: im selben Schritt gespielt und wieder zerstört (Sol Ring gibt auch dann zwei Mana)
+            cand = [{"n": pn, "t": (TX.get(pn) or {}).get("type") or "", "id": "?", "tap": True}]
         ms = ((mana_feld(cand[0], feld_, before["seats"][B].get("hand") or []) or []) + (mana_of(cand[0]) or [])) if cand and not pn.startswith("🗑 ") else [(1, "WUBRG")]
         n_, cols_ = max(ms or [(0, "")], key=lambda o: (o[0], len(o[1])))
         if n_ and cand:

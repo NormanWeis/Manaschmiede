@@ -640,6 +640,128 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 519: Karten mit eigener Textzeile und Fading nach dem Oracle-Text
+with M.OT_LOCK:
+    def tisch519(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf"):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        for i_ in range(8):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        return code, g, s, h, mk_(g, 1, name_, typ_, kost_, "", zone_, pt_)
+
+    def kr519(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def tu519(g, y, key, a="", j=1, **ctx):
+        M.OT_TF[key](g, j, y, ctx, a)
+        M.ot_ev_flush(g)
+
+    lg519 = lambda g: " | ".join(str(e_[2]) for e_ in g["log"][-10:])
+    for n_, k_ in (("Omega, Heartless Evolution", "azwelle"), ("Liberator, Urza's Battlethopter", "azbefreier"), ("Lightmine Field", "azminen"), ("Momentum Breaker", "azbremse"),
+                   ("Wernog, Rider's Chaplain", "azwernog"), ("Haze Frog", "azfrosch")):
+        ck(any(f"Ausl {k_}." in z_[1] for z_ in M.OT_ZEILEN[n_]) and k_ in M.OT_TF, f"519 {n_}: neue Zeile", str(M.OT_ZEILEN[n_]))
+    # Omega: X Leben genau einmal, auch ohne Ziel
+    code, g, s, h, y = tisch519("Omega, Heartless Evolution")
+    for i_ in range(3):
+        mk_(g, 1, f"Sonderland{i_}", "Land", "", "", "bf")
+    z_ = kr519(g, 0, "Riese", "5/5")
+    tu519(g, y, "azwelle")
+    ck(z_["tap"] and z_["nc"]["stun"] == 3 and s["life"] == 33, "Omega: getappt, drei Marken, drei Leben", (z_.get("nc"), s["life"], lg519(g)))
+    code, g, s, h, y = tisch519("Omega, Heartless Evolution")
+    mk_(g, 1, "Sonderland", "Land", "", "", "bf")
+    tu519(g, y, "azwelle")
+    ck(s["life"] == 31, "Omega: Leben auch ohne Ziel", s["life"])
+    # Liberator: ausgegebenes Mana
+    for mb_, so_ in ((None, 1), (1, 0), (4, 1), (-1, 0)):
+        code, g, s, h, y = tisch519("Liberator, Urza's Battlethopter", pt_="1/1")
+        x_ = kr519(g, 1, "Großer Zauber", m="{6}", zone="hand")
+        if mb_ == -1:
+            x_["mbez"], x_["mfrei"] = 0, g.get("tn", 0)
+        elif mb_ is not None:
+            x_["mbez"] = mb_
+        tu519(g, y, "azbefreier", it=x_)
+        ck(y["cnt"] == so_, f"Liberator: {mb_} Mana ausgegeben", (y["cnt"], lg519(g)))
+    # Lightmine Field: auch nicht tödlicher Schaden bleibt liegen
+    code, g, s, h, y = tisch519("Lightmine Field", "Enchantment", "{2}{W}{W}", "")
+    a_, b_ = kr519(g, 0, "Klein", "2/2"), kr519(g, 0, "Groß", "5/5")
+    g["lwzug"] = {"tn": g.get("tn", 0), "atk": [(0, 1, [a_["id"], b_["id"]])]}
+    tu519(g, y, "azminen")
+    todo_ = [s.get("bot_todo"), *(s.get("bot_todoq") or [])]
+    weg_ = a_["id"] not in h["z"]["bf"] or any(t_ and a_["id"] in [t_.get("target"), *(t_.get("rest") or [])] for t_ in todo_)
+    ck(weg_ and b_["id"] in h["z"]["bf"] and b_.get("dmg") == 2, "Lightmine Field: 2 Schaden an jedem Angreifer", (b_.get("dmg"), lg519(g)))
+    # Momentum Breaker: Fahrzeug zählt mit
+    code, g, s, h, y = tisch519("Momentum Breaker", "Enchantment", "{1}{B}", "")
+    kr519(g, 0, "Wagen", "3/3", t="Artifact — Vehicle")
+    kr519(g, 0, "Handkarte", zone="hand")
+    tu519(g, y, "azbremse")
+    ck(len(h["z"]["hand"]) == 1 and ("opfert" in lg519(g) or any(p_["kind"] == "choice" for p_ in g["prompts"])), "Momentum Breaker: Fahrzeug statt Karte", lg519(g))
+    # Wernog: der Mensch entscheidet
+    for w_ in (0, 1):
+        code, g, s, h, y = tisch519("Wernog, Rider's Chaplain", pt_="1/2")
+        tu519(g, y, "azwernog")
+        p_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "choice" and p_["state"] == "open"), None)
+        ck(p_ is not None and p_["to"] == 0, "Wernog: Frage an den Gegner", lg519(g))
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        M.ot_act(code, HUMAN, "answer", {"pid": p_["id"], "w": w_}, h["uid"], None)
+        M.ot_bot_run = lauf_
+        hin_ = [sum(1 for x_ in q_["z"]["bf"] if "Clue" in g["cards"][x_]["t"]) for q_ in (s, h)]
+        ck(hin_ == ([1, 0] if w_ else [2, 1]) and h["life"] == (29 if w_ else 30), f"Wernog: Wahl {w_}", (hin_, h["life"], lg519(g)))
+    # Haze Frog: eigener Kampfschaden bleibt
+    code, g, s, h, y = tisch519("Haze Frog", pt_="2/1")
+    g["active"] = 0
+    tu519(g, y, "azfrosch")
+    ck(s["fog"]["nurid"] == y["id"], "Haze Frog: der Frosch selbst ist ausgenommen")
+    # The Weaver King: nur Karten, die in diesem Zug aus der Bibliothek kamen
+    code, g, s, h, y = tisch519("The Weaver King", pt_="3/3")
+    alt_ = kr519(g, 0, "Alter Drache", "9/9", "{9}", zone="gy")
+    tu519(g, y, "azweber", player=0, defp=0, n=2)
+    ck(alt_["id"] in h["z"]["gy"] and sum(1 for x_ in s["z"]["bf"] if g["cards"][x_]["n"].startswith("Hlib")) == 1, "The Weaver King: gemahlte Kreatur, nicht die alte", lg519(g))
+    # Rocco: beide dürfen ihre Karte spielen
+    code, g, s, h, y = tisch519("Rocco, Street Chef")
+    tu519(g, y, "azrocco")
+    ck(all(len(q_["z"]["ex"]) == 1 and g["cards"][q_["z"]["ex"][0]]["imp"]["o"] == k_ and g["cards"][q_["z"]["ex"][0]]["imp"]["until"] == "next" for k_, q_ in ((1, s), (0, h))), "Rocco: je eine spielbare Karte", lg519(g))
+    # Yusri: fünf Gewinne -> Zauber aus der Hand kostenlos, nur in diesem Zug
+    for z_, so_ in ((0.1, True), (0.9, False)):
+        code, g, s, h, y = tisch519("Yusri, Fortune's Flame", pt_="2/3")
+        x_ = kr519(g, 1, "Teurer Zauber", m="{8}", zone="hand")
+        alt_, M.random.random = M.random.random, lambda: z_
+        try:
+            tu519(g, y, "azyusri")
+        finally:
+            M.random.random = alt_
+        ck(bool(M.ot_umsonst(g, 1, x_)) == so_, f"Yusri: kostenlos {so_}", lg519(g))
+        g["tn"] = g.get("tn", 0) + 1
+        ck(not M.ot_umsonst(g, 1, x_), "Yusri: im nächsten Zug nicht mehr")
+    # ausgegebenes Mana und „ohne Manakosten“ dürfen nicht verwechselt werden
+    code, g, s, h, y = tisch519("Zähler")
+    x_ = kr519(g, 1, "Bezahlt", m="{5}", zone="hand")
+    x_["mbez"] = g["tn"] = 5
+    ck(M.ot_ws_bezahlt(g, x_) == 5, "519: fünf Mana in Zug 5 sind nicht kostenlos", M.ot_ws_bezahlt(g, x_))
+    f_ = kr519(g, 1, "Frei", m="{5}", zone="hand")
+    M.ot_free_any(g, 1, f_, "hand")
+    ck(f_["mbez"] == 0 and M.ot_ws_bezahlt(g, f_) == 0 and M.ot_evc_mindestmana(g, 1, f_, M.re.match(r"at least (x)|no mana", "no mana"), {"it": f_}), "519: kostenlos gewirkt zählt als kein Mana", (f_.get("mbez"), f_.get("mfrei")))
+    # Ghostly Flicker und Cloudshift mit einer übernommenen Kreatur
+    for satz_, n_ in (("Exile two target artifacts, creatures, and/or lands you control, then return those cards to the battlefield under your control.", "Ghostly Flicker"),
+                      ("Exile target creature you control, then return that card to the battlefield under your control.", "Cloudshift")):
+        code, g, s, h, y = tisch519("Cloudblazer")
+        g.setdefault("botx", {})["Cloudblazer"] = {"type": "Creature — Human Scout", "text": "Flying" + chr(10) + "When this creature enters, you gain 2 life and draw two cards.", "mana": "{3}{W}{U}", "pt": "2/2", "loy": ""}
+        y["own"] = 0
+        kr519(g, 1, "Begleiter")
+        z_ = kr519(g, 1, n_, "", "{2}{U}", "Instant", "hand", satz_)
+        M.ot_bot_effect(g, 1, z_, satz_)
+        M.ot_ev_flush(g)
+        ck(y["id"] in s["z"]["bf"] and y.get("own") == 0 and y["id"] not in h["z"]["ex"] and n_ in lg519(g), f"519 {n_}: übernommene Kreatur kommt unter eigener Kontrolle zurück", lg519(g))
+
+
 # ---- Version 518: Auslöser bleibender Karten nach dem Oracle-Text
 with M.OT_LOCK:
     def tisch518(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf", lib_=12):
@@ -13184,7 +13306,7 @@ with M.OT_LOCK:
     def los461(g, c, eff, **ctx):
         """Wirkungstext der Karte über die Kartentabelle ausführen wie beim echten Auslöser."""
         t_ = M.ot_ev_text(g, 1, c, eff, dict(ctx))
-        ck("ausl au" in (t_ or "").lower(), c["n"] + ": Baustein gebunden", t_)
+        ck("ausl au" in (t_ or "").lower() or c["n"] == "The Weaver King" and "ausl azweber" in (t_ or "").lower(), c["n"] + ": Baustein gebunden", t_)
         M.ot_tfe(g, 1, c, t_, **ctx)
         M.ot_ev_flush(g)
     n461 = lambda g, ids: sorted(g["cards"][x]["n"] for x in ids if x in g["cards"])
