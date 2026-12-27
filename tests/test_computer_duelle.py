@@ -792,7 +792,8 @@ def check_bot(before, after):
         if mje and on_turn == nm:  # Jeleva (Version 252): auch der Computer legt N Karten ins Exil
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + min(int(mje.group(1)), STATE.get("bot_lib") or int(mje.group(1)))
         if re.match(r".+: " + re.escape(nm) + r" legt eine Karte aus der Bibliothek von .+ verdeckt ins Exil und darf sie spielen", text):
-            STATE["imp_eigen"] = STATE.get("imp_eigen", 0) + 1
+            art_ = "imp_any" if text.startswith("Klaw,") else "imp_eigen"  # Version 518: Klaw erlaubt Mana jeder Art
+            STATE[art_] = STATE.get(art_, 0) + 1
         if re.match(r".+: " + re.escape(nm) + r" sieht die obersten \d+ Karten von .+ an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\)|.+: " + re.escape(nm) + r" legt die gesuchte Karte ins Exil und darf sie von dort spielen", text):
             STATE["imp_any"] = STATE.get("imp_any", 0) + 1  # Siphon Insight: verdeckte fremde Karte, beliebig später spielbar
         mnb = re.match(r"Mnemonic Betrayal: (\d+) Karten? aus den Friedhöfen der Gegner im Exil; " + re.escape(nm) + r" darf", text)
@@ -826,6 +827,9 @@ def check_bot(before, after):
             STATE.setdefault("imp", set()).update(t_ + [t_[i] + ", " + t_[i + 1] for i in range(len(t_) - 1)])
             if on_turn == nm:
                 STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
+        mfx = re.match(r"[^:]+: .+ schickt ([0-9]+) Karten? von der Bibliothek ins Exil, spielbar für " + re.escape(nm) + r"[.]$", text)
+        if mfx:  # Version 518: fremde Karten, die der Computer spielen darf (Ixhel, Rogue Class, Dragon's Smile)
+            STATE["imp_any"] = STATE.get("imp_any", 0) + int(mfx.group(1))
         if on_turn == nm and re.search(r"(?:wird|werden) enttappt\.$|enttappt [1-9][0-9]* Länder\.$", text):
             STATE["taplands"] = {}  # Sphinx of the Second Sun (Version 386): Länder wieder enttappt
         mru = re.match(r".+: " + re.escape(nm) + r" legt (.+) von der Bibliothek von .+ ins Exil \(zufällig gewählt; bis Zugende spielbar, Mana jeder Farbe\)\.$", text)
@@ -1244,6 +1248,9 @@ def check_bot(before, after):
             if not c or x.get("drop"):
                 continue  # drop: getappt und angreifend ins Spiel gebracht (Kaalia, Regel 508.4), nicht angegriffen
             recast = any(l[0] > p.get("ver", 0) and l[2].startswith(f"{c['n']} von {nm} wird aufgelöst") for l in new_log)
+            ausr_ = [e_ for l in new_log if l[0] <= p.get("ver", 0) for e_ in re.findall(r"^[^:]+: (.+) an " + re.escape(c["n"]) + r" angelegt[.]$", l[2])]
+            if any(re.search(r"Equipped creature has [^.]*haste", (tx([e_]) or TX.get(e_) or {}).get("text", "") or "", re.I) for q_ in ausr_ for e_ in q_.split(", ")):
+                continue  # Version 518: Eile beim Angriff durch Lightning Greaves; danach darf die Ausrüstung wechseln (Armory Automaton)
             if c.get("etb") == ptn and (all_before.get(x["id"]) or c).get("etb") == ptn and not kw(c, "Haste") and not lord_kw(c, "Haste", all_after.values()) and not recast \
                     and not ("(Kopie von " in c["n"] and re.search(r"\bhaste\b", (tx([c["n"].split("(Kopie von ")[1][:-1]]) or TX.get(c["n"].split("(Kopie von ")[1][:-1]) or {}).get("text", ""), re.I)):  # nach dem Angriff gestorben und neu gewirkt
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl die Kreatur erst in diesem Zug ins Spiel kam.")

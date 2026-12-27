@@ -640,6 +640,194 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 518: Auslöser bleibender Karten nach dem Oracle-Text
+with M.OT_LOCK:
+    def tisch518(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf", lib_=12):
+        """Leerer Tisch, Computer am Zug, seine Karte liegt schon -> (g, s, h, Karte)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        for i_ in range(lib_):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", zone_, pt_)
+
+    def kr518(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def tu518(g, y, key, a="", j=1, **ctx):
+        M.OT_TF[key](g, j, y, ctx, a)
+        M.ot_ev_flush(g)
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    def wi518(g, j=1):
+        """Massenschaden des Computers wirklich ausführen (sonst folgt er erst als nächste Handlung)."""
+        w_ = g["seats"][j].get("bot_wipe")
+        g["seats"][j]["bot_wipe"] = None
+        if w_:
+            lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None  # der Computer spielt nicht weiter
+            r_ = M.ot_act(next(k_ for k_, x_ in M.OT.items() if x_ is g), g["seats"][j]["client"], "wipe", w_, g["seats"][j]["uid"], None)
+            M.ot_bot_run = lauf_
+            ck("error" not in (r_ or {}), "Massenschaden ausgeführt", str(r_)[:200])
+            for p_ in [p_ for p_ in g["prompts"] if p_["kind"] == "wipe" and p_["state"] == "open"]:  # der Mensch bestätigt
+                for x_ in p_["ids"]:
+                    M.ot_move(g, p_["to"], g["cards"][x_], "bf", "gy")
+                p_["state"] = "done"
+
+    in518 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+    lg518 = lambda g: " | ".join(e[2] for e in g["log"][-6:])
+
+    def zau518(name, kost="{2}{R}", typ="Sorcery", **k_):
+        """Tisch mit dem Zauber im Friedhof des Computers (beim Verrechnen) -> (g, s, h, Zauber)."""
+        r_ = tisch518(name, typ, kost, "", "ex")
+        r_[3].update(k_)
+        return r_
+
+    def sp518(g, y):
+        M.OT_SP_LAUF.append(y["id"])  # wie beim Verrechnen am Tisch
+        try:
+            tu518(g, y, "ekfn")
+        finally:
+            M.OT_SP_LAUF.remove(y["id"])
+
+    def bo518(g, k, n, m="{2}{R}", t="Instant", zone="hand"):
+        return mk_(g, k, n, t, m, "", zone, "")
+
+    pt518 = lambda g, y: M.ot_bot_pt(g, y)
+    ko518 = lambda g, k: [g["cards"][x]["n"] for x in g["seats"][k]["z"]["bf"]]
+
+    def an518(g, y, h=0, weitere=()):
+        """Ein offener Angriff des Computers mit y und weiteren Kreaturen -> Rückfrage."""
+        M.ot_prompt(g, kind="attack", **{"from": 1}, to=h, atk=[{"id": x["id"], "n": x["n"], "p": M.ot_bot_pt(g, x)[0], "cmd": False} for x in (y, *weitere)], total=0, blocked=[], pw=None)
+        return g["prompts"][-1]
+    ids518 = lambda p: [x["id"] for x in p["atk"]]
+
+    g, s, h, y = tisch518("Arthur, Marigold Knight"); b_ = kr518(g, 1, "Riese", "6/6", zone="lib"); p = an518(g, y); tu518(g, y, "axarthur", atkp=p, defp=0)
+    ck(b_["id"] in s["z"]["bf"] and b_["tap"] and b_["id"] in ids518(p) and len(s["z"]["lib"]) == 12, "Arthur: Kreatur aus sechs Karten greift mit an", lg518(g))
+    M.ot_tf_axhand(g, 1, y, {}, b_["id"]); ck(b_["id"] in s["z"]["hand"], "Arthur: am Kampfende zurück auf die Hand", lg518(g))
+
+    g, s, h, y = tisch518("Aven Mimeomancer"); a_, b_ = kr518(g, 1, "Klein", "1/1"), kr518(g, 0, "Koloss", "8/8"); tu518(g, y, "axfeder"); ck(pt518(g, a_)[0] == 3 and M.ot_bot_has(g, a_, "Flying"), "Aven Mimeomancer: 3/1 mit Flying", [pt518(g, a_), lg518(g)])
+    tu518(g, y, "axfeder"); ck(tuple(pt518(g, b_)) == (3, 1), "Aven Mimeomancer: schrumpft einen Koloss", [pt518(g, b_), lg518(g)])
+
+    g, s, h, y = tisch518("Benthic Anomaly", "Creature — Eldrazi", "{6}{U}", "7/7", "ex"); a_ = kr518(g, 0, "Beute", "4/5"); tu518(g, y, "axanomalie"); ck(in518(g, 1, "bf", "Token Beute") + in518(g, 1, "bf", "Beute") == 1, "Benthic Anomaly: Kopie", [ko518(g, 1), lg518(g)])
+
+    g, s, h, y = tisch518("Charismatic Conqueror"); a_ = kr518(g, 0, "Neu"); tu518(g, y, "axoberer", it=dict(a_)); ck(any(p["state"] == "open" and p["kind"] != "attack" and p.get("to") == 0 for p in g["prompts"]) and not a_["tap"], "Charismatic Conqueror: der Gegner entscheidet", str(g["prompts"])[:300])
+    M.ot_tf_axvampir(g, 1, y, {}, ""); ck(any("Vampire" in n for n in ko518(g, 1)), "Charismatic Conqueror: Vampir", ko518(g, 1))
+    M.ot_tf_axtapp(g, 1, y, {}, a_["id"]); ck(a_["tap"], "Charismatic Conqueror: getappt", "")
+
+    g, s, h, y = tisch518("Desecrator Hag"); kr518(g, 1, "Zwei", "2/9", zone="gy"); b_ = kr518(g, 1, "Sieben", "7/1", zone="gy"); tu518(g, y, "axhag"); ck(b_["id"] in s["z"]["hand"] and len(s["z"]["gy"]) == 1, "Desecrator Hag: größte Stärke", lg518(g))
+
+    g, s, h, y = tisch518("Diluvian Primordial"); a_ = mk_(g, 0, "Deins", "Sorcery", "{4}{U}", "Draw three cards.", "gy", ""); tu518(g, y, "axurflut"); ck(a_["id"] not in h["z"]["gy"], "Diluvian Primordial: wirkt einen Zauber aus dem fremden Friedhof", lg518(g))
+
+    g, s, h, y = tisch518("Dragonhawk, Fate's Tempest", pt_="5/5"); kr518(g, 1, "Vier", "4/4"); kr518(g, 1, "Drei", "3/3"); tu518(g, y, "axfalke"); ck(len(s["z"]["ex"]) == 2 and all(g["cards"][x]["imp"]["until"] for x in s["z"]["ex"]), "Dragonhawk: zwei Karten bis zum nächsten Endsegment", lg518(g))
+    M.ot_tf_axfalkeb(g, 1, y, {}, "_".join(s["z"]["ex"])); M.ot_ev_flush(g); ck(h["life"] == 26, "Dragonhawk: 2 Schaden je noch exilierter Karte", h["life"])
+
+    g, s, h, y = tisch518("Druid of Purification"); a_ = mk_(g, 0, "Ring", "Artifact", "{3}", "", "bf", ""); b_ = mk_(g, 1, "Meins", "Artifact", "{3}", "", "bf", ""); tu518(g, y, "axdruide"); ck(a_["id"] in h["z"]["gy"] and b_["id"] in s["z"]["bf"], "Druid of Purification: nur fremde Karten", lg518(g))
+
+    g, s, h, y = tisch518("Fblthp, the Lost", zone_="hand"); M.ot_move(g, 1, y, "hand", "bf"); tu518(g, y, "axfblthp"); ck(len(s["z"]["hand"]) == 1, "Fblthp aus der Hand: eine Karte", len(s["z"]["hand"]))
+    g, s, h, y = tisch518("Fblthp, the Lost", zone_="lib"); M.ot_move(g, 1, y, "lib", "bf"); tu518(g, y, "axfblthp"); ck(len(s["z"]["hand"]) == 2, "Fblthp aus der Bibliothek: zwei Karten", len(s["z"]["hand"]))
+
+    g, s, h, y = tisch518("Fireflux Squad"); a_ = kr518(g, 1, "Kobold", "1/1", m="{R}"); b_ = kr518(g, 1, "Riese", "6/6", zone="lib"); p = an518(g, y, weitere=(a_,)); tu518(g, y, "axfeuer", atkp=p, defp=0)
+    ck(a_["id"] in s["z"]["ex"] and b_["id"] in s["z"]["bf"] and b_["id"] in ids518(p), "Fireflux Squad: Tausch gegen die nächste Kreatur", lg518(g))
+
+    g, s, h, y = tisch518("From the Rubble", "Enchantment"); y["chosen"] = "Elf"; kr518(g, 1, "Riesenbär", "9/9", zone="gy"); b_ = kr518(g, 1, "Elfe", "2/2", t="Creature — Elf", zone="gy"); tu518(g, y, "axschutt"); ck(b_["id"] in s["z"]["bf"] and b_.get("fin") and len(s["z"]["gy"]) == 1, "From the Rubble: nur der gewählte Typ", lg518(g))
+
+    g, s, h, y = tisch518("Genesis Hydra"); y["xv"] = 4; b_ = kr518(g, 1, "Fünfer", "5/5", m="{4}{G}", zone="lib"); c_ = kr518(g, 1, "Vierer", "4/4", m="{3}{G}", zone="lib"); tu518(g, y, "axhydra"); ck(c_["id"] in s["z"]["bf"] and b_["id"] in s["z"]["lib"], "Genesis Hydra: Manawert höchstens X", lg518(g))
+    g, s, h, y = tisch518("Knickknack Ouphe"); y["xv"] = 5; b_ = mk_(g, 1, "Aura Eins", "Enchantment — Aura", "{1}{G}", "Enchant creature", "lib", ""); tu518(g, y, "axouphe"); ck(b_["id"] in s["z"]["bf"], "Knickknack Ouphe: Aura mit Manawert bis X", lg518(g))
+    g, s, h, y = tisch518("Kinetic Ooze"); y["xv"] = 10; a_ = kr518(g, 1, "Freund"); a_["cnt"] = 3; b_ = mk_(g, 0, "Ring", "Artifact", "{6}", "", "bf", ""); tu518(g, y, "axschleim"); ck(a_["cnt"] == 6 and b_["id"] in h["z"]["gy"] and len(s["z"]["hand"]) == 1, "Kinetic Ooze mit X = 10", lg518(g))
+    g, s, h, y = tisch518("Kinetic Ooze"); y["xv"] = 2; b_ = mk_(g, 0, "Ring", "Artifact", "{6}", "", "bf", ""); tu518(g, y, "axschleim"); ck(b_["id"] in h["z"]["bf"] and not s["z"]["hand"], "Kinetic Ooze mit X = 2: Ziel zu teuer", lg518(g))
+    g, s, h, y = tisch518("Gluttonous Hellkite"); y["xv"] = 2; y["cnt"] = 0; [kr518(g, 1, f"M{i}", "1/1") for i in range(3)]; tu518(g, y, "axvielfrass"); ck(y["cnt"] in (4, 6), "Gluttonous Hellkite: zwei Marken je geopferter Kreatur", [y["cnt"], lg518(g)])
+    g, s, h, y = tisch518("Naya Soulbeast"); y["cnt"] = 0; tu518(g, y, "axnaya"); ck(y["cnt"] == 4, "Naya Soulbeast: Summe der Manawerte", [y["cnt"], lg518(g)])
+
+    g, s, h, y = tisch518("Hellkite Courser"); b_ = kr518(g, 1, "Chefin", "5/5", zone="cz"); b_["cmd"] = True; tu518(g, y, "axkurier"); ck(b_["id"] in s["z"]["bf"] and M.ot_bot_has(g, b_, "Haste"), "Hellkite Courser: Commander mit Haste", lg518(g))
+    M.ot_tf_axkommando(g, 1, y, {}, b_["id"]); ck(b_["id"] in s["z"]["cz"], "Hellkite Courser: zurück in die Kommandozone", "")
+
+    g, s, h, y = tisch518("Identity Thief", pt_="0/3"); a_ = kr518(g, 0, "Vorbild", "6/6"); tu518(g, y, "axdieb"); ck(a_["id"] in h["z"]["ex"] and pt518(g, y)[0] == 6, "Identity Thief: wird zur Kopie", [y["n"], pt518(g, y), lg518(g)])
+    M.ot_tf_axzurueck(g, 1, y, {}, a_["id"] + "_0"); ck(a_["id"] in h["z"]["bf"], "Identity Thief: Rückkehr", lg518(g))
+    g, s, h, y = tisch518("King Solomon's Frogs"); a_ = kr518(g, 0, "Groß", "6/6"); tu518(g, y, "axfroesche"); ck(a_["id"] in h["z"]["ex"] and len(h["z"]["hand"]) == 1, "King Solomon's Frogs: Exil und Karte", lg518(g))
+    g, s, h, y = tisch518("Kros, Defense Contractor"); a_ = kr518(g, 0, "Ziel"); tu518(g, y, "axkros", it=dict(a_)); ck(a_["tap"] and M.ot_bot_has(g, a_, "Trample"), "Kros: getappt, angestachelt, Trample", lg518(g))
+
+    g, s, h, y = tisch518("Lavabrink Floodgates", "Artifact"); y["nc"] = {"doom": 2}; a_ = kr518(g, 0, "Fremd", "5/5"); M.ot_tf_axflutb(g, 1, y, {}, "1"); M.ot_ev_flush(g); wi518(g); ck(y["id"] in s["z"]["gy"] and a_["id"] in h["z"]["gy"], "Lavabrink Floodgates: dritte Marke, 6 Schaden", lg518(g))
+    g, s, h, y = tisch518("Lavabrink Floodgates", "Artifact"); y["nc"] = {"doom": 1}; [kr518(g, 1, f"M{i}", "5/5") for i in range(3)]; tu518(g, y, "axflut"); ck(y["nc"]["doom"] == 0, "Lavabrink Floodgates: der Computer schützt eigene Kreaturen", lg518(g))
+    g, s, h, y = tisch518("Lightning, Security Sergeant"); tu518(g, y, "axblitz"); z_ = g["cards"][s["z"]["ex"][0]]; ck(M.ot_imp_ok(g, 1, z_), "Lightning: spielbar, solange sie da ist", str(z_["imp"])); M.ot_move(g, 1, y, "bf", "gy"); ck(not M.ot_imp_ok(g, 1, z_), "Lightning weg: nicht mehr spielbar", "")
+    g, s, h, y = tisch518("Superior Foes of Spider-Man"); tu518(g, y, "axfeinde"); z_ = g["cards"][s["z"]["ex"][0]]; tu518(g, y, "axfeinde"); ck(not z_.get("imp") and sum(1 for x in s["z"]["ex"] if g["cards"][x].get("imp")) == 1, "Superior Foes: nur die jüngste Karte", "")
+    g, s, h, y = tisch518("Mawloc", pt_="5/5"); a_ = kr518(g, 0, "Opfer", "2/2"); tu518(g, y, "axmawloc"); ck(a_["id"] in h["z"]["ex"] and y["id"] in s["z"]["bf"], "Mawloc: Besiegte gehen ins Exil", lg518(g))
+    g, s, h, y = tisch518("Mysterious Stranger"); a_ = mk_(g, 0, "Deins", "Sorcery", "{4}{U}", "Draw three cards.", "gy", ""); b_ = mk_(g, 1, "Meins", "Sorcery", "{4}{U}", "Draw three cards.", "gy", ""); tu518(g, y, "axfremder"); ck(a_["id"] in h["z"]["ex"] and b_["id"] in s["z"]["ex"] and "Kopie" in " ".join(e[2] for e in g["log"][-12:]) or len(s["z"]["hand"]) == 3, "Mysterious Stranger: zwei Friedhöfe, eine Kopie", lg518(g))
+    g, s, h, y = tisch518("Nelly Borca, Impulsive Accuser"); a_, b_ = kr518(g, 0, "Eins", "4/4"), kr518(g, 0, "Zwei", "2/2"); b_["susp"] = True; tu518(g, y, "axnelly"); ck(a_.get("susp") and a_.get("goad") and b_.get("goad"), "Nelly Borca: alle Verdächtigen angestachelt", [a_, b_])
+    g, s, h, y = tisch518("Nightshade Assassin"); [mk_(g, 1, f"S{i}", "Creature — Rat", "{B}", "", "hand", "1/1") for i in range(3)]; a_, b_ = kr518(g, 0, "Drei", "3/3"), kr518(g, 0, "Vier", "6/4"); tu518(g, y, "axnacht"); ck(a_["id"] in h["z"]["gy"] and b_["id"] in h["z"]["bf"], "Nightshade Assassin: X schwarze Karten", lg518(g))
+    g, s, h, y = tisch518("Orator of Ojutai"); tu518(g, y, "axredner"); n_ = len(s["z"]["hand"]); mk_(g, 1, "Drache", "Creature — Dragon", "{4}{R}", "", "hand", "4/4"); tu518(g, y, "axredner"); ck(n_ == 0 and len(s["z"]["hand"]) == 2, "Orator of Ojutai: auch ein vorgezeigter Drache zählt", len(s["z"]["hand"]))
+    g, s, h, y = tisch518("Otherworldly Escort", "Creature — Human Detective", zone_="gy"); tu518(g, y, "axeskorte"); ck(y["id"] in s["z"]["bf"] and "Spirit" in y["t"] and y["nc"]["charge"] == 4, "Otherworldly Escort: Geist mit vier Marken", y["t"])
+    M.ot_move(g, 1, y, "bf", "gy"); ck("Spirit" not in y["t"], "Otherworldly Escort: im Friedhof wieder die gedruckte Typzeile", y["t"])
+    g, s, h, y = tisch518("Overseer of Vault 76"); y["nc"] = {"quest": 4}; y["cnt"] = 0; tu518(g, y, "axaufseher"); ck(y["nc"]["quest"] == 1 and y["cnt"] == 1 and M.ot_bot_has(g, y, "Vigilance"), "Overseer of Vault 76: drei Quest-Marken", lg518(g))
+    g, s, h, y = tisch518("Satya, Aetherflux Genius"); a_ = kr518(g, 1, "Vorlage", "4/4"); p = an518(g, y); tu518(g, y, "axsatya", atkp=p, defp=0); t_ = [x for x in s["z"]["bf"] if x not in (y["id"], a_["id"])]; ck(len(t_) == 1 and t_[0] in ids518(p) and s.get("energy") == 2, "Satya: Kopie greift an, zwei Energie", lg518(g))
+    s["energy"] = 5; M.ot_tf_axsatyab(g, 1, y, {}, t_[0]); ck(t_[0] in s["z"]["bf"] and s["energy"] == 1, "Satya: Energie zahlen und behalten", s["energy"]); s["energy"] = 1; M.ot_tf_axsatyab(g, 1, y, {}, t_[0]); ck(t_[0] not in s["z"]["bf"], "Satya: sonst geopfert", "")
+    g, s, h, y = tisch518("Shadrix Silverquill"); tu518(g, y, "axshadrix"); ck(any("Inkling" in n for n in ko518(g, 1)) and not h["z"]["hand"], "Shadrix: Gegner ohne Kreatur bekommt nichts", lg518(g))
+    g, s, h, y = tisch518("Shakedown Heavy", pt_="6/4"); p = an518(g, y); tu518(g, y, "axschwer", atkp=p, defp=0, player=0); ck(not s["z"]["hand"] and any(q["state"] == "open" and q["kind"] != "attack" for q in g["prompts"]), "Shakedown Heavy: der Verteidiger entscheidet", "")
+    y["tap"] = True; M.ot_tf_axschwerb(g, 1, y, {}, ""); M.ot_ev_flush(g); ck(not y["tap"] and p["atk"][0]["p"] == 0 and len(s["z"]["hand"]) == 1, "Shakedown Heavy: enttappt und aus dem Kampf", lg518(g))
+    g, s, h, y = tisch518("Shark Shredder, Killer Clone"); a_ = kr518(g, 0, "Leiche", "5/5", zone="gy"); p = an518(g, y); tu518(g, y, "axhai", atkp=p, defp=0, player=0); ck(a_["id"] in s["z"]["bf"] and a_["id"] in ids518(p), "Shark Shredder: aus dem Friedhof des Getroffenen", lg518(g))
+    g, s, h, y = tisch518("Spirit-Sister's Call", "Enchantment"); a_ = kr518(g, 1, "Token Klein", "1/1", m=""); a_["tok"] = True; b_ = kr518(g, 1, "Riese", "8/8", m="{6}{G}", zone="gy"); tu518(g, y, "axschwester"); ck(b_["id"] in s["z"]["bf"] and b_.get("exstatt") is not None and a_["id"] not in s["z"]["bf"], "Spirit-Sister's Call: gemeinsamer Kartentyp", lg518(g))
+    g, s, h, y = tisch518("Teferi's Talent", "Enchantment — Aura"); a_ = kr518(g, 1, "PW A", t="Legendary Planeswalker — A"); b_ = kr518(g, 1, "PW B", t="Legendary Planeswalker — B"); a_["cnt"] = b_["cnt"] = 3; y["att"] = b_["id"]; tu518(g, y, "axtalent"); ck(b_["cnt"] == 4 and a_["cnt"] == 3, "Teferi's Talent: der verzauberte Planeswalker", "")
+    g, s, h, y = tisch518("Witch-king of Angmar"); a_, b_ = kr518(g, 0, "Täter", "4/4"), kr518(g, 0, "Zuschauer", "1/1"); M.ot_ev(g, "dmg", o=0, c=dict(a_), pt=(4, 4), n=4, to=1, tgt=None, combat=True); tu518(g, y, "axhexe"); ck(a_["id"] in h["z"]["gy"] and b_["id"] in h["z"]["bf"], "Witch-king: nur wer Kampfschaden zugefügt hat", lg518(g))
+    g, s, h, y = tisch518("Zara, Renegade Recruiter"); a_ = kr518(g, 0, "Rekrut", "6/6", zone="hand"); p = an518(g, y); tu518(g, y, "axzara", atkp=p, defp=0, player=0); ck(a_["id"] in s["z"]["bf"] and a_["id"] in ids518(p) and a_.get("exend") == "hand", "Zara: Kreatur aus der fremden Hand", lg518(g))
+
+    g, s, h, y = tisch518("Apothecary White"); an518(g, y); tu518(g, y, "axspeisen"); ck(in518(g, 1, "bf", "Food") + in518(g, 1, "bf", "Token Food") == 1, "Apothecary White: ein Food je angegriffenem Spieler", ko518(g, 1))
+    g, s, h, y = tisch518("Author of Shadows"); a_ = kr518(g, 0, "Leiche", "6/6", zone="gy"); mk_(g, 0, "Wald", "Basic Land — Forest", "", "", "gy", ""); tu518(g, y, "axschatten"); ck(not h["z"]["gy"] and M.ot_imp_ok(g, 1, a_) and a_["imp"]["any"], "Author of Shadows: Karte bleibt wirkbar", lg518(g))
+    g, s, h, y = tisch518("Amped Raptor"); y["czone"] = "hand"; b_ = kr518(g, 1, "Zweier", "2/2", m="{1}{G}", zone="lib"); mk_(g, 1, "Wald", "Basic Land — Forest", "", "", "lib", ""); tu518(g, y, "axraptor"); ck(b_["id"] in s["z"]["bf"] and s.get("energy") == 0 and len(s["z"]["ex"]) == 1, "Amped Raptor: Energie statt Mana", [s.get("energy"), lg518(g)])
+    g, s, h, y = tisch518("Amped Raptor"); y["czone"] = "gy"; tu518(g, y, "axraptor"); ck(s.get("energy") == 2 and not s["z"]["ex"], "Amped Raptor nicht aus der Hand: nur Energie", lg518(g))
+    g, s, h, y = tisch518("Klaw, Master of Sound"); tu518(g, y, "axklaw", player=0, defp=0); z_ = g["cards"][s["z"]["ex"][0]]; ck(M.ot_imp_ok(g, 1, z_) and z_["imp"]["any"], "Klaw: fremde Karte, Mana jeder Art", lg518(g))
+    g, s, h, y = tisch518("Reflector Mage"); a_ = kr518(g, 0, "Riese", "6/6"); tu518(g, y, "axspiegel"); ck(a_["id"] in h["z"]["hand"] and M.ot_verbot(g, 0, a_) == "Reflector Mage", "Reflector Mage: gleicher Name gesperrt", lg518(g))
+    g["active"], g["tn"] = 0, g["tn"] + 1; ck(M.ot_verbot(g, 0, a_) == "Reflector Mage", "… auch im Zug des Besitzers", ""); g["active"], g["tn"] = 1, g["tn"] + 1; ck(not M.ot_verbot(g, 0, a_), "… bis zum nächsten eigenen Zug", "")
+    g, s, h, y = tisch518("Shield Broker"); a_ = kr518(g, 0, "Legende", "6/6", t="Legendary Creature — Bear"); tu518(g, y, "axmakler"); ck(a_["id"] in s["z"]["bf"] and a_["nc"]["shield"] == 1, "Shield Broker: auch Legenden, mit Schildmarke", lg518(g))
+    g, s, h, y = tisch518("Portal to Phyrexia", "Artifact"); a_ = kr518(g, 0, "Leiche", "6/6", zone="gy"); tu518(g, y, "axportal"); ck(a_["id"] in s["z"]["bf"] and "Phyrexian" in a_["t"], "Portal to Phyrexia: zusätzlich Phyrexian", a_["t"])
+
+    for n_, key_, ctx_ in (("Ixhel", "vwixhel", {}), ("Rogue Class", "vwschurke", {"player": 0, "defp": 0}), ("Dragon's Smile", "vwdrache", {"player": 0, "defp": 0, "n": 2}), ("Black Cat", "etkatze", {}), ("Thada Adel", "vzthada", {"player": 0}), ("Lara Croft", "vwcroft", {})):
+        g, s, h, y = tisch518(n_); y["lvl"] = 3; h["poison"] = 3; mk_(g, 0, "Ding", "Legendary Artifact", "{2}", "", "lib", ""); mk_(g, 0, "Fund", "Legendary Artifact", "{2}", "", "gy", ""); tu518(g, y, key_, **ctx_)
+        ck(any(M.ot_imp_ok(g, 1, g["cards"][x]) and g["cards"][x]["own"] == 0 for x in s["z"]["ex"]), f"{n_}: fremde Karte im Exil ist wirklich spielbar", [[g["cards"][x]["n"] for x in s["z"]["ex"]], lg518(g)])
+    def wa518(g, wort):
+        """Der Mensch beantwortet die offene Auswahlfrage am Tisch."""
+        p = next(p for p in g["prompts"] if p["kind"] == "choice" and p["state"] == "open")
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        r = M.ot_act(next(k for k, x in M.OT.items() if x is g), HUMAN, "answer", {"pid": p["id"], "w": next(i for i, o in enumerate(p["opts"]) if wort in o)}, None, None)
+        M.ot_bot_run = lauf_
+        M.ot_ev_flush(g)
+        return r
+
+    g, s, h, y = tisch518("Charismatic Conqueror"); a_ = kr518(g, 0, "Neu"); tu518(g, y, "axoberer", it=dict(a_)); r_ = wa518(g, "Vampir"); ck(any("Vampire" in n for n in ko518(g, 1)) and not a_["tap"], "Charismatic Conqueror: Antwort des Menschen gibt dem Computer den Vampir", [str(r_)[:200], ko518(g, 0), ko518(g, 1)])
+    g, s, h, y = tisch518("Lavabrink Floodgates", "Artifact"); g["active"] = 0; tu518(g, y, "axflut"); r_ = wa518(g, "darauflegen"); ck((y.get("nc") or {}).get("doom") == 1, "Lavabrink Floodgates: der Mensch legt eine Marke darauf", [str(r_)[:200], lg518(g)])
+    g, s, h, y = tisch518("Shakedown Heavy"); an518(g, y); tu518(g, y, "axschwer", defp=0, player=0); r_ = wa518(g, "zieht eine Karte"); ck(len(s["z"]["hand"]) == 1 and not h["z"]["hand"], "Shakedown Heavy: die Karte zieht der Angreifer", [str(r_)[:200], lg518(g)])
+    # Fading (Regel 702.32a): vier Versorgungssegmente überlebt, im fünften geopfert
+    g, s, h, y = tisch518("Tangle Wire", "Artifact", "{3}", "")
+    g["botx"]["Tangle Wire"] = dict(g["botx"].get("Tangle Wire") or {}, text="Fading 4\nAt the beginning of each player's upkeep, that player taps an untapped artifact, creature, or land they control for each fade counter on this artifact.")
+    for i_ in range(4):
+        M.ot_tfe(g, 1, y, "Fading 4.")
+        M.ot_ev_flush(g)
+        ck(y["id"] in s["z"]["bf"] and y["nc"]["fade"] == 3 - i_, f"Fading: {3 - i_} Marken übrig", (y.get("nc"), lg518(g)))
+    M.ot_tfe(g, 1, y, "Fading 4.")
+    M.ot_ev_flush(g)
+    ck(y["id"] in s["z"]["gy"], "Fading: ohne Marke geopfert", lg518(g))
+    ck([k_[2] for k_ in M.OT_EV_KW if k_[0].fullmatch("Fading 4")] == ["Fading {1}."] and [k_[2] for k_ in M.OT_EV_KW if k_[0].fullmatch("Vanishing 3")] == ["Vanishing {1}."], "Fading und Vanishing getrennt")
+    g, s, h, y = tisch518("Tangle Wire", "Artifact", "{3}", "")
+    g["botx"]["Tangle Wire"] = dict(g["botx"].get("Tangle Wire") or {}, text="Fading 4")
+    for i_ in range(6):
+        kr518(g, 1, f"Bär{i_}")
+    y["nc"] = {"fade": 3}
+    tu518(g, y, "lwdraht")
+    ck(sum(1 for x_ in s["z"]["bf"] if g["cards"][x_].get("tap")) == 3, "Tangle Wire tappt so viele Karten wie Schwundmarken", lg518(g))
+
+
 # ---- Version 517: Zaubersprüche nach dem Oracle-Text
 with M.OT_LOCK:
     def tisch517(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf", lib_=12):
@@ -3675,7 +3863,7 @@ with M.OT_LOCK:
         mk_(g, 1, "Island", "Basic Land — Island", "", "{T}: Add {U}.", "bf")
     x503 = mk_(g, 0, "Beute503", "Artifact", "{3}", "", "lib")
     trifft503(g, q503)
-    ck(x503["id"] in h["z"]["ex"] and x503["imp"]["o"] == 1, "503 Thada Adel: Artefakt des Gegners spielbar", (lg503(g)))
+    ck(x503["id"] in s["z"]["ex"] and x503["imp"]["o"] == 1, "503 Thada Adel: Artefakt des Gegners spielbar", (lg503(g)))
     g, s, h, q503 = quelle503('Reluctant Role Model', 'Creature — Human Survivor', '2/2', 'Survival — At the beginning of your second main phase, if this creature is tapped, put a flying, lifelink, or +1/+1 counter on it.\nWhenever this creature or another creature you control dies, if it had counters on it, put those counters on up to one target creature.')
     melde503(g, "phase", ph="main2", o=1)
     a503 = M.ot_bot_has(g, q503, "Flying")
@@ -5712,7 +5900,7 @@ with M.OT_LOCK:
     ck(na497(g, 0, "lib")[-3] == "Troll", "Riptide Gearhulk: Troll an dritter Stelle", na497(g, 0, "lib")[-4:])
     g, s, h, qu497_ = voll497()
     lauf497(g, qu497_, "etkatze")
-    ck(len([1 for x_ in h["z"]["ex"] if (g["cards"][x_].get("imp") or {}).get("o") == 1]) == 2, "Black Cat: zwei Karten spielbar im Exil")
+    ck(len([1 for x_ in s["z"]["ex"] if (g["cards"][x_].get("imp") or {}).get("o") == 1]) == 2, "Black Cat: zwei Karten spielbar im Exil")
     g, s, h, qu497_ = voll497()
     lauf497(g, qu497_, "etgyruda")
     ck("Maschine" not in na497(g, 1, "lib") and len(s["z"]["gy"]) >= 9 - 1, "Gyruda: vier Karten gemahlt", na497(g, 1, "gy"))
@@ -12589,18 +12777,19 @@ with M.OT_LOCK:
     ck(not h["z"]["ex"], "Ixhel: nicht ohne Giftmarken")
     h["poison"] = 3
     los463(g, c, tx463_)
-    ck(len(h["z"]["ex"]) == 1 and g["cards"][h["z"]["ex"][0]]["imp"]["o"] == 1, "Ixhel: Karte im Exil spielbar", lg463(g))
+    ck(len(s["z"]["ex"]) == 1 and g["cards"][s["z"]["ex"][0]]["imp"]["o"] == 1, "Ixhel: Karte im Exil spielbar", lg463(g))
     for st463_, so463_ in ((1, False), (3, True)):
         g, s, h, c = au463("Rogue Class", "Enchantment — Class", "")
         c["lvl"] = st463_
         kr463(g, 0, "Fremd", "2/2", zone="lib")
         los463(g, c, "exile the top card of that player's library face down. You may look at it for as long as it remains exiled.", defp=0, player=0)
-        ck(len(h["z"]["ex"]) == 1 and bool(g["cards"][h["z"]["ex"][0]].get("imp")) == so463_, f"Rogue Class Stufe {st463_}", lg463(g))
+        ex463_ = h["z"]["ex"] + s["z"]["ex"]
+        ck(len(ex463_) == 1 and bool(g["cards"][ex463_[0]].get("imp")) == so463_ and (ex463_[0] in s["z"]["ex"]) == so463_, f"Rogue Class Stufe {st463_}", lg463(g))
     g, s, h, c = au463("Dragon's Smile", "Legendary Artifact — Vehicle", "5/5")
     for i_ in range(6):
         kr463(g, 0, f"Fremd{i_}", "2/2", zone="lib")
     los463(g, c, "that player exiles that many cards from the top of their library. You may play those cards this turn.", defp=0, player=0, n=4)
-    ck(len(h["z"]["ex"]) == 4 and all(g["cards"][x]["imp"]["until"] == "eot" for x in h["z"]["ex"]), "Dragon's Smile: vier Karten", lg463(g))
+    ck(len(s["z"]["ex"]) == 4 and all(g["cards"][x]["imp"]["until"] == "eot" for x in s["z"]["ex"]), "Dragon's Smile: vier Karten", lg463(g))
     g, s, h, c = au463("Raphael, Most Attitude", "Legendary Creature — Mutant")
     for i_ in range(20):
         kr463(g, 1, f"Lib{i_}", "2/2", zone="lib")
@@ -12688,7 +12877,7 @@ with M.OT_LOCK:
     g, s, h, c = au463("Lara Croft, Tomb Raider")
     a_ = kr463(g, 0, "Krone", "", "{3}", "Legendary Artifact", "gy")
     los463(g, c, "exile up to one target legendary artifact card or legendary land card from a graveyard and put a discovery counter on it. You may play a card from exile with a discovery counter on it this turn.")
-    ck(a_["id"] in h["z"]["ex"] and a_["imp"]["o"] == 1, "Lara Croft: Fund spielbar", lg463(g))
+    ck(a_["id"] in s["z"]["ex"] and a_["imp"]["o"] == 1, "Lara Croft: Fund spielbar", lg463(g))
     g, s, h, c = au463("Mizzium Tank", "Artifact — Vehicle", "3/2")
     los463(g, c, "this Vehicle becomes an artifact creature and gets +1/+1 until end of turn.")
     ck("Creature" in c["t"] and M.ot_bot_pt(g, c) == (4, 3), "Mizzium Tank fährt los", (c["t"], M.ot_bot_pt(g, c), lg463(g)))

@@ -1,3 +1,28 @@
+^(.+): Federmarke auf (.+), Grundwerte 3/1 und Flying\.$	$1: feather counter on $2, base power and toughness 3/1 and flying.
+^(.+): (.+) ins Exil; (.+) darf sie bis zum nächsten eigenen Endsegment spielen\.$	$1: $2 exiled; $3 may play them until their next end step.
+^(.+): (.+) kommt mit einer Finality-Marke ins Spiel zurück\.$	$1: $2 returns to the battlefield with a finality counter.
+^(.+): (.+) geht in die Kommandozone zurück\.$	$1: $2 returns to the command zone.
+^(.+) hat jetzt (\d+) Doom-Marken?\.$	$1 now has $2 doom counter(s).
+^(.+): (.+) ins Exil; (.+) darf die Karte spielen, solange (.+) im Spiel ist\.$	$1: $2 exiled; $3 may play the card for as long as $4 remains on the battlefield.
+^(.+): (.+) ins Exil; (.+) darf die Karte spielen, bis die nächste ins Exil geht\.$	$1: $2 exiled; $3 may play the card until the next one is exiled.
+^(.+) kehrt als Spirit Detective mit 4 Charge-Marken ins Spiel zurück\.$	$1 returns to the battlefield as a Spirit Detective with four charge counters.
+^(.+): (.+) hat jetzt (\d+) Loyalität\.$	$1: $2 now has $3 loyalty.
+^(.+): (.+) kommt aus der Hand von (.+) getappt und angreifend ins Spiel, bis zum nächsten Endsegment\.$	$1: $2 enters tapped and attacking from $3's hand until the next end step.
+^(.+): (.+) kann (.+) bis zum nächsten Zug von (.+) nicht wirken\.$	$1: $2 can't cast $3 until $4's next turn.
+^(.+): (.+) übernimmt (.+) mit einer Schildmarke\.$	$1: $2 gains control of $3 with a shield counter.
+^(.+): (.+) kommt unter der Kontrolle von (.+) ins Spiel und ist zusätzlich ein Phyrexian\.$	$1: $2 enters under $3's control and is a Phyrexian in addition to its other types.
+^(.+): alle Friedhöfe der Gegner gehen ins Exil\.$	$1: all opponents' graveyards are exiled.
+^(.+): (.+) kommt aus dem Friedhof von (.+) getappt und angreifend ins Spiel\.$	$1: $2 enters tapped and attacking from $3's graveyard.
+^(.+): (.+) kontrolliert keine Kreatur und legt keine \+1/\+1-Marken\.$	$1: $2 controls no creature and puts no +1/+1 counters.
+^(.+): (.+) darf (.+) aus dem Exil wirken\.$	$1: $2 may cast $3 from exile.
+^Doom-Marke darauflegen$	Put a doom counter on it
+^Doom-Marke entfernen$	Remove a doom counter
+^(.+) opfern$	Sacrifice $1
+^(.+) tappen$	Tap $1
+^(.+) erhält einen Vampir 1/1 mit Lifelink$	$1 creates a 1/1 Vampire with lifelink
+^(.+) zieht eine Karte, (.+) verlässt den Kampf$	$1 draws a card, $2 is removed from combat
+^(.+): noch (\d+) Schwundmarken? \(Fading\)\.$	$1: $2 fade counter(s) left (Fading).
+^(.+): (.+) aus dem Friedhof von (.+) gewirkt und danach ins Exil\.$	$1: $2 cast from $3's graveyard, then exiled.
 ^(.+): (\d+) Kreaturen erhalten bis Zugende \+2/\+2 und Trample und können nur von je einer Kreatur geblockt werden\.$	$1: $2 creatures get +2/+2 and gain trample until end of turn and can't be blocked by more than one creature each.
 ^(.+): (.+) ins Exil; (.+) darf die Karte im nächsten eigenen Zug spielen\.$	$1: $2 is exiled; $3 may play the card on their next turn.
 ^(.+) oben auf die Bibliothek$	$1 on top of the library
