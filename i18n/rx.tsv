@@ -1,3 +1,57 @@
+^(.+): (.+) sucht (.+) \(ins Spiel\)\.$	$1: $2 searches for $3 (onto the battlefield).
+^(.+): (.+) sucht (.+) \(auf die Hand\)\.$	$1: $2 searches for $3 (into hand).
+^(.+): (.+) findet keine passende Karte\.$	$1: $2 finds no matching card.
+^(.+): (.+) bezahlt ([0-9]+) Energie\.$	$1: $2 pays $3 energy.
+^(.+): (.+) kommt getappt ins Spiel\.$	$1: $2 enters tapped.
+^(.+): (.+) wird zusätzlich ein Dämon und hinterlässt beim Sterben eine Karte und einen 4/3-Spielstein\.$	$1: $2 also becomes a Demon and leaves a card and a 4/3 token when it dies.
+^(.+): (.+) zeigt (.+) \(ins Spiel\)\.$	$1: $2 reveals $3 (onto the battlefield).
+^(.+): (.+) zeigt (.+) \(auf die Hand\)\.$	$1: $2 reveals $3 (into hand).
+^(.+): (.+) zeigt (.+), (.+) zeigt (.+)\.$	$1: $2 reveals $3, $4 reveals $5.
+^(.+): kehrt ins Spiel zurück und verzaubert (.+)\.$	$1: returns to the battlefield, enchanting $2.
+^(.+): (.+) kehrt ins Spiel zurück\.$	$1: $2 returns to the battlefield.
+^(.+): (.+) deckt ([0-9]+) Karten auf und nimmt (.+) auf die Hand\.$	$1: $2 reveals $3 cards and takes $4 into hand.
+^(.+): ([0-9]+) Karten? aus dem Friedhof von (.+) ins Exil\.$	$1: $2 card(s) from $3's graveyard exiled.
+^(.+): (.+) kehrt auf die Hand zurück\.$	$1: $2 returns to hand.
+^(.+): (.+) sieht sich ([0-9]+) Karten an; (.+) kommt ins Spiel\.$	$1: $2 looks at $3 cards; $4 enters the battlefield.
+^(.+): (.+) sieht sich ([0-9]+) Karten an\.$	$1: $2 looks at $3 cards.
+^(.+): drei Karten aus dem eigenen Friedhof ins Exil\.$	$1: exiles three cards from its owner's graveyard.
+^(.+): (.+) mit Double strike bis Zugende\.$	$1: $2 gains double strike until end of turn.
+^(.+): verteilt ([0-9]+) Schlüsselwort-Marken? \((.+)\)\.$	$1: distributes $2 keyword counter(s) ($3).
+^(.+): (.+) bezahlt ([0-9]+)× \{R\}\.$	$1: $2 pays {R} $3 times.
+^(.+): ([0-9]+) [+]1/[+]1-Marken entfernt\.$	$1: removes $2 +1/+1 counters.
+^(.+): Alle eigenen Wraiths sind bis Zugende 9/9\.$	$1: All of its controller's Wraiths are 9/9 until end of turn.
+^(.+): Beide Angreifer haben First strike bis Zugende\.$	$1: Both attackers have first strike until end of turn.
+^(.+): (.+) gewinnt ([0-9]+) Münzwürfe, bevor einer verloren geht\.$	$1: $2 wins $3 coin flips before losing one.
+^(.+): (.+) erzeugt zwei 2/2-Schleime, die beim Sterben je zwei 1/1-Schleime hinterlassen\.$	$1: $2 creates two 2/2 Oozes that each leave two 1/1 Oozes when they die.
+^(.+): (.+) erzeugt ([0-9]+) × Token (.+)\.$	$1: $2 creates $3 × $4 token.
+^(.+): (.+) tappt ([0-9]+) Myr\.$	$1: $2 taps $3 Myr.
+^(.+): (.+) legt (.+) ins Spiel\.$	$1: $2 puts $3 onto the battlefield.
+^(.+): kommt mit drei Zeitmarken zurück\.$	$1: returns with three time counters.
+^(.+): (.+) von (.+) geht aus dem Friedhof ins Exil\.$	$1: $3's $2 is exiled from the graveyard.
+^(.+): (.+) geht zufällig bestimmt ins Exil\.$	$1: $2, chosen at random, is exiled.
+^(.+): (.+) erzeugt First Mate Ragavan \(2/1, Eile bis Zugende\)\.$	$1: $2 creates First Mate Ragavan (2/1, haste until end of turn).
+^(.+): (.+) bezahlt \{([0-9]+)\} und wirkt (.+) aus einem Friedhof\.$	$1: $2 pays {$3} and casts $4 from a graveyard.
+^(.+): ([0-9]+) Kreaturenkarten? in den Friedhof, der Rest unter die Bibliothek\.$	$1: $2 creature card(s) into the graveyard, the rest on the bottom of the library.
+^(.+): (.+) fliegt bis Zugende und zieht bei Kampfschaden an einem Spieler so viele Karten\.$	$1: $2 gains flying until end of turn and draws that many cards on combat damage to a player.
+^(.+): (.+) wird zerstört\.$	$1: $2 is destroyed.
+^(.+): Ein Drache 2/2 \(Flying\) schlüpft\.$	$1: A 2/2 Dragon with flying hatches.
+^(.+): Spielsteine der Gegner entstehen in diesem Zug bei (.+)\.$	$1: Opponents' tokens are created under $2's control this turn.
+^(.+): (.+) geht bis zum nächsten Endsegment ins Exil\.$	$1: $2 is exiled until the next end step.
+^(.+): (.+) geht am Ende des Kampfes ins Exil und kommt zurück\.$	$1: $2 is exiled at end of combat and returns.
+^(.+): (.+) geht am Ende des Kampfes ins Exil\.$	$1: $2 is exiled at end of combat.
+^(.+): (.+) hat jetzt ([0-9]+) Erfahrungsmarken?\.$	$1: $2 now has $3 experience counter(s).
+^(.+): Marke „(.+)“ auf (.+)\.$	$1: $2 counter on $3.
+^Beide erzeugen einen Schatz$	Both create a Treasure
+^Beide erzeugen einen 1/1-Bürger$	Both create a 1/1 Citizen
+^Beide ziehen eine Karte$	Both draw a card
+^Zwei \+1/\+1-Marken, dafür angestachelt$	Two +1/+1 counters, but goaded
+^1 Leben zahlen und eine Karte ziehen$	Pay 1 life and draw a card
+^Kreatur opfern \(kein Spielstein\)$	Sacrifice a nontoken creature
+^([0-9]+) Leben verlieren$	Lose $1 life
+^([0-9]+) Schaden nehmen$	Take $1 damage
+^(.+): hat im Moment keine Wirkung\.$	$1: has no effect right now.
+^(.+): alle eigenen Kreaturen mit (.+) bis Zugende\.$	$1: all own creatures gain $2 until end of turn.
+^(.+): (.+) mit ([A-Z].+) bis Zugende\.$	$1: $2 gains $3 until end of turn.
 ^(.+): (.+) legt die oberste Karte von (.+) verdeckt als 2/2 mit Ward \{2\} ins Spiel \(Regel ([0-9.]+)\)\.$	$1: $2 cloaks the top card of $3's library as a face-down 2/2 with ward {2} (rule $4).
 ^(.+): (.+) sagt, die oberste Karte ist ein Land\.$	$1: $2 says the top card is a land.
 ^(.+): (.+) sagt, die oberste Karte ist kein Land\.$	$1: $2 says the top card is not a land.

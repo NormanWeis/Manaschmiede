@@ -640,6 +640,152 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 516: Abgleich mit dem Oracle-Text
+with M.OT_LOCK:
+    def tisch516(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf", lib_=12):
+        """Leerer Tisch, Computer am Zug, seine Karte liegt schon -> (g, s, h, Karte)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        for i_ in range(lib_):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", zone_, pt_)
+
+    def kr516(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def tu516(g, y, key, a="", j=1, **ctx):
+        M.OT_TF[key](g, j, y, ctx, a)
+        M.ot_ev_flush(g)
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    in516 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+    lg516 = lambda g: " | ".join(e[2] for e in g["log"][-6:])
+
+    def gewirkt516(g, y, k=1):
+        y["wz"], y["wtn"] = "hand", g.get("tn", 0)
+
+    def qr516(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf", **k_):
+        return tisch516(name_, typ_, kost_, pt_, zone_, **k_)
+
+    def lauf516(g, y, **ctx):
+        """Genaue Fassung der Karte ausführen; Zerstörungen über die Rückfrage gleich vollziehen."""
+        tu516(g, y, "qrsatz", re.sub(r"[^a-z]", "", y["n"].split(" // ")[0].lower()), **ctx)
+
+    def land516(g, k, n, art="Plains", zone="bf"):
+        return [mk_(g, k, art, "Basic Land — " + art, "", "", zone) for _ in range(n)]
+
+    an516 = lambda *ys: {"atk": [{"id": y["id"], "n": y["n"], "p": 2, "cmd": False} for y in ys], "to": 0, "from": 1, "total": 2 * len(ys)}
+    p516 = lambda g, y: tuple(M.ot_bot_pt(g, y))[:2]
+
+    g, s, h, y = qr516("Alandra, Sky Dreamer"); d_ = kr516(g, 1, "Drake", t="Creature — Drake")
+    for i_ in range(5): kr516(g, 1, f"H{i_}", zone="hand")
+    lauf516(g, y); ck(p516(g, y) == (8, 8) and p516(g, d_) == (7, 7), "Alandra: +X/+X nach Handkarten", [p516(g, y), p516(g, d_)])
+    g, s, h, y = qr516("Blade of the Bloodchief", "Artifact — Equipment", pt_=""); b_, v_ = kr516(g, 1, "Bär"), kr516(g, 1, "Vamp", t="Creature — Vampire")
+    y["att"] = b_["id"]; lauf516(g, y); y["att"] = v_["id"]; lauf516(g, y); ck((b_["cnt"], v_["cnt"]) == (1, 2), "Blade of the Bloodchief: Vampir bekommt zwei Marken", lg516(g))
+    g, s, h, y = qr516("Auntie Ool, Cursewretch"); lauf516(g, y, it=kr516(g, 0, "F")); lauf516(g, y, it=kr516(g, 1, "E"))
+    ck(h["life"] == 29 and len(s["z"]["hand"]) == 1, "Auntie Ool: fremde Kreatur kostet 1 Leben, eigene bringt eine Karte", lg516(g))
+    g, s, h, y = qr516("Boreas Charger"); land516(g, 0, 3); land516(g, 1, 4, zone="lib"); lauf516(g, y)
+    ck(in516(g, 1, "bf", "Plains") == 1 and in516(g, 1, "hand", "Plains") == 2, "Boreas Charger: so viele Ebenen wie der Rückstand", lg516(g))
+    g, s, h, y = qr516("Claim Jumper"); land516(g, 0, 1); land516(g, 1, 4, zone="lib"); lauf516(g, y); ck(in516(g, 1, "bf", "Plains") == 1, "Claim Jumper: zweite Ebene nur bei Rückstand")
+    g, s, h, y = qr516("The First Doctor"); mk_(g, 1, "TARDIS", "Legendary Artifact — Vehicle", "{2}", "", "gy"); l_ = list(s["z"]["lib"]); lauf516(g, y)
+    ck(in516(g, 1, "hand", "TARDIS") == 1 and s["z"]["lib"] == l_, "The First Doctor: aus dem Friedhof, ohne zu mischen", lg516(g))
+    g, s, h, y = qr516("Champion of Wits", pt_="4/4"); lauf516(g, y); ck(len(s["z"]["hand"]) == 2 and len(s["z"]["gy"]) == 2, "Champion of Wits: so viele Karten wie Stärke", lg516(g))
+    g, s, h, y = qr516("Clavileño, First of the Blessed"); v_ = kr516(g, 1, "Vamp", "1/1", t="Creature — Vampire"); lauf516(g, y, atkp=an516(v_))
+    ck("Demon" in v_["t"], "Clavileño: Vampir wird Dämon"); M.ot_move(g, 1, v_, "bf", "gy"); M.ot_ev_flush(g)
+    ck(len(s["z"]["hand"]) == 1 and any(p516(g, g["cards"][x])[0] == 4 for x in s["z"]["bf"]), "Clavileño: Karte und 4/3-Dämon beim Sterben", lg516(g))
+    g, s, h, y = qr516("Cramped Vents", "Enchantment — Room", pt_=""); f_ = kr516(g, 0, "F", "2/2"); lauf516(g, y); ck(s["life"] == 34 and f_["id"] in h["z"]["gy"], "Cramped Vents: überzähliger Schaden als Leben", lg516(g))
+    g, s, h, y = qr516("Dead Man's Chest", "Enchantment — Aura", pt_=""); lauf516(g, y, player=0, evpt=(3, 3)); ck(len(s["z"]["ex"]) == 3, "Dead Man's Chest: so viele Karten wie Stärke", [len(h["z"]["ex"]), len(s["z"]["ex"]), lg516(g)[-90:]])
+    g, s, h, y = qr516("Esper Sentinel", pt_="3/3"); h["bot"] = True; lauf516(g, y, player=0, defp=0, evo=0); ck(len(s["z"]["hand"]) == 1, "Esper Sentinel: ohne Mana zieht der Beherrscher", lg516(g))
+    g, s, h, y = qr516("Eumidian Wastewaker"); h["bot"] = True; land516(g, 1, 1, zone="hand"); land516(g, 0, 1, zone="hand"); lauf516(g, y, player=0, defp=0)
+    ck(in516(g, 1, "gy", "Plains") == 1 and in516(g, 0, "gy", "Plains") == 1 and len(s["z"]["hand"]) == 2, "Eumidian Wastewaker: Karte je abgeworfenem Land", lg516(g))
+    g, s, h, y = qr516("Fisher's Talent", "Enchantment — Class", pt_=""); lauf516(g, y); ck(in516(g, 1, "bf", "Fish") == 1 and len(s["z"]["hand"]) == 1, "Fisher's Talent: kein Land, kein Fisch"); land516(g, 1, 1, zone="lib"); lauf516(g, y); ck(in516(g, 1, "bf", "Fish") == 2, "Fisher's Talent: Fisch für ein gezeigtes Land", lg516(g))
+    g, s, h, y = qr516("Gift of Immortality", "Enchantment — Aura", pt_="", zone_="gy"); b_ = kr516(g, 1, "Bär", zone="gy"); lauf516(g, y, it=b_); ck(b_["id"] in s["z"]["bf"], "Gift of Immortality: Kreatur kehrt zurück", lg516(g))
+    M.ot_ev_phase(g, "end"); M.ot_ev_flush(g); ck(y["id"] in s["z"]["bf"] and y.get("att") == b_["id"], "Gift of Immortality: kehrt im Endsegment an die Kreatur zurück", lg516(g))
+    g, s, h, y = qr516("Glint Raker"); mk_(g, 1, "Ring", "Artifact", "{2}", "", "lib"); kr516(g, 1, "Oben", zone="lib"); lauf516(g, y, n=1); ck(not s["z"]["hand"], "Glint Raker: nur so viele Karten wie Schaden"); lauf516(g, y, n=3); ck(in516(g, 1, "hand", "Ring") == 1 and len(s["z"]["gy"]) == 2, "Glint Raker: Artefakt auf die Hand", lg516(g))
+    g, s, h, y = qr516("Grime Gorger"); mk_(g, 0, "A", "Artifact Creature — Golem", "{2}", "", "gy"); mk_(g, 0, "B", "Creature — Bear", "{2}", "", "gy"); mk_(g, 0, "C", "Creature — Bear", "{2}", "", "gy"); mk_(g, 0, "D", "Instant", "{2}", "", "gy"); lauf516(g, y, defp=0)
+    ck(y["cnt"] == 3 and len(h["z"]["gy"]) == 1, "Grime Gorger: eine Karte je Kartentyp", [y["cnt"], lg516(g)])
+    g, s, h, y = qr516("Heliod, the Radiant Dawn"); mk_(g, 1, "Gott", "Legendary Enchantment Creature — God", "{5}", "", "gy"); mk_(g, 1, "Vz", "Enchantment", "{1}", "", "gy"); lauf516(g, y); ck(in516(g, 1, "hand", "Vz") == 1 and in516(g, 1, "gy", "Gott") == 1, "Heliod: keine Gottheit")
+    g, s, h, y = qr516("Hydroid Krasis", kost_="{X}{G}{U}"); y["xv"] = 7; lauf516(g, y); ck(s["life"] == 33 and len(s["z"]["hand"]) == 3, "Hydroid Krasis: halbes X abgerundet", lg516(g))
+    g, s, h, y = qr516("Insatiable Frugivore"); [kr516(g, 1, f"G{i_}", zone="gy") for i_ in range(7)]; lauf516(g, y); ck(in516(g, 1, "bf", "Food") == 3 and len(s["z"]["gy"]) == 1, "Insatiable Frugivore: Vorgang wiederholt", lg516(g))
+    g, s, h, y = qr516("Kathril, Aspect Warper"); [mk_(g, 1, n_, "Creature — Bird", "{1}", x_, "gy", "1/1") for n_, x_ in (("F1", "Flying, lifelink"), ("F2", "Trample\nWhenever this creature attacks, draw a card."), ("F3", "Whenever a creature with menace attacks, draw a card."))]; lauf516(g, y)
+    ck(y["cnt"] == 3 and all(M.ot_bot_has(g, y, w_) for w_ in ("Flying", "Lifelink", "Trample")) and not M.ot_bot_has(g, y, "Menace"), "Kathril: jede Fähigkeit aus dem Friedhof", [y["cnt"], y.get("kwc")])
+    g, s, h, y = qr516("Keen Duelist"); kr516(g, 1, "Teuer", m="{5}", zone="lib"); kr516(g, 0, "Billig", m="{1}", zone="lib"); lauf516(g, y, player=1); ck((s["life"], h["life"]) == (29, 25) and in516(g, 1, "hand", "Teuer") == 1, "Keen Duelist: Leben nach der Karte des anderen", [s["life"], h["life"], lg516(g)])
+    g, s, h, y = qr516("Lily Bowen, Raging Grandma"); y["cnt"] = 2; lauf516(g, y); ck(y["cnt"] == 4, "Lily Bowen: verdoppelt"); y["cnt"] = 15; lauf516(g, y); ck(y["cnt"] == 1 and s["life"] == 44, "Lily Bowen: ab Stärke 17 Marken in Leben", [y["cnt"], s["life"]])
+    g, s, h, y = qr516("Lord of the Nazgûl", "Legendary Creature — Wraith Noble", pt_="4/3"); [kr516(g, 1, f"W{i_}", t="Creature — Wraith") for i_ in range(7)]; lauf516(g, y); ck(p516(g, y) == (9, 9), "Lord of the Nazgûl: neun Wraiths werden 9/9", p516(g, y))
+    g, s, h, y = qr516("Malfegor"); h["bot"] = True; [kr516(g, 1, f"H{i_}", zone="hand") for i_ in range(2)]; [kr516(g, 0, f"F{i_}") for i_ in range(3)]; lauf516(g, y); ck(len([x for x in h["z"]["bf"]]) == 1 and not s["z"]["hand"], "Malfegor: je abgeworfener Karte ein Opfer", lg516(g))
+    g, s, h, y = qr516("Massacre Girl", pt_="4/4"); a_, b_, c_ = kr516(g, 0, "K1", "1/1"), kr516(g, 0, "K2", "2/2"), kr516(g, 0, "K5", "5/5"); lauf516(g, y)
+    for _ in range(4): M.ot_ev_flush(g)
+    ck(a_["id"] in h["z"]["gy"] and b_["id"] in h["z"]["gy"] and p516(g, c_) == (2, 2) and y["id"] in s["z"]["bf"], "Massacre Girl: Kettenreaktion", [p516(g, c_), lg516(g)])
+    g, s, h, y = qr516("Matter Reshaper"); kr516(g, 1, "Klein", m="{2}", zone="lib"); lauf516(g, y); ck(in516(g, 1, "bf", "Klein") == 1, "Matter Reshaper: Manawert 3 oder weniger ins Spiel"); kr516(g, 1, "Gross", m="{6}", zone="lib"); lauf516(g, y); ck(in516(g, 1, "hand", "Gross") == 1, "Matter Reshaper: sonst auf die Hand")
+    g, s, h, y = qr516("Mitotic Slime"); lauf516(g, y); o_ = [g["cards"][x] for x in s["z"]["bf"] if g["cards"][x]["tok"]]; M.ot_move(g, 1, o_[0], "bf", "gy"); M.ot_ev_flush(g); ck(len([x for x in s["z"]["bf"] if g["cards"][x]["tok"]]) == 3, "Mitotic Slime: Schleime teilen sich erneut", lg516(g))
+    g, s, h, y = qr516("Reef Worm"); lauf516(g, y)
+    for _ in range(2):
+        o_ = [g["cards"][x] for x in s["z"]["bf"] if g["cards"][x]["tok"]]; M.ot_move(g, 1, o_[0], "bf", "gy"); M.ot_ev_flush(g)
+    ck([p516(g, g["cards"][x]) for x in s["z"]["bf"] if g["cards"][x]["tok"]] == [(9, 9)], "Reef Worm: Fisch, Wal, Krake", lg516(g))
+    g, s, h, y = qr516("Mr. House, President and CEO"); lauf516(g, y, n=4); lauf516(g, y, n=6); ck(in516(g, 1, "bf", "Robot") == 2 and in516(g, 1, "bf", "Treasure") == 1, "Mr. House: Schatz erst ab 6", lg516(g))
+    g, s, h, y = qr516("Myr Battlesphere", pt_="4/7"); [kr516(g, 1, f"M{i_}", "1/1", t="Artifact Creature — Myr") for i_ in range(4)]; lauf516(g, y, player=0, defp=0); ck(p516(g, y) == (8, 7) and h["life"] == 26, "Myr Battlesphere: X Myr tappen", [p516(g, y), h["life"]])
+    g, s, h, y = qr516("Nazahn, Revered Bladesmith"); mk_(g, 1, "Hammer of Nazahn", "Legendary Artifact — Equipment", "{4}", "", "lib"); lauf516(g, y); ck(in516(g, 1, "bf", "Hammer") == 1, "Nazahn: der Hammer kommt ins Spiel", lg516(g))
+    g, s, h, y = qr516("Plaguecrafter"); h["bot"] = True; kr516(g, 0, "H", zone="hand"); lauf516(g, y); ck(not h["z"]["hand"], "Plaguecrafter: ohne Kreatur wird abgeworfen", lg516(g))
+    g, s, h, y = qr516("Rampant Rejuvenator", pt_="0/0", zone_="gy"); land516(g, 1, 4, "Forest", "lib"); lauf516(g, y, evpt=(2, 2)); ck(in516(g, 1, "bf", "Forest") == 2, "Rampant Rejuvenator: Länder nach letzter Stärke", lg516(g))
+    g, s, h, y = qr516("Rashmi, Eternities Crafter"); kr516(g, 1, "Klein", m="{2}", zone="lib"); lauf516(g, y, it=kr516(g, 1, "Z", m="{4}", zone="ex")); ck(in516(g, 1, "bf", "Klein") == 1, "Rashmi: kleinerer Zauber wird gewirkt", lg516(g)); kr516(g, 1, "Gross", m="{7}", zone="lib"); lauf516(g, y, it=kr516(g, 1, "Z2", m="{4}", zone="ex")); ck(in516(g, 1, "hand", "Gross") == 1, "Rashmi: sonst auf die Hand")
+    g, s, h, y = qr516("Rhoda, Geist Avenger"); f_ = kr516(g, 0, "F"); lauf516(g, y, it=f_); g["phase"], f_["atkd"] = "combat", g.get("tn", 0); lauf516(g, y, it=f_); ck(y["cnt"] == 1, "Rhoda: Angreifer zählen nicht", y["cnt"])
+    g, s, h, y = qr516("Captain America, Living Legend"); b_ = kr516(g, 1, "B"); b_["tap"] = True; lauf516(g, y, it=b_); e_ = b_["tap"]; b_["tap"] = True; lauf516(g, y, it=b_); ck(not e_ and b_["tap"], "Captain America: nur beim ersten Tappen im Zug")
+    g, s, h, y = qr516("Sapling of Colfenor"); kr516(g, 1, "O", "2/6", zone="lib"); lauf516(g, y); ck(s["life"] == 34 and in516(g, 1, "hand", "O") == 1, "Sapling of Colfenor: Leben nach Widerstand und Stärke", s["life"])
+    g, s, h, y = qr516("Sigarda's Vanguard", pt_="3/3"); a_, b_ = kr516(g, 1, "A3", "3/3"), kr516(g, 1, "A5", "5/5"); lauf516(g, y); ck(sum(M.ot_bot_has(g, q_, "Double strike") for q_ in (y, a_)) == 1 and M.ot_bot_has(g, b_, "Double strike"), "Sigarda's Vanguard: nur verschiedene Stärken")
+    g, s, h, y = qr516("Sin, Unending Cataclysm", zone_="gy"); b_ = kr516(g, 1, "B"); y["cnt"] = 6; lauf516(g, y, it={**y}); ck(b_.get("cnt") == 6 and y["id"] in s["z"]["lib"], "Sin: gibt seine Marken weiter und wird eingemischt", [b_.get("cnt"), lg516(g)])
+    g, s, h, y = qr516("Sower of Discord"); lauf516(g, y, player=0, n=4); lauf516(g, y, player=1, n=3); ck((s["life"], h["life"]) == (26, 27), "Sower of Discord: das gewählte Paar teilt den Schaden", [s["life"], h["life"]])
+    g, s, h, y = qr516("Stoic Farmer"); land516(g, 1, 2, zone="lib"); lauf516(g, y); land516(g, 0, 1); lauf516(g, y); ck(in516(g, 1, "hand", "Plains") == 1 and in516(g, 1, "bf", "Plains") == 1, "Stoic Farmer: bei Rückstand ins Spiel", lg516(g))
+    g, s, h, y = qr516("Terastodon"); [mk_(g, 0, f"R{i_}", "Artifact", "{%d}" % i_, "", "bf") for i_ in range(1, 5)]; lauf516(g, y); ck(in516(g, 0, "gy", "R") == 3 and in516(g, 0, "bf", "Elephant") == 3, "Terastodon: drei Ziele, drei Elefanten", lg516(g))
+    g, s, h, y = qr516("Thickest in the Thicket", "Enchantment", pt_=""); b_ = kr516(g, 1, "B", "5/5"); lauf516(g, y); ck(b_["cnt"] == 5, "Thickest in the Thicket: X ist die Stärke")
+    g, s, h, y = qr516("Titan of Littjara", "Creature — Shapeshifter Elf"); [kr516(g, 1, f"E{i_}", t="Creature — Elf") for i_ in range(3)]; kr516(g, 1, "B"); lauf516(g, y); ck(len(s["z"]["hand"]) == 2 and len(s["z"]["gy"]) == 1, "Titan of Littjara: Karte je Kreatur des Typs", lg516(g))
+    g, s, h, y = qr516("Wildfire Awakener"); y["xv"] = 2; lauf516(g, y); o_ = [g["cards"][x] for x in s["z"]["bf"] if g["cards"][x]["tok"]]; ck(len(o_) == 2, "Wildfire Awakener: X Elementare")
+    t0_ = M.ot_tap_watch(g); o_[0]["tap"] = True; M.ot_tap_triggers(g, t0_); ck(h["life"] == 29, "Wildfire Awakener: Schaden beim Tappen", lg516(g))
+    g, s, h, y = qr516("Witch-king, Bringer of Ruin"); a_, b_ = kr516(g, 0, "Klein", "1/1"), kr516(g, 0, "Gross", "6/6"); lauf516(g, y, defp=0); ck(a_["id"] in h["z"]["gy"] and b_["id"] in h["z"]["bf"], "Witch-king: geringste Stärke")
+    g, s, h, y = qr516("Arcane Bombardment", "Enchantment", pt_=""); [mk_(g, 1, f"Shock{i_}", "Instant", "{R}", "This spell deals 2 damage to target opponent.", "gy") for i_ in range(2)]; lauf516(g, y); lauf516(g, y); ck(h["life"] == 24 and len(s["z"]["ex"]) == 2, "Arcane Bombardment: alle verbannten Karten kopiert", [h["life"], lg516(g)])
+    g, s, h, y = qr516("Augusta, Order Returned"); land516(g, 0, 1, zone="gy"); kr516(g, 1, "G", zone="gy"); lauf516(g, y, atkp=an516(y)); ck(y["cnt"] == 1, "Augusta: Länder zählen nicht", [y["cnt"], lg516(g)])
+    g, s, h, y = qr516("Baral and Kari Zev"); lauf516(g, y, it=mk_(g, 1, "Z", "Instant", "{3}", "", "ex")); ck(in516(g, 1, "bf", "First Mate Ragavan") == 1, "Baral and Kari Zev: sonst Ragavan", lg516(g))
+    g, s, h, y = qr516("Old Stickfingers"); y["xv"] = 2; l_ = len(s["z"]["lib"]); land516(g, 1, 3, zone="lib"); lauf516(g, y); ck(len(s["z"]["gy"]) == 2 and len(s["z"]["lib"]) == l_ + 1, "Old Stickfingers: X Kreaturenkarten", lg516(g))
+    g, s, h, y = qr516("Agitator Ant"); h["bot"] = True; f_ = kr516(g, 0, "F"); lauf516(g, y); ck(f_.get("cnt", 0) in (0, 2) and bool(f_.get("goad")) == bool(f_.get("cnt")), "Agitator Ant: Marken nur mit Anstacheln", [f_.get("cnt"), f_.get("goad"), lg516(g)])
+    g, s, h, y = qr516("The Master of Keys"); y["xv"] = 3; lauf516(g, y); ck(y["cnt"] == 3 and len(s["z"]["gy"]) == 6, "The Master of Keys: zweimal X Karten", lg516(g))
+    g, s, h, y = qr516("Subterfuge"); lauf516(g, y); ck(M.ot_bot_has(g, y, "Flying") and y["eot"]["zeilen"], "Subterfuge: fliegt und zieht Karten")
+    g, s, h, y = qr516("Edgar, Charmed Groom // Edgar Markov's Coffin", "Legendary Creature — Vampire Noble // Legendary Artifact", zone_="gy"); lauf516(g, y); ck(y["id"] in s["z"]["bf"] and not y["tap"], "Edgar, Charmed Groom: kommt ungetappt zurück", lg516(g))
+    # Funktionen, die vom Kartentext abwichen
+    g, s, h, y = tisch516("Golden Argosy", "Legendary Artifact — Vehicle"); a_ = kr516(g, 1, "Crew"); alt_ = M.ot_bs_bemannung; M.ot_bs_bemannung = lambda *q: [a_]; tu516(g, y, "bsargo"); M.ot_bs_bemannung = alt_
+    ck(a_["id"] in s["z"]["ex"] and g["returns"][-1]["tap"], "Golden Argosy: Rückkehr erst im Endsegment", lg516(g))
+    g, s, h, y = tisch516("Fortune, Loyal Steed"); tu516(g, y, "safortune"); ck(y["id"] in s["z"]["bf"] and y["kend"]["act"] == "blink", "Fortune: erst am Ende des Kampfes"); M.ot_vw_kampfende(g); ck(y["id"] in s["z"]["bf"] and not y.get("kend"), "Fortune: kommt zurück", lg516(g))
+    g, s, h, y = tisch516("Restless Vinestalk"); a_ = kr516(g, 1, "Schmal", "4/1"); tu516(g, y, "bsranke", atkp=an516(y, a_)); ck(M.ot_bot_pt(g, a_)[:2] == (3, 3) or not a_.get("eot"), "Restless Vinestalk: genau 3/3", M.ot_bot_pt(g, a_))
+    g, s, h, y = tisch516("Legion Loyalist"); tu516(g, y, "kvloyalist"); b_, t_ = kr516(g, 0, "Blocker"), kr516(g, 0, "Stein"); t_["tok"] = True; ck(M.ot_evade_ok(g, b_, y) and not M.ot_evade_ok(g, t_, y), "Legion Loyalist: Spielsteine können nicht blocken")
+    g, s, h, y = tisch516("Azula, Ruthless Firebender"); M.ot_turn_add(g, 0, "disc_t"); tu516(g, y, "auazula"); ck(s.get("exp") == 1, "Azula: Marke auch für Abwürfe anderer", [s.get("exp"), lg516(g)])
+    g, s, h, y = tisch516("Parasitic Implant", "Enchantment — Aura"); tu516(g, y, "auimplantat"); ck(sum(g["cards"][x]["tok"] for x in s["z"]["bf"]) == 1, "Parasitic Implant: Myr auch ohne Opfer", lg516(g))
+    g, s, h, y = tisch516("Crafty Cutpurse"); tu516(g, y, "qrdieb"); M.ot_make_token(g, 0, "Soldier", "Creature — Soldier", "1/1", "W"); ck(in516(g, 1, "bf", "Soldier") == 1 and in516(g, 0, "bf", "Soldier") == 0, "Crafty Cutpurse: Spielstein des Gegners")
+    g, s, h, y = tisch516("Nesting Dragon"); tu516(g, y, "brdrachenei"); e_ = next(g["cards"][x] for x in s["z"]["bf"] if g["cards"][x]["tok"]); M.ot_move(g, 1, e_, "bf", "gy"); M.ot_ev_flush(g); ck(in516(g, 1, "bf", "Dragon (") == 1, "Nesting Dragon: Drache mit Feueratem", lg516(g))
+    g, s, h, y = tisch516("Carnage, Crimson Chaos"); a_ = kr516(g, 1, "Rueck", m="{2}", zone="gy"); tu516(g, y, "rkcarnage"); ck(len(a_.get("zeilen") or []) == 2, "Carnage: verliehene Fähigkeiten")
+    g, s, h, y = tisch516("Old Hob, Alleycat Blues"); tu516(g, y, "hob"); ck(g["wkspaet"][-1]["t"] == "Ausl qrweg.", "Old Hob: Zerstörung vorgemerkt"); M.ot_ev_phase(g, "end"); M.ot_ev_flush(g); ck(in516(g, 1, "bf", "Mutant") == 0, "Old Hob: Spielstein zerstört", lg516(g))
+    g, s, h, y = tisch516("Magebane Lizard"); [M.ot_turn_add(g, 0, "nccast_t") for _ in range(3)]; tu516(g, y, "brzauberzahl", "nccast", evo=0, player=0); ck(h["life"] == 27, "Magebane Lizard: Schaden je Nichtkreaturzauber auch bei Menschen", h["life"])
+    g, s, h, y = tisch516("Ghost Ark", "Artifact — Vehicle"); [kr516(g, 1, f"Art{i_}", t="Artifact Creature — Myr", zone="gy") for i_ in range(2)]; land516(g, 1, 6); tu516(g, y, "arche"); ck(in516(g, 1, "bf", "Art") == 2, "Ghost Ark: Unearth für jede", lg516(g))
+    g, s, h, y = tisch516("Stuffy Doll", pt_="0/1"); tu516(g, y, "qrsatz", "stuffydoll", n=3); h["life"] += 5; tu516(g, y, "qrsatz", "stuffydoll", n=2); ck(h["life"] == 30 and s["life"] == 30, "Stuffy Doll: Schaden an den gewählten Spieler", [h["life"], s["life"]])
+    ck(M.ot_ev_kosten(g, 0, "sacrifice a nontoken creature", False) is False, "Fandaniel: Opfer ohne Kreatur nicht möglich"); kr516(g, 0, "Opferbar"); ck(M.ot_ev_kosten(g, 0, "sacrifice a nontoken creature", False), "Fandaniel: Opfer als Kosten möglich")
+    g, s, h, y = tisch516("Ojer Pakpatiq, Deepest Epoch"); z_ = mk_(g, 1, "Blitz", "Instant", "{U}", "Draw a card.", "hand"); z_["wz"] = "hand"; g["stack"] = [z_["id"]]; tu516(g, y, "qrrebound", it=z_); ck(z_.get("rebound") == g.get("tn", 0) and z_["dest"] == "ex", "Ojer Pakpatiq: Spontanzauber erhält Rebound", lg516(g))
+    g, s, h, y = qr516("Claim Jumper"); y["etb"] = g.get("tn", 0); lauf516(g, y); lauf516(g, y); ck(sum("hat im Moment keine Wirkung" in e[2] for e in g["log"]) == 1, "Claim Jumper: ohne Rückstand eine Meldung", lg516(g))
+    g, s, h, y = qr516("Majestic Myriarch"); lauf516(g, y); ck(not M.ot_bot_has(g, y, "Flying"), "Majestic Myriarch: ohne Flieger kein Fliegen"); kr516(g, 1, "Vogel", text="Flying"); lauf516(g, y); ck(M.ot_bot_has(g, y, "Flying") and not M.ot_bot_has(g, y, "Reach"), "Majestic Myriarch: Fliegen nur mit eigenem Flieger", lg516(g))
+    g, s, h, y = qr516("Missy"); a_ = kr516(g, 0, "Tot", zone="gy"); M.ot_tfe(g, 1, y, "Return it to the battlefield under your control face down and tapped.", it=a_); ck(a_["id"] in s["z"]["bf"] and a_["fd"] and a_["tap"], "Missy: verdeckt und getappt zurück", lg516(g)); lauf516(g, y); ck("1 Schaden" in str(g["prompts"]) + lg516(g), "Missy: der verdeckte Cyberman zählt als Artefaktkreatur", [lg516(g), str(g["prompts"])[-300:]])
+
+
 # ---- Version 515: Restliste, dritter Teil
 with M.OT_LOCK:
     def tisch515(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf", lib_=12):
