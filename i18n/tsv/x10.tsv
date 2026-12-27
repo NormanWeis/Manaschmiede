@@ -401,3 +401,76 @@ Ein anderer Spieler darf beim allgemeinen Mana mithelfen; der Computer zahlt imm
 Assist (Regel 702.132a): Ein anderer Spieler darf beim allgemeinen Mana mithelfen; der Computer zahlt immer selbst.	Assist (rule 702.132a): Another player may help pay the generic mana; the computer always pays by itself.
 Blockt eine Kreatur mit Banding, verteilt der Verteidiger den Schaden des Angreifers auf die Blocker. Beim Angriff bildet der Computer Banden: Wird eine Kreatur der Bande geblockt, gelten alle als geblockt, und der Angreifer verteilt den Schaden der Blocker.	If a creature with banding blocks, the defending player divides the attacker's damage among the blockers. When attacking, the computer forms bands: if one creature of the band is blocked, all of them are blocked, and the attacking player divides the blockers' damage.
 Banding (Regel 702.22j): Blockt eine Kreatur mit Banding, verteilt der Verteidiger den Schaden des Angreifers auf die Blocker. Beim Angriff bildet der Computer Banden: Wird eine Kreatur der Bande geblockt, gelten alle als geblockt, und der Angreifer verteilt den Schaden der Blocker.	Banding (rule 702.22j): If a creature with banding blocks, the defending player divides the attacker's damage among the blockers. When attacking, the computer forms bands: if one creature of the band is blocked, all of them are blocked, and the attacking player divides the blockers' damage.
+💰 Andere Kosten:	💰 Other costs:
+✨ Jetzt möglich:	✨ Available now:
+Diese Kosten sind gerade nicht mehr möglich.	These costs are no longer available.
+Geschenk:	Promised gift:
+eine Karte	a card
+einen getappten Fisch 1/1	a tapped 1/1 Fish
+ein Food-Token	a Food token
+ein Treasure-Token	a Treasure token
+einen Oktopus 8/8	an 8/8 Octopus
+einen Zusatzzug	an extra turn
+Zu zahlen:	To pay:
+Zusätzlich selbst ausführen:	Also do this yourself:
+Nutzen	Use
+Nutzen + bezahlen	Use + pay
+Nutzen (selbst bezahlen)	Use (pay yourself)
+Ins Exil legen	Put into exile
+Ins Exil legen + bezahlen	Put into exile + pay
+Ins Exil legen (selbst bezahlen)	Put into exile (pay yourself)
+Abwerfen und ziehen	Discard and draw
+Abwerfen und ziehen + bezahlen	Discard and draw + pay
+Abwerfen und ziehen (selbst bezahlen)	Discard and draw (pay yourself)
+Bitte zuerst oben auswählen.	Please choose above first.
+Hinweis: Dafür fehlt Mana.	Note: not enough mana for this.
+← Zurück zur Karte	← Back to the card
+Erst in einem späteren Zug erlaubt.	Only allowed on a later turn.
+Nicht wirken (→ Friedhof)	Don't cast (→ graveyard)
+Nicht bezahlen (→ Exil)	Don't pay (→ exile)
+Tappen (je Karte eine Kopie)	Tap (one copy per card)
+Tappen (freiwillig, senkt die Kosten um die Stärke)	Tap (optional, reduces the cost by its power)
+Von der Hand abwerfen	Discard from hand
+Von der Hand ins Exil legen	Exile from hand
+Aus dem Friedhof ins Exil legen	Exile from graveyard
+Auf die Hand zurücknehmen	Return to hand
+Getappte Kreatur auf die Hand zurücknehmen	Return a tapped creature to hand
+Leben zahlen	Pay life
+Leben zahlen:	Pay life:
+Material (Spielfeld oder Friedhof)	Materials (battlefield or graveyard)
+Kreaturen, die beim Bezahlen helfen	Creatures that help pay
+Artefakte, die beim Bezahlen helfen	Artifacts that help pay
+Modi wählen	Choose modes
+Stufe wählen	Choose a tier
+Welche Kicker?	Which kickers?
+Wie oft bezahlen?	Pay how many times?
+Wie viele Ziele?	How many targets?
+Land, das zur Kreatur wird	Land that becomes a creature
+Wer bekommt das Geschenk?	Who gets the gift?
+Wer bekommt auch eine Kopie?	Who also gets a copy?
+Kreatur, die verzaubert wird	Creature to enchant
+Kreatur, die die Marken bekommt	Creature that gets the counters
+Eigenes Land	Your land
+Aura aus der Hand	Aura from hand
+Bitte einen Gegner wählen.	Please choose an opponent.
+Ungültige Zahl.	Invalid number.
+Nur in deiner Hauptphase bei leerem Stapel.	Only in your main phase with an empty stack.
+Nur in deinem eigenen Zug.	Only on your own turn.
+Erst in einem späteren Zug.	Only on a later turn.
+Gerade nicht möglich.	Not possible right now.
+Dafür reichen die Lebenspunkte nicht.	You don't have enough life for this.
+Eine Karte kann nicht zugleich Mana geben und dafür getappt werden.	A card can't produce mana and be tapped for this at the same time.
+Eine Karte kann nicht zugleich Mana geben und als Kosten verbraucht werden.	A card can't produce mana and be used up as a cost at the same time.
+Die beiden Karten müssen einen Kartentyp gemeinsam haben.	The two cards must share a card type.
+Gebraucht werden ein Dinosaurier, ein Meervolk, ein Pirat und ein Vampir.	You need a Dinosaur, a Merfolk, a Pirate, and a Vampire.
+Erst, wenn ein Gegner in diesem Zug Leben verloren hat.	Only once an opponent has lost life this turn.
+Erst, wenn in diesem Zug schon ein Zauber von dir gewirkt wurde.	Only once you have cast another spell this turn.
+Erst, wenn eine passende eigene Kreatur in diesem Zug einem Spieler Kampfschaden zugefügt hat.	Only once a matching creature you control has dealt combat damage to a player this turn.
+Erst, wenn dein Assassine oder Commander in diesem Zug einem Spieler Kampfschaden zugefügt hat.	Only once your Assassin or commander has dealt combat damage to a player this turn.
+Nur, wenn die Karte in diesem Zug abgeworfen wurde.	Only if the card was discarded this turn.
+Fähigkeit im Spiel: Kosten zahlen, die Karte und das Material aus Spiel oder Friedhof ins Exil legen; sie kommt verwandelt zurück (Regel 702.167).	Ability on the battlefield: pay the cost, exile the card and the materials from the battlefield or graveyard; it returns transformed (rule 702.167).
+Fähigkeit im Spiel: Kosten zahlen und die Karte an ein eigenes Land anlegen (Regel 702.67).	Ability on the battlefield: pay the cost and attach the card to a land you control (rule 702.67).
+Fähigkeit im Spiel: Kosten zahlen und diese Aura gegen eine Aura aus der Hand tauschen (Regel 702.65).	Ability on the battlefield: pay the cost and exchange this Aura with an Aura from your hand (rule 702.65).
+Stirbt eine deiner Kreaturen, darfst du die Kosten zahlen und diese Karte aus dem Friedhof auf die Hand nehmen; sonst geht sie ins Exil (Regel 702.59).	When one of your creatures dies, you may pay the cost and return this card from your graveyard to your hand; otherwise it's exiled (rule 702.59).
+Fähigkeit aus der Hand: Kosten zahlen und die Karte abwerfen, dann eine Karte der genannten Art aus der Bibliothek suchen (Regel 702.29e).	Ability from hand: pay the cost and discard the card, then search your library for a card of the named kind (rule 702.29e).
+B:<b>💰 Andere Kosten:</b> Hat eine Karte Flashback, Kicker, Evoke, Dash, Bestow, Escape, Convoke oder eine ähnliche Fähigkeit, steht in ihrem Fenster „Andere Kosten“. Der Knopf erklärt die Regel, fragt ab, was du opfern, abwerfen oder auswählen willst, und zeigt das nötige Mana. „+ bezahlen“ tappt es für dich, „selbst bezahlen“ überlässt es dir. Madness, Miracle und Recover meldet unten die Leiste „Jetzt möglich“. Geht etwas gerade nicht, steht der Grund dabei.	<b>💰 Other costs:</b> If a card has flashback, kicker, evoke, dash, bestow, escape, convoke or a similar ability, its window shows “Other costs”. The button explains the rule, asks what you want to sacrifice, discard or choose, and shows the mana needed. “+ pay” taps it for you, “pay yourself” leaves it to you. The “Available now” bar at the bottom announces madness, miracle and recover. If something isn't possible right now, the reason is shown.

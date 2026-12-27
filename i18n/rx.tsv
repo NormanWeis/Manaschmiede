@@ -1,3 +1,27 @@
+^(.+) nutzt (\S+|Basic landcycling) von (.+?)( \(bezahlt mit (.+)\))?, die Karte geht ins Exil\.$	$1 uses $2 of $3; the card is exiled.
+^(.+) holt (.+) mit Unearth aus dem Friedhof(?: \(bezahlt mit (.+)\))?: Eile, im nächsten Endsegment ins Exil\.$	$1 unearths $2 from the graveyard: haste, exiled at the next end step.
+^Recover: (.+) darf (.+) jetzt aus dem Friedhof zurückkaufen \(Karte antippen\), sonst geht sie im Endsegment ins Exil\.$	Recover: $1 may now pay to return $2 from the graveyard (tap the card); otherwise it's exiled at the end step.
+^(.+) tappt zum Bezahlen (.+)\.$	$1 taps to help pay: $2.
+^(.+): Diese Zusatzkosten von (.+) bitte selbst ausführen: (.+)$	$1: please carry out these additional costs of $2 yourself: $3
+^(.+): Wegen des Geschenks bitte auch selbst ausführen: (.+)$	$1: because of the gift, please also carry this out yourself: $2
+^(.+) wirft ab: (.+) \(Zusatzkosten\)\.$	$1 discards $2 (additional cost).
+^(.+) legt ins Exil: (.+) \(Zusatzkosten\)\.$	$1 exiles $2 (additional cost).
+^(.+) nimmt auf die Hand zurück: (.+) \(Zusatzkosten\)\.$	$1 returns $2 to hand (additional cost).
+^Scavenge: (.+) bekommt (\d+) \+1/\+1-Marken?\.$	Scavenge: $1 gets $2 +1/+1 counters.
+^(.+) von (.+) wird aufgelöst und geht ins Exil\.$	$1 from $2 resolves and is exiled.
+^(.+): X = (\d+), kommt mit (\d+) \+1/\+1-Marken?\.$	$1: X = $2, enters with $3 +1/+1 counter(s).
+^Endsegment: der Spielstein (.+) von (.+) wird geopfert\.$	End step: the token $1 of $2 is sacrificed.
+^Endsegment: (.+) von (.+) wird geopfert\.$	End step: $1 of $2 is sacrificed.
+^Demonstrate: (.+) führt die Kopie von (.+) aus\.$	Demonstrate: $1 carries out the copy of $2.
+^Demonstrate: (.+) hat für die Kopie von (.+) keine sinnvolle Verwendung\.$	Demonstrate: $1 has no useful way to use the copy of $2.
+^(.+) wirkt (.+) mit Bestow als Aura, Ziel: (.+)\.$	$1 casts $2 with bestow as an Aura, target: $3.
+^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel\.$	$1: $2 returns $3 from the graveyard to the battlefield.
+^(.+) hängt an (.+): Die Kreatur ist jetzt eine Kopie von (.+)\.$	$1 is attached to $2: the creature is now a copy of $3.
+^Madness: (.+) geht beim Abwerfen ins Exil statt in den Friedhof\.$	Madness: $1 is discarded into exile instead of the graveyard.
+^Madness: (.+) wirkt (.+) nicht, die Karte kommt in den Friedhof\.$	Madness: $1 doesn't cast $2; the card goes to the graveyard.
+^(.+) nutzt Basic Landcycling von (.+)\.$	$1 uses Basic landcycling of $2.
+^(.+) verspricht (.+) als Geschenk a (.+) \(Gift\)\.$	$1 promises $2 a $3 (gift).
+^(.+): (.+) bekommt als Geschenk a (.+)\.$	$1: $2 receives a $3 as a gift.
 ^Aura swap: (.+) geht auf die Hand, (.+) liegt jetzt an (.+)\.$	Aura swap: $1 returns to hand, $2 is now attached to $3.
 ^(.+) aktiviert (Aura swap|Transfigure) von (.+?)(?: \(bezahlt mit (.+)\))?\.$	$1 activates $2 of $3 (paid with $4).
 ^(.+) aktiviert Craft von (.+?)(?: \(bezahlt mit (.+)\))? und legt dafür (.+) ins Exil\.$	$1 activates craft of $2 (paid with $3), exiling $4.
@@ -2600,7 +2624,6 @@
 ^(.+): (.+) holt (\d+) Verzauberungen aus dem Friedhof ins Spiel \((.+)\); Auren bleiben im Friedhof \(nicht umgesetzt\)\.$	$1: $2 returns $3 enchantments from the graveyard to the battlefield ($4); Auras stay in the graveyard (not implemented).
 ^(.+): (.+) nimmt (.+) aus dem Exil auf die Hand\.$	$1: $2 returns $3 from exile to their hand.
 ^alle Kreaturen vom Typ ([A-Z][a-z]+)$	all $1 creatures
-^Endsegment: der Spielstein (.+) von (.+) wird geopfert\.$	End step: $2 sacrifices the token $1.
 ^(.+): (.+) erzeugt einen Spielstein als Kopie von (.+) \(Regel 707\.2\), er ist zusätzlich ein Drache 4/4 mit Flugfähigkeit\.$	$1: $2 creates a token that's a copy of $3 (rule 707.2), except it's also a 4/4 Dragon with flying.
 ^(.+): (.+) erzeugt (\d+) × Token Elf Warrior 1/1 \(überzähliger Schaden\)\.$	$1: $2 creates $3 × Elf Warrior 1/1 token (excess damage).
 ^(.+): (.+) fügt (.+) (\d+) Schaden zu\.$	$1: $2 deals $4 damage to $3.
@@ -2714,7 +2737,6 @@
 ^(.+): (.+) holt (\d+) Artefakte und Verzauberungen aus dem Friedhof ins Spiel \((.+)\); Auren bleiben im Friedhof \(nicht umgesetzt\)\.$	$1: $2 returns $3 artifacts and enchantments from the graveyard to the battlefield ($4); Auras stay in the graveyard (not implemented).
 ^(.+): (.+) (?:bekommen|bekommt) -(\d+)/-(\d+) bis zum Ende des Zuges\.$	$1: $2 get(s) -$3/-$4 until end of turn.
 ^(.+): Aller Kampfschaden wird in diesem Zug verhindert\.$	$1: all combat damage is prevented this turn.
-^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel\.$	$1: $2 puts $3 from the graveyard onto the battlefield.
 ^(.+): (.+) (?:erhalten|erhält) Furcht bis zum Ende des Zuges\.$	$1: $2 gain(s) fear until end of turn.
 ^(.+): (.+) schickt alle Friedhöfe ins Exil \((\d+) Karten\)\.$	$1: $2 exiles all graveyards ($3 cards).
 ^(.+): Jeder Gegner von (.+) verliert alle Marken\.$	$1: each opponent of $2 loses all counters.
@@ -2945,7 +2967,6 @@
 ^(.+): (.+) von (.+) kehrt in die Kommandozone zurück\.$	$1: $2 of $3 returns to the command zone.
 ^(.+): (.+) wählt (.+) als Ziel\.$	$1: $2 chooses $3 as the target.
 ^(.+): (.+) verschont (.+)\.$	$1: $2 spares $3.
-^(.+): (.+) holt (.+) aus dem Friedhof ins Spiel\.$	$1: $2 puts $3 from a graveyard onto the battlefield.
 ^(.+): (.+) darf bis zu (\d+) Karten ziehen – bitte selbst ausführen\.$	$1: $2 may draw up to $3 cards – please do it yourself.
 ^(.+): (.+) zieht (\d+) Karten? \(verzögerter Auslöser\)\.$	$1: $2 draws $3 card(s) (delayed trigger).
 ^(.+): (.+) kämpft gegen (.+) von (.+)\.$	$1: $2 fights $3 of $4.
@@ -3049,7 +3070,6 @@
 ^(.+) legt 1 Karte aus dem Friedhof ins Exil \(Zusatzkosten\)\.$	$1 exiles 1 card from the graveyard (additional cost).
 ^(.+) legt (\d+) Karten aus dem Friedhof ins Exil \(Zusatzkosten\)\.$	$1 exiles $2 cards from the graveyard (additional cost).
 ^(.+) zieht eine Karte \(Cycling\)\.$	$1 draws a card (cycling).
-^(.+) von (.+) wird aufgelöst und geht ins Exil\.$	$1 of $2 resolves and goes to exile.
 ^(.+) von (.+) wird aufgelöst und geht zurück auf die Hand\.$	$1 of $2 resolves and returns to the hand.
 ^Diese Kosten kennt der Tisch nicht: (.+)$	The table does not know this cost: $1
 ^(.+) hat kein ([A-Za-z-]+) \(Regel ([0-9.a-z]+)\)\.$	$1 has no $2 (rule $3).
@@ -3548,11 +3568,8 @@
 ^(.+): Dazu kommt eine 1/1-Kopie von (.+)\.$	$1: plus a 1/1 copy of $2.
 ^(.+) legt (.+) an (.+) an \(Fortify\)(?: \(bezahlt mit (.+)\))?\.$	$1 attaches $2 to $3 (fortify) (paid with $4).
 ^(.+) zahlt Strive für ([0-9]+) Ziele\.$	$1 pays strive for $2 targets.
-^(.+) wirkt (.+) mit Bestow als Aura, Ziel: (.+)\.$	$1 casts $2 with bestow as an Aura, target: $3.
 ^(.+) wählt für (.+) X = ([0-9]+) \(Regel 107\.3a\)\.$	$1 chooses X = $3 for $2 (rule 107.3a).
 ^Demonstrate: (.+) kopiert (.+), und (.+) bekommt ebenfalls eine Kopie\.$	Demonstrate: $1 copies $2, and $3 also gets a copy.
-^Demonstrate: (.+) führt die Kopie von (.+) aus\.$	Demonstrate: $1 resolves the copy of $2.
-^Demonstrate: (.+) hat für die Kopie von (.+) keine sinnvolle Verwendung\.$	Demonstrate: $1 has no good use for the copy of $2.
 ^(.+): Bitte selbst ausführen – (.+) \(Kopie durch Demonstrate\): (.+)$	$1: Please resolve yourself – $2 (copy from demonstrate): $3
 ^(.+): ([0-9]+) getappte Zombies 2/2 und ([0-9]+) Leben für (.+)\.$	$1: $2 tapped 2/2 Zombies and $3 life for $4.
 ^(.+): (.+) geht ins Exil, dafür kommt eine 4/4-Sphinx mit Flugfähigkeit\.$	$1: $2 is exiled and replaced by a 4/4 Sphinx with flying.
@@ -3563,8 +3580,6 @@
 ^(.+): Alle Kreaturen mit \+1/\+1-Marke haben bis Zugende Trample\.$	$1: All creatures with a +1/+1 counter have trample until end of turn.
 ^(.+): (.+) legt (.+) unter die Bibliothek\.$	$1: $2 puts $3 on the bottom of the library.
 ^(.+): (.+) übernimmt (.+) \(solange (.+) liegt\)\.$	$1: $2 gains control of $3 (as long as $4 stays).
-^Madness: (.+) geht beim Abwerfen ins Exil statt in den Friedhof\.$	Madness: $1 is exiled instead of going to the graveyard when discarded.
-^Madness: (.+) wirkt (.+) nicht, die Karte kommt in den Friedhof\.$	Madness: $1 doesn't cast $2, the card goes to the graveyard.
 ^Banding: (.+) blockt mit, deshalb verteilt (.+) den Schaden von (.+) \(Regel 702\.22j\)\.$	Banding: $1 also blocks, so $2 divides the damage of $3 (rule 702.22j).
 ^(.+): Vorbild für (.+) ist (.+)\.$	$1: $2 will copy $3.
 ^(.+) kommt getappt ins Spiel\. (.+) wählt den Kartentyp (\w+)\.$	$1 enters tapped. $2 chooses the card type $3.
@@ -3576,8 +3591,59 @@
 ^(.+): Die zufällig gewählte Karte ist (.+)\.$	$1: the randomly chosen card is $2.
 ^(.+): (.+) wird jetzt nicht gewirkt\.$	$1: $2 is not cast now.
 ^(.+) hat jetzt (\d+) aktivierte Fähigkeit(?:en)? von (.+)\.$	$1 now has $2 activated abilities of $3.
-^(.+) hängt an (.+): Die Kreatur ist jetzt eine Kopie von (.+)\.$	$1 is attached to $2: the creature is now a copy of $3.
 ^(.+) hängt an (.+)\.$	$1 is attached to $2.
 ^(.+): (.+) kommt getappt und angreifend ins Spiel\.$	$1: $2 enters tapped and attacking.
 ^Recover: (.+) zahlt (\d+) Leben und nimmt (.+) auf die Hand, Leben (\d+)\.$	Recover: $1 pays $2 life and puts $3 into their hand, life $4.
 ^Bestow: dafür müssen Karten mit zusammen mindestens (\d+) Manawert aus dem eigenen Friedhof ins Exil \(Regel (.+)\)\.$	Bestow: this requires exiling cards with total mana value $1 or greater from your graveyard (rule $2).
+^(\S.*) verzaubert (.+) \((.+)\)\.$	$1 enchants $2 ($3).
+^(\S.*) verzaubert ([^()]+)\.$	$1 enchants $2.
+^Evoke: Der Auslöser zum Opfern von (.+) liegt auf dem Stapel\.$	Evoke: the sacrifice trigger of $1 is on the stack.
+^Kopie (\d+) von (\d+) \((.+), (\w+)\): (.+) führt die Wirkung noch einmal aus und darf neue Ziele wählen\.$	Copy $1 of $2 ($3, $4): $5 carries out the effect once more and may choose new targets.
+^(.+) legt eine Karte verdeckt ins Exil \(bezahlt mit (.+)\)\.$	$1 puts a card into exile face down (paid with $2).
+^(.+) nutzt (\S+|Basic landcycling) von (.+) \(bezahlt mit (.+)\)\.$	$1 uses $2 of $3 (paid with $4).
+^(.+) nutzt (\S+cycling|Basic landcycling) von (.+)\.$	$1 uses $2 of $3.
+^(.+) zahlt für (.+) den Kicker (\{.+\}) und (\{.+\})\.$	$1 pays the $3 and $4 kickers for $2.
+^(.+) zahlt für (.+) den Kicker (\{.+\})\.$	$1 pays the $3 kicker for $2.
+^(.+): (.+) → Friedhof \(bezahlt mit (.+)\)\.$	$1: $2 → graveyard (paid with $3).
+^(.+): (.+) → Exil \(bezahlt mit (.+)\)\.$	$1: $2 → exile (paid with $3).
+^Recover: (.+) nimmt (.+) auf die Hand(?: \(bezahlt mit (.+)\))?\.$	Recover: $1 returns $2 to their hand.
+^(.+) kommt mit (\d+) \+1/\+1-Marken? ins Spiel \(Kicker\)\.$	$1 enters with $2 +1/+1 counters (Kicker).
+^Automatisch auswählen \((\d+)\)$	Choose automatically ($1)
+^Aus dem Exil wirken \((.+)\)$	Cast from exile ($1)
+^(.+) ist für (.+) gerade nicht möglich\.$	$1 isn't possible for $2 right now.
+^Dafür fehlen passende Karten: Opfern\.$	You don't have the right cards: Sacrifice.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Opfern\.$	Please still choose: Sacrifice.
+^Dafür fehlen passende Karten: Tappen\.$	You don't have the right cards: Tap.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Tappen\.$	Please still choose: Tap.
+^Dafür fehlen passende Karten: Von der Hand abwerfen\.$	You don't have the right cards: Discard from hand.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Von der Hand abwerfen\.$	Please still choose: Discard from hand.
+^Dafür fehlen passende Karten: Von der Hand ins Exil legen\.$	You don't have the right cards: Exile from hand.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Von der Hand ins Exil legen\.$	Please still choose: Exile from hand.
+^Dafür fehlen passende Karten: Aus dem Friedhof ins Exil legen\.$	You don't have the right cards: Exile from graveyard.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Aus dem Friedhof ins Exil legen\.$	Please still choose: Exile from graveyard.
+^Dafür fehlen passende Karten: Auf die Hand zurücknehmen\.$	You don't have the right cards: Return to hand.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Auf die Hand zurücknehmen\.$	Please still choose: Return to hand.
+^Dafür fehlen passende Karten: Getappte Kreatur auf die Hand zurücknehmen\.$	You don't have the right cards: Return a tapped creature to hand.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Getappte Kreatur auf die Hand zurücknehmen\.$	Please still choose: Return a tapped creature to hand.
+^Dafür fehlen passende Karten: Material \(Spielfeld oder Friedhof\)\.$	You don't have the right cards: Materials (battlefield or graveyard).
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Material \(Spielfeld oder Friedhof\)\.$	Please still choose: Materials (battlefield or graveyard).
+^Dafür fehlen passende Karten: Land, das zur Kreatur wird\.$	You don't have the right cards: Land that becomes a creature.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Land, das zur Kreatur wird\.$	Please still choose: Land that becomes a creature.
+^Dafür fehlen passende Karten: Kreatur, die verzaubert wird\.$	You don't have the right cards: Creature to enchant.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Kreatur, die verzaubert wird\.$	Please still choose: Creature to enchant.
+^Dafür fehlen passende Karten: Kreatur, die die Marken bekommt\.$	You don't have the right cards: Creature that gets the counters.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Kreatur, die die Marken bekommt\.$	Please still choose: Creature that gets the counters.
+^Dafür fehlen passende Karten: Eigenes Land\.$	You don't have the right cards: Your land.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Eigenes Land\.$	Please still choose: Your land.
+^Dafür fehlen passende Karten: Aura aus der Hand\.$	You don't have the right cards: Aura from hand.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Aura aus der Hand\.$	Please still choose: Aura from hand.
+^Dafür fehlen passende Karten: Modi wählen\.$	You don't have the right cards: Choose modes.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Modi wählen\.$	Please still choose: Choose modes.
+^Dafür fehlen passende Karten: Stufe wählen\.$	You don't have the right cards: Choose a tier.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Stufe wählen\.$	Please still choose: Choose a tier.
+^Dafür fehlen passende Karten: Welche Kicker\?\.$	You don't have the right cards: Which kickers?.
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Welche Kicker\?\.$	Please still choose: Which kickers?.
+^Dafür fehlen passende Karten: Tappen \(je Karte eine Kopie\)\.$	You don't have the right cards: Tap (one copy per card).
+^(?:([\w-]+(?: \w+)?): )?Bitte noch auswählen: Tappen \(je Karte eine Kopie\)\.$	Please still choose: Tap (one copy per card).
+^(\d+) von höchstens (\d+)$	$1 of at most $2
+^(\d+) von (\d+(?:–\d+)?)$	$1 of $2

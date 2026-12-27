@@ -640,6 +640,420 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 525: Kostenwahl per Knopf für Menschen
+with M.OT_LOCK:
+    TX525 = {}
+    TX525['Angel of Sanctions'] = ('Creature — Angel', '{3}{W}{W}', "Flying\nWhen this creature enters, you may exile target nonland permanent an opponent controls until this creature leaves the battlefield.\nEmbalm {5}{W} ({5}{W}, Exile this card from your graveyard: Create a token that's a copy of it, except it's a white Zombie Angel with no mana cost. Embalm only as a sorcery.)", '3/4', 0)
+    TX525['Ash Barrens'] = ('Land', '', '{T}: Add {C}.\nBasic landcycling {1} ({1}, Discard this card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.)', '', 0)
+    TX525['Behold the Multiverse'] = ('Instant', '{3}{U}', 'Scry 2, then draw two cards.\nForetell {1}{U} (During your turn, you may pay {2} and exile this card from your hand face down. Cast it on a later turn for its foretell cost.)', '', 0)
+    TX525['Blessed Alliance'] = ('Instant', '{1}{W}', 'Escalate {2} (Pay this cost for each mode chosen beyond the first.)\nChoose one or more —\n• Target player gains 4 life.\n• Untap up to two target creatures.\n• Target opponent sacrifices an attacking creature of their choice.', '', 0)
+    TX525['Boon Satyr'] = ('Enchantment Creature — Satyr', '{1}{G}{G}', "Flash\nBestow {3}{G}{G} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nEnchanted creature gets +4/+2.", '4/2', 0)
+    TX525['Burn Trail'] = ('Sorcery', '{3}{R}', 'Burn Trail deals 3 damage to any target.\nConspire (As you cast this spell, you may tap two untapped creatures you control that share a color with it. When you do, copy it and you may choose a new target for the copy.)', '', 0)
+    TX525['Burst Lightning'] = ('Instant', '{R}', 'Kicker {4} (You may pay an additional {4} as you cast this spell.)\nBurst Lightning deals 2 damage to any target. If this spell was kicked, it deals 4 damage instead.', '', 0)
+    TX525['Capsize'] = ('Instant', '{1}{U}{U}', "Buyback {3} (You may pay an additional {3} as you cast this spell. If you do, put this card into your hand as it resolves.)\nReturn target permanent to its owner's hand.", '', 0)
+    TX525['Champion of Wits'] = ('Creature — Snake Wizard', '{2}{U}', "When this creature enters, you may draw cards equal to its power. If you do, discard two cards.\nEternalize {5}{U}{U} ({5}{U}{U}, Exile this card from your graveyard: Create a token that's a copy of it, except it's a 4/4 black Zombie Snake Wizard with no mana cost. Eternalize only as a sorcery.)", '2/1', 0)
+    TX525['Chord of Calling'] = ('Instant', '{X}{G}{G}{G}', "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nSearch your library for a creature card with mana value X or less, put it onto the battlefield, then shuffle.", '', 0)
+    TX525['Coiling Rebirth'] = ('Sorcery', '{3}{B}{B}', "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nReturn target creature card from your graveyard to the battlefield. Then if the gift was promised and that creature isn't legendary, create a token that's a copy of that creature, except it's 1/1.", '', 0)
+    TX525['Creative Technique'] = ('Sorcery', '{4}{R}', 'Demonstrate (When you cast this spell, you may copy it. If you do, choose an opponent to also copy it.)\nShuffle your library, then reveal cards from the top of it until you reveal a nonland card. Exile that card and put the rest on the bottom of your library in a random order. You may cast the exiled card without paying its mana cost.', '', 0)
+    TX525['Cyclonic Rift'] = ('Instant', '{1}{U}', 'Return target nonland permanent you don\'t control to its owner\'s hand.\nOverload {6}{U} (You may cast this spell for its overload cost. If you do, change "target" in its text to "each.")', '', 0)
+    TX525['Darksteel Garrison'] = ('Artifact — Fortification', '{2}', 'Fortified land has indestructible.\nWhenever fortified land becomes tapped, target creature gets +1/+1 until end of turn.\nFortify {3} ({3}: Attach to target land you control. Fortify only as a sorcery. This card enters unattached and stays on the battlefield if the land leaves.)', '', 0)
+    TX525["Dawn's Truce"] = ('Instant', '{1}{W}', 'Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nYou and permanents you control gain hexproof until end of turn. If the gift was promised, permanents you control also gain indestructible until end of turn.', '', 0)
+    TX525['Deadbridge Goliath'] = ('Creature — Insect', '{2}{G}{G}', "Scavenge {4}{G}{G} ({4}{G}{G}, Exile this card from your graveyard: Put a number of +1/+1 counters equal to this card's power on target creature. Scavenge only as a sorcery.)", '5/5', 0)
+    TX525['Deep Analysis'] = ('Sorcery', '{3}{U}', 'Target player draws two cards.\nFlashback—{1}{U}, Pay 3 life. (You may cast this card from your graveyard for its flashback cost. Then exile it.)', '', 0)
+    TX525['Elder Deep-Fiend'] = ('Creature — Eldrazi Octopus', '{8}', "Flash\nEmerge {5}{U}{U} (You may cast this spell by sacrificing a creature and paying the emerge cost reduced by that creature's mana value.)\nWhen you cast this spell, tap up to four target permanents.", '5/6', 0)
+    TX525['Everflowing Chalice'] = ('Artifact', '{0}', 'Multikicker {2} (You may pay an additional {2} any number of times as you cast this spell.)\nThis artifact enters with a charge counter on it for each time it was kicked.\n{T}: Add {C} for each charge counter on this artifact.', '', 0)
+    TX525['Faithless Looting'] = ('Sorcery', '{R}', 'Draw two cards, then discard two cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)', '', 0)
+    TX525['Fiery Temper'] = ('Instant', '{1}{R}{R}', 'Fiery Temper deals 3 damage to any target.\nMadness {R} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)', '', 0)
+    TX525['Final Showdown'] = ('Instant', '{W}', 'Spree (Choose one or more additional costs.)\n+ {1} — All creatures lose all abilities until end of turn.\n+ {1} — Choose a creature you control. It gains indestructible until end of turn.\n+ {3}{W}{W} — Destroy all creatures.', '', 0)
+    TX525['Fire Magic'] = ('Instant', '{R}', 'Tiered (Choose one additional cost.)\n• Fire — {0} — Fire Magic deals 1 damage to each creature.\n• Fira — {2} — Fire Magic deals 2 damage to each creature.\n• Firaga — {5} — Fire Magic deals 3 damage to each creature.', '', 0)
+    TX525['Flowerfoot Swordmaster'] = ('Creature — Mouse Soldier', '{W}', 'Offspring {2} (You may pay an additional {2} as you cast this spell. If you do, when this creature enters, create a 1/1 token copy of it.)\nValiant — Whenever this creature becomes the target of a spell or ability you control for the first time each turn, Mice you control get +1/+0 until end of turn.', '1/2', 0)
+    TX525['Galadhrim Brigade'] = ('Creature — Elf Soldier', '{2}{G}', 'Squad {1}{G} (As an additional cost to cast this spell, you may pay {1}{G} any number of times. When this creature enters, create that many tokens that are copies of it.)\nOther Elves you control get +1/+1.', '4/4', 0)
+    TX525['Gatekeeper of Malakir'] = ('Creature — Vampire Warrior', '{B}{B}', 'Kicker {B} (You may pay an additional {B} as you cast this spell.)\nWhen this creature enters, if it was kicked, target player sacrifices a creature of their choice.', '2/2', 0)
+    TX525['Goblin Heelcutter'] = ('Creature — Goblin Berserker', '{3}{R}', "Whenever this creature attacks, target creature can't block this turn.\nDash {2}{R} (You may cast this spell for its dash cost. If you do, it gains haste, and it's returned from the battlefield to its owner's hand at the beginning of the next end step.)", '3/2', 0)
+    TX525['Hellspark Elemental'] = ('Creature — Elemental', '{1}{R}', 'Trample, haste\nAt the beginning of the end step, sacrifice this creature.\nUnearth {1}{R} ({1}{R}: Return this card from your graveyard to the battlefield. It gains haste. Exile it at the beginning of the next end step or if it would leave the battlefield. Unearth only as a sorcery.)', '3/1', 0)
+    TX525['Krosan Tusker'] = ('Creature — Boar Beast', '{5}{G}{G}', 'Cycling {2}{G} ({2}{G}, Discard this card: Draw a card.)\nWhen you cycle this card, you may search your library for a basic land card, reveal that card, put it into your hand, then shuffle. (Do this before you draw.)', '6/5', 0)
+    TX525['Krovikan Rot'] = ('Instant', '{2}{B}', 'Destroy target creature with power 2 or less.\nRecover {1}{B}{B} (When a creature is put into your graveyard from the battlefield, you may pay {1}{B}{B}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)', '', 0)
+    TX525['Make Disappear'] = ('Instant', '{1}{U}', 'Casualty 1 (As you cast this spell, you may sacrifice a creature with power 1 or greater. When you do, copy this spell and you may choose a new target for the copy.)\nCounter target spell unless its controller pays {2}.', '', 0)
+    TX525['Mulldrifter'] = ('Creature — Elemental', '{4}{U}', "Flying\nWhen this creature enters, draw two cards.\nEvoke {2}{U} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)", '2/2', 0)
+    TX525['Overlord of the Hauntwoods'] = ('Enchantment Creature — Avatar Horror', '{3}{G}{G}', "Impending 4—{1}{G}{G} (If you cast this spell for its impending cost, it enters with four time counters and isn't a creature until the last is removed. At the beginning of your end step, remove a time counter from it.)\nWhenever this permanent enters or attacks, create a tapped colorless land token named Everywhere that is every basic land type.", '6/5', 0)
+    TX525['Phyrexian Fleshgorger'] = ('Artifact Creature — Phyrexian Wurm', '{7}', "Prototype {1}{B}{B} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nMenace, lifelink\nWard—Pay life equal to this creature's power.", '7/5', 0)
+    TX525["Raven's Crime"] = ('Sorcery', '{B}', 'Target player discards a card.\nRetrace (You may cast this card from your graveyard by discarding a land card in addition to paying its other costs.)', '', 0)
+    TX525['Reverse Engineer'] = ('Sorcery', '{3}{U}{U}', "Improvise (Your artifacts can help cast this spell. Each artifact you tap after you're done activating mana abilities pays for {1}.)\nDraw three cards.", '', 0)
+    TX525['Scatter to the Winds'] = ('Instant', '{1}{U}{U}', "Counter target spell.\nAwaken 3—{4}{U}{U} (If you cast this spell for {4}{U}{U}, also put three +1/+1 counters on target land you control and it becomes a 0/0 Elemental creature with haste. It's still a land.)", '', 0)
+    TX525['Slickshot Show-Off'] = ('Creature — Bird Wizard', '{1}{R}', 'Flying, haste\nWhenever you cast a noncreature spell, this creature gets +2/+0 until end of turn.\nPlot {1}{R} (You may pay {1}{R} and exile this card from your hand. Cast it as a sorcery on a later turn without paying its mana cost. Plot only as a sorcery.)', '1/2', 0)
+    TX525['Solitude'] = ('Creature — Elemental Incarnation', '{3}{W}{W}', "Flash\nLifelink\nWhen this creature enters, exile up to one other target creature. That creature's controller gains life equal to its power.\nEvoke—Exile a white card from your hand.", '3/2', 0)
+    TX525['Spring-Loaded Sawblades // Bladewheel Chariot'] = ('Artifact // Artifact — Vehicle', '{1}{W}', "Flash\nWhen this artifact enters, it deals 5 damage to target tapped creature an opponent controls.\nCraft with artifact {3}{W} ({3}{W}, Exile this artifact, Exile another artifact you control or an artifact card from your graveyard: Return this card transformed under its owner's control. Craft only as a sorcery.)\n//\nTap two other untapped artifacts you control: This Vehicle becomes an artifact creature until end of turn.\nCrew 1 (Tap any number of creatures you control with total power 1 or more: This Vehicle becomes an artifact creature until end of turn.)", ' // 5/5', 0)
+    TX525['Sunscape Battlemage'] = ('Creature — Human Wizard', '{2}{W}', 'Kicker {1}{G} and/or {2}{U} (You may pay an additional {1}{G} and/or {2}{U} as you cast this spell.)\nWhen this creature enters, if it was kicked with its {1}{G} kicker, destroy target creature with flying.\nWhen this creature enters, if it was kicked with its {2}{U} kicker, draw two cards.', '2/2', 0)
+    TX525['Terminus'] = ('Sorcery', '{4}{W}{W}', "Put all creatures on the bottom of their owners' libraries.\nMiracle {W} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)", '', 0)
+    TX525['Treasure Cruise'] = ('Sorcery', '{7}{U}', 'Delve (Each card you exile from your graveyard while casting this spell pays for {1}.)\nDraw three cards.', '', 0)
+    TX525["Uro, Titan of Nature's Wrath"] = ('Legendary Creature — Elder Giant', '{1}{G}{U}', 'When Uro enters, sacrifice it unless it escaped.\nWhenever Uro enters or attacks, you gain 3 life and draw a card, then you may put a land card from your hand onto the battlefield.\nEscape—{G}{G}{U}{U}, Exile five other cards from your graveyard. (You may cast this card from your graveyard for its escape cost.)', '6/6', 0)
+    def echt525(g, k, name_, zone_="bf"):
+        t_ = TX525[name_]
+        y = mk_(g, k, name_, t_[0], t_[1], t_[2], zone_, t_[3])
+        if t_[4]:
+            g["botx"][name_]["loy"] = str(t_[4])
+        y["etb"] = -5
+        return y
+
+    def kr525(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug525(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch525(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr525(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt525(g, 1, name_, zone_) if name_ else None
+
+    def spiel525(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch525(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug525(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in525 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel525 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok525 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat525 = lambda L, *t: any(all(q in z for q in t) for z in L)
+
+
+    def mensch525(name_, farben, zone_="hand", feld=(), hand=(), gruft=(), react=True):
+        """Tisch, an dem der Mensch (Platz 0) in seiner Hauptphase die Karte name_ hat."""
+        code, g, s, h, _ = tisch525("", "hand", "")
+        g["active"], g["phase"], g["react"] = 0, "main1", react
+        h["z"].setdefault("st", [])
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 0, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for l_, z_ in ((feld, "bf"), (hand, "hand"), (gruft, "gy")):
+            for n_, t_, m_, p_ in l_:
+                kr525(g, 0, n_, p_, m_, t_, z_)
+        return code, g, h, echt525(g, 0, name_, zone_)
+
+    KR_ = lambda n_, p_="2/2", m_="{1}{G}": (n_, "Creature — Bear", m_, p_)
+    id525 = lambda g, n_, k=0: next((x for z in ("bf", "hand", "gy", "ex", "cz") for x in g["seats"][k]["z"][z] if g["cards"][x]["n"] == n_), None)
+    log525 = lambda g: [x_[2] for x_ in g["log"]]
+
+    def opt525(code, y, kw):
+        v = M.ot_view(M.OT[code], HUMAN)
+        me = v["seats"][v["me"]]
+        k_ = next((x for z in ("hand", "bf", "gy", "ex", "cz") for x in me[z] if x["id"] == y["id"]), {})
+        return next((o for o in k_.get("kwahl", []) if o["kw"] == kw), None)
+
+    def tu525(code, g, y, kw, wahl=None, pay=None, **x):
+        """Den Knopf benutzen wie die Oberfläche: Angebot holen, Auswahl und bezahlende Länder schicken."""
+        o = opt525(code, y, kw)
+        if not o:
+            return {"error": "kein Angebot"}
+        a = {"id": y["id"], "wahl": wahl or {}, "pay": pay if pay is not None else [c_ for c_ in g["seats"][0]["z"]["bf"] if "Basic Land" in g["cards"][c_]["t"]], **x}
+        op = {"play": "play", "akt": "kosten"}.get(o["art"], "move")
+        a["kw" if op == "kosten" else "alt"] = kw
+        if op == "move":
+            a["to"] = "gy" if o["art"] == "gy" else "ex"
+            if o["art"] == "exfd":
+                a["fd"] = 1
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *q, **k: None
+        try:
+            return M.ot_act(code, HUMAN, op, a, g["seats"][0]["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def auf525(g):
+        """Den ganzen Stapel auflösen."""
+        for _ in range(9):
+            if not g["stack"]:
+                return
+            M.ot_resolve(g, g["stack"][-1])
+            M.ot_ev_flush(g)
+
+    # Evoke mit Mana: opfert sich über den Stapel, der Betreten-Auslöser wird angeboten
+    code, g, h, y = mensch525("Mulldrifter", "UUU")
+    o_ = opt525(code, y, "Evoke")
+    ck(o_ and o_["kost"] == "{2}{U}" and not o_.get("nein") and "Regel" not in o_["kurz"][:3], "V525 Evoke: Angebot mit Kosten und Kurzfassung", o_)
+    r_ = tu525(code, g, y, "Evoke")
+    ck(not r_.get("error") and y["id"] in g["stack"], "V525 Evoke: auf dem Stapel", r_.get("error"))
+    M.ot_resolve(g, y["id"])
+    ck(y["id"] in h["z"]["bf"] and len(g["stack"]) == 1, "V525 Evoke: im Spiel, der Opfer-Auslöser liegt auf dem Stapel", log525(g)[-4:])
+    auf525(g)
+    ck(y["id"] in h["z"]["gy"], "V525 Evoke: geopfert", log525(g)[-4:])
+    code, g, h, y = mensch525("Solitude", "", hand=[("Weiss", "Creature — Bear", "{W}", "1/1"), KR_("Gruen")])
+    o_ = opt525(code, y, "Evoke")
+    ck(o_["wahl"][0]["ids"] == [id525(g, "Weiss")], "V525 Solitude: nur die weiße Handkarte wählbar", o_)
+    ck("Bitte noch" in (tu525(code, g, y, "Evoke").get("error") or ""), "V525 Solitude: ohne Auswahl abgelehnt")
+    ck("nicht mehr möglich" in (tu525(code, g, y, "Evoke", {"zexil": [id525(g, "Gruen")]}).get("error") or ""), "V525 Solitude: falsche Farbe abgelehnt")
+    w_ = id525(g, "Weiss")
+    r_ = tu525(code, g, y, "Evoke", {"zexil": [w_]})
+    ck(not r_.get("error") and w_ in h["z"]["ex"], "V525 Solitude: weiße Karte im Exil", r_.get("error"))
+    # Dash, Blitz, Warp, Impending
+    code, g, h, y = mensch525("Goblin Heelcutter", "RRR")
+    r_ = tu525(code, g, y, "Dash")
+    auf525(g)
+    ck(not r_.get("error") and y.get("exend") == "hand" and M.ot_bot_has(g, y, "Haste"), "V525 Dash: Eile und zurück auf die Hand", r_.get("error"))
+    code, g, h, y = mensch525("Overlord of the Hauntwoods", "GGG")
+    r_ = tu525(code, g, y, "Impending")
+    auf525(g)
+    ck((y.get("nc") or {}).get("time") == 4 and "Creature" not in y["t"], "V525 Impending: vier Zeitmarken", (r_.get("error"), y.get("nc")))
+    # Emerge und Casualty: opfern
+    code, g, h, y = mensch525("Elder Deep-Fiend", "UUUUUU", feld=[KR_("Opfer", "3/3", "{2}{G}")])
+    op_ = id525(g, "Opfer")
+    o_ = opt525(code, y, "Emerge")
+    ck(o_["wahl"][0]["wert"][op_] == 3 and o_["wahl"][0]["minus"] == 1, "V525 Emerge: Manawert des Opfers senkt die Kosten", o_)
+    r_ = tu525(code, g, y, "Emerge", {"opf": [op_]})
+    ck(op_ in h["z"]["gy"] and y["id"] in g["stack"], "V525 Emerge: Kreatur geopfert", r_.get("error"))
+    code, g, h, y = mensch525("Make Disappear", "UU", feld=[KR_("Klein", "0/1"), KR_("Opfer")])
+    o_ = opt525(code, y, "Casualty")
+    ck(o_["wahl"][0]["ids"] == [id525(g, "Opfer")], "V525 Casualty: nur Kreaturen mit genug Stärke", o_)
+    # Kopien: Conspire
+    code, g, h, y = mensch525("Burn Trail", "RRRR", feld=[KR_("Rot1", "1/1", "{R}"), KR_("Rot2", "1/1", "{R}"), KR_("Gruen")])
+    t_ = [id525(g, "Rot1"), id525(g, "Rot2")]
+    ck("Bitte noch" in (tu525(code, g, y, "Conspire", {"tapk": t_[:1]}).get("error") or ""), "V525 Conspire: zwei Kreaturen nötig")
+    r_ = tu525(code, g, y, "Conspire", {"tapk": t_}, ziele=["p1"])
+    auf525(g)
+    ck(not r_.get("error") and all(g["cards"][x]["tap"] for x in t_) and hat525(log525(g), "Kopie 1 von 1", "neue Ziele"), "V525 Conspire: Kopie angekündigt", (r_.get("error"), log525(g)[-5:]))
+    # Bestow: legt sich an
+    code, g, h, y = mensch525("Boon Satyr", "GGGGG", feld=[KR_("Traeger")])
+    z_ = id525(g, "Traeger")
+    r_ = tu525(code, g, y, "Bestow", {"ziel": [z_]})
+    ck(not r_.get("error") and "Aura" in y["t"], "V525 Bestow: Aura auf dem Stapel", r_.get("error"))
+    auf525(g)
+    ck(y.get("att") == z_ and y["id"] in h["z"]["bf"], "V525 Bestow: angelegt", y.get("att"))
+    M.ot_move(g, 0, g["cards"][z_], "bf", "gy")
+    ck("Creature" in y["t"], "V525 Bestow: danach wieder Kreatur", y["t"])
+    code, g, h, y = mensch525("Boon Satyr", "GGGGG", feld=[KR_("Traeger")])
+    z_ = id525(g, "Traeger")
+    tu525(code, g, y, "Bestow", {"ziel": [z_]})
+    M.ot_move(g, 0, g["cards"][z_], "bf", "gy")
+    auf525(g)
+    ck("Creature" in y["t"] and not y.get("att") and y["id"] in h["z"]["bf"], "V525 Bestow: Ziel weg, kommt als Kreatur", (y["t"], y.get("att")))
+    # Prototype
+    code, g, h, y = mensch525("Phyrexian Fleshgorger", "BBB")
+    r_ = tu525(code, g, y, "Prototype")
+    auf525(g)
+    ck(M.ot_bot_pt(g, y)[:2] == (3, 3) or list(M.ot_bot_pt(g, y))[:2] == [3, 3], "V525 Prototype: 3/3", (r_.get("error"), M.ot_bot_pt(g, y)))
+    # Kicker: normal, und/oder, Multikicker
+    code, g, h, y = mensch525("Gatekeeper of Malakir", "BBB")
+    r_ = tu525(code, g, y, "Kicker")
+    auf525(g)
+    ck(not r_.get("error") and y.get("kicked"), "V525 Kicker: bezahlt", r_.get("error"))
+    code, g, h, y = mensch525("Everflowing Chalice", "GGGG")
+    o_ = opt525(code, y, "Multikicker")
+    r_ = tu525(code, g, y, "Multikicker", {"mal": 2})
+    auf525(g)
+    ck(o_["wahl"][0]["m"] == "{2}" and y.get("kicked") == 2, "V525 Multikicker: zweimal", (o_, y.get("kicked")))
+    code, g, h, y = mensch525("Sunscape Battlemage", "WWWGU")
+    o_ = opt525(code, y, "Kicker")
+    r_ = tu525(code, g, y, "Kicker", {"kick": [0, 1]})
+    ck(len(o_["wahl"][0]["opt"]) == 2 and hat525(log525(g), "Kicker {1}{G} und {2}{U}"), "V525 Kicker und/oder: beide", (o_, r_.get("error")))
+    # Text mit Kicker: Ziel- und Wirkungstext gelten mit den bezahlten Kosten
+    code, g, h, y = mensch525("Burst Lightning", "RRRRR")
+    o_ = opt525(code, y, "Kicker")
+    ck("4 damage" in o_["txt"] and "2 damage" not in o_["txt"], "V525 Burst Lightning: Text mit Kicker", o_["txt"])
+    tu525(code, g, y, "Kicker", ziele=["p1"])
+    ck("4 damage" in M.ot_mensch_text(g, y, None), "V525 Burst Lightning: beim Auflösen 4 Schaden", M.ot_mensch_text(g, y, None))
+    # Flashback, Escape, Retrace, Jump-start, Harmonize, Disturb
+    code, g, h, y = mensch525("Faithless Looting", "RRR", "gy")
+    r_ = tu525(code, g, y, "Flashback")
+    auf525(g)
+    ck(not r_.get("error") and y["id"] in h["z"]["ex"], "V525 Flashback: danach im Exil", r_.get("error"))
+    code, g, h, y = mensch525("Deep Analysis", "UU", "gy")
+    r_ = tu525(code, g, y, "Flashback")
+    ck(not r_.get("error") and h["life"] == 27, "V525 Flashback: drei Leben gezahlt", (r_.get("error"), h["life"]))
+    code, g, h, y = mensch525("Uro, Titan of Nature's Wrath", "GGUU", "gy", gruft=[KR_(f"G{k}") for k in range(5)])
+    ids_ = [x for x in h["z"]["gy"] if x != y["id"]]
+    ck("Bitte noch" in (tu525(code, g, y, "Escape", {"exil": ids_[:4]}).get("error") or ""), "V525 Escape: vier Karten reichen nicht")
+    r_ = tu525(code, g, y, "Escape", {"exil": ids_})
+    ck(not r_.get("error") and all(x in h["z"]["ex"] for x in ids_) and y["id"] in g["stack"], "V525 Escape: fünf Karten im Exil", r_.get("error"))
+    code, g, h, y = mensch525("Raven's Crime", "B", "gy", hand=[KR_("Bär"), ("Wald", "Basic Land — Forest", "", "")])
+    r_ = tu525(code, g, y, "Retrace", {"disc": [id525(g, "Wald")]})
+    ck(not r_.get("error") and opt525 and any(g["cards"][x]["n"] == "Wald" for x in h["z"]["gy"]), "V525 Retrace: Land abgeworfen", r_.get("error"))
+    # Delve, Convoke, Improvise
+    code, g, h, y = mensch525("Treasure Cruise", "U", gruft=[KR_(f"G{k}") for k in range(8)])
+    ids_ = list(h["z"]["gy"])
+    r_ = tu525(code, g, y, "Delve", {"exil": ids_[:7]})
+    ck(opt525 and not r_.get("error") and len(h["z"]["ex"]) == 7, "V525 Delve: sieben Karten", r_.get("error"))
+    code, g, h, y = mensch525("Chord of Calling", "GGG", feld=[KR_("Helfer1"), KR_("Helfer2")])
+    ids_ = [id525(g, "Helfer1"), id525(g, "Helfer2")]
+    r_ = tu525(code, g, y, "Convoke", {"hilf": ids_}, xw=2)
+    ck(not r_.get("error") and all(g["cards"][x]["tap"] for x in ids_) and y.get("xv") == 2 and y["beruf"]["ids"] == ids_, "V525 Convoke: Kreaturen helfen, X = 2", (r_.get("error"), y.get("xv")))
+    code, g, h, y = mensch525("Chord of Calling", "GGG", feld=[KR_("Helfer1")])
+    ck("nicht zugleich" in (tu525(code, g, y, "Convoke", {"hilf": [id525(g, "Helfer1")]}, pay=[id525(g, "Helfer1")]).get("error") or ""), "V525 Convoke: nicht doppelt nutzen")
+    code, g, h, y = mensch525("Reverse Engineer", "UU", feld=[("Treasure", "Token Artifact — Treasure", "", "")])
+    t_ = id525(g, "Treasure")
+    r_ = tu525(code, g, y, "Improvise", {"hilf": [t_]})
+    ck(not r_.get("error") and t_ in h["z"]["bf"] and g["cards"][t_]["tap"], "V525 Improvise: Schatz wird nur getappt, nicht geopfert", r_.get("error"))
+    # Buyback, Overload, Cleave, Entwine, Spree, Tiered, Escalate
+    code, g, h, y = mensch525("Capsize", "UUUUUU")
+    r_ = tu525(code, g, y, "Buyback")
+    auf525(g)
+    ck(not r_.get("error") and y["id"] in h["z"]["hand"], "V525 Buyback: zurück auf der Hand", r_.get("error"))
+    code, g, h, y = mensch525("Cyclonic Rift", "UUUUUUU")
+    o_ = opt525(code, y, "Overload")
+    ck("target" not in o_["txt"] and o_["kost"] == "{6}{U}", "V525 Overload: ohne Ziel", o_)
+    code, g, h, y = mensch525("Final Showdown", "WWWWWW")
+    o_ = opt525(code, y, "Spree")
+    r_ = tu525(code, g, y, "Spree", {"spree": [0, 2]})
+    ck(len(o_["wahl"][0]["opt"]) == 3 and "Destroy all creatures" in M.ot_mensch_text(g, y, None) and "Choose a creature" not in M.ot_mensch_text(g, y, None), "V525 Spree: gewählte Modi", (r_.get("error"), M.ot_mensch_text(g, y, None)))
+    code, g, h, y = mensch525("Fire Magic", "RRRR")
+    o_ = opt525(code, y, "Tiered")
+    r_ = tu525(code, g, y, "Tiered", {"stufe": [1]})
+    ck(o_ and not r_.get("error") and "2 damage" in M.ot_mensch_text(g, y, None), "V525 Tiered: Stufe 2", (o_, r_.get("error"), M.ot_mensch_text(g, y, None)))
+    code, g, h, y = mensch525("Blessed Alliance", "WWWWWW")
+    r_ = tu525(code, g, y, "Escalate", {"modi": [0, 1]})
+    ck(not r_.get("error") and len(y.get("modi") or []) == 2, "V525 Escalate: zwei Modi", (r_.get("error"), y.get("modi")))
+    # Gift, Demonstrate, Strive, Awaken, Teamwork, Bargain
+    code, g, h, y = mensch525("Dawn's Truce", "WW")
+    n_ = len(g["seats"][1]["z"]["hand"])
+    r_ = tu525(code, g, y, "Gift", {"an": 1})
+    auf525(g)
+    ck(not r_.get("error") and len(g["seats"][1]["z"]["hand"]) == n_ + 1, "V525 Gift: der Gegner zieht", r_.get("error"))
+    code, g, h, y = mensch525("Creative Technique", "RRRRR")
+    ck("Gegner" in (tu525(code, g, y, "Demonstrate").get("error") or ""), "V525 Demonstrate: Gegner nötig")
+    r_ = tu525(code, g, y, "Demonstrate", {"an": 1})
+    auf525(g)
+    ck(not r_.get("error") and hat525(log525(g), "Kopie 1 von 1"), "V525 Demonstrate: Kopie", (r_.get("error"), log525(g)[-5:]))
+    code, g, h, y = mensch525("Scatter to the Winds", "UUUUUU")
+    l_ = [x for x in h["z"]["bf"]][3]
+    r_ = tu525(code, g, y, "Awaken", {"land": [l_]})
+    auf525(g)
+    ck(not r_.get("error") and "Creature" in g["cards"][l_]["t"] and g["cards"][l_]["cnt"] == 3, "V525 Awaken: das gewählte Land lebt", (r_.get("error"), g["cards"][l_]["t"]))
+    # Offspring, Squad
+    code, g, h, y = mensch525("Flowerfoot Swordmaster", "WWW")
+    r_ = tu525(code, g, y, "Offspring")
+    auf525(g)
+    k_ = [g["cards"][x] for x in h["z"]["bf"] if g["cards"][x]["tok"]]
+    ck(not r_.get("error") and len(k_) == 1 and tuple(M.ot_bot_pt(g, k_[0]))[:2] == (1, 1), "V525 Offspring: 1/1-Kopie", (r_.get("error"), k_))
+    code, g, h, y = mensch525("Galadhrim Brigade", "GGGGGGG")
+    r_ = tu525(code, g, y, "Squad", {"mal": 2})
+    auf525(g)
+    ck(sum(g["cards"][x]["tok"] for x in h["z"]["bf"]) == 2, "V525 Squad: zwei Kopien", (r_.get("error"), log525(g)[-4:]))
+    # Foretell, Plot
+    code, g, h, y = mensch525("Behold the Multiverse", "UU")
+    r_ = tu525(code, g, y, "Foretell")
+    ck(not r_.get("error") and y["fd"] and y.get("foretold") == 9 and opt525(code, y, "Foretell").get("nein"), "V525 Foretell: verdeckt im Exil, noch nicht wirkbar", r_.get("error"))
+    g["tn"] = 12
+    for x in h["z"]["bf"]:
+        g["cards"][x]["tap"] = False
+    ck(opt525(code, y, "Foretell")["kost"] == "{1}{U}", "V525 Foretell: später für {1}{U}")
+    r_ = tu525(code, g, y, "Foretell")
+    ck(not r_.get("error") and y["id"] in g["stack"], "V525 Foretell: gewirkt", r_.get("error"))
+    code, g, h, y = mensch525("Slickshot Show-Off", "RR")
+    r_ = tu525(code, g, y, "Plot")
+    ck(not r_.get("error") and y["id"] in h["z"]["ex"] and y["imp"]["kost"] == "{0}", "V525 Plot: offen im Exil", r_.get("error"))
+    code, g, h, y = mensch525("Slickshot Show-Off", "RR")
+    g["active"] = 1
+    ck("Hauptphase" in opt525(code, y, "Plot").get("nein", "") and tu525(code, g, y, "Plot").get("error"), "V525 Plot: nicht im fremden Zug")
+    # Cycling, Typecycling
+    code, g, h, y = mensch525("Ash Barrens", "G")
+    n_ = len(h["z"]["hand"])
+    r_ = tu525(code, g, y, "Basic landcycling")
+    ck(not r_.get("error") and y["id"] in h["z"]["gy"] and g["prompts"][-1]["kind"] == "suche", "V525 Landcycling: Suche angeboten", (r_.get("error"), g["prompts"][-1:]))
+    code, g, h, y = mensch525("Krosan Tusker", "GGG")
+    n_ = len(h["z"]["hand"])
+    r_ = tu525(code, g, y, "Cycling")
+    ck(not r_.get("error") and y["id"] in h["z"]["gy"] and len(h["z"]["hand"]) == n_, "V525 Cycling: Karte gezogen", r_.get("error"))
+    # Madness, Miracle, Recover
+    code, g, h, y = mensch525("Fiery Temper", "R")
+    M.ot_act(code, HUMAN, "move", {"id": y["id"], "to": "gy"}, h["uid"], None)
+    ck(y["id"] in h["z"]["ex"] and opt525(code, y, "Madness")["weg"], "V525 Madness: im Exil und angeboten", h["z"]["ex"])
+    ck(hat525(log525(g), "Fiery Temper → Exil") and not hat525(log525(g), "→ Friedhof"), "V525 Madness: Protokoll nennt das Exil", log525(g)[-2:])
+    r_ = tu525(code, g, y, "Madness", ziele=["p1"])
+    ck(not r_.get("error") and y["id"] in g["stack"], "V525 Madness: gewirkt", r_.get("error"))
+    code, g, h, y = mensch525("Fiery Temper", "R")
+    M.ot_act(code, HUMAN, "move", {"id": y["id"], "to": "gy"}, h["uid"], None)
+    r_ = M.ot_act(code, HUMAN, "kosten", {"id": y["id"], "kw": "Madness", "nein": 1}, h["uid"], None)
+    ck(not r_.get("error") and y["id"] in h["z"]["gy"], "V525 Madness: nicht gewirkt, Friedhof", r_.get("error"))
+    code, g, h, y = mensch525("Terminus", "W", "lib")
+    ck(M.ot_view(g, HUMAN) and h["z"]["lib"][-1] == y["id"], "V525 Miracle: liegt oben")
+    M.ot_draw(g, 0, 1)
+    ck(opt525(code, y, "Miracle")["kost"] == "{W}" and not hat525(log525(g), "Miracle"), "V525 Miracle: nur beim Spieler angeboten, nichts verraten")
+    M.ot_turn_add(g, 0, "cast_t")
+    ck(not opt525(code, y, "Miracle"), "V525 Miracle: nach einem anderen Zauber vorbei")
+    code, g, h, y = mensch525("Krovikan Rot", "BBBB", "gy", feld=[KR_("Toter")])
+    M.ot_move(g, 0, g["cards"][id525(g, "Toter")], "bf", "gy")
+    M.ot_ev_flush(g)
+    r_ = tu525(code, g, y, "Recover")
+    ck(not r_.get("error") and y["id"] in h["z"]["hand"], "V525 Recover: auf der Hand", r_.get("error"))
+    code, g, h, y = mensch525("Krovikan Rot", "BBBB", "gy", feld=[KR_("Toter")])
+    M.ot_move(g, 0, g["cards"][id525(g, "Toter")], "bf", "gy")
+    M.ot_ev_flush(g)
+    M.ot_end_step(g)
+    ck(y["id"] in h["z"]["ex"], "V525 Recover: nicht bezahlt, Exil")
+    # Fähigkeiten aus dem Friedhof und im Spiel
+    code, g, h, y = mensch525("Hellspark Elemental", "RR", "gy")
+    r_ = tu525(code, g, y, "Unearth")
+    ck(not r_.get("error") and y["id"] in h["z"]["bf"] and M.ot_bot_has(g, y, "Haste"), "V525 Unearth: im Spiel mit Eile", r_.get("error"))
+    M.ot_end_step(g)
+    ck(y["id"] in h["z"]["ex"], "V525 Unearth: am Ende im Exil", M.ot_owner(g, y["id"]))
+    for n_, kw_, f_, pt_ in (("Angel of Sanctions", "Embalm", "WWWWWW", (3, 4)), ("Champion of Wits", "Eternalize", "UUUUUUU", (4, 4))):
+        code, g, h, y = mensch525(n_, f_, "gy")
+        r_ = tu525(code, g, y, kw_)
+        k_ = [g["cards"][x] for x in h["z"]["bf"] if g["cards"][x]["tok"]]
+        ck(not r_.get("error") and y["id"] in h["z"]["ex"] and len(k_) == 1 and tuple(M.ot_bot_pt(g, k_[0]))[:2] == pt_ and all(g["cards"][x]["tap"] for x in h["z"]["bf"] if x != k_[0]["id"]), f"V525 {kw_}: Spielstein", (r_.get("error"), k_))
+    code, g, h, y = mensch525("Deadbridge Goliath", "GGGGGG", "gy", feld=[KR_("Ziel")])
+    r_ = tu525(code, g, y, "Scavenge", {"ziel": [id525(g, "Ziel")]})
+    ck(not r_.get("error") and g["cards"][id525(g, "Ziel")]["cnt"] == 5, "V525 Scavenge: fünf Marken", r_.get("error"))
+    code, g, h, y = mensch525("Spring-Loaded Sawblades // Bladewheel Chariot", "WWWWWW", "bf", feld=[("Kram", "Artifact", "{1}", "")])
+    r_ = tu525(code, g, y, "Craft", {"mat": [id525(g, "Kram")]})
+    ck(not r_.get("error") and hat525(log525(g), "Craft") and y["id"] in h["z"]["bf"], "V525 Craft: verwandelt zurück", (r_.get("error"), log525(g)[-3:]))
+    code, g, h, y = mensch525("Darksteel Garrison", "GGG", "bf")
+    l_ = h["z"]["bf"][0]
+    r_ = tu525(code, g, y, "Fortify", {"mat": [l_]})
+    ck(not r_.get("error") and y.get("att") == l_, "V525 Fortify: am Land", r_.get("error"))
+    # Kommandozone: Steuer; Gegner sieht das Angebot nicht; Zurücknehmen
+    code, g, h, y = mensch525("Mulldrifter", "UUUUU", "cz")
+    y["cmd"], y["casts"] = True, 1
+    ck(opt525(code, y, "Evoke")["kost"] == "{2}{U}{2}", "V525 Commander-Steuer kommt dazu", opt525(code, y, "Evoke"))
+    code, g, h, y = mensch525("Hellspark Elemental", "RR", "gy")
+    ck(not any(x.get("kwahl") for q in M.ot_view(g, "ff" * 10)["seats"] for z in ("gy", "bf", "ex", "cz") for x in q[z]), "V525 Zuschauer sehen keine Kostenwahl")
+    ck("nicht mehr verfügbar" not in str(tu525(code, g, y, "Unearth", pay=[])) and y["id"] in h["z"]["bf"], "V525 selbst bezahlen geht auch")
+    # Tisch ohne Stapel
+    code, g, h, y = mensch525("Dawn's Truce", "WW", react=False)
+    n_ = len(g["seats"][1]["z"]["hand"])
+    r_ = tu525(code, g, y, "Gift", {"an": 1})
+    ck(not r_.get("error") and len(g["seats"][1]["z"]["hand"]) == n_ + 1 and "wm" not in y, "V525 ohne Stapel: Geschenk sofort", r_.get("error"))
+    code, g, h, y = mensch525("Coiling Rebirth", "BBBBB", gruft=[KR_("Toter")])
+    r_ = tu525(code, g, y, "Gift", {"an": 1}, ziele=[id525(g, "Toter")])
+    ck("Ausl" not in opt525(code, y, "Gift")["txt"] if opt525(code, y, "Gift") else "Ausl" not in M.ot_mensch_text(g, y, None), "V525 Coiling Rebirth: kein Platzhalter im Text", M.ot_mensch_text(g, y, None))
+    auf525(g)
+    ck(hat525(log525(g), "Wegen des Geschenks", "copy"), "V525 Coiling Rebirth: Hinweis auf die Kopie", log525(g)[-4:])
+
+
 # ---- Version 524: Restfälle (Banden, Gift bei Gegenzaubern, Craft-Rückseiten, Recover mit Leben)
 with M.OT_LOCK:
     TX524 = {}
@@ -1037,7 +1451,7 @@ with M.OT_LOCK:
     code, g, s, h, y = tisch523("Arrogant Wurm", "hand", "GGG")
     s["bot"] = None
     M.ot_move(g, 1, y, "hand", "gy")
-    ck(y["id"] in s["z"]["gy"], "523 Madness: für Menschen unverändert", "")
+    ck(y["id"] in s["z"]["ex"] and y["mad"] == g["tn"], "523 Madness: auch bei Menschen ins Exil, angeboten seit 525", "")
     # Miracle
     TX523["Entreat the Angels"], TX523["Thunderous Wrath"], TX523["Bonfire of the Damned"], TX523["Entreat the Dead"], TX523["Redress Fate"], TX523["Zephyrim"]
     def zieh_(name_, farben, vor=None, vorher=0, feld=()):
