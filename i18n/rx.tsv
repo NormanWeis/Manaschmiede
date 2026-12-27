@@ -1,3 +1,45 @@
+^(.+) kann in diesem Zug nicht von Kreaturen mit Stärke 2 oder weniger geblockt werden\.$	$1 can't be blocked by creatures with power 2 or less this turn.
+^(.+) wird getappt, (.+) bis Zugende \(Enlist, Regel 702\.154\)\.$	$1 is tapped, $2 until end of turn (enlist, rule 702.154).
+^(.+): (.+) geht ins Exil und kehrt unter Kontrolle von (.+) zurück\.$	$1: $2 is exiled and returns under $3's control.
+^(.+): (.+) geht ins Exil, dafür entsteht ein 1/1-Lebkuchen-Golem als Kopie\.$	$1: $2 is exiled and a 1/1 Food Golem copy is created.
+^(.+): (.+) geht ins Exil, dafür entsteht eine Geist-Kopie\.$	$1: $2 is exiled and a Spirit copy is created.
+^(.+): (.+) geht ins Exil und darf von dort gewirkt werden, je Gegner (.+) billiger\.$	$1: $2 is exiled and may be cast from there, costing $3 less for each opponent.
+^(.+): keine Kreatur unter den obersten vier Karten\.$	$1: no creature among the top four cards.
+^(.+): (.+) legt eine Handkarte verdeckt ins Exil; sie ist vorhergesagt und kostet später (.+) weniger \(Foretell, Regel 702\.143\)\.$	$1: $2 exiles a card from hand face down; it is foretold and will cost $3 less (foretell, rule 702.143).
+^(.+): aller Schaden, der ihm in diesem Zug zugefügt würde, wird verhindert\.$	$1: all damage that would be dealt to it this turn is prevented.
+^(.+) ist bis Zugende eine Kopie von (.+)\.$	$1 is a copy of $2 until end of turn.
+^Hofri Ghostforge: (.+) kehrt aus dem Exil in den Friedhof von (.+) zurück\.$	Hofri Ghostforge: $1 returns from exile to $2's graveyard.
+^(.+): Die oberste Karte geht verdeckt ins Exil; (.+) darf sie ohne Manakosten spielen, solange (.+) im Spiel ist\.$	$1: the top card is exiled face down; $2 may play it without paying its mana cost while $3 is on the battlefield.
+^(.+) hat jetzt (\d+) aktivierte Fähigkeite?n? von Karten mit Käfigmarke \((.+)\)\.$	$1 now has $2 activated abilities from cards with cage counters ($3).
+^(.+): (.+) geht mit einer Käfigmarke ins Exil\.$	$1: $2 is exiled with a cage counter.
+^(.+): keine passende Karte in Hand oder Friedhof\.$	$1: no suitable card in hand or graveyard.
+^(.+): Der nächste Zauber von (.+) kostet in diesem Zug (.+) weniger\.$	$1: $2's next spell this turn costs $3 less.
+^(.+): alle (\d+) Marken von (.+) werden entfernt\.$	$1: all $2 counters are removed from $3.
+^(.+): (.+) verliert alle (\d+) Energie- und Erfahrungsmarken\.$	$1: $2 loses all $3 energy and experience counters.
+^(.+): (.+) geht ins Exil und darf in diesem Zug gespielt werden\.$	$1: $2 is exiled and may be played this turn.
+^(.+): (.+) geht ins Exil und darf in diesem Zug ohne Manakosten gespielt werden\.$	$1: $2 is exiled and may be played this turn without paying its mana cost.
+^(.+): (.+) kann (.+) bis zu dessen nächstem Zug nicht angreifen\.$	$1: $2 can't attack $3 until that player's next turn.
+^(.+): (.+) kann (.+) im nächsten eigenen Zug nicht angreifen\.$	$1: $2 can't attack $3 during their next turn.
+^(.+): (.+) phast aus, bis die Verzauberung das Spielfeld verlässt\.$	$1: $2 phases out until the enchantment leaves the battlefield.
+^(.+) ist bis Zugende zusätzlich ein Drache\.$	$1 is also a Dragon until end of turn.
+^(.+): (.+) geht mit vier Zeitmarken ins Exil \(Suspend, Regel 702\.62\)\.$	$1: $2 is exiled with four time counters (suspend, rule 702.62).
+^(.+): (.+) \(zufällig gewählt\) geht auf die Hand von (.+)\.$	$1: $2 (chosen at random) goes to $3's hand.
+^(.+): (.+) erhält Double strike bis Zugende\.$	$1: $2 gains double strike until end of turn.
+^(.+): (.+) erhält Deathtouch bis Zugende\.$	$1: $2 gains deathtouch until end of turn.
+^(.+): (.+) erhält bis Zugende die Fähigkeiten hinter Backup\.$	$1: $2 gains the abilities listed after backup until end of turn.
+^(.+): (.+) erhält nach diesem Zug einen Zusatzzug \(Regel 500\.7\); (.+) ist bis zum eigenen nächsten Zug vor (.+) geschützt\.$	$1: $2 takes an extra turn after this one (rule 500.7); $3 is protected from $4 until their next turn.
+^(.+): (.+) kommt aufs Spielfeld, angelegt an (.+)\.$	$1: $2 enters the battlefield attached to $3.
+^(.+): (.+) zahlt (\d+) Leben, (.+) kommt als Warlock ins Spiel\.$	$1: $2 pays $3 life, $4 enters as a Warlock.
+^(.+): kein lohnendes Ziel\.$	$1: no worthwhile target.
+^(.+): Flutmarke auf (.+), das Land ist zusätzlich eine Insel\.$	$1: flood counter on $2, the land is also an Island.
+^(.+): (.+) zahlt \{W\}\{U\}\{B\}\{R\}\{G\} und behält (.+)\.$	$1: $2 pays {W}{U}{B}{R}{G} and keeps $3.
+^(.+): Spielstein-Kopie von (.+) mit Eile bis Zugende\.$	$1: token copy of $2 with haste until end of turn.
+^(.+): (.+) kehrt aus dem Friedhof ins Spiel zurück und bekommt als Hero eine (.+)-Marke\.$	$1: $2 returns from the graveyard and gets a $3 counter as a Hero.
+^(.+) zahlt den Multikicker von (.+) (\d+)-mal\.$	$1 pays the multikicker of $2 $3 times.
+^Diesen Spieler darfst du gerade nicht angreifen \((.+)\)\.$	You can't attack that player right now ($1).
+^Zwei (.+)-Marken auf (.+)$	Two $1 counters on $2
+^Verzichten \(Angriffe bleiben erlaubt\)$	Decline (attacks stay allowed)
+^Eine Karte ziehen \((.+) im nächsten Zug nicht angreifen\)$	Draw a card (don't attack $1 next turn)
 ^(.+): (.+) ins Exil; (.+) darf sie bis zum nächsten Endsegment von (.+) spielen\.$	$1: $2 is exiled; $3 may play it until $4's next end step.
 ^(.+): der Kampfschaden aller anderen Kreaturen wird in diesem Zug verhindert\.$	$1: combat damage dealt by all other creatures is prevented this turn.
 ^(.+): (\d+) Kampfschaden von anderen Kreaturen verhindert \((.*)\)\.$	$1: $2 combat damage from other creatures prevented ($3).

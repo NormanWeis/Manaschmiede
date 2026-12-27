@@ -791,6 +791,18 @@ def check_bot(before, after):
         mje = re.match(r".+: jeder Spieler legt die obersten (\d+) Karten seiner Bibliothek ins Exil \(\d+ Karten\)\.$", text)
         if mje and on_turn == nm:  # Jeleva (Version 252): auch der Computer legt N Karten ins Exil
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + min(int(mje.group(1)), STATE.get("bot_lib") or int(mje.group(1)))
+        if re.match(r"Ethereal Valkyrie: " + re.escape(nm) + r" legt eine Handkarte verdeckt ins Exil", text):  # Version 520
+            STATE["walk520"] = True
+            STATE.setdefault("foretold", []).append(tn)
+        m520_ = re.match(r"Durnan of the Yawning Portal: (.+) geht ins Exil und darf von dort gewirkt werden", text)
+        if m520_ and on_turn == nm:
+            STATE.setdefault("durnan520", []).append(m520_.group(1))
+        m520_ = re.match(r"Nahiri, Forged in Fury: (.+) geht ins Exil und darf in diesem Zug (ohne Manakosten )?gespielt werden", text)
+        if m520_ and on_turn == nm:
+            STATE.setdefault("gratis520" if m520_.group(2) else "imp", [] if m520_.group(2) else set())
+            (STATE["gratis520"].append if m520_.group(2) else STATE["imp"].add)(m520_.group(1))
+        if re.match(r"Intet, the Dreamer: Die oberste Karte geht verdeckt ins Exil; " + re.escape(nm) + r" darf", text):
+            STATE["intet520"] = STATE.get("intet520", 0) + 1
         if re.match(r".+: " + re.escape(nm) + r" legt eine Karte aus der Bibliothek von .+ verdeckt ins Exil und darf sie spielen", text):
             art_ = "imp_any" if text.startswith("Klaw,") else "imp_eigen"  # Version 518: Klaw erlaubt Mana jeder Art
             STATE[art_] = STATE.get(art_, 0) + 1
@@ -1002,8 +1014,21 @@ def check_bot(before, after):
                 ftext += "\nEscape—" + (info.get("mana", "") or "").split(" // ")[0] + ", Exile two other cards from your graveyard."
             if akw in ("Flashback", "Escape") and not re.search(r"(?m)^" + akw + r"\b", ftext) and any(re.search(r"cards? in your graveyard has " + akw.lower(), T(x_).get("text") or "") for v_ in (before, after) for x_ in v_["seats"][B]["bf"]):
                 ftext += "\n" + ("Escape—" if akw == "Escape" else "Flashback ") + (info.get("mana", "") or "").split(" // ")[0] + (", Exile three other cards from your graveyard." if akw == "Escape" else "")  # Version 442: Iroh, The Master of Keys
+            if akw == "Foretell" and STATE.get("walk520") and not re.search(r"(?m)^Foretell\b", ftext):  # Version 520: Ethereal Valkyrie, Manakosten minus {2}
+                ko_ = (info.get("mana", "") or "").split(" // ")[0]
+                mg_ = re.search(r"\{(\d+)\}", ko_)
+                ftext += "\nForetell " + (ko_.replace(mg_.group(0), "{" + str(max(0, int(mg_.group(1)) - 2)) + "}", 1) if mg_ else ko_)
             if akw and not re.search(r"(?m)^" + akw + r"\b", ftext):
                 note("regel", f"{nm} nutzt {akw} für {name}, die Karte hat das Schlüsselwort nicht.")
+            elif zone_ == "ex" and not akw and name in STATE.get("durnan520", []):  # Version 520: Undaunted
+                STATE["durnan520"].remove(name)
+                alt_less = sum(1 for k_, s_ in enumerate(before["seats"]) if k_ != B and not s_.get("conceded"))
+            elif zone_ == "ex" and not akw and name in STATE.get("gratis520", []):
+                STATE["gratis520"].remove(name)
+                alt_less = 99
+            elif zone_ == "ex" and not akw and STATE.get("intet520", 0) > 0 and "bezahlt mit" not in new_log[li][2]:
+                STATE["intet520"] -= 1
+                alt_less = 99
             elif zone_ == "ex" and not akw and name in STATE.get("imp", set()):
                 STATE["imp"].discard(name)  # aus dem Exil spielbar gemacht (impulse draw)
             elif zone_ == "ex" and not akw and STATE.get("imp_eigen", 0) > 0:
@@ -1050,6 +1075,9 @@ def check_bot(before, after):
                     note("regel", f"{nm} wirkt {name} mit Foretell im selben Zug, in dem die Karte ins Exil kam.")
                 if akw in ("Convoke", "Improvise"):
                     alt_help = akw
+                if akw == "Multikicker":  # Version 520: jede Zahlung muss gedeckt sein
+                    mal_ = next((int(re.search(r" (\d+)-mal\.$", l_).group(1)) for l_ in follow if " zahlt den Multikicker von " in l_), 1)
+                    info = dict(info, mana=base_ + (k or "") * mal_)
         typ = front(info, "type")  # doppelseitige Karten: die Vorderseite zählt (Hexerei // Land ist kein Land)
         if "Land" in typ and "Creature" not in typ:
             k = STATE.setdefault("lands", {})
@@ -1561,6 +1589,7 @@ def check_bot_dead(v):
             keep.append((cid, n))
     keep = [(cid, n) for cid, n in keep if not any(f" holt {n} aus dem Friedhof ins Spiel" in l[2] or f": {n} kommt mit einer Endgültigkeitsmarke ins Spiel" in l[2] or f" holt {n} aus dem Friedhof zurück" in l[2] or " aus allen Friedhöfen ins Spiel: " in l[2] and n in l[2] for l in v["log"][-60:])]  # auf der Gegenseite gestorben und wiederbelebt (Tariel, Version 409)
     keep = [(cid, n) for cid, n in keep if not n.endswith(" (Aura)")  # Harold and Bob ist schon als Aura zurück
+            and not any(f", {n} kommt als Warlock ins Spiel." in l[2] for l in v["log"][-60:])  # Version 520: Lorcan
             and not any(n + " von " in l[2] and " regeneriert sich" in l[2] or l[2].startswith(n + " bleibt im Spiel: ") for l in v["log"][-60:])]
     for cid, n in keep:
         k = STATE.setdefault("dead_warned", set())

@@ -640,6 +640,442 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 520: bisher vereinfachte Karten vollständig nach dem Oracle-Text
+with M.OT_LOCK:
+    TX520 = {}
+    TX520['Aradesh, the Founder'] = ('Legendary Creature — Human Soldier', '{2}{W}', "Enlist (As this creature attacks, you may tap a nonattacking creature you control without summoning sickness. When you do, add its power to this creature's until end of turn.)\nWhenever a creature you control attacks, if it enlisted a creature this combat, the creature that attacked gains double strike until end of turn. If that creature's power is 4 or greater, draw a card.", '2/3', 0)
+    TX520['Ashling, the Limitless'] = ('Legendary Creature — Elemental Sorcerer', '{2}{R}', "Elemental permanent spells you cast from your hand gain evoke {4} as you cast them. (If you cast a spell for its evoke cost, it's sacrificed when it enters.)\nWhenever you sacrifice a nontoken Elemental, create a token that's a copy of it. The token gains haste until end of turn. At the beginning of your next end step, sacrifice it unless you pay {W}{U}{B}{R}{G}.", '2/3', 0)
+    TX520['Batroc the Leaper'] = ('Legendary Creature — Human Villain', '{1}{R}', 'Multikicker {2} (You may pay an additional {2} any number of times as you cast this spell.)\nBatroc enters with a +1/+1 counter on him for each time he was kicked.\nWhen Batroc enters, he deals damage equal to his power to each of up to X targets, where X is the number of times he was kicked.', '1/1', 0)
+    TX520['Brenard, Ginger Sculptor'] = ('Legendary Creature — Human Artificer', '{1}{G}{W}{U}', 'Each creature you control that\'s a Food or a Golem gets +2/+2 and has trample.\nWhenever another nontoken creature you control dies, you may exile it. If you do, create a token that\'s a copy of that creature, except it\'s a 1/1 Food Golem artifact creature in addition to its other types and it has "{2}, {T}, Sacrifice this token: You gain 3 life."', '3/3', 0)
+    TX520['Bright-Palm, Soul Awakener'] = ('Legendary Creature — Fox Shaman', '{1}{R}{G}{W}', "Backup 1 (When this creature enters, put a +1/+1 counter on target creature. If that's another creature, it gains the following ability until end of turn.)\nWhenever this creature attacks, double the number of +1/+1 counters on target creature. That creature can't be blocked by creatures with power 2 or less this turn.", '3/4', 0)
+    TX520['Durnan of the Yawning Portal'] = ('Legendary Creature — Human Warrior', '{3}{G}', 'Whenever Durnan attacks, look at the top four cards of your library. You may exile a creature card from among them. Put the rest on the bottom of your library in any order. For as long as that card remains exiled, you may cast it. That spell has undaunted. (It costs {1} less to cast for each opponent.)\nChoose a Background (You can have a Background as a second commander.)', '3/3', 0)
+    TX520['Eon Frolicker'] = ('Creature — Elemental Otter', '{2}{U}{U}', "Flying\nWhen this creature enters, if you cast it, target opponent takes an extra turn after this one. Until your next turn, you and planeswalkers you control gain protection from that player. (You and planeswalkers you control can't be targeted, dealt damage, or enchanted by anything controlled by that player.)", '5/5', 0)
+    TX520['Ethereal Valkyrie'] = ('Creature — Spirit Angel', '{4}{W}{U}', 'Flying\nWhenever this creature enters or attacks, draw a card, then exile a card from your hand face down. It becomes foretold. Its foretell cost is its mana cost reduced by {2}. (On a later turn, you may cast it for its foretell cost, even if this creature has left the battlefield.)', '4/4', 0)
+    TX520['Favored Hoplite'] = ('Creature — Human Soldier', '{W}', 'Heroic — Whenever you cast a spell that targets this creature, put a +1/+1 counter on this creature and prevent all damage that would be dealt to it this turn.', '1/2', 0)
+    TX520['Hofri Ghostforge'] = ('Legendary Creature — Dwarf Cleric', '{3}{R}{W}', 'Spirits you control get +1/+1 and have trample and haste.\nWhenever another nontoken creature you control dies, exile it. If you do, create a token that\'s a copy of that creature, except it\'s a Spirit in addition to its other types and it has "When this token leaves the battlefield, return the exiled card to its owner\'s graveyard."', '4/5', 0)
+    TX520['Intet, the Dreamer'] = ('Legendary Creature — Dragon', '{3}{G}{U}{R}', 'Flying\nWhenever Intet deals combat damage to a player, you may pay {2}{U}. If you do, exile the top card of your library face down. You may look at that card for as long as it remains exiled. You may play that card without paying its mana cost for as long as Intet remains on the battlefield.', '6/6', 0)
+    TX520['Liberated Livestock'] = ('Creature — Cat Bird Ox', '{5}{W}', 'When this creature dies, create a 1/1 white Cat creature token with lifelink, a 1/1 white Bird creature token with flying, and a 2/4 white Ox creature token. For each of those tokens, you may put an Aura card from your hand and/or graveyard onto the battlefield attached to it.', '4/6', 0)
+    TX520['Long River Lurker'] = ('Creature — Frog Scout', '{2}{U}', "Ward {1}\nOther Frogs you control have ward {1}.\nWhen this creature enters, target creature you control can't be blocked this turn. Whenever that creature deals combat damage this turn, you may exile it. If you do, return it to the battlefield under its owner's control.", '2/3', 0)
+    TX520['Lorcan, Warlock Collector'] = ('Legendary Creature — Devil', '{5}{B}{B}', "Flying\nWhenever a creature card is put into an opponent's graveyard from anywhere, you may pay life equal to its mana value. If you do, put it onto the battlefield under your control. It's a Warlock in addition to its other types.\nIf a Warlock you control would die, exile it instead.", '5/5', 0)
+    TX520['Mairsil, the Pretender'] = ('Legendary Creature — Human Wizard', '{1}{U}{B}{R}', 'When Mairsil enters, you may exile an artifact or creature card from your hand or graveyard and put a cage counter on it.\nMairsil has all activated abilities of all cards you own in exile with cage counters on them. You may activate each of those abilities only once each turn.', '4/4', 0)
+    TX520['Meneldor, Swift Savior'] = ('Legendary Creature — Bird Soldier', '{3}{U}', 'Flying\nWhenever Meneldor deals combat damage to a player, exile up to one target creature you own, then return it to the battlefield under your control.', '3/3', 0)
+    TX520['Mutated Cultist'] = ('Creature — Eldrazi Horror', '{2}{B}', 'Devoid (This card has no color.)\nWhen you cast this spell, remove all counters from up to one target permanent or opponent. The next spell you cast this turn costs {1} less to cast for each counter removed this way.\nDeathtouch', '1/1', 0)
+    TX520['Nahiri, Forged in Fury'] = ('Legendary Creature — Kor Artificer', '{4}{R}{W}', 'Affinity for Equipment (This spell costs {1} less to cast for each Equipment you control.)\nWhenever an equipped creature you control attacks, exile the top card of your library. You may play that card this turn. You may cast Equipment spells this way without paying their mana costs.', '5/4', 0)
+    TX520['Nahiri, Storm of Stone'] = ('Legendary Planeswalker — Nahiri', '{2}{R/W}{R/W}', 'During your turn, creatures you control have first strike and equip abilities you activate cost {1} less to activate.\n−X: Nahiri deals X damage to target tapped creature.', '', 6)
+    TX520['Nalfeshnee'] = ('Creature — Beast Demon', '{5}{R}', 'Flying\nWhenever you cast a spell from exile, copy it. You may choose new targets for the copy. If it\'s a permanent spell, the copy gains haste and "At the beginning of the end step, sacrifice this permanent." (A copy of a permanent spell becomes a token.)', '4/6', 0)
+    TX520['Negative Zone Portal'] = ('Artifact', '{2}', "{2}, {T}: Exile target card from an opponent's graveyard. If it's a creature card, draw a card.\nAt the beginning of your upkeep, if there are four or more creature cards exiled with this artifact, flip a coin. If you lose the flip, sacrifice this artifact and return a card exiled with it at random to its owner's hand.", '', 0)
+    TX520['Orzhov Advokist'] = ('Creature — Human Advisor', '{2}{W}', "At the beginning of your upkeep, each player may put two +1/+1 counters on a creature they control. If a player does, creatures that player controls can't attack you or planeswalkers you control until your next turn.", '1/4', 0)
+    TX520['Oubliette'] = ('Enchantment', '{1}{B}{B}', "When this enchantment enters, target creature phases out until this enchantment leaves the battlefield. Tap that creature as it phases in this way. (Auras and Equipment phase out with it. While permanents are phased out, they're treated as though they don't exist.)", '', 0)
+    TX520['Rite of Ascension'] = ('Enchantment', '{2}{R}{W}', 'Battlefront — Whenever you attack, for each opponent you attacked this turn, create a tapped and attacking 2/1 red Klingon Warrior creature token with haste.', '', 0)
+    TX520['Sarkhan, Dragon Ascendant'] = ('Legendary Creature — Human Druid', '{1}{R}', 'When Sarkhan enters, you may behold a Dragon. If you do, create a Treasure token. (To behold a Dragon, choose a Dragon you control or reveal a Dragon card from your hand.)\nWhenever a Dragon you control enters, put a +1/+1 counter on Sarkhan. Until end of turn, Sarkhan becomes a Dragon in addition to his other types and gains flying.', '2/2', 0)
+    TX520['Satsuki, the Living Lore'] = ('Legendary Creature — Human Druid', '{G}{W}', "{T}: Put a lore counter on each Saga you control. Activate only as a sorcery.\nWhen Satsuki dies, choose up to one —\n• Return target Saga or enchantment creature you control to its owner's hand.\n• Return target Saga card from your graveyard to your hand.", '1/3', 0)
+    TX520['Scarlet Witch, Chaotic Avenger'] = ('Legendary Creature — Mutant Warlock Hero', '{2}{U}{R}', 'Flying\nWhenever Scarlet Witch deals combat damage to a player, look at the top two cards of your library, then exile them face down. Then you may cast a Hero or noncreature spell from among cards exiled with Scarlet Witch without paying its mana cost.', '3/3', 0)
+    TX520['Speedball, New Warrior'] = ('Legendary Creature — Human Hero', '{2}{U/R}', 'Whenever a player casts a spell that targets Speedball, he gets +2/+2 until end of turn. You may choose new targets for that spell.', '2/2', 0)
+    TX520['Sphinx of the Second Sun'] = ('Creature — Sphinx', '{6}{U}{U}', 'Flying\nAt the beginning of each of your postcombat main phases, there is an additional beginning phase after this phase. (The beginning phase includes the untap, upkeep, and draw steps.)', '6/6', 0)
+    TX520['Spirit of Resilience'] = ('Creature — Spirit Warrior', '{2}{R}', 'Whenever one or more cards leave your graveyard, put a +1/+1 counter on this creature, then you may have this creature become a copy of an artifact or creature card from among those cards until end of turn.', '2/2', 0)
+    TX520['Stensian Sanguinist // Exsanguinate'] = ('Creature — Vampire Cleric // Sorcery', '{1}{B} // {X}{B}{B}', "Whenever you attack, target creature gains deathtouch until end of turn. Whenever that creature deals combat damage to a player this combat, this creature becomes prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)\n//\nEach opponent loses X life. You gain life equal to the life lost this way.", '2/2', 0)
+    TX520['Sword of Hearth and Home'] = ('Artifact — Equipment', '{3}', 'Equipped creature gets +2/+2 and has protection from green and from white.\nWhenever equipped creature deals combat damage to a player, exile up to one target creature you own, then search your library for a basic land card. Put both cards onto the battlefield under your control, then shuffle.\nEquip {2}', '', 0)
+    TX520['Taigam, Master Opportunist'] = ('Legendary Creature — Human Monk', '{1}{U}', "Flurry — Whenever you cast your second spell each turn, copy it, then exile the spell you cast with four time counters on it. If it doesn't have suspend, it gains suspend. (At the beginning of its owner's upkeep, they remove a time counter. When the last is removed, they may play it without paying its mana cost. If it's a creature, it has haste.)", '2/2', 0)
+    TX520['Transcendent Dragon'] = ('Creature — Dragon', '{4}{U}{U}', "Flash\nFlying\nWhen this creature enters, if you cast it, counter target spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard, then you may cast it without paying its mana cost.", '4/3', 0)
+    TX520['Willie Lumpkin, Postman'] = ('Legendary Creature — Human Citizen', '{W}{U}', "Willie Lumpkin can't be blocked.\nWhenever Willie Lumpkin deals combat damage to an opponent, you draw a card and that player may draw a card. If they do, that player can't attack you or permanents you control during their next turn.", '1/1', 0)
+    TX520['Winter Soldier, Reborn Avenger'] = ('Legendary Creature — Human Soldier Hero', '{4}{W}', "Whenever Winter Soldier attacks, return target creature card with mana value less than or equal to Winter Soldier's power from your graveyard to the battlefield. If a Hero enters this way, it enters with an additional +1/+1 counter on it.", '4/4', 0)
+    TX520['Xolatoyac, the Smiling Flood'] = ('Legendary Creature — Salamander Serpent', '{4}{G}{U}', 'Whenever Xolatoyac enters or attacks, put a flood counter on target land. That land is an Island in addition to its other types for as long as it has a flood counter on it.\nAt the beginning of your end step, untap each permanent you control with a counter on it.', '5/5', 0)
+    def tisch520(name_="", zone_="bf"):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        for i_ in range(12):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        return code, g, s, h, echt520(g, 1, name_, zone_) if name_ else None
+
+    def echt520(g, k, name_, zone_="bf"):
+        t_ = TX520[name_]
+        y = mk_(g, k, name_, t_[0], t_[1], t_[2], zone_, t_[3])
+        if "Planeswalker" in t_[0]:
+            y["cnt"] = t_[4]
+        y["etb"] = -5
+        return y
+
+    def kr520(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def etb520(g, y):
+        for e_ in M.ot_bot_triggers(g, y)[0]:
+            M.ot_bot_effect(g, 1, y, e_)
+        M.ot_enter_triggers(g, 1, y)
+        M.ot_ev_flush(g)
+
+    def rein520(g, y, gew=True):
+        """Karte aus der Hand wirken lassen: kommt ins Spiel, Auslöser laufen."""
+        if gew:
+            M.ot_ev(g, "cast", o=1, c=dict(y), prev=[], zone="hand")
+            y["wie"] = {"src": "hand"}
+            M.ot_move(g, 1, y, "hand", "st")
+            g.setdefault("stack", []).append(y["id"]) if y["id"] not in g["stack"] else None
+            M.ot_resolve(g, y["id"])
+        else:
+            M.ot_move(g, 1, y, "hand", "bf")
+        if gew:
+            y["wz"], y["wtn"] = "hand", g["tn"]
+        etb520(g, y)
+
+    def atk520(g, ys, to=0, j=1):
+        p_ = {"id": "p%d" % len(g["prompts"]), "kind": "attack", "from": j, "to": to, "state": "open", "tn": g.get("tn", 0), "total": 0,
+              "atk": [{"id": y["id"], "n": y["n"], "p": M.ot_bot_pt(g, y)[0], "cmd": False} for y in ys]}
+        for y in ys:
+            y["tap"], y["atkd"] = True, g.get("tn", 0)
+        g["prompts"].append(p_)
+        if j:
+            M.ot_attack_triggers(g, j, p_)
+        M.ot_ev(g, "atk", o=j, to=to, pw=False, ids=[y["id"] for y in ys], p_=p_)
+        M.ot_ev_flush(g)
+        return p_
+
+    def treffer520(g, y, n=2, to=0):
+        if y["o"]:
+            M.ot_damage_triggers(g, y["o"], to, [{"id": y["id"], "n": y["n"], "p": n}])
+        M.ot_ev(g, "dmg", o=y["o"], c=dict(y), pt=M.ot_bot_pt(g, y), n=n, to=to, tgt=None, combat=True)
+        M.ot_ev_flush(g)
+
+    def stirbt520(g, y):
+        M.ot_move(g, y["o"], y, "bf", "gy")
+        M.ot_ev_flush(g)
+
+    def antwort520(code, g, h, w_):
+        p_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "choice" and p_["state"] == "open"), None)
+        if not p_:
+            return None
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            M.ot_act(code, HUMAN, "answer", {"pid": p_["id"], "w": w_}, h["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+        return p_
+
+    lg520 = lambda g: " | ".join(str(e_[2]) for e_ in g["log"][-3:])
+    laender520 = lambda g, n, farbe="Forest": [mk_(g, 1, farbe, "Basic Land — " + farbe, "", "", "bf") for _ in range(n)]
+
+    # Enlist und Aradesh
+    code, g, s, h, y = tisch520("Aradesh, the Founder")
+    z_ = kr520(g, 1, "Helfer", "3/3")
+    n_ = len(s["z"]["hand"])
+    atk520(g, [y])
+    ck(z_["tap"] and M.ot_bot_pt(g, y)[0] == 5 and M.ot_bot_has(g, y, "Double strike") and len(s["z"]["hand"]) == n_ + 1, "Aradesh: Enlist, Double strike, Karte", (M.ot_bot_pt(g, y), lg520(g)))
+    code, g, s, h, y = tisch520("Aradesh, the Founder")
+    z_ = kr520(g, 1, "Frisch", "3/3")
+    z_["etb"] = g["tn"]
+    atk520(g, [y])
+    ck(not z_["tap"] and not M.ot_bot_has(g, y, "Double strike"), "Aradesh: Kreatur mit Einsatzverzögerung hilft nicht", lg520(g))
+    # Satsuki
+    code, g, s, h, y = tisch520("Satsuki, the Living Lore")
+    z_ = kr520(g, 1, "Alte Saga", "", t="Enchantment — Saga", zone="bf")
+    z_["lore"] = 2
+    stirbt520(g, y)
+    ck(z_["id"] in s["z"]["hand"] or z_["id"] in [t_.get("target") for t_ in [s.get("bot_todo") or {}] + list(s.get("bot_todoq") or [])], "Satsuki: Saga im Spiel zurück auf die Hand", (s.get("bot_todo"), lg520(g)))
+    # Rite of Ascension: je Gegner und Kampf genau ein Klingone
+    code, g, s, h, y = tisch520("Rite of Ascension")
+    a_, b_ = kr520(g, 1, "A"), kr520(g, 1, "B")
+    atk520(g, [a_])
+    atk520(g, [b_])
+    ck(sum(1 for x_ in s["z"]["bf"] if "Klingon" in g["cards"][x_]["t"]) == 1, "Rite of Ascension: ein Klingone je Gegner", lg520(g))
+    # Batroc: Multikicker, Marken und Schaden an X Zielen
+    code, g, s, h, y = tisch520("Batroc the Leaper", "hand")
+    laender520(g, 6, "Mountain")
+    k_ = [q_ for q_ in M.ot_bot_ways(g, 1, ()) if q_["args"].get("alt") == "Multikicker"]
+    ck(k_ and k_[0]["args"]["mal"] == 2 and M.ot_alt_check(g, 1, y, "hand", "bf", "play", k_[0]["args"]).get("kick") == 2, "Batroc: der Computer zahlt den Multikicker zweimal", k_)
+    z_ = kr520(g, 0, "Ziel", "3/3")
+    M.ot_move(g, 1, y, "hand", "st")
+    g["stack"] = [y["id"]]
+    y["kicked"] = 2
+    M.ot_resolve(g, y["id"])
+    for e_ in M.ot_bot_triggers(g, y)[0]:
+        M.ot_bot_effect(g, 1, y, e_)
+    M.ot_ev_flush(g)
+    todo_ = [s.get("bot_todo") or {}] + list(s.get("bot_todoq") or [])
+    ck(y["cnt"] == 2 and h["life"] == 27 and (z_["id"] not in h["z"]["bf"] or any(t_.get("target") == z_["id"] for t_ in todo_)), "Batroc: zwei Marken, 3 Schaden an zwei Zielen", (y["cnt"], h["life"], todo_, lg520(g)))
+    # Brenard
+    code, g, s, h, y = tisch520("Brenard, Ginger Sculptor")
+    laender520(g, 3)
+    z_ = kr520(g, 1, "Drache", "5/5")
+    stirbt520(g, z_)
+    t_ = next((g["cards"][x_] for x_ in s["z"]["bf"] if g["cards"][x_]["tok"]), None)
+    ck(t_ and z_["id"] in s["z"]["ex"] and "Golem" in t_["t"] and any("gain 3 life" in q_[3] for q_ in M.ot_akt_zeilen(g, t_)), "Brenard: Golem mit Lebensmittelfähigkeit", (t_, lg520(g)))
+    # Hofri
+    code, g, s, h, y = tisch520("Hofri Ghostforge")
+    z_ = kr520(g, 1, "Drache", "5/5")
+    stirbt520(g, z_)
+    t_ = next((g["cards"][x_] for x_ in s["z"]["bf"] if g["cards"][x_]["tok"]), None)
+    ck(t_ and z_["id"] in s["z"]["ex"], "Hofri: Karte im Exil, Geist im Spiel", lg520(g))
+    if t_:
+        stirbt520(g, t_)
+        ck(z_["id"] in s["z"]["gy"], "Hofri: Karte kehrt in den Friedhof zurück, wenn der Geist geht", lg520(g))
+    # Bright-Palm
+    code, g, s, h, y = tisch520("Bright-Palm, Soul Awakener")
+    y["cnt"] = 3
+    atk520(g, [y])
+    ck(y["cnt"] == 6 and any("power 2 or less" in l_ for l_ in M.ot_lines(g, y)), "Bright-Palm: Marken verdoppelt, Blockverbot", (y["cnt"], lg520(g)))
+    b1_, b2_ = kr520(g, 0, "Klein", "2/2"), kr520(g, 0, "Gross", "3/3")
+    bl_ = M.ot_block_nein(g, b1_, y, 1), M.ot_block_nein(g, b2_, y, 1)
+    ck(bool(bl_[0]) and not bl_[1], "Bright-Palm: nur kleine Kreaturen dürfen nicht blocken", bl_)
+    code, g, s, h, y = tisch520("Bright-Palm, Soul Awakener", "hand")
+    z_ = kr520(g, 1, "Angreifer", "4/4")
+    rein520(g, y)
+    ck(z_["cnt"] == 1 and y["cnt"] == 0 and any("bqpalme" in l_ for l_ in M.ot_lines(g, z_)), "Backup: Marke und Fähigkeit auf den Angreifer", (z_["cnt"], M.ot_lines(g, z_), lg520(g)))
+    atk520(g, [z_])
+    ck(z_["cnt"] == 2, "Backup: die verliehene Fähigkeit löst beim Angriff aus", (z_["cnt"], lg520(g)))
+    # Durnan
+    code, g, s, h, y = tisch520("Durnan of the Yawning Portal")
+    atk520(g, [y])
+    e_ = g["cards"][s["z"]["ex"][0]] if s["z"]["ex"] else None
+    ck(e_ and len(s["z"]["lib"]) == 11 and M.ot_imp_ok(g, 1, e_) and M.ot_cost_less(g, 1, e_) == 1, "Durnan: Kreatur im Exil, je Gegner {1} billiger", (e_ and M.ot_cost_less(g, 1, e_), lg520(g)))
+    # Eon Frolicker
+    code, g, s, h, y = tisch520("Eon Frolicker", "hand")
+    rein520(g, y)
+    ck(g.get("xturns") == [0] and not M.ot_schutz(g, 1), "Eon Frolicker: Zusatzzug", (g.get("xturns"), lg520(g)))
+    g["active"], g["tn"] = 0, g["tn"] + 1
+    ck(M.ot_schutz(g, 1) and M.ot_schadenlos(g, 1), "Eon Frolicker: im Zusatzzug geschützt")
+    # Ethereal Valkyrie
+    code, g, s, h, y = tisch520("Ethereal Valkyrie", "hand")
+    z_ = kr520(g, 1, "Teure Kreatur", "6/6", "{5}{W}", zone="hand")
+    rein520(g, y)
+    ck(z_["id"] in s["z"]["ex"] and z_["fd"] and z_.get("fkost") == "{3}{W}", "Ethereal Valkyrie: vorhergesagt für {2} weniger", (z_.get("fkost"), lg520(g)))
+    g["tn"] += 2
+    laender520(g, 4, "Plains")
+    k_ = M.ot_alt_check(g, 1, z_, "ex", "bf", "play", {"alt": "Foretell"})
+    ck(k_.get("kw") == "Foretell" and "Foretell {3}{W}" in M.ot_fb_text(g, 1, z_, ""), "Ethereal Valkyrie: später wirkbar", k_)
+    # Favored Hoplite
+    code, g, s, h, y = tisch520("Favored Hoplite")
+    z_ = kr520(g, 1, "Hilfe", "", "{W}", "Instant", "hand", "Target creature gets +1/+1 until end of turn.")
+    z_["ziele"] = [{"id": y["id"], "z": "bf"}]
+    M.OT_TF["bqhoplit"](g, 1, y, {}, "")
+    ck(y["cnt"] == 1 and M.ot_ers_schaden(g, z_, 5, 1, False, True, y["id"]) == 0 and not M.ot_bot_has(g, y, "Indestructible"), "Favored Hoplite: Schaden verhindert, nicht unzerstörbar", lg520(g))
+    M.ot_ev_kill(g, 0, z_, [y], 9, "Test")
+    ck(y["id"] in s["z"]["bf"] and not y.get("dmg"), "Favored Hoplite: übersteht Schaden", lg520(g))
+    # Intet
+    code, g, s, h, y = tisch520("Intet, the Dreamer")
+    laender520(g, 3, "Island")
+    treffer520(g, y, 6)
+    e_ = g["cards"][s["z"]["ex"][0]] if s["z"]["ex"] else None
+    ck(e_ and e_["imp"]["kost"] == "{0}" and M.ot_imp_ok(g, 1, e_), "Intet: Karte ohne Manakosten spielbar", lg520(g))
+    if e_:
+        M.ot_move(g, 1, y, "bf", "gy")
+        ck(not M.ot_imp_ok(g, 1, e_), "Intet: nur solange er im Spiel ist")
+    # Liberated Livestock
+    code, g, s, h, y = tisch520("Liberated Livestock")
+    a_ = kr520(g, 1, "Rüstung", "", "{2}{W}", "Enchantment — Aura", "gy", "Enchant creature" + chr(10) + "Enchanted creature gets +2/+2.")
+    b_ = kr520(g, 1, "Fessel", "", "{2}{W}", "Enchantment — Aura", "hand", "Enchant creature" + chr(10) + "Enchanted creature can't attack or block.")
+    stirbt520(g, y)
+    ck(sum(1 for x_ in s["z"]["bf"] if g["cards"][x_]["tok"]) == 3 and a_["id"] in s["z"]["bf"] and g["cards"][a_["att"]]["tok"] and b_["id"] in s["z"]["hand"], "Liberated Livestock: Spielsteine und nützliche Aura", lg520(g))
+    # Long River Lurker
+    code, g, s, h, y = tisch520("Long River Lurker", "hand")
+    z_ = kr520(g, 1, "Bote", "3/3", text="When this creature enters, draw a card.")
+    rein520(g, y)
+    n_ = len(s["z"]["hand"])
+    treffer520(g, z_, 3)
+    etb520(g, z_)
+    ck(z_["id"] in s["z"]["bf"] and z_["etb"] == g["tn"] and len(s["z"]["hand"]) == n_ + 1, "Long River Lurker: kurz ins Exil und zurück, Auslöser läuft", lg520(g))
+    # Lorcan
+    code, g, s, h, y = tisch520("Lorcan, Warlock Collector")
+    z_ = kr520(g, 0, "Beute", "5/5", "{4}{G}")
+    stirbt520(g, z_)
+    ck(z_["id"] in s["z"]["bf"] and s["life"] == 25 and "Warlock" in z_.get("typplus", ""), "Lorcan: 5 Leben für die Kreatur, sie ist ein Warlock", (s["life"], lg520(g)))
+    if z_["id"] in s["z"]["bf"]:
+        stirbt520(g, z_)
+        ck(M.ot_owner(g, z_["id"])[1] == "ex", "Lorcan: ein sterbender Warlock geht ins Exil", (M.ot_owner(g, z_["id"]), lg520(g)))
+    # Mairsil
+    code, g, s, h, y = tisch520("Mairsil, the Pretender", "hand")
+    z_ = kr520(g, 1, "Zauberstab", "", "{2}", "Artifact", "gy", "{T}: Draw a card." + chr(10) + "{T}: Add {C}.")
+    rein520(g, y)
+    ck(z_["id"] in s["z"]["ex"] and z_["nc"]["cage"] == 1 and [q_ for q_ in M.ot_akt_zeilen(g, y) if q_[3] == "Draw a card."], "Mairsil: Fähigkeit aus dem Käfig", (y.get("zeilen"), lg520(g)))
+    # Meneldor und Sword of Hearth and Home
+    code, g, s, h, y = tisch520("Meneldor, Swift Savior")
+    z_ = kr520(g, 0, "Gestohlen", "5/5")
+    z_["own"] = 1
+    treffer520(g, y, 3)
+    ck(z_["id"] in s["z"]["bf"], "Meneldor: holt eine gestohlene eigene Kreatur zurück", lg520(g))
+    code, g, s, h, y = tisch520("Sword of Hearth and Home")
+    z_ = kr520(g, 1, "Träger", "3/3", text="When this creature enters, draw a card.")
+    y["att"] = z_["id"]
+    l_ = mk_(g, 1, "Plains", "Basic Land — Plains", "", "", "lib")
+    n_ = len(s["z"]["hand"])
+    treffer520(g, z_, 3)
+    etb520(g, z_)
+    ck(z_["etb"] == g["tn"] and len(s["z"]["hand"]) == n_ + 1 and l_["id"] in s["z"]["bf"], "Sword of Hearth and Home: Kreatur und Land", lg520(g))
+    # Mutated Cultist
+    code, g, s, h, y = tisch520("Mutated Cultist", "hand")
+    z_ = kr520(g, 0, "Marken", "2/2")
+    z_["cnt"] = 3
+    x_ = kr520(g, 1, "Teuer", m="{6}", zone="hand")
+    M.ot_ev(g, "cast", o=1, c=dict(y), prev=[], zone="hand")
+    M.ot_ev_flush(g)
+    ck(z_["cnt"] == 0 and M.ot_cost_less(g, 1, x_) == 3, "Mutated Cultist: drei Marken weg, nächster Zauber {3} billiger", (z_["cnt"], M.ot_cost_less(g, 1, x_), lg520(g)))
+    M.ot_ev(g, "cast", o=1, c=dict(x_), prev=[], zone="hand")
+    M.ot_ev_flush(g)
+    ck(M.ot_cost_less(g, 1, x_) == 0, "Mutated Cultist: der Nachlass gilt nur einmal")
+    # Nahiri, Forged in Fury
+    for t_, so_ in (("Artifact — Equipment", True), ("Artifact", False)):
+        code, g, s, h, y = tisch520("Nahiri, Forged in Fury")
+        w_ = kr520(g, 1, "Klinge", "", "{1}", "Artifact — Equipment")
+        z_ = kr520(g, 1, "Kämpfer", "3/3")
+        w_["att"] = z_["id"]
+        e_ = mk_(g, 1, "Oben", t_, "{5}", "", "lib")
+        atk520(g, [z_])
+        ck(e_["id"] in s["z"]["ex"] and (e_["imp"].get("kost") == "{0}") == so_, f"Nahiri, Forged in Fury: Ausrüstung kostenlos {so_}", (e_.get("imp"), lg520(g)))
+    # Nahiri, Storm of Stone
+    code, g, s, h, y = tisch520("Nahiri, Storm of Stone")
+    z_ = kr520(g, 0, "Getappt", "4/4")
+    ck(not any(k_ == -4 for k_, _ in M.ot_bot_pw_abilities(g, y)), "Nahiri, Storm of Stone: kein Ziel, solange es ungetappt ist")
+    z_["tap"] = True
+    ck((-4, "Ausl bqstein 4.") in M.ot_bot_pw_abilities(g, y), "Nahiri, Storm of Stone: −X mit X = 4", M.ot_bot_pw_abilities(g, y))
+    ck((M.ot_bot_pw(g, 1) or [""])[0] == "botfx", "Nahiri, Storm of Stone: der Computer nutzt −X")
+    # Nalfeshnee
+    code, g, s, h, y = tisch520("Nalfeshnee")
+    z_ = kr520(g, 1, "Riese", "5/5", zone="ex")
+    M.ot_ev(g, "cast", o=1, c=dict(z_), prev=[], zone="ex")
+    M.ot_ev_flush(g)
+    t_ = next((g["cards"][x_] for x_ in s["z"]["bf"] if g["cards"][x_]["tok"]), None)
+    ck(t_ and M.ot_bot_has(g, t_, "Haste") and t_.get("exend") == "sac", "Nalfeshnee: Kopie mit Eile, wird geopfert", lg520(g))
+    # Negative Zone Portal
+    code, g, s, h, y = tisch520("Negative Zone Portal")
+    zs_ = [kr520(g, 0, f"Fern{i_}", zone="ex") for i_ in range(4)]
+    M.ot_ev_link(g, y, [z_["id"] for z_ in zs_], False)
+    M.OT_TF["bqportal"](g, 1, y, {}, "")
+    M.ot_ev_flush(g)
+    ck(y["id"] in s["z"]["gy"] and len(h["z"]["hand"]) == 1, "Negative Zone Portal: geopfert, eine Karte zufällig zurück", lg520(g))
+    # Orzhov Advokist: der Mensch entscheidet, das Verbot gilt bis zum nächsten Zug des Beherrschers
+    for w_ in (0, 1):
+        code, g, s, h, y = tisch520("Orzhov Advokist")
+        z_ = kr520(g, 0, "Mein Bär")
+        M.ot_bot_effect(g, 1, y, M.OT_UPKEEP.search(TX520[y["n"]][2]).group(1))
+        M.ot_ev_flush(g)
+        p_ = antwort520(code, g, h, w_)
+        ck(p_ and p_["to"] == 0 and y["cnt"] == 2 and z_["cnt"] == (0 if w_ else 2) and M.ot_bq_bann(g, 0, 1) == (not w_), f"Orzhov Advokist: Wahl {w_}", (y["cnt"], z_["cnt"], h.get("bann"), lg520(g)))
+        if not w_:
+            g["active"] = 0
+            r_ = M.ot_act(code, HUMAN, "attack", {"target": 1, "atk": [{"id": z_["id"], "p": 4}]}, h["uid"], None)
+            ck("angreifen" in str((r_ or {}).get("error")), "Orzhov Advokist: Angriff wird abgelehnt", r_)
+            g["tn"] += 1
+            M.ot_bq_zugstart(g, 1)
+            ck(not M.ot_bq_bann(g, 0, 1), "Orzhov Advokist: Verbot endet mit dem nächsten Zug")
+    # Willie Lumpkin: Verbot nur im nächsten eigenen Zug
+    code, g, s, h, y = tisch520("Willie Lumpkin, Postman")
+    treffer520(g, y, 1)
+    p_ = antwort520(code, g, h, 0)
+    ck(p_ and len(s["z"]["hand"]) == 1 and len(h["z"]["hand"]) == 1 and not M.ot_bq_bann(g, 0, 1), "Willie Lumpkin: beide ziehen", (len(h["z"]["hand"]), lg520(g)))
+    g["active"], g["tn"] = 0, g["tn"] + 1
+    M.ot_bq_zugstart(g, 0)
+    ck(M.ot_bq_bann(g, 0, 1), "Willie Lumpkin: im nächsten Zug kein Angriff")
+    g["tn"] += 2
+    M.ot_bq_zugstart(g, 0)
+    ck(not M.ot_bq_bann(g, 0, 1), "Willie Lumpkin: danach wieder erlaubt")
+    # Oubliette
+    code, g, s, h, y = tisch520("Oubliette", "hand")
+    z_ = kr520(g, 0, "Gefangener", "6/6")
+    z_["cnt"] = 2
+    a_ = kr520(g, 0, "Aura", "", "{G}", "Enchantment — Aura")
+    a_["att"] = z_["id"]
+    rein520(g, y)
+    ck(z_["id"] not in h["z"]["bf"] and a_["id"] not in h["z"]["bf"] and z_.get("phased"), "Oubliette: Kreatur samt Aura phast aus", lg520(g))
+    M.ot_move(g, 1, y, "bf", "gy")
+    M.ot_ev_auszeit(g)
+    ck(z_["id"] in h["z"]["bf"] and a_["id"] in h["z"]["bf"] and z_["tap"] and z_["cnt"] == 2 and a_["att"] == z_["id"], "Oubliette: kommt getappt mit Marken und Aura zurück", lg520(g))
+    # Sphinx of the Second Sun
+    code, g, s, h, y = tisch520("Sphinx of the Second Sun")
+    kr520(g, 1, "Uhr", "", "{2}", "Artifact", text="At the beginning of your upkeep, you gain 3 life.")
+    l_ = laender520(g, 2, "Island")
+    for q_ in l_:
+        q_["tap"] = True
+    n_ = len(s["z"]["hand"])
+    M.ot_ev_phase(g, "main2")
+    M.ot_ev_flush(g)
+    ck(any("lwsonnenauf 1" in x_["t"] for x_ in g.get("wkspaet") or []), "Sphinx of the Second Sun: zusätzliche Anfangsphase nach der zweiten Hauptphase", (g.get("wkspaet"), lg520(g)))
+    M.ot_ev_phase(g, "end")
+    M.ot_ev_flush(g)
+    ck(not l_[0]["tap"] and s["life"] == 33 and len(s["z"]["hand"]) == n_ + 1, "Sphinx of the Second Sun: enttappt, Versorgung, Karte", (s["life"], lg520(g)))
+    # Spirit of Resilience
+    code, g, s, h, y = tisch520("Spirit of Resilience")
+    z_ = kr520(g, 1, "Großer Drache", "8/8", zone="gy")
+    M.ot_move(g, 1, z_, "gy", "ex")
+    M.ot_ev_flush(g)
+    ck(y["cnt"] == 1 and y["n"].startswith("Großer Drache") and M.ot_bot_pt(g, y)[0] == 9, "Spirit of Resilience: Marke und Kopie bis Zugende", (y["n"], M.ot_bot_pt(g, y), lg520(g)))
+    # Stensian Sanguinist
+    code, g, s, h, y = tisch520("Stensian Sanguinist // Exsanguinate")
+    z_ = kr520(g, 1, "Flieger", "3/3", text="Flying")
+    atk520(g, [z_])
+    ck(M.ot_bot_has(g, z_, "Deathtouch") and not y.get("prep"), "Stensian Sanguinist: Deathtouch", lg520(g))
+    treffer520(g, z_, 3)
+    ck(bool(y.get("prep")), "Stensian Sanguinist: nach Kampfschaden vorbereitet", lg520(g))
+    # Taigam, Master Opportunist
+    code, g, s, h, y = tisch520("Taigam, Master Opportunist")
+    z_ = kr520(g, 1, "Lehre", "", "{2}{U}", "Sorcery", "hand", "Draw two cards.")
+    M.ot_move(g, 1, z_, "hand", "st")
+    g["stack"] = [z_["id"]]
+    M.OT_TF["bqtaigam"](g, 1, y, {"it": z_, "SELF": z_}, "")
+    M.ot_ev_flush(g)
+    ck(z_["id"] in s["z"]["ex"] and z_["nc"]["time"] == 4 and z_["id"] not in g["stack"] and len(s["z"]["hand"]) == 2, "Taigam: Kopie sofort, Karte mit vier Zeitmarken", (z_.get("nc"), lg520(g)))
+    # Transcendent Dragon
+    code, g, s, h, y = tisch520("Transcendent Dragon", "hand")
+    z_ = kr520(g, 0, "Fremder Riese", "7/7", "{7}", zone="hand")
+    M.ot_move(g, 0, z_, "hand", "st")
+    g["stack"] = [z_["id"]]
+    rein520(g, y)
+    ck(z_["id"] in s["z"]["bf"] and z_["own"] == 0, "Transcendent Dragon: Zauber neutralisiert und selbst gewirkt", lg520(g))
+    # Xolatoyac
+    code, g, s, h, y = tisch520("Xolatoyac, the Smiling Flood", "hand")
+    l_ = laender520(g, 1)[0]
+    rein520(g, y)
+    ck((l_.get("nc") or {}).get("flood") == 1 and "Island" in l_["t"], "Xolatoyac: Flutmarke und Insel", (l_["t"], lg520(g)))
+    # Ashling
+    for n_l, so_ in ((0, False), (5, True)):
+        code, g, s, h, y = tisch520("Ashling, the Limitless")
+        for f_ in ("Plains", "Island", "Swamp", "Mountain", "Forest")[:n_l]:
+            laender520(g, 1, f_)
+        z_ = kr520(g, 1, "Funke", "4/4", t="Creature — Elemental")
+        M.ot_sac(g, 1, z_, "Test")
+        M.ot_ev_flush(g)
+        t_ = next((g["cards"][x_] for x_ in s["z"]["bf"] if g["cards"][x_]["tok"]), None)
+        ck(t_ and M.ot_bot_has(g, t_, "Haste"), "Ashling: Kopie mit Eile", lg520(g))
+        g["active"] = 0
+        M.ot_ev_phase(g, "end")
+        M.ot_ev_flush(g)
+        ck(t_["id"] in s["z"]["bf"], "Ashling: fremdes Endsegment zählt nicht", lg520(g))
+        g["active"], g["tn"] = 1, g["tn"] + 1
+        M.ot_ev_phase(g, "end")
+        M.ot_ev_flush(g)
+        ck((t_["id"] in s["z"]["bf"]) == so_, f"Ashling: bezahlt {so_}", lg520(g))
+    # Winter Soldier, Reborn Avenger
+    code, g, s, h, y = tisch520("Winter Soldier, Reborn Avenger")
+    z_ = kr520(g, 1, "Held", "2/2", "{1}{W}", "Creature — Human Hero", "gy")
+    atk520(g, [y])
+    ck(z_["id"] in s["z"]["bf"] and z_["cnt"] == 1, "Winter Soldier: Held mit zusätzlicher Marke", (z_["cnt"], lg520(g)))
+    # Scarlet Witch, Chaotic Avenger
+    code, g, s, h, y = tisch520("Scarlet Witch, Chaotic Avenger")
+    a_ = kr520(g, 1, "Altes Artefakt", "", "{5}", "Artifact", "ex")
+    M.ot_ev_link(g, y, [a_["id"]], False)
+    treffer520(g, y, 3)
+    ck(a_["id"] in s["z"]["bf"] and len(s["z"]["ex"]) == 2, "Scarlet Witch: wirkt auch früher ins Exil gelegte Karten", lg520(g))
+    # Sarkhan, Dragon Ascendant
+    code, g, s, h, y = tisch520("Sarkhan, Dragon Ascendant")
+    z_ = kr520(g, 1, "Drache", "4/4", t="Creature — Dragon", zone="hand")
+    rein520(g, z_, False)
+    ck(y["cnt"] == 1 and M.ot_ev_fits(g, 1, y, "a Dragon you control", y, 1), "Sarkhan: bis Zugende ein Drache", lg520(g))
+    # Speedball
+    code, g, s, h, y = tisch520("Speedball, New Warrior")
+    z_ = kr520(g, 0, "Blitz", "", "{R}", "Instant", "hand", "Lightning deals 3 damage to any target.")
+    M.ot_move(g, 0, z_, "hand", "st")
+    g["stack"], z_["ziele"] = [z_["id"]], [{"id": y["id"], "z": "bf"}]
+    M.OT_TF["bqball"](g, 1, y, {"it": z_}, "")
+    ck(M.ot_bot_pt(g, y)[0] == int(TX520["Speedball, New Warrior"][3].split("/")[0]) + 2 and [str(x_) for x_ in M.ot_ziele(g, z_)] == ["p0"], "Speedball: +2/+2 und der Blitz trifft seinen Besitzer", (M.ot_ziele(g, z_), lg520(g)))
+
+
 # ---- Version 519: Karten mit eigener Textzeile und Fading nach dem Oracle-Text
 with M.OT_LOCK:
     def tisch519(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf"):
