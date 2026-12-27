@@ -691,6 +691,8 @@ def check_bot(before, after):
         if me:
             tx([me.group(2)] + [c["n"] for c in all_after.values() if c["seat"] == B and c["zone"] == "bf"])
             mq = re.search(r"(?:^|\n)Equip (\{[^\n]*?\})(?:\s|$)", TX[me.group(2)].get("text", ""))
+            if me.group(2) == "Icingdeath, Frost Tongue":  # Version 513: Spielstein, steht nicht in den Kartendaten
+                mq = re.match(r"(.+)", "{2}")
             srcs = []
             for pn in split_paid(me.group(3), before, after, B):
                 cand = [c for c in all_after.values() if c["seat"] == B and c["n"] == pn.replace("🗑 ", "")]
@@ -807,6 +809,10 @@ def check_bot(before, after):
         mel = re.match(r".+: .+ schickt ([0-9]+|eine) (?:Handkarten? ins Exil und zieht ebenso viele; " + re.escape(nm) + r" darf sie spielen|Karte von .+ ins Exil und darf sie spielen)", text)
         if mel:  # Version 501: Elder Brain, Gonti (Mana jeder Farbe)
             STATE["imp_any"] = STATE.get("imp_any", 0) + (int(mel.group(1)) if mel.group(1).isdigit() else 1)
+        moe = re.match(r".+: " + re.escape(nm) + r" exiliert (.+) \(bis zum Ende des nächsten eigenen Zuges spielbar\)[.]$", text)
+        if moe:  # Version 513: Expedited Inheritance
+            t_ = moe.group(1).split(", ")
+            STATE.setdefault("imp", set()).update(t_ + [t_[i] + ", " + t_[i + 1] for i in range(len(t_) - 1)])
         mla = re.match(r".+: " + re.escape(nm) + r" darf (.+) aus dem Exil (?:spielen|wirken)(?: \(|\.|, bis )", text)
         if mla:  # Laelia und andere Auslöser (Version 348): Karte aus dem Exil spielbar
             STATE.setdefault("imp", set()).add(mla.group(1))
@@ -1531,7 +1537,7 @@ def check_bot_dead(v):
             continue  # Regel 702.12b (Captain Marvel, Apex Avenger)
         if c and c["zone"] == "bf" and (c["seat"], n) not in moved and n not in shd:
             keep.append((cid, n))
-    keep = [(cid, n) for cid, n in keep if not any(f" holt {n} aus dem Friedhof ins Spiel" in l[2] or f" holt {n} aus dem Friedhof zurück" in l[2] or " aus allen Friedhöfen ins Spiel: " in l[2] and n in l[2] for l in v["log"][-60:])]  # auf der Gegenseite gestorben und wiederbelebt (Tariel, Version 409)
+    keep = [(cid, n) for cid, n in keep if not any(f" holt {n} aus dem Friedhof ins Spiel" in l[2] or f": {n} kommt mit einer Endgültigkeitsmarke ins Spiel" in l[2] or f" holt {n} aus dem Friedhof zurück" in l[2] or " aus allen Friedhöfen ins Spiel: " in l[2] and n in l[2] for l in v["log"][-60:])]  # auf der Gegenseite gestorben und wiederbelebt (Tariel, Version 409)
     keep = [(cid, n) for cid, n in keep if not n.endswith(" (Aura)")  # Harold and Bob ist schon als Aura zurück
             and not any(n + " von " in l[2] and " regeneriert sich" in l[2] or l[2].startswith(n + " bleibt im Spiel: ") for l in v["log"][-60:])]
     for cid, n in keep:

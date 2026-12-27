@@ -1,3 +1,95 @@
+^Aurora Awakener: (\d+) Karten? aufgedeckt, ins Spiel: keine\.$	Aurora Awakener: $1 card(s) revealed, onto the battlefield: none.
+^Aurora Awakener: (\d+) Karten? aufgedeckt, ins Spiel: (.+)\.$	Aurora Awakener: $1 card(s) revealed, onto the battlefield: $2.
+^Avatar Destiny: (\d+) Karten in den Friedhof, Avatar Destiny zurück auf die Hand, ins Spiel: keine Kreatur\.$	Avatar Destiny: $1 cards into the graveyard, Avatar Destiny back to hand, onto the battlefield: no creature.
+^Avatar Destiny: (\d+) Karten in den Friedhof, Avatar Destiny zurück auf die Hand, ins Spiel: (.+)\.$	Avatar Destiny: $1 cards into the graveyard, Avatar Destiny back to hand, onto the battlefield: $2.
+^(.+): (.+) stellt eine Goblin-Armee mit (\d+) \+1/\+1-Marken? auf\.$	$1: $2 gets a Goblin Army with $3 +1/+1 counter(s).
+^(.+): eine -1/-1-Marke weniger \((\d+) übrig\)\.$	$1: one -1/-1 counter removed ($2 left).
+^(.+): (.+) kommt mit einer Endgültigkeitsmarke ins Spiel, mit Bedrohlich, Todesberührung und Eile\.$	$1: $2 enters with a finality counter, with menace, deathtouch and haste.
+^(.+): (.+) nimmt (\d+) Karten? auf die Hand, in den Friedhof: nichts\.$	$1: $2 puts $3 card(s) into hand, into the graveyard: nothing.
+^(.+): (.+) nimmt (\d+) Karten? auf die Hand, in den Friedhof: (.+)\.$	$1: $2 puts $3 card(s) into hand, into the graveyard: $4.
+^(.+): offener Stapel (.+), verdeckter Stapel mit (\d+) Karten?\. (.+) wählt, welchen (.+) auf die Hand nimmt\.$	$1: face-up pile $2, face-down pile with $3 card(s). $4 chooses which one $5 puts into hand.
+^(.+): (.+) entdeckt noch einmal\.$	$1: $2 discovers again.
+^(.+): (\d+) Karten ins Exil, davon ins Spiel: keine\.$	$1: $2 cards exiled, onto the battlefield: none.
+^(.+): (\d+) Karten ins Exil, davon ins Spiel: (.+)\.$	$1: $2 cards exiled, onto the battlefield: $3.
+^(.+) kehrt als Geist ins Spiel zurück\.$	$1 returns to the battlefield as a Spirit.
+^(.+) war schon ein Geist und bleibt im Friedhof\.$	$1 was already a Spirit and stays in the graveyard.
+^(.+): (.+) zieht zwei Karten\.$	$1: $2 draws two cards.
+^(.+) wird in die Bibliothek gemischt\.$	$1 is shuffled into the library.
+^(.+) geht in die Kommandozone statt in die Bibliothek\.$	$1 goes to the command zone instead of the library.
+^(.+) kommt als fünfte Karte von oben in die Bibliothek\.$	$1 is put into the library fifth from the top.
+^(.+): (.+) erzeugt die Ausrüstung Icingdeath, Frost Tongue\.$	$1: $2 creates the Equipment Icingdeath, Frost Tongue.
+^(.+): (.+) erzeugt einen Lotus-Token\.$	$1: $2 creates a Lotus token.
+^(.+): (.+) geht ins Exil, bis (.+) das Spiel verlässt\.$	$1: $2 is exiled until $3 leaves the battlefield.
+^(.+): (.+) geht ins Exil und kommt als Verzauberungs-Spielstein wieder\.$	$1: $2 is exiled and comes back as an enchantment token.
+^(.+): 1 Illusion verschwindet\.$	$1: 1 Illusion is gone.
+^(.+): (\d+) Illusionen verschwinden\.$	$1: $2 Illusions are gone.
+^(.+): (.+) erzeugt (\d+) × Illusion 3/3\.$	$1: $2 creates $3 × Illusion 3/3.
+^(.+): (\d+) Karten? in den Friedhof, auf die Hand: keine\.$	$1: $2 card(s) into the graveyard, to hand: none.
+^(.+): (\d+) Karten? in den Friedhof, auf die Hand: (.+)\.$	$1: $2 card(s) into the graveyard, to hand: $3.
+^(.+): (.+) wird getappt und bekommt (\d+) Betäubungsmarken?\.$	$1: $2 becomes tapped and gets $3 stun counter(s).
+^(.+): (.+) legt (.+) oben auf die Bibliothek und den Rest darunter\.$	$1: $2 puts $3 on top of the library and the rest on the bottom.
+^(.+) nimmt (\d+) Schaden von den getroffenen Kreaturen und überlebt\.$	$1 takes $2 damage from the creatures it hit and survives.
+^(.+): (.+) erzeugt eine nicht legendäre Kopie\.$	$1: $2 creates a nonlegendary copy.
+^(.+): (.+) erzeugt zwei nicht legendäre Kopien\.$	$1: $2 creates two nonlegendary copies.
+^(.+): (.+) wird aus dem Exil in die Bibliothek von (.+) gemischt\.$	$1: $2 is shuffled from exile into $3's library.
+^(.+): (.+) geht aus dem Friedhof ins Exil, (.+) erzeugt getappt eine Kopie\.$	$1: $2 is exiled from the graveyard, $3 creates a tapped copy.
+^(.+): (.+) kopiert (.+) als Artefakt-Spielstein\.$	$1: $2 copies $3 as an artifact token.
+^(.+): (.+) trägt jetzt (.+)\.$	$1: $2 now carries $3.
+^(.+): (\d+) Karten? aufgedeckt, nichts gefunden\.$	$1: $2 card(s) revealed, nothing found.
+^(.+): (\d+) Karten? aufgedeckt, (.+) ohne Manakosten gewirkt\.$	$1: $2 card(s) revealed, $3 cast without paying its mana cost.
+^(.+): (\d+) Karten? aufgedeckt, (.+) nicht gewirkt\.$	$1: $2 card(s) revealed, $3 not cast.
+^(.+): (.+) von (.+) bleibt verschont\.$	$1: $2 of $3 is spared.
+^(.+): Alle Länder von (.+) werden getappt\.$	$1: All lands of $2 become tapped.
+^(.+): (.+) tauscht (.+) gegen (.+) von (.+)\.$	$1: $2 exchanges $3 for $4 of $5.
+^(.+): (.+) übernimmt (.+) von (.+), solange (.+) im Spiel ist\. Die Kreatur kann nicht angreifen oder blocken\.$	$1: $2 gains control of $3 of $4 as long as $5 is on the battlefield. The creature can't attack or block.
+^(.+): (.+) sieht (\d+) Karten? an, nimmt eine auf die Hand und legt den Rest unter die Bibliothek\.$	$1: $2 looks at $3 card(s), puts one into hand and the rest on the bottom of the library.
+^(.+): (.+) wirft (\d+) Karten? ab und zieht (\d+)\.$	$1: $2 discards $3 card(s) and draws $4.
+^Hand abwerfen und (\d+) Karten? ziehen$	Discard your hand and draw $1 card(s)
+^(\d+) Schaden nehmen$	Take $1 damage
+^(\d+) Karten? von oben ins Exil \(bis zum Ende deines nächsten Zuges spielbar\)$	Exile the top $1 card(s) (playable until the end of your next turn)
+^(.+): (\d+) Karten angesehen, nichts gewirkt, der Rest kommt unter die Bibliothek\.$	$1: Looked at $2 cards, nothing cast, the rest goes to the bottom of the library.
+^(.+): (\d+) Karten angesehen, ohne Manakosten gewirkt: (.+), der Rest kommt unter die Bibliothek\.$	$1: Looked at $2 cards, cast for free: $3, the rest goes to the bottom of the library.
+^(.+): gewirkt nichts, auf die Hand nichts, der Rest kommt unter die Bibliothek\.$	$1: cast nothing, to hand nothing, the rest goes to the bottom of the library.
+^(.+): gewirkt (.+), auf die Hand nichts, der Rest kommt unter die Bibliothek\.$	$1: cast $2, to hand nothing, the rest goes to the bottom of the library.
+^(.+): gewirkt nichts, auf die Hand (.+), der Rest kommt unter die Bibliothek\.$	$1: cast nothing, to hand $2, the rest goes to the bottom of the library.
+^(.+): gewirkt (.+), auf die Hand (.+), der Rest kommt unter die Bibliothek\.$	$1: cast $2, to hand $3, the rest goes to the bottom of the library.
+^(.+): (.+) sucht (.+) \(Stärke und Widerstandskraft zusammen (\d+)\) und bringt die Karte ins Spiel\.$	$1: $2 searches for $3 (total power and toughness $4) and puts it onto the battlefield.
+^(.+): (.+) sucht (.+) und bringt die Karte ins Spiel\.$	$1: $2 searches for $3 and puts it onto the battlefield.
+^(.+): (.+) sucht (.+) und nimmt die Karte auf die Hand\.$	$1: $2 searches for $3 and puts it into hand.
+^(.+): (.+) exiliert (.+) \(bis zum Ende des nächsten eigenen Zuges spielbar\)\.$	$1: $2 exiles $3 (playable until the end of their next turn).
+^(.+): (.+) sammelt Vorräte und exiliert (.+) aus dem Friedhof\.$	$1: $2 forages and exiles $3 from the graveyard.
+^(.+): (.+) geht aus dem Friedhof ins Exil\.$	$1: $2 is exiled from the graveyard.
+^(.+): (.+) geht aus der Bibliothek ins Exil\.$	$1: $2 is exiled from the library.
+^(.+): (.+) geht ins Exil, (.+) wirkt die Kopie \(wird ein Spielstein\)\.$	$1: $2 is exiled, $3 casts the copy (becomes a token).
+^(.+) ist bis Zugende (\d+)/(\d+) wie (.+)\.$	$1 is $2/$3 until end of turn, like $4.
+^(.+): (.+) zeigt die Hand, (\d+) verschiedene Manawerte\.$	$1: $2 reveals the hand, $3 different mana values.
+^(.+): (.+) übernimmt (.+)\.$	$1: $2 gains control of $3.
+^(.+): (\d+) Verbündete(?:r hat| haben) bis Zugende Schutz vor Weiß\.$	$1: $2 Allies have protection from white until end of turn.
+^(.+): (.+) hat Weiß und Blau gewählt\.$	$1: $2 has chosen white and blue.
+^(.+): (.+) hat Weiß und Schwarz gewählt\.$	$1: $2 has chosen white and black.
+^(.+): (.+) hat Weiß und Rot gewählt\.$	$1: $2 has chosen white and red.
+^(.+): (.+) hat Weiß und Grün gewählt\.$	$1: $2 has chosen white and green.
+^(.+): (\d+) Verbündete(?:r hat| haben) bis Zugende Schutz vor Blau\.$	$1: $2 Allies have protection from blue until end of turn.
+^(.+): (.+) hat Blau und Weiß gewählt\.$	$1: $2 has chosen blue and white.
+^(.+): (.+) hat Blau und Schwarz gewählt\.$	$1: $2 has chosen blue and black.
+^(.+): (.+) hat Blau und Rot gewählt\.$	$1: $2 has chosen blue and red.
+^(.+): (.+) hat Blau und Grün gewählt\.$	$1: $2 has chosen blue and green.
+^(.+): (\d+) Verbündete(?:r hat| haben) bis Zugende Schutz vor Schwarz\.$	$1: $2 Allies have protection from black until end of turn.
+^(.+): (.+) hat Schwarz und Weiß gewählt\.$	$1: $2 has chosen black and white.
+^(.+): (.+) hat Schwarz und Blau gewählt\.$	$1: $2 has chosen black and blue.
+^(.+): (.+) hat Schwarz und Rot gewählt\.$	$1: $2 has chosen black and red.
+^(.+): (.+) hat Schwarz und Grün gewählt\.$	$1: $2 has chosen black and green.
+^(.+): (\d+) Verbündete(?:r hat| haben) bis Zugende Schutz vor Rot\.$	$1: $2 Allies have protection from red until end of turn.
+^(.+): (.+) hat Rot und Weiß gewählt\.$	$1: $2 has chosen red and white.
+^(.+): (.+) hat Rot und Blau gewählt\.$	$1: $2 has chosen red and blue.
+^(.+): (.+) hat Rot und Schwarz gewählt\.$	$1: $2 has chosen red and black.
+^(.+): (.+) hat Rot und Grün gewählt\.$	$1: $2 has chosen red and green.
+^(.+): (\d+) Verbündete(?:r hat| haben) bis Zugende Schutz vor Grün\.$	$1: $2 Allies have protection from green until end of turn.
+^(.+): (.+) hat Grün und Weiß gewählt\.$	$1: $2 has chosen green and white.
+^(.+): (.+) hat Grün und Blau gewählt\.$	$1: $2 has chosen green and blue.
+^(.+): (.+) hat Grün und Schwarz gewählt\.$	$1: $2 has chosen green and black.
+^(.+): (.+) hat Grün und Rot gewählt\.$	$1: $2 has chosen green and red.
+^(.+): (.+) hat (.+) aus dem Friedhof ohne Manakosten gewirkt\.$	$1: $2 cast $3 from the graveyard without paying its mana cost.
 ^(.+) \(([A-Z0-9]{2,6})\) Nr\. (\S+)$	$1 ($2) no. $3
 ^(.+?): (.+?) bekommt (.+?) farbloses Mana\.$	$1: $2 gets $3 colorless mana.
 ^(.+?): Feuerbändigen gibt (.+?) (.+?) rotes Mana bis zum Ende des Kampfes\.$	$1: Firebending gives $2 $3 red mana until end of combat.
