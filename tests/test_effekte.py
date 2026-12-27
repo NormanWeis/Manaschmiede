@@ -640,6 +640,140 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 514: weitere Karten ohne Handarbeit, Verschmelzen
+with M.OT_LOCK:
+    def tisch514(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf", lib_=12):
+        """Leerer Tisch, Computer am Zug, seine Karte liegt schon -> (g, s, h, Karte)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        for i_ in range(lib_):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", zone_, pt_)
+
+    def kr514(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def tu514(g, y, key, a="", j=1, **ctx):
+        M.OT_TF[key](g, j, y, ctx, a)
+        M.ot_ev_flush(g)
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    in514 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+    lg514 = lambda g: " | ".join(e[2] for e in g["log"][-6:])
+
+    def gewirkt514(g, y, k=1):
+        y["wz"], y["wtn"] = "hand", g.get("tn", 0)
+
+    g, s, h, y = tisch514("Willbender")
+    tu514(g, y, "ppstapel"); ck("kein Zauber auf dem Stapel" in lg514(g), "Willbender: ohne Zauber kein Ziel", lg514(g))
+    g, s, h, y = tisch514("Rivaz of the Claw")
+    d_ = kr514(g, 1, "Drache", t="Creature — Dragon"); d_["wz"], d_["wtn"] = "gy", g.get("tn", 0)
+    tu514(g, y, "pprivaz", it=d_); ck(d_.get("fin"), "Rivaz: Drache aus dem Friedhof geht beim Sterben ins Exil", lg514(g))
+    M.ot_move(g, 1, d_, "bf", "gy"); ck(d_["id"] in s["z"]["ex"], "Rivaz: tatsächlich im Exil", lg514(g))
+    g, s, h, y = tisch514("Monk Gyatso")
+    k_ = kr514(g, 1, "Riese", "6/6"); tu514(g, y, "ppgyatso", it=k_, player=1); ck(k_["id"] in s["z"]["bf"], "Monk Gyatso: eigene Zauber lässt er wirken")
+    tu514(g, y, "ppgyatso", it=k_, player=0); ck(k_["id"] in s["z"]["ex"] and (k_.get("imp") or {}).get("kost") == "{2}", "Monk Gyatso: rettet die Kreatur per Airbend", lg514(g))
+    g, s, h, y = tisch514("Yidaro, Wandering Monster", zone_="gy")
+    for i_ in range(4):
+        zo_ = next(z for z in ("gy", "lib", "bf") if y["id"] in s["z"][z])
+        if zo_ == "lib": M.ot_move(g, 1, y, "lib", "gy")
+        tu514(g, y, "ppyidaro")
+    ck(y["id"] in s["z"]["bf"], "Yidaro: beim vierten Mal ins Spiel", lg514(g))
+    g, s, h, y = tisch514("Mosswood Dreadknight", zone_="gy")
+    for i_ in range(2): kr514(g, 1, "Swamp", "", "", "Basic Land — Swamp")
+    tu514(g, y, "ppfluestern"); ck(y["id"] in s["z"]["ex"] and y["imp"].get("adv") and len(s["z"]["hand"]) == 1 and s["life"] == 29, "Mosswood Dreadknight: Abenteuer aus dem Friedhof", lg514(g))
+    g, s, h, y = tisch514("Invasion of Tarkir", "Battle — Siege", pt_="")
+    kr514(g, 1, "Drache", t="Creature — Dragon", zone="hand"); tu514(g, y, "pptarkir"); ck(h["life"] == 27, "Invasion of Tarkir: zwei Schaden plus Drachen auf der Hand", [h["life"], lg514(g)])
+    g, s, h, y = tisch514("Rankle and Torbran")
+    kr514(g, 0, "Riese", "7/7"); kr514(g, 1, "Maus", "1/1"); h["life"] = 10; s["z"]["bf"].remove(y["id"]); s["z"]["bf"].append(y["id"])
+    tu514(g, y, "pprankle"); ck(in514(g, 1, "bf", "Maus") == 0 and any(q["state"] == "open" for q in g["prompts"]), "Rankle and Torbran: jeder opfert eine Kreatur", lg514(g))
+    g, s, h, y = tisch514("Bumi, King of Three Trials")
+    for i_ in range(2): kr514(g, 1, "Lehre", "", "{1}", "Sorcery — Lesson", "gy")
+    l_ = kr514(g, 1, "Forest", "", "", "Basic Land — Forest"); tu514(g, y, "ppbumi"); ck(y.get("cnt") == 3 and l_.get("cnt") == 3, "Bumi: so viele Modi wie Lehren", [y.get("cnt"), l_.get("cnt"), lg514(g)])
+    g, s, h, y = tisch514("Reservoir Kraken")
+    k_ = kr514(g, 0, "Maus", "1/1"); h["bot"] = False; tu514(g, y, "ppkraken")
+    q_ = next((q for q in g["prompts"] if q["state"] == "open" and q["kind"] == "choice"), None); ck(q_, "Reservoir Kraken: Rückfrage beim Menschen", lg514(g))
+    M.ot_ev_wahl(g, q_, 0); M.ot_ev_flush(g); ck(y["tap"] and k_["tap"] and in514(g, 1, "bf", "Fish") == 1, "Reservoir Kraken: getappt und Fisch", lg514(g))
+    g, s, h, y = tisch514("Leyline of Combustion", "Enchantment", pt_="")
+    tu514(g, y, "pplinie", player=0); ck(h["life"] == 28, "Leyline of Combustion: 2 Schaden", lg514(g))
+    g, s, h, y = tisch514("Invasion of Gobakhan", "Battle — Siege", pt_="")
+    k_ = kr514(g, 0, "Riese", "7/7", "{5}{G}", zone="hand"); tu514(g, y, "ppgobakhan"); ck(k_["id"] in h["z"]["ex"] and k_["imp"]["o"] == 0 and k_["imp"]["kost"] == "{2}{5}{G}", "Invasion of Gobakhan: ins Exil, kostet {2} mehr", [k_.get("imp"), lg514(g)])
+    g, s, h, y = tisch514("Lightstall Inquisitor")
+    h["bot"] = False; k_ = kr514(g, 0, "Wald", "", "", "Basic Land — Forest", "hand"); tu514(g, y, "pplicht")
+    q_ = next((q for q in g["prompts"] if q["state"] == "open" and q["kind"] == "choice"), None); ck(q_, "Lightstall Inquisitor: der Mensch wählt", lg514(g))
+    M.ot_ev_wahl(g, q_, 0); M.ot_ev_flush(g); ck(k_["id"] in h["z"]["ex"] and "kost" not in k_["imp"], "Lightstall Inquisitor: Land bleibt spielbar", lg514(g))
+    g, s, h, y = tisch514("Servant of the Stinger")
+    tu514(g, y, "ppstachel"); ck(y["id"] in s["z"]["bf"], "Servant of the Stinger: ohne Verbrechen nichts")
+    M.ot_ev(g, "target", o=0, by=1, c=dict(kr514(g, 0, "Riese"))); tu514(g, y, "ppstachel"); ck(y["id"] in s["z"]["gy"] and len(s["z"]["hand"]) == 1, "Servant of the Stinger: nach einem Verbrechen Karte suchen", lg514(g))
+    g, s, h, y = tisch514("Urabrask, Heretic Praetor")
+    g["active"] = 0; tu514(g, y, "ppurabrask"); M.ot_draw(g, 0, 2)
+    ck(len(h["z"]["hand"]) == 1 and len(h["z"]["ex"]) == 1 and g["cards"][h["z"]["ex"][0]]["imp"]["o"] == 0, "Urabrask: erste gezogene Karte ins Exil", lg514(g))
+    g, s, h, y = tisch514("Zidane, Tantalus Thief")
+    k_ = kr514(g, 1, "Riese"); M.ot_ev_steal(g, 0, k_, y); M.ot_ev_flush(g); ck(in514(g, 1, "bf", "Treasure") == 1, "Zidane: Schatz, wenn ein Gegner etwas übernimmt", lg514(g))
+    g, s, h, y = tisch514("Paranormal Analyst")
+    M.ot_tfe(g, 1, y, "Manifest dread."); ck(len(s["z"]["hand"]) == 1 and not s["z"]["gy"], "Paranormal Analyst: Karte auf die Hand", lg514(g))
+    g, s, h, y = tisch514("Breeches, the Blastmaker")
+    kr514(g, 1, "Treasure", "", "", "Token Artifact — Treasure")["tok"] = True; h["life"] = 30
+    tu514(g, y, "ppbreeches", it={"id": "x", "n": "Blitz", "m": "{2}{R}", "t": "Instant"}); ck(in514(g, 1, "bf", "Treasure") == 0 and "Münze" in lg514(g) + str(g["log"][-8:]), "Breeches: Artefakt opfern, Münzwurf", lg514(g))
+
+    # Verschmelzen
+    g, s, h, y = tisch514("Mishra, Claimed by Gix", "Legendary Creature — Phyrexian Human Artificer", pt_="3/5")
+    b_ = kr514(g, 1, "Phyrexian Dragon Engine", "2/2", "{3}", "Artifact Creature — Phyrexian Dragon"); g["phase"] = "combat"
+    g["lwzug"] = {"tn": g.get("tn", 0), "atk": [[1, 0, [y["id"], b_["id"]]]], "ex": []}
+    tu514(g, y, "ppmishra")
+    ck(y["n"] == "Mishra, Lost to Phyrexia" and tuple(M.ot_bot_pt(g, y)) == (9, 9) and b_["id"] not in s["z"]["bf"], "Mishra verschmilzt mit Phyrexian Dragon Engine", [y["n"], M.ot_bot_pt(g, y), lg514(g)])
+    ck(h["life"] <= 28 and s["life"] == 32, "Mishra: Lebensverlust je Angreifer", [h["life"], s["life"], lg514(g)])
+    M.ot_move(g, 1, y, "bf", "gy"); ck(y["n"] == "Mishra, Claimed by Gix" and {y["id"], b_["id"]} <= set(s["z"]["gy"]), "Verschmolzene Karte: beide Karten gehen in den Friedhof", [y["n"], s["z"]["gy"], lg514(g)])
+    g, s, h, y = tisch514("Vanille, Cheerful l'Cie", "Legendary Creature — Human Cleric")
+    kr514(g, 1, "Fang, Fearless l'Cie", "3/3", t="Legendary Creature — Human"); tu514(g, y, "ppvanille"); ck(y["n"].startswith("Vanille"), "Vanille: ohne Mana keine Verschmelzung")
+    for i_ in range(5): kr514(g, 1, "Swamp" if i_ else "Forest", "", "", "Basic Land — " + ("Swamp" if i_ else "Forest"))
+    tu514(g, y, "ppvanille"); ck(y["n"] == "Ragnarok, Divine Deliverance" and M.ot_bot_has(g, y, "Trample"), "Vanille und Fang: Ragnarok", [y["n"], lg514(g)])
+    g, s, h, y = tisch514("Graf Rats"); kr514(g, 1, "Midnight Scavengers"); tu514(g, y, "ppgraf"); ck(y["n"] == "Chittering Host", "Graf Rats verschmilzt", lg514(g))
+    g, s, h, y = tisch514("Titania, Voice of Gaea"); kr514(g, 1, "Argoth, Sanctum of Nature", "", "", "Land")
+    for i_ in range(4): kr514(g, 1, "Forest", "", "", "Basic Land — Forest", "gy")
+    tu514(g, y, "pptitania"); ck(y["n"] == "Titania, Gaea Incarnate" and tuple(M.ot_bot_pt(g, y)) == (4, 4), "Titania verschmilzt mit Argoth", [y["n"], M.ot_bot_pt(g, y), lg514(g)])
+    M.ot_move(g, 1, y, "bf", "gy"); ck({"Titania, Voice of Gaea", "Argoth, Sanctum of Nature"} <= {g["cards"][x]["n"] for x in s["z"]["gy"]}, "Titania: beide Karten im Friedhof", [g["cards"][x]["n"] for x in s["z"]["gy"]])
+    # Zauber auf dem Stapel
+    g, s, h, y = tisch514("Kheru Spellsnatcher")
+    x_ = kr514(g, 0, "Blitz", "", "{R}", "Instant", "hand"); h["z"]["hand"].remove(x_["id"]); h["z"].setdefault("st", []).append(x_["id"]); g["stack"].append(x_["id"])
+    tu514(g, y, "ppkheru"); ck(x_["id"] in h["z"]["ex"] and x_["imp"]["o"] == 1 and x_["id"] not in g["stack"], "Kheru Spellsnatcher: neutralisiert ins Exil und darf den Zauber wirken", [x_.get("imp"), lg514(g)])
+    g, s, h, y = tisch514("Aven Interrupter")
+    x_ = kr514(g, 0, "Blitz", "", "{R}", "Instant", "hand"); h["z"]["hand"].remove(x_["id"]); h["z"].setdefault("st", []).append(x_["id"]); g["stack"].append(x_["id"])
+    tu514(g, y, "ppaufschub"); ck(x_["id"] in h["z"]["ex"] and x_["imp"]["o"] == 0, "Aven Interrupter: Zauber ins Exil, später kostenlos", [x_.get("imp"), lg514(g)])
+    g, s, h, y = tisch514("Fear of Impostors")
+    x_ = kr514(g, 0, "Blitz", "", "{R}", "Instant", "hand"); h["z"]["hand"].remove(x_["id"]); h["z"].setdefault("st", []).append(x_["id"]); g["stack"].append(x_["id"])
+    tu514(g, y, "ppfurcht"); ck(x_["id"] in h["z"]["gy"] and len(h["z"]["bf"]) == 1 and g["cards"][h["z"]["bf"][0]].get("fd"), "Fear of Impostors: neutralisiert, Gegner manifestiert", lg514(g))
+    g, s, h, y = tisch514("Elder Arthur Maxson")
+    a_ = kr514(g, 1, "Riese", "5/5"); b_ = kr514(g, 1, "Soldier", "1/1"); b_["tok"] = True
+    g["lwzug"] = {"tn": g.get("tn", 0), "atk": [[1, 0, [a_["id"], b_["id"]]]], "ex": []}
+    tu514(g, y, "pptraining"); ck(b_.get("cnt") == 1 and not a_.get("cnt"), "Elder Arthur Maxson: Spielstein trainiert", lg514(g))
+    g, s, h, y = tisch514("Mizzix, Replica Rider")
+    for i_ in range(2): kr514(g, 1, "Mountain", "", "", "Basic Land — Mountain")
+    k_ = kr514(g, 1, "Riese", "5/5"); k_["wz"] = "ex"; tu514(g, y, "ppmizzix", it=k_); ck(in514(g, 1, "bf", "Riese") == 2, "Mizzix: Kopie des Zaubers von außerhalb der Hand", lg514(g))
+    # Verschmelzen mitten im angesagten Angriff
+    g, s, h, y = tisch514("Mishra, Claimed by Gix", "Legendary Creature — Phyrexian Human Artificer", pt_="3/5")
+    b_ = kr514(g, 1, "Phyrexian Dragon Engine", "2/2", "{3}", "Artifact Creature — Phyrexian Dragon"); g["phase"] = "combat"
+    g["lwzug"] = {"tn": g.get("tn", 0), "atk": [[1, 0, [y["id"], b_["id"]]]], "ex": []}
+    a_ = {"id": "p514", "kind": "attack", "from": 1, "to": 0, "state": "open", "atk": [{"id": y["id"], "n": y["n"], "p": 3, "cmd": False}, {"id": b_["id"], "n": b_["n"], "p": 2, "cmd": False}], "total": 5}
+    g["prompts"].append(a_); tu514(g, y, "ppmishra")
+    ck([x["id"] for x in a_["atk"]] == [y["id"]] and a_["total"] == 9 and y["tap"], "Mishra: greift verschmolzen und getappt mit 9 weiter an", [a_["atk"], a_["total"], lg514(g)])
+
+
 # ---- Version 513: weitere Karten ohne Handarbeit
 with M.OT_LOCK:
     def tisch513(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf", lib_=12):

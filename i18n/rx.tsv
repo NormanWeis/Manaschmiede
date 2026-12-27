@@ -1,3 +1,26 @@
+^(.+): (.+) wirft eine Münze und gewinnt\.$	$1: $2 flips a coin and wins.
+^(.+): (.+) wirft eine Münze und verliert\.$	$1: $2 flips a coin and loses.
+^(.+) und (.+?) verschmelzen zu (.+) \(Regel ([0-9.]+)\)\.$	$1 and $2 meld into $3 (rule $4).
+^(.+): (.+) von (.+) geht ins Exil und bleibt spielbar, kostet aber (.+) mehr\.$	$1: $3's $2 is exiled and stays playable, but costs $4 more.
+^(.+): (.+) von (.+) geht ins Exil und bleibt spielbar\.$	$1: $3's $2 is exiled and stays playable.
+^(.+): ([0-9]+) Länder kehren getappt aus dem Friedhof zurück\.$	$1: $2 lands return tapped from the graveyard.
+^(.+): (.+) geht ins Exil statt auf die Hand, (.+) darf die Karte bis Zugende spielen\.$	$1: $2 is exiled instead of drawn; $3 may play it until end of turn.
+^(.+): kein Zauber auf dem Stapel, der Auslöser hat kein Ziel\.$	$1: no spell on the stack, the trigger has no target.
+^(.+): wird in die Bibliothek gemischt \(([0-9]+) von 4 Umwandlungen\)\.$	$1: shuffled into the library ($2 of 4 cyclings).
+^(.+): zum ([0-9]+)\. Mal umgewandelt, die Karte kommt ins Spiel\.$	$1: cycled $2 times, the card enters the battlefield.
+^(.+): (.+) geht ins Exil, (.+) darf die Karte in einem späteren Zug ohne Manakosten wirken\.$	$1: $2 is exiled; $3 may cast it on a later turn without paying its mana cost.
+^(.+): (.+) legt eine Karte verdeckt als 2/2 ins Spiel, die andere kommt in den Friedhof \(Regel 701.62\)\.$	$1: $2 manifests dread: one card enters face down as a 2/2, the other goes to the graveyard (rule 701.62).
+^(.+): (.+) geht ins Exil, wenn die Kreatur stirbt\.$	$1: $2 is exiled if it would die.
+^(.+): (.+) zahlt (.+) und wirkt das Abenteuer aus dem Friedhof\. Die Kreatur wartet im Exil\.$	$1: $2 pays $3 and casts the Adventure from the graveyard. The creature waits in exile.
+^(.+): (.+) wählt keinen Modus\.$	$1: $2 chooses no mode.
+^(.+) tappen: (.+) wird getappt, (.+) bekommt einen Fisch 1/1$	Tap $1: $2 becomes tapped, $3 gets a 1/1 Fish
+^(.+): (.+) tappt (.+), (.+) wird getappt und (.+) bekommt einen Fisch 1/1\.$	$1: $2 taps $3, $4 becomes tapped and $5 gets a 1/1 Fish.
+^(.+) ins Exil \(bleibt spielbar, kostet (.+) mehr\)$	Exile $1 (stays playable, costs $2 more)
+^(.+): (.+) exiliert in diesem Zug statt der nächsten gezogenen Karte die oberste Karte und darf sie spielen\.$	$1: this turn $2 exiles the top card instead of the next card drawn and may play it.
+^(.+): alle fremden Kreaturen bekommen -1/-1 bis Zugende\.$	$1: creatures you don't control get -1/-1 until end of turn.
+^(.+): (.+) kehrt aus dem Friedhof ins Spiel zurück\.$	$1: $2 returns from the graveyard to the battlefield.
+^(.+): Die anderen Kreaturen bekommen \+1/\+0 und Bedrohlich bis Zugende\.$	$1: the other creatures get +1/+0 and menace until end of turn.
+^(.+) geht ins Exil\.$	$1 is exiled.
 ^Aurora Awakener: (\d+) Karten? aufgedeckt, ins Spiel: keine\.$	Aurora Awakener: $1 card(s) revealed, onto the battlefield: none.
 ^Aurora Awakener: (\d+) Karten? aufgedeckt, ins Spiel: (.+)\.$	Aurora Awakener: $1 card(s) revealed, onto the battlefield: $2.
 ^Avatar Destiny: (\d+) Karten in den Friedhof, Avatar Destiny zurück auf die Hand, ins Spiel: keine Kreatur\.$	Avatar Destiny: $1 cards into the graveyard, Avatar Destiny back to hand, onto the battlefield: no creature.
