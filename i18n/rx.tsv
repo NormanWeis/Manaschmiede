@@ -1,3 +1,23 @@
+^(.+): (.+) legt die oberste Karte von (.+) verdeckt als 2/2 mit Ward \{2\} ins Spiel \(Regel ([0-9.]+)\)\.$	$1: $2 cloaks the top card of $3's library as a face-down 2/2 with ward {2} (rule $4).
+^(.+): (.+) sagt, die oberste Karte ist ein Land\.$	$1: $2 says the top card is a land.
+^(.+): (.+) sagt, die oberste Karte ist kein Land\.$	$1: $2 says the top card is not a land.
+^(.+): (.+) hat falsch geraten\.$	$1: $2 guessed wrong.
+^(.+): (.+) hat richtig geraten, (.+) verlässt den Kampf\.$	$1: $2 guessed right, $3 is removed from combat.
+^(.+): (.+) darf (.+) jetzt ohne Manakosten wirken\.$	$1: $2 may cast $3 now without paying its mana cost.
+^(.+): (.+) kann keine Karten ziehen\.$	$1: $2 can't draw cards.
+^(.+): kehrt als Artefakt zurück und ist keine Kreatur mehr\.$	$1: returns as an artifact and is no longer a creature.
+^(.+): ([0-9]+) Tombspawn-Spielsteine werden zerstört\.$	$1: $2 Tombspawn tokens are destroyed.
+^(.+): 1 Tombspawn-Spielstein wird zerstört\.$	$1: 1 Tombspawn token is destroyed.
+^(.+): Flugmarke auf (.+)\.$	$1: flying counter on $2.
+^(.+): ([0-9]+) Karten von (.+) gehen ins Exil\.$	$1: $2 of $3's cards are exiled.
+^(.+): (.+) wirkt eine Kopie von (.+) \(wird ein Spielstein\)\.$	$1: $2 casts a copy of $3 (it becomes a token).
+^(.+): (.+) legt (.+) getappt und angreifend ins Spiel\.$	$1: $2 puts $3 onto the battlefield tapped and attacking.
+^(.+): Schaden an Spielern ist in diesem Zug um 2 höher\.$	$1: damage to players is 2 higher this turn.
+^(.+): kommt als (.+) zurück und verzaubert (.+)\.$	$1: returns as $2, enchanting $3.
+^(.+): (.+) legt (.+) von der Bibliothek ins Spiel\.$	$1: $2 puts $3 from the library onto the battlefield.
+^(.+): (.+) verliert 3 Leben, Leben (-?[0-9]+), und nimmt eine Karte nach Wahl aus der Bibliothek auf die Hand \(danach mischen\)\.$	$1: $2 loses 3 life, life $3, and takes a card of their choice from the library into hand (then shuffles).
+^(.+): (.+) sucht eine Karte und mischt die Bibliothek\.$	$1: $2 searches for a card and shuffles the library.
+^(.+) zieht keine Karte\.$	$1 draws no card.
 ^(.+): (.+) wirft eine Münze und gewinnt\.$	$1: $2 flips a coin and wins.
 ^(.+): (.+) wirft eine Münze und verliert\.$	$1: $2 flips a coin and loses.
 ^(.+) und (.+?) verschmelzen zu (.+) \(Regel ([0-9.]+)\)\.$	$1 and $2 meld into $3 (rule $4).

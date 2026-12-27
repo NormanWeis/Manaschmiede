@@ -703,7 +703,7 @@ def check_bot(before, after):
             hojo = STATE.get("hojo_tn") != tn and any(c["n"] == "Professor Hojo" and c["seat"] == B for c in all_after.values())  # erste Fähigkeit des Zuges {2} billiger
             STATE["hojo_tn"] = tn
             if not mq or not can_pay(mq.group(1), -2 if hojo else 0, srcs):
-                note("regel", f"{nm} rüstet mit {me.group(2)} aus, ohne die Ausrüsten-Kosten zu bezahlen ({me.group(3) or 'nichts'}).")
+                note("regel", f"{nm} rüstet mit {me.group(2)} aus, ohne die Ausrüsten-Kosten zu bezahlen ({me.group(3) or 'nichts'}; hojo={hojo}, {srcs}, " + ", ".join(sorted(c["n"] for c in all_after.values() if c["seat"] == B and c["zone"] == "bf")) + ").")
             if STATE.get("bot_combat") == tn:
                 note("regel", f"{nm} rüstet während des Kampfes aus (nur in einer Hauptphase erlaubt).")
         if who == B and re.match(re.escape(nm) + r" greift .+ an:", text):
@@ -1076,6 +1076,8 @@ def check_bot(before, after):
                 ms = [(1, "WUBRG")]  # die legendäre Kreatur kam und ging zwischen zwei Beobachtungen (Ral, Monsoon Mage)
             if ms is None:
                 ms = mana_of(c)
+            if not ms and c["n"] == "Heartwood":  # Version 515: Spielstein von Aerid Konstrari, steht nicht in den Kartendaten
+                ms = [(1, "RG")]
             if not ms and alt_help and cand and ((is_creature(c) or "God" in (T(c).get("type") or "")) if alt_help == "Convoke" else "Artifact" in (c.get("t") or "")):
                 sources.append((1, "C"))  # Regeln 702.51a, 702.126a: getappte Kreatur bzw. getapptes Artefakt zahlt {1}
                 continue

@@ -640,6 +640,114 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 515: Restliste, dritter Teil
+with M.OT_LOCK:
+    def tisch515(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf", lib_=12):
+        """Leerer Tisch, Computer am Zug, seine Karte liegt schon -> (g, s, h, Karte)."""
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"] = 1, "main1", [], []
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        for i_ in range(lib_):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        return g, s, h, mk_(g, 1, name_, typ_, kost_, "", zone_, pt_)
+
+    def kr515(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def tu515(g, y, key, a="", j=1, **ctx):
+        M.OT_TF[key](g, j, y, ctx, a)
+        M.ot_ev_flush(g)
+        s_ = g["seats"][j]
+        for t_ in [s_.get("bot_todo"), *(s_.get("bot_todoq") or [])]:
+            for x_ in ([t_["target"], *(t_.get("rest") or [])] if t_ and t_.get("act") in ("destroy", "exile", "hand") else ()):
+                y_ = g["cards"].get(x_)
+                if y_ and x_ in g["seats"][y_["o"]]["z"]["bf"]:
+                    M.ot_move(g, y_["o"], y_, "bf", {"destroy": "gy", "exile": "ex", "hand": "hand"}[t_["act"]])
+        s_["bot_todo"], s_["bot_todoq"] = None, []
+
+    in515 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+    lg515 = lambda g: " | ".join(e[2] for e in g["log"][-6:])
+
+    def gewirkt515(g, y, k=1):
+        y["wz"], y["wtn"] = "hand", g.get("tn", 0)
+
+    g, s, h, y = tisch515("Aerid Konstrari"); tu515(g, y, "qqherzholz"); ck(in515(g, 1, "bf", "Heartwood") == 1, "Aerid Konstrari: Heartwood", lg515(g))
+    g, s, h, y = tisch515("Blim, Comedic Genius")
+    m_ = kr515(g, 1, "Maus", "1/1", "{G}"); kr515(g, 1, "Riese", "9/9", "{7}{G}"); kr515(g, 1, "X1", zone="hand"); h["bot"] = True
+    for i_ in range(2): kr515(g, 0, f"H{i_}", zone="hand")
+    tu515(g, y, "qqblim", player=0); ck(m_["o"] == 0 and h["life"] == 29 and len(h["z"]["hand"]) == 1 and s["life"] == 30, "Blim: Geschenk, Lebensverlust und Abwerfen", [m_["o"], h["life"], len(h["z"]["hand"]), lg515(g)])
+    g, s, h, y = tisch515("Bronze Bombshell", "Artifact Creature — Construct")
+    M.ot_ev_steal(g, 0, y, y); tu515(g, y, "qqbombe"); ck(y["id"] in s["z"]["gy"] and h["life"] == 23, "Bronze Bombshell: neuer Beherrscher opfert sie, 7 Schaden", [h["life"], lg515(g)])
+    g, s, h, y = tisch515("Elrond, Moon-Reader")
+    for i_ in range(2): tu515(g, y, "qqelrond")
+    ck(len(s["z"]["hand"]) == 1, "Elrond: nur einmal je Zug", lg515(g))
+    g, s, h, y = tisch515("Etrata, Deadly Fugitive", "Legendary Creature — Vampire Assassin")
+    tu515(g, y, "qqetrata", player=0, it=y); v_ = [g["cards"][x] for x in s["z"]["bf"] if g["cards"][x].get("fd")]
+    ck(len(v_) == 1 and v_[0]["own"] == 0 and v_[0]["fdk"] == "cloak", "Etrata: verhüllt die oberste Karte des Gegners", lg515(g))
+    tu515(g, y, "qqetrata", player=0, it=kr515(g, 1, "Bär")); ck(sum(1 for x in s["z"]["bf"] if g["cards"][x].get("fd")) == 1, "Etrata: nur Assassinen")
+    g, s, h, y = tisch515("Omen Machine", "Artifact", pt_=""); g["cards"][h["z"]["lib"][-1]].update(n="Wald", t="Basic Land — Forest", m="")
+    tu515(g, y, "qqomen", player=0); ck(in515(g, 0, "bf", "Wald") == 1, "Omen Machine: Land ins Spiel", lg515(g))
+    tu515(g, y, "qqomen", player=0); x_ = g["cards"][h["z"]["ex"][-1]]; ck(x_["imp"]["kost"] == "{0}" and x_["imp"]["o"] == 0, "Omen Machine: der Mensch darf kostenlos wirken", lg515(g))
+    tu515(g, y, "qqomen", player=1); ck(in515(g, 1, "bf", "Lib") == 1, "Omen Machine: der Computer wirkt kostenlos", lg515(g))
+    ck(M.ot_draw(g, 0, 1) == 0 and not h["z"]["hand"], "Omen Machine: niemand zieht", lg515(g))
+    for n_ in ("Omen Machine", "Maralen of the Mornsong"):  # beim Menschen im Spiel: der Ersatz gilt auch für den Computer
+        for a_ in (0, 1):
+            g, s, h, y = tisch515(n_); s["z"]["bf"].remove(y["id"]); h["z"]["bf"].append(y["id"]); y["o"] = 0
+            g["active"], x_ = a_, g["seats"][a_]; l_, v_ = x_["life"], len(x_["z"]["lib"]); M.ot_qq_zugersatz(g)
+            ck(len(x_["z"]["lib"]) == v_ - (1 if a_ or n_[0] == "O" else 0) and x_["life"] == l_ - (3 if n_[0] == "M" else 0), f"{n_} beim Menschen: Ersatz für Platz {a_}", lg515(g))
+    g, s, h, y = tisch515("Priority Boarding", "Enchantment", pt_="")
+    tu515(g, y, "qqboarding", n=6); tu515(g, y, "qqboarding", n=6); ck(len(s["z"]["ex"]) == 1 and g["cards"][s["z"]["ex"][0]]["imp"]["o"] == 1, "Priority Boarding: eine Karte je Zug", lg515(g))
+    g, s, h, y = tisch515("Rune-Tail, Kitsune Ascendant // Rune-Tail's Essence", "Legendary Creature — Fox Monk // Legendary Enchantment")
+    s["life"] = 29; tu515(g, y, "qqfuchs"); ck("Creature" in y["t"] and not y.get("orig"), "Rune-Tail: unter 30 Leben nichts")
+    s["life"] = 30; tu515(g, y, "qqfuchs"); ck(y["n"] == "Rune-Tail's Essence" and "{'" not in lg515(g), "Rune-Tail: dreht sich ab 30 Leben um", [y["n"], lg515(g)])
+    g, s, h, y = tisch515("Accursed Witch // Infectious Curse", "Creature — Human Shaman // Enchantment — Aura Curse", zone_="gy")
+    tu515(g, y, "qqhexe"); ck(y["id"] in s["z"]["bf"] and y["n"] == "Infectious Curse" and y["attp"] == 0, "Accursed Witch: kehrt als Fluch zurück", [y["n"], lg515(g)])
+    g, s, h, y = tisch515("Saruman of Many Colors"); z_ = kr515(g, 0, "Zauberkraft", "", "{1}{U}", "Enchantment", "gy")
+    tu515(g, y, "qqsaruman", it={"id": "q", "n": "Q", "m": "{3}", "t": "Instant"}); ck(z_["id"] in h["z"]["ex"] and len(h["z"]["gy"]) == 2, "Saruman: zwei Karten gemahlen, Verzauberung ins Exil", lg515(g))
+    g, s, h, y = tisch515("Tom, Bert, and William", "Legendary Creature — Troll", zone_="gy")
+    tu515(g, y, "qqtrolle"); ck(y["id"] in s["z"]["bf"] and "Creature" not in y["t"], "Tom, Bert, and William: als Artefakt zurück", [y["t"], lg515(g)])
+    g, s, h, y = tisch515("Tombstone Stairwell", "World Enchantment", pt_="")
+    for k_ in (0, 1): kr515(g, k_, "Tombspawn")["tok"] = True
+    tu515(g, y, "qqgruft"); ck(not in515(g, 0, "bf", "Tombspawn") and not in515(g, 1, "bf", "Tombspawn"), "Tombstone Stairwell: Spielsteine zerstört", lg515(g))
+    g, s, h, y = tisch515("Way of the Mind Sculptor", "Legendary Enchantment", pt_="")
+    tu515(g, y, "qqbildner", it={"lkost": -1}); tu515(g, y, "qqbildner", it={"lkost": -3}); ck(len(s["z"]["hand"]) == 1, "Way of the Mind Sculptor: ab zwei entfernten Marken", lg515(g))
+    g, s, h, y = tisch515("Zephyr Singer"); k_ = kr515(g, 1, "Bär"); y["beruf"] = {"tn": g.get("tn", 0), "ids": [k_["id"]]}
+    tu515(g, y, "qqzephyr"); ck(M.ot_bot_has(g, k_, "Flying"), "Zephyr Singer: Flugmarke", lg515(g))
+    g, s, h, y = tisch515("Arni Metalbrow"); k_ = kr515(g, 1, "Riese", "7/7", "{6}{R}"); b_ = kr515(g, 1, "Bär", zone="hand")
+    tu515(g, y, "qqarni", it=k_); ck(b_["id"] in s["z"]["hand"], "Arni: ohne Mana nichts")
+    for i_ in range(2): kr515(g, 1, "Mountain", "", "", "Basic Land — Mountain")
+    a_ = {"id": "p515", "kind": "attack", "from": 1, "to": 0, "state": "open", "atk": [{"id": k_["id"], "n": "Riese", "p": 7, "cmd": False}], "total": 7}; g["prompts"].append(a_)
+    tu515(g, y, "qqarni", it=k_, atkp=a_); ck(b_["id"] in s["z"]["bf"] and b_["tap"] and a_["total"] == 9, "Arni: Kreatur greift mit an", [a_, lg515(g)])
+    g, s, h, y = tisch515("Doom Reigns Supreme", "Enchantment — Plan", pt_=""); v_ = kr515(g, 1, "Schurke", t="Creature — Human Villain")
+    for i_ in range(5): tu515(g, y, "qqdoom", it=v_)
+    ck(h["life"] == 25 and s["life"] == 35 and y["id"] in s["z"]["gy"] and in515(g, 1, "bf", "Hlib") == 2 and len(h["z"]["ex"]) == 3, "Doom Reigns Supreme: fünf Planmarken, zwei Zauber umsonst", [h["life"], s["life"], len(h["z"]["ex"]), lg515(g)])
+    g, s, h, y = tisch515("Gollum, Scheming Guide")
+    a_ = {"id": "p515", "kind": "attack", "from": 1, "to": 0, "state": "open", "atk": [{"id": y["id"], "n": y["n"], "p": 3, "cmd": False}], "total": 3}; g["prompts"].append(a_)
+    tu515(g, y, "qqgollumja", "0_1_0"); ck(a_["total"] == 0 and not s["z"]["hand"], "Gollum: richtig geraten, verlässt den Kampf", lg515(g))
+    tu515(g, y, "qqgollumja", "0_0_0"); ck(len(s["z"]["hand"]) == 1, "Gollum: falsch geraten, Karte ziehen", lg515(g))
+    tu515(g, y, "qqgollum", defp=0); ck(any(q["state"] == "open" and q["kind"] == "choice" for q in g["prompts"]), "Gollum: der Mensch rät", lg515(g))
+    g, s, h, y = tisch515("Rankle and Torbran"); tu515(g, y, "qqrankle", player=0); ck(M.ot_ers_schaden(g, y, 3, 0, True, False) == 5, "Rankle and Torbran: 2 Schaden mehr an Spielern", lg515(g))
+    g["tn"] = g.get("tn", 0) + 1; ck(M.ot_ers_schaden(g, y, 3, 0, True, False) == 3, "Rankle and Torbran: nur in diesem Zug")
+    g, s, h, y = tisch515("Curse of Echoes", "Enchantment — Aura Curse", pt_=""); y["attp"] = 0
+    tu515(g, y, "qqecho", player=1, it={"id": "q", "n": "Q", "m": "", "t": "Instant"}); ck("kopie" not in lg515(g).lower(), "Curse of Echoes: nur Zauber des verzauberten Spielers")
+    g, s, h, y = tisch515("Taii Wakeen, Perfect Shot"); z_ = kr515(g, 0, "Riese", "3/3")
+    for n_, w_ in ((2, None), (3, 1)):
+        r_ = M.ot_evr_qqgenau(g, 1, y, None, {"o": 1, "combat": False, "tgt": z_, "c": y, "n": n_}); ck(bool(r_) == bool(w_), f"Taii Wakeen: {n_} Schaden an einer 3/3", r_)
+    # Vorhandene Regeln werden nicht mehr als Handarbeit gemeldet
+    for n_, t_ in (("Orvar, the All-Form", "Whenever you cast an instant or sorcery spell, if it targets one or more other permanents you control, create a token that's a copy of one of those permanents."),
+                   ("Gandalf the Grey", "Whenever you cast an instant or sorcery spell, choose one that hasn't been chosen —" + chr(10) + "• You may tap or untap target permanent." + chr(10) + "• Gandalf deals 3 damage to each opponent.")):
+        g, s, h, y = tisch515(n_); g["botx"][n_] = {"type": "Creature", "text": t_, "mana": "{3}", "pt": "3/3", "loy": "", "col": ""}
+        ck(not M.ot_bot_triggers(g, y)[1], n_ + ": keine falsche Meldung", M.ot_bot_triggers(g, y))
+
+
 # ---- Version 514: weitere Karten ohne Handarbeit, Verschmelzen
 with M.OT_LOCK:
     def tisch514(name_, typ_="Creature — Bear", kost_="{3}", pt_="3/3", zone_="bf", lib_=12):
