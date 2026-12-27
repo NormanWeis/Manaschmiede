@@ -1,5 +1,5 @@
 B:Suche nach Name oder Regeltext; deutsche Namen und Sonderdruck-Namen (z. B. „He-Man“) gehen auch. Unter <b>„⚙ Filter“</b> grenzt du ein, aktive Filter stehen als Knöpfe über dem Ergebnis und lassen sich dort einzeln entfernen.	Search by name or rules text; German names and special print names (e.g. “He-Man”) work too. Use <b>“⚙ Filters”</b> to narrow things down; active filters appear as buttons above the results and can be removed there one by one.
-B:<b>Karte:</b> Typ, Stichwort, Manawert, Stärke, Widerstand, Farbidentität und <b>Funktion</b> (z. B. Mana beschleunigen, Massenentfernung, Gegenzauber).	<b>Card:</b> type, keyword, mana value, power, toughness, color identity and <b>function</b> (e.g. ramp, board wipe, counterspell).
+B:<b>Karte:</b> Typ, <b>Untertyp</b> (z. B. Ninja, Elf, Aura; mehrere mit Leerzeichen, auch viele deutsche Bezeichnungen), Stichwort, Manawert, Stärke, Widerstand, Farbidentität und <b>Funktion</b> (z. B. Mana beschleunigen, Massenentfernung, Gegenzauber).	<b>Card:</b> type, <b>subtype</b> (e.g. Ninja, Elf, Aura; separate several with spaces, many German terms work too), keyword, mana value, power, toughness, color identity and <b>function</b> (e.g. ramp, board wipe, counterspell).
 B:<b>Edition und Druck:</b> Edition, <b>Quelle</b> (Secret Lair, Universes Beyond, Commander-Sets, The List, Promos …), Druckmerkmal (Foil, randlos, Retro-Rahmen, Erstdruck …), Seltenheit, Künstler und Jahr. Bild und Preis gehören dann zum gefundenen Druck.	<b>Set and printing:</b> set, <b>source</b> (Secret Lair, Universes Beyond, Commander sets, The List, promos …), print feature (foil, borderless, retro frame, first printing …), rarity, artist and year. Image and price then belong to the printing found.
 B:<b>Preis, Status und Sammlung:</b> Preisspanne, Game Changer, Bannliste, Reserved List und ob du die Karte schon besitzt.	<b>Price, status and collection:</b> price range, Game Changers, ban list, Reserved List and whether you already own the card.
 B:☰ und ▦ wechseln zwischen Liste und Bildern. Ein Klick auf die Karte öffnet die <b>Kartenseite</b> mit Regeltext, Regelhinweisen, allen Drucken und Knöpfen für Deck, Wunschliste und Sammlung.	☰ and ▦ switch between list and images. Clicking a card opens its <b>card page</b> with rules text, rulings, all printings and buttons for deck, wishlist and collection.
@@ -22,6 +22,8 @@ Als Bilder	As images
 ⚙ Filter	⚙ Filters
 Karte	Card
 Kartentyp	Card type
+Untertyp	Subtype
+z. B. Ninja	e.g. Ninja
 Stichwort	Keyword
 Funktion	Function
 Manawert	Mana value

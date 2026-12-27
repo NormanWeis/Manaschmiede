@@ -77,6 +77,18 @@ con.row_factory = sqlite3.Row
 d_ = M.karte_info(con, 0, "Test Bear")
 ck(d_["prints"] == 2 and d_["first"] == "2001" and d_["rulings"] == [["2020-01-01", "Ein Hinweis."]] and d_["own"] == 2, "Kartenseite: Drucke, Regelhinweis, Bestand", d_)
 ck(M.karte_info(con, 0, "Test Bolt")["fn"] and M.search_opts()["ready"], "Kartenseite nennt Funktionen, Auswahllisten sind da")
+# ---- Version 521: Untertyp-Filter, Typwörter einzeln
+for i_, (n_, t_) in enumerate((("Such Ninja", "Creature — Human Ninja"), ("Such Pirat", "Legendary Creature — Human Pirate"), ("Such Ratte", "Creature — Rat"), ("Such Falle", "Instant — Trap"), ("Such Doktor", "Creature — Time Lord Doctor"))):
+    con.execute("INSERT INTO cards(oracle_id, name, type_line, commander_legal, oracle_text, color_identity) VALUES(?, ?, ?, 1, '', '')", (f"such{i_}", n_, t_))
+con.commit()
+for kw_, soll in (({"type": "Creature Ninja"}, {"Such Ninja"}), ({"type": "Creature", "sub": "Ninja"}, {"Such Ninja"}), ({"type": "Creature", "sub": "ninjas"}, {"Such Ninja"}), ({"type": "Kreatur", "sub": "Ratten"}, {"Such Ratte"}),
+                  ({"sub": "Rat"}, {"Such Ratte"}), ({"sub": "human, ninja"}, {"Such Ninja"}), ({"type": "Instant", "sub": "Ninja"}, set()), ({"type": "Creature — Human Pirate"}, {"Such Pirat"}), ({"sub": "Time Lord"}, {"Such Doktor"}),
+                  ({"q": "t:\"creature ninja\""}, {"Such Ninja"}), ({"q": "untertyp:ninja"}, {"Such Ninja"}), ({"q": "such -t:ninja t:human"}, {"Such Pirat"}), ({"q": "such", "type": "legend"}, {"Such Pirat"})):
+    n_, r_ = su(**kw_)
+    ck(n_ == soll, f"Untertyp-Suche {kw_}", (n_, r_.get("error")))
+sub_ = M.search_opts()["sub"]
+ck({"Ninja", "Rat", "Trap", "Time Lord"} <= set(sub_) and "Creature" not in sub_ and "Lord" not in sub_, "Auswahlliste der Untertypen", sub_)
+ck("Ninja" in su(q="Such Ninja")[1]["cards"][0]["type"], "Typzeile im Ergebnis")
 r = G("/api/karte?" + urllib.parse.urlencode({"name": "Test Bear"}))
 ck(r.get("name") == "Test Bear" and "group" in r, "Kartenseite über den Server", r)
 r = G("/api/search?" + urllib.parse.urlencode({"src": "sld", "paged": 1}))
