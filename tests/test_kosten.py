@@ -111,7 +111,7 @@ ck(M.ot_alt_text("Destroy target artifact you don't control.", {"overload": True
    "Overload: „target“ wird „each“ (702.96b)", M.ot_alt_text("Destroy target artifact you don't control.", {"overload": True}))
 ck(M.ot_kw_cost("Flashback—{1}{U}, Pay 3 life. (x)", "Flashback") == {"mana": "{1}{U}", "rest": "Pay 3 life"}, "Flashback-Kosten mit Zusatz erkannt")
 ck(M.ot_kw_list("Draw a card.\nJump-start (x)") == {"Jump-start"}, "Jump-start erkannt")
-ck(all(e["r"].startswith("702.") and e["kurz"] for e in M.OT_KOSTEN.values()), "jede Kostenregel hat Regelnummer und Kurzfassung")
+ck(all(e["r"].startswith(("702.", "207.2c")) and e["kurz"] for e in M.OT_KOSTEN.values()), "jede Kostenregel hat Regelnummer und Kurzfassung")
 
 # Flashback aus dem Friedhof, danach ins Exil
 code, g = setup(["Island"] * 3)

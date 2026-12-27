@@ -1088,8 +1088,16 @@ def check_bot(before, after):
                     f522_ = [l[2] for l in new_log[li + 1:li + 12]]
                     z522_ = lambda rx: next((int(re.search(rx, l_).group(1)) for l_ in f522_ if re.search(rx, l_)), 0)
                     n522_ = z522_(r"^" + akw + r": (\d+) Kopien? von ") or z522_(r" zahlt " + akw + r" (\d+)-mal")
+                    if akw in ("Bestow", "Madness", "Miracle"):  # Version 523
+                        k = (k or ("{C}" * 6 if "Pay six {C}" in ftext else "")).replace("{X}", "{%d}" % z522_(r"X = (\d+)"))
+                        ml_ = re.search(r"(?m)^" + akw + r"—[^\n(]*Pay (\d+) life", ftext)
+                        if ml_ and not any(f"zahlt {ml_.group(1)} Leben" in l_ for l_ in f522_):
+                            note("regel", f"{nm} wirkt {name} mit {akw}, ohne {ml_.group(1)} Leben zu zahlen.")
                     if akw in KX522_ERSATZ:
                         info = dict(info, mana=k or "")
+                    elif akw == "Strive":
+                        ms_ = re.search(r"(?m)^Strive — This spell costs ((?:\{[^}]+\})+) more", ftext)
+                        info = dict(info, mana=base_ + (ms_.group(1) if ms_ else "") * max(1, z522_(r" zahlt Strive für (\d+) Ziele") - 1))
                     elif akw in ("Squad", "Replicate", "Escalate"):
                         info = dict(info, mana=base_ + (k or "") * max(1, n522_))
                     elif akw in ("Offspring", "Entwine"):
@@ -1295,7 +1303,7 @@ def check_bot(before, after):
         if cost and not can_pay(cost, tax - less, sources):
             note("regel", f"{nm} wirkt {name} ({cost}{' + Steuer ' + str(tax) if tax else ''}) ohne ausreichendes Mana: bezahlt mit {paid or 'nichts'}.")
         # Zeitpunkt: nur im eigenen Zug in einer Hauptphase (außer Spontanzauber / Aufblitzen)
-        if "Instant" not in typ and not re.search(r"\bFlash\b", info.get("text", "")):
+        if "Instant" not in typ and akw not in ("Madness", "Miracle") and not re.search(r"\bFlash\b", info.get("text", "")):  # Version 523: Madness und Miracle jederzeit (Regeln 702.35a, 702.94a)
             if on_turn != nm:
                 note("regel", f"{nm} wirkt {name} im Zug eines Gegners (nur Spontanzauber oder Aufblitzen).")
             if after["phase"] == "combat" and _cast_after_attack(new_log, ver, nm):
@@ -1360,16 +1368,16 @@ def check_bot(before, after):
                 note("regel", f"{nm} blockt {a_['n']} (Bedrohlich) mit nur einer Kreatur.")
 
 
-ALT_ZONE = {"gy": ("Flashback", "Retrace", "Jump-start", "Escape", "Mutate", "Harmonize", "Mayhem", "Disturb"), "ex": ("Foretell",)}
-KX522_ERSATZ = ("Evoke", "Dash", "Blitz", "Warp", "Spectacle", "Surge", "Prowl", "Freerunning", "Web-slinging", "Emerge", "Prototype", "Impending", "Cleave", "Awaken", "Harmonize", "Mayhem", "Disturb")
-KX522 = KX522_ERSATZ + ("Offspring", "Squad", "Casualty", "Bargain", "Replicate", "Entwine", "Escalate", "Tiered", "Conspire", "Teamwork")
+ALT_ZONE = {"gy": ("Flashback", "Retrace", "Jump-start", "Escape", "Mutate", "Harmonize", "Mayhem", "Disturb"), "ex": ("Foretell", "Madness")}
+KX522_ERSATZ = ("Bestow", "Madness", "Miracle", "Evoke", "Dash", "Blitz", "Warp", "Spectacle", "Surge", "Prowl", "Freerunning", "Web-slinging", "Emerge", "Prototype", "Impending", "Cleave", "Awaken", "Harmonize", "Mayhem", "Disturb")
+KX522 = KX522_ERSATZ + ("Offspring", "Squad", "Casualty", "Bargain", "Replicate", "Entwine", "Escalate", "Tiered", "Conspire", "Teamwork", "Gift", "Strive", "Demonstrate")
 NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 
 
 def alt_note(log, li, B):
     """Kostenregel, die der Tisch direkt nach einer Aktion des Computers ins Protokoll schreibt (z. B. „Flashback (Regel 702.34a): …“)."""
     for l in log[li + 1:li + 6]:
-        m = re.match(r"([A-Z][a-z]+(?:-[a-z]+)?|More Than Meets the Eye) \(Regel 702\.\d+[a-z]\): ", l[2])
+        m = re.match(r"([A-Z][a-z]+(?:-[a-z]+)?|More Than Meets the Eye) \(Regel (?:702|207)\.\d+[a-z]\): ", l[2])
         if m and l[3] == B:
             return m.group(1)
         if l[3] == B and (re.match(r".+ (?:wirkt|spielt|legt eine Karte verdeckt) ", l[2]) or " → " in l[2]):
@@ -1488,7 +1496,7 @@ def has_triggers(name):
                     r"|At the beginning of combat on your turn, |At the beginning of your end step, ", line):
             continue  # Kampf- und Endsegment-Auslöser: ab Version 84 beim Ereignis ausgeführt (oder wie bisher gemeldet)
         m = re.match(r"When(?:ever)? (.+?) enters(?: the battlefield)?(?: or [^,]+)?, (.+)$", line)
-        if m and re.match(r"if (?:its|this \w+'s) [\w-]+ cost was paid, |if (?:they were|it was|he was|she was) (?:cast using web-slinging|bargained), ", m.group(2)):
+        if m and re.match(r"if the gift was|if (?:its|this \w+'s) [\w-]+ cost was paid, |if (?:they were|it was|he was|she was) (?:cast using web-slinging|bargained), ", m.group(2)):
             continue  # Version 522: nur mit den genannten Kosten (geprüft in test_effekte.py)
         if m and m.group(2).startswith("if it was kicked, "):
             continue  # nur mit bezahltem Kicker (Regel 702.33d); ohne Kicker gibt es nichts auszuführen

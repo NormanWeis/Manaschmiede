@@ -640,6 +640,302 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 523: die übrigen Schlüsselwörter (Bestow, Madness, Miracle, Gift, Strive, Demonstrate, Fortify, Banding, Assist, Mayhem)
+with M.OT_LOCK:
+    TX523 = {}
+    TX523['Arrogant Wurm'] = ('Creature — Wurm', '{3}{G}{G}', 'Trample\nMadness {2}{G} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)', '4/4', 0)
+    TX523['Bonfire of the Damned'] = ('Sorcery', '{X}{X}{R}', "Bonfire of the Damned deals X damage to target player or planeswalker and each creature that player or that planeswalker's controller controls.\nMiracle {X}{R} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)", '', 0)
+    TX523['Bring Down'] = ('Sorcery', '{3}{W}', "Assist (Another player can pay up to {3} of this spell's cost.)\nDestroy target creature with power 4 or greater.", '', 0)
+    TX523['C.A.M.P.'] = ('Artifact — Fortification', '{3}', 'Whenever fortified land is tapped for mana, put a +1/+1 counter on target creature you control. If that creature shares a color with the mana that land produced, create a Junk token. (It\'s an artifact with "{T}, Sacrifice this token: Exile the top card of your library. You may play that card this turn. Activate only as a sorcery.")\nFortify {3} ({3}: Attach to target land you control. Fortify only as a sorcery.)', '', 0)
+    TX523['Coiling Rebirth'] = ('Sorcery', '{3}{B}{B}', "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nReturn target creature card from your graveyard to the battlefield. Then if the gift was promised and that creature isn't legendary, create a token that's a copy of that creature, except it's 1/1.", '', 0)
+    TX523['Consign to Dust'] = ('Instant', '{2}{G}', 'Strive — This spell costs {2}{G} more to cast for each target beyond the first.\nDestroy any number of target artifacts and/or enchantments.', '', 0)
+    TX523['Control Magic'] = ('Enchantment — Aura', '{2}{U}{U}', 'Enchant creature\nYou control enchanted creature.', '', 0)
+    TX523['Darksteel Garrison'] = ('Artifact — Fortification', '{2}', 'Fortified land has indestructible.\nWhenever fortified land becomes tapped, target creature gets +1/+1 until end of turn.\nFortify {3} ({3}: Attach to target land you control. Fortify only as a sorcery. This card enters unattached and stays on the battlefield if the land leaves.)', '', 0)
+    TX523['Dewdrop Cure'] = ('Sorcery', '{2}{W}', 'Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nReturn up to two target creature cards each with mana value 2 or less from your graveyard to the battlefield. If the gift was promised, instead return up to three target creature cards each with mana value 2 or less from your graveyard to the battlefield.', '', 0)
+    TX523['Eidolon of Countless Battles'] = ('Enchantment Creature — Spirit', '{1}{W}{W}', "Bestow {2}{W}{W} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nThis creature and enchanted creature each get +1/+1 for each creature you control and +1/+1 for each Aura you control.", '0/0', 0)
+    TX523['Entreat the Angels'] = ('Sorcery', '{X}{X}{W}{W}{W}', "Create X 4/4 white Angel creature tokens with flying.\nMiracle {X}{W}{W} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)", '', 0)
+    TX523['Entreat the Dead'] = ('Sorcery', '{X}{X}{B}{B}{B}', "Return X target creature cards from your graveyard to the battlefield.\nMiracle {X}{B}{B} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)", '', 0)
+    TX523['Fiery Temper'] = ('Instant', '{1}{R}{R}', 'Fiery Temper deals 3 damage to any target.\nMadness {R} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)', '', 0)
+    TX523['From Under the Floorboards'] = ('Sorcery', '{3}{B}{B}', "Madness {X}{B}{B} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)\nCreate three tapped 2/2 black Zombie creature tokens and you gain 3 life. If this spell's madness cost was paid, instead create X of those tokens and you gain X life.", '', 0)
+    TX523['Glyph Elemental'] = ('Enchantment Creature — Elemental', '{1}{W}', "Bestow {1}{W} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nLandfall — Whenever a land you control enters, put a +1/+1 counter on this permanent.\nEnchanted creature gets +1/+1 for each +1/+1 counter on this Aura.", '1/1', 0)
+    TX523['Hour of Need'] = ('Instant', '{2}{U}', 'Strive — This spell costs {1}{U} more to cast for each target beyond the first.\nExile any number of target creatures. For each creature exiled this way, its controller creates a 4/4 blue Sphinx creature token with flying.', '', 0)
+    TX523['Huddle Up'] = ('Sorcery', '{2}{U}', "Assist (Another player can pay up to {2} of this spell's cost.)\nTwo target players each draw a card.", '', 0)
+    TX523['Hypnotic Siren'] = ('Enchantment Creature — Siren', '{U}', "Bestow {5}{U}{U} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nFlying\nYou control enchanted creature.\nEnchanted creature gets +1/+1 and has flying.", '1/1', 0)
+    TX523['Kitnap'] = ('Enchantment — Aura', '{2}{U}{U}', "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, when it enters, they draw a card.)\nEnchant creature\nWhen this Aura enters, tap enchanted creature. If the gift wasn't promised, put three stun counters on it.\nYou control enchanted creature.", '', 0)
+    TX523['Launch the Fleet'] = ('Sorcery', '{W}', 'Strive — This spell costs {1} more to cast for each target beyond the first.\nUntil end of turn, any number of target creatures each gain "Whenever this creature attacks, create a 1/1 white Soldier creature token that\'s tapped and attacking."', '', 0)
+    TX523['Leafcrown Dryad'] = ('Enchantment Creature — Nymph Dryad', '{1}{G}', "Bestow {3}{G} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nReach\nEnchanted creature gets +2/+2 and has reach.", '2/2', 0)
+    TX523['Mind Spiral'] = ('Sorcery', '{4}{U}', 'Gift a tapped Fish (You may promise an opponent a gift as you cast this spell. If you do, they create a tapped 1/1 blue Fish creature token before its other effects.)\nTarget player draws three cards. If the gift was promised, tap target creature an opponent controls and put a stun counter on it. (If a permanent with a stun counter would become untapped, remove one from it instead.)', '', 0)
+    TX523["Nature's Panoply"] = ('Instant', '{G}', 'Strive — This spell costs {2}{G} more to cast for each target beyond the first.\nChoose any number of target creatures. Put a +1/+1 counter on each of them.', '', 0)
+    TX523['Nighthowler'] = ('Enchantment Creature — Horror', '{1}{B}{B}', "Bestow {2}{B}{B} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nThis creature and enchanted creature each get +X/+X, where X is the number of creature cards in all graveyards.", '0/0', 0)
+    TX523['Nyxborn Hydra'] = ('Enchantment Creature — Hydra', '{X}{G}', "Bestow {X}{G}{G} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nReach, trample\nThis permanent enters with X +1/+1 counters on it.\nEnchanted creature gets +1/+1 for each +1/+1 counter on this Aura and has reach and trample.", '0/1', 0)
+    TX523['Peerless Recycling'] = ('Instant', '{1}{G}', 'Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nReturn target permanent card from your graveyard to your hand. If the gift was promised, instead return two target permanent cards from your graveyard to your hand.', '', 0)
+    TX523['Polymorphous Rush'] = ('Instant', '{2}{U}', 'Strive — This spell costs {1}{U} more to cast for each target beyond the first.\nChoose a creature on the battlefield. Any number of target creatures you control each become a copy of that creature until end of turn.', '', 0)
+    TX523['Redress Fate'] = ('Sorcery', '{6}{W}{W}', "Return all artifact and enchantment cards from your graveyard to the battlefield.\nMiracle {3}{W} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)", '', 0)
+    TX523['Replication Technique'] = ('Sorcery', '{4}{U}', "Demonstrate (When you cast this spell, you may copy it. If you do, choose an opponent to also copy it. Players may choose new targets for their copies.)\nCreate a token that's a copy of target permanent you control.", '', 0)
+    TX523['Scrapshooter'] = ('Creature — Raccoon Archer', '{1}{G}{G}', 'Gift a card (You may promise an opponent a gift as you cast this spell. If you do, when it enters, they draw a card.)\nReach\nWhen this creature enters, if the gift was promised, destroy target artifact or enchantment an opponent controls.', '4/4', 0)
+    TX523['Shadowgrange Archfiend'] = ('Creature — Demon', '{6}{B}', 'When this creature enters, each opponent sacrifices a creature with the greatest power among creatures they control. You gain life equal to the greatest power among creatures sacrificed this way.\nMadness—{2}{B}, Pay 8 life. (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)', '8/4', 0)
+    TX523['Silence the Believers'] = ('Instant', '{2}{B}{B}', 'Strive — This spell costs {2}{B} more to cast for each target beyond the first.\nExile any number of target creatures and all Auras attached to them.', '', 0)
+    TX523['Spiteful Returned'] = ('Enchantment Creature — Zombie', '{1}{B}', "Bestow {3}{B} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nWhenever this creature or enchanted creature attacks, defending player loses 2 life.\nEnchanted creature gets +1/+1.", '1/1', 0)
+    TX523['Starfall Invocation'] = ('Sorcery', '{3}{W}{W}', 'Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nDestroy all creatures. If the gift was promised, return a creature card put into your graveyard this way to the battlefield under your control.', '', 0)
+    TX523['Strength of Lunacy'] = ('Enchantment — Aura', '{1}{B}', 'Enchant creature\nEnchanted creature gets +2/+1 and has protection from white.\nMadness {B} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)', '', 0)
+    TX523['Swarm, Being of Bees'] = ('Legendary Creature — Insect Villain', '{2}{B}', 'Flash\nFlying\nMayhem {B} (You may cast this card from your graveyard for {B} if you discarded it this turn. Timing rules still apply.)', '2/3', 0)
+    TX523['Thunderous Wrath'] = ('Instant', '{4}{R}{R}', "Thunderous Wrath deals 5 damage to any target.\nMiracle {R} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)", '', 0)
+    TX523['Transforming Flourish'] = ('Instant', '{2}{R}', "Demonstrate (When you cast this spell, you may copy it. If you do, choose an opponent to also copy it. Players may choose new targets for their copies.)\nDestroy target artifact or creature you don't control. If that permanent is destroyed this way, its controller exiles cards from the top of their library until they exile a nonland card, then they may cast that card without paying its mana cost.", '', 0)
+    TX523["Trickster's Elk"] = ('Enchantment Creature — Elk', '{2}{G}', "Bestow {1}{G} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nEnchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3.", '3/3', 0)
+    TX523['Twinflame'] = ('Sorcery', '{1}{R}', "Strive — This spell costs {2}{R} more to cast for each target beyond the first.\nChoose any number of target creatures you control. For each of them, create a token that's a copy of that creature, except it has haste. Exile those tokens at the beginning of the next end step.", '', 0)
+    TX523['Wear Down'] = ('Sorcery', '{1}{G}', 'Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nDestroy target artifact or enchantment. If the gift was promised, instead destroy two target artifacts and/or enchantments.', '', 0)
+    TX523['Zephyrim'] = ('Creature — Human Warrior', '{3}{W}', "Squad {2} (As an additional cost to cast this spell, you may pay {2} any number of times. When this creature enters, create that many tokens that are copies of it.)\nFlying, vigilance\nMiracle {1}{W} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)", '3/3', 0)
+    def echt523(g, k, name_, zone_="bf"):
+        t_ = TX523[name_]
+        y = mk_(g, k, name_, t_[0], t_[1], t_[2], zone_, t_[3])
+        if t_[4]:
+            g["botx"][name_]["loy"] = str(t_[4])
+        y["etb"] = -5
+        return y
+
+    def kr523(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug523(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch523(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr523(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt523(g, 1, name_, zone_) if name_ else None
+
+    def spiel523(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch523(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug523(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in523 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel523 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok523 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat523 = lambda L, *t: any(all(q in z for q in t) for z in L)
+    # Bestow
+    code, g, s, h, y, L, E = spiel523("Leafcrown Dryad", "GGGG", feld=[("A", "3/3", "{2}{G}")])
+    a_ = next(x for x in g["cards"].values() if x["n"] == "A")
+    ck(y["id"] in s["z"]["bf"] and y.get("att") == a_["id"] and "Aura" in y["t"] and "Creature" not in y["t"] and M.ot_bot_pt(g, a_) == (5, 5) and M.ot_bot_has(g, a_, "Reach") and hat523(L, "mit Bestow"), "523 Bestow: als Aura angelegt", (L, E, M.ot_bot_pt(g, a_)))
+    ck(sum(1 for x in s["z"]["bf"] if g["cards"][x]["tap"]) == 4, "523 Bestow: vier Mana bezahlt", L)
+    M.ot_move(g, 1, a_, "bf", "gy")
+    ck(y["id"] in s["z"]["bf"] and "Creature" in y["t"] and not y.get("att") and M.ot_bot_pt(g, y) == (2, 2), "523 Bestow: nach dem Tod der Kreatur selbst eine Kreatur", y["t"])
+    code, g, s, h, y, L, E = spiel523("Leafcrown Dryad", "GG", feld=[("A", "3/3", "{2}{G}")])
+    ck(y["id"] in s["z"]["bf"] and "Creature" in y["t"], "523 Bestow: mit zwei Mana normal als Kreatur", L)
+    def weg_(g, s, h, y):
+        pass
+    code, g, s, h, y = tisch523("Leafcrown Dryad", "hand", "GGGG", [("A", "3/3", "{2}{G}")])
+    st_ = M.ot_bot_next(g, 1)
+    lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+    M.ot_act(code, s["client"], st_[0], st_[1], s["uid"], None)
+    ck("Aura" in y["t"] and y["id"] in s["z"]["st"], "523 Bestow: auf dem Stapel ein Aura-Zauber", y["t"])
+    M.ot_move(g, 1, next(x for x in g["cards"].values() if x["n"] == "A"), "bf", "gy")
+    M.ot_bot_run = lauf_
+    zug523(code, g)
+    ck(y["id"] in s["z"]["bf"] and "Creature" in y["t"] and not y.get("botspell"), "523 Bestow: Ziel weg, bleibt als Kreatur (702.103e)", [x[2] for x in g["log"][-5:]])
+    code, g, s, h, y, L, E = spiel523("Trickster's Elk", "GG", vor=lambda g, s, h, y: kr523(g, 0, "Dicke", "9/9", "{7}{G}{G}"))
+    d_ = next(x for x in g["cards"].values() if x["n"] == "Dicke")
+    ck(y.get("att") == d_["id"] and M.ot_bot_pt(g, d_) == (3, 3), "523 Bestow: Trickster's Elk an die stärkste fremde Kreatur", (L, M.ot_bot_pt(g, d_)))
+    code, g, s, h, y, L, E = spiel523("Hypnotic Siren", "UUUUUUU", vor=lambda g, s, h, y: kr523(g, 0, "Dicke", "9/9", "{7}{G}{G}"))
+    d_ = next(x for x in g["cards"].values() if x["n"] == "Dicke")
+    ck(d_["id"] in s["z"]["bf"] and M.ot_bot_pt(g, d_) == (10, 10), "523 Bestow: Hypnotic Siren übernimmt die Kreatur", (L, E))
+    for n_, f_, soll_ in (("x", "", 0),):
+        pass
+    code, g, s, h, y, L, E = spiel523("Eidolon of Countless Battles", "WWWW", feld=[("A", "3/3", "{2}{G}"), ("B", "1/1", "{G}")])
+    ck(M.ot_bot_pt(g, next(x for x in g["cards"].values() if x["n"] == "A")) == (6, 6), "523 Bestow: Eidolon zählt zwei Kreaturen und eine Aura", (L, M.ot_bot_pt(g, next(x for x in g["cards"].values() if x["n"] == "A"))))
+    code, g, s, h, y, L, E = spiel523("Nighthowler", "BBBB", feld=[("A", "3/3", "{2}{G}")], vor=lambda g, s, h, y: [kr523(g, q, "T", zone="gy") for q in (0, 1, 1)])
+    ck(M.ot_bot_pt(g, next(x for x in g["cards"].values() if x["n"] == "A")) == (6, 6), "523 Bestow: Nighthowler zählt Kreaturenkarten in Friedhöfen", L)
+    code, g, s, h, y, L, E = spiel523("Nyxborn Hydra", "GGGGG", feld=[("A", "3/3", "{2}{G}")])
+    ck(y.get("att") and y.get("cnt") == 3 and M.ot_bot_pt(g, next(x for x in g["cards"].values() if x["n"] == "A")) == (6, 6) and M.ot_bot_has(g, next(x for x in g["cards"].values() if x["n"] == "A"), "Trample") and not hat523(L, "Bitte selbst"), "523 Bestow: Nyxborn Hydra mit X = 3", (L, y.get("cnt"), E))
+    # „Whenever this creature or enchanted creature attacks“
+    ck("Whenever enchanted creature attacks" in " ".join(M.ot_lines(g, echt523(g, 1, "Spiteful Returned"))), "523 Bestow: Angriffsauslöser für die verzauberte Kreatur", M.ot_lines(g, echt523(g, 1, "Spiteful Returned")))
+    # Madness
+    def ab_(name_, farben, vor=None, feld=()):
+        def v_(g, s, h, y):
+            if vor:
+                vor(g, s, h, y)
+            M.ot_move(g, 1, y, "hand", "gy")
+        code, g, s, h, y = tisch523(None, "hand", farben, feld)
+        y = echt523(g, 1, name_, "hand")
+        l_ = len(g["log"])
+        v_(g, s, h, y)
+        e_ = zug523(code, g)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+    TX523["Arrogant Wurm"], TX523["Fiery Temper"], TX523["Shadowgrange Archfiend"], TX523["From Under the Floorboards"], TX523["Strength of Lunacy"]
+    code, g, s, h, y, L, E = ab_("Arrogant Wurm", "GGG")
+    ck(y["id"] in s["z"]["bf"] and hat523(L, "geht beim Abwerfen ins Exil") and sum(g["cards"][x]["tap"] for x in s["z"]["bf"]) == 3, "523 Madness: Kreatur für drei Mana", L)
+    code, g, s, h, y, L, E = ab_("Arrogant Wurm", "G")
+    ck(y["id"] in s["z"]["gy"] and hat523(L, "wirkt Arrogant Wurm nicht"), "523 Madness: nicht bezahlbar, dann Friedhof", L)
+    code, g, s, h, y, L, E = ab_("Fiery Temper", "R", vor=lambda g, s, h, y: h.update(life=3))
+    ck(y["id"] in s["z"]["gy"] and h["life"] <= 0, "523 Madness: Fiery Temper für {R}", (L, h["life"]))
+    code, g, s, h, y, L, E = ab_("Shadowgrange Archfiend", "BBB", vor=lambda g, s, h, y: kr523(g, 0, "Dicke", "6/6"))
+    ck(y["id"] in s["z"]["bf"] and hat523(L, "zahlt 8 Leben"), "523 Madness: {2}{B} und 8 Leben", L)
+    code, g, s, h, y, L, E = ab_("From Under the Floorboards", "BBBBBBB")
+    ck(in523(g, 1, "bf", "Zombie") == 5 and s["life"] == 35, "523 Madness: X = 5 Zombies und Leben", L)
+    code, g, s, h, y, L, E = ab_("Strength of Lunacy", "B", feld=[("A", "3/3", "{2}{G}")])
+    ck(y.get("att") and M.ot_bot_pt(g, next(x for x in g["cards"].values() if x["n"] == "A")) == (5, 4), "523 Madness: Aura", L)
+    code, g, s, h, y = tisch523("Arrogant Wurm", "hand", "GGG")
+    s["bot"] = None
+    M.ot_move(g, 1, y, "hand", "gy")
+    ck(y["id"] in s["z"]["gy"], "523 Madness: für Menschen unverändert", "")
+    # Miracle
+    TX523["Entreat the Angels"], TX523["Thunderous Wrath"], TX523["Bonfire of the Damned"], TX523["Entreat the Dead"], TX523["Redress Fate"], TX523["Zephyrim"]
+    def zieh_(name_, farben, vor=None, vorher=0, feld=()):
+        code, g, s, h, y = tisch523(None, "hand", farben, feld)
+        y = echt523(g, 1, name_, "lib")
+        s["z"]["lib"].remove(y["id"])
+        s["z"]["lib"].append(y["id"])
+        if vorher:
+            M.ot_turn_add(g, 1, "drawn_t", vorher)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        M.ot_draw(g, 1, 1)
+        e_ = zug523(code, g)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+    code, g, s, h, y, L, E = zieh_("Entreat the Angels", "WWWWW")
+    ck(tok523(g, "Angel") == 3 and all(M.ot_bot_has(g, g["cards"][x], "Flying") for x in s["z"]["bf"] if g["cards"][x]["tok"]) and y["id"] in s["z"]["gy"], "523 Miracle: X = 3 Engel für fünf Mana", L)
+    code, g, s, h, y, L, E = zieh_("Entreat the Angels", "WWWWW", vorher=1)
+    ck(tok523(g, "Angel") <= 1 and not hat523(L, "Miracle"), "523 Miracle: nur bei der ersten gezogenen Karte", L)
+    code, g, s, h, y, L, E = zieh_("Thunderous Wrath", "R", vor=lambda g, s, h, y: h.update(life=5))
+    ck(h["life"] <= 0, "523 Miracle: Thunderous Wrath für {R}", L)
+    code, g, s, h, y, L, E = zieh_("Bonfire of the Damned", "RRRRR", vor=lambda g, s, h, y: [kr523(g, 0, "K%d" % q, "3/3") for q in range(3)])
+    ck(h["life"] == 26 and ziel523(L, "zerstören") == 3, "523 Miracle: Bonfire mit X = 4", (L, h["life"], h["z"]["bf"]))
+    code, g, s, h, y, L, E = zieh_("Entreat the Dead", "BBBB", vor=lambda g, s, h, y: [kr523(g, 1, "K%d" % q, "5/5", zone="gy") for q in range(3)])
+    ck(in523(g, 1, "bf", "K") == 2, "523 Miracle: Entreat the Dead mit X = 2", L)
+    code, g, s, h, y, L, E = zieh_("Redress Fate", "WWWW", vor=lambda g, s, h, y: [kr523(g, 1, "K%d" % q, "", "{3}", "Artifact", zone="gy") for q in range(3)])
+    ck(in523(g, 1, "bf", "K") == 3, "523 Miracle: Redress Fate", L)
+    code, g, s, h, y, L, E = zieh_("Zephyrim", "WW")
+    ck(y["id"] in s["z"]["bf"] and not y.get("mir"), "523 Miracle: Kreatur", L)
+    # Gift
+    ar_ = lambda g, k, n, m="{4}", t="Artifact", zone="bf": kr523(g, k, n, "", m, t, zone)
+    code, g, s, h, y, L, E = spiel523("Wear Down", "GG", vor=lambda g, s, h, y: [ar_(g, 0, "K1"), ar_(g, 0, "K2")])
+    ck(ziel523(L, "zerstören") == 2 and len(h["z"]["hand"]) == 1 and hat523(L, "verspricht", "eine Karte"), "523 Gift: Wear Down zerstört zwei, der Gegner zieht", (L, E))
+    code, g, s, h, y, L, E = spiel523("Wear Down", "GG", vor=lambda g, s, h, y: ar_(g, 0, "K1"))
+    ck(ziel523(L, "zerstören") == 1 and not h["z"]["hand"], "523 Gift: bei einem Ziel kein Geschenk", L)
+    code, g, s, h, y, L, E = spiel523("Scrapshooter", "GGG", vor=lambda g, s, h, y: ar_(g, 0, "K1"))
+    ck(ziel523(L, "zerstören") == 1 and len(h["z"]["hand"]) == 1 and y["id"] in s["z"]["bf"], "523 Gift: Scrapshooter beim Betreten", L)
+    code, g, s, h, y, L, E = spiel523("Scrapshooter", "GGG")
+    ck(y["id"] in s["z"]["bf"] and not h["z"]["hand"] and not hat523(L, "Bitte selbst"), "523 Gift: Scrapshooter ohne Geschenk", L)
+    code, g, s, h, y, L, E = spiel523("Mind Spiral", "UUUUU", vor=lambda g, s, h, y: kr523(g, 0, "K1", "5/5"))
+    ck(len(s["z"]["hand"]) == 3 and in523(g, 0, "bf", "Fish") == 1, "523 Gift: Mind Spiral mit Fisch", L)
+    code, g, s, h, y, L, E = spiel523("Starfall Invocation", "WWWWW", feld=[("A", "4/4", "{3}{G}")], vor=lambda g, s, h, y: [kr523(g, 0, "K%d" % q, "5/5") for q in range(4)])
+    ck(in523(g, 1, "bf", "A") == 1 and len(h["z"]["hand"]) == 1, "523 Gift: Starfall Invocation holt die eigene Kreatur zurück", (L, E))
+    code, g, s, h, y, L, E = spiel523("Coiling Rebirth", "BBBBB", vor=lambda g, s, h, y: kr523(g, 1, "K1", "5/5", zone="gy"))
+    ck(in523(g, 1, "bf", "K1") == 2, "523 Gift: Coiling Rebirth mit Kopie 1/1", L)
+    code, g, s, h, y, L, E = spiel523("Dewdrop Cure", "WWW", vor=lambda g, s, h, y: [kr523(g, 1, "K%d" % q, "2/2", "{1}{W}", zone="gy") for q in range(3)])
+    ck(in523(g, 1, "bf", "K") == 3, "523 Gift: Dewdrop Cure mit drei Karten", L)
+    code, g, s, h, y, L, E = spiel523("Kitnap", "UUUU", vor=lambda g, s, h, y: kr523(g, 0, "K1", "7/7", "{5}{G}{G}"))
+    k_ = next(x for x in g["cards"].values() if x["n"] == "K1")
+    ck(k_["id"] in s["z"]["bf"] and k_["tap"] and not (k_.get("nc") or {}).get("stun") and len(h["z"]["hand"]) == 1, "523 Gift: Kitnap ohne Betäubungsmarken", (L, k_.get("nc")))
+    code, g, s, h, y, L, E = spiel523("Peerless Recycling", "GG", vor=lambda g, s, h, y: [kr523(g, 1, "K%d" % q, "5/5", zone="gy") for q in range(2)])
+    ck(in523(g, 1, "hand", "K") == 2, "523 Gift: Peerless Recycling nimmt zwei", (L, E))
+    ck(M.ot_alt_text("Gift a tapped Fish\nReturn target creature an opponent controls to its owner's hand. If the gift was promised, instead return target nonland permanent an opponent controls to its owner's hand.", {"kx": "Gift"}) == "Return target nonland permanent an opponent controls to its owner's hand.", "523 Gift: Text mit instead", "")
+    ck(M.ot_alt_text("Gift a Food\nDestroy target creature. If the gift wasn't promised, you lose 2 life.") == "Destroy target creature. You lose 2 life.", "523 Gift: Text ohne Geschenk", M.ot_alt_text("Gift a Food\nDestroy target creature. If the gift wasn't promised, you lose 2 life."))
+    # Strive
+    code, g, s, h, y, L, E = spiel523("Consign to Dust", "GGGGGG", vor=lambda g, s, h, y: [ar_(g, 0, "K1"), ar_(g, 0, "K2")])
+    ck(ziel523(L, "zerstören") == 2 and hat523(L, "Strive für 2 Ziele") and sum(g["cards"][x]["tap"] for x in s["z"]["bf"]) == 6, "523 Strive: zwei Ziele für sechs Mana", (L, E))
+    code, g, s, h, y, L, E = spiel523("Launch the Fleet", "WWW", feld=[("A", "3/3", "{2}{G}"), ("B", "2/2", "{1}{G}"), ("C", "2/2", "{1}{G}")])
+    ck(len(g.get("evtmp") or []) == 3, "523 Strive: Launch the Fleet für drei Angreifer", (L, g.get("evtmp"), g["tn"]))
+    code, g, s, h, y, L, E = spiel523("Silence the Believers", "BBBBBBB", vor=lambda g, s, h, y: [kr523(g, 0, "K%d" % q, "6/6") for q in range(2)])
+    ck(ziel523(L, "Exil") == 2, "523 Strive: Silence the Believers", (L, E))
+    code, g, s, h, y, L, E = spiel523("Twinflame", "RRRRR", feld=[("A", "5/5", "{4}{G}"), ("B", "5/5", "{4}{G}")])
+    ck(sum(1 for x in g["cards"].values() if x["tok"] and x.get("exend")) == 2, "523 Strive: Twinflame kopiert zwei", L)
+    code, g, s, h, y, L, E = spiel523("Hour of Need", "UUUUU", feld=[("A", "1/1", "{G}"), ("B", "1/1", "{G}")])
+    ck(tok523(g, "Sphinx") == 2, "523 Strive: Hour of Need", L)
+    code, g, s, h, y, L, E = spiel523("Nature's Panoply", "GGGG", feld=[("A", "3/3", "{2}{G}"), ("B", "2/2", "{1}{G}")])
+    ck(sum(x.get("cnt", 0) for x in g["cards"].values()) == 2, "523 Strive: Nature's Panoply", L)
+    # Demonstrate
+    code, g, s, h, y, L, E = spiel523("Replication Technique", "UUUUU", feld=[("A", "5/5", "{4}{G}")])
+    ck(in523(g, 1, "bf", "A") == 2 and not hat523(L, "Demonstrate"), "523 Demonstrate: zu zweit lohnt die Kopie für den Gegner nicht", L)
+    alt_, M.ot_ko_gegner = M.ot_ko_gegner, lambda g, j: [0, 0]
+    code, g, s, h, y, L, E = spiel523("Replication Technique", "UUUUU", feld=[("A", "5/5", "{4}{G}")])
+    M.ot_ko_gegner = alt_
+    ck(in523(g, 1, "bf", "A") == 3 and hat523(L, "Demonstrate", "bekommt ebenfalls eine Kopie") and hat523(L, "Bitte selbst ausführen"), "523 Demonstrate: zwei eigene Kopien, der Mensch wird erinnert", L)
+    code, g, s, h, y, L, E = spiel523("Transforming Flourish", "RRR", vor=lambda g, s, h, y: kr523(g, 0, "K1", "7/7", "{5}{G}{G}"))
+    ck(in523(g, 0, "gy", "K1") == 1, "523 Transforming Flourish", L)
+    # Fortify
+    code, g, s, h, y, L, E = spiel523("Darksteel Garrison", "GGG", "bf", feld=[("A", "3/3", "{2}{G}")], vor=lambda g, s, h, y: s.update(bot_atk=9))
+    l_ = g["cards"].get(y.get("att") or "")
+    ck(l_ and "Land" in l_["t"] and M.ot_bot_has(g, l_, "Indestructible") and hat523(L, "(Fortify)"), "523 Fortify: Darksteel Garrison an ein Land", (L, E))
+    code, g, s, h, y, L, E = spiel523("C.A.M.P.", "GGGG", "bf", feld=[("A", "3/3", "{2}{G}")], vor=lambda g, s, h, y: s.update(bot_atk=9))
+    ck(y.get("att") in s["z"]["bf"], "523 Fortify: C.A.M.P.", (L, E))
+    a_ = next(q for q in g["cards"].values() if q["n"] == "A")
+    ck(not hat523(L, "Bitte selbst"), "523 C.A.M.P.: Auslöser bekannt", L)
+    M.ot_tf_camp(g, 1, y, {}, "")
+    ck(a_.get("cnt") == 1 and any("Junk" in g["cards"][q]["n"] for q in s["z"]["bf"]), "523 C.A.M.P.: Marke und Junk bei gleicher Farbe", [q[2] for q in g["log"][-3:]])
+    # Polymorphous Rush: Vorbild muss eine echte Kreatur sein
+    code, g, s, h, y, L, E = spiel523("Polymorphous Rush", "UUU", feld=[("A", "1/1", "{G}"), ("B", "9/9", "{8}{G}")])
+    ck([M.ot_bot_pt(g, q) for q in M.ot_sp_kr(g, 1)] == [(9, 9)] * 2 and hat523(L, "Vorbild"), "523 Polymorphous Rush", (L, [M.ot_bot_pt(g, q) for q in M.ot_sp_kr(g, 1)]))
+    # Banding
+    code, g, s, h, y = tisch523()
+    a_ = kr523(g, 0, "Angreifer", "4/4")
+    b1_, b2_ = kr523(g, 1, "Band", "2/2", text="Banding"), kr523(g, 1, "Teuer", "3/3", "{5}{G}")
+    p_ = {"atk": [{"id": a_["id"], "n": "Angreifer", "p": 4}], "pairs": {a_["id"]: b2_["id"]}, "zwei": {a_["id"]: b1_["id"]}}
+    f_, d_ = M.ot_kampf_paare(g, p_, 1)
+    ck({q["bn"]: q["ap"] for q in f_} == {"Band": 4, "Teuer": 0}, "523 Banding: der Verteidiger opfert die billige Kreatur", f_)
+    a_["cnt"], p_["atk"][0]["p"] = -1, 3
+    b1_["cnt"] = 1
+    f_, d_ = M.ot_kampf_paare(g, p_, 1)
+    ck(all(q["ap"] < q["bt"] for q in f_) and sum(q["ap"] for q in f_) == 3, "523 Banding: Schaden so verteilt, dass keiner stirbt", f_)
+    # Assist
+    code, g, s, h, y, L, E = spiel523("Bring Down", "WWWW", vor=lambda g, s, h, y: kr523(g, 0, "K1", "6/6"))
+    ck(ziel523(L, "zerstören") == 1, "523 Assist: Bring Down wird gewirkt", (L, E))
+    code, g, s, h, y, L, E = spiel523("Huddle Up", "UUU")
+    ck(len(s["z"]["hand"]) == 1 and len(h["z"]["hand"]) == 1, "523 Assist: Huddle Up", L)
+    # Mayhem (seit 522): nur im Zug des Abwerfens
+    for tn_, soll_ in ((9, True), (8, False)):
+        code, g, s, h, y, L, E = spiel523("Swarm, Being of Bees", "BBBB", "gy", vor=lambda g, s, h, y: y.update(abwtn=tn_))
+        ck((y["id"] in s["z"]["bf"]) == soll_, f"523 Mayhem: abgeworfen in Zug {tn_}", L)
+    # Regelseite
+    ck(all(M.OT_KOSTEN[k_]["bot"] for k_ in ("Bestow", "Madness", "Miracle", "Gift", "Strive", "Demonstrate", "Fortify", "Banding")) and not M.OT_KOSTEN["Assist"]["bot"], "523 Regelseite: Angaben", "")
+    # Auren, die die Kontrolle übernehmen
+    code, g, s, h, y, L, E = spiel523("Control Magic", "UUUU", feld=[("A", "9/9", "{7}{G}{G}")], vor=lambda g, s, h, y: kr523(g, 0, "K1", "7/7", "{5}{G}{G}"))
+    k_ = next(x for x in g["cards"].values() if x["n"] == "K1")
+    ck(k_["id"] in s["z"]["bf"] and y.get("att") == k_["id"] and not hat523(L, "Bitte selbst"), "523 Control Magic übernimmt die fremde Kreatur", L)
+    M.ot_move(g, 1, y, "bf", "gy")
+    ck(k_["id"] in h["z"]["bf"], "523 Control Magic weg: Kreatur geht zurück", [x[2] for x in g["log"][-3:]])
+    code, g, s, h, y, L, E = spiel523("Glyph Elemental", "GWWW", feld=[("A", "3/3", "{2}{G}")])
+    y["cnt"] = 2
+    ck(y.get("att") and M.ot_bot_pt(g, g["cards"][y["att"]]) == (5, 5) and not hat523(L, "Bitte selbst"), "523 Bestow: Glyph Elemental zählt seine Marken", L)
+
+
 # ---- Version 522: Ersatz- und Zusatzkosten, die der Computer bisher nicht nutzte
 with M.OT_LOCK:
     TX522 = {}

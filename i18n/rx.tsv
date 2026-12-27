@@ -3535,3 +3535,35 @@
 ^(.+) manifestiert die oberste Karte der Bibliothek \(verdeckt, 2/2\)\.$	$1 manifests the top card of their library (face down, 2/2).
 ^(.+): (.+) wählt ([^:]+)\.$	$1: $2 chooses $3.
 ^(.+): (.+) wählt (.+ \((?:7 Schaden|zerstört)[^)]*\)(?:; .+)?)\.$	$1: $2 chooses $3.
+^(.+): (.+) bekommt als Geschenk eine Karte\.$	$1: $2 gets a card as a gift.
+^(.+) verspricht (.+) als Geschenk eine Karte \(Gift\)\.$	$1 promises $2 a card (gift).
+^(.+): (.+) bekommt als Geschenk einen getappten Fisch 1/1\.$	$1: $2 gets a tapped 1/1 Fish as a gift.
+^(.+) verspricht (.+) als Geschenk einen getappten Fisch 1/1 \(Gift\)\.$	$1 promises $2 a tapped 1/1 Fish (gift).
+^(.+): (.+) bekommt als Geschenk ein Food-Token\.$	$1: $2 gets a Food token as a gift.
+^(.+) verspricht (.+) als Geschenk ein Food-Token \(Gift\)\.$	$1 promises $2 a Food token (gift).
+^(.+): (.+) bekommt als Geschenk ein Treasure-Token\.$	$1: $2 gets a Treasure token as a gift.
+^(.+) verspricht (.+) als Geschenk ein Treasure-Token \(Gift\)\.$	$1 promises $2 a Treasure token (gift).
+^(.+): (.+) bekommt als Geschenk einen Oktopus 8/8\.$	$1: $2 gets an 8/8 Octopus as a gift.
+^(.+) verspricht (.+) als Geschenk einen Oktopus 8/8 \(Gift\)\.$	$1 promises $2 an 8/8 Octopus (gift).
+^(.+): Dazu kommt eine 1/1-Kopie von (.+)\.$	$1: plus a 1/1 copy of $2.
+^(.+) legt (.+) an (.+) an \(Fortify\)(?: \(bezahlt mit (.+)\))?\.$	$1 attaches $2 to $3 (fortify) (paid with $4).
+^(.+) zahlt Strive für ([0-9]+) Ziele\.$	$1 pays strive for $2 targets.
+^(.+) wirkt (.+) mit Bestow als Aura, Ziel: (.+)\.$	$1 casts $2 with bestow as an Aura, target: $3.
+^(.+) wählt für (.+) X = ([0-9]+) \(Regel 107\.3a\)\.$	$1 chooses X = $3 for $2 (rule 107.3a).
+^Demonstrate: (.+) kopiert (.+), und (.+) bekommt ebenfalls eine Kopie\.$	Demonstrate: $1 copies $2, and $3 also gets a copy.
+^Demonstrate: (.+) führt die Kopie von (.+) aus\.$	Demonstrate: $1 resolves the copy of $2.
+^Demonstrate: (.+) hat für die Kopie von (.+) keine sinnvolle Verwendung\.$	Demonstrate: $1 has no good use for the copy of $2.
+^(.+): Bitte selbst ausführen – (.+) \(Kopie durch Demonstrate\): (.+)$	$1: Please resolve yourself – $2 (copy from demonstrate): $3
+^(.+): ([0-9]+) getappte Zombies 2/2 und ([0-9]+) Leben für (.+)\.$	$1: $2 tapped 2/2 Zombies and $3 life for $4.
+^(.+): (.+) geht ins Exil, dafür kommt eine 4/4-Sphinx mit Flugfähigkeit\.$	$1: $2 is exiled and replaced by a 4/4 Sphinx with flying.
+^(.+): (.+) – beim Angreifen in diesem Zug kommt je ein angreifender Soldat 1/1 dazu\.$	$1: $2 – each adds an attacking 1/1 Soldier when attacking this turn.
+^(.+): (.+) – \+2/\+2 bis Zugende und enttappt\.$	$1: $2 – +2/+2 until end of turn and untapped.
+^(.+): Kopie von (.+) mit Eile, im nächsten Endsegment geht sie ins Exil\.$	$1: Copy of $2 with haste; it is exiled at the next end step.
+^(.+): (.+) geht mit ins Exil\.$	$1: $2 is exiled as well.
+^(.+): Alle Kreaturen mit \+1/\+1-Marke haben bis Zugende Trample\.$	$1: All creatures with a +1/+1 counter have trample until end of turn.
+^(.+): (.+) legt (.+) unter die Bibliothek\.$	$1: $2 puts $3 on the bottom of the library.
+^(.+): (.+) übernimmt (.+) \(solange (.+) liegt\)\.$	$1: $2 gains control of $3 (as long as $4 stays).
+^Madness: (.+) geht beim Abwerfen ins Exil statt in den Friedhof\.$	Madness: $1 is exiled instead of going to the graveyard when discarded.
+^Madness: (.+) wirkt (.+) nicht, die Karte kommt in den Friedhof\.$	Madness: $1 doesn't cast $2, the card goes to the graveyard.
+^Banding: (.+) blockt mit, deshalb verteilt (.+) den Schaden von (.+) \(Regel 702\.22j\)\.$	Banding: $1 also blocks, so $2 divides the damage of $3 (rule 702.22j).
+^(.+): Vorbild für (.+) ist (.+)\.$	$1: $2 will copy $3.
