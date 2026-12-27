@@ -640,6 +640,230 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 524: Restfälle (Banden, Gift bei Gegenzaubern, Craft-Rückseiten, Recover mit Leben)
+with M.OT_LOCK:
+    TX524 = {}
+    TX524["Bilbo's Gambit"] = ('Instant', '{1}{W}', 'Gift a Treasure (You may promise an opponent a gift as you cast this spell. If you do, they create a Treasure token before its other effects. It\'s an artifact with "{T}, Sacrifice this token: Add one mana of any color.")\nReturn target spell to its owner\'s hand. If the gift was promised, players can\'t cast spells this turn.', '', 0)
+    TX524["Detective's Phoenix"] = ('Enchantment Creature — Phoenix', '{2}{R}', 'Bestow—{R}, Collect evidence 6. (To pay this bestow cost, pay {R} and exile cards with total mana value 6 or greater from your graveyard.)\nFlying, haste\nEnchanted creature gets +2/+2 and has flying and haste.\nYou may cast this card from your graveyard using its bestow ability.', '2/2', 0)
+    TX524['Eye of Ojer Taq // Apex Observatory'] = ('Artifact // Artifact', '{3}', "{T}: Add one mana of any color.\nCraft with two that share a card type {6} ({6}, Exile this artifact, Exile the two from among other permanents you control and/or cards from your graveyard: Return this card transformed under its owner's control. Craft only as a sorcery.)\n//\nThis artifact enters tapped. As it enters, choose a card type shared among two exiled cards used to craft it.\n{T}: The next spell you cast this turn of the chosen type can be cast without paying its mana cost.", '', 0)
+    TX524["Garza's Assassin"] = ('Creature — Human Assassin', '{B}{B}{B}', 'Sacrifice this creature: Destroy target nonblack creature.\nRecover—Pay half your life, rounded up. (When another creature is put into your graveyard from the battlefield, you may pay half your life, rounded up. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)', '2/2', 0)
+    TX524["Long River's Pull"] = ('Instant', '{U}{U}', 'Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nCounter target creature spell. If the gift was promised, instead counter target spell.', '', 0)
+    TX524['Ore-Rich Stalactite // Cosmium Catalyst'] = ('Artifact // Artifact', '{1}{R}', "{T}: Add {R}. Spend this mana only to cast an instant or sorcery spell.\nCraft with four or more red instant and/or sorcery cards {3}{R}{R} ({3}{R}{R}, Exile this artifact, Exile the four or more from your graveyard: Return this card transformed under its owner's control. Craft only as a sorcery.)\n//\n{1}{R}, {T}: Choose an exiled card used to craft this artifact at random. You may cast that card without paying its mana cost.", '', 0)
+    TX524["Paleontologist's Pick-Axe // Dinosaur Headdress"] = ('Artifact — Equipment // Artifact — Equipment', '{2}', "Whenever equipped creature attacks, draw a card, then discard a card.\nEquip {1}\nCraft with one or more creatures {5} ({5}, Exile this artifact, Exile one or more creatures you control and/or creature cards from your graveyard: Return this card transformed under its owner's control. Craft only as a sorcery.)\n//\nWhen this Equipment enters, attach it to target creature you control.\nAs this Equipment becomes attached to a creature, choose an exiled creature card used to craft this Equipment.\nEquipped creature is a copy of the last chosen card.\nEquip {2}", '', 0)
+    TX524['Perch Protection'] = ('Instant', '{4}{W}{W}', "Gift an extra turn (You may promise an opponent a gift as you cast this spell. If you do, they take an extra turn after this one.)\nCreate four 2/2 blue Bird creature tokens with flying. If the gift was promised, all permanents you control phase out, and until your next turn, your life total can't change and you gain protection from everything.\nExile Perch Protection.", '', 0)
+    TX524['The Enigma Jewel // Locus of Enlightenment'] = ('Legendary Artifact // Legendary Artifact', '{U}', "The Enigma Jewel enters tapped.\n{T}: Add {C}{C}. Spend this mana only to activate abilities.\nCraft with four or more nonlands with activated abilities {8}{U} ({8}{U}, Exile this artifact, Exile the four or more from among other permanents you control and/or cards in your graveyard: Return this card transformed under its owner's control. Craft only as a sorcery.)\n//\nLocus of Enlightenment has each activated ability of the exiled cards used to craft it. You may activate each of those abilities only once each turn.\nWhenever you activate an ability that isn't a mana ability, copy it. You may choose new targets for the copy.", '', 0)
+    TX524['Throne of the Grim Captain // The Grim Captain'] = ('Legendary Artifact // Legendary Creature — Skeleton Spirit Pirate', '{2}', "{T}: Mill two cards.\nCraft with a Dinosaur, a Merfolk, a Pirate, and a Vampire {4} ({4}, Exile this artifact, Exile the four from among permanents you control and/or cards in your graveyard: Return this card transformed under its owner's control. Craft only as a sorcery.)\n//\nMenace, trample, lifelink, hexproof\nWhenever The Grim Captain attacks, each opponent sacrifices a nonland permanent of their choice. Then you may put an exiled creature card used to craft The Grim Captain onto the battlefield under your control tapped and attacking.", ' // 7/7', 0)
+    def echt524(g, k, name_, zone_="bf"):
+        t_ = TX524[name_]
+        y = mk_(g, k, name_, t_[0], t_[1], t_[2], zone_, t_[3])
+        if t_[4]:
+            g["botx"][name_]["loy"] = str(t_[4])
+        y["etb"] = -5
+        return y
+
+    def kr524(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug524(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch524(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr524(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt524(g, 1, name_, zone_) if name_ else None
+
+    def spiel524(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch524(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug524(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in524 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel524 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok524 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat524 = lambda L, *t: any(all(q in z for q in t) for z in L)
+
+    fz524 = lambda n_, pt_="5/5", m_="{4}{G}", t_="Creature — Bear": (n_, pt_, m_, t_)
+    def stapel524(name_, farben, zauber, laender=0, extra=None):
+        """Der Mensch wirkt im eigenen Zug einen Zauber, der Computer darf antworten."""
+        code, g, s, h, y = tisch524(name_, "hand", farben)
+        g["active"], g["phase"] = 0, "main1"
+        h["z"].setdefault("st", [])
+        n_, pt_, m_, t_ = zauber
+        x = mk_(g, 0, n_, t_, m_, "", "st", pt_)
+        x["dest"] = "bf" if "Creature" in t_ else "gy"
+        g["stack"].append(x["id"])
+        for _ in range(laender):
+            mk_(g, 0, "Forest", "Basic Land — Forest", "", "", "bf")
+        if extra:
+            extra(g, s, h, y)
+        r_ = M.ot_bot_counter(g, 1, {"stack": x["id"]})
+        return code, g, s, h, y, x, r_
+    def antwort524(code, g, r_):
+        l_ = len(g["log"])
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            e_ = [M.ot_act(code, g["seats"][1]["client"], r_[0], r_[1], g["seats"][1]["uid"], None)]
+        finally:
+            M.ot_bot_run = lauf_
+        e_.append(zug524(code, g, 4))
+        return [q[2] for q in g["log"][l_:]], [q.get("error") if isinstance(q, dict) else q for q in e_]
+    # Long River's Pull
+    code, g, s, h, y, x, r_ = stapel524("Long River's Pull", "UU", fz524("Riese"))
+    ck(r_ and "alt" not in r_[1], "524 Long River's Pull: Kreaturenzauber ohne Geschenk", r_)
+    L, E = antwort524(code, g, r_)
+    ck(x["id"] in h["z"]["gy"] and not h["z"]["hand"] and hat524(L, "neutralisiert Riese"), "524 Long River's Pull neutralisiert die Kreatur", (L, E))
+    code, g, s, h, y, x, r_ = stapel524("Long River's Pull", "UU", fz524("Großer Spruch", "", "{4}{B}{B}", "Sorcery"))
+    ck(r_ and r_[1].get("alt") == "Gift" and r_[1].get("an") == 0, "524 Long River's Pull: anderer Zauber nur mit Geschenk", r_)
+    L, E = antwort524(code, g, r_)
+    ck(x["id"] in h["z"]["gy"] and len(h["z"]["hand"]) == 1 and hat524(L, "verspricht", "eine Karte") and hat524(L, "bekommt als Geschenk"), "524 Long River's Pull mit Geschenk", (L, E))
+    # Bilbo's Gambit
+    code, g, s, h, y, x, r_ = stapel524("Bilbo's Gambit", "WW", fz524("Riese"), 1)
+    ck(r_ and "alt" not in r_[1], "524 Bilbo's Gambit ohne Geschenk, wenn das Mana des Gegners nicht reicht", r_)
+    L, E = antwort524(code, g, r_)
+    ck(x["id"] in h["z"]["hand"] and not (h.get("nocast") or {}).get("tn") == 9 and not hat524(L, "niemand mehr"), "524 Bilbo's Gambit: Zauber zurück auf die Hand", (L, E))
+    code, g, s, h, y, x, r_ = stapel524("Bilbo's Gambit", "WW", fz524("Riese"), 6)
+    ck(r_ and r_[1].get("alt") == "Gift", "524 Bilbo's Gambit mit Geschenk gegen erneutes Wirken", r_)
+    L, E = antwort524(code, g, r_)
+    ck(x["id"] in h["z"]["hand"] and h["nocast"]["tn"] == 9 and s["nocast"]["tn"] == 9 and any(g["cards"][q]["n"] == "Treasure" for q in h["z"]["bf"]) and hat524(L, "niemand mehr"), "524 Bilbo's Gambit: Schatz und Zauberverbot", (L, E))
+    ck(M.ot_nocast(g, 0) and M.ot_bot_instants(g, 1) == [], "524 Bilbo's Gambit: beide wirken nichts mehr", "")
+    # Perch Protection
+    code, g, s, h, y, L, E = spiel524("Perch Protection", "WWWWWW")
+    ck(tok524(g, "Bird") == 4 and y["id"] in s["z"]["ex"] and not g.get("xturns"), "524 Perch Protection ohne Geschenk: vier Vögel, Karte im Exil", (L, E))
+    code, g, s, h, y = tisch524("Perch Protection", "hand", "WWWWWW", [("A", "3/3", "{2}{G}")])
+    g["active"] = 0
+    r_ = M.ot_bot_teferi(g, 1, "den Angriff")
+    ck(r_ and r_[1].get("alt") == "Gift", "524 Perch Protection als Rettung", r_)
+    L, E = antwort524(code, g, r_)
+    ck(g.get("xturns") == [0] and M.ot_schutz(g, 1) and s["schutz"].get("fest") and not any(g["cards"][q]["n"] == "A" for q in s["z"]["bf"]) and y["id"] in s["z"]["ex"] and hat524(L, "einen Zusatzzug"), "524 Perch Protection: Zusatzzug, Schutz, alles phast aus", (L, E, g.get("xturns")))
+    # Detective's Phoenix
+    def gy524(*mv):
+        return lambda g, s, h, y: [mk_(g, 1, f"Alt{k}", "Sorcery", "{%d}" % m, "", "gy") for k, m in enumerate(mv)] and None
+    for zone_ in ("hand", "gy"):
+        code, g, s, h, y, L, E = spiel524("Detective's Phoenix", "R", zone_, vor=gy524(4, 3, 2), feld=[("A", "3/3", "{2}{G}")])
+        a_ = next(q for q in g["cards"].values() if q["n"] == "A")
+        ck(y["id"] in s["z"]["bf"] and y.get("att") == a_["id"] and M.ot_bot_pt(g, a_) == (5, 5) and M.ot_bot_has(g, a_, "Flying") and sum(M.ot_mv(g["cards"][q]) for q in s["z"]["ex"]) >= 6 and hat524(L, "Collect evidence"), f"524 Detective's Phoenix aus {zone_}", (L, E))
+        code, g, s, h, y, L, E = spiel524("Detective's Phoenix", "R", zone_, vor=gy524(2, 3), feld=[("A", "3/3", "{2}{G}")])
+        ck(y["id"] in s["z"][zone_], f"524 Detective's Phoenix aus {zone_}: zu wenig Beweise", (L, E))
+    # Garza's Assassin
+    for leben_, k1_, soll_ in ((20, True, "hand"), (12, True, "ex"), (20, False, "ex")):
+        code, g, s, h, y = tisch524("Garza's Assassin", "gy", "", [("A", "3/3", "{2}{G}")])
+        s["life"] = leben_
+        if k1_:
+            kr524(g, 0, "K1", "7/7", "{5}{G}{G}")
+        a_ = next(q for q in g["cards"].values() if q["n"] == "A")
+        M.ot_move(g, 1, a_, "bf", "gy")
+        M.ot_ev_flush(g)
+        ck(y["id"] in s["z"][soll_] and s["life"] == (10 if soll_ == "hand" else leben_), f"524 Recover mit Leben: {leben_}, {k1_}", ([q[2] for q in g["log"][-3:]], s["life"]))
+    # Craft-Rückseiten
+    vorn524 = lambda *was: (lambda g, s, h, y: s.update(bot_atk=9) or [mk_(g, 1, n_, t_, m_, x_, z_, pt_) for n_, t_, m_, x_, z_, pt_ in was] and None)
+    code, g, s, h, y, L, E = spiel524("Eye of Ojer Taq // Apex Observatory", "GGGGGG", "bf", vor=vorn524(("M1", "Creature — Elf", "{G}", "", "gy", "1/1"), ("M2", "Creature — Elf", "{G}", "", "gy", "1/1"), ("Dick", "Creature — Wurm", "{9}{G}", "", "hand", "9/9")))
+    ck(y["n"].startswith("Apex Observatory") and y["tap"] and y.get("wahltyp") == "Creature", "524 Apex Observatory: getappt, Typ gewählt", (L, E))
+    y["tap"] = False
+    zug524(code, g, 6)
+    ck(in524(g, 1, "bf", "Dick") == 1 and y["tap"], "524 Apex Observatory wirkt die Kreatur ohne Mana", [q[2] for q in g["log"][-4:]])
+    code, g, s, h, y, L, E = spiel524("Paleontologist's Pick-Axe // Dinosaur Headdress", "GGGGGG", "bf", feld=[("Klein", "1/1", "{G}"), ("Mittel", "4/4", "{3}{G}")], vor=vorn524(("Rex", "Creature — Dinosaur", "{6}{G}", "Trample", "gy", "9/8")))
+    k_ = next(q for q in g["cards"].values() if q["id"] == y.get("att"))
+    ck(y["n"].startswith("Dinosaur Headdress") and k_["n"] == "Rex" and M.ot_bot_pt(g, k_) == (9, 8) and M.ot_bot_has(g, k_, "Trample"), "524 Dinosaur Headdress: schwächste Kreatur wird zur Kopie", (L, E))
+    M.ot_move(g, 1, y, "bf", "gy")
+    ck(k_["n"] == "Klein" and M.ot_bot_pt(g, k_) == (1, 1), "524 Dinosaur Headdress weg: wieder die alte Kreatur", k_["n"])
+    code, g, s, h, y, L, E = spiel524("Throne of the Grim Captain // The Grim Captain", "GGGG", "bf", vor=vorn524(*[(f"M {t_}", "Creature — " + t_, "{%d}" % (k + 1), "", "gy", f"{k + 1}/{k + 1}") for k, t_ in enumerate(("Dinosaur", "Merfolk", "Pirate", "Vampire"))]))
+    ck(y["n"].startswith("The Grim Captain") and "Creature" in y["t"] and len(M.ot_craft_stoff(g, y)) == 4, "524 The Grim Captain hergestellt", (L, E))
+    kr524(g, 0, "K1", "2/2"), y.update(etb=-5)
+    l_ = len(g["log"])
+    M.ot_act(code, s["client"], "attack", {"target": 0, "atk": [{"id": y["id"], "p": 7}]}, s["uid"], None)
+    ck(in524(g, 1, "bf", "M Vampire") == 1 and not hat524([q[2] for q in g["log"][l_:]], "Bitte selbst"), "524 The Grim Captain: Kreatur kommt angreifend dazu", [q[2] for q in g["log"][l_:]])
+    ck(any(q["n"] == "M Vampire" for p_ in g["prompts"] if p_["kind"] == "attack" for q in p_["atk"]) and next(q for q in g["cards"].values() if q["n"] == "M Vampire")["tap"], "524 The Grim Captain: getappt im Angriff", g["prompts"])
+    code, g, s, h, y, L, E = spiel524("The Enigma Jewel // Locus of Enlightenment", "UUUUUUUUU", "bf", vor=vorn524(*[(f"Q{k}", "Artifact", "{2}", "{T}: Draw a card." if not k else "{2}: You gain 2 life.", "gy", "") for k in range(4)]))
+    ck(y["n"].startswith("Locus of Enlightenment") and len(y.get("zeilen") or []) == 2, "524 Locus of Enlightenment: Fähigkeiten übernommen", (L, E, y.get("zeilen")))
+    n_ = len(s["z"]["hand"])
+    y["tap"] = False
+    zug524(code, g, 8)
+    ck(len(s["z"]["hand"]) == n_ + 2 or hat524([q[2] for q in g["log"]], "kopiert die Fähigkeit"), "524 Locus of Enlightenment kopiert die Fähigkeit", [q[2] for q in g["log"][-6:]])
+    code, g, s, h, y, L, E = spiel524("Ore-Rich Stalactite // Cosmium Catalyst", "RRRRR", "bf", vor=vorn524(*[(f"Zug{k}", "Sorcery", "{3}{R}", "Draw two cards.", "gy", "") for k in range(4)]))
+    ck(y["n"].startswith("Cosmium Catalyst"), "524 Cosmium Catalyst hergestellt", (L, E))
+    for q in s["z"]["bf"]:
+        g["cards"][q]["tap"] = False
+    n_ = len(s["z"]["hand"])
+    zug524(code, g, 8)
+    ck(len(s["z"]["hand"]) == n_ + 2 and len(M.ot_craft_stoff(g, y)) == 3 and in524(g, 1, "gy", "Zug") == 1, "524 Cosmium Catalyst wirkt eine zufällige Karte", [q[2] for q in g["log"][-6:]])
+    # Banden
+    code, g, s, h, y = tisch524()
+    b_, r_ = kr524(g, 1, "Held", "1/1", "{W}", text="Banding"), kr524(g, 1, "Riese", "5/4", "{4}{G}")
+    k_ = kr524(g, 0, "Wand", "4/6", "{4}{G}")
+    a_ = M.ot_band_plan(g, 1, M.ot_bot_attack(g, 1, [0]), [0])
+    ck(a_ and set(a_[1].get("band") or []) == {b_["id"], r_["id"]} and len(a_[1]["atk"]) == 2, "524 Banding: Bande gebildet", a_)
+    l_ = len(g["log"])
+    lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+    M.ot_act(code, s["client"], a_[0], a_[1], s["uid"], None)
+    p_ = next(q for q in g["prompts"] if q["kind"] == "attack")
+    e_ = M.ot_act(code, HUMAN, "answer", {"pid": p_["id"], "blocks": {r_["id"]: k_["id"]}}, h["uid"], None)
+    ck(p_["state"] == "blocked" and set(p_["blocked"]) == {b_["id"], r_["id"]}, "524 Banding: eine geblockt, alle geblockt", (e_.get("error"), p_))
+    M.ot_act(code, s["client"], "combat", {"pid": p_["id"]}, s["uid"], None)
+    M.ot_bot_run = lauf_
+    L = [q[2] for q in g["log"][l_:]]
+    ck(h["life"] == 30 and k_["id"] in h["z"]["gy"] and r_["id"] in s["z"]["bf"] and b_["id"] in s["z"]["gy"], "524 Banding: Blocker stirbt am gemeinsamen Schaden, nur die billige Kreatur geht verloren", (L, p_.get("fights")))
+    b_, r_ = (kr524(g, 1, n_, pt_, "{W}", text=t_) for n_, pt_, t_ in (("B1", "2/2", "Banding"), ("B2", "3/3", "Trample")))
+    k_ = kr524(g, 0, "Block", "3/3")
+    pp_ = {"band": [b_["id"], r_["id"]], "atk": [{"id": b_["id"], "n": "B1", "p": 2}, {"id": r_["id"], "n": "B2", "p": 3}], "pairs": {b_["id"]: k_["id"]}}
+    f_, d_ = M.ot_kampf_paare(g, pp_, 0)
+    ck(M.ot_kampf_summe(f_, k_["id"]) == 3 and sum(q["p"] for q in d_) == 2 and all(M.ot_kampf_summe(f_, q["id"]) < M.ot_bot_pt(g, q)[1] for q in (b_, r_)), "524 Banding: Trample gibt den Rest durch, Schaden so verteilt, dass keiner stirbt", (f_, d_))
+    M.ot_band_setzen(g, 1, dict(pp_, band=None), [b_["id"], r_["id"]])
+    q_ = {"atk": pp_["atk"] + [{"id": k_["id"], "p": 3}]}
+    M.ot_band_setzen(g, 1, q_, [b_["id"], r_["id"], k_["id"]])
+    ck("band" not in q_, "524 Banding: höchstens eine Kreatur ohne Banding", q_)
+    kr524(g, 0, "Übermacht", "9/9")
+    ck(not (M.ot_band_plan(g, 1, None, [0]) or (0, {}))[1].get("band"), "524 Banding: keine Bande gegen zu starke Blocker", "")
+    # Nighthowler wächst erst nach dem gleichzeitigen Sterben
+    code, g, s, h, y = tisch524()
+    a_, k_ = kr524(g, 1, "Drohne", "2/1"), kr524(g, 0, "Hexe", "1/1")
+    p_ = {"kind": "attack", "state": "done", "fights": [{"a": a_["id"], "b": k_["id"], "ap": 2, "bp": 1, "at": 1, "bt": 1}]}
+    a_["cnt"] = 1
+    r_ = M.ot_bot_cleanup(g, 1, p_)
+    ck(r_ and r_[1]["id"] == a_["id"], "524 Kampfschaden: Widerstand beim Schaden zählt", r_)
+    # Klon aus fremdem Friedhof: der neue Beherrscher wählt
+    code, g, s, h, y = tisch524()
+    kr524(g, 0, "Riese", "6/6", "{5}{G}")
+    c_ = mk_(g, 0, "Clone", "Creature — Shapeshifter", "{3}{U}", "You may have this creature enter as a copy of any creature on the battlefield.", "gy", "0/0")
+    M.ot_ev_reani(g, 1, 0, c_)
+    ck(c_["id"] in s["z"]["bf"] and M.ot_bot_pt(g, c_) == (6, 6) and not any(q["kind"] == "choice" for q in g["prompts"]), "524 Klon aus fremdem Friedhof wird gleich zur Kopie", (c_, g["prompts"]))
+
+
 # ---- Version 523: die übrigen Schlüsselwörter (Bestow, Madness, Miracle, Gift, Strive, Demonstrate, Fortify, Banding, Assist, Mayhem)
 with M.OT_LOCK:
     TX523 = {}

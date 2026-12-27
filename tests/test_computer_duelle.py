@@ -27,7 +27,7 @@ ME = "7465737465720000aaaa"  # gültige Kennung (hex)
 
 def act(op, **a):
     r = P("/api/ot_act", code=CODE, client=ME, op=op, args=json.dumps(a))
-    if r.get("error") and not r.get("wait") and "Partie läuft gerade nicht" not in r["error"] and "verbietet das" not in r["error"] and ": In diesem Kampf d" not in r["error"] and "muss geblockt werden, wenn du kannst" not in r["error"]:  # nach Spielende: keine Rückfrage mehr offen
+    if r.get("error") and not r.get("wait") and "Partie läuft gerade nicht" not in r["error"] and "verbietet das" not in r["error"] and "kannst du keine Zauber wirken" not in r["error"] and ": In diesem Kampf d" not in r["error"] and "muss geblockt werden, wenn du kannst" not in r["error"]:  # nach Spielende: keine Rückfrage mehr offen
         note("fehler" if str(r["error"]).startswith(("Fehler:", "Interner Fehler")) else "tester", f"Eigene Aktion {op} abgelehnt: {r['error']}", a)
     return r
 
@@ -923,6 +923,9 @@ def check_bot(before, after):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(msv.group(1))
         if on_turn == nm and re.match(r"Steam Augury: " + re.escape(nm) + r" deckt die obersten (\d+) Karten auf", text):  # Version 311
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(re.search(r"obersten (\d+)", text).group(1))
+        mdk_ = on_turn == nm and re.match(r"(.+) von .+ → Bibliothek \(durch ", text)
+        if mdk_ and any(l_[2].startswith("Dack Fayden, Helping Hand: ") and f" erhält {mdk_.group(1)} (" in l_[2] for l_ in after["log"]):
+            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1  # Version 524: verschenkte Kreatur kehrt in die Bibliothek ihres Besitzers zurück
         if on_turn == nm and text.startswith("Abstract Performance: offen liegen "):
             STATE["bot_extra"] = STATE.get("bot_extra", 0) + 8
         if on_turn == nm and re.match(r".+ von " + re.escape(nm) + r" wird aufgelöst und geht unter die Bibliothek\.$", text):  # Ever After (Version 309)
@@ -1368,7 +1371,7 @@ def check_bot(before, after):
                 note("regel", f"{nm} blockt {a_['n']} (Bedrohlich) mit nur einer Kreatur.")
 
 
-ALT_ZONE = {"gy": ("Flashback", "Retrace", "Jump-start", "Escape", "Mutate", "Harmonize", "Mayhem", "Disturb"), "ex": ("Foretell", "Madness")}
+ALT_ZONE = {"gy": ("Flashback", "Retrace", "Jump-start", "Escape", "Mutate", "Harmonize", "Mayhem", "Disturb", "Bestow"), "ex": ("Foretell", "Madness")}
 KX522_ERSATZ = ("Bestow", "Madness", "Miracle", "Evoke", "Dash", "Blitz", "Warp", "Spectacle", "Surge", "Prowl", "Freerunning", "Web-slinging", "Emerge", "Prototype", "Impending", "Cleave", "Awaken", "Harmonize", "Mayhem", "Disturb")
 KX522 = KX522_ERSATZ + ("Offspring", "Squad", "Casualty", "Bargain", "Replicate", "Entwine", "Escalate", "Tiered", "Conspire", "Teamwork", "Gift", "Strive", "Demonstrate")
 NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
@@ -1485,6 +1488,8 @@ def has_triggers(name):
     first = name.split(",")[0].strip()
     for line in TX.get(name, {}).get("text", "").split("\n"):
         line = re.sub(r"\s*\([^)]*\)", "", line).strip()
+        if line == "//" and "Craft with" in TX[name]["text"]:
+            break  # Version 524: die Rückseite kommt erst durch Craft ins Spiel
         if re.search(r"\bis turned face up\b", line):
             continue  # nur beim Aufdecken (Morph), nicht beim Betreten
         if re.match(r"(?:Landfall — )?Whenever (you|a player|an opponent) casts? |Whenever you draw a card, |(?:Landfall — )?Whenever a land (you control enters|enters)"
@@ -1773,7 +1778,7 @@ def my_turn(v):
                 if not best or val > best[0]:
                     best = (val, c, pay)
         if best:
-            if "verbietet das" in str(act("play", id=best[1]["id"], pay=best[2]).get("error")):  # Version 442
+            if re.search("verbietet das|kannst du keine Zauber wirken", str(act("play", id=best[1]["id"], pay=best[2]).get("error"))):  # Version 442, 524: Bilbo's Gambit
                 STATE.setdefault("verboten", {})[best[1]["id"]] = (tn, v["phase"])
             return True
     # Angreifen

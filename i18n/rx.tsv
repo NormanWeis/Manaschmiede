@@ -3567,3 +3567,17 @@
 ^Madness: (.+) wirkt (.+) nicht, die Karte kommt in den Friedhof\.$	Madness: $1 doesn't cast $2, the card goes to the graveyard.
 ^Banding: (.+) blockt mit, deshalb verteilt (.+) den Schaden von (.+) \(Regel 702\.22j\)\.$	Banding: $1 also blocks, so $2 divides the damage of $3 (rule 702.22j).
 ^(.+): Vorbild für (.+) ist (.+)\.$	$1: $2 will copy $3.
+^(.+) kommt getappt ins Spiel\. (.+) wählt den Kartentyp (\w+)\.$	$1 enters tapped. $2 chooses the card type $3.
+^Banding: (.+) greifen als Bande an\. Wird eine davon geblockt, gelten alle als geblockt \(Regel 702\.22h\)\.$	Banding: $1 attack as a band. If one of them is blocked, all of them are blocked (rule 702.22h).
+^(.+): In diesem Zug darf niemand mehr Zauber wirken\.$	$1: no one can cast spells for the rest of this turn.
+^(.+) legt für Collect evidence (.+) aus dem Friedhof ins Exil \(Manawert zusammen (\d+)\)\.$	$1 exiles $2 from the graveyard to collect evidence (total mana value $3).
+^(.+) verspricht (.+) als Geschenk einen Zusatzzug \(Gift\)\.$	$1 promises $2 an extra turn (gift).
+^(.+): (.+) bekommt als Geschenk einen Zusatzzug\.$	$1: $2 gets an extra turn as a gift.
+^(.+): Die zufällig gewählte Karte ist (.+)\.$	$1: the randomly chosen card is $2.
+^(.+): (.+) wird jetzt nicht gewirkt\.$	$1: $2 is not cast now.
+^(.+) hat jetzt (\d+) aktivierte Fähigkeit(?:en)? von (.+)\.$	$1 now has $2 activated abilities of $3.
+^(.+) hängt an (.+): Die Kreatur ist jetzt eine Kopie von (.+)\.$	$1 is attached to $2: the creature is now a copy of $3.
+^(.+) hängt an (.+)\.$	$1 is attached to $2.
+^(.+): (.+) kommt getappt und angreifend ins Spiel\.$	$1: $2 enters tapped and attacking.
+^Recover: (.+) zahlt (\d+) Leben und nimmt (.+) auf die Hand, Leben (\d+)\.$	Recover: $1 pays $2 life and puts $3 into their hand, life $4.
+^Bestow: dafür müssen Karten mit zusammen mindestens (\d+) Manawert aus dem eigenen Friedhof ins Exil \(Regel (.+)\)\.$	Bestow: this requires exiling cards with total mana value $1 or greater from your graveyard (rule $2).
