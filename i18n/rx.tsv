@@ -1,3 +1,25 @@
+^Aura swap: (.+) geht auf die Hand, (.+) liegt jetzt an (.+)\.$	Aura swap: $1 returns to hand, $2 is now attached to $3.
+^(.+) aktiviert (Aura swap|Transfigure) von (.+?)(?: \(bezahlt mit (.+)\))?\.$	$1 activates $2 of $3 (paid with $4).
+^(.+) aktiviert Craft von (.+?)(?: \(bezahlt mit (.+)\))? und legt dafür (.+) ins Exil\.$	$1 activates craft of $2 (paid with $3), exiling $4.
+^Transfigure: (.+) sucht (.+) und legt die Karte ins Spiel\.$	Transfigure: $1 searches for $2 and puts it onto the battlefield.
+^(.+) legt (.+) für Evoke von der Hand ins Exil\.$	$1 exiles $2 from hand for evoke.
+^(.+) nimmt (.+) für Web-slinging auf die Hand zurück\.$	$1 returns $2 to hand for web-slinging.
+^(.+) wählt für (.+) die Stufe (.+) \((.+)\)\.$	$1 chooses the tier $3 for $2 ($4).
+^(.+) zahlt (Escalate|Squad) (\d+)-mal\.$	$1 pays $2 $3 time(s).
+^(.+) tappt (.+) für (Conspire|Teamwork|Harmonize|Replicate) \(zusammen Stärke (\d+)\)\.$	$1 taps $2 for $3 (total power $4).
+^(Casualty|Conspire|Replicate): (\d+) Kopien? von (.+)\.$	$1: $2 copy/copies of $3.
+^Emerge: Die Kosten sinken um (\d+)\.$	Emerge: the cost is reduced by $1.
+^(.+) wird als Prototyp (.+) gewirkt\.$	$1 is cast as a $2 prototype.
+^(.+) kommt mit (\d+) Zeitmarken und ist noch keine Kreatur \(Impending\)\.$	$1 enters with $2 time counters and isn't a creature yet (impending).
+^(.+) kommt mit (\d+) \+1/\+1-Marken ins Spiel \(Web-slinging\)\.$	$1 enters with $2 +1/+1 counters (web-slinging).
+^(.+): eine Zeitmarke weniger, noch (\d+) \(Impending\)\.$	$1: one time counter removed, $2 left (impending).
+^(.+): Die letzte Zeitmarke ist weg, die Karte ist jetzt eine Kreatur \(Impending\)\.$	$1: the last time counter is gone, the card is now a creature (impending).
+^Plot: (.+) liegt offen im Exil und darf in einem späteren Zug ohne Manakosten gewirkt werden\.$	Plot: $1 is exiled face up and may be cast on a later turn without paying its mana cost.
+^Warp: (.+) darf in einem späteren Zug aus dem Exil gewirkt werden\.$	Warp: $1 may be cast from exile on a later turn.
+^(.+): Awaken (\d+) – (.+) ist jetzt auch eine Elementarkreatur mit Eile und (\d+) \+1/\+1-Marken\.$	$1: awaken $2 – $3 is now also an Elemental creature with haste and $4 +1/+1 counters.
+^Recover: (.+) zahlt (.+?) und nimmt (.+?) auf die Hand(?: \(bezahlt mit (.+)\))?\.$	Recover: $1 pays $2 and returns $3 to hand (paid with $4).
+^Recover: (.+) zahlt nicht, (.+) geht ins Exil\.$	Recover: $1 doesn't pay, $2 is exiled.
+^(.+): (.+) erhält (\d+) Leben \(Manawert der exilierten Karte\)\.$	$1: $2 gains $3 life (mana value of the exiled card).
 ^(.+) kann in diesem Zug nicht von Kreaturen mit Stärke 2 oder weniger geblockt werden\.$	$1 can't be blocked by creatures with power 2 or less this turn.
 ^(.+) wird getappt, (.+) bis Zugende \(Enlist, Regel 702\.154\)\.$	$1 is tapped, $2 until end of turn (enlist, rule 702.154).
 ^(.+): (.+) geht ins Exil und kehrt unter Kontrolle von (.+) zurück\.$	$1: $2 is exiled and returns under $3's control.

@@ -392,6 +392,8 @@ def mana_of(c):
     if c["id"] in STATE.get("evc", set()) and is_land(c):  # Everything-Marke (Omo): jede Landart, also jede Farbe (Regel 305.6)
         out.append((1, "WUBRG"))
     out += [(n_, "WUBRG") for n_ in STATE.get("amana", {}).get(c["id"], [])]  # Mana durch eine Aura (Settlement, Harold and Bob)
+    if c["n"] == "Everywhere" and c.get("tok"):
+        return [(1, "WUBRG")]  # Overlord of the Hauntwoods: Land mit allen Standardlandtypen
     if c["n"] == "Mutavault" and c.get("tok"):
         return [(1, "C")]  # Mutable Explorer (Version 497)
     if c["n"] == "Replicated Ring" and c.get("tok"):
@@ -803,6 +805,12 @@ def check_bot(before, after):
             (STATE["gratis520"].append if m520_.group(2) else STATE["imp"].add)(m520_.group(1))
         if re.match(r"Intet, the Dreamer: Die oberste Karte geht verdeckt ins Exil; " + re.escape(nm) + r" darf", text):
             STATE["intet520"] = STATE.get("intet520", 0) + 1
+        m522_ = re.match(r"Warp: (.+) darf in einem späteren Zug aus dem Exil gewirkt werden", text)  # Version 522
+        if m522_:
+            STATE.setdefault("imp", set()).add(m522_.group(1))
+        m522_ = re.match(r"Plot: (.+) liegt offen im Exil", text)
+        if m522_:
+            STATE.setdefault("gratis520", []).append(m522_.group(1))
         if re.match(r".+: " + re.escape(nm) + r" legt eine Karte aus der Bibliothek von .+ verdeckt ins Exil und darf sie spielen", text):
             art_ = "imp_any" if text.startswith("Klaw,") else "imp_eigen"  # Version 518: Klaw erlaubt Mana jeder Art
             STATE[art_] = STATE.get(art_, 0) + 1
@@ -1026,6 +1034,7 @@ def check_bot(before, after):
             elif zone_ == "ex" and not akw and name in STATE.get("gratis520", []):
                 STATE["gratis520"].remove(name)
                 alt_less = 99
+                info = dict(info, mana="")
             elif zone_ == "ex" and not akw and STATE.get("intet520", 0) > 0 and "bezahlt mit" not in new_log[li][2]:
                 STATE["intet520"] -= 1
                 alt_less = 99
@@ -1075,6 +1084,33 @@ def check_bot(before, after):
                     note("regel", f"{nm} wirkt {name} mit Foretell im selben Zug, in dem die Karte ins Exil kam.")
                 if akw in ("Convoke", "Improvise"):
                     alt_help = akw
+                if akw in KX522:  # Version 522: neue Ersatz- und Zusatzkosten
+                    f522_ = [l[2] for l in new_log[li + 1:li + 12]]
+                    z522_ = lambda rx: next((int(re.search(rx, l_).group(1)) for l_ in f522_ if re.search(rx, l_)), 0)
+                    n522_ = z522_(r"^" + akw + r": (\d+) Kopien? von ") or z522_(r" zahlt " + akw + r" (\d+)-mal")
+                    if akw in KX522_ERSATZ:
+                        info = dict(info, mana=k or "")
+                    elif akw in ("Squad", "Replicate", "Escalate"):
+                        info = dict(info, mana=base_ + (k or "") * max(1, n522_))
+                    elif akw in ("Offspring", "Entwine"):
+                        info = dict(info, mana=base_ + (k or ""))
+                    elif akw == "Tiered":
+                        st522_ = next((re.search(r"die Stufe .+ \(((?:\{[^}]+\})+)\)", l_).group(1) for l_ in f522_ if " die Stufe " in l_), "")
+                        info = dict(info, mana=base_ + st522_)
+                    elif akw == "Bargain" and re.search(r"costs \{(\d+)\} less to cast if it's bargained", ftext):
+                        alt_less = int(re.search(r"costs \{(\d+)\} less to cast if it's bargained", ftext).group(1))
+                    if akw == "Emerge":
+                        alt_less = z522_(r"^Emerge: Die Kosten sinken um (\d+)")
+                    if akw == "Harmonize":
+                        alt_less = z522_(r" für Harmonize \(zusammen Stärke (\d+)\)")
+                    if akw in ("Emerge", "Casualty", "Bargain") and not any(re.search(r" opfert .+ \(Zusatzkosten\)", l_) for l_ in f522_):
+                        note("regel", f"{nm} wirkt {name} mit {akw}, ohne etwas zu opfern.")
+                    if akw in ("Teamwork", "Conspire") and not any(re.search(r" tappt .+ für " + akw, l_) for l_ in f522_):
+                        note("regel", f"{nm} wirkt {name} mit {akw}, ohne Kreaturen zu tappen.")
+                    if akw == "Web-slinging" and not any(" für Web-slinging auf die Hand zurück" in l_ for l_ in f522_):
+                        note("regel", f"{nm} wirkt {name} mit Web-slinging, ohne eine Kreatur zurückzunehmen.")
+                    if akw == "Evoke" and not k and not any(" für Evoke von der Hand ins Exil" in l_ for l_ in f522_):
+                        note("regel", f"{nm} wirkt {name} mit Evoke, ohne die Kosten zu bezahlen.")
                 if akw == "Multikicker":  # Version 520: jede Zahlung muss gedeckt sein
                     mal_ = next((int(re.search(r" (\d+)-mal\.$", l_).group(1)) for l_ in follow if " zahlt den Multikicker von " in l_), 1)
                     info = dict(info, mana=base_ + (k or "") * mal_)
@@ -1324,7 +1360,9 @@ def check_bot(before, after):
                 note("regel", f"{nm} blockt {a_['n']} (Bedrohlich) mit nur einer Kreatur.")
 
 
-ALT_ZONE = {"gy": ("Flashback", "Retrace", "Jump-start", "Escape", "Mutate"), "ex": ("Foretell",)}
+ALT_ZONE = {"gy": ("Flashback", "Retrace", "Jump-start", "Escape", "Mutate", "Harmonize", "Mayhem", "Disturb"), "ex": ("Foretell",)}
+KX522_ERSATZ = ("Evoke", "Dash", "Blitz", "Warp", "Spectacle", "Surge", "Prowl", "Freerunning", "Web-slinging", "Emerge", "Prototype", "Impending", "Cleave", "Awaken", "Harmonize", "Mayhem", "Disturb")
+KX522 = KX522_ERSATZ + ("Offspring", "Squad", "Casualty", "Bargain", "Replicate", "Entwine", "Escalate", "Tiered", "Conspire", "Teamwork")
 NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 
 
@@ -1340,7 +1378,7 @@ def alt_note(log, li, B):
 
 
 def kw_cost(text, kw):
-    m = re.search(r"(?m)^" + kw + r"(?: |—)((?:\{[^}]+\})*)", text or "")
+    m = re.search(r"(?m)^" + kw + r"(?: from \w+)?(?: \d+)?(?: |—)((?:\{[^}]+\})*)", text or "")
     return m.group(1) if m else None
 
 
@@ -1450,6 +1488,8 @@ def has_triggers(name):
                     r"|At the beginning of combat on your turn, |At the beginning of your end step, ", line):
             continue  # Kampf- und Endsegment-Auslöser: ab Version 84 beim Ereignis ausgeführt (oder wie bisher gemeldet)
         m = re.match(r"When(?:ever)? (.+?) enters(?: the battlefield)?(?: or [^,]+)?, (.+)$", line)
+        if m and re.match(r"if (?:its|this \w+'s) [\w-]+ cost was paid, |if (?:they were|it was|he was|she was) (?:cast using web-slinging|bargained), ", m.group(2)):
+            continue  # Version 522: nur mit den genannten Kosten (geprüft in test_effekte.py)
         if m and m.group(2).startswith("if it was kicked, "):
             continue  # nur mit bezahltem Kicker (Regel 702.33d); ohne Kicker gibt es nichts auszuführen
         if m and (re.fullmatch(r"this \w+", m.group(1)) or m.group(1) in (name, first, first.split()[0])):

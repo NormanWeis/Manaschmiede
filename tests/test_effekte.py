@@ -640,6 +640,218 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 522: Ersatz- und Zusatzkosten, die der Computer bisher nicht nutzte
+with M.OT_LOCK:
+    TX522 = {}
+    TX522['Arcanum Wings'] = ('Enchantment — Aura', '{1}{U}', 'Enchant creature\nEnchanted creature has flying.\nAura swap {2}{U} ({2}{U}: Exchange this Aura with an Aura card in your hand.)', '', 0)
+    TX522['Blessed Alliance'] = ('Instant', '{1}{W}', 'Escalate {2} (Pay this cost for each mode chosen beyond the first.)\nChoose one or more —\n• Target player gains 4 life.\n• Untap up to two target creatures.\n• Target opponent sacrifices an attacking creature of their choice.', '', 0)
+    TX522['Borrowed Hostility'] = ('Instant', '{R}', 'Escalate {3} (Pay this cost for each mode chosen beyond the first.)\nChoose one or both —\n• Target creature gets +3/+0 until end of turn.\n• Target creature gains first strike until end of turn.', '', 0)
+    TX522['Burn Trail'] = ('Sorcery', '{3}{R}', 'Burn Trail deals 3 damage to any target.\nConspire (As you cast this spell, you may tap two untapped creatures you control that share a color with it. When you do, copy it and you may choose a new target for the copy.)', '', 0)
+    TX522['Channeled Dragonfire'] = ('Sorcery', '{R}', 'Channeled Dragonfire deals 2 damage to any target.\nHarmonize {5}{R}{R} (You may cast this card from your graveyard for its harmonize cost. You may tap a creature you control to reduce that cost by {X}, where X is its power. Then exile this spell.)', '', 0)
+    TX522['Eagle Vision'] = ('Sorcery', '{4}{U}', 'Freerunning {1}{U} (You may cast this spell for its freerunning cost if you dealt combat damage to a player this turn with an Assassin or commander.)\nDraw three cards.', '', 0)
+    TX522['Fire Magic'] = ('Instant', '{R}', 'Tiered (Choose one additional cost.)\n• Fire — {0} — Fire Magic deals 1 damage to each creature.\n• Fira — {2} — Fire Magic deals 2 damage to each creature.\n• Firaga — {5} — Fire Magic deals 3 damage to each creature.', '', 0)
+    TX522['Fleshwrither'] = ('Creature — Horror', '{2}{B}{B}', 'Transfigure {1}{B}{B} ({1}{B}{B}, Sacrifice this creature: Search your library for a creature card with the same mana value as this creature, put that card onto the battlefield, then shuffle. Transfigure only as a sorcery.)', '3/3', 0)
+    TX522['Flowerfoot Swordmaster'] = ('Creature — Mouse Soldier', '{W}', 'Offspring {2} (You may pay an additional {2} as you cast this spell. If you do, when this creature enters, create a 1/1 token copy of it.)\nValiant — Whenever this creature becomes the target of a spell or ability you control for the first time each turn, Mice you control get +1/+0 until end of turn.', '1/2', 0)
+    TX522['Go Nuts!'] = ('Sorcery', '{G}', 'Teamwork 3 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 3 or more.)\nChoose one. If this spell was cast using teamwork, choose both instead.\n• Put a +1/+1 counter on target creature.\n• Target creature you control fights target creature an opponent controls.', '', 0)
+    TX522['Goblin Heelcutter'] = ('Creature — Goblin Berserker', '{3}{R}', "Whenever this creature attacks, target creature can't block this turn.\nDash {2}{R} (You may cast this spell for its dash cost. If you do, it gains haste, and it's returned from the battlefield to its owner's hand at the beginning of the next end step.)", '3/2', 0)
+    TX522['Goblin War Party'] = ('Sorcery', '{3}{R}', 'Choose one —\n• Create three 1/1 red Goblin creature tokens.\n• Creatures you control get +1/+1 and gain haste until end of turn.\nEntwine {2}{R} (Choose both if you pay the entwine cost.)', '', 0)
+    TX522['Grim Harvest'] = ('Instant', '{1}{B}', 'Return target creature card from your graveyard to your hand.\nRecover {2}{B} (When a creature is put into your graveyard from the battlefield, you may pay {2}{B}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)', '', 0)
+    TX522['HULK SMASH!'] = ('Instant', '{1}{R}', 'Teamwork 4 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 4 or more.)\nChoose one. If this spell was cast using teamwork, choose both instead.\n• Destroy target noncreature artifact.\n• Target creature you control deals damage equal to its power to target creature an opponent controls.', '', 0)
+    TX522['Hamlet Glutton'] = ('Creature — Giant', '{5}{G}{G}', "Bargain (You may sacrifice an artifact, enchantment, or token as you cast this spell.)\nThis spell costs {2} less to cast if it's bargained.\nTrample\nWhen this creature enters, you gain 3 life.", '6/6', 0)
+    TX522['Illicit Shipment'] = ('Sorcery', '{3}{B}{B}', 'Casualty 3 (As you cast this spell, you may sacrifice a creature with power 3 or greater. When you do, copy this spell.)\nSearch your library for a card, put it into your hand, then shuffle.', '', 0)
+    TX522['Jade Seedstones // Jadeheart Attendant'] = ('Artifact // Artifact Creature — Golem', '{3}{G}', "When this artifact enters, distribute three +1/+1 counters among one, two, or three target creatures you control.\nCraft with creature {5}{G}{G} ({5}{G}{G}, Exile this artifact, Exile a creature you control or a creature card from your graveyard: Return this card transformed under its owner's control. Craft only as a sorcery.)\n//\nWhen this creature enters, you gain life equal to the mana value of the exiled card used to craft it.", ' // 7/7', 0)
+    TX522['Jaxis, the Troublemaker'] = ('Legendary Creature — Human Warrior', '{3}{R}', '{R}, {T}, Discard a card: Create a token that\'s a copy of another target creature you control. It gains haste and "When this token dies, draw a card." Sacrifice it at the beginning of the next end step. Activate only as a sorcery.\nBlitz {1}{R} (If you cast this spell for its blitz cost, it gains haste and "When this creature dies, draw a card." Sacrifice it at the beginning of the next end step.)', '2/3', 0)
+    TX522['Latchkey Faerie'] = ('Creature — Faerie Rogue', '{3}{U}', 'Flying\nProwl {2}{U} (You may cast this for its prowl cost if you dealt combat damage to a player this turn with a Faerie or Rogue.)\nWhen this creature enters, if its prowl cost was paid, draw a card.', '3/1', 0)
+    TX522['Light Up the Stage'] = ('Sorcery', '{2}{R}', 'Spectacle {R} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nExile the top two cards of your library. Until the end of your next turn, you may play those cards.', '', 0)
+    TX522['Lunarch Veteran // Luminous Phantom'] = ('Creature — Human Cleric // Creature — Spirit Cleric', '{W}', 'Whenever another creature you control enters, you gain 1 life.\nDisturb {1}{W} (You may cast this card from your graveyard transformed for its disturb cost.)\n//\nFlying\nWhenever another creature you control leaves the battlefield, you gain 1 life.\nIf Luminous Phantom would be put into a graveyard from anywhere, exile it instead.', '1/1 // 1/1', 0)
+    TX522['Mulldrifter'] = ('Creature — Elemental', '{4}{U}', "Flying\nWhen this creature enters, draw two cards.\nEvoke {2}{U} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)", '2/2', 0)
+    TX522['Nahiri, the Unforgiving'] = ('Legendary Planeswalker — Nahiri', '{1}{R}{R/W/P}{W}', "Compleated ({R/W/P} can be paid with {R}, {W}, or 2 life. If life was paid, this planeswalker enters with two fewer loyalty counters.)\n+1: Until your next turn, up to one target creature attacks a player each combat if able.\n+1: Discard a card, then draw a card.\n0: Exile target creature or Equipment card with mana value less than Nahiri's loyalty from your graveyard. Create a token that's a copy of it. That token gains haste. Exile it at the beginning of the next end step.", '', 5)
+    TX522['Overlord of the Hauntwoods'] = ('Enchantment Creature — Avatar Horror', '{3}{G}{G}', "Impending 4—{1}{G}{G} (If you cast this spell for its impending cost, it enters with four time counters and isn't a creature until the last is removed. At the beginning of your end step, remove a time counter from it.)\nWhenever this permanent enters or attacks, create a tapped colorless land token named Everywhere that is every basic land type.", '6/5', 0)
+    TX522['Path of Peril'] = ('Sorcery', '{1}{B}{B}', 'Cleave {4}{W}{B} (You may cast this spell for its cleave cost. If you do, remove the words in square brackets.)\nDestroy all creatures [with mana value 2 or less].', '', 0)
+    TX522['Railway Brawler'] = ('Creature — Rhino Warrior', '{3}{G}{G}', 'Reach, trample\nWhenever another creature you control enters, put X +1/+1 counters on it, where X is its power.\nPlot {3}{G} (You may pay {3}{G} and exile this card from your hand. Cast it as a sorcery on a later turn without paying its mana cost. Plot only as a sorcery.)', '5/5', 0)
+    TX522['Reckless Bushwhacker'] = ('Creature — Goblin Warrior Ally', '{2}{R}', 'Surge {1}{R} (You may cast this spell for its surge cost if you or a teammate has cast another spell this turn.)\nHaste\nWhen this creature enters, if its surge cost was paid, other creatures you control get +1/+0 and gain haste until end of turn.', '2/1', 0)
+    TX522['Ruinous Path'] = ('Sorcery', '{1}{B}{B}', "Destroy target creature or planeswalker.\nAwaken 4—{5}{B}{B} (If you cast this spell for {5}{B}{B}, also put four +1/+1 counters on target land you control and it becomes a 0/0 Elemental creature with haste. It's still a land.)", '', 0)
+    TX522['Scarlet Spider, Ben Reilly'] = ('Legendary Creature — Spider Human Hero', '{1}{R}{G}', "Web-slinging {R}{G} (You may cast this spell for {R}{G} if you also return a tapped creature you control to its owner's hand.)\nTrample\nSensational Save — If Scarlet Spider was cast using web-slinging, he enters with X +1/+1 counters on him, where X is the mana value of the returned creature.", '4/3', 0)
+    TX522['Solitude'] = ('Creature — Elemental Incarnation', '{3}{W}{W}', "Flash\nLifelink\nWhen this creature enters, exile up to one other target creature. That creature's controller gains life equal to its power.\nEvoke—Exile a white card from your hand.", '3/2', 0)
+    TX522['Starfield Shepherd'] = ('Creature — Angel', '{3}{W}{W}', 'Flying\nWhen this creature enters, search your library for a basic Plains card or a creature card with mana value 1 or less, reveal it, put it into your hand, then shuffle.\nWarp {1}{W} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)', '3/2', 0)
+    TX522['Steel Seraph'] = ('Artifact Creature — Angel', '{6}', 'Prototype {1}{W}{W} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nFlying\nAt the beginning of combat on your turn, target creature you control gains your choice of flying, vigilance, or lifelink until end of turn.', '5/4', 0)
+    TX522['Train of Thought'] = ('Sorcery', '{1}{U}', 'Replicate {1}{U} (When you cast this spell, copy it for each time you paid its replicate cost.)\nDraw a card.', '', 0)
+    TX522['Ultramarines Honour Guard'] = ('Creature — Astartes Warrior', '{3}{W}', 'Squad {2} (As an additional cost to cast this spell, you may pay {2} any number of times. When this creature enters, create that many tokens that are copies of it.)\nOther creatures you control get +1/+1.', '2/2', 0)
+    TX522['Wretched Gryff'] = ('Creature — Eldrazi Hippogriff', '{7}', "Emerge {5}{U} (You may cast this spell by sacrificing a creature and paying the emerge cost reduced by that creature's mana value.)\nWhen you cast this spell, draw a card.\nFlying", '3/4', 0)
+    def echt522(g, k, name_, zone_="bf"):
+        t_ = TX522[name_]
+        y = mk_(g, k, name_, t_[0], t_[1], t_[2], zone_, t_[3])
+        if t_[4]:
+            g["botx"][name_]["loy"] = str(t_[4])
+        y["etb"] = -5
+        return y
+
+    def kr522(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug522(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch522(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr522(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt522(g, 1, name_, zone_) if name_ else None
+
+    def spiel522(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch522(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug522(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in522 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+    code, g, s, h, y, L, E = spiel522("Mulldrifter", "UUU", "hand", None)
+    ck(y["id"] in s["z"]["gy"] and len(s["z"]["hand"]) == 2 and "Evoke: Computer opfert Mulldrifter." in L, "Mulldrifter – Evoke: zwei Karten, danach geopfert", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Goblin Heelcutter", "RRR", "hand", None)
+    ck(y["id"] in s["z"]["bf"] and M.ot_bot_has(g, y, "Haste") and E and E[0] == "attack", "Goblin Heelcutter – Dash: mit Eile sofort im Angriff", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    M.ot_set_phase(g, "end")
+    ck(y["id"] in s["z"]["hand"] and not y.get("kx") and not y.get("exend"), "Dash: im Endsegment zurück auf die Hand", [x_[2] for x_ in g["log"][-3:]])
+    code, g, s, h, y, L, E = spiel522("Jaxis, the Troublemaker", "RR", "hand", None)
+    ck(y["id"] in s["z"]["bf"] and M.ot_bot_has(g, y, "Haste") and y.get("exend") == "sac", "Jaxis, the Troublemaker – Blitz: Eile, wird am Zugende geopfert", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    M.ot_set_phase(g, "end")
+    M.ot_ev_flush(g)
+    ck(y["id"] in s["z"]["gy"] and len(s["z"]["hand"]) == 1, "Blitz: geopfert, eine Karte gezogen", [x_[2] for x_ in g["log"][-3:]])
+    code, g, s, h, y, L, E = spiel522("Starfield Shepherd", "WW", "hand", None)
+    ck(y["id"] in s["z"]["ex"] and not M.ot_imp_ok(g, 1, y), "Starfield Shepherd – Warp: nach dem Endsegment im Exil, im selben Zug nicht spielbar", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    g["tn"] += 2
+    g["phase"], g["stack"], g["prompts"], s["bot_end"], s["bot_atk"], s["bot_land"], s["landed"] = "main1", [], [], None, None, g["tn"], g["tn"]
+    for x_ in s["z"]["bf"]:
+        g["cards"][x_]["tap"] = False
+    laender522 = [mk_(g, 1, "Plains", "Basic Land — Plains", "", "", "bf") for _ in range(3)]
+    zug522(code, g, 6)
+    ck(y["id"] in s["z"]["bf"] and not y.get("exend"), "Warp: später für die vollen Kosten aus dem Exil und bleibt", [x_[2] for x_ in g["log"][-4:]])
+    code, g, s, h, y, L, E = spiel522("Light Up the Stage", "R", "hand", lambda g, s, h, y: M.ot_turn_add(g, 0, "lost_t"))
+    ck(any("Spectacle" in x_ for x_ in L) and len(s["z"]["ex"]) == 2, "Light Up the Stage – Spectacle für {R}", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Reckless Bushwhacker", "RR", "hand", lambda g, s, h, y: (M.ot_turn_add(g, 1, "cast_t"), kr522(g, 1, "Bär")))
+    ck(any("erhält Haste" in x_ for x_ in L), "Reckless Bushwhacker – Surge: Auslöser nur mit bezahlten Surge-Kosten", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Latchkey Faerie", "UUU", "hand", lambda g, s, h, y: M.ot_kx_schaden(g, 1, [{"id": kr522(g, 1, "Schurke", t="Creature — Faerie Rogue")["id"]}]))
+    ck(len(s["z"]["hand"]) == 1, "Latchkey Faerie – Prowl: Karte ziehen", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Eagle Vision", "UU", "hand", lambda g, s, h, y: M.ot_kx_schaden(g, 1, [{"id": kr522(g, 1, "Schurke", t="Creature — Human Assassin")["id"]}]))
+    ck(len(s["z"]["hand"]) == 3, "Eagle Vision – Freerunning nach Kampfschaden eines Assassinen", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Scarlet Spider, Ben Reilly", "RRGG", "hand", lambda g, s, h, y: kr522(g, 1, "Getappt", m="{1}{G}").update(tap=True))
+    ck(y["cnt"] == 2 and y["id"] in s["z"]["bf"], "Scarlet Spider, Ben Reilly – Web-slinging: Kreatur zurück, Marken nach ihrem Manawert", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Wretched Gryff", "UUUUU", "hand", lambda g, s, h, y: kr522(g, 1, "Futter", "1/1", "{2}{G}"))
+    ck(y["id"] in s["z"]["bf"] and in522(g, 1, "gy", "Futter") == 1 and sum(1 for x_ in s["z"]["bf"] if g["cards"][x_]["tap"]) == 3, "Wretched Gryff – Emerge: Kosten um den Manawert gesenkt", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Steel Seraph", "WWW", "hand", None)
+    ck(M.ot_bot_pt(g, y) == (3, 3) and M.ot_mv(y) == 3, "Steel Seraph – Prototype: 3/3 mit Manawert 3", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    M.ot_move(g, 1, y, "bf", "gy")
+    ck(M.ot_mv(y) == 6 and M.ot_bot_pt(g, y) == (5, 4) and not y.get("proto"), "Prototype: im Friedhof wieder die volle Karte", (y["m"], M.ot_bot_pt(g, y)))
+    code, g, s, h, y, L, E = spiel522("Overlord of the Hauntwoods", "GGG", "hand", None)
+    ck("Creature" not in y["t"] and y["nc"]["time"] == 3 and in522(g, 1, "bf", "Everywhere") == 1, "Overlord of the Hauntwoods – Impending: keine Kreatur, eine Zeitmarke weniger", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    for _ in range(3):
+        M.ot_kx_ende(g)
+    ck("Creature" in y["t"] and M.ot_bot_pt(g, y) == (6, 5) and not y.get("anim"), "Impending: ohne Zeitmarken eine 6/5-Kreatur", (y["t"], M.ot_bot_pt(g, y)))
+    code, g, s, h, y, L, E = spiel522("Path of Peril", "WBBBBB", "hand", lambda g, s, h, y: [kr522(g, 0, f"Riese{i_}", "6/6") for i_ in range(3)])
+    ck(in522(g, 0, "bf", "Riese") == 0 or any("Massenentfernung" in x_ for x_ in L), "Path of Peril – Cleave: auch große Kreaturen", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Ruinous Path", "BBBBBBB", "hand", lambda g, s, h, y: kr522(g, 0, "Riese", "6/6"))
+    ck(any("Creature" in g["cards"][x_]["t"] and g["cards"][x_]["cnt"] == 4 and "Elemental" in g["cards"][x_]["t"] for x_ in s["z"]["bf"]), "Ruinous Path – Awaken: Land als Kreatur mit vier Marken", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Channeled Dragonfire", "RRRRRRR", "gy", lambda g, s, h, y: kr522(g, 0, "Klein", "2/2"))
+    ck(y["id"] in s["z"]["ex"] and any("Harmonize" in x_ for x_ in L), "Channeled Dragonfire – Harmonize: aus dem Friedhof, danach Exil", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Lunarch Veteran // Luminous Phantom", "WW", "gy", None)
+    ck(y["n"].startswith("Luminous Phantom") and M.ot_bot_has(g, y, "Flying"), "Lunarch Veteran – Disturb: Rückseite im Spiel", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    M.ot_move(g, 1, y, "bf", "gy")
+    ck(y["id"] in s["z"]["ex"], "Disturb: statt in den Friedhof ins Exil", [x_[2] for x_ in g["log"][-3:]])
+    code, g, s, h, y, L, E = spiel522("Ultramarines Honour Guard", "WWWWWWWW", "hand", None)
+    ck(in522(g, 1, "bf", "Ultramarines") == 3, "Ultramarines Honour Guard – Squad zweimal bezahlt: zwei Kopien", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Flowerfoot Swordmaster", "WWW", "hand", None)
+    ck(any(g["cards"][x_]["tok"] and M.ot_bot_pt(g, g["cards"][x_])[1] == 1 for x_ in s["z"]["bf"]), "Flowerfoot Swordmaster – Offspring: 1/1-Kopie", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Illicit Shipment", "BBBBB", "hand", lambda g, s, h, y: kr522(g, 1, "Drei", "3/1", "{1}{B}"))
+    ck(len(s["z"]["hand"]) == 2 and in522(g, 1, "gy", "Drei") == 1, "Illicit Shipment – Casualty: Zauber kopiert", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Hamlet Glutton", "GGGGG", "hand", lambda g, s, h, y: kr522(g, 1, "Truhe", "", "{0}", "Artifact"))
+    ck(y["id"] in s["z"]["bf"] and in522(g, 1, "gy", "Truhe") == 1, "Hamlet Glutton – Bargain: {2} billiger", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Train of Thought", "UUUUUU", "hand", None)
+    ck(len(s["z"]["hand"]) == 3, "Train of Thought – Replicate: zwei Kopien", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Goblin War Party", "RRRRRRR", "hand", lambda g, s, h, y: kr522(g, 1, "Bär"))
+    ck(sum(1 for x_ in s["z"]["bf"] if g["cards"][x_]["tok"]) == 3 and any("+1/+1 bis Zugende" in x_ for x_ in L), "Goblin War Party – Entwine: beide Modi", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Borrowed Hostility", "RRRRR", "hand", lambda g, s, h, y: kr522(g, 1, "Bär"))
+    ck(any("+3/+0" in x_ for x_ in L) and any("First Strike" in x_ for x_ in L), "Borrowed Hostility – Escalate: zweiter Modus bezahlt", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Burn Trail", "RRRR", "hand", lambda g, s, h, y: [kr522(g, 1, q_, "1/1", "{R}").update(etb=9) for q_ in ("Rot A", "Rot B")])
+    ck(h["life"] == 24, "Burn Trail – Conspire: Kopie", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Go Nuts!", "G", "hand", lambda g, s, h, y: [kr522(g, 1, "Drei", "3/3").update(etb=9), kr522(g, 0, "Zwei", "2/2")])
+    ck(any("+1/+1-Marke" in x_ for x_ in L) and any("kämpft gegen" in x_ for x_ in L), "Go Nuts! – Teamwork: beide Modi", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Railway Brawler", "GGGG", "hand", None)
+    ck(y["id"] in s["z"]["ex"] and not M.ot_imp_ok(g, 1, y), "Railway Brawler – Plot: offen im Exil, im selben Zug nicht spielbar", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    g["tn"] += 2
+    g["phase"], g["stack"], g["prompts"], s["bot_end"], s["bot_atk"], s["bot_land"], s["landed"] = "main1", [], [], None, None, g["tn"], g["tn"]
+    zug522(code, g, 6)
+    ck(y["id"] in s["z"]["bf"] and y.get("mfrei") == g["tn"], "Plot: im späteren Zug ohne Manakosten gewirkt", [x_[2] for x_ in g["log"][-4:]])
+    code, g, s, h, y, L, E = spiel522("Fire Magic", "RRRR", "hand", lambda g, s, h, y: [kr522(g, 0, f"Eins{i_}", "2/2") for i_ in range(3)])
+    ck(any("die Stufe Fira" in x_ for x_ in L), "Fire Magic – Tiered: die beste bezahlbare Stufe", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Nahiri, the Unforgiving", "RRW", "hand", None)
+    ck(y["id"] in s["z"]["bf"] and s["life"] == 28 and any("Computer zahlt 2 Leben" in x_ for x_ in L) and y["cnt"] in (2, 3, 4), "Nahiri, the Unforgiving – Compleated: 2 Leben, zwei Loyalitätsmarken weniger", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Fleshwrither", "BBB", "bf", lambda g, s, h, y: (kr522(g, 1, "Großer", "8/8", "{2}{B}{B}", zone="lib"), s.update(bot_atk=9)))
+    ck(in522(g, 1, "bf", "Großer") == 1 and y["id"] in s["z"]["gy"], "Fleshwrither – Transfigure", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Arcanum Wings", "UUU", "bf", lambda g, s, h, y: ((lambda b_: (y.update(att=b_["id"]), mk_(g, 1, "Eldrazi Conscription", "Kindred Enchantment — Eldrazi Aura", "{8}", "Enchant creature\nEnchanted creature gets +10/+10 and has trample and annihilator 2.", "hand")))(kr522(g, 1, "Bär")), s.update(bot_atk=9)))
+    ck(in522(g, 1, "bf", "Eldrazi Conscription") == 1 and y["id"] in s["z"]["hand"], "Arcanum Wings – Aura swap", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Jade Seedstones // Jadeheart Attendant", "GGGGGGG", "bf", lambda g, s, h, y: (kr522(g, 1, "Tot", "2/2", zone="gy"), s.update(bot_atk=9)))
+    ck(y["n"].startswith("Jadeheart") and y["id"] in s["z"]["bf"] and in522(g, 1, "ex", "Tot") == 1 and s["life"] == 34, "Jade Seedstones – Craft: Rückseite, 4 Leben", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Grim Harvest", "BBB", "gy", lambda g, s, h, y: (M.ot_move(g, 1, kr522(g, 1, "Bär"), "bf", "gy"), M.ot_ev_flush(g)))
+    ck(y["id"] in s["z"]["hand"] or in522(g, 1, "hand", "Bär") == 1, "Grim Harvest – Recover: bezahlt, Karte auf die Hand", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    code, g, s, h, y, L, E = spiel522("Solitude", "", "hand", lambda g, s, h, y: [kr522(g, 0, "Riese", "9/9", "{6}{G}{G}"), mk_(g, 1, "Weiße", "Creature — Bear", "{W}{W}{W}{W}{W}{W}{W}", "", "hand", "2/2"), mk_(g, 1, "Rote", "Creature — Bear", "{9}{R}", "", "hand", "2/2")])
+    ck(y["id"] in s["z"]["gy"] and in522(g, 1, "ex", "Weiße") == 1, "Solitude – Evoke mit einer weißen Handkarte", (E and E[:2], g["seats"][1].get("boterr"), L[-7:]))
+    # Bedingungen nicht erfüllt oder normal bezahlbar: normale Kosten
+    code, g, s, h, y, L, E = spiel522("Mulldrifter", "UUUUU")
+    ck(y["id"] in s["z"]["bf"] and not any("Evoke" in x_ for x_ in L), "Evoke: wer genug Mana hat, wirkt normal", L)
+    code, g, s, h, y, L, E = spiel522("Light Up the Stage", "R")
+    ck(y["id"] in s["z"]["hand"], "Spectacle: ohne Lebensverlust eines Gegners nicht möglich", L)
+    code, g, s, h, y, L, E = spiel522("Reckless Bushwhacker", "RRR", "hand", lambda g, s, h, y: kr522(g, 1, "Bär"))
+    ck(y["id"] in s["z"]["bf"] and not any("erhält Haste" in x_ for x_ in L), "Surge: ohne Surge-Kosten kein Bonus", L)
+    code, g, s, h, y, L, E = spiel522("Path of Peril", "BBB", "hand", lambda g, s, h, y: [kr522(g, 0, f"Riese{i_}", "6/6") for i_ in range(3)])
+    ck(in522(g, 0, "bf", "Riese") == 3, "Path of Peril ohne Cleave trifft keine großen Kreaturen", L)
+    code, g, s, h, y = tisch522("Go Nuts!", "hand", "G")
+    ck("choose both" not in M.ot_alt_text(TX522["Go Nuts!"][2]) and M.ot_alt_text(TX522["Go Nuts!"][2]).startswith("Choose one —"), "Teamwork nicht bezahlt: ein Modus", M.ot_alt_text(TX522["Go Nuts!"][2]))
+    ck(M.ot_alt_check(g, 1, y, "hand", "bf", "play", {"alt": "Teamwork", "tapk": []}).get("error"), "Teamwork ohne getappte Kreaturen abgelehnt")
+    ck(M.ot_alt_check(g, 1, y, "hand", "bf", "play", {"alt": "Evoke"}).get("error"), "Schlüsselwort, das die Karte nicht hat, abgelehnt")
+    ck(all(M.OT_KOSTEN[k_]["bot"] for k_ in M.OT_KX) and "Freerunning" in M.PAGE, "Regelseite nennt die neuen Kosten")
+    # Modi ohne Ziel (Regel 601.2c)
+    code, g, s, h, y, L, E = spiel522("HULK SMASH!", "RG")
+    ck(y["id"] in s["z"]["hand"], "HULK SMASH! ohne Artefakt und ohne Kreaturen bleibt auf der Hand", L)
+    code, g, s, h, y, L, E = spiel522("HULK SMASH!", "RG", "hand", lambda g, s, h, y: kr522(g, 0, "Golem", "1/1", "{2}", "Artifact Creature — Golem"))
+    ck(y["id"] in s["z"]["hand"], "HULK SMASH!: eine Artefaktkreatur ist kein Ziel für „noncreature artifact“", L)
+    code, g, s, h, y, L, E = spiel522("HULK SMASH!", "RG", "hand", lambda g, s, h, y: kr522(g, 0, "Truhe", "", "{2}", "Artifact"))
+    ck(any("zielt auf Truhe" in x_ for x_ in L), "HULK SMASH! zerstört ein Artefakt", L)
+    code, g, s, h, y, L, E = spiel522("Blessed Alliance", "WW", "hand", lambda g, s, h, y: kr522(g, 0, "Bär"))
+    ck(not any("attacking creature" in x_ for x_ in L), "Blessed Alliance: ohne Angreifer nicht der Opfer-Modus", L)
+
+
 # ---- Version 520: bisher vereinfachte Karten vollständig nach dem Oracle-Text
 with M.OT_LOCK:
     TX520 = {}
