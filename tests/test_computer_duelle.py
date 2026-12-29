@@ -1087,6 +1087,8 @@ def check_bot(before, after):
                     note("regel", f"{nm} wirkt {name} mit Foretell im selben Zug, in dem die Karte ins Exil kam.")
                 if akw in ("Convoke", "Improvise"):
                     alt_help = akw
+                elif akw and re.search(r"(?m)^(?:Convoke|Improvise)\b", ftext):  # Version 526: Zahlhilfe neben Zusatzkosten
+                    alt_help = re.search(r"(?m)^(Convoke|Improvise)\b", ftext).group(1)
                 if akw in KX522:  # Version 522: neue Ersatz- und Zusatzkosten
                     f522_ = [l[2] for l in new_log[li + 1:li + 12]]
                     z522_ = lambda rx: next((int(re.search(rx, l_).group(1)) for l_ in f522_ if re.search(rx, l_)), 0)

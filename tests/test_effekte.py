@@ -640,6 +640,328 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 526: Kosten kombinieren, Pflicht- und Sonderkosten, verliehene Kosten
+with M.OT_LOCK:
+    TX526 = {}
+    TX526['Battle Screech'] = ('Sorcery', '{2}{W}{W}', 'Create two 1/1 white Bird creature tokens with flying.\nFlashback—Tap three untapped white creatures you control. (You may cast this card from your graveyard for its flashback cost. Then exile it.)', '', 0)
+    TX526['Bone Shards'] = ('Sorcery', '{B}', 'As an additional cost to cast this spell, sacrifice a creature or discard a card.\nDestroy target creature or planeswalker.', '', 0)
+    TX526['Chief Engineer'] = ('Creature — Vedalken Artificer', '{1}{U}', "Artifact spells you cast have convoke. (Your creatures can help cast those spells. Each creature you tap while casting an artifact spell pays for {1} or one mana of that creature's color.)", '1/3', 0)
+    TX526['Collective Brutality'] = ('Sorcery', '{1}{B}', 'Escalate—Discard a card. (Pay this cost for each mode chosen beyond the first.)\nChoose one or more —\n• Target opponent reveals their hand. You choose an instant or sorcery card from it. That player discards that card.\n• Target creature gets -2/-2 until end of turn.\n• Target opponent loses 2 life and you gain 2 life.', '', 0)
+    TX526['Conflagrate'] = ('Sorcery', '{X}{X}{R}', 'Conflagrate deals X damage divided as you choose among any number of targets.\nFlashback—{R}{R}, Discard X cards. (You may cast this card from your graveyard for its flashback cost. Then exile it.)', '', 0)
+    TX526['Corpse Cobble'] = ('Instant', '{U}{B}', 'As an additional cost to cast this spell, sacrifice any number of creatures.\nCreate an X/X blue and black Zombie creature token with menace, where X is the total power of the sacrificed creatures.\nFlashback {3}{U}{B} (You may cast this card from your graveyard for its flashback cost and any additional costs. Then exile it.)', '', 0)
+    TX526['Deeproot Historian'] = ('Creature — Merfolk Druid', '{3}{G}', 'Merfolk and Druid cards in your graveyard have retrace. (You may cast cards with retrace from your graveyard by discarding a land card in addition to paying their other costs.)', '3/3', 0)
+    TX526['Dream Devourer'] = ('Creature — Demon Cleric', '{1}{B}', 'Each nonland card in your hand without foretell has foretell. Its foretell cost is equal to its mana cost reduced by {2}. (During your turn, you may pay {2} and exile it from your hand face down. Cast it on a later turn for its foretell cost.)\nWhenever you foretell a card, this creature gets +2/+0 until end of turn.', '0/3', 0)
+    TX526['Firecat Blitz'] = ('Sorcery', '{X}{R}{R}', 'Create X 1/1 red Elemental Cat creature tokens with haste. Exile them at the beginning of the next end step.\nFlashback—{R}{R}, Sacrifice X Mountains. (You may cast this card from your graveyard for its flashback cost. Then exile it.)', '', 0)
+    TX526['Fleshwrither'] = ('Creature — Horror', '{2}{B}{B}', 'Transfigure {1}{B}{B} ({1}{B}{B}, Sacrifice this creature: Search your library for a creature card with the same mana value as this creature, put that card onto the battlefield, then shuffle. Transfigure only as a sorcery.)', '3/3', 0)
+    TX526['Flowstone Flood'] = ('Sorcery', '{3}{R}', 'Buyback—Pay 3 life, Discard a card at random. (You may pay 3 life and discard a card at random in addition to any other costs as you cast this spell. If you do, put this card into your hand as it resolves.)\nDestroy target land.', '', 0)
+    TX526['Henzie "Toolbox" Torre'] = ('Legendary Creature — Devil Rogue', '{B}{R}{G}', 'Each creature spell you cast with mana value 4 or greater has blitz. The blitz cost is equal to its mana cost. (You may choose to cast that spell for its blitz cost. If you do, it gains haste and "When this creature dies, draw a card." Sacrifice it at the beginning of the next end step.)\nBlitz costs you pay cost {1} less for each time you\'ve cast your commander from the command zone this game.', '3/3', 0)
+    TX526['Kavu Primarch'] = ('Creature — Kavu', '{3}{G}', "Kicker {4} (You may pay an additional {4} as you cast this spell.)\nConvoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nIf this creature was kicked, it enters with four +1/+1 counters on it.", '3/3', 0)
+    TX526['Lier, Disciple of the Drowned'] = ('Legendary Creature — Human Wizard', '{3}{U}{U}', "Spells can't be countered.\nEach instant and sorcery card in your graveyard has flashback. The flashback cost is equal to that card's mana cost.", '3/4', 0)
+    TX526['Light Up the Night'] = ('Sorcery', '{X}{R}', "Light Up the Night deals X damage to any target. It deals X plus 1 damage instead if that target is a creature or planeswalker.\nFlashback—{3}{R}, Remove X loyalty counters from among planeswalkers you control. If you cast this spell this way, X can't be 0. (You may cast this card from your graveyard for its flashback cost. Then exile it.)", '', 0)
+    TX526['Muddle the Mixture'] = ('Instant', '{U}{U}', 'Counter target instant or sorcery spell.\nTransmute {1}{U}{U} ({1}{U}{U}, Discard this card: Search your library for a card with the same mana value as this card, reveal it, put it into your hand, then shuffle. Transmute only as a sorcery.)', '', 0)
+    TX526['Plumb the Forbidden'] = ('Instant', '{1}{B}', 'As an additional cost to cast this spell, you may sacrifice one or more creatures. When you do, copy this spell for each creature sacrificed this way.\nYou draw a card and lose 1 life.', '', 0)
+    TX526['Reiterating Bolt'] = ('Sorcery', '{1}{R}', 'Replicate—Pay {E}{E}{E}. (When you cast this spell, copy it for each time you paid its replicate cost. You may choose new targets for the copies.)\nReiterating Bolt deals 3 damage to target creature or planeswalker.', '', 0)
+    TX526['Silverquill, the Disputant'] = ('Legendary Creature — Elder Dragon', '{2}{W}{B}', 'Flying, vigilance\nEach instant and sorcery spell you cast has casualty 1. (As you cast that spell, you may sacrifice a creature with power 1 or greater. When you do, copy the spell and you may choose new targets for the copy.)', '4/4', 0)
+    TX526['Snapcaster Mage'] = ('Creature — Human Wizard', '{1}{U}', 'Flash\nWhen this creature enters, target instant or sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost. (You may cast that card from your graveyard for its flashback cost. Then exile it.)', '2/1', 0)
+    TX526['Soul Immolation'] = ('Sorcery', '{3}{R}{R}', "As an additional cost to cast this spell, blight X. X can't be greater than the greatest toughness among creatures you control. (Put X -1/-1 counters on a creature you control.)\nSoul Immolation deals X damage to each opponent and each creature they control.", '', 0)
+    TX526['Sprout Swarm'] = ('Instant', '{1}{G}', "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nBuyback {3} (You may pay an additional {3} as you cast this spell. If you do, put this card into your hand as it resolves.)\nCreate a 1/1 green Saproling creature token.", '', 0)
+    TX526['Toxic Deluge'] = ('Sorcery', '{2}{B}', 'As an additional cost to cast this spell, pay X life.\nAll creatures get -X/-X until end of turn.', '', 0)
+    TX526['Traverse Valley'] = ('Sorcery', '{G}', 'Kicker—Forage.\nSeek a nonbasic land card. If this spell was kicked, put that card onto the battlefield tapped.', '', 0)
+    TX526['Underworld Breach'] = ('Enchantment', '{1}{R}', "Each nonland card in your graveyard has escape. The escape cost is equal to the card's mana cost plus exile three other cards from your graveyard. (You may cast cards from your graveyard for their escape cost.)\nAt the beginning of the end step, sacrifice this enchantment.", '', 0)
+    TX526['Village Rites'] = ('Instant', '{B}', 'As an additional cost to cast this spell, sacrifice a creature.\nDraw two cards.', '', 0)
+    TX526['Worthy Cause'] = ('Instant', '{W}', "Buyback {2} (You may pay an additional {2} as you cast this spell. If you do, put this card into your hand as it resolves.)\nAs an additional cost to cast this spell, sacrifice a creature.\nYou gain life equal to the sacrificed creature's toughness.", '', 0)
+    TX526['Zephyrim'] = ('Creature — Human Warrior', '{3}{W}', "Squad {2} (As an additional cost to cast this spell, you may pay {2} any number of times. When this creature enters, create that many tokens that are copies of it.)\nFlying, vigilance\nMiracle {1}{W} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)", '3/3', 0)
+    def echt526(g, k, name_, zone_="bf"):
+        t_ = TX526[name_]
+        y = mk_(g, k, name_, t_[0], t_[1], t_[2], zone_, t_[3])
+        if t_[4]:
+            g["botx"][name_]["loy"] = str(t_[4])
+        y["etb"] = -5
+        return y
+
+    def kr526(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug526(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch526(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr526(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt526(g, 1, name_, zone_) if name_ else None
+
+    def spiel526(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch526(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug526(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in526 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel526 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok526 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat526 = lambda L, *t: any(all(q in z for q in t) for z in L)
+
+
+    def mensch526(name_, farben, zone_="hand", feld=(), hand=(), gruft=(), react=True):
+        """Tisch, an dem der Mensch (Platz 0) in seiner Hauptphase die Karte name_ hat."""
+        code, g, s, h, _ = tisch526("", "hand", "")
+        g["active"], g["phase"], g["react"] = 0, "main1", react
+        h["z"].setdefault("st", [])
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 0, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for l_, z_ in ((feld, "bf"), (hand, "hand"), (gruft, "gy")):
+            for n_, t_, m_, p_ in l_:
+                kr526(g, 0, n_, p_, m_, t_, z_)
+        return code, g, h, echt526(g, 0, name_, zone_)
+
+    KR_ = lambda n_, p_="2/2", m_="{1}{G}": (n_, "Creature — Bear", m_, p_)
+    id526 = lambda g, n_, k=0: next((x for z in ("bf", "hand", "gy", "ex", "cz") for x in g["seats"][k]["z"][z] if g["cards"][x]["n"] == n_), None)
+    log526 = lambda g: [x_[2] for x_ in g["log"]]
+
+    def opt526(code, y, kw):
+        v = M.ot_view(M.OT[code], HUMAN)
+        me = v["seats"][v["me"]]
+        k_ = next((x for z in ("hand", "bf", "gy", "ex", "cz") for x in me[z] if x["id"] == y["id"]), {})
+        return next((o for o in k_.get("kwahl", []) if o["kw"] == kw), None)
+
+    def tu526(code, g, y, kw, wahl=None, pay=None, **x):
+        """Den Knopf benutzen wie die Oberfläche: Angebot holen, Auswahl und bezahlende Länder schicken."""
+        o = opt526(code, y, kw)
+        if not o:
+            return {"error": "kein Angebot"}
+        a = {"id": y["id"], "wahl": wahl or {}, "pay": pay if pay is not None else [c_ for c_ in g["seats"][0]["z"]["bf"] if "Basic Land" in g["cards"][c_]["t"]], **x}
+        op = {"play": "play", "akt": "kosten"}.get(o["art"], "move")
+        a["kw" if op == "kosten" else "alt"] = kw
+        if op == "move":
+            a["to"] = "gy" if o["art"] == "gy" else "ex"
+            if o["art"] == "exfd":
+                a["fd"] = 1
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *q, **k: None
+        try:
+            return M.ot_act(code, HUMAN, op, a, g["seats"][0]["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    auf526 = lambda g: [(M.ot_resolve(g, g["stack"][-1]), M.ot_ev_flush(g)) for _ in range(9) if g["stack"]]
+    IN_ = lambda n_, m_="{U}{U}", t_="Instant": (n_, t_, m_, "")
+
+    # Pflichtkosten „As an additional cost …“
+    code, g, h, y = mensch526("Village Rites", "B", feld=[KR_("Opfer")])
+    op_, n_ = id526(g, "Opfer"), len(h["z"]["hand"])
+    o_ = opt526(code, y, "Zusatz1")
+    ck(o_ and o_["pflicht"] and o_["kost"] == "{B}" and not o_.get("rest"), "V526 Village Rites: Pflichtkosten angeboten", o_)
+    ck("Bitte noch" in (tu526(code, g, y, "Zusatz1").get("error") or ""), "V526 Village Rites: ohne Opfer abgelehnt")
+    r_ = tu526(code, g, y, "Zusatz1", {"zsac": [op_]})
+    ck(not r_.get("error") and op_ in h["z"]["gy"] and y["id"] in g["stack"], "V526 Village Rites: Kreatur geopfert", r_.get("error"))
+    code, g, h, y = mensch526("Bone Shards", "B", feld=[KR_("Opfer")], hand=[KR_("Wurf")])
+    ck(opt526(code, y, "Zusatz1")["wahl"][0]["k"] == "zsac" and opt526(code, y, "Zusatz2")["wahl"][0]["k"] == "zdisc", "V526 Bone Shards: opfern oder abwerfen")
+    r_ = tu526(code, g, y, "Zusatz2", {"zdisc": [id526(g, "Wurf")]})
+    ck(not r_.get("error") and id526(g, "Opfer") in h["z"]["bf"] and id526(g, "Wurf") in h["z"]["gy"], "V526 Bone Shards: abgeworfen", r_.get("error"))
+    code, g, h, y = mensch526("Bone Shards", "B", feld=[KR_("Opfer")], hand=[KR_("Wurf")])
+    r_ = tu526(code, g, y, "Zusatz1", {"zsac": [id526(g, "Opfer")], "mit": {"Zusatz2": {"zdisc": [id526(g, "Wurf")]}}})
+    ck("genau eine" in (r_.get("error") or "") and id526(g, "Opfer") in h["z"]["bf"], "V526 Bone Shards: nicht beides", r_)
+    code, g, h, y = mensch526("Toxic Deluge", "BBB")
+    r_ = tu526(code, g, y, "Zusatz1", {"leben": 4})
+    ck(not r_.get("error") and h["life"] == 26 and y.get("xv") == 4, "V526 Toxic Deluge: X = 4 Leben", (r_.get("error"), h["life"], y.get("xv")))
+    code, g, h, y = mensch526("Corpse Cobble", "UB", feld=[KR_("A1", "3/3"), KR_("A2", "2/2")])
+    r_ = tu526(code, g, y, "Zusatz1", {"zsac": [id526(g, "A1"), id526(g, "A2")]})
+    ck(not r_.get("error") and len(h["z"]["gy"]) == 2, "V526 Corpse Cobble: beliebig viele geopfert", r_.get("error"))
+
+    # Kombinationen: Flashback + Pflichtkosten, Convoke + Buyback, Buyback + Pflicht, Kicker + Convoke, Miracle + Squad
+    code, g, h, y = mensch526("Corpse Cobble", "UBBBB", "gy", feld=[KR_("A1", "3/3")])
+    ck("Pflicht" in str(opt526(code, y, "Zusatz1")) or opt526(code, y, "Zusatz1").get("nur"), "V526 Flashback: Pflichtkosten nur zum Dazuwählen", opt526(code, y, "Zusatz1"))
+    ck("genau eine" in (tu526(code, g, y, "Flashback").get("error") or ""), "V526 Flashback: ohne Pflichtkosten abgelehnt")
+    r_ = tu526(code, g, y, "Flashback", {"mit": {"Zusatz1": {"zsac": [id526(g, "A1")]}}})
+    ck(not r_.get("error") and id526(g, "A1") in h["z"]["gy"] and y["id"] in g["stack"], "V526 Flashback mit Opfer", r_.get("error"))
+    auf526(g)
+    ck(y["id"] in h["z"]["ex"], "V526 Flashback mit Opfer: danach im Exil")
+    code, g, h, y = mensch526("Sprout Swarm", "GGG", feld=[KR_("H1"), KR_("H2")])
+    ids_ = [id526(g, "H1"), id526(g, "H2")]
+    r_ = tu526(code, g, y, "Buyback", {"mit": {"Convoke": {"hilf": ids_}}})
+    ck(not r_.get("error") and all(g["cards"][x]["tap"] for x in ids_), "V526 Buyback mit Convoke: Helfer getappt", r_.get("error"))
+    auf526(g)
+    ck(y["id"] in h["z"]["hand"], "V526 Buyback mit Convoke: zurück auf der Hand", log526(g)[-4:])
+    code, g, h, y = mensch526("Sprout Swarm", "GGG", feld=[KR_("H1"), KR_("H2")])
+    r_ = tu526(code, g, y, "Convoke", {"hilf": [id526(g, "H1")], "mit": {"Buyback": {}}})
+    auf526(g)
+    ck(not r_.get("error") and y["id"] in h["z"]["hand"], "V526 Convoke mit Buyback: Reihenfolge egal", r_.get("error"))
+    code, g, h, y = mensch526("Worthy Cause", "WWW", feld=[KR_("Opfer", "2/5")])
+    r_ = tu526(code, g, y, "Buyback", {"mit": {"Zusatz1": {"zsac": [id526(g, "Opfer")]}}})
+    auf526(g)
+    ck(not r_.get("error") and y["id"] in h["z"]["hand"] and id526(g, "Opfer") in h["z"]["gy"], "V526 Worthy Cause: Buyback und Opfer", r_.get("error"))
+    code, g, h, y = mensch526("Kavu Primarch", "GGGGG", feld=[KR_(f"H{k}") for k in range(3)])
+    r_ = tu526(code, g, y, "Kicker", {"mit": {"Convoke": {"hilf": [id526(g, f"H{k}") for k in range(3)]}}})
+    auf526(g)
+    ck(not r_.get("error") and y["id"] in h["z"]["bf"] and y.get("kicked"), "V526 Kavu Primarch: Kicker mit Convoke", (r_.get("error"), y.get("kicked")))
+    code, g, h, y = mensch526("Zephyrim", "WWWW", "lib")
+    M.ot_draw(g, 0, 1)
+    r_ = tu526(code, g, y, "Miracle", {"mit": {"Squad": {"mal": 1}}})
+    auf526(g)
+    ck(not r_.get("error") and sum(g["cards"][x]["tok"] for x in h["z"]["bf"]) == 1, "V526 Zephyrim: Miracle mit Squad", (r_.get("error"), log526(g)[-4:]))
+    code, g, h, y = mensch526("Sprout Swarm", "GGG", feld=[KR_("H1")])
+    r_ = tu526(code, g, y, "Buyback", {"mit": {"Convoke": {"hilf": [id526(g, "H1")]}, "Flashback": {}}})
+    ck("nicht möglich" in (r_.get("error") or "") and not g["cards"][id526(g, "H1")]["tap"], "V526 fremde Kosten abgelehnt, nichts bezahlt", r_)
+
+    # Sonderkosten
+    code, g, h, y = mensch526("Conflagrate", "RR", "gy", hand=[KR_("W1"), KR_("W2")])
+    r_ = tu526(code, g, y, "Flashback", {"zdisc": [id526(g, "W1"), id526(g, "W2")]})
+    ck(not r_.get("error") and y.get("xv") == 2, "V526 Conflagrate: zwei Karten, X = 2", (r_.get("error"), y.get("xv")))
+    code, g, h, y = mensch526("Firecat Blitz", "RRRR", "gy")
+    b_ = [x for x in h["z"]["bf"]]
+    r_ = tu526(code, g, y, "Flashback", {"zsac": b_[2:]}, pay=b_[:2])
+    ck(not r_.get("error") and y.get("xv") == 2 and len(h["z"]["bf"]) == 2, "V526 Firecat Blitz: zwei Gebirge geopfert", (r_.get("error"), y.get("xv")))
+    code, g, h, y = mensch526("Flowstone Flood", "RRRR", hand=[KR_("W1"), KR_("W2")])
+    r_ = tu526(code, g, y, "Buyback")
+    ck(not r_.get("error") and h["life"] == 27 and len(h["z"]["hand"]) == 1, "V526 Flowstone Flood: drei Leben und zufällig abgeworfen", (r_.get("error"), h["life"], len(h["z"]["hand"])))
+    WV_ = lambda n_: (n_, "Creature — Bird", "{W}", "1/1")
+    code, g, h, y = mensch526("Battle Screech", "", "gy", feld=[WV_("V1"), WV_("V2"), WV_("V3"), KR_("Gruen")])
+    o_ = opt526(code, y, "Flashback")
+    r_ = tu526(code, g, y, "Flashback", {"ztap": [id526(g, f"V{k}") for k in (1, 2, 3)]})
+    ck(id526(g, "Gruen") not in o_["wahl"][0]["ids"] and not r_.get("error") and g["cards"][id526(g, "V3")]["tap"], "V526 Battle Screech: drei weiße getappt", (o_, r_.get("error")))
+    code, g, h, y = mensch526("Reiterating Bolt", "RR", feld=[KR_("Ziel")])
+    ck(opt526(code, y, "Replicate").get("nein"), "V526 Reiterating Bolt: ohne Energie gesperrt", opt526(code, y, "Replicate"))
+    h["energy"] = 7
+    r_ = tu526(code, g, y, "Replicate", {"mal": 2}, ziele=[id526(g, "Ziel")])
+    ck(not r_.get("error") and h["energy"] == 1, "V526 Reiterating Bolt: sechs Energie", (r_.get("error"), h["energy"]))
+    auf526(g)
+    ck(hat526(log526(g), "Kopie 1 von 2"), "V526 Reiterating Bolt: zwei Kopien", log526(g)[-5:])
+    PW_ = ("Walker", "Legendary Planeswalker — Jace", "{3}{U}", "")
+    code, g, h, y = mensch526("Light Up the Night", "RRRR", "gy", feld=[PW_])
+    g["cards"][id526(g, "Walker")]["cnt"] = 4
+    r_ = tu526(code, g, y, "Flashback", {"zloy": 3})
+    ck(not r_.get("error") and g["cards"][id526(g, "Walker")]["cnt"] == 1 and y.get("xv") == 3, "V526 Light Up the Night: drei Loyalitätsmarken", (r_.get("error"), y.get("xv")))
+    code, g, h, y = mensch526("Traverse Valley", "G", gruft=[KR_("G1"), KR_("G2"), KR_("G3")])
+    r_ = tu526(code, g, y, "Kicker", {"zexil": [id526(g, f"G{k}") for k in (1, 2, 3)]})
+    ck(not r_.get("error") and len(h["z"]["ex"]) == 3 and y.get("kicked"), "V526 Traverse Valley: Forage", (r_.get("error"), y.get("kicked")))
+
+    # Transmute, Transfigure
+    code, g, h, y = mensch526("Muddle the Mixture", "UUU")
+    r_ = tu526(code, g, y, "Transmute")
+    p_ = g["prompts"][-1] if g["prompts"] else {}
+    ck(not r_.get("error") and y["id"] in h["z"]["gy"] and p_.get("kind") == "suche", "V526 Transmute: abgeworfen, Suche angeboten", (r_.get("error"), p_))
+    ck(M.ot_such_passt(g, 0, y, p_["regel"]["was"], h and g["cards"][h["z"]["lib"][0]]) and not M.ot_such_passt(g, 0, y, p_["regel"]["was"], y | {"m": "{4}"}), "V526 Transmute: nur gleicher Manawert", p_.get("regel"))
+    code, g, h, y = mensch526("Fleshwrither", "BBB", "bf")
+    r_ = tu526(code, g, y, "Transfigure")
+    ck(not r_.get("error") and y["id"] in h["z"]["gy"] and g["prompts"][-1]["regel"]["ziel"] == "bf", "V526 Transfigure: geopfert, Suche aufs Spielfeld", (r_.get("error"), g["prompts"][-1:]))
+    code, g, h, y = mensch526("Fleshwrither", "BBB", "bf")
+    g["phase"] = "end"
+    ck(opt526(code, y, "Transfigure").get("nein"), "V526 Transfigure: nur wie eine Hexerei")
+
+    # Verliehene Kosten
+    def leih526(quelle_, name_, farben, zone_="hand", **k):
+        code, g, h, y = mensch526(name_, farben, zone_, **k)
+        return code, g, h, y, echt526(g, 0, quelle_, "bf")
+
+    def karte526(g, n_, t_, m_, zone_="hand", p_="", x_=""):
+        return kr526(g, 0, n_, p_, m_, t_, zone_, x_)
+
+    code, g, h, y, q_ = leih526("Chief Engineer", "Village Rites", "UU", feld=[KR_("H1")])
+    a_ = karte526(g, "Apparat", "Artifact", "{3}")
+    r_ = tu526(code, g, a_, "Convoke", {"hilf": [id526(g, "H1")]})
+    ck(not r_.get("error") and a_["id"] in g["stack"] and g["cards"][id526(g, "H1")]["tap"] and not opt526(code, y, "Convoke"), "V526 Chief Engineer: Convoke nur für Artefakte", r_.get("error"))
+    code, g, h, y, q_ = leih526("Lier, Disciple of the Drowned", "Village Rites", "B", "gy", feld=[KR_("Opfer")])
+    ck(opt526(code, y, "Flashback")["kost"] == "{B}", "V526 Lier: Flashback für die Manakosten", opt526(code, y, "Flashback"))
+    r_ = tu526(code, g, y, "Flashback", {"mit": {"Zusatz1": {"zsac": [id526(g, "Opfer")]}}})
+    auf526(g)
+    ck(not r_.get("error") and y["id"] in h["z"]["ex"], "V526 Lier: Flashback mit Opfer, danach Exil", (r_.get("error"), M.ot_owner(g, y["id"])))
+    code, g, h, y, q_ = leih526('Henzie "Toolbox" Torre', "Village Rites", "RRRRR")
+    a_ = karte526(g, "Riese", "Creature — Giant", "{4}{R}", p_="5/5")
+    b_ = karte526(g, "Zwerg", "Creature — Dwarf", "{R}", p_="1/1")
+    ck(opt526(code, a_, "Blitz")["kost"] == "{4}{R}" and not opt526(code, b_, "Blitz"), "V526 Henzie: Blitz ab Manawert 4", opt526(code, a_, "Blitz"))
+    r_ = tu526(code, g, a_, "Blitz")
+    auf526(g)
+    ck(not r_.get("error") and a_["id"] in h["z"]["bf"] and M.ot_bot_has(g, a_, "Haste"), "V526 Henzie: Blitz mit Eile", (r_.get("error"), log526(g)[-3:]))
+    code, g, h, y, q_ = leih526("Deeproot Historian", "Village Rites", "GGGGG", hand=[("Wald", "Basic Land — Forest", "", "")])
+    a_ = karte526(g, "Druide", "Creature — Elf Druid", "{1}{G}", "gy", "1/1")
+    b_ = karte526(g, "Bär", "Creature — Bear", "{1}{G}", "gy", "2/2")
+    r_ = tu526(code, g, a_, "Retrace", {"disc": [id526(g, "Wald")]})
+    ck(not r_.get("error") and a_["id"] in g["stack"] and not opt526(code, b_, "Retrace"), "V526 Deeproot Historian: Retrace nur für Druiden", r_.get("error"))
+    code, g, h, y, q_ = leih526("Underworld Breach", "Village Rites", "B", "gy", feld=[KR_("Opfer")], gruft=[KR_(f"G{k}") for k in range(3)])
+    r_ = tu526(code, g, y, "Escape", {"exil": [id526(g, f"G{k}") for k in range(3)], "mit": {"Zusatz1": {"zsac": [id526(g, "Opfer")]}}})
+    ck(not r_.get("error") and len(h["z"]["ex"]) == 3 and y["id"] in g["stack"], "V526 Underworld Breach: Escape mit Pflichtkosten", r_.get("error"))
+    code, g, h, y, q_ = leih526("Dream Devourer", "Village Rites", "BB")
+    a_ = karte526(g, "Riese", "Creature — Giant", "{3}{B}", p_="4/4")
+    r_ = tu526(code, g, a_, "Foretell")
+    ck(not r_.get("error") and a_["fd"] and a_.get("fkost") == "{1}{B}", "V526 Dream Devourer: Foretell um 2 billiger gemerkt", (r_.get("error"), a_.get("fkost")))
+    g["tn"] = 12
+    for x in h["z"]["bf"]:
+        g["cards"][x]["tap"] = False
+    ck(opt526(code, a_, "Foretell")["kost"] == "{1}{B}", "V526 Dream Devourer: später für {1}{B}", opt526(code, a_, "Foretell"))
+    code, g, h, y, q_ = leih526("Silverquill, the Disputant", "Village Rites", "B", feld=[KR_("Opfer"), KR_("Extra")])
+    r_ = tu526(code, g, y, "Zusatz1", {"zsac": [id526(g, "Opfer")], "mit": {"Casualty": {"opf": [id526(g, "Extra")]}}})
+    ck(not r_.get("error") and len(h["z"]["gy"]) == 2, "V526 Silverquill: Pflichtopfer und Casualty", r_.get("error"))
+    auf526(g)
+    ck(hat526(log526(g), "Kopie 1 von 1"), "V526 Silverquill: Kopie", log526(g)[-5:])
+    code, g, h, y, q_ = leih526("Silverquill, the Disputant", "Village Rites", "B", feld=[KR_("Opfer"), KR_("Extra")])
+    r_ = tu526(code, g, y, "Zusatz1", {"zsac": [id526(g, "Opfer")], "mit": {"Casualty": {"opf": [id526(g, "Opfer")]}}})
+    ck("zwei verschiedene" in (r_.get("error") or "") and id526(g, "Opfer") in h["z"]["bf"], "V526 eine Kreatur nicht für zwei Kosten", r_)
+
+    # Spielbare Karten im Exil: Pflichtkosten gelten auch dort; der Gegner sieht nichts
+    code, g, h, y = mensch526("Village Rites", "B", "ex", feld=[KR_("Opfer")])
+    ck(not opt526(code, y, "Zusatz1"), "V526 Exil: ohne Erlaubnis kein Angebot")
+    y["imp"] = {"o": 0, "tn": g["tn"], "until": "turn"}
+    r_ = tu526(code, g, y, "Zusatz1", {"zsac": [id526(g, "Opfer")]})
+    ck(not r_.get("error") and y["id"] in g["stack"], "V526 Exil: mit Pflichtkosten gewirkt", r_.get("error"))
+    code, g, h, y = mensch526("Plumb the Forbidden", "BB", feld=[KR_("O1"), KR_("O2")])
+    r_ = tu526(code, g, y, "Zusatz1", {"zsac": [id526(g, "O1"), id526(g, "O2")]})
+    auf526(g)
+    ck(not r_.get("error") and hat526(log526(g), "Kopie 2 von 2"), "V526 Plumb the Forbidden: zwei Kopien", (r_.get("error"), log526(g)[-5:]))
+    code, g, h, y = mensch526("Collective Brutality", "BB", hand=[KR_("W1"), KR_("W2")])
+    ck("Bitte noch" in (tu526(code, g, y, "Escalate", {"modi": [0, 1, 2], "disc1": [id526(g, "W1")]}).get("error") or ""), "V526 Collective Brutality: drei Modi brauchen zwei Karten")
+    r_ = tu526(code, g, y, "Escalate", {"modi": [0, 1, 2], "disc1": [id526(g, "W1"), id526(g, "W2")]})
+    ck(not r_.get("error") and len(h["z"]["hand"]) == 0 and len(y.get("modi") or []) == 3, "V526 Collective Brutality: zwei Karten für zwei weitere Modi", (r_.get("error"), y.get("modi")))
+    code, g, h, y = mensch526("Soul Immolation", "RRRRR", feld=[KR_("Traeger", "4/4")])
+    r_ = tu526(code, g, y, "Zusatz1", {"zmark": [id526(g, "Traeger")], "zwahl": 2})
+    ck(not r_.get("error") and y.get("xv") == 2 and g["cards"][id526(g, "Traeger")]["cnt"] == -2, "V526 Soul Immolation: Blight 2", (r_.get("error"), y.get("xv")))
+    code, g, h, y = mensch526("Snapcaster Mage", "UUUU", gruft=[("Blitzidee", "Instant", "{1}{U}", ""), KR_("Bär")])
+    M.ot_act(code, HUMAN, "play", {"id": y["id"], "pay": h["z"]["bf"][:2]}, h["uid"], None)
+    auf526(g)
+    p_ = next((p for p in g["prompts"] if p["kind"] == "wirkung" and p["state"] == "open"), None)
+    b_ = id526(g, "Blitzidee")
+    ck(p_ and [w["id"] for w in p_["schritte"][0]["wahl"]] == [b_], "V526 Snapcaster Mage: nur die Spontanzauber im Friedhof wählbar", g["prompts"][-1:])
+    if p_:
+        r_ = M.ot_act(code, HUMAN, "answer", {"pid": p_["id"], "ziele": [b_]}, h["uid"], None)
+        ck(opt526(code, g["cards"][b_], "Flashback")["kost"] == "{1}{U}", "V526 Snapcaster Mage: Flashback für die Manakosten", (r_.get("error"), g["cards"][b_].get("leih")))
+        g["tn"] += 1
+        ck(not opt526(code, g["cards"][b_], "Flashback"), "V526 Snapcaster Mage: nur bis zum Zugende")
+
+
 # ---- Version 525: Kostenwahl per Knopf für Menschen
 with M.OT_LOCK:
     TX525 = {}

@@ -1,3 +1,12 @@
+^(.+) entfernt (\d+) Loyalitätsmarken? \(Zusatzkosten\)\.$	$1 removes $2 loyalty counter(s) (additional cost).
+^(.+) legt (\d+) −1/−1-Marken? auf (.+) \(Zusatzkosten\)\.$	$1 puts $2 −1/−1 counter(s) on $3 (additional cost).
+^(.+): (.+) hat bis zum Zugende (Flashback|Jump-start|Escape|Embalm|Encore|Unearth|Retrace)\.$	$1: $2 has $3 until end of turn.
+^(.+): Der nächste Zauber von (.+) in diesem Zug hat (Convoke|Improvise)\.$	$1: the next spell $2 casts this turn has $3.
+^(.+) zeigt (.+) im Spiel vor \(Zusatzkosten\)\.$	$1 beholds $2 on the battlefield (additional cost).
+^(.+) zeigt (.+) von der Hand vor \(Zusatzkosten\)\.$	$1 reveals $2 from hand (additional cost).
+^(.+) wirft zufällig ab: (.+) \(Zusatzkosten\)\.$	$1 discards at random: $2 (additional cost).
+^(.+) wählt für (.+) X = (\d+) \(Regel 107\.3a\)\.$	$1 chooses X = $3 for $2 (rule 107.3a).
+^(.+): Bitte genau eine Möglichkeit für die Zusatzkosten wählen \(Regel 601\.2b\)\.$	$1: please choose exactly one option for the additional cost (rule 601.2b).
 ^(.+) nutzt (\S+|Basic landcycling) von (.+?)( \(bezahlt mit (.+)\))?, die Karte geht ins Exil\.$	$1 uses $2 of $3; the card is exiled.
 ^(.+) holt (.+) mit Unearth aus dem Friedhof(?: \(bezahlt mit (.+)\))?: Eile, im nächsten Endsegment ins Exil\.$	$1 unearths $2 from the graveyard: haste, exiled at the next end step.
 ^Recover: (.+) darf (.+) jetzt aus dem Friedhof zurückkaufen \(Karte antippen\), sonst geht sie im Endsegment ins Exil\.$	Recover: $1 may now pay to return $2 from the graveyard (tap the card); otherwise it's exiled at the end step.
@@ -2615,7 +2624,6 @@
 ^(.+): (.+) nimmt (\d+) Karten? auf die Hand\.$	$1: $2 puts $3 card(s) into their hand.
 ^(.+): (.+) nimmt davon (.+) auf die Hand\.$	$1: $2 puts $3 from among them into their hand.
 ^(.+) von (.+) wird aufgelöst und geht unter die Bibliothek\.$	$1 from $2 resolves and goes to the bottom of the library.
-^(.+) zeigt (.+) von der Hand vor \(Zusatzkosten\)\.$	$1 reveals $2 from their hand (additional cost).
 ^(.+) tappt (.+) \(Zusatzkosten\)\.$	$1 taps $2 (additional cost).
 ^Zusatzkosten: eine passende andere Handkarte vorzeigen\.$	Additional cost: reveal another matching card from your hand.
 ^Zusatzkosten: eine passende ungetappte eigene Kreatur tappen\.$	Additional cost: tap a matching untapped creature you control.
@@ -2995,7 +3003,6 @@
 ^(.+): (.+) wirft (\d+) Karten? eigener Wahl ab \(Regel 701\.9a\)\.$	$1: $2 discards $3 card(s) of their choice (rule 701.9a).
 ^(.+): kein Gegner hat Handkarten\.$	$1: no opponent has cards in hand.
 ^(.+): (.+) erhält (\d+) × Token (.+) \(Ausgleich laut Karte\)\.$	$1: $2 gets $3 × token $4 (compensation per card).
-^(.+) wählt für (.+) X = (\d+) \(Regel 107\.3a\)\.$	$1 chooses X = $3 for $2 (rule 107.3a).
 ^(.+): (.+) mischt (.+) in die Bibliothek\.$	$1: $2 shuffles $3 into the library.
 ^(.+) zielt auf (.+) von (.+) mit (.+): in die Bibliothek mischen, dann oberste Karte aufdecken; eine bleibende Karte kommt ins Spiel\.$	$1 targets $2 of $3 with $4: shuffle into the library, then reveal the top card; a permanent card enters the battlefield.
 ^(.+) zielt auf (.+) von (.+) mit (.+): in die Bibliothek mischen, dann zieht der Besitzer zwei Karten\.$	$1 targets $2 of $3 with $4: shuffle into the library, then the owner draws two cards.
