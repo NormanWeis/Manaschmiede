@@ -1,3 +1,5 @@
+^Kosten von der verdeckten Karte: ([−+].+)\.$	Cost of the face-down card: $1.
+^Kosten von (.+?): ([−+].+)\.$	Cost of $1: $2.
 ^(.+) entfernt (\d+) Loyalitätsmarken? \(Zusatzkosten\)\.$	$1 removes $2 loyalty counter(s) (additional cost).
 ^(.+) legt (\d+) −1/−1-Marken? auf (.+) \(Zusatzkosten\)\.$	$1 puts $2 −1/−1 counter(s) on $3 (additional cost).
 ^(.+): (.+) hat bis zum Zugende (Flashback|Jump-start|Escape|Embalm|Encore|Unearth|Retrace)\.$	$1: $2 has $3 until end of turn.

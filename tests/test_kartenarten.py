@@ -116,7 +116,7 @@ ck(not r.get("error") and c["id"] in g["seats"][0]["z"]["bf"] and isl["tap"], "M
 
 # Seite: Kostenhilfe plant nur die erste Hälfte, Manawert zählt beide Hälften
 html = M.PAGE
-ck("function otPay(c,me,extra){const p=otPips((c.m||'').split(' // ')[0]);" in html, "Kostenhilfe: erste Hälfte")
+ck("[(c.m||'').split(' // ')[0],0];const p=otPips(kd_[0]);" in html and "otKTok((m||'').split(' // ')[0])" in html, "Kostenhilfe: erste Hälfte")
 ck("(m||'').split(' // ').join('').split('}')" in html, "Manawert geteilter Karten: beide Hälften")
 ck("Kostenhilfe für die erste Hälfte" in html, "Hinweis für die andere Hälfte oder Fuse")
 

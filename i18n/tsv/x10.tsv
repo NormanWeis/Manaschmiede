@@ -501,3 +501,13 @@ Eine Karte kann nicht zugleich Mana geben und als Kosten verbraucht werden.	A ca
 Fähigkeit aus der Hand: Kosten zahlen und die Karte abwerfen, dann eine Karte mit demselben Manawert suchen, nur wie eine Hexerei (Regel 702.53).	Ability from hand: pay the cost and discard the card, then search for a card with the same mana value; only as a sorcery (rule 702.53).
 Fähigkeit im Spiel: Kosten zahlen und diese Kreatur opfern, dann eine Kreaturenkarte mit demselben Manawert aufs Spielfeld suchen, nur wie eine Hexerei (Regel 702.71).	Ability on the battlefield: pay the cost and sacrifice this creature, then search for a creature card with the same mana value and put it onto the battlefield; only as a sorcery (rule 702.71).
 Zusatzkosten: Sie kommen beim Wirken zu den Manakosten dazu (Regel 118.8).	Additional cost: it is paid on top of the mana cost when casting (rule 118.8).
+Kosten geändert:	Cost changed:
+Senkung nutzen	Use reduction
+Aufschlag gilt	Increase applies
+Der Tisch kann diese Bedingung nicht prüfen. Bitte selbst bestätigen.	The table cannot check this condition. Please confirm it yourself.
+Kosten anpassen	Adjust cost
+✎ Kosten anpassen	✎ Adjust cost
+Für Wirkungen, die der Tisch nicht selbst einrechnet	For effects the table does not factor in itself
+Von Hand:	By hand:
+Kosten um 1 senken	Reduce cost by 1
+Kosten um 1 erhöhen	Increase cost by 1

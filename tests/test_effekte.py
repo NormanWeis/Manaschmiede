@@ -640,6 +640,309 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 527: Kostensenkungen und Aufschläge
+with M.OT_LOCK:
+    TX527 = {}
+    TX527['Andradite Leech'] = ('Creature — Leech', '{2}{B}', 'Black spells you cast cost {B} more to cast.\n{B}: This creature gets +1/+1 until end of turn.', '3/3', 0)
+    TX527["Assassin's Ink"] = ('Instant', '{2}{B}{B}', 'This spell costs {1} less to cast if you control an artifact and {1} less to cast if you control an enchantment.\nDestroy target creature or planeswalker.', '', 0)
+    TX527['Avatar of Fury'] = ('Creature — Avatar', '{6}{R}{R}', 'If an opponent controls seven or more lands, this spell costs {6} less to cast.\nFlying\n{R}: This creature gets +1/+0 until end of turn.', '3/3', 0)
+    TX527['Avatar of Will'] = ('Creature — Avatar', '{6}{U}{U}', 'If an opponent has no cards in hand, this spell costs {6} less to cast.\nFlying', '3/3', 0)
+    TX527['Baral, Chief of Compliance'] = ('Legendary Creature — Human Wizard', '{1}{U}', 'Instant and sorcery spells you cast cost {1} less to cast.\nWhenever a spell or ability you control counters a spell, you may draw a card. If you do, discard a card.', '3/3', 0)
+    TX527['Bedlam Reveler'] = ('Creature — Devil Horror', '{6}{R}{R}', 'This spell costs {1} less to cast for each instant and sorcery card in your graveyard.\nProwess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nWhen this creature enters, discard your hand, then draw three cards.', '3/3', 0)
+    TX527['Blasphemous Act'] = ('Sorcery', '{8}{R}', 'This spell costs {1} less to cast for each creature on the battlefield.\nBlasphemous Act deals 13 damage to each creature.', '', 0)
+    TX527["Bontu's Monument"] = ('Legendary Artifact', '{3}', 'Black creature spells you cast cost {1} less to cast.\nWhenever you cast a creature spell, each opponent loses 1 life and you gain 1 life.', '', 0)
+    TX527['Comet Storm'] = ('Instant', '{X}{R}{R}', 'Multikicker {1} (You may pay an additional {1} any number of times as you cast this spell.)\nChoose any target, then choose another target for each time this spell was kicked. Comet Storm deals X damage to each of them.', '', 0)
+    TX527['Damping Sphere'] = ('Artifact', '{2}', 'If a land is tapped for two or more mana, it produces {C} instead of any other type and amount.\nEach spell a player casts costs {1} more to cast for each other spell that player has cast this turn.', '', 0)
+    TX527['Defense Grid'] = ('Artifact', '{2}', "Each spell costs {3} more to cast except during its controller's turn.", '', 0)
+    TX527['Dragonspeaker Shaman'] = ('Creature — Human Barbarian Shaman', '{1}{R}{R}', 'Dragon spells you cast cost {2} less to cast.', '3/3', 0)
+    TX527['Dream Chisel'] = ('Artifact', '{2}', 'Face-down creature spells you cast cost {1} less to cast.', '', 0)
+    TX527['Elvish Mystic'] = ('Creature — Elf Druid', '{G}', '{T}: Add {G}.', '3/3', 0)
+    TX527['Exalted Angel'] = ('Creature — Angel', '{4}{W}{W}', 'Flying\nWhenever this creature deals damage, you gain that much life.\nMorph {2}{W}{W} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)', '3/3', 0)
+    TX527['Eye of Ugin'] = ('Legendary Land', '', 'Colorless Eldrazi spells you cast cost {2} less to cast.\n{7}, {T}: Search your library for a colorless creature card, reveal it, put it into your hand, then shuffle.', '', 0)
+    TX527['Fate of the Sun-Cryst'] = ('Instant', '{4}{W}', 'This spell costs {2} less to cast if it targets a tapped creature.\nDestroy target nonland permanent.', '', 0)
+    TX527['Foundry Inspector'] = ('Artifact Creature — Construct', '{3}', 'Artifact spells you cast cost {1} less to cast.', '3/3', 0)
+    TX527['Gingerbehemoth'] = ('Artifact Creature — Food Golem', '{6}', "Gingerbehemoth costs {2} less to cast for each Food you've sacrificed this turn.\nVigilance, trample\n{4}, {T}, Sacrifice Gingerbehemoth: You gain 6 life.", '3/3', 0)
+    TX527['Goblin Anarchomancer'] = ('Creature — Goblin Shaman', '{R}{G}', "Each spell you cast that's red or green costs {1} less to cast.", '3/3', 0)
+    TX527['Goblin Electromancer'] = ('Creature — Goblin Wizard', '{U}{R}', 'Instant and sorcery spells you cast cost {1} less to cast.', '2/2', 0)
+    TX527['Goblin Warchief'] = ('Creature — Goblin Warrior', '{1}{R}{R}', 'Goblin spells you cast cost {1} less to cast.\nGoblins you control have haste.', '3/3', 0)
+    TX527["God-Pharaoh's Statue"] = ('Legendary Artifact', '{6}', 'Spells your opponents cast cost {2} more to cast.\nAt the beginning of your end step, each opponent loses 1 life.', '', 0)
+    TX527['Grand Arbiter Augustin IV'] = ('Legendary Creature — Human Advisor', '{2}{W}{U}', 'White spells you cast cost {1} less to cast.\nBlue spells you cast cost {1} less to cast.\nSpells your opponents cast cost {1} more to cast.', '3/3', 0)
+    TX527['Grizzly Bears'] = ('Creature — Bear', '{1}{G}', '', '2/2', 0)
+    TX527['Hagra Mauling // Hagra Broodpit'] = ('Instant // Land', '{2}{B}{B}', 'This spell costs {1} less to cast if an opponent controls no basic lands.\nDestroy target creature.\n//\nThis land enters tapped.\n{T}: Add {B}.', '', 0)
+    TX527['Hamza, Guardian of Arashin'] = ('Legendary Creature — Elephant Warrior', '{4}{G}{W}', 'This spell costs {1} less to cast for each creature you control with a +1/+1 counter on it.\nCreature spells you cast cost {1} less to cast for each creature you control with a +1/+1 counter on it.', '3/3', 0)
+    TX527['Helm of Awakening'] = ('Artifact', '{2}', 'Spells cost {1} less to cast.', '', 0)
+    TX527['Hollow Marauder'] = ('Creature — Specter Rogue', '{6}{B}', "This spell costs {1} less to cast for each creature card in your graveyard.\nFlying\nWhen this creature enters, any number of target opponents each discard a card. For each of those opponents who didn't discard a card with mana value 4 or greater, draw a card.", '3/3', 0)
+    TX527['Icefall Regent'] = ('Creature — Dragon', '{3}{U}{U}', "Flying\nWhen this creature enters, tap target creature an opponent controls. That creature doesn't untap during its controller's untap step for as long as you control this creature.\nSpells your opponents cast that target this creature cost {2} more to cast.", '4/3', 0)
+    TX527['Imperial Hullbreachers'] = ('Creature — Klingon Warrior', '{2}{W}', 'Squad {2} (As an additional cost to cast this spell, you may pay {2} any number of times. When this creature enters, create that many tokens that are copies of it.)\nFlying\nBattle cry (Whenever this creature attacks, each other attacking creature gets +1/+0 until end of turn.)', '3/3', 0)
+    TX527['Into the Story'] = ('Instant', '{5}{U}{U}', 'This spell costs {3} less to cast if an opponent has seven or more cards in their graveyard.\nDraw four cards.', '', 0)
+    TX527['Kozilek, Butcher of Truth'] = ('Legendary Creature — Eldrazi', '{10}', 'When you cast this spell, draw four cards.\nAnnihilator 4 (Whenever this creature attacks, defending player sacrifices four permanents of their choice.)\nWhen Kozilek is put into a graveyard from anywhere, its owner shuffles their graveyard into their library.', '3/3', 0)
+    TX527['Krenko, Mob Boss'] = ('Legendary Creature — Goblin Warrior', '{2}{R}{R}', '{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.', '3/3', 0)
+    TX527['Launch the Fleet'] = ('Sorcery', '{W}', 'Strive — This spell costs {1} more to cast for each target beyond the first.\nUntil end of turn, any number of target creatures each gain "Whenever this creature attacks, create a 1/1 white Soldier creature token that\'s tapped and attacking."', '', 0)
+    TX527['Lightning Bolt'] = ('Instant', '{R}', 'Lightning Bolt deals 3 damage to any target.', '', 0)
+    TX527['Llanowar Elves'] = ('Creature — Elf Druid', '{G}', '{T}: Add {G}.', '3/3', 0)
+    TX527['Metalwork Colossus'] = ('Artifact Creature — Construct', '{11}', 'This spell costs {X} less to cast, where X is the total mana value of noncreature artifacts you control.\nSacrifice two artifacts: Return this card from your graveyard to your hand.', '3/3', 0)
+    TX527['Monk Class'] = ('Enchantment — Class', '{W}{U}', '(Gain the next level as a sorcery to add its ability.)\nThe second spell you cast each turn costs {1} less to cast.\n{W}{U}: Level 2\nWhen this Class becomes level 2, return up to one target nonland permanent to its owner\'s hand.\n{1}{W}{U}: Level 3\nAt the beginning of your upkeep, exile the top card of your library. For as long as it remains exiled, it has "You may cast this card from exile as long as you\'ve cast another spell this turn."', '', 0)
+    TX527['Naiad of Hidden Coves'] = ('Enchantment Creature — Nymph', '{2}{U}', 'During turns other than yours, spells you cast cost {1} less to cast.', '3/3', 0)
+    TX527["Oketra's Monument"] = ('Legendary Artifact', '{3}', 'White creature spells you cast cost {1} less to cast.\nWhenever you cast a creature spell, create a 1/1 white Warrior creature token with vigilance.', '', 0)
+    TX527['Purple Worm'] = ('Creature — Worm', '{5}{G}{G}', 'This spell costs {2} less to cast if a creature died this turn.\nWard {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.)', '3/3', 0)
+    TX527['Rally the Monastery'] = ('Instant', '{3}{W}', "This spell costs {2} less to cast if you've cast another spell this turn.\nChoose one —\n• Create two 1/1 white Monk creature tokens with prowess.\n• Up to two target creatures you control each get +2/+2 until end of turn.\n• Destroy target creature with power 4 or greater.", '', 0)
+    TX527['Rowdy Research'] = ('Instant', '{6}{U}', 'This spell costs {1} less to cast for each creature that attacked this turn.\nDraw three cards.', '', 0)
+    TX527['Ruby Medallion'] = ('Artifact', '{2}', 'Red spells you cast cost {1} less to cast.', '', 0)
+    TX527['Shadow in the Warp'] = ('Enchantment', '{1}{R}{G}', 'The first creature spell you cast each turn costs {2} less to cast.\nWhenever an opponent casts their first noncreature spell each turn, this enchantment deals 2 damage to that player.', '', 0)
+    TX527['Shivan Dragon'] = ('Creature — Dragon', '{4}{R}{R}', 'Flying\n{R}: This creature gets +1/+0 until end of turn.', '3/3', 0)
+    TX527['Sol Ring'] = ('Artifact', '{1}', '{T}: Add {C}{C}.', '', 0)
+    TX527['Sphere of Resistance'] = ('Artifact', '{2}', 'Spells cost {1} more to cast.', '', 0)
+    TX527['Thalia, Guardian of Thraben'] = ('Legendary Creature — Human Soldier', '{1}{W}', 'First strike\nNoncreature spells cost {1} more to cast.', '2/1', 0)
+    TX527["Thrasta, Tempest's Roar"] = ('Legendary Creature — Dinosaur', '{10}{G}{G}', "This spell costs {3} less to cast for each other spell cast this turn.\nTrample, haste\nTrample over planeswalkers (This creature can deal excess combat damage to the controller of the planeswalker it's attacking.)\nThrasta has hexproof as long as it entered this turn.", '3/3', 0)
+    TX527['Tithe Taker'] = ('Creature — Human Soldier', '{1}{W}', "During your turn, spells your opponents cast cost {1} more to cast and abilities your opponents activate cost {1} more to activate unless they're mana abilities.\nAfterlife 1 (When this creature dies, create a 1/1 white and black Spirit creature token with flying.)", '3/3', 0)
+    TX527["Wizard's Lightning"] = ('Instant', '{2}{R}', "This spell costs {2} less to cast if you control a Wizard.\nWizard's Lightning deals 3 damage to any target.", '', 0)
+    TX527['Zulaport Cutthroat'] = ('Creature — Human Rogue Ally', '{1}{B}', 'Whenever this creature or another creature you control dies, each opponent loses 1 life and you gain 1 life.', '3/3', 0)
+    def echt527(g, k, name_, zone_="bf"):
+        t_ = TX527[name_]
+        y = mk_(g, k, name_, t_[0], t_[1], t_[2], zone_, t_[3])
+        if t_[4]:
+            g["botx"][name_]["loy"] = str(t_[4])
+        y["etb"] = -5
+        return y
+
+    def kr527(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug527(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch527(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr527(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt527(g, 1, name_, zone_) if name_ else None
+
+    def spiel527(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch527(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug527(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in527 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel527 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok527 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat527 = lambda L, *t: any(all(q in z for q in t) for z in L)
+
+
+    def mensch527(name_, farben, zone_="hand", feld=(), hand=(), gruft=(), react=True):
+        """Tisch, an dem der Mensch (Platz 0) in seiner Hauptphase die Karte name_ hat."""
+        code, g, s, h, _ = tisch527("", "hand", "")
+        g["active"], g["phase"], g["react"] = 0, "main1", react
+        h["z"].setdefault("st", [])
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 0, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for l_, z_ in ((feld, "bf"), (hand, "hand"), (gruft, "gy")):
+            for n_, t_, m_, p_ in l_:
+                kr527(g, 0, n_, p_, m_, t_, z_)
+        return code, g, h, echt527(g, 0, name_, zone_)
+
+    KR_ = lambda n_, p_="2/2", m_="{1}{G}": (n_, "Creature — Bear", m_, p_)
+    id527 = lambda g, n_, k=0: next((x for z in ("bf", "hand", "gy", "ex", "cz") for x in g["seats"][k]["z"][z] if g["cards"][x]["n"] == n_), None)
+    log527 = lambda g: [x_[2] for x_ in g["log"]]
+
+    def opt527(code, y, kw):
+        v = M.ot_view(M.OT[code], HUMAN)
+        me = v["seats"][v["me"]]
+        k_ = next((x for z in ("hand", "bf", "gy", "ex", "cz") for x in me[z] if x["id"] == y["id"]), {})
+        return next((o for o in k_.get("kwahl", []) if o["kw"] == kw), None)
+
+    def tu527(code, g, y, kw, wahl=None, pay=None, **x):
+        """Den Knopf benutzen wie die Oberfläche: Angebot holen, Auswahl und bezahlende Länder schicken."""
+        o = opt527(code, y, kw)
+        if not o:
+            return {"error": "kein Angebot"}
+        a = {"id": y["id"], "wahl": wahl or {}, "pay": pay if pay is not None else [c_ for c_ in g["seats"][0]["z"]["bf"] if "Basic Land" in g["cards"][c_]["t"]], **x}
+        op = {"play": "play", "akt": "kosten"}.get(o["art"], "move")
+        a["kw" if op == "kosten" else "alt"] = kw
+        if op == "move":
+            a["to"] = "gy" if o["art"] == "gy" else "ex"
+            if o["art"] == "exfd":
+                a["fd"] = 1
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *q, **k: None
+        try:
+            return M.ot_act(code, HUMAN, op, a, g["seats"][0]["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    auf527 = lambda g: [(M.ot_resolve(g, g["stack"][-1]), M.ot_ev_flush(g)) for _ in range(9) if g["stack"]]
+    IN_ = lambda n_, m_="{U}{U}", t_="Instant": (n_, t_, m_, "")
+
+    def kd527(code, y, k="kd"):
+        """Kostenänderungen, wie sie die Oberfläche bekommt -> (allgemein fest, offene Bedingungen, Liste)."""
+        me = (lambda v: v["seats"][v["me"]])(M.ot_view(M.OT[code], HUMAN))
+        l = next((x for z in ("hand", "gy", "ex", "cz") for x in me[z] if x["id"] == y["id"]), {}).get(k) or []
+        return sum(e["d"] for e in l if not e.get("offen")), [e["offen"] for e in l if e.get("offen")], l
+
+    def quelle527(g, k, name_, **x):
+        y = echt527(g, k, name_)
+        y.update(x)
+        return y
+
+    KRT = "Creature — Bear"
+    # eigene Karten senken
+    for zauber, quellen, soll in (
+            ("Lightning Bolt", ["Goblin Electromancer"], -1), ("Lightning Bolt", ["Goblin Electromancer", "Baral, Chief of Compliance"], -2), ("Grizzly Bears", ["Goblin Electromancer"], 0),
+            ("Shivan Dragon", ["Ruby Medallion", "Dragonspeaker Shaman"], -3), ("Sol Ring", ["Foundry Inspector"], -1), ("Lightning Bolt", ["Thalia, Guardian of Thraben"], 1),
+            ("Grizzly Bears", ["Thalia, Guardian of Thraben"], 0), ("Grizzly Bears", ["Sphere of Resistance"], 1), ("Grizzly Bears", ["Defense Grid"], 0), ("Elvish Mystic", ["Oketra's Monument"], 0),
+            ("Llanowar Elves", ["Hamza, Guardian of Arashin"], 0), ("Lightning Bolt", ["Naiad of Hidden Coves"], 0), ("Lightning Bolt", ["Monk Class"], 0), ("Grizzly Bears", ["Shadow in the Warp"], -2),
+            ("Zulaport Cutthroat", ["Bontu's Monument"], -1), ("Kozilek, Butcher of Truth", ["Eye of Ugin"], -2), ("Krenko, Mob Boss", ["Goblin Warchief"], -1)):
+        code, g, h, y = mensch527(zauber, "")
+        for q_ in quellen:
+            quelle527(g, 0, q_)
+        ck(kd527(code, y)[0] == soll, f"V527 {zauber} mit {', '.join(quellen)}: {soll}", kd527(code, y))
+        if not (zauber == "Lightning Bolt" and quellen == ["Defense Grid"]):
+            ck(M.ot_cost_less(g, 0, y) == -soll, f"V527 {zauber}: Computer rechnet gleich", M.ot_cost_less(g, 0, y))
+    # gegnerische Karten
+    for zauber, q_, soll in (("Grizzly Bears", "Grand Arbiter Augustin IV", 1), ("Sol Ring", "Thalia, Guardian of Thraben", 1), ("Grizzly Bears", "Goblin Electromancer", 0),
+                             ("Lightning Bolt", "Goblin Electromancer", 0), ("Grizzly Bears", "God-Pharaoh's Statue", 2)):
+        code, g, h, y = mensch527(zauber, "")
+        quelle527(g, 1, q_)
+        ck(kd527(code, y)[0] == soll, f"V527 {zauber} gegen {q_}: {soll}", kd527(code, y))
+    code, g, h, y = mensch527("Lightning Bolt", "")
+    quelle527(g, 1, "Icefall Regent")
+    k_ = kd527(code, y)
+    ck(k_[0] == 0 and k_[1] == ["that target this creature"] and k_[2][0]["d"] == 2, "V527 Icefall Regent: Aufschlag als offene Bedingung", k_)
+    # Farben
+    code, g, h, y = mensch527("Zulaport Cutthroat", "")
+    quelle527(g, 0, "Andradite Leech")
+    ck(kd527(code, y)[2] and kd527(code, y)[2][0]["f"] == "{B}" and M.ot_kd_mana(g, 0, y, "hand", "{1}{B}") == "{1}{B}{B}", "V527 Andradite Leech: {B} mehr", kd527(code, y))
+    # eigener Text
+    def selbst527(name_, soll, vor=None, offen=0, **kw):
+        code, g, h, y = mensch527(name_, "", **kw)
+        if vor:
+            vor(g, h, y)
+        k_ = kd527(code, y)
+        ck(k_[0] == soll and len(k_[1]) == offen, f"V527 {name_}: {soll}", k_)
+        return code, g, h, y
+    selbst527("Blasphemous Act", -3, feld=[KR_("A"), KR_("B"), KR_("C")])
+    selbst527("Hollow Marauder", -2, gruft=[KR_("A"), KR_("B"), ("Berg", "Basic Land — Mountain", "", "")])
+    selbst527("Bedlam Reveler", -2, gruft=[IN_("I1"), IN_("I2"), KR_("B")])
+    selbst527("Wizard's Lightning", -2, feld=[("Magier", "Creature — Human Wizard", "{U}", "1/1")])
+    selbst527("Wizard's Lightning", 0, feld=[KR_("Bär")])
+    selbst527("Purple Worm", -2, vor=lambda g, h, y: M.ot_turn_add(g, 1, "died_t"))
+    selbst527("Rally the Monastery", -2, vor=lambda g, h, y: M.ot_turn_add(g, 0, "cast_t"))
+    selbst527("Fate of the Sun-Cryst", 0, offen=1)
+    selbst527("Into the Story", -3, vor=lambda g, h, y: [kr527(g, 1, f"G{i_}", zone="gy") for i_ in range(7)])
+    selbst527("Assassin's Ink", -2, feld=[("Ding", "Artifact", "{1}", ""), ("Bann", "Enchantment", "{1}", "")])
+    selbst527("Assassin's Ink", -1, feld=[("Ding", "Artifact", "{1}", "")])
+    selbst527("Avatar of Will", -6, vor=lambda g, h, y: g["seats"][1]["z"]["hand"].clear())
+    selbst527("Rowdy Research", -2, vor=lambda g, h, y: [kr527(g, 0, f"A{i_}").update(atkd=g["tn"]) for i_ in range(2)])
+    selbst527("Metalwork Colossus", -5, feld=[("Ding", "Artifact", "{5}", ""), ("Tier", "Artifact Creature — Golem", "{4}", "2/2")])
+    selbst527("Hagra Mauling // Hagra Broodpit", -1)
+    selbst527("Thrasta, Tempest's Roar", -6, vor=lambda g, h, y: g.update(spells={"tn": g["tn"], "n": 2}))
+    # Reihenfolge der Zauber: erster Kreaturenzauber, zweiter Zauber
+    code, g, h, y = mensch527("Grizzly Bears", "")
+    quelle527(g, 0, "Shadow in the Warp")
+    h["spt"] = {"tn": g["tn"], "l": [["Creature — Elf", "{G}", "Elf"]]}
+    ck(kd527(code, y)[0] == 0, "V527 Shadow in the Warp: nur der erste Kreaturenzauber", kd527(code, y))
+    # Verdeckt
+    code, g, h, y = mensch527("Exalted Angel", "WWW")
+    quelle527(g, 0, "Dream Chisel")
+    ck(kd527(code, y, "kdv")[0] == -1 and kd527(code, y)[0] == 0, "V527 Dream Chisel: nur verdeckt billiger", (kd527(code, y, "kdv"), kd527(code, y)))
+    # Protokoll beim Wirken
+    code, g, h, y = mensch527("Lightning Bolt", "RR")
+    quelle527(g, 0, "Goblin Electromancer")
+    quelle527(g, 1, "Thalia, Guardian of Thraben")
+    def play527(code, g, h, a):
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *q, **k: None
+        try:
+            return M.ot_act(code, HUMAN, "play", a, h["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    r_ = play527(code, g, h, {"id": y["id"], "pay": [x for x in h["z"]["bf"] if g["cards"][x]["n"] == "Mountain"]})
+    ck(not r_.get("error") and "Kosten von Lightning Bolt: −{1} (Goblin Electromancer), +{1} (Thalia, Guardian of Thraben)." in log527(g), "V527 Protokoll nennt beide Quellen", (r_.get("error"), log527(g)[-4:]))
+    code, g, h, y = mensch527("Lightning Bolt", "RRR")
+    quelle527(g, 1, "Icefall Regent")
+    r_ = play527(code, g, h, {"id": y["id"], "pay": [], "kdz": {"0": 1}})
+    ck("Kosten von Lightning Bolt: +{2} (Icefall Regent)." in log527(g), "V527 bestätigter Aufschlag im Protokoll", log527(g)[-4:])
+    code, g, h, y = mensch527("Lightning Bolt", "RRR")
+    quelle527(g, 1, "Icefall Regent")
+    r_ = play527(code, g, h, {"id": y["id"], "pay": [], "kdz": {"0": 99, "x": "y"}})
+    ck(not r_.get("error") and "Kosten von Lightning Bolt: +{2} (Icefall Regent)." in log527(g), "V527 Anzahl begrenzt", (r_, log527(g)[-4:]))
+    # Computer zahlt Aufschläge und nutzt Senkungen
+    code, g, s, h, y, L, e_ = spiel527("Grizzly Bears", "GG", vor=lambda g, s, h, y: quelle527(g, 0, "Sphere of Resistance"))
+    ck(not hat527(L, "Grizzly Bears", "bezahlt"), "V527 Computer: mit Aufschlag nicht bezahlbar", L)
+    code, g, s, h, y, L, e_ = spiel527("Grizzly Bears", "GGG", vor=lambda g, s, h, y: quelle527(g, 0, "Sphere of Resistance"))
+    ck(hat527(L, "spielt Grizzly Bears", "3× Forest") and hat527(L, "Kosten von Grizzly Bears: +{1} (Sphere of Resistance)."), "V527 Computer zahlt den Aufschlag", L)
+    code, g, s, h, y, L, e_ = spiel527("Shivan Dragon", "RRR", vor=lambda g, s, h, y: [quelle527(g, 1, "Ruby Medallion"), quelle527(g, 1, "Dragonspeaker Shaman")])
+    ck(hat527(L, "spielt Shivan Dragon", "3× Mountain"), "V527 Computer nutzt zwei Senkungen", L)
+    code, g, s, h, y, L, e_ = spiel527("Hollow Marauder", "BB", vor=lambda g, s, h, y: [kr527(g, 1, f"T{i_}", zone="gy") for i_ in range(6)])
+    ck(hat527(L, "Hollow Marauder", "bezahlt"), "V527 Computer: Senkung im eigenen Text", L)
+    for zauber, q_, soll in (("Lightning Bolt", "Damping Sphere", 2), ("Grizzly Bears", "Tithe Taker", 0), ("Lightning Bolt", "Goblin Anarchomancer", -1)):
+        code, g, h, y = mensch527(zauber, "")
+        quelle527(g, 0, q_)
+        M.ot_turn_add(g, 0, "cast_t", 2)
+        ck(kd527(code, y)[0] == soll, f"V527 {zauber} mit {q_}: {soll}", kd527(code, y))
+    selbst527("Avatar of Fury", -6, vor=lambda g, h, y: [mk_(g, 1, "Mountain", "Basic Land — Mountain", "", "", "bf") for i_ in range(7)])
+    selbst527("Gingerbehemoth", 0)
+    ck(not M.ot_kd_zeile("−2: Target player draws two cards. Until your next turn, instant, sorcery, and planeswalker spells that player casts cost {2} less to cast.")
+       and not M.ot_kd_zeile("Whenever this creature attacks, instant and sorcery spells you cast this turn cost {1} less to cast."), "V527 einmalige Wirkungen gelten nicht dauerhaft")
+    code, g, h, y = mensch527("Lightning Bolt", "RRR")
+    r_ = play527(code, g, h, {"id": y["id"], "pay": [], "kdz": {"m": -1}})
+    ck("Kosten von Lightning Bolt: −{1} (✎)." in log527(g), "V527 von Hand angepasst", log527(g)[-3:])
+    code, g, h, y = mensch527("Hollow Marauder", "")
+    quelle527(g, 1, "Icefall Regent")
+    ck(not kd527(code, y)[1], "V527 Icefall Regent: Kreaturenzauber hat kein Ziel", kd527(code, y))
+    code, g, h, y = mensch527("Comet Storm", "RRR")
+    quelle527(g, 0, "Goblin Electromancer")
+    y["m"] = "{X}"
+    play527(code, g, h, {"id": y["id"], "pay": [], "x": 1})
+    ck(any(l_.startswith("Kosten von Comet Storm: −{1}") for l_ in log527(g)), "V527 Zauber nur mit {X}: Kosten im Protokoll", log527(g)[-4:])
+    for n_, kw_, soll in (("Imperial Hullbreachers", "Squad", 2), ("Launch the Fleet", "Strive", 1)):  # Computer zieht die Senkung nur einmal ab
+        code, g, h, y = mensch527(n_, "WWWWW", feld=[KR_("A"), KR_("B"), KR_("C"), KR_("D"), KR_("E"), KR_("F"), KR_("G")])
+        for z_ in g["cards"].values():
+            z_["etb"] = -5
+        quelle527(g, 0, "Helm of Awakening")
+        g["phase"] = "main1"
+        w_ = [x for x in M.ot_bot_ways(g, 0, set()) if x["args"].get("alt") == kw_]
+        for x in w_:
+            n__ = (x["mode"].get("strive") or 1) - 1 if kw_ == "Strive" else x["args"].get("mal") or 1
+            ko_ = (1 if kw_ == "Strive" else 3) + soll * n__ - (1 if kw_ == "Squad" or n__ else 0)
+            ck(len(x["args"]["pay"]) == ko_, f"V527 {kw_}: Senkung nur einmal ({n__})", (ko_, x["args"], x["mode"]))
+        ck(bool(w_), f"V527 {kw_} mit Senkung nutzbar", w_)
+
+
 # ---- Version 526: Kosten kombinieren, Pflicht- und Sonderkosten, verliehene Kosten
 with M.OT_LOCK:
     TX526 = {}

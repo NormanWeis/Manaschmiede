@@ -1246,6 +1246,14 @@ def check_bot(before, after):
         cost = (info.get("mana", "") or "").split(" // ")[0]
         if name.startswith("Emrakul, the Promised End"):  # Version 507: {1} weniger je Kartentyp im eigenen Friedhof
             less += len({w_ for x in before["seats"][B].get("gy", []) for w_ in re.findall(r"Artifact|Battle|Creature|Enchantment|Instant|Land|Planeswalker|Sorcery|Kindred|Tribal", (x.get("t") or "").split(" // ")[0])})
+        kl527_ = new_log[li - 1][2] if li > 0 and new_log[li - 1][2].startswith(f"Kosten von {name}: ") else ""
+        if kl527_:  # Version 527: jede Senkung und jeder Aufschlag steht mit Quelle im Protokoll (Regel 601.2f)
+            mi_, pl_ = (sum(int(x_) for x_ in re.findall(z_ + r"\{(\d+)\}", kl527_)) for z_ in ("−", r"\+"))
+            for qn_ in re.findall(r"\{[^}]*\}(?:\{[^}]*\})* \(([^()]+)\)", kl527_):
+                da_ = any(x_["n"].split(" // ")[0] == qn_ or qn_ in x_["n"] for v_ in (before, after) for s_ in v_["seats"] for z_ in ("bf", "gy", "ex", "cz") for x_ in s_.get(z_) or [])
+                if not da_ and qn_ not in ("Undaunted", "Affinity", "Effekt", "Spellbinding Soprano") and qn_ not in name:
+                    note("regel", f"{nm} wirkt {name}: Kosten geändert durch {qn_}, die Karte ist nicht im Spiel.")
+            less = max(less, mi_) - pl_
         less += alt_less
         if zone_ == "ex" and not akw and name in STATE.get("luft", ()):
             cost = "{2}"  # Airbend (Regel 701.65)
@@ -1642,7 +1650,7 @@ def check_bot_dead(v):
             continue  # Regel 702.12b (Captain Marvel, Apex Avenger)
         if c and c["zone"] == "bf" and (c["seat"], n) not in moved and n not in shd:
             keep.append((cid, n))
-    keep = [(cid, n) for cid, n in keep if not any(f" holt {n} aus dem Friedhof ins Spiel" in l[2] or f": {n} kommt mit einer Endgültigkeitsmarke ins Spiel" in l[2] or f" holt {n} aus dem Friedhof zurück" in l[2] or " aus allen Friedhöfen ins Spiel: " in l[2] and n in l[2] for l in v["log"][-60:])]  # auf der Gegenseite gestorben und wiederbelebt (Tariel, Version 409)
+    keep = [(cid, n) for cid, n in keep if not any(f" holt {n} aus dem Friedhof ins Spiel" in l[2] or f" holt {n} aus dem Friedhof aufs Spielfeld" in l[2] or f": {n} kommt mit einer Endgültigkeitsmarke ins Spiel" in l[2] or f" holt {n} aus dem Friedhof zurück" in l[2] or " aus allen Friedhöfen ins Spiel: " in l[2] and n in l[2] for l in v["log"][-60:])]  # auf der Gegenseite gestorben und wiederbelebt (Tariel, Version 409)
     keep = [(cid, n) for cid, n in keep if not n.endswith(" (Aura)")  # Harold and Bob ist schon als Aura zurück
             and not any(f", {n} kommt als Warlock ins Spiel." in l[2] for l in v["log"][-60:])  # Version 520: Lorcan
             and not any(n + " von " in l[2] and " regeneriert sich" in l[2] or l[2].startswith(n + " bleibt im Spiel: ") for l in v["log"][-60:])]
