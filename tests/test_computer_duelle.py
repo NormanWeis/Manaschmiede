@@ -1029,6 +1029,11 @@ def check_bot(before, after):
                 ko_ = (info.get("mana", "") or "").split(" // ")[0]
                 mg_ = re.search(r"\{(\d+)\}", ko_)
                 ftext += "\nForetell " + (ko_.replace(mg_.group(0), "{" + str(max(0, int(mg_.group(1)) - 2)) + "}", 1) if mg_ else ko_)
+            if akw == "Convoke" and not re.search(r"(?m)^Convoke\b", ftext):
+                bis_ = [l_[2] for l_ in list(before["log"]) + list(new_log[:li])]
+                ab_ = max((x_ for x_, l_ in enumerate(bis_) if l_.endswith(f"Der nächste passende Zauber von {nm} bekommt in diesem Zug Convoke.")), default=None)
+                if ab_ is not None and not any(" beendet den Zug" in l_ or l_.startswith((nm + " spielt ", nm + " wirkt ")) and "(bezahlt mit" in l_ for l_ in bis_[ab_ + 1:]):
+                    ftext = "Convoke\n" + ftext
             if akw and not re.search(r"(?m)^" + akw + r"\b", ftext):
                 note("regel", f"{nm} nutzt {akw} für {name}, die Karte hat das Schlüsselwort nicht.")
             elif zone_ == "ex" and not akw and name in STATE.get("durnan520", []):  # Version 520: Undaunted

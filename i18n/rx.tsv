@@ -1,3 +1,16 @@
+^(.+?): Der nächste passende Zauber von (.+?) bekommt in diesem Zug (Convoke|Cascade|Undaunted)\.$	$1: The next matching spell of $2 has $3 this turn.
+^(.+?): Vier Mana, nur für Drachenzauber: Der nächste passende Zauber von (.+?) kostet in diesem Zug \{4\} weniger\.$	$1: Four mana, only for Dragon spells: the next matching spell of $2 costs {4} less this turn.
+^(.+?): Andere Kreaturen können in diesem Zug nicht angreifen\.$	$1: Other creatures can't attack this turn.
+^(.+?): Die Loyalitätsfähigkeit von (.+?) wird kopiert \(Regel 707\.10\)\.$	$1: The loyalty ability of $2 is copied (rule 707.10).
+^(.+?): Die nächste Loyalitätsfähigkeit von (.+?) wird in diesem Zug kopiert\.$	$1: The next loyalty ability of $2 is copied this turn.
+^(.+?): (.+?) wirft die Hand ab \((\d+) Karten?\)\.$	$1: $2 discards their hand ($3 cards).
+^(.+?): (.+?) (?:greift|greifen) jetzt (.+?) statt (.+?) an \(Regel 508\.7\)\.$	$1: $2 now attacking $3 instead of $4 (rule 508.7).
+^(.+?): (.+?) darf in diesem Zug eine Kreatur aus dem Friedhof von (.+?) wirken\.$	$1: $2 may cast a creature from the graveyard of $3 this turn.
+^(.+?): Kreaturen der Gegner kommen bis zum nächsten eigenen Zug getappt ins Spiel\.$	$1: Creatures of the opponents enter tapped until the next own turn.
+^(.+?): (\d+) Angreifer bekommen je eine Kopie von (.+?)\.$	$1: $2 attackers each get a copy of $3.
+^(.+?): (.+?) vom Spielfeld jetzt an (.+?) angelegt\.$	$1: $2 from the battlefield now attached to $3.
+^(.+?): (.+?) aus dem Friedhof jetzt an (.+?) angelegt\.$	$1: $2 from the graveyard now attached to $3.
+^(.+?): (.+?) aus der Hand jetzt an (.+?) angelegt\.$	$1: $2 from hand now attached to $3.
 ^Kosten von der verdeckten Karte: ([−+].+)\.$	Cost of the face-down card: $1.
 ^Kosten von (.+?): ([−+].+)\.$	Cost of $1: $2.
 ^(.+) entfernt (\d+) Loyalitätsmarken? \(Zusatzkosten\)\.$	$1 removes $2 loyalty counter(s) (additional cost).

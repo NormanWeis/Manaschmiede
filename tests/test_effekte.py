@@ -640,6 +640,334 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 528: offene Einzelkarten (Angriffe umlenken, der nächste Zauber, freiwillige Auslöser)
+with M.OT_LOCK:
+    TX528 = {}
+    TX528['Bruna, Light of Alabaster'] = ('Legendary Creature — Angel', '{3}{W}{W}{U}', 'Flying, vigilance\nWhenever Bruna attacks or blocks, you may attach to it any number of Auras on the battlefield and you may put onto the battlefield attached to it any number of Aura cards that could enchant it from your graveyard and/or hand.', '3/3', 0)
+    TX528['Cone of Cold'] = ('Sorcery', '{3}{U}', "Roll a d20.\n1—9 | Tap all creatures your opponents control.\n10—19 | Tap all creatures your opponents control. Those creatures don't untap during their controllers' next untap steps.\n20 | Tap all creatures your opponents control. Those creatures don't untap during their controllers' next untap steps. Until your next turn, creatures your opponents control enter tapped.", '', 0)
+    TX528['Currency Converter'] = ('Artifact', '{1}', "Whenever you discard a card, you may exile that card from your graveyard.\n{2}, {T}: Draw a card, then discard a card.\n{T}: Put a card exiled with this artifact into its owner's graveyard. If it's a land card, create a Treasure token. If it's a nonland card, create a 2/2 black Rogue creature token.", '', 0)
+    TX528['Desert Were-Worm'] = ('Creature — Dragon Wurm', '{4}{R}{R}', 'This creature gets +2/+0 for each Mountain you control.\nWhenever you attack with creatures with total power 12 or greater for the first time each turn, untap all attacking creatures. After this phase, there is an additional combat phase.', '3/3', 0)
+    TX528['Desolation of Smaug'] = ('Sorcery', '{2}{R}{R}', 'Desolation of Smaug deals 3 damage to each non-Dragon creature.\nAdd four mana in any combination of colors. Spend this mana only to cast Dragon spells.', '', 0)
+    TX528['Eldrazi'] = ('Card', '', '(Theme color: {C}{G})', '', 0)
+    TX528['Ethereal Forager'] = ('Creature — Elemental Whale', '{4}{U}{U}', "Delve (Each card you exile from your graveyard while casting this spell pays for {1}.)\nFlying\nWhenever this creature attacks, you may return an instant or sorcery card exiled with this creature to its owner's hand.", '3/3', 0)
+    TX528['Flockchaser Phantom'] = ('Creature — Spirit', '{4}{W}{U}', "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nFlying, vigilance\nWhenever this creature attacks, the next spell you cast this turn has convoke.", '3/3', 0)
+    TX528['Intimidation Bolt'] = ('Instant', '{1}{R}{W}', "Intimidation Bolt deals 3 damage to target creature. Other creatures can't attack this turn.", '', 0)
+    TX528["Jaya's Phoenix"] = ('Creature — Phoenix', '{4}{R}', 'Flying, haste\nWhenever this creature deals combat damage to a player or planeswalker, copy the next loyalty ability you activate this turn when you activate it. You may choose new targets for the copy.\nWhenever you cast a planeswalker spell, you may return this card from your graveyard to the battlefield.', '3/3', 0)
+    TX528['Knollspine Dragon'] = ('Creature — Dragon', '{5}{R}{R}', 'Flying\nWhen this creature enters, you may discard your hand and draw cards equal to the damage dealt to target opponent this turn.', '3/3', 0)
+    TX528['Misleading Signpost'] = ('Artifact', '{2}{U}', "Flash\nWhen this artifact enters during the declare attackers step, you may reselect which player or permanent target attacking creature is attacking. (It can't attack its controller or their permanents.)\n{T}: Add {U}.", '', 0)
+    TX528['Portal Mage'] = ('Creature — Human Wizard', '{2}{U}', "Flash\nWhen this creature enters during the declare attackers step, you may reselect which player or permanent target attacking creature is attacking. (It can't attack its controller or their permanents.)", '3/3', 0)
+    TX528['Smoldering Stagecoach'] = ('Artifact — Vehicle', '{3}{R}', "Smoldering Stagecoach's power is equal to the number of instant and sorcery cards in your graveyard.\nWhenever this Vehicle attacks, the next instant spell and the next sorcery spell you cast this turn each have cascade.\nCrew 2", '', 0)
+    TX528['Three Dog, Galaxy News DJ'] = ('Legendary Creature — Human Bard', '{1}{R}{W}', "Whenever you attack, you may pay {2} and sacrifice an Aura attached to Three Dog. When you sacrifice an Aura this way, for each other attacking creature you control, create a token that's a copy of that Aura attached to that creature.", '3/3', 0)
+    TX528['Tuvok, Chief Tactical Officer'] = ('Legendary Creature — Vulcan Officer', '{2}{U}', "Flash\nWhen Tuvok enters during the declare attackers step, choose up to two target attacking creatures. For each of them, you may reselect which player or permanent that creature is attacking. (A creature can't attack its controller.)", '3/3', 0)
+    TX528["Ugin's Mastery"] = ('Enchantment', '{4}', "Whenever you cast a colorless creature spell, manifest the top card of your library. (Put it onto the battlefield face down as a 2/2 creature. Turn it face up any time for its mana cost if it's a creature card.)\nWhenever you attack with creatures with total power 6 or greater, you may turn a face-down creature you control face up.", '', 0)
+    TX528['Ulalek, Fused Atrocity'] = ('Legendary Creature — Eldrazi', '{C/W}{C/U}{C/B}{C/R}{C/G}', "Devoid (This card has no color.)\nWhenever you cast an Eldrazi spell, you may pay {C}{C}. If you do, copy all spells you control, then copy all other activated and triggered abilities you control. You may choose new targets for the copies. (Mana abilities can't be copied.)", '3/3', 0)
+    TX528["Ulamog's Nullifier"] = ('Creature — Eldrazi Processor', '{2}{U}{B}', "Devoid (This card has no color.)\nFlash\nFlying\nWhen this creature enters, you may put two cards your opponents own from exile into their owners' graveyards. If you do, counter target spell.", '3/3', 0)
+    TX528['Võx, Child of the Collective'] = ('Legendary Artifact Creature — Borg', '{4}{U}', 'When Võx enters and at the beginning of your first main phase, the next artifact creature spell and the next Spacecraft spell you cast this turn have undaunted. (They cost {1} less to cast for each opponent.)', '3/3', 0)
+    TX528['Wastes'] = ('Basic Land', '', '{T}: Add {C}.', '', 0)
+    TX528['Whispersteel Dagger'] = ('Artifact — Equipment', '{2}{B}', "Equipped creature gets +2/+0.\nWhenever equipped creature deals combat damage to a player, you may cast a creature spell from that player's graveyard this turn, and you may spend mana as though it were mana of any color to cast that spell.\nEquip {3}", '', 0)
+    def echt528(g, k, name_, zone_="bf"):
+        t_ = TX528[name_]
+        y = mk_(g, k, name_, t_[0], t_[1], t_[2], zone_, t_[3])
+        if t_[4]:
+            g["botx"][name_]["loy"] = str(t_[4])
+        y["etb"] = -5
+        return y
+
+    def kr528(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug528(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch528(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr528(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt528(g, 1, name_, zone_) if name_ else None
+
+    def spiel528(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch528(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug528(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in528 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel528 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok528 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat528 = lambda L, *t: any(all(q in z for q in t) for z in L)
+
+    LOG528 = lambda g, l_: [x_[2] for x_ in g["log"][l_:]]
+    def BOT528(code, g, op, a):
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, g["seats"][1]["client"], op, a, g["seats"][1]["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def angriff528(name_, farben="", feld=(), vor=None):
+        """Der Computer greift mit der Karte und dem Feld an -> Log."""
+        code, g, s, h, y = tisch528(name_, "bf", farben)
+        fe_ = [kr528(g, 1, n_, pt_) for n_, pt_ in feld]
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            r_ = BOT528(code, g, "attack", {"target": 0, "atk": [{"id": x["id"], "p": 3} for x in [y] + fe_]})
+        finally:
+            M.ot_bot_run = lauf_
+        ck(not (isinstance(r_, dict) and r_.get("error")), f"V528 {name_}: Angriff erlaubt", r_)
+        return code, g, s, h, y, fe_, l_
+
+    # „the next spell“
+    code, g, s, h, y, fe_, l_ = angriff528("Flockchaser Phantom")
+    b_ = kr528(g, 1, "Bärenfreund", "2/2", "{4}{G}", zone="hand")
+    ck(M.ot_cq_next(g, 1, b_, "Convoke") == 1, "V528 Flockchaser Phantom: nächster Zauber hat Convoke", LOG528(g, l_))
+    ck("Convoke" in M.ot_fb_text(g, 1, b_, ""), "V528 Convoke steht im Text")
+    M.ot_cast_kw(g, 1, b_, "hand", "")
+    ck(M.ot_cq_next(g, 1, b_, "Convoke") == 0, "V528 Convoke nur für einen Zauber")
+    code, g, s, h, y, fe_, l_ = angriff528("Smoldering Stagecoach")
+    i_ = mk_(g, 1, "Funke", "Instant", "{R}", "", "hand")
+    so_ = mk_(g, 1, "Lehre", "Sorcery", "{R}", "", "hand")
+    ck([M.ot_cq_next(g, 1, z, "Cascade") for z in (i_, so_, y)] == [1, 1, 0], "V528 Smoldering Stagecoach: Instant und Sorcery je einmal", LOG528(g, l_))
+    ck(M.ot_cq_einloesen(g, 1, i_) == 1 and M.ot_cq_einloesen(g, 1, i_) == 0 and M.ot_cq_einloesen(g, 1, so_) == 1, "V528 Cascade wird je Art verbraucht")
+    code, g, s, h, y = tisch528("Smoldering Stagecoach", "bf")
+    M.ot_tfe(g, 1, y, "Ausl cqnext kutsche.")
+    i_ = mk_(g, 1, "Funke", "Instant", "{3}{R}", "", "hand")
+    l_ = len(g["log"])
+    M.ot_cast_kw(g, 1, i_, "hand", "")
+    ck(hat528(LOG528(g, l_), "ascade"), "V528 Smoldering Stagecoach: Cascade läuft beim Wirken", LOG528(g, l_))
+    code, g, s, h, y = tisch528("Võx, Child of the Collective", "bf")
+    g["botx"]["Schiff"] = {"type": "Artifact — Spacecraft", "text": "", "mana": "{4}", "pt": "", "loy": ""}
+    sch_ = mk_(g, 1, "Schiff", "Artifact — Spacecraft", "{4}", "", "hand")
+    vor_ = M.ot_cost_less(g, 1, sch_)
+    M.ot_tfe(g, 1, y, "Ausl cqnext vox.")
+    ck(M.ot_cost_less(g, 1, sch_) == vor_ + 1, "V528 Võx: Spacecraft kostet {1} weniger je Gegner", (vor_, M.ot_cost_less(g, 1, sch_)))
+    ck(M.ot_cost_less(g, 1, kr528(g, 1, "Bärli", zone="hand")) == 0, "V528 Võx: andere Zauber nicht billiger")
+    g["tn"] += 1
+    ck(M.ot_cost_less(g, 1, sch_) == vor_, "V528 Võx: nur in diesem Zug")
+
+    # Jaya's Phoenix: Kopie der Loyalitätsfähigkeit
+    code, g, s, h, y = tisch528("Jaya's Phoenix", "bf")
+    pw_ = mk_(g, 1, "Testwandler", "Legendary Planeswalker — Test", "{3}{R}", "+1: Draw a card.", "bf")
+    pw_["cnt"], g["botx"]["Testwandler"]["loy"] = 4, "4"
+    M.ot_tfe(g, 1, y, "Ausl cqphoenix.")
+    n_, l_ = len(s["z"]["hand"]), len(g["log"])
+    g["fstack"] = False
+    BOT528(code, g, "botfx", {"kind": "pw", "id": pw_["id"], "k": 0})
+    ck(len(s["z"]["hand"]) == n_ + 2 and pw_["cnt"] == 5, "V528 Jaya's Phoenix: zwei Karten, Loyalität nur einmal", (len(s["z"]["hand"]) - n_, pw_["cnt"], LOG528(g, l_)))
+    BOT528(code, g, "botfx", {"kind": "pw", "id": pw_["id"], "k": 0})
+    ck(len(s["z"]["hand"]) == n_ + 3, "V528 Jaya's Phoenix: nur die nächste Fähigkeit")
+
+    # Bruna
+    def vb_(g, s, h, y):
+        a1_ = mk_(g, 1, "Rüstaura", "Enchantment — Aura", "{1}{W}", "Enchant creature\nEnchanted creature gets +2/+2.", "gy")
+        a2_ = mk_(g, 1, "Rüstaura Zwei", "Enchantment — Aura", "{1}{W}", "Enchant creature\nEnchanted creature gets +2/+2.", "hand")
+        mk_(g, 1, "Fessel", "Enchantment — Aura", "{1}{W}", "Enchant creature\nEnchanted creature can't attack or block.", "hand")
+    code, g, s, h, y, fe_, l_ = angriff528("Bruna, Light of Alabaster", vor=vb_)
+    ck(sorted(z["n"] for z in M.ot_tfk(g, 1) if z.get("att") == y["id"]) == ["Rüstaura", "Rüstaura Zwei"], "V528 Bruna holt die nützlichen Auren", LOG528(g, l_))
+    ck(in528(g, 1, "hand", "Fessel") == 1, "V528 Bruna: schädliche Aura bleibt auf der Hand")
+
+    # Currency Converter
+    code, g, s, h, y = tisch528("Currency Converter", "bf")
+    b_ = kr528(g, 1, "Abwurf", zone="hand")
+    ev_(g, code, lambda: M.ot_move(g, 1, b_, "hand", "gy"))
+    if b_["id"] not in s["z"]["ex"]:
+        M.ot_tfe(g, 1, y, "Ausl cqwechsel.", it=b_)
+    ck(b_["id"] in s["z"]["ex"], "V528 Currency Converter: abgeworfene Karte ins Exil", LOG528(g, 0)[-4:])
+    M.ot_tfe(g, 1, y, "Ausl cqmuenze.")
+    ck(b_["id"] in s["z"]["gy"] and tok528(g, "Rogue") == 1, "V528 Currency Converter: Rogue-Spielstein", LOG528(g, 0)[-4:])
+    ck("{T}: Ausl cqmuenze." in M.ot_lines(g, y), "V528 Currency Converter: Fähigkeit erkannt", M.ot_lines(g, y))
+
+    # Ethereal Forager
+    def vf_(g, s, h, y):
+        mk_(g, 1, "Lehre", "Sorcery", "{2}{R}", "", "ex")["delvby"] = y["id"]
+        mk_(g, 1, "Fremdes", "Sorcery", "{4}{R}", "", "ex")
+    code, g, s, h, y, fe_, l_ = angriff528("Ethereal Forager", vor=vf_)
+    ck(in528(g, 1, "hand", "Lehre") == 1 and in528(g, 1, "ex", "Fremdes") == 1, "V528 Ethereal Forager holt den verbannten Zauber", LOG528(g, l_))
+
+    # Knollspine Dragon
+    for dmg_, soll_ in ((6, 6), (1, 2)):
+        code, g, s, h, y = tisch528("Knollspine Dragon", "bf")
+        for n_ in ("A", "B"):
+            kr528(g, 1, n_, zone="hand")
+        h["dmg_turn"] = dmg_
+        l_ = len(g["log"])
+        M.ot_tfe(g, 1, y, M.ot_ev_text(g, 1, y, "you may discard your hand and draw cards equal to the damage dealt to target opponent this turn.", {}))
+        ck(len(s["z"]["hand"]) == soll_, f"V528 Knollspine Dragon bei {dmg_} Schaden", (len(s["z"]["hand"]), LOG528(g, l_)))
+
+    code, g, s, h, y = tisch528("Knollspine Dragon", "hand")
+    kr528(g, 1, "A", zone="hand")
+    M.ot_move(g, 1, y, "hand", "bf")
+    h["dmg_turn"] = 9
+    M.ot_tfe(g, 1, y, "Ausl cqknoll.")
+    ck(len(s["z"]["hand"]) == 1, "V528 Knollspine Dragon: Schaden nach dem Betreten zählt nicht", len(s["z"]["hand"]))
+
+    # Ugin's Mastery
+    code, g, s, h, y = tisch528("Ugin's Mastery", "bf")
+    v_ = kr528(g, 1, "Verdeckter", "6/6", "{5}{G}")
+    v_["fd"], v_["fdk"] = True, "manifest"
+    k1_, k2_ = kr528(g, 1, "Riese Eins", "4/4"), kr528(g, 1, "Riese Zwei", "4/4")
+    l_ = len(g["log"])
+    lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+    BOT528(code, g, "attack", {"target": 0, "atk": [{"id": k1_["id"], "p": 4}, {"id": k2_["id"], "p": 4}]})
+    M.ot_bot_run = lauf_
+    ck(not v_["fd"], "V528 Ugin's Mastery deckt auf", LOG528(g, l_))
+
+    # Desert Were-Worm
+    code, g, s, h, y = tisch528("Desert Were-Worm", "bf")
+    k1_ = kr528(g, 1, "Riese", "12/12")
+    for i_ in range(2):
+        l_ = len(g["log"])
+        BOT528(code, g, "attack", {"target": 0, "atk": [{"id": k1_["id"], "p": 12}]})
+        ck(hat528(LOG528(g, l_), "zusätzliche Kampfphase") == (i_ == 0), "V528 Desert Were-Worm: nur beim ersten Mal", LOG528(g, l_))
+        k1_["tap"] = False
+
+    # Three Dog
+    def vd_(g, s, h, y):
+        mk_(g, 1, "Rüstaura", "Enchantment — Aura", "{1}{W}", "Enchant creature\nEnchanted creature gets +2/+2.", "bf")["att"] = y["id"]
+    code, g, s, h, y, fe_, l_ = angriff528("Three Dog, Galaxy News DJ", "RW", (("Freund A", "3/3"), ("Freund B", "3/3")), vd_)
+    ko_ = [z for z in M.ot_tfk(g, 1) if z["n"].startswith("Rüstaura") and z.get("tok")]
+    ck(sorted(z["att"] for z in ko_) == sorted(z["id"] for z in fe_), "V528 Three Dog: je eine Kopie an die anderen Angreifer", (ko_, LOG528(g, l_)))
+    ck(in528(g, 1, "gy", "Rüstaura") == 1 and sum(1 for z in M.ot_tfk(g, 1, "bf", "Land") if z["tap"]) == 2, "V528 Three Dog: Aura geopfert, {2} bezahlt", LOG528(g, l_))
+
+    # Ulalek
+    code, g, s, h, y = tisch528("Ulalek, Fused Atrocity", "bf")
+    for i_ in range(2):
+        mk_(g, 1, "Wastes", "Basic Land", "", "{T}: Add {C}.", "bf")["etb"] = -5
+    e_ = mk_(g, 1, "Testdrazi", "Creature — Eldrazi", "{3}", "", "hand", "4/4")
+    l_ = len(g["log"])
+    cast_(1, e_)
+    ck(tok528(g, "Eldrazi") == 1, "V528 Ulalek kopiert den Eldrazi-Zauber", LOG528(g, l_))
+
+    # Whispersteel Dagger
+    code, g, s, h, y = tisch528("Whispersteel Dagger", "bf", "BBBB")
+    t_ = kr528(g, 0, "Fremdriese", "5/5", "{2}{G}{G}", zone="gy")
+    M.ot_tfe(g, 1, y, "Ausl cqdolch.", player=0, defp=0)
+    g["phase"], l_ = "main2", len(g["log"])
+    zug528(code, g, 6)
+    ck(t_["id"] in s["z"]["bf"] and all(z["tap"] for z in M.ot_tfk(g, 1, "bf", "Land")), "V528 Whispersteel Dagger: Kreatur aus fremdem Friedhof gewirkt", (M.ot_owner(g, t_["id"]), LOG528(g, l_)))
+
+    # Ulamog's Nullifier
+    for n_ in (2, 1):
+        code, g, s, h, y = tisch528("Ulamog's Nullifier", "hand", "UUBB")
+        for i_ in range(n_):
+            kr528(g, 0, f"Verbannt{i_}", zone="ex")
+        ck(M.ot_qz_halten(g, 1, y) == (n_ == 2), "V528 Ulamog's Nullifier: aufheben nur mit zwei Karten im Exil", n_)
+        g["active"] = 0
+        z_ = kr528(g, 0, "Großer Zauber", "7/7", "{5}{G}{G}", zone="hand")
+        l_ = len(g["log"])
+        M.ot_act(code, HUMAN, "play", {"id": z_["id"], "pay": []}, h["uid"], None)
+        for _ in range(4):
+            off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open" and not p_["answers"].get("0")), None)
+            if off_:
+                M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, h["uid"], None)
+        ck((M.ot_owner(g, z_["id"])[1] == "gy") == (n_ == 2), f"V528 Ulamog's Nullifier mit {n_} Karten im Exil", (M.ot_owner(g, z_["id"]), LOG528(g, l_)))
+
+    # Intimidation Bolt
+    code, g, s, h, y = tisch528("Intimidation Bolt", "hand", "RWR", (("Angreifer", "5/5", "{4}{G}"),))
+    op_ = kr528(g, 0, "Opfer", "3/3")
+    ck(not M.OT_SPR_KARTE["Intimidation Bolt"][1](g, 1, y), "V528 Intimidation Bolt: nicht vor dem eigenen Angriff")
+    g["phase"] = "main2"
+    ck(bool(M.OT_SPR_KARTE["Intimidation Bolt"][1](g, 1, y)), "V528 Intimidation Bolt: nach dem Angriff lohnt er")
+    M.ot_cq_bolt(g, 1, y)
+    a_ = next(z for z in M.ot_tfk(g, 1) if z["n"] == "Angreifer")
+    ck(a_.get("nichtan") == g["tn"], "V528 Intimidation Bolt: andere Kreaturen greifen nicht an")
+
+    # Cone of Cold
+    wurf_, M.ot_kl_wurf = M.ot_kl_wurf, lambda g, j, c: (M.ot_touch(g, f"{c['n']}: {g['seats'][j]['name']} würfelt eine 20 (W20).", j), 20)[1]
+    code, g, s, h, y = tisch528("Cone of Cold", "hand")
+    kr528(g, 0, "Opfer")
+    try:
+        M.ot_cq_kalt(g, 1, y)
+    finally:
+        M.ot_kl_wurf = wurf_
+    n_ = kr528(g, 0, "Neuling", zone="hand")
+    ck(M.ot_rein_getappt(g, 0, n_) and not M.ot_rein_getappt(g, 1, n_), "V528 Cone of Cold: Kreaturen der Gegner kommen getappt", LOG528(g, 0)[-3:])
+    M.ot_goad_expire(g, 1)
+    ck(not M.ot_rein_getappt(g, 0, n_), "V528 Cone of Cold: endet mit dem nächsten eigenen Zug")
+
+    # Desolation of Smaug
+    code, g, s, h, y = tisch528("Desolation of Smaug", "gy", "RR")
+    dr_ = mk_(g, 1, "Testdrache", "Creature — Dragon", "{4}{R}{R}", "Flying", "hand", "6/6")
+    op_ = kr528(g, 0, "Opfer", "3/3")
+    M.ot_cq_smaug(g, 1, y)
+    ck((s.get("naechst") or {}).get("id") == dr_["id"], "V528 Desolation of Smaug: Mana für den Drachen", s.get("naechst"))
+    for _ in range(4):
+        zug528(code, g, 5)
+        for p_ in [p_ for p_ in g["prompts"] if p_["kind"] in ("target", "wipe") and p_.get("to") in (0, None) and p_["state"] == "open"]:
+            M.ot_act(code, HUMAN, "answer", {"pid": p_["id"]}, h["uid"], None)
+    ck(op_["id"] in h["z"]["gy"], "V528 Desolation of Smaug: Schaden an Nicht-Drachen", LOG528(g, 0)[-6:])
+    ck(dr_["id"] in s["z"]["bf"], "V528 Desolation of Smaug: Drache mit zwei Ländern gewirkt", LOG528(g, 0)[-6:])
+
+# Umlenken mit drei Spielern
+with M.OT_LOCK:
+    for n_, menge528 in (("Portal Mage", 1), ("Tuvok, Chief Tactical Officer", 2), ("Misleading Signpost", 1)):
+        M.OT.clear()
+        code = M.ot_create(HUMAN, "Mensch", 3, 40, 0)["code"]
+        act(code, "deck", kind="precon", id=MECH); act(code, "ready"); act(code, "addbot", id=MECH); act(code, "addbot", id=MECH); act(code, "start")
+        g = M.OT[code]
+        while g["status"] == "mull":
+            act(code, "keep")
+            if g["seats"][0].get("bottom"):
+                act(code, "bottom", id=g["seats"][0]["z"]["hand"][0])
+        for s_ in g["seats"]:
+            for k in ("hand", "bf", "gy", "ex", "st"):
+                for cid in list(s_["z"].get(k, [])):
+                    s_["z"][k].remove(cid); s_["z"]["lib"].append(cid)
+        g["prompts"], g["stack"], g["tn"], g["active"], g["phase"] = [], [], 9, 0, "main1"
+        for f_ in "UUU":
+            mk_(g, 1, "Island", "Basic Land — Island", "", "", "bf")["etb"] = -5
+        y = echt528(g, 1, n_, "hand")
+        a1_, a2_, a3_ = (kr528(g, 0, f"Angreifer {i_}", f"{p_}/{p_}") for i_, p_ in ((1, 7), (2, 6), (3, 1)))
+        ck(M.ot_qz_halten(g, 1, y), f"V528 {n_}: wird aufgehoben")
+        l_ = len(g["log"])
+        M.ot_act(code, HUMAN, "attack", {"target": 1, "atk": [{"id": x["id"], "p": p_} for x, p_ in ((a1_, 7), (a2_, 6), (a3_, 1))]}, g["seats"][0]["uid"], None)
+        for _ in range(6):
+            off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open" and not p_["answers"].get("0")), None)
+            if off_:
+                M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+        L_ = LOG528(g, l_)
+        um_ = [z for z in L_ if "greift jetzt" in z or "greifen jetzt" in z]
+        ck(len(um_) == 1 and um_[0].count("Angreifer") == menge528, f"V528 {n_}: lenkt {menge528} Angreifer um", L_)
+        ziel_ = {x["id"]: p_["to"] for p_ in g["prompts"] if p_["kind"] == "attack" for x in p_["atk"]}
+        ck(ziel_.get(a1_["id"]) == 2 and ziel_.get(a3_["id"]) == 1, f"V528 {n_}: Angriff auf Platz 3 verschoben", ziel_)
+
+
 # ---- Version 527: Kostensenkungen und Aufschläge
 with M.OT_LOCK:
     TX527 = {}
@@ -14079,6 +14407,8 @@ with M.OT_LOCK:
         g, s, h, y, A, B = feld468(n_, x_, gegner_=(("Riese", f"7/{r_ + 1}", "{5}{G}{G}"),))
         ck(not lohnt468(g, y) or n_ == "Hypothesizzle", n_ + ": zu zäh lohnt nicht")
         g, s, h, y, A, B = feld468(n_, x_, gegner_=(("Riese", f"7/{r_}", "{5}{G}{G}"),))
+        if n_ == "Intimidation Bolt":  # Version 528: danach dürfte die eigene Kreatur nicht mehr angreifen
+            g["phase"] = "main2"
         ck(lohnt468(g, y), n_ + " lohnt")
         wirk468(g, y)
         ck(A[0]["id"] not in h["z"]["bf"] and "selbst" not in lg468(g), n_ + " wirkt", lg468(g))
