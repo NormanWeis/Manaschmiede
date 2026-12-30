@@ -640,6 +640,63 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 530: ruhende Partien auslagern und beenden
+def tisch530(status, alter, seen=None, film=True):
+    v_ = M.ot_create(HUMAN, "Ruhe", 2, 40, None)
+    g = M.OT[v_["code"]]
+    g["status"], g["updated"] = status, time.time() - alter
+    g["seats"][0]["seen"] = time.time() - (alter if seen is None else seen)
+    M.OT_SEHER.pop(v_["code"], None)
+    M.OT_DIRTY.discard(v_["code"])
+    if film:
+        M.OT_FILM[v_["code"]] = {"k": {"Bär": [0, "", ""]}, "b": [[1, 2]], "v": 1, "alt": [], "log": 0, "ab": 1.0}
+    return v_["code"], g
+
+
+def zeile530(code):
+    con_ = M.db()
+    r_ = con_.execute("SELECT data, film FROM ot_games WHERE code = ?", (code,)).fetchone()
+    con_.close()
+    return r_
+
+
+import json
+import time
+with M.OT_LOCK:
+    a_, ga_ = tisch530("play", 3600)
+    b_, gb_ = tisch530("play", 3600, seen=10)
+    c_, gc_ = tisch530("play", 25 * 3600, seen=10)
+    d_, gd_ = tisch530("done", 4 * 3600)
+    e_, ge_ = tisch530("done", 4 * 3600, seen=10)
+    f_, gf_ = tisch530("play", 3600)
+    M.OT_DIRTY.add(f_)
+    M.OT_UNDO[a_] = [{"i": 0}]
+    M.ot_aufraeumen()
+    ck(a_ not in M.OT and a_ not in M.OT_FILM and a_ not in M.OT_UNDO and zeile530(a_), "V530 ruhende Partie ausgelagert")
+    ck(b_ in M.OT, "V530 Partie mit Spieler am Tisch bleibt im Speicher")
+    ck(c_ not in M.OT and not zeile530(c_), "V530 nach 24 Stunden beendet und gelöscht")
+    ck(d_ not in M.OT and not zeile530(d_), "V530 fertige Partie nach 3 Stunden gelöscht")
+    ck(e_ in M.OT, "V530 fertige Partie bleibt, solange jemand zusieht")
+    ck(f_ in M.OT, "V530 ungespeicherte Änderung wird nicht ausgelagert")
+    g2_ = M.ot_find(a_)
+    ck(g2_ and g2_["ver"] == ga_["ver"] and g2_["seats"][0]["name"] == "Ruhe" and M.OT_FILM[a_]["b"] == [[1, 2]], "V530 ausgelagerte Partie samt Aufzeichnung zurückgeholt", g2_ and g2_["ver"])
+    ck(M.ot_get(a_, HUMAN, -1, False).get("code") == a_, "V530 zurückgeholte Partie lässt sich öffnen")
+    # Rest aus der Zeit vor einem Neustart: nur in der Datenbank
+    con_ = M.db()
+    for k_, st_, h_ in (("ALT01", "play", 25), ("ALT02", "done", 4), ("NEU01", "play", 20), ("NEU02", "done", 1)):
+        con_.execute("INSERT OR REPLACE INTO ot_games(code, data, updated) VALUES(?,?,?)", (k_, json.dumps(dict(ga_, code=k_, status=st_, updated=time.time() - h_ * 3600)), time.time() - h_ * 3600))
+    con_.commit()
+    con_.close()
+    ck(M.ot_find("ALT01") is None and M.ot_find("ALT02") is None, "V530 abgelaufene Partie lässt sich nicht mehr öffnen")
+    M.ot_aufraeumen()
+    ck([bool(zeile530(k_)) for k_ in ("ALT01", "ALT02", "NEU01", "NEU02")] == [False, False, True, True], "V530 Datenbank auch ohne offene Tische aufgeräumt")
+    con_ = M.db()
+    con_.execute("DELETE FROM ot_games")
+    con_.commit()
+    con_.close()
+    M.ot_vergessen([a_, b_, e_, f_])
+
+
 # ---- Version 529: Betreten-Auslöser im Angriff, Zielkosten des Computers
 with M.OT_LOCK:
     TX529 = {}
