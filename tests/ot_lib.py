@@ -59,7 +59,8 @@ def start_server():
     env = dict(os.environ, CDB_DATA_DIR=tmp, NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
     env.pop("CDB_SERVER", None)
     log = open(os.path.join(tmp, "server.log"), "w")
-    _proc = subprocess.Popen([sys.executable, PROG, "serve", "--port", str(port), "--no-browser", "--no-update"],
+    zb_ = [os.path.join(ROOT, "tests", "zwischenbilder.py")] if os.environ.get("CDB_TEST_BILDER") else []  # Version 529
+    _proc = subprocess.Popen([sys.executable, *zb_, PROG, "serve", "--port", str(port), "--no-browser", "--no-update"],
                              env=env, stdout=log, stderr=subprocess.STDOUT)
     atexit.register(_aufraeumen, _proc, tmp)
     BASE = f"http://127.0.0.1:{port}"

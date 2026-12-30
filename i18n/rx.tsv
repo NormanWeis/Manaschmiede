@@ -1,3 +1,5 @@
+^(.+?): (.+?) kann den Aufschlag \{(\d+)\} für (.+) nicht bezahlen, der Zauber bleibt ohne Wirkung \(Regel 601\.2f\)\.$	$1: $2 can't pay the additional {$3} for $4, the spell has no effect (rule 601.2f).
+^(.+?): (.+?) bezahlt den Aufschlag \{(\d+)\} für (.+) \(Regel 601\.2f\)\.$	$1: $2 pays the additional {$3} for $4 (rule 601.2f).
 ^(.+?): Der nächste passende Zauber von (.+?) bekommt in diesem Zug (Convoke|Cascade|Undaunted)\.$	$1: The next matching spell of $2 has $3 this turn.
 ^(.+?): Vier Mana, nur für Drachenzauber: Der nächste passende Zauber von (.+?) kostet in diesem Zug \{4\} weniger\.$	$1: Four mana, only for Dragon spells: the next matching spell of $2 costs {4} less this turn.
 ^(.+?): Andere Kreaturen können in diesem Zug nicht angreifen\.$	$1: Other creatures can't attack this turn.

@@ -32,6 +32,21 @@ def act(op, **a):
     return r
 
 
+BILDPOS = [0]
+
+
+def bilder():
+    """Ansichten nach jedem Schritt der Computer seit der letzten Abfrage (nur im Mehrspieler, siehe zwischenbilder.py)."""
+    dn = os.environ.get("CDB_TEST_BILDER")
+    if not dn or not os.path.exists(dn):
+        return []
+    with open(dn, "rb") as f:
+        f.seek(BILDPOS[0])
+        zeilen = f.read().decode("utf-8").splitlines()
+        BILDPOS[0] = f.tell()
+    return [json.loads(z) for z in zeilen]
+
+
 def view():
     return P("/api/ot_get", code=CODE, client=ME, since=0, wait=0, full=1)
 
@@ -679,6 +694,7 @@ def check_bot(before, after):
             if text.startswith((cn + ":", cn.split(" // ")[0] + " ist vorbereitet:", cn.split(" // ")[0] + ": ")) or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text \
                     or f" mit {cn}:" in text or f"Massenentfernung durch {cn}." in text or f"Massenentfernung durch {cn} (" in text or text == f"{cn} von {nm} wurde neutralisiert (Friedhof)." \
                     or f" {cn} wird neutralisiert (Regel 702.21a)." in text \
+                    or text == f"{cn} von {nm} geht vom Stapel zurück auf die Hand (nicht aufgelöst)." or "Der Zug endet sofort. Der Stapel ist im Exil" in text \
                     or text.startswith((f"{nm}: {cn} neutralisiert ", f"{nm}: {cn} schickt ")) \
                     or cn == "Goblin Dark-Dwellers" and text.endswith(" ohne Manakosten.") or cn == "Oversimplify" and re.match(r".+ räumt ab \(", text):
                 pend.remove(item)
@@ -816,6 +832,8 @@ def check_bot(before, after):
             STATE[art_] = STATE.get(art_, 0) + 1
         if re.match(r".+: " + re.escape(nm) + r" sieht die obersten \d+ Karten von .+ an, legt eine verdeckt ins Exil \(dauerhaft spielbar, Mana jeder Farbe\)|.+: " + re.escape(nm) + r" legt die gesuchte Karte ins Exil und darf sie von dort spielen", text):
             STATE["imp_any"] = STATE.get("imp_any", 0) + 1  # Siphon Insight: verdeckte fremde Karte, beliebig später spielbar
+        if re.match(r"Whispersteel Dagger: " + re.escape(nm) + r" darf in diesem Zug eine Kreatur aus dem Friedhof von", text):
+            STATE["imp_any"] = STATE.get("imp_any", 0) + 1  # Version 529
         mnb = re.match(r"Mnemonic Betrayal: (\d+) Karten? aus den Friedhöfen der Gegner im Exil; " + re.escape(nm) + r" darf", text)
         if mnb:  # Version 489
             STATE["imp_any"] = STATE.get("imp_any", 0) + int(mnb.group(1))
@@ -841,6 +859,10 @@ def check_bot(before, after):
             tx([q_])
             if re.search(r"(?i)mana of any (?:type|color) can be spent|as though it were mana of any", TX[q_].get("text", "") or ""):
                 STATE.setdefault("anycol", set()).add(mla.group(1))  # Klaw, Thief of Sanity (Version 386): Mana jeder Art
+        mwo = re.match(r"[^:]+: " + re.escape(nm) + r" darf (.+, .+) aus dem Exil spielen", text)
+        if mwo:  # Version 529: mehrere Karten auf einmal (Worf, Defiant Commander)
+            t_ = mwo.group(1).split(", ")
+            STATE.setdefault("imp", set()).update(t_ + [t_[i] + ", " + t_[i + 1] for i in range(len(t_) - 1)])
         mgr = re.match(r"[^:]+: (.+) ins Exil; " + re.escape(nm) + r" darf (?:die Karte|sie) (?:im nächsten|bis zum nächsten|spielen, )", text)
         if mgr:  # Version 517: Galvanic Relay und andere, erst später oder länger spielbar
             t_ = mgr.group(1).split(", ")
@@ -1029,7 +1051,7 @@ def check_bot(before, after):
                 ko_ = (info.get("mana", "") or "").split(" // ")[0]
                 mg_ = re.search(r"\{(\d+)\}", ko_)
                 ftext += "\nForetell " + (ko_.replace(mg_.group(0), "{" + str(max(0, int(mg_.group(1)) - 2)) + "}", 1) if mg_ else ko_)
-            if akw == "Convoke" and not re.search(r"(?m)^Convoke\b", ftext):
+            if akw and not re.search(r"(?m)^Convoke\b", ftext):  # Version 529: auch neben Kicker
                 bis_ = [l_[2] for l_ in list(before["log"]) + list(new_log[:li])]
                 ab_ = max((x_ for x_, l_ in enumerate(bis_) if l_.endswith(f"Der nächste passende Zauber von {nm} bekommt in diesem Zug Convoke.")), default=None)
                 if ab_ is not None and not any(" beendet den Zug" in l_ or l_.startswith((nm + " spielt ", nm + " wirkt ")) and "(bezahlt mit" in l_ for l_ in bis_[ab_ + 1:]):
@@ -1481,6 +1503,8 @@ def front(info, key):
 
 def check_bot_board(v):
     """Nach dem Zug des Computers: Planeswalker mit Loyalität, Auren hängen an etwas (Regeln 306.5b, 704.5i, 704.5m)."""
+    if v.get("status") == "done":
+        return  # Version 529: Partie vorbei, es wird nicht mehr aufgeräumt
     B = GAME["bot"]
     s = v["seats"][B]
     on_bf = {c["id"] for x in v["seats"] for c in x["bf"]}
@@ -1589,6 +1613,10 @@ def check_turn_start(v):
     if any("überspringt das Ziehsegment (" in t_ and (t_.startswith(s["name"] + " ") or ": " + s["name"] + " ist am Zug." in t_) for t_ in zug_):
         extra -= 1  # Version 510: „Skip your draw step“ (Necropotence, Psychic Possession)
     s = dict(s, n=dict(s["n"], lib=s["n"]["lib"] + late - zur))
+    # Version 529: eigene Karte kehrt vom Spielfeld als n-te Karte zurück; die Zeile nennt den Besitzer nicht
+    tief_ = sum(bool(re.search(r" kommt als ([0-9]+[.]|fünfte) Karte von oben in die Bibliothek[.]$", t_)) for t_ in zug_)
+    if lib is not None and 0 < 1 + extra - (lib - s["n"]["lib"]) <= tief_:
+        lib = s["n"]["lib"] + 1 + extra
     if lib is not None and lib - s["n"]["lib"] != 1 + extra and lib > 0 and not (v.get("status") == "done" and lib - s["n"]["lib"] == extra):  # Partie schon in der Versorgungsphase entschieden
         note("regel" if lib - s["n"]["lib"] == 0 else "hinweis",
              f"{s['name']} hat in seinem Zug {lib - s['n']['lib']} Karten aus der Bibliothek genommen (erwartet {1 + extra}).")
@@ -1859,6 +1887,21 @@ def boterr():
     return [e for b in GAME.get("bots") or [GAME["bot"]] for e in (v["seats"][b].get("boterr") or [])]
 
 
+def schritt(v0, v1):
+    """Ein einzelner Schritt im Mehrspieler: jeden Computer prüfen, am Ende seines eigenen Zugs auch Karten und Handlimit."""
+    LAST["v"] = v1
+    neu = [l for l in v1["log"] if l[0] > v0["ver"]]
+    GAME.setdefault("voll", []).extend(neu)
+    tx([c["n"] for s in v1["seats"] for k in ("bf", "cz", "ex", "gy") for c in s.get(k, [])])
+
+    def pruefen():
+        b = GAME["bot"]
+        check_bot(v0, v1)
+        if v0["active"] == b and v1["tn"] != v0["tn"] and not v1["seats"][b]["conceded"]:
+            check_turn_start(v1)
+    per_bot(pruefen)
+
+
 def play_game(nr, my_deck, bot_deck, more=()):
     """Eine Partie: Tester gegen den Computer mit bot_deck; more = Decks weiterer Computer-Gegner (Mehrspieler)."""
     global CODE
@@ -1894,7 +1937,7 @@ def play_game(nr, my_deck, bot_deck, more=()):
             note("hinweis", f"Rundenlimit {MAX_ROUNDS} erreicht, Partie abgebrochen.")
             break
         if v["active"] == v["me"] and STATE.get("my_tn") != v["tn"]:
-            if STATE.get("my_tn") is not None:
+            if STATE.get("my_tn") is not None and not os.environ.get("CDB_TEST_BILDER"):
                 per_bot(lambda: None if v["seats"][GAME["bot"]]["conceded"] else check_turn_start(v))
             STATE["my_tn"] = v["tn"]
         tx([c["n"] for s in v["seats"] for k in ("bf", "hand", "cz") for c in s.get(k, [])])
@@ -1923,13 +1966,28 @@ def play_game(nr, my_deck, bot_deck, more=()):
             v2 = view()
             if v2["ver"] == v["ver"]:
                 # dem Computer einen Anstoß geben: eine harmlose eigene Aktion löst ot_bot_run aus
-                P("/api/ot_act", code=CODE, client=ME, op="dice", args=json.dumps({"sides": 2}))
+                r_ = P("/api/ot_act", code=CODE, client=ME, op="dice", args=json.dumps({"sides": 2}))
+                GAME["still"] = GAME.get("still", 0) + 1 if r_.get("ver") == v["ver"] + 1 else 0  # Version 529: nur der Würfel hat etwas geändert
+                if GAME["still"] >= 3:
+                    GAME["still"] = 0
+                    bl_ = (bilder() or [{}])[-1]
+                    note("fehler", "Stillstand: Der Computer ist am Zug, handelt aber nicht (auch nicht nach einem Anstoß).",
+                         {"phase": v["phase"], "aktiv": v["active"], "wartet": [str(p)[:300] for p in bl_.get("wartet") or []], "boterr": boterr(), "log": [l[2] for l in v["log"][-25:]]})
+                    act("pass", force=1)
         after = view()
         LAST["v"] = after
         if OUT and steps % 150 == 149:  # Zwischenstand, falls eine Partie nicht endet (Version 409)
             with open(os.path.join(OUT, "laufend.json"), "w", encoding="utf-8") as f:
                 json.dump({"schritte": steps, "ansicht": after}, f, ensure_ascii=False, indent=0)
-        per_bot(lambda: check_bot(before, after))
+        for zw in [z_ for z_ in bilder() if z_["code"] == CODE]:  # Version 529: jeden Schritt einzeln prüfen
+            if before["ver"] < zw["ver"] < after["ver"]:
+                schritt(before, zw)
+                before = zw
+        LAST["v"] = after
+        if os.environ.get("CDB_TEST_BILDER"):
+            schritt(before, after)
+        else:
+            per_bot(lambda: check_bot(before, after))
         check_bot_dead(after)
         v = after
     v = view()
@@ -1949,7 +2007,7 @@ def play_game(nr, my_deck, bot_deck, more=()):
         note("fehler", f"Partie endet nicht regulär (Status {v['status']} nach {steps} Schritten).")
     if OUT:
         with open(os.path.join(OUT, f"partie{nr:02d}.log.json"), "w", encoding="utf-8") as f:
-            json.dump({"result": res, "log": v["log"]}, f, ensure_ascii=False, indent=0)
+            json.dump({"result": res, "log": GAME.get("voll") or v["log"]}, f, ensure_ascii=False, indent=0)
     return res
 
 

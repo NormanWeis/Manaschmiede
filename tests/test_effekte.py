@@ -640,6 +640,232 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 529: Betreten-Auslöser im Angriff, Zielkosten des Computers
+with M.OT_LOCK:
+    TX529 = {}
+    TX529['Aboleth Spawn'] = ('Creature — Fish Horror', '{2}{U}', "Flash\nWard {2}\nProbing Telepathy — Whenever a creature entering under an opponent's control causes a triggered ability of that creature to trigger, you may copy that ability. You may choose new targets for the copy.", '3/3', 0)
+    TX529['Callaphe, Beloved of the Sea'] = ('Legendary Enchantment Creature — Demigod', '{1}{U}{U}', 'Callaphe\'s power is equal to your devotion to blue. (Each {U} in the mana costs of permanents you control counts toward your devotion to blue.)\nCreatures and enchantments you control have "Spells your opponents cast that target this permanent cost {1} more to cast."', '3/3', 0)
+    TX529['Disenchant'] = ('Instant', '{1}{W}', 'Destroy target artifact or enchantment.', '', 0)
+    TX529["Dragon's Prey"] = ('Instant', '{2}{B}', 'This spell costs {2} more to cast if it targets a Dragon.\nDestroy target creature.', '', 0)
+    TX529["Ephara's Dispersal"] = ('Instant', '{2}{U}', "This spell costs {2} less to cast if it targets an attacking creature.\nReturn target creature to its owner's hand. Surveil 2. (Look at the top two cards of your library, then put any number of them into your graveyard and the rest on top of your library in any order.)", '', 0)
+    TX529['Esior, Wardwing Familiar'] = ('Legendary Creature — Bird', '{1}{U}', 'Flying\nSpells your opponents cast that target one or more commanders you control cost {3} more to cast.\nPartner (You can have two commanders if both have partner.)', '3/3', 0)
+    TX529['Fate of the Sun-Cryst'] = ('Instant', '{4}{W}', 'This spell costs {2} less to cast if it targets a tapped creature.\nDestroy target nonland permanent.', '', 0)
+    TX529['Hinata, Dawn-Crowned'] = ('Legendary Creature — Kirin Spirit', '{1}{U}{R}{W}', 'Flying, trample\nSpells you cast cost {1} less to cast for each target.\nSpells your opponents cast cost {1} more to cast for each target.', '3/3', 0)
+    TX529['Icefall Regent'] = ('Creature — Dragon', '{3}{U}{U}', "Flying\nWhen this creature enters, tap target creature an opponent controls. That creature doesn't untap during its controller's untap step for as long as you control this creature.\nSpells your opponents cast that target this creature cost {2} more to cast.", '4/3', 0)
+    TX529['Jubilant Skybonder'] = ('Creature — Human Wizard', '{1}{W/U}{W/U}', 'Flying\nCreatures you control with flying have "Spells your opponents cast that target this creature cost {2} more to cast."', '3/3', 0)
+    TX529['Kasmina, Enigmatic Mentor'] = ('Legendary Planeswalker — Kasmina', '{3}{U}', 'Spells your opponents cast that target a creature or planeswalker you control cost {2} more to cast.\n−2: Create a 2/2 blue Wizard creature token. Draw a card, then discard a card.', '', 0)
+    TX529['Killian, Ink Duelist'] = ('Legendary Creature — Human Warlock', '{W}{B}', "Lifelink\nMenace (This creature can't be blocked except by two or more creatures.)\nSpells you cast that target a creature cost {2} less to cast.", '3/3', 0)
+    TX529['Kopala, Warden of Waves'] = ('Legendary Creature — Merfolk Wizard', '{1}{U}{U}', 'Spells your opponents cast that target a Merfolk you control cost {2} more to cast.\nAbilities your opponents activate that target a Merfolk you control cost {2} more to activate.', '3/3', 0)
+    TX529['Murder'] = ('Instant', '{1}{B}{B}', 'Destroy target creature.', '', 0)
+    TX529['Price of Fame'] = ('Instant', '{3}{B}', 'This spell costs {2} less to cast if it targets a legendary creature.\nDestroy target creature.\nSurveil 2. (Look at the top two cards of your library, then put any number of them into your graveyard and the rest on top of your library in any order.)', '', 0)
+    TX529['Probe'] = ('Sorcery', '{2}{U}', 'Kicker {1}{B} (You may pay an additional {1}{B} as you cast this spell.)\nDraw three cards, then discard two cards. If this spell was kicked, target player discards two cards.', '', 0)
+    TX529['Zara, Renegade Recruiter'] = ('Legendary Creature — Human Pirate', '{3}{U}{R}', "Flying\nWhenever Zara attacks, look at defending player's hand. You may put a creature card from it onto the battlefield under your control tapped and attacking that player or a planeswalker they control. Return that creature to its owner's hand at the beginning of the next end step.", '3/3', 0)
+    def echt529(g, k, name_, zone_="bf"):
+        t_ = TX529[name_]
+        y = mk_(g, k, name_, t_[0], t_[1], t_[2], zone_, t_[3])
+        if t_[4]:
+            g["botx"][name_]["loy"] = str(t_[4])
+        y["etb"] = -5
+        return y
+
+    def kr529(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug529(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    LOG529 = lambda g, l_: [x_[2] for x_ in g["log"][l_:]]
+
+    def BOT529(code, g, op, a):
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, g["seats"][1]["client"], op, a, g["seats"][1]["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch529(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr529(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt529(g, 1, name_, zone_) if name_ else None
+
+    # Betreten-Auslöser vor dem Kampfschaden
+    code, g, s, h, y = tisch529("Zara, Renegade Recruiter", "bf")
+    b_ = kr529(g, 0, "Bringer", "4/4", zone="hand", text="When this creature enters, draw a card.")
+    n_ = len(s["z"]["hand"])
+    BOT529(code, g, "attack", {"target": 0, "atk": [{"id": y["id"], "p": 4}]})
+    ck(b_["id"] in s["z"]["bf"], "V529 Zara holt die Kreatur in den Angriff", LOG529(g, 0)[-4:])
+    st_ = M.ot_bot_next(g, 1)
+    ck(st_ and st_[0] == "botfx" and st_[1]["ids"] == [b_["id"]], "V529 Auslöser schon vor dem Blocken", st_)
+    BOT529(code, g, *st_)
+    ck(len(s["z"]["hand"]) == n_ + 1 and h["life"] == 30, "V529 Karte gezogen, noch kein Kampfschaden", (len(s["z"]["hand"]), h["life"]))
+    ck(M.ot_bot_next(g, 1) is None, "V529 danach wartet der Computer auf die Blocks", M.ot_bot_next(g, 1))
+
+    # Aufschlag für das Ziel
+    MORD = ("Mord", "Sorcery", "{1}{B}{B}", "Destroy target creature.")
+    for laender_, soll_ in (("BBBBB", True), ("BBB", False)):
+        code, g, s, h, y = tisch529("", "hand", laender_)
+        g["phase"] = "main2"
+        re_ = echt529(g, 0, "Icefall Regent")
+        ck(M.ot_zk_aufschlag(g, 1, re_) == 2 and M.ot_zk_aufschlag(g, 0, re_) == 0, "V529 Icefall Regent: Aufschlag 2 nur für Gegner")
+        m_ = mk_(g, 1, *MORD, "hand")
+        l_ = len(g["log"])
+        zug529(code, g, 8)
+        for p_ in [p_ for p_ in g["prompts"] if p_["kind"] == "target" and p_["state"] == "open"]:
+            M.ot_act(code, HUMAN, "answer", {"pid": p_["id"]}, h["uid"], None)
+        L_ = LOG529(g, l_)
+        if soll_:
+            ck(any("bezahlt den Aufschlag {2} für Mord" in z for z in L_) and re_["id"] in h["z"]["gy"] and all(z["tap"] for z in M.ot_tfk(g, 1, "bf", "Land")), "V529 Aufschlag bezahlt, Regent zerstört", L_)
+        else:
+            ck(m_["id"] in s["z"]["hand"], "V529 ohne Mana für den Aufschlag wird der Zauber aufgehoben", L_)
+    code, g, s, h, y = tisch529("", "hand", "B")
+    re_ = echt529(g, 0, "Icefall Regent")
+    kl_ = kr529(g, 0, "Kleiner", "3/3")
+    ck(max((re_, kl_), key=M.ot_bot_target_key(g, 1)) is kl_, "V529 unbezahlbares Ziel wird gemieden")
+    ck(M.ot_zk_zahlen(g, 1, re_, "Zara, Renegade Recruiter"), "V529 Fähigkeiten zahlen keinen Aufschlag")
+    for n_, ziel_, soll_ in (("Kopala, Warden of Waves", "Creature — Merfolk", 2), ("Kopala, Warden of Waves", "Creature — Bear", 0), ("Jubilant Skybonder", "Flug", 2),
+                             ("Callaphe, Beloved of the Sea", "Enchantment", 1), ("Callaphe, Beloved of the Sea", "Artifact", 0), ("Hinata, Dawn-Crowned", "Artifact", 1),
+                             ("Kasmina, Enigmatic Mentor", "Creature — Bear", 2), ("Kasmina, Enigmatic Mentor", "Artifact", 0), ("Esior, Wardwing Familiar", "Cmd", 3)):
+        code, g, s, h, y = tisch529()
+        echt529(g, 0, n_)
+        z_ = kr529(g, 0, "Ziel", "2/2", t="Creature — Bird" if ziel_ in ("Flug", "Cmd") else ziel_, text="Flying" if ziel_ == "Flug" else "")
+        z_["cmd"] = ziel_ == "Cmd"
+        ck(M.ot_zk_aufschlag(g, 1, z_) == soll_, f"V529 {n_}: Aufschlag für {ziel_}", M.ot_zk_aufschlag(g, 1, z_))
+
+    # Senkung für das Ziel
+    def senk529(name_, tapp_, vor=None):
+        code, g, s, h, y = tisch529(name_, "hand", "WWWWW")
+        for i_, t_ in enumerate(tapp_):
+            kr529(g, 0, f"Ziel{i_}", "4/4")["tap"] = t_
+        kr529(g, 1, "Eigene", "2/2")
+        if vor:
+            vor(g)
+        return M.ot_cost_less(g, 1, y)
+    ck(senk529("Fate of the Sun-Cryst", (True, True)) == 2, "V529 Fate of the Sun-Cryst: alle Ziele getappt", senk529("Fate of the Sun-Cryst", (True, True)))
+    ck(senk529("Fate of the Sun-Cryst", (True, False)) == 0, "V529 nicht jedes Ziel getappt: keine Senkung")
+    ck(senk529("Fate of the Sun-Cryst", ()) == 0, "V529 kein Ziel: keine Senkung")
+    ck(senk529("Price of Fame", (False,)) == 0, "V529 Price of Fame: nicht legendär")
+    ck(senk529("Price of Fame", (), lambda g: kr529(g, 0, "Legende", "4/4", t="Legendary Creature — Bear")) == 2, "V529 Price of Fame: legendäres Ziel")
+    ck(senk529("Murder", (False,), lambda g: echt529(g, 1, "Killian, Ink Duelist")) == 2, "V529 Killian: Zauber mit Kreaturenziel", senk529("Murder", (False,), lambda g: echt529(g, 1, "Killian, Ink Duelist")))
+    ck(senk529("Disenchant", (False,), lambda g: echt529(g, 1, "Killian, Ink Duelist")) == 0, "V529 Killian: nicht bei anderem Ziel")
+    ck(senk529("Dragon's Prey", (False,), lambda g: kr529(g, 0, "Drache", "5/5", t="Creature — Dragon")) == -2, "V529 Dragon's Prey: Aufschlag bei einem Drachen")
+    ck(senk529("Ephara's Dispersal", (False,)) == 0, "V529 Ephara's Dispersal: niemand greift an")
+
+    # Mehrspieler: Ausscheiden im eigenen Zug, offene Fragen, Myriad
+    def dritt529():
+        code, g, s, h, y = tisch529()
+        import copy as cp529
+        x3 = cp529.deepcopy(s)
+        x3.update(name="Dritter", client="d" * 20, uid=s["uid"])
+        x3["z"] = {k: [] for k in s["z"]}
+        x3["conceded"] = False
+        g["seats"].append(x3)
+        for i_ in range(10):
+            mk_(g, 2, f"D{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        return code, g, s, h, x3
+
+    def still529(f):
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return f()
+        finally:
+            M.ot_bot_run = lauf_
+
+    code, g, s, h, x3 = dritt529()
+    w_ = mk_(g, 2, "Plains", "Basic Land — Plains", "", "", "bf")
+    w_["tap"] = True
+    s["life"] = 0
+    still529(lambda: M.ot_act(code, HUMAN, "dice", {"sides": 2}, h["uid"], None))
+    ck(s["conceded"] and g["active"] == 2 and g["tn"] == 10 and not w_["tap"] and len(x3["z"]["hand"]) == 1, "V529 Ausscheiden im eigenen Zug: der Nächste enttappt und zieht", (g["active"], g["tn"], w_["tap"], len(x3["z"]["hand"]), LOG529(g, 0)[-4:]))
+    code, g, s, h, x3 = dritt529()
+    g["monarch"] = 1
+    still529(lambda: M.ot_act(code, s["client"], "concede", {}, s["uid"], None))
+    ck(g["active"] == 2 and g["tn"] == 10 and g["monarch"] == 2 and len(x3["z"]["hand"]) >= 1, "V529 Aufgeben im eigenen Zug: voller Zug und Monarch für den Nächsten", (g["active"], g["tn"], g["monarch"], LOG529(g, 0)[-5:]))
+    code, g, s, h, x3 = dritt529()
+    h["life"] = 0
+    still529(lambda: M.ot_act(code, s["client"], "dice", {"sides": 2}, s["uid"], None))
+    ck(h["conceded"] and g["active"] == 1 and g["tn"] == 9, "V529 Ausscheiden im fremden Zug: der Zug läuft weiter", (g["active"], g["tn"]))
+    code, g, s, h, x3 = dritt529()
+    t_ = kr529(g, 0, "Träger", "2/2")
+    a_ = mk_(g, 0, "Anhang", "Enchantment — Aura", "{G}", "Enchant creature", "bf")
+    a_["att"] = t_["id"]
+    k_ = kr529(g, 0, "Spielstein", "1/1", t="Token Creature — Bear")
+    k_["tok"] = True
+    M.ot_leave(g, 0)
+    ck(not h["z"]["bf"], "V529 Ausscheiden mit Aura und Spielstein ohne Fehler", h["z"]["bf"])
+    code, g, s, h, x3 = dritt529()
+    p1_ = M.ot_prompt(g, kind="choice", **{"from": 1}, to=0, src="Alte Frage", opts=["a"], do=[["a", "", ""]])
+    for _ in range(60):
+        M.ot_prompt(g, kind="target", **{"from": 1}, to=2)["state"] = "done"
+    ck(any(p_["id"] == p1_["id"] for p_ in M.ot_view(g, HUMAN)["prompts"]) and len(g["prompts"]) <= 41, "V529 alte offene Frage bleibt sichtbar", len(g["prompts"]))
+
+    # volles Protokoll (300 Zeilen): neue Zeilen werden trotzdem erkannt
+    code, g, s, h, y = tisch529()
+    for i_ in range(320):
+        M.ot_touch(g, f"Lib{i_ % 14}: kein passendes Ziel.", 1)
+    v_ = g["ver"]
+    M.ot_touch(g, "Neu: kein passendes Ziel.", 1)
+    ck(len(g["log"]) == 300 and [z[2] for z in M.ot_log_neu(g, v_)] == ["Neu: kein passendes Ziel."] and not M.ot_log_neu(g, g["ver"]), "V529 volles Protokoll: neue Zeile erkannt")
+    M.OT_TF["prob529"] = lambda g, j, c, ctx, a: M.ot_touch(g, "Probe: hat im Moment keine Wirkung.", j)
+    p_ = kr529(g, 1, "Probe", "1/1")
+    M.ot_tfe(g, 1, p_, "Ausl prob529.")
+    ck(g["log"][-1][2] == "Probe: hat im Moment keine Wirkung.", "V529 volles Protokoll: kein falsches „ohne Wirkung“", g["log"][-1])
+    M.OT_TF.pop("prob529")
+
+
+    # Betreten-Auslöser geht nicht verloren, wenn die Karte sofort wieder entfernt wird
+    code, g, s, h, y = tisch529()
+    b_ = kr529(g, 1, "Bringer", "4/4", text="When this creature enters, draw a card.")
+    b_["etb"] = 9
+    M.ot_prompt(g, kind="target", **{"from": 0}, to=1, card=b_["id"], cn="Bringer", act="exile", note="", src="Aboleth Spawn")
+    st_ = M.ot_bot_next(g, 1)
+    ck(st_ and st_[0] == "botfx" and st_[1].get("kind") == "etb", "V529 Auslöser läuft, bevor die Karte ins Exil geht", st_)
+    code, g, s, h, x3 = dritt529()
+    f_ = mk_(g, 1, "Fluch", "Enchantment — Aura Curse", "{B}", "Enchant player", "bf")
+    f_["att"] = "p2"
+    M.ot_leave(g, 2)
+    ck(f_["id"] in s["z"]["gy"], "V529 Fluch auf dem Ausgeschiedenen kommt in den Friedhof")
+
+    # Spielstein ohne Betreten-Auslöser wartet nicht mit dem Sterben (Widerstandskraft 0)
+    code, g, s, h, y = tisch529()
+    k_ = kr529(g, 1, "Spielstein", "2/1", t="Token Creature — Klingon")
+    k_["tok"], k_["etb"] = True, g.get("tn", 0)
+    z_ = kr529(g, 1, "Bringer2", "2/1", text="When this creature enters, draw a card.")
+    z_["etb"] = g.get("tn", 0)
+    ck(not M.ot_wartet_betreten(g, k_) and M.ot_wartet_betreten(g, z_), "V529 Spielstein stirbt sofort, Karte mit Auslöser wartet")
+
+
 # ---- Version 528: offene Einzelkarten (Angriffe umlenken, der nächste Zauber, freiwillige Auslöser)
 with M.OT_LOCK:
     TX528 = {}
