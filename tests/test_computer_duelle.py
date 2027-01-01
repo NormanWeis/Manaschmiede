@@ -111,9 +111,11 @@ def kw(c, word):
         return False  # Turn to Frog (Version 164)
     if word == "Flying" and (c.get("eot") or {}).get("noflug"):
         return False  # Fear of Falling (Version 463)
+    if word == "Flying" and serra(c) and not (c.get("eot") or {}).get("noab"):
+        return True
     if c.get("aurab"):  # Curious Colossus (Version 497): hat alle Fähigkeiten verloren
         return any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwc") or [])) or \
-            any(re.search(r"(?i)\b(?:has|and) " + word + r"\b", T(a_).get("text", "") or "") for a_ in attached(c))  # Darksteel Mutation verleiht Unzerstörbar
+            any(re.search(r"(?i)\b(?:has|and) " + word + r"\b", T(a_).get("text", "") or "") for a_ in attached(c) if a_["id"] == c["aurab"])  # Version 534: nur die Aura selbst, frühere Ausrüstung nicht (Regel 613.7); Darksteel Mutation verleiht Unzerstörbar
     if any(re.search(r"loses all (?:other )?abilities", T(a_).get("text", ""), re.I) for a_ in attached(c)) and word not in ("Indestructible",):
         return False  # Darksteel Mutation (Version 433)
     if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwg") or []) + (c.get("kwc") or []) + (c.get("paarkw") or [])):
@@ -285,6 +287,8 @@ def geb_gilt(a, r, c, cards):
 def wirksam(a):
     """Text einer Karte, so weit er gerade gilt: „6+ | …“ ab so vielen Charge-Marken, Klassen ab ihrer Stufe (Version 533)."""
     t = T(a).get("text", "") or ""
+    if a.get("aurab") or (a.get("eot") or {}).get("noab"):
+        return ""  # Version 534: Inquisitor Greyfax unter Darksteel Mutation gibt keine Boni mehr
     if "+ | " not in t and ": Level " not in t:
         return t
     out, an, nc = [], True, a.get("nc") or {}
@@ -298,6 +302,17 @@ def wirksam(a):
         if an and not k:
             out.append(m.group(2) if m else z)
     return "\n".join(out)
+
+
+def bedingt_eile(c):
+    """Bloodghast: Eile, solange ein Gegner höchstens 10 Leben hat (Version 534)."""
+    m = re.search(r"has haste as long as an opponent has (\d+) or less life", T(c).get("text", "") or "")
+    return bool(m) and any(s["life"] <= int(m.group(1)) for s in LAST["v"]["seats"] if all(x["id"] != c["id"] for x in s["bf"]))
+
+
+def serra(c):
+    """Serra Ascendant: +5/+5 ab 30 Leben (Version 534)."""
+    return 5 * any(s["life"] >= 30 for s in LAST["v"]["seats"] if any(x["id"] == c["id"] for x in s["bf"])) if c["n"] in ("Serra Ascendant", "Serra Ascendant (Kopie)") else 0
 
 
 def lord_kw(c, word, cards):
@@ -394,7 +409,7 @@ def pt(c):
             return (-1, -1)  # Zählungen prüft test_effekte.py
         for mb in re.finditer(r"(?:^|\n|\. )(?:Enchanted|Equipped) creature gets ([+-]\d+)/([+-]\d+)", T(a).get("text", "").split("\n//\n")[0]):
             bp, bt = bp + int(mb.group(1)), bt + int(mb.group(2))
-    ap, at = anthem(c)
+    ap, at = (w_ + serra(c) for w_ in anthem(c))
     if geb_pt(c) is None:
         return (-1, -1)  # Version 440: Zählung oder Bedingung, die der Prüfer nicht nachrechnet
     e = c.get("eot") or {}  # bis Zugende (Version 96), steht auch im Protokoll („bekommt +2/+2 bis Zugende“)
@@ -422,7 +437,24 @@ def anthem(c):
 NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 
 
+LANDTYP = {"Blood Moon": "R", "Magus of the Moon": "R", "Harbinger of the Seas": "U"}
+LANDTYP_DAZU = {"Urborg, Tomb of Yawgmoth": "B", "Yavimaya, Cradle of Growth": "G", "Stormtide Leviathan": "U"}
+
+
 def mana_of(c):
+    """Mana eines Lands oder einer anderen Quelle, mit Karten, die Landtypen ändern (Regeln 305.7, 613.8; Version 534)."""
+    out = mana_eigen(c)
+    if not is_land(c):
+        return out
+    da = [x["n"] for v in [LAST.get("v")] if v for s in v["seats"] for x in s["bf"] if not x["fd"]]
+    nur = [LANDTYP[n] for n in da if n in LANDTYP]
+    if nur and "Basic" not in c["t"]:
+        return [(1, "".join(nur))]
+    dazu = "".join(LANDTYP_DAZU[n] for n in da if n in LANDTYP_DAZU and not (nur and n != "Stormtide Leviathan"))
+    return out + [(1, "".join(dict.fromkeys("".join(f for n, f in out if n == 1) + dazu)))] if dazu else out  # eine Auswahl aus allen Farben
+
+
+def mana_eigen(c):
     """Manafähigkeiten {T}: Add … -> Liste (Menge, Farben)."""
     if c.get("tok") and re.search(r"Treasure|Schatz", c["n"] + " " + c["t"]):
         return [(1, "WUBRG")]
@@ -805,7 +837,7 @@ def check_bot(before, after):
             if not TX[mt.group(1)].get("type") or mt.group(2) or TX[mt.group(1)]["type"] == "Token Creature":  # Gingerbrute, Tarmogoyf: Spielstein nach einer echten Karte
                 TX[mt.group(1)] = {"type": "Token Creature", "text": "\n".join((mt.group(2) or "").split(", ")), "pt": "", "col": col_}
         # Version 200: weitere Meldungen, bei denen Karten die Bibliothek verlassen oder zurückkehren
-        if re.match(r"Ethereal Valkyrie: " + re.escape(nm) + r" legt eine Handkarte verdeckt ins Exil", text):  # Version 520
+        if re.match(r"Ethereal Valkyrie(?: [(]Kopie[^:]*[)])?: " + re.escape(nm) + r" legt eine Handkarte verdeckt ins Exil", text):  # Version 520
             STATE["walk520"] = True
             STATE.setdefault("foretold", []).append(tn)
         m520_ = re.match(r"Durnan of the Yawning Portal: (.+) geht ins Exil und darf von dort gewirkt werden", text)
@@ -1298,7 +1330,7 @@ def check_bot(before, after):
             ausr_ = [e_ for l in new_log if l[0] <= p.get("ver", 0) for e_ in re.findall(r"^[^:]+: (.+) an " + re.escape(c["n"]) + r" angelegt[.]$", l[2])]
             if any(re.search(r"Equipped creature has [^.]*haste", (tx([e_]) or TX.get(e_) or {}).get("text", "") or "", re.I) for q_ in ausr_ for e_ in q_.split(", ")):
                 continue  # Version 518: Eile beim Angriff durch Lightning Greaves; danach darf die Ausrüstung wechseln (Armory Automaton)
-            if c.get("etb") == ptn and (all_before.get(x["id"]) or c).get("etb") == ptn and not kw(c, "Haste") and not lord_kw(c, "Haste", all_after.values()) and not recast \
+            if c.get("etb") == ptn and (all_before.get(x["id"]) or c).get("etb") == ptn and not kw(c, "Haste") and not bedingt_eile(c) and not lord_kw(c, "Haste", all_after.values()) and not recast \
                     and not ("(Kopie von " in c["n"] and re.search(r"\bhaste\b", (tx([c["n"].split("(Kopie von ")[1][:-1]]) or TX.get(c["n"].split("(Kopie von ")[1][:-1]) or {}).get("text", ""), re.I)):  # nach dem Angriff gestorben und neu gewirkt
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl die Kreatur erst in diesem Zug ins Spiel kam.")
             if kw(c, "Defender") and kw(all_before.get(x["id"]) or c, "Defender") and not any("Verteidiger von " + nm + " können in diesem Zug angreifen" in str(l[2]) for l in after["log"][-400:] if l[1] == after["turn"]) \
@@ -1309,6 +1341,8 @@ def check_bot(before, after):
             real = -1 if re.search(r"gets [+]\d+/[+]\d+ for each", front(T(c), "text")) else pt(c)[0]  # Zählungen (Faeburrow Elder) prüft test_effekte.py
             if not T(c).get("pt") and not re.search(r"\b\d+/\d+\b", c["n"]) or c.get("tok") and "Shapeshifter" in c["t"]:
                 real = -1  # Version 533: Spielstein, dessen Werte in keiner Kartendatenbank stehen (Robot, Construct, Primo)
+            if c.get("zone") != "bf":
+                real = -1  # Version 534: nach dem Angriff gegangen (Chief Kyle), Marken sind dort schon weg
             if real >= 0 and x["p"] != real:
                 note("hinweis", f"{nm} meldet für {c['n']} Stärke {x['p']}, laut Karte {real}.")
     # Blocks des Computers gegen meine Angriffe
@@ -1445,6 +1479,13 @@ def check_bot_board(v):
         if c["fd"] or c.get("tok"):
             continue
         typ = front(T(c), "type")
+        if is_creature(c) and (c.get("cnt") or 0) < 0 and isinstance(c.get("pt"), list) and c["pt"][1] <= 0:  # Version 534
+            note("regel", f"Kreatur {c['n']} des Computers liegt mit Widerstandskraft {c['pt'][1]} auf dem Spielfeld (Regel 704.5f).")
+        for a_ in attached(c) if is_creature(c) else []:  # Version 534: Schutz vor einer Farbe löst Auren und Ausrüstung (Regeln 702.16c, 702.16d)
+            f_ = set(re.findall(r"[WUBRG]", (T(a_).get("mana") or "").split(" // ")[0]))
+            for w_ in re.findall(r"(?m)^Protection from (white|blue|black|red|green)", T(c).get("text", "") or ""):
+                if {"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}[w_] in f_ and not c.get("aurab"):
+                    note("regel", f"{a_['n']} hängt an {c['n']}, obwohl die Kreatur Schutz vor {w_} hat (Regel 702.16c).")
         if "Planeswalker" in typ and c["cnt"] <= 0:
             note("regel", f"Planeswalker {c['n']} des Computers liegt mit {c['cnt']} Loyalität auf dem Spielfeld.")
         if "Aura" in typ:
@@ -1579,7 +1620,7 @@ def check_bot_dead(v):
     moved = set()
     for b in GAME.get("bots") or [GAME["bot"]]:
         nm = v["seats"][b]["name"]
-        moved |= {(b, re.match(re.escape(nm) + r": (.+) → ", l[2]).group(1)) for l in v["log"][-60:]
+        moved |= {(b, re.match(re.escape(nm) + r": (.+) → ", l[2]).group(1)) for l in v["log"][-250:]  # Version 534: auch nach einem langen Zug (Vizier of Many Faces kam als Kopie zurück)
                   if l[3] == b and re.match(re.escape(nm) + r": (.+) → ", l[2])}
     if v.get("status") == "done" or len(v["seats"]) == 2 and any("scheidet aus" in l[2] for l in v["log"][-6:]):
         lst = []  # Version 220: Partie mit diesem Kampfschaden beendet, keine zustandsbasierten Aktionen mehr
@@ -1591,6 +1632,10 @@ def check_bot_dead(v):
             continue  # im Kampf unzerstörbar gemacht (Regel 702.12b)
         if any(re.search(r" wählt (\w+) – \d+ Kreature?n? .*unzerstörbar bis Zugende", l[2]) and re.search(r" wählt (\w+) – ", l[2]).group(1) in n + ' ' + ((c or {}).get('t') or '') for l in v["log"][-250:]):
             continue  # And They Shall Know No Fear (Version 491)
+        if c and "As long as your life total is less than or equal to half your starting life total" in wirksam(c) and v["seats"][c["seat"]]["life"] <= 20:
+            continue  # Version 534: Myrkul, Lord of Bones
+        if c and c.get("cmd") and any(m_ == n for _, m_ in moved):
+            continue  # Version 534: unter fremder Kontrolle gestorben und neu gewirkt (Mirko)
         if c and (kw(c, "Indestructible") or lord_kw(c, "Indestructible", allc.values())):
             continue  # Regel 702.12b (Captain Marvel, Apex Avenger)
         if c and c["zone"] == "bf" and (c["seat"], n) not in moved and n not in shd:

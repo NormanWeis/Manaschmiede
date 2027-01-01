@@ -26,7 +26,16 @@ def _make_db(tmp):
 
 
 def _aufraeumen(proc, tmp):
-    """Server beenden, abwarten und erst dann den Datenordner löschen: Windows gibt offene Dateien sonst nicht frei."""
+    """Server beenden, abwarten und erst dann den Datenordner löschen: Windows gibt offene Dateien sonst nicht frei.
+    Ist er vorher schon von selbst ausgestiegen, bleiben Protokoll und Endstatus in CDB_TEST_LOGS erhalten (Version 534)."""
+    ende, ziel = proc.poll(), os.environ.get("CDB_TEST_LOGS")
+    if ziel:
+        os.makedirs(ziel, exist_ok=True)
+        with open(os.path.join(tmp, "server.log"), encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        if ende is not None or "Traceback" in text or "Fatal" in text:
+            with open(os.path.join(ziel, f"server-{os.getpid()}.log"), "w", encoding="utf-8") as f:
+                f.write(f"Endstatus vor dem Beenden: {ende}\n{text}")
     proc.terminate()
     try:
         proc.wait(10)
@@ -56,7 +65,7 @@ def start_server():
             continue
         finally:
             s.close()
-    env = dict(os.environ, CDB_DATA_DIR=tmp, NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
+    env = dict(os.environ, CDB_DATA_DIR=tmp, PYTHONFAULTHANDLER="1", NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
     env.pop("CDB_SERVER", None)
     log = open(os.path.join(tmp, "server.log"), "w")
     zb_ = [os.path.join(ROOT, "tests", "zwischenbilder.py")] if os.environ.get("CDB_TEST_BILDER") else []  # Version 529

@@ -640,6 +640,734 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 534: Regelfälle nach dem Vorbild von Judge-Fragen (eigene Fassungen; Anregung: RulesGuru, MTG Judge Textbook Wiki)
+with M.OT_LOCK:
+    TX534 = {
+        "Alms Collector": ["Alms Collector", "Creature — Cat Cleric", "{3}{W}", "Flash\nIf an opponent would draw two or more cards, instead you and that player each draw a card.", "3/4"],
+        "Anointed Procession": ["Anointed Procession", "Enchantment", "{3}{W}", "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.", ""],
+        "Archon of Sun's Grace": ["Archon of Sun's Grace", "Creature — Archon", "{2}{W}{W}", "Flying\nLifelink (Damage dealt by this creature also causes you to gain that much life.)\nPegasus creatures you control have lifelink.\nConstellation — Whenever an enchantment you control enters, create a 2/2 white Pegasus creature token with flying.", "3/4"],
+        "Balan, Wandering Knight": ["Balan, Wandering Knight", "Legendary Creature — Cat Knight", "{2}{W}{W}", "First strike\nBalan has double strike as long as two or more Equipment are attached to it.\n{1}{W}: Attach all Equipment you control to Balan.", "3/3"],
+        "Basilisk Collar": ["Basilisk Collar", "Artifact — Equipment", "{1}", "Equipped creature has deathtouch and lifelink. (Any amount of damage it deals to a creature is enough to destroy it. Damage dealt by this creature also causes you to gain that much life.)\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)", ""],
+        "Blood Artist": ["Blood Artist", "Creature — Vampire", "{1}{B}", "Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life.", "0/1"],
+        "Blood Moon": ["Blood Moon", "Enchantment", "{2}{R}", "Nonbasic lands are Mountains.", ""],
+        "Bloodghast": ["Bloodghast", "Creature — Vampire Spirit", "{B}{B}", "This creature can't block.\nThis creature has haste as long as an opponent has 10 or less life.\nLandfall — Whenever a land you control enters, you may return this card from your graveyard to the battlefield.", "2/1"],
+        "Cataclysmic Gearhulk": ["Cataclysmic Gearhulk", "Artifact Creature — Construct", "{3}{W}{W}", "Vigilance\nWhen this creature enters, each player chooses an artifact, a creature, an enchantment, and a planeswalker from among the nonland permanents they control, then sacrifices the rest.", "4/5"],
+        "Champion of the Flame": ["Champion of the Flame", "Creature — Human Warrior", "{1}{R}", "Trample\nThis creature gets +2/+2 for each Aura and Equipment attached to it.", "1/1"],
+        "Collector Ouphe": ["Collector Ouphe", "Creature — Ouphe", "{1}{G}", "Activated abilities of artifacts can't be activated.", "2/2"],
+        "Command Tower": ["Command Tower", "Land", "", "{T}: Add one mana of any color in your commander's color identity.", ""],
+        "Containment Priest": ["Containment Priest", "Creature — Human Cleric", "{1}{W}", "Flash\nIf a nontoken creature would enter and it wasn't cast, exile it instead.", "2/2"],
+        "Counterspell": ["Counterspell", "Instant", "{U}{U}", "Counter target spell.", ""],
+        "Currency Converter": ["Currency Converter", "Artifact", "{1}", "Whenever you discard a card, you may exile that card from your graveyard.\n{2}, {T}: Draw a card, then discard a card.\n{T}: Put a card exiled with this artifact into its owner's graveyard. If it's a land card, create a Treasure token. If it's a nonland card, create a 2/2 black Rogue creature token.", ""],
+        "Dack Fayden, Helping Hand": ["Dack Fayden, Helping Hand", "Legendary Creature — Human Advisor", "{4}{W}{W}", "When Dack Fayden enters, reveal cards from the top of your library until you reveal X creature cards, where X is the number of opponents you have. Put those creature cards onto the battlefield, then shuffle. They're goaded for the rest of the game. For each of those permanents, choose a different opponent. Each opponent gains control of the permanent for which they were chosen.", "4/6"],
+        "Dark Depths": ["Dark Depths", "Legendary Snow Land", "", "Dark Depths enters with ten ice counters on it.\n{3}: Remove an ice counter from Dark Depths.\nWhen Dark Depths has no ice counters on it, sacrifice it. If you do, create Marit Lage, a legendary 20/20 black Avatar creature token with flying and indestructible.", ""],
+        "Dead Weight": ["Dead Weight", "Enchantment — Aura", "{B}", "Enchant creature\nEnchanted creature gets -2/-2.", ""],
+        "Death's Shadow": ["Death's Shadow", "Creature — Avatar", "{B}", "This creature gets -X/-X, where X is your life total.", "13/13"],
+        "Defiant Bloodlord": ["Defiant Bloodlord", "Creature — Vampire", "{5}{B}{B}", "Flying\nWhenever you gain life, target opponent loses that much life.", "4/5"],
+        "Divine Visitation": ["Divine Visitation", "Enchantment", "{3}{W}{W}", "If one or more creature tokens would be created under your control, that many 4/4 white Angel creature tokens with flying and vigilance are created instead.", ""],
+        "Dogged Detective": ["Dogged Detective", "Creature — Human Rogue", "{1}{B}", "When this creature enters, surveil 2. (Look at the top two cards of your library, then put any number of them into your graveyard and the rest on top of your library in any order.)\nWhenever an opponent draws their second card each turn, you may return this card from your graveyard to your hand.", "2/1"],
+        "Doubling Season": ["Doubling Season", "Enchantment", "{4}{G}", "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.\nIf an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead.", ""],
+        "Dryad Arbor": ["Dryad Arbor", "Land Creature — Forest Dryad", "", "(This land isn't a spell, it's affected by summoning sickness, and it has \"{T}: Add {G}.\")", "1/1"],
+        "Elvish Visionary": ["Elvish Visionary", "Creature — Elf Shaman", "{1}{G}", "When this creature enters, draw a card.", "1/1"],
+        "Elvish Warmaster": ["Elvish Warmaster", "Creature — Elf Warrior", "{1}{G}", "Whenever one or more other Elves you control enter, create a 1/1 green Elf Warrior creature token. This ability triggers only once each turn.\n{5}{G}{G}: Elves you control get +2/+2 and gain deathtouch until end of turn.", "2/2"],
+        "Enigma Eidolon": ["Enigma Eidolon", "Creature — Spirit", "{3}{U}", "{U}, Sacrifice this creature: Target player mills three cards.\nWhenever you cast a multicolored spell, you may return this card from your graveyard to your hand.", "2/2"],
+        "Erebos, God of the Dead": ["Erebos, God of the Dead", "Legendary Enchantment Creature — God", "{3}{B}", "Indestructible\nAs long as your devotion to black is less than five, Erebos isn't a creature. (Each {B} in the mana costs of permanents you control counts toward your devotion to black.)\nYour opponents can't gain life.\n{1}{B}, Pay 2 life: Draw a card.", "5/7"],
+        "Everlasting Torment": ["Everlasting Torment", "Enchantment", "{2}{B/R}", "Players can't gain life.\nDamage can't be prevented.\nAll damage is dealt as though its source had wither. (A source with wither deals damage to creatures in the form of -1/-1 counters.)", ""],
+        "Exotic Orchard": ["Exotic Orchard", "Land", "", "{T}: Add one mana of any color that a land an opponent controls could produce.", ""],
+        "Felothar the Steadfast": ["Felothar the Steadfast", "Legendary Creature — Human Warrior", "{1}{W}{B}{G}", "Each creature you control assigns combat damage equal to its toughness rather than its power.\nCreatures you control can attack as though they didn't have defender.\n{3}, {T}, Sacrifice another creature: Draw cards equal to the sacrificed creature's toughness, then discard cards equal to its power.", "0/5"],
+        "Ghostly Prison": ["Ghostly Prison", "Enchantment", "{2}{W}", "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.", ""],
+        "Glorious Anthem": ["Glorious Anthem", "Enchantment", "{1}{W}{W}", "Creatures you control get +1/+1.", ""],
+        "Grizzly Bears": ["Grizzly Bears", "Creature — Bear", "{1}{G}", "", "2/2"],
+        "Hangarback Walker": ["Hangarback Walker", "Artifact Creature — Construct", "{X}{X}", "This creature enters with X +1/+1 counters on it.\nWhen this creature dies, create a 1/1 colorless Thopter artifact creature token with flying for each +1/+1 counter on this creature.\n{1}, {T}: Put a +1/+1 counter on this creature.", "0/0"],
+        "Hardened Scales": ["Hardened Scales", "Enchantment", "{G}", "If one or more +1/+1 counters would be put on a creature you control, that many plus one +1/+1 counters are put on it instead.", ""],
+        "Hedron Archive": ["Hedron Archive", "Artifact", "{4}", "{T}: Add {C}{C}.\n{2}, {T}, Sacrifice this artifact: Draw two cards.", ""],
+        "Kenrith's Transformation": ["Kenrith's Transformation", "Enchantment — Aura", "{1}{G}", "Enchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3. (It loses all other card types and creature types.)", ""],
+        "Lathril, Blade of the Elves": ["Lathril, Blade of the Elves", "Legendary Creature — Elf Noble", "{2}{B}{G}", "Menace (This creature can't be blocked except by two or more creatures.)\nWhenever Lathril deals combat damage to a player, create that many 1/1 green Elf Warrior creature tokens.\n{T}, Tap ten untapped Elves you control: Each opponent loses 10 life and you gain 10 life.", "2/3"],
+        "Legion Warboss": ["Legion Warboss", "Creature — Goblin Soldier", "{2}{R}", "Mentor (Whenever this creature attacks, put a +1/+1 counter on target attacking creature with lesser power.)\nAt the beginning of combat on your turn, create a 1/1 red Goblin creature token. That token gains haste until end of turn and attacks this combat if able.", "2/2"],
+        "Lignify": ["Lignify", "Kindred Enchantment — Treefolk Aura", "{1}{G}", "Enchant creature\nEnchanted creature is a Treefolk with base power and toughness 0/4 and loses all abilities.", ""],
+        "Llanowar Elves": ["Llanowar Elves", "Creature — Elf Druid", "{G}", "{T}: Add {G}.", "1/1"],
+        "Lt. Arex, Ever-Adapting": ["Lt. Arex, Ever-Adapting", "Legendary Creature — Edosian Officer", "{5}{G}{U}", "Trample\nStrange new worlds — Lt. Arex's power and toughness are each equal to the number of differently named lands you control.\nWhen Lt. Arex enters, draw three cards. You may put up to three land cards from your hand onto the battlefield tapped.", "*/*"],
+        "Madcap Experiment": ["Madcap Experiment", "Sorcery", "{3}{R}", "Reveal cards from the top of your library until you reveal an artifact card. Put that card onto the battlefield and the rest on the bottom of your library in a random order. Madcap Experiment deals damage to you equal to the number of cards revealed this way.", ""],
+        "Myriad Landscape": ["Myriad Landscape", "Land", "", "This land enters tapped.\n{T}: Add {C}.\n{2}, {T}, Sacrifice this land: Search your library for up to two basic land cards that share a land type, put them onto the battlefield tapped, then shuffle.", ""],
+        "Myrkul, Lord of Bones": ["Myrkul, Lord of Bones", "Legendary Creature — God", "{4}{W}{B}{G}", "As long as your life total is less than or equal to half your starting life total, Myrkul has indestructible.\nWhenever another nontoken creature you control dies, you may exile it. If you do, create a token that's a copy of that card, except it's an enchantment and loses all other card types.", "7/5"],
+        "Panharmonicon": ["Panharmonicon", "Artifact", "{4}", "If an artifact or creature entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.", ""],
+        "Platinum Angel": ["Platinum Angel", "Artifact Creature — Angel", "{7}", "Flying\nYou can't lose the game and your opponents can't win the game.", "4/4"],
+        "Platinum Emperion": ["Platinum Emperion", "Artifact Creature — Golem", "{8}", "Your life total can't change. (You can't gain or lose life. You can't pay any amount of life except 0.)", "8/8"],
+        "Primal Vigor": ["Primal Vigor", "Enchantment", "{4}{G}", "If one or more tokens would be created, twice that many of those tokens are created instead.\nIf one or more +1/+1 counters would be put on a creature, twice that many +1/+1 counters are put on that creature instead.", ""],
+        "Rancor": ["Rancor", "Enchantment — Aura", "{G}", "Enchant creature\nEnchanted creature gets +2/+0 and has trample.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand.", ""],
+        "Rest in Peace": ["Rest in Peace", "Enchantment", "{1}{W}", "When this enchantment enters, exile all graveyards.\nIf a card or token would be put into a graveyard from anywhere, exile it instead.", ""],
+        "Roaming Throne": ["Roaming Throne", "Artifact Creature — Golem", "{4}", "Ward {2}\nAs this creature enters, choose a creature type.\nThis creature is the chosen type in addition to its other types.\nIf a triggered ability of another creature you control of the chosen type triggers, it triggers an additional time.", "4/4"],
+        "Serra Ascendant": ["Serra Ascendant", "Creature — Human Monk", "{W}", "Lifelink (Damage dealt by this creature also causes you to gain that much life.)\nAs long as you have 30 or more life, this creature gets +5/+5 and has flying.", "1/1"],
+        "Shaman of the Pack": ["Shaman of the Pack", "Creature — Elf Shaman", "{1}{B}{G}", "When this creature enters, target opponent loses life equal to the number of Elves you control.", "3/2"],
+        "Skrelv's Hive": ["Skrelv's Hive", "Enchantment", "{1}{W}", "At the beginning of your upkeep, you lose 1 life and create a 1/1 colorless Phyrexian Mite artifact creature token with toxic 1 and \"This token can't block.\"\nCorrupted — As long as an opponent has three or more poison counters, creatures you control with toxic have lifelink.", ""],
+        "Skullclamp": ["Skullclamp", "Artifact — Equipment", "{1}", "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}", ""],
+        "Sol Ring": ["Sol Ring", "Artifact", "{1}", "{T}: Add {C}{C}.", ""],
+        "Sosuke's Summons": ["Sosuke's Summons", "Sorcery", "{2}{G}", "Create two 1/1 green Snake creature tokens.\nWhenever a nontoken Snake you control enters, you may return this card from your graveyard to your hand.", ""],
+        "Soul-Scar Mage": ["Soul-Scar Mage", "Creature — Human Wizard", "{R}", "Prowess\nIf a source you control would deal noncombat damage to a creature an opponent controls, put that many -1/-1 counters on that creature instead.", "1/2"],
+        "Swiftfoot Boots": ["Swiftfoot Boots", "Artifact — Equipment", "{2}", "Equipped creature has hexproof and haste. (It can't be the target of spells or abilities your opponents control. It can attack and {T} no matter when it came under your control.)\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)", ""],
+        "Tainted Remedy": ["Tainted Remedy", "Enchantment", "{2}{B}", "If an opponent would gain life, that player loses that much life instead.", ""],
+        "Temple Garden": ["Temple Garden", "Land — Forest Plains", "", "({T}: Add {G} or {W}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.", ""],
+        "The Gitrog Monster": ["The Gitrog Monster", "Legendary Creature — Frog Horror", "{3}{B}{G}", "Deathtouch\nAt the beginning of your upkeep, sacrifice The Gitrog Monster unless you sacrifice a land.\nYou may play an additional land on each of your turns.\nWhenever one or more land cards are put into your graveyard from anywhere, draw a card.", "6/6"],
+        "The One Ring": ["The One Ring", "Legendary Artifact", "{4}", "Indestructible\nWhen The One Ring enters, if you cast it, you gain protection from everything until your next turn.\nAt the beginning of your upkeep, you lose 1 life for each burden counter on The One Ring.\n{T}: Put a burden counter on The One Ring, then draw a card for each burden counter on The One Ring.", ""],
+        "Thought Reflection": ["Thought Reflection", "Enchantment", "{4}{U}{U}{U}", "If you would draw a card, draw two cards instead.", ""],
+        "Torbran, Thane of Red Fell": ["Torbran, Thane of Red Fell", "Legendary Creature — Dwarf Noble", "{1}{R}{R}{R}", "If a red source you control would deal damage to an opponent or a permanent an opponent controls, it deals that much damage plus 2 instead.", "2/4"],
+        "Torpor Orb": ["Torpor Orb", "Artifact", "{2}", "Creatures entering don't cause abilities to trigger.", ""],
+        "Urborg, Tomb of Yawgmoth": ["Urborg, Tomb of Yawgmoth", "Legendary Land", "", "Each land is a Swamp in addition to its other land types.", ""],
+        "Vivid Meadow": ["Vivid Meadow", "Land", "", "This land enters tapped with two charge counters on it.\n{T}: Add {W}.\n{T}, Remove a charge counter from this land: Add one mana of any color.", ""],
+        "Wild Beastmaster": ["Wild Beastmaster", "Creature — Human Shaman", "{2}{G}", "Whenever this creature attacks, each other creature you control gets +X/+X until end of turn, where X is this creature's power.", "1/1"],
+        "Winding Constrictor": ["Winding Constrictor", "Creature — Snake", "{B}{G}", "If one or more counters would be put on an artifact or creature you control, that many plus one of each of those kinds of counters are put on that permanent instead.\nIf you would get one or more counters, you get that many plus one of each of those kinds of counters instead.", "2/3"],
+        "Wrath of God": ["Wrath of God", "Sorcery", "{2}{W}{W}", "Destroy all creatures. They can't be regenerated.", ""],
+        "Xenagos, God of Revels": ["Xenagos, God of Revels", "Legendary Enchantment Creature — God", "{3}{R}{G}", "Indestructible\nAs long as your devotion to red and green is less than seven, Xenagos isn't a creature.\nAt the beginning of combat on your turn, another target creature you control gains haste and gets +X/+X until end of turn, where X is that creature's power.", "6/5"],
+    }
+
+    def kr534(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug534(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch534(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr534(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt534(g, 1, name_, zone_) if name_ else None
+
+    def spiel534(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch534(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug534(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in534 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel534 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok534 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat534 = lambda L, *t: any(all(q in z for q in t) for z in L)
+
+    LOG534 = lambda g, l_: [x_[2] for x_ in g["log"][l_:]]
+    def BOT534(code, g, op, a):
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, g["seats"][1]["client"], op, a, g["seats"][1]["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    kd534 = lambda g, c: M.ot_kd_summe(M.ot_kd_liste(g, 1, c, "hand"))[0]
+
+
+    def K(g, k, name, zone="bf", **w):
+        t_ = TX534[name]
+        y = mk_(g, k, t_[0], t_[1], t_[2], t_[3], zone, t_[4])
+        y["etb"] = -5
+        y.update(w)
+        return y
+
+    def L(g, k, farben):
+        for f in farben:
+            n = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f]
+            mk_(g, k, n, "Basic Land — " + n, "", "", "bf")["etb"] = -5
+
+    def lauf(code, g, n=14, bis=("attack",)):
+        l = len(g["log"])
+        e = zug534(code, g, n, bis)
+        return [x[2] for x in g["log"][l:]], e
+
+    def da(g, y):
+        return next((f"{k}:{zz}" for k, s in enumerate(g["seats"]) for zz in s["z"] if y["id"] in s["z"][zz]), None)
+
+    def anl(g, a, c):
+        a["att"] = c["id"]
+
+    def farben9(g, c):
+        return {f for n, fs in M.ot_bot_mana(g, c) if n for f in fs}
+
+    def fall(t):
+        def d(f):
+            code, g, s, h, _ = tisch534()
+            ist, soll = f(code, g, s, h)
+            ck(ist == soll, "V534 Regelfall: " + t, (ist, soll, LOG534(g, max(0, len(g["log"]) - 8))))
+            return f
+        return d
+
+    def antw(code, g, **a):
+        lb, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, HUMAN, "answer", a, g["seats"][0]["uid"], None)
+        finally:
+            M.ot_bot_run = lb
+
+    def kampf9(code, g, h, atk, blocks=None):
+        BOT534(code, g, "attack", {"target": 0, "atk": [{"id": c["id"], "p": M.ot_bot_pt(g, c)[0]} for c in atk]})
+        p = [x for x in g["prompts"] if x["kind"] == "attack"][-1]
+        r = antw(code, g, pid=p["id"], blocks=blocks or {})
+        if p["state"] == "blocked":
+            BOT534(code, g, "combat", {"pid": p["id"]})
+        return r
+
+    def stirb(code, g, c, nach="gy"):
+        return BOT534(code, g, "move", {"id": c["id"], "to": nach})
+
+    @fall("Skullclamp an Champion of the Flame: überlebt als 4/2")
+    def _(code, g, s, h):
+        c, a = K(g, 1, "Champion of the Flame"), K(g, 1, "Skullclamp"); anl(g, a, c); M.ot_zustand(g)
+        return (da(g, c), M.ot_bot_pt(g, c)), ("1:bf", (4, 2))
+    @fall("Wild Beastmaster ×4 greifen an")
+    def _(code, g, s, h):
+        cs = [K(g, 1, "Wild Beastmaster") for _ in range(4)]
+        BOT534(code, g, "attack", {"target": 0, "atk": [{"id": c["id"], "p": 1} for c in cs]}); lauf(code, g)
+        return sum(M.ot_bot_pt(g, c)[0] for c in cs), 49
+    @fall("Death's Shadow bei Leben -5: 13/13")
+    def _(code, g, s, h):
+        c = K(g, 1, "Death's Shadow"); K(g, 1, "Platinum Angel"); s["life"] = -5
+        return M.ot_bot_pt(g, c), (13, 13)
+    @fall("Platinum Angel: bei -1 Leben weiter im Spiel")
+    def _(code, g, s, h):
+        K(g, 1, "Platinum Angel"); s["life"] = -1; M.ot_zustand(g); BOT534(code, g, "phase", {"p": "main2"})
+        return bool(s["conceded"]), False
+    @fall("Hangarback Walker X=4 mit Winding Constrictor: 5 Marken")
+    def _(code, g, s, h):
+        K(g, 1, "Winding Constrictor"); c = K(g, 1, "Hangarback Walker", "hand"); L(g, 1, "GGGGGGGG"); lauf(code, g)
+        return (da(g, c), c.get("cnt"), c.get("xv")), ("1:bf", 5, 4)
+    @fall("Hardened Scales + Primal Vigor: 1 Marke wird 4")
+    def _(code, g, s, h):
+        K(g, 1, "Hardened Scales"); K(g, 1, "Primal Vigor"); c = kr534(g, 1, "Bär"); M.ot_tfe(g, 1, c, "Put a +1/+1 counter on this creature.")
+        return c.get("cnt"), 4
+    @fall("Elvish Warmaster, dann Shaman of the Pack: 3 Leben")
+    def _(code, g, s, h):
+        K(g, 1, "Elvish Warmaster"); K(g, 1, "Shaman of the Pack", "hand"); L(g, 1, "BGG"); lauf(code, g)
+        return h["life"], 27
+    @fall("Roaming Throne (Elf) + Elvish Warmaster: nur ein Token")
+    def _(code, g, s, h):
+        K(g, 1, "Roaming Throne", chosen="Elf"); K(g, 1, "Elvish Warmaster"); K(g, 1, "Llanowar Elves", "hand"); L(g, 1, "G"); lauf(code, g)
+        return tok534(g, "Elf"), 1
+    @fall("zwei Thought Reflection: 4 Karten")
+    def _(code, g, s, h):
+        K(g, 1, "Thought Reflection"); K(g, 1, "Thought Reflection"); n = len(s["z"]["lib"]); M.ot_draw(g, 1, 1)
+        return n - len(s["z"]["lib"]), 4
+    @fall("Alms Collector: einzelne Karte wird nicht ersetzt")
+    def _(code, g, s, h):
+        K(g, 1, "Alms Collector"); a, b = len(h["z"]["lib"]), len(s["z"]["lib"]); M.ot_draw(g, 0, 1)
+        return (a - len(h["z"]["lib"]), b - len(s["z"]["lib"])), (1, 0)
+    @fall("Divine Visitation: Legion Warboss macht einen 4/4-Engel")
+    def _(code, g, s, h):
+        K(g, 1, "Divine Visitation"); c = K(g, 1, "Legion Warboss"); M.ot_tfe(g, 1, c, "Create a 1/1 red Goblin creature token.")
+        return [(M.ot_bot_pt(g, g["cards"][x]), "Angel" in g["cards"][x]["t"]) for x in s["z"]["bf"] if g["cards"][x]["tok"]], [((4, 4), True)]
+    @fall("Defiant Bloodlord: zwei Lifelinker lösen zweimal aus")
+    def _(code, g, s, h):
+        K(g, 1, "Defiant Bloodlord"); cs = [kr534(g, 1, f"Mönch {i}", "3/4", text="Lifelink") for i in "ab"]
+        BOT534(code, g, "attack", {"target": 0, "atk": [{"id": c["id"], "p": 3} for c in cs]}); p = g["prompts"][-1]
+        l = len(g["log"]); M.ot_act(code, HUMAN, "answer", {"pid": p["id"], "blocks": {}}, h["uid"], None); lauf(code, g)
+        return (h["life"], s["life"], sum("Bloodlord: Mensch verliert" in z[2] for z in g["log"][l:])), (18, 36, 2)
+    @fall("Serra Ascendant bei 40 Leben: 6/6 fliegend")
+    def _(code, g, s, h):
+        c = K(g, 1, "Serra Ascendant"); s["life"] = 40; return (M.ot_bot_pt(g, c), M.ot_bot_has(g, c, "Flying")), ((6, 6), True)
+    @fall("The Gitrog Monster: Land abgeworfen, Karte ziehen")
+    def _(code, g, s, h):
+        K(g, 1, "The Gitrog Monster"); c = kr534(g, 1, "Wald", "", "", "Basic Land — Forest", "hand"); n = len(s["z"]["lib"])
+        BOT534(code, g, "move", {"id": c["id"], "to": "gy"}); lauf(code, g); return n - len(s["z"]["lib"]), 1
+    @fall("704.5j Legendenregel")
+    def _(code, g, s, h):
+        a, b = K(g, 1, "Lathril, Blade of the Elves"), K(g, 1, "Lathril, Blade of the Elves"); M.ot_act(code, g["seats"][1]["client"], "phase", {"p": "main2"}, s["uid"], None)
+        M.ot_zustand(g); M.ot_legende(g); return sorted([da(g, a), da(g, b)]), ["1:bf", "1:gy"]
+    @fall("Exotic Orchard gegen Exotic Orchard: kein Mana")
+    def _(code, g, s, h):
+        a = K(g, 1, "Exotic Orchard"); K(g, 0, "Exotic Orchard"); return farben9(g, a), set()
+    @fall("Undying: mit +1/+1-Marke keine Rückkehr")
+    def _(code, g, s, h):
+        c = kr534(g, 1, "Schatten", "1/1", text="Undying (When this creature dies, if it had no +1/+1 counters on it, return it to the battlefield under its owner's control with a +1/+1 counter on it.)"); c["cnt"] = 1
+        BOT534(code, g, "move", {"id": c["id"], "to": "gy"}); lauf(code, g); return da(g, c), "1:gy"
+    @fall("Undying: ohne Marke Rückkehr mit Marke")
+    def _(code, g, s, h):
+        c = kr534(g, 1, "Schatten", "1/1", text="Undying (When this creature dies, if it had no +1/+1 counters on it, return it to the battlefield under its owner's control with a +1/+1 counter on it.)")
+        BOT534(code, g, "move", {"id": c["id"], "to": "gy"}); lauf(code, g); return (da(g, c), c.get("cnt")), ("1:bf", 1)
+    @fall("Archon of Sun's Grace: Gott löst Constellation aus")
+    def _(code, g, s, h):
+        K(g, 1, "Archon of Sun's Grace"); K(g, 1, "Xenagos, God of Revels", "hand"); L(g, 1, "RGRGG"); lauf(code, g); return tok534(g, "Pegasus"), 1
+    @fall("Skrelv's Hive: kein Lifelink vor der dritten Giftmarke")
+    def _(code, g, s, h):
+        K(g, 1, "Skrelv's Hive"); c = kr534(g, 1, "Phyrexian Mite", "1/1", "", "Token Artifact Creature — Phyrexian Mite", text="Toxic 1\nThis creature can't block."); c["tok"] = True
+        v = M.ot_bot_has(g, c, "Lifelink"); h["poison"] = 3; return (v, M.ot_bot_has(g, c, "Lifelink")), (False, True)
+    @fall("Lifelink doppelt zählt einmal")
+    def _(code, g, s, h):
+        c = kr534(g, 1, "Ritter", "2/2", text="Lifelink"); a = K(g, 1, "Basilisk Collar"); anl(g, a, c)
+        BOT534(code, g, "attack", {"target": 0, "atk": [{"id": c["id"], "p": 2}]}); p = g["prompts"][-1]
+        M.ot_act(code, HUMAN, "answer", {"pid": p["id"], "blocks": {}}, h["uid"], None); lauf(code, g); return s["life"], 32
+    @fall("Ghostly Prison: Angriff nur mit Bezahlung")
+    def _(code, g, s, h):
+        K(g, 0, "Ghostly Prison"); [kr534(g, 1, f"Bär{i}", "5/5") for i in range(3)]; L(g, 1, "GG")
+        e = lauf(code, g)[1]; return (e[0], len(e[1].get("atk", []))) if e else None, ("attack", 1)
+    @fall("Platinum Emperion: Leben ändert sich nicht")
+    def _(code, g, s, h):
+        K(g, 1, "Platinum Emperion"); M.ot_lebenfest(g); M.ot_ev_burn(g, 1, K(g, 1, "Madcap Experiment", "gy"), 1, 12); M.ot_zustand(g); BOT534(code, g, "phase", {"p": "main2"}); return s["life"], 30
+    @fall("Deathtouch + Trample: 1 je Blocker genügt")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Wurm", "6/6", text="Trample, deathtouch"); b = kr534(g, 0, "Mauer", "0/8"); kampf9(code, g, h, [a], {a["id"]: b["id"]}); return (h["life"], da(g, b)), (25, "0:gy")
+    @fall("Trample ohne Deathtouch: Rest nach tödlichem Schaden")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Wurm", "6/6", text="Trample"); b = kr534(g, 0, "Bär", "2/2"); kampf9(code, g, h, [a], {a["id"]: b["id"]}); return (h["life"], da(g, b)), (26, "0:gy")
+    @fall("Infect an Spieler: Giftmarken statt Leben")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Gift", "3/3", text="Infect"); kampf9(code, g, h, [a]); return (h["life"], h.get("poison")), (30, 3)
+    @fall("Toxic: Schaden und Giftmarken")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Gift", "3/3", text="Toxic 2"); kampf9(code, g, h, [a]); return (h["life"], h.get("poison")), (27, 2)
+    @fall("Infect gegen Kreatur: -1/-1-Marken")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Gift", "2/2", text="Infect"); b = kr534(g, 0, "Riese", "4/5"); kampf9(code, g, h, [a], {a["id"]: b["id"]}); return (M.ot_bot_pt(g, b), da(g, a)), ((2, 3), "1:gy")
+    @fall("Erstschlag tötet vor dem Gegenschlag")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Ritter", "2/2", text="First strike"); b = kr534(g, 0, "Bär", "2/2"); kampf9(code, g, h, [a], {a["id"]: b["id"]}); return (da(g, a), da(g, b)), ("1:bf", "0:gy")
+    @fall("Doppelschlag ungeblockt")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Ritter", "3/3", text="Double strike"); kampf9(code, g, h, [a]); return h["life"], 24
+    @fall("Doppelschlag + Trample mit Blocker 2/2")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Ritter", "3/3", text="Double strike, trample"); b = kr534(g, 0, "Bär", "2/2"); kampf9(code, g, h, [a], {a["id"]: b["id"]}); return h["life"], 26
+    @fall("Unzerstörbar überlebt Deathtouch")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Gott", "3/3", text="Indestructible"); b = kr534(g, 0, "Schlange", "1/1", text="Deathtouch"); kampf9(code, g, h, [a], {a["id"]: b["id"]}); return da(g, a), "1:bf"
+    @fall("Menace: ein einzelner Blocker ist unzulässig")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Schurke", "3/3", text="Menace"); b = kr534(g, 0, "Bär", "2/2"); r = kampf9(code, g, h, [a], {a["id"]: b["id"]}); return (da(g, b), bool(isinstance(r, dict) and r.get("error")) or h["life"] == 27), ("0:bf", True)
+    @fall("Persist ohne -1/-1-Marke kehrt zurück")
+    def _(code, g, s, h):
+        c = kr534(g, 1, "Hexe", "3/3", text="Persist (When this creature dies, if it had no -1/-1 counters on it, return it to the battlefield under its owner's control with a -1/-1 counter on it.)"); stirb(code, g, c); lauf(code, g); return (da(g, c), M.ot_bot_pt(g, c)), ("1:bf", (2, 2))
+    @fall("Rest in Peace: sterbende Kreatur geht ins Exil, kein Sterben")
+    def _(code, g, s, h):
+        K(g, 1, "Rest in Peace"); K(g, 1, "Blood Artist"); c = kr534(g, 1, "Bär"); stirb(code, g, c); lauf(code, g); return (da(g, c), h["life"]), ("1:ex", 30)
+    @fall("Torpor Orb: kein Auslöser beim Betreten")
+    def _(code, g, s, h):
+        K(g, 0, "Torpor Orb"); K(g, 1, "Elvish Visionary", "hand"); L(g, 1, "GG"); n = len(s["z"]["lib"]); lauf(code, g); return n - len(s["z"]["lib"]), 0
+    @fall("Panharmonicon: zweimal")
+    def _(code, g, s, h):
+        K(g, 1, "Panharmonicon"); K(g, 1, "Elvish Visionary", "hand"); L(g, 1, "GG"); n = len(s["z"]["lib"]); lauf(code, g); return n - len(s["z"]["lib"]), 2
+    @fall("Doubling Season: Token und Marken doppelt")
+    def _(code, g, s, h):
+        q = K(g, 1, "Doubling Season"); c = kr534(g, 1, "Bär"); M.ot_tfe(g, 1, c, "Put two +1/+1 counters on this creature."); M.ot_tfe(g, 1, c, "Create a 1/1 green Saproling creature token."); return (c.get("cnt"), tok534(g, "Saproling")), (4, 2)
+    @fall("Anointed Procession ×2: 4 Token")
+    def _(code, g, s, h):
+        K(g, 1, "Anointed Procession"); q = K(g, 1, "Anointed Procession"); M.ot_tfe(g, 1, q, "Create a 1/1 white Soldier creature token."); return tok534(g, "Soldier"), 4
+    @fall("Anthem: Glorious Anthem zweimal, Marke dazu")
+    def _(code, g, s, h):
+        K(g, 1, "Glorious Anthem"); K(g, 1, "Glorious Anthem"); c = kr534(g, 1, "Bär"); c["cnt"] = 1; return M.ot_bot_pt(g, c), (5, 5)
+    @fall("Kenrith's Transformation: 3/3 ohne Fähigkeiten, Marken zählen dazu")
+    def _(code, g, s, h):
+        c = kr534(g, 0, "Drache", "6/6", text="Flying"); c["cnt"] = 2; a = K(g, 1, "Kenrith's Transformation", "hand"); L(g, 1, "GG"); lauf(code, g); return (M.ot_bot_pt(g, c), M.ot_bot_has(g, c, "Flying")), ((5, 5), False)
+    @fall("Blood Moon: Nichtstandardland gibt nur Rot")
+    def _(code, g, s, h):
+        K(g, 1, "Blood Moon"); a = K(g, 1, "Command Tower"); return farben9(g, a), {"R"}
+    @fall("Urborg: Land gibt zusätzlich Schwarz")
+    def _(code, g, s, h):
+        K(g, 1, "Urborg, Tomb of Yawgmoth"); a = K(g, 1, "Temple Garden"); return farben9(g, a), {"G", "W", "B"}
+    @fall("Collector Ouphe: Artefakte geben kein Mana")
+    def _(code, g, s, h):
+        K(g, 0, "Collector Ouphe"); a = K(g, 1, "Sol Ring"); K(g, 1, "Grizzly Bears", "hand"); L(g, 1, ""); K(g, 1, "Hedron Archive", "hand"); z, e = lauf(code, g); return any("Sol Ring" in x for x in z), False
+    @fall("Aura ohne Ziel fällt in den Friedhof")
+    def _(code, g, s, h):
+        c = kr534(g, 1, "Bär"); a = K(g, 1, "Rancor"); anl(g, a, c); stirb(code, g, c); M.ot_zustand(g); lauf(code, g); return da(g, a), "1:hand"
+    @fall("Ausrüstung bleibt liegen")
+    def _(code, g, s, h):
+        c = kr534(g, 1, "Bär"); a = K(g, 1, "Swiftfoot Boots"); anl(g, a, c); stirb(code, g, c); M.ot_zustand(g); return (da(g, a), a.get("att")), ("1:bf", None)
+    @fall("Protection: Aura fällt ab")
+    def _(code, g, s, h):
+        c = kr534(g, 1, "Ritter", "2/2", text="Protection from black"); a = K(g, 0, "Dead Weight"); anl(g, a, c); M.ot_aura_regel(g); return da(g, a), "0:gy"
+    @fall("Protection verhindert Schaden eines schwarzen Blockers")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Ritter", "2/2", text="Protection from black"); b = kr534(g, 0, "Zombie", "3/3", m="{2}{B}"); r = kampf9(code, g, h, [a], {a["id"]: b["id"]}); return da(g, a), "1:bf"
+    @fall("+1/+1 und -1/-1 heben sich auf")
+    def _(code, g, s, h):
+        c = kr534(g, 1, "Bär", "3/3"); c["cnt"] = 2; M.ot_tfe(g, 1, c, "Put a -1/-1 counter on this creature."); M.ot_zustand(g); return (c.get("cnt"), c.get("nc") or {}), (1, {})
+    @fall("The One Ring: Schutz verhindert Schaden")
+    def _(code, g, s, h):
+        K(g, 1, "The One Ring", "hand"); L(g, 1, "WWWW"); lauf(code, g); M.ot_ev_burn(g, 0, kr534(g, 0, "Brenner"), 1, 5); return s["life"], 30
+    @fall("Solphim/Torbran: Schaden +2")
+    def _(code, g, s, h):
+        t = K(g, 1, "Torbran, Thane of Red Fell"); M.ot_ev_burn(g, 1, kr534(g, 1, "Goblin", m="{R}"), 0, 1); return h["life"], 27
+    @fall("Tainted Remedy: Gegner verliert statt zu gewinnen")
+    def _(code, g, s, h):
+        K(g, 1, "Tainted Remedy"); M.ot_tfe(g, 0, kr534(g, 0, "Heiler"), "You gain 3 life."); return h["life"], 27
+    @fall("Erebos: Gegner gewinnt kein Leben")
+    def _(code, g, s, h):
+        K(g, 1, "Erebos, God of the Dead"); M.ot_tfe(g, 0, kr534(g, 0, "Heiler"), "You gain 3 life."); return h["life"], 30
+    @fall("Gott ohne Devotion ist keine Kreatur")
+    def _(code, g, s, h):
+        c = K(g, 1, "Xenagos, God of Revels"); kr534(g, 0, "Brocken", "1/1"); z, e = lauf(code, g); return bool(e and e[0] == "attack" and any(a["id"] == c["id"] for a in e[1]["atk"])), False
+    @fall("Alms Collector teilt das Ziehen von zwei Karten")
+    def _(code, g, s, h):
+        K(g, 1, "Alms Collector")
+        a, b = len(h["z"]["lib"]), len(s["z"]["lib"])
+        M.ot_draw(g, 0, 2)
+        return (a - len(h["z"]["lib"]), b - len(s["z"]["lib"])), (1, 1)
+
+    @fall("Exotic Orchard sieht bei Vivid Meadow ohne Marken alle Farben")
+    def _(code, g, s, h):
+        a = K(g, 1, "Exotic Orchard")
+        K(g, 0, "Vivid Meadow")
+        return farben9(g, a), set("WUBRG")
+
+    @fall("Containment Priest: Dryad Arbor geht ins Exil, das Landspiel ist verbraucht")
+    def _(code, g, s, h):
+        K(g, 0, "Containment Priest")
+        c = K(g, 1, "Dryad Arbor", "hand")
+        s["bot_land"] = -1
+        lauf(code, g)
+        return (da(g, c), s["bot_land"] == g["tn"]), ("1:ex", True)
+
+    @fall("Dryad Arbor wird als Land gespielt und geht nicht auf den Stapel")
+    def _(code, g, s, h):
+        c = K(g, 1, "Dryad Arbor", "hand")
+        s["bot_land"] = -1
+        lauf(code, g)
+        return (da(g, c), s["bot_land"] == g["tn"]), ("1:bf", True)
+
+    @fall("Dryad Arbor nach dem Landspiel bleibt auf der Hand")
+    def _(code, g, s, h):
+        c = K(g, 1, "Dryad Arbor", "hand")
+        s["bot_land"] = g["tn"]
+        lauf(code, g)
+        return da(g, c), "1:hand"
+
+    @fall("Containment Priest: wiederbelebte Kreatur geht ins Exil, gewirkte nicht")
+    def _(code, g, s, h):
+        K(g, 0, "Containment Priest")
+        c, d = kr534(g, 1, "Toter", zone="gy"), K(g, 1, "Llanowar Elves", "hand")
+        L(g, 1, "G")
+        M.ot_move(g, 1, c, "gy", "bf")
+        lauf(code, g)
+        return (da(g, c), da(g, d)), ("1:ex", "1:bf")
+
+    @fall("Blood Artist sieht alle Kreaturen, die mit ihm sterben")
+    def _(code, g, s, h):
+        K(g, 1, "Blood Artist")
+        for i in range(2):
+            kr534(g, 1, f"B{i}"), kr534(g, 0, f"H{i}")
+        M.ot_tfe(g, 1, K(g, 1, "Wrath of God", "gy"), "Destroy all creatures. They can't be regenerated.")
+        lauf(code, g)
+        for p in [p for p in g["prompts"] if p["kind"] == "wipe" and p["state"] == "open"]:
+            antw(code, g, pid=p["id"])
+        return 30 - h["life"], 5
+
+    @fall("Lignify: 0/4 ohne Fähigkeiten, Glorious Anthem kommt dazu")
+    def _(code, g, s, h):
+        c = kr534(g, 1, "Drache", "6/6", text="Flying")
+        a = K(g, 0, "Lignify")
+        anl(g, a, c)
+        M.ot_aura_an(g, a)
+        K(g, 1, "Glorious Anthem")
+        return (M.ot_bot_pt(g, c), M.ot_bot_has(g, c, "Flying")), ((1, 5), False)
+
+    @fall("Unzerstörbar schützt nicht vor Widerstandskraft 0")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Gott", "3/3", text="Indestructible")
+        a["cnt"] = -3
+        M.ot_zustand(g)
+        return da(g, a), "1:gy"
+
+    @fall("Soul-Scar Mage: Schaden außerhalb des Kampfes wird zu -1/-1-Marken, auch bei Unzerstörbaren")
+    def _(code, g, s, h):
+        m = K(g, 1, "Soul-Scar Mage")
+        b, c = kr534(g, 0, "Riese", "5/5"), kr534(g, 0, "Gott", "2/2", text="Indestructible")
+        M.ot_ev_kill(g, 1, m, [b, c], 2, "Schaden")
+        M.ot_zustand(g)
+        return (M.ot_bot_pt(g, b), b.get("dmg"), da(g, c)), ((3, 3), None, "0:gy")
+
+    @fall("Soul-Scar Mage ändert Kampfschaden nicht")
+    def _(code, g, s, h):
+        m = K(g, 1, "Soul-Scar Mage")
+        b = kr534(g, 0, "Riese", "5/5")
+        kampf9(code, g, h, [m], {m["id"]: b["id"]})
+        return (M.ot_bot_pt(g, b), b.get("dmg")), ((5, 5), 1)
+
+    @fall("Wither mit Lifelink: Marken statt Schaden, Leben trotzdem")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Hexe", "2/2", text="Wither, lifelink")
+        b = kr534(g, 0, "Mauer", "0/5")
+        kampf9(code, g, h, [a], {a["id"]: b["id"]})
+        return (b["cnt"], M.ot_bot_pt(g, b), s["life"]), (-2, (0, 3), 32)
+
+    @fall("Wither tötet eine unzerstörbare Kreatur über die Widerstandskraft")
+    def _(code, g, s, h):
+        a = kr534(g, 1, "Hexe", "3/5", text="Wither")
+        b = kr534(g, 0, "Gott", "3/3", text="Indestructible")
+        kampf9(code, g, h, [a], {a["id"]: b["id"]})
+        return (da(g, a), da(g, b)), ("1:bf", "0:gy")
+
+    @fall("Everlasting Torment: jede Quelle wirkt wie Wither")
+    def _(code, g, s, h):
+        K(g, 1, "Everlasting Torment")
+        a, b = kr534(g, 1, "Ritter", "2/4"), kr534(g, 0, "Riese", "3/5")
+        kampf9(code, g, h, [a], {a["id"]: b["id"]})
+        return (M.ot_bot_pt(g, a), M.ot_bot_pt(g, b)), ((0, 1), (1, 3))
+
+    @fall("Kampfschaden bleibt bis Zugende: danach genügt ein kleiner Rest")
+    def _(code, g, s, h):
+        a, b = kr534(g, 1, "Ritter", "3/3"), kr534(g, 0, "Riese", "1/5")
+        kampf9(code, g, h, [a], {a["id"]: b["id"]})
+        x = b.get("dmg")
+        M.ot_ev_kill(g, 1, a, [b], 2, "2 Schaden")
+        lauf(code, g, 4)
+        for p in [p for p in g["prompts"] if p["kind"] == "target" and p["state"] == "open"]:
+            antw(code, g, pid=p["id"])
+        return (x, da(g, b), a.get("dmg")), (3, "0:gy", 1)
+
+    @fall("Trample rechnet früheren Schaden am Blocker an")
+    def _(code, g, s, h):
+        a, b = kr534(g, 1, "Wurm", "6/6", text="Trample"), kr534(g, 0, "Mauer", "0/5")
+        b["dmg"] = 3
+        kampf9(code, g, h, [a], {a["id"]: b["id"]})
+        return (h["life"], da(g, b)), (26, "0:gy")
+
+    @fall("Blood Moon nimmt Urborg die Fähigkeit, Standardländer bleiben")
+    def _(code, g, s, h):
+        K(g, 0, "Blood Moon")
+        K(g, 0, "Urborg, Tomb of Yawgmoth")
+        a, b, c = K(g, 1, "Temple Garden"), K(g, 1, "Myriad Landscape"), mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "bf")
+        return (farben9(g, a), farben9(g, b), farben9(g, c), M.ot_akt_gesperrt(g, 1, b)), ({"R"}, {"R"}, {"G"}, True)
+
+    @fall("Platinum Emperion: auch Lebensgewinn bleibt aus, nach dem Abgang zählt Schaden wieder")
+    def _(code, g, s, h):
+        p = K(g, 1, "Platinum Emperion")
+        M.ot_lebenfest(g)
+        M.ot_lose(s, -5)
+        x = s["life"]
+        stirb(code, g, p)
+        M.ot_lebenfest(g)
+        M.ot_lose(s, 4)
+        return (x, s["life"]), (30, 26)
+
+    @fall("Bloodghast hat Eile, solange ein Gegner höchstens 10 Leben hat")
+    def _(code, g, s, h):
+        c = K(g, 1, "Bloodghast")
+        v = M.ot_bot_has(g, c, "Haste")
+        h["life"] = 10
+        return (v, M.ot_bot_has(g, c, "Haste"), M.ot_bot_has(g, c, "Flying")), (False, True, False)
+
+    @fall("Balan hat Doppelschlag ab zwei Ausrüstungen")
+    def _(code, g, s, h):
+        c, a, b = K(g, 1, "Balan, Wandering Knight"), K(g, 1, "Swiftfoot Boots"), K(g, 1, "Basilisk Collar")
+        anl(g, a, c)
+        v = M.ot_bot_has(g, c, "Double strike")
+        anl(g, b, c)
+        return (v, M.ot_bot_has(g, c, "Double strike")), (False, True)
+
+    @fall("Myrkul ist erst ab halber Lebenszahl unzerstörbar")
+    def _(code, g, s, h):
+        c = K(g, 1, "Myrkul, Lord of Bones")
+        g["life0"], s["life"] = 40, 21
+        v = M.ot_bot_has(g, c, "Indestructible")
+        s["life"] = 20
+        return (v, M.ot_bot_has(g, c, "Indestructible")), (False, True)
+
+    @fall("Schutz vor einer Farbe löst die Ausrüstung dieser Farbe, farblose bleibt")
+    def _(code, g, s, h):
+        c, a = kr534(g, 1, "Ritter", "2/2", text="Protection from white"), K(g, 1, "Swiftfoot Boots")
+        b = kr534(g, 1, "Weißes Schwert", "", "{W}", "Artifact — Equipment")
+        anl(g, a, c), anl(g, b, c)
+        M.ot_aura_regel(g)
+        return (a["att"] == c["id"], b["att"], da(g, b)), (True, None, "1:bf")
+
+    @fall("Cataclysmic Gearhulk: Aura und verzauberte Kreatur werden zusammen geopfert")
+    def _(code, g, s, h):
+        c = K(g, 1, "Cataclysmic Gearhulk")
+        a, b = kr534(g, 1, "Riese", "9/9"), kr534(g, 1, "Maus", "1/1")
+        x, y = K(g, 1, "Rancor"), K(g, 1, "Glorious Anthem")
+        anl(g, x, b)
+        M.ot_trs_kataklysmus(g, 1, c, None, {})()
+        M.ot_sac(g, 1, b, "Probe")
+        return tuple(da(g, z) for z in (c, a, b, y)) + (sum("opfert Rancor" in l[2] for l in g["log"]), sum("opfert Maus" in l[2] for l in g["log"])), ("1:bf", "1:bf", "1:gy", "1:bf", 1, 1)
+
+    @fall("Widerstandskraft 0 durch -1/-1-Marken: auch Felothar, Shaman of the Pack und ein Kreaturen-Anführer sterben")
+    def _(code, g, s, h):
+        a, b = K(g, 1, "Felothar the Steadfast", cnt=-5), K(g, 1, "Shaman of the Pack", cnt=-2)
+        c = kr534(g, 1, "Anführer", "2/2", text="Other creatures you control get +1/+1.")
+        d = kr534(g, 1, "Gefolge", "2/2")
+        c["cnt"], d["cnt"] = -2, -1
+        e, f = K(g, 0, "Shaman of the Pack", cnt=-2), K(g, 0, "Felothar the Steadfast", cnt=-4)
+        M.ot_zustand(g)
+        M.ot_zustand(g)
+        return tuple(da(g, x) for x in (a, b, c, d, e, f)), ("1:gy", "1:gy", "1:gy", "1:bf", "0:gy", "0:bf")
+
+    @fall("Containment Priest: eine ohne Manakosten gewirkte Kreatur kommt ins Spiel")
+    def _(code, g, s, h):
+        K(g, 0, "Containment Priest")
+        c = kr534(g, 1, "Frei", zone="ex")
+        ok = M.ot_free_any(g, 1, c, "ex")
+        return (ok, da(g, c)), (True, "1:bf")
+
+    @fall("Containment Priest: fremde Kreatur wiederbeleben scheitert ohne Fehler")
+    def _(code, g, s, h):
+        K(g, 0, "Containment Priest")
+        g["seats"][0]["bot"] = {"lvl": 2}
+        c = kr534(g, 0, "Riese", "9/9", zone="gy")
+        try:
+            M.ot_sd_holen(g, 1, 0, c, K(g, 1, "Blood Artist"), False)
+        finally:
+            g["seats"][0].pop("bot")
+        return da(g, c), "0:ex"
+
+    @fall("Dark Depths: letzte Eis-Marke weg, geopfert, Spielstein 20/20")
+    def _(code, g, s, h):
+        c = K(g, 1, "Dark Depths", cnt=2)
+        f = lambda: M.ot_bot_effect(g, 1, c, "Remove an ice counter from Dark Depths.", {})
+        f()
+        M.ot_ev_flush(g)
+        v = (c["cnt"], da(g, c))
+        f()
+        M.ot_ev_flush(g)
+        lauf(code, g, 3)
+        tk = [g["cards"][x] for x in s["z"]["bf"] if g["cards"][x].get("tok")]
+        return v + (da(g, c), [M.ot_bot_pt(g, y) for y in tk if "Avatar" in y["n"] + y["t"]]), (1, "1:bf", "1:gy", [(20, 20)])
+
+    @fall("Auslöser laufen auch, wenn ein Spieler mit negativem Leben nicht verlieren kann")
+    def _(code, g, s, h):
+        K(g, 0, "Platinum Angel")
+        h["life"] = -5
+        K(g, 1, "Blood Artist")
+        a = kr534(g, 1, "Maus")
+        stirb(code, g, a)
+        M.ot_ev_flush(g)
+        return h["life"], -6
+
+    @fall("Rest in Peace: Gegenzauber neutralisiert, auch wenn er danach ins Exil geht")
+    def _(code, g, s, h):
+        K(g, 0, "Rest in Peace")
+        h["z"].setdefault("st", [])
+        x, y = kr534(g, 0, "Riese", "8/8", m="{6}{G}", zone="st"), K(g, 1, "Counterspell", "gy")
+        g["stack"] = [x["id"]]
+        M.ot_move(g, 1, y, "gy", "hand")
+        M.ot_move(g, 1, y, "hand", "gy")
+        y["botspell"] = {"kind": "counter", "target": x["id"]}
+        M.ot_bot_fx_do(g, 1, {"kind": "spell", "id": y["id"]})
+        return (da(g, y), da(g, x), g["stack"]), ("1:ex", "0:gy", [])  # die Karte des Menschen legt er unter seinem eigenen Rest in Peace selbst ins Exil
+
+    @fall("Angriffsprüfung bei 60 gegen 60 Kreaturen: gleiches Ergebnis mit und ohne Zwischenspeicher, in vertretbarer Zeit")
+    def _(code, g, s, h):
+        import time
+        for i in range(60):
+            kr534(g, 1, f"Plant{i}", f"{i % 6 + 1}/2", text=["", "Flying", "Fear", "Protection from green"][i % 4])
+            kr534(g, 0, f"Riese{i}", f"{i % 3 + 2}/{i % 4 + 1}", m=["{3}{G}", "{2}{W}"][i % 2])
+        K(g, 1, "Glorious Anthem")
+        a = time.time()
+        x = M.ot_bot_safe_attackers(g, 1, 0)
+        b = time.time() - a
+        M.OT_GEMERKT["g"] = {}
+        try:
+            y = M.ot_sicher_rechnen(g, 1, 0)
+        finally:
+            M.OT_GEMERKT["g"] = None
+        return (x == y, len(x) > 0, b < 3), (True, True, True)
+
+    @fall("Lt. Arex: Karten ziehen beim Betreten")
+    def _(code, g, s, h):
+        c = K(g, 1, "Lt. Arex, Ever-Adapting", "hand")
+        L(g, 1, "GUGUGUGU")
+        n = len(s["z"]["lib"])
+        lauf(code, g)
+        return (da(g, c), n - len(s["z"]["lib"])), ("1:bf", 3)
+
+    @fall("Lt. Arex unter Torpor Orb: das Protokoll sagt, dass der Auslöser entfällt")
+    def _(code, g, s, h):
+        K(g, 0, "Torpor Orb")
+        c = K(g, 1, "Lt. Arex, Ever-Adapting", "hand")
+        L(g, 1, "GUGUGUGU")
+        n = len(s["z"]["lib"])
+        z, _e = lauf(code, g)
+        return (da(g, c), n - len(s["z"]["lib"]), any("Lt. Arex, Ever-Adapting: kein Auslöser beim Betreten wegen Torpor Orb." == x for x in z)), ("1:bf", 0, True)
+
+    @fall("Currency Converter: das Protokoll zeigt den Kartentext statt eines internen Namens")
+    def _(code, g, s, h):
+        c = K(g, 1, "Currency Converter")
+        return M.ot_akt_anzeige(g, c, "Ausl cqmuenze."), "Put a card exiled with this artifact into its owner's graveyard. If it's a land card, create a Treasure token. If it's a nonland card, create a 2/2 black Rogue creature token."
+
+    @fall("Dogged Detective kehrt nur aus dem Friedhof auf die Hand zurück, nicht vom Spielfeld")
+    def _(code, g, s, h):
+        a = K(g, 1, "Dogged Detective")
+        M.ot_draw(g, 0, 2); M.ot_ev_flush(g)
+        x = da(g, a)
+        M.ot_move(g, 1, a, "bf", "gy"); M.ot_ev_flush(g)
+        g["tn"] += 1
+        for q in g["seats"]: q.pop("gezogen", None)
+        M.ot_draw(g, 0, 2); M.ot_ev_flush(g)
+        return (x, da(g, a)), ("1:bf", "1:hand")
+
+    @fall("Sosuke's Summons im Friedhof: kehrt zurück, wenn eine eigene Snake das Spiel betritt")
+    def _(code, g, s, h):
+        a = K(g, 1, "Sosuke's Summons", "gy")
+        b = mk_(g, 1, "Schlange", "Creature — Snake", "{G}", "", "hand", "1/1")
+        M.ot_move(g, 1, b, "hand", "bf"); M.ot_ev_flush(g)
+        return da(g, a), "1:hand"
+
+    @fall("Enigma Eidolon auf dem Spielfeld bleibt beim Wirken eines mehrfarbigen Zaubers liegen")
+    def _(code, g, s, h):
+        a = K(g, 1, "Enigma Eidolon")
+        b = mk_(g, 1, "Bunt", "Creature — Bear", "{G}{U}", "", "hand", "2/2")
+        L(g, 1, "GUGU")
+        lauf(code, g, 8)
+        return (da(g, a), da(g, b)), ("1:bf", "1:bf")
+
+    @fall("Enigma Eidolon im Friedhof kehrt beim Wirken eines mehrfarbigen Zaubers auf die Hand zurück, aber nicht durch sich selbst")
+    def _(code, g, s, h):
+        a = K(g, 1, "Enigma Eidolon", "gy")
+        b = mk_(g, 1, "Bunt", "Creature — Bear", "{G}{U}", "", "hand", "2/2")
+        L(g, 1, "GU")
+        lauf(code, g, 8)
+        return (da(g, a), da(g, b)), ("1:hand", "1:bf")
+
+    @fall("Gestohlener Zauber: Der Wirkende führt ihn aus, nicht der Computer, dem die Karte gehört")
+    def _(code, g, s, h):
+        for k in (0, 1):
+            for i in range(6): mk_(g, k, "Forest", "Basic Land — Forest", "", "", "lib")
+        c = mk_(g, 0, "Divination", "Sorcery", "{2}{U}", "Draw two cards.", "gy")
+        c["botspell"] = {"kind": "spell", "zone": "ex", "by": 1}
+        h["bot"] = True
+        g["active"] = 1
+        r0 = M.ot_bot_next(g, 0)
+        r1 = M.ot_bot_next(g, 1)
+        f = M.ot_bot_fx_do_inner(g, 0, {"kind": "spell", "id": c["id"]})
+        h["bot"] = False
+        return ((r0 or ("",))[0] == "botfx", r1, bool(f)), (False, ("botfx", {"kind": "spell", "id": c["id"]}), True)
+
+    @fall("Dack Fayden ohne Kreatur in der Bibliothek sagt, dass nichts passiert")
+    def _(code, g, s, h):
+        for x in list(s["z"]["lib"]):
+            if "Creature" in g["cards"][x]["t"]: s["z"]["lib"].remove(x); s["z"]["ex"].append(x)
+        c = K(g, 1, "Dack Fayden, Helping Hand", "hand")
+        L(g, 1, "WUBRGWUBRG"); lauf(code, g, 10)
+        return any("keine Kreatur in der Bibliothek von Computer, sie wird gemischt." in l[2] for l in g["log"]), True
+
+
 # ---- Version 533: Kampfschaden nach Stärkeänderung im Angriff, Zählung der Bibliothek im Prüfer
 with M.OT_LOCK:
     TX533 = {}

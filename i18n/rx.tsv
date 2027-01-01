@@ -1,3 +1,11 @@
+^Alms Collector: (.+?) und (.+?) ziehen je eine Karte statt (\d+) Karten für (.+?) \(Regel 614\.11\)\.$	Alms Collector: $1 and $2 each draw a card instead of $3 cards for $4 (rule 614.11).
+^(.+?): (.+?) wurde nicht gewirkt und geht ins Exil statt aufs Spielfeld\.$	$1: $2 wasn't cast and is exiled instead of entering the battlefield.
+^(.+?): (.+?) bekommt (\d+) -1/-1-Marken statt Schaden\.$	$1: $2 gets $3 -1/-1 counters instead of damage.
+^(.+?): (.+?) bekommt 1 -1/-1-Marke statt Schaden\.$	$1: $2 gets 1 -1/-1 counter instead of damage.
+^(.+?) hat Schutz vor der Farbe von (.+?): Die Aura kommt in den Friedhof \(Regel 702\.16c\)\.$	$1 has protection from the color of $2: the Aura is put into the graveyard (rule 702.16c).
+^(.+?) hat Schutz vor der Farbe von (.+?): Die Ausrüstung löst sich \(Regel 702\.16d\)\.$	$1 has protection from the color of $2: the Equipment becomes unattached (rule 702.16d).
+^(.+?): Kein Gegner hat noch Karten in der Bibliothek, keine Wirkung\.$	$1: no opponent has any cards left in their library, no effect.
+^(.+?): keine Kreatur in der Bibliothek von (.+), sie wird gemischt\.$	$1: no creature in $2's library, it gets shuffled.
 ^(.+?): eine Hoffnungsmarke weniger \((.+?) übrig\), (.+?) zieht (\d+) Karten\.$	$1: one hope counter fewer ($2 left), $3 draws $4 cards.
 ^(.+?): Schildmarke entfernt, (.+?) zieht (\d+) Karten\.$	$1: shield counter removed, $2 draws $3 cards.
 ^(.+?): Flutmarke, (.+?) zieht (\d+) Karten\.$	$1: flood counter, $2 draws $3 cards.
