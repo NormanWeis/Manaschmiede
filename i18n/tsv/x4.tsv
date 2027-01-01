@@ -415,3 +415,15 @@ Oder eines deiner Decks:	Or one of your decks:
 Der Computer übernimmt einen Platz mit einem Precon oder einem deiner gespeicherten Decks: Er spielt Länder und bleibende Karten, wirkt seinen Commander, greift an, blockt und beantwortet Fragen. Einfache Kartentexte (Karten ziehen, Token, Schaden, Entfernung, Mill, Planeswalker, Auslöser beim Wirken und im Kampf) führt er selbst aus; alles andere meldet er im Protokoll zum Selbst-Ausführen.	The computer takes a seat with a precon or one of your saved decks: it plays lands and permanents, casts its commander, attacks, blocks and answers questions. It carries out simple card texts itself (drawing cards, tokens, damage, removal, mill, planeswalkers, cast and combat triggers); everything else it posts in the log for you to carry out.
 🏆 Gewinnt durch Kartentext …	🏆 Wins by card text …
 Für Karten mit „You win the game“	For cards with “You win the game”
+🛠 Fehlerprotokoll	🛠 Error log
+Fehlerprotokoll	Error log
+Innere Fehler des Servers und der Seite ansehen	View internal errors of the server and the page
+Innere Fehler des Servers und der Seite aus den letzten 30 Tagen. Sie bleiben auf diesem Server und enthalten keine Namen, Adressen oder Eingaben.	Internal errors of the server and the page from the last 30 days. They stay on this server and contain no names, addresses or input.
+Keine Fehler aufgezeichnet.	No errors recorded.
+Als Text kopieren	Copy as text
+Kopieren nicht möglich	Copying not possible
+Protokoll leeren	Clear log
+Alle Einträge im Fehlerprotokoll löschen?	Delete all entries in the error log?
+Aufruf von einer fremden Seite abgelehnt.	Call from another website rejected.
+B:<b>Fehlerprotokoll:</b> Technische Fehler der Seite und des Servers werden ohne Benutzernamen, IP-Adresse und Eingaben gespeichert und spätestens nach 30 Tagen gelöscht.	<b>Error log:</b> Technical errors of the page and the server are stored without user names, IP addresses or input and are deleted after 30 days at the latest.
+B:<b>🛠 Fehlerprotokoll</b> (nur für Administratoren) zeigt innere Fehler des Servers und der Seite. Die Liste hilft, wenn etwas nicht funktioniert, und lässt sich als Text kopieren.	<b>🛠 Error log</b> (administrators only) shows internal errors of the server and the page. The list helps when something does not work and can be copied as text.

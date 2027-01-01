@@ -37,7 +37,7 @@ ENV CDB_SERVER=1 \
 VOLUME /data
 EXPOSE 8000
 HEALTHCHECK --interval=60s --timeout=10s --start-period=15m --retries=3 \
-  CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/version', timeout=5)" || exit 1
+  CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/gesund', timeout=8)" || exit 1
 
 ENTRYPOINT ["tini", "--", "cdb-entrypoint"]
 CMD ["python3", "/opt/cdb/commander_db.py", "serve"]

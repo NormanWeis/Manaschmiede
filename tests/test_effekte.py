@@ -640,6 +640,92 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 531: HTTP-Teil (Kompression, Kopfzeilen, fremde Aufrufe), Fehlerprotokoll, Gesundheitsabfrage
+import gzip
+import http.client
+import json
+import threading
+import time
+h_srv = M.ThreadingHTTPServer(("127.0.0.1", 0), M.H)
+threading.Thread(target=h_srv.serve_forever, daemon=True).start()
+
+
+def ruf531(weg, art="GET", daten=None, **kopf):
+    k_ = http.client.HTTPConnection("127.0.0.1", h_srv.server_address[1], timeout=60)
+    k_.request(art, weg, daten, {a.replace("_", "-"): b for a, b in kopf.items()})
+    r_ = k_.getresponse()
+    b_ = r_.read()
+    k_.close()
+    return r_.status, dict(r_.getheaders()), b_
+
+
+s1_, h1_, b1_ = ruf531("/")
+s2_, h2_, b2_ = ruf531("/", Accept_Encoding="gzip")
+ck(s1_ == 200 and "Content-Encoding" not in h1_ and int(h1_["Content-Length"]) == len(b1_), "V531 Seite ohne Kompression, Länge stimmt")
+ck(h2_.get("Content-Encoding") == "gzip" and gzip.decompress(b2_) == b1_ and len(b2_) * 2 < len(b1_), "V531 Seite komprimiert und gleich", len(b2_))
+s3_, h3_, b3_ = ruf531("/", If_None_Match=h1_["ETag"])
+ck(s3_ == 304 and not b3_, "V531 unveränderte Seite wird nicht neu übertragen", s3_)
+ck(ruf531("/", If_None_Match=h1_["ETag"], Cookie="cdblang=en")[0] == 200, "V531 andere Sprache wird übertragen")
+s4_, h4_, b4_ = ruf531("/", "HEAD")
+ck(s4_ == 200 and not b4_ and int(h4_["Content-Length"]) == len(b1_), "V531 HEAD liefert nur die Kopfzeilen", s4_)
+ck(ruf531("/api/update", "HEAD")[0] == 405, "V531 HEAD löst nichts aus")
+ck(ruf531("/api/info", Sec_Fetch_Site="cross-site")[0] == 403 and ruf531("/api/info", Sec_Fetch_Site="same-origin")[0] == 200, "V531 fremde Seite darf die Schnittstelle nicht aufrufen")
+ck(ruf531("/api/version", Sec_Fetch_Site="cross-site")[0] == 200 and ruf531("/", Sec_Fetch_Site="cross-site")[0] == 200, "V531 Links von außen gehen weiter")
+
+# Adresse des Besuchers
+class Kopf531(M.H):
+    def __init__(self, fwd):
+        import email.message
+        self.headers, self.client_address = email.message.Message(), ("172.18.0.1", 1)
+        if fwd:
+            self.headers["X-Forwarded-For"] = fwd
+
+
+alt_ = M.SERVER
+M.SERVER = True
+ck(Kopf531("1.2.3.4, 93.184.216.34").client_ip() == "93.184.216.34", "V531 mitgeschickte Adresse wird ignoriert")
+ck(Kopf531("93.184.216.34, 172.18.0.5").client_ip() == "93.184.216.34", "V531 eigene Proxys werden übersprungen")
+ck(Kopf531("192.168.1.9").client_ip() == "192.168.1.9" and Kopf531("").client_ip() == "172.18.0.1", "V531 Heimnetz und ohne Proxy")
+ck(ruf531("/api/gesund")[0] in (200, 503) and ruf531("/api/fehler_liste")[0] == 401, "V531 Gesundheitsabfrage ohne Anmeldung, Fehlerliste nur mit")
+ck("object-src" in ruf531("/login")[1].get("Content-Security-Policy", ""), "V531 Inhaltsregeln im Kopf")
+t_ = time.time()
+M.login({"name": ["gibtsnicht"], "pw": ["x"]}, "test531")
+ck(M.login({"name": ["gibtsnicht"], "pw": ["x"]}, "test531")[0] is None and M.LOGIN_FAILS["test531"][0] == 2, "V531 Fehlversuche werden gezählt")
+M.SERVER = alt_
+
+# Fehlerprotokoll
+M.fehler_liste(True)
+M.FEHLER_TAKT.clear()
+alt_ = M.keyword_list
+import os
+streng_ = os.environ.pop("CDB_STRENG", None)  # der Fehler ist gewollt, kein Ausdruck ins Protokoll
+M.keyword_list = lambda: 1 // 0
+ruf531("/api/keywords")
+ruf531("/api/keywords")
+M.keyword_list = alt_
+if streng_ is not None:
+    os.environ["CDB_STRENG"] = streng_
+l_ = M.fehler_liste()["liste"]
+ck(len(l_) == 1 and l_[0]["n"] == 2 and "/api/keywords" in l_[0]["wo"] and "ZeroDivision" in l_[0]["text"], "V531 Serverfehler festgehalten und gezählt", l_)
+for v_ in (M.APP_VERSION, "1"):
+    ruf531("/api/fehler_melden", "POST", f"text=TypeError: x&wo=Zeile 5:3&v={v_}", Content_Type="application/x-www-form-urlencoded")
+l_ = M.fehler_liste()["liste"]
+ck(len(l_) == 2 and l_[0]["art"] == "browser" and l_[0]["n"] == 1, "V531 Browserfehler nur von der aktuellen Seite", l_)
+for i_ in range(40):
+    M.fehler_melden({"text": [f"Fehler {chr(65 + i_)}"], "wo": ["a"], "v": [M.APP_VERSION]})
+ck(len(M.fehler_liste()["liste"]) <= 31, "V531 Flut wird begrenzt", len(M.fehler_liste()["liste"]))
+ck(json.loads(ruf531("/api/fehler_leeren", "POST", "")[2]) == {"liste": []}, "V531 Protokoll geleert")
+
+# Gesundheit
+M.OT_PULS[0] = time.time()
+ok_, d_ = M.gesund()
+ck(d_["datenbank"] and d_["tisch"], "V531 Gesundheit in Ordnung", d_)
+M.OT_PULS[0], st_, M.START_ZEIT = 0, M.START_ZEIT, time.time() - 999
+ck(not M.gesund()[0], "V531 hängender Online-Tisch wird gemeldet")
+M.START_ZEIT = st_
+h_srv.shutdown()
+
+
 # ---- Version 530: ruhende Partien auslagern und beenden
 def tisch530(status, alter, seen=None, film=True):
     v_ = M.ot_create(HUMAN, "Ruhe", 2, 40, None)
