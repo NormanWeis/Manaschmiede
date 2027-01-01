@@ -129,6 +129,10 @@ REGELN = [
     (r".* kommt an die siebte Stelle der Bibliothek von §\.", -1),
     (r".* von § wird aufgelöst und geht unter die Bibliothek", -1),
     (r".* → Bibliothek", (-1, 0)),  # geht an den Besitzer, im Protokoll steht, wer die Karte kontrollierte
+    (r".* in die Bibliothek von § gemischt, aufgedeckt von §: .+ \(kommt ins Spiel\)", (0, 1)),
+    (r".* aufgedeckt von §: .+ \(kommt ins Spiel\)", 1),
+    (r".* aufgedeckt von §: .+ \(bleibt oben liegen\)", (-1, 0)),
+    (r".* in die Bibliothek von § gemischt, § zieht zwei Karten", (1, 2)),  # Oblation (Version 535); Spielsteine kommen nicht hinein
     (r".* in die Bibliothek von §\b", (-1, 0)),
     # Ziehen
     (r".*\bkonspiriert: § zieht (\d+)", lambda m: int(m[1])),

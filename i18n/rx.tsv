@@ -1,3 +1,14 @@
+^(.+?) hat jetzt die Werte von (.+) \((\d+)/(\d+)\)\.$	$1 now has the values of $2 ($3/$4).
+^Von (.+?) übernommene Karten kehren zurück: (.+)\.$	Cards taken over by $1 return: $2.
+^(.+?) von (.+?) wird in die Bibliothek von (.+?) gemischt, aufgedeckt von (.+?): (.+?) \(kommt ins Spiel\)(?: \(durch (.+)\))?\.$	$1 of $2 is shuffled into $3's library, $4 reveals $5 (enters the battlefield).
+^(.+?) von (.+?) wird in die Bibliothek von (.+?) gemischt, aufgedeckt von (.+?): (.+?) \(bleibt oben liegen\)(?: \(durch (.+)\))?\.$	$1 of $2 is shuffled into $3's library, $4 reveals $5 (stays on top).
+^(.+?) von (.+?) wird in die Bibliothek von (.+?) gemischt, (.+?) zieht zwei Karten(?: \(durch (.+)\))?\.$	$1 of $2 is shuffled into $3's library, $4 draws two cards.
+^(.+?) von (.+?) geht in die Kommandozone, aufgedeckt von (.+?): (.+?) \(kommt ins Spiel\)(?: \(durch (.+)\))?\.$	$1 of $2 goes to the command zone, $3 reveals $4 (enters the battlefield).
+^(.+?) von (.+?) geht in die Kommandozone, aufgedeckt von (.+?): (.+?) \(bleibt oben liegen\)(?: \(durch (.+)\))?\.$	$1 of $2 goes to the command zone, $3 reveals $4 (stays on top).
+^(.+?) von (.+?) geht in die Kommandozone, (.+?) zieht zwei Karten(?: \(durch (.+)\))?\.$	$1 of $2 goes to the command zone, $3 draws two cards.
+^(.+?) von (.+?) verschwindet, aufgedeckt von (.+?): (.+?) \(kommt ins Spiel\)(?: \(durch (.+)\))?\.$	$1 of $2 ceases to exist, $3 reveals $4 (enters the battlefield).
+^(.+?) von (.+?) verschwindet, aufgedeckt von (.+?): (.+?) \(bleibt oben liegen\)(?: \(durch (.+)\))?\.$	$1 of $2 ceases to exist, $3 reveals $4 (stays on top).
+^(.+?) von (.+?) verschwindet, (.+?) zieht zwei Karten(?: \(durch (.+)\))?\.$	$1 of $2 ceases to exist, $3 draws two cards.
 ^Alms Collector: (.+?) und (.+?) ziehen je eine Karte statt (\d+) Karten für (.+?) \(Regel 614\.11\)\.$	Alms Collector: $1 and $2 each draw a card instead of $3 cards for $4 (rule 614.11).
 ^(.+?): (.+?) wurde nicht gewirkt und geht ins Exil statt aufs Spielfeld\.$	$1: $2 wasn't cast and is exiled instead of entering the battlefield.
 ^(.+?): (.+?) bekommt (\d+) -1/-1-Marken statt Schaden\.$	$1: $2 gets $3 -1/-1 counters instead of damage.

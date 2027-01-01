@@ -12,7 +12,7 @@ Aufruf:  python tests/test_computer_duelle.py                 (3 Partien mit der
 Rückgabewert 0, wenn keine Regelverstöße oder Fehler gefunden wurden. Hinweise werden nur ausgegeben.
 Mit DUELLE_LOG=/ordner werden Protokolle je Partie und ergebnis.json dort abgelegt.
 """
-import json, random, os, random, re, sys, time
+import itertools, json, os, random, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ot_lib import start_server, P, G  # noqa: E402
@@ -115,7 +115,7 @@ def kw(c, word):
         return True
     if c.get("aurab"):  # Curious Colossus (Version 497): hat alle Fähigkeiten verloren
         return any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwc") or [])) or \
-            any(re.search(r"(?i)\b(?:has|and) " + word + r"\b", T(a_).get("text", "") or "") for a_ in attached(c) if a_["id"] == c["aurab"])  # Version 534: nur die Aura selbst, frühere Ausrüstung nicht (Regel 613.7); Darksteel Mutation verleiht Unzerstörbar
+            any(re.search(r"(?i)\b(?:has|and) " + word + r"\b", T(a_).get("text", "") or "") for a_ in attached(c) if a_["id"] == c["aurab"] or c.get("aurabalt") is not None and a_["id"] not in c["aurabalt"])  # Version 534: nur die Aura selbst, frühere Ausrüstung nicht (Regel 613.7); Darksteel Mutation verleiht Unzerstörbar
     if any(re.search(r"loses all (?:other )?abilities", T(a_).get("text", ""), re.I) for a_ in attached(c)) and word not in ("Indestructible",):
         return False  # Darksteel Mutation (Version 433)
     if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwg") or []) + (c.get("kwc") or []) + (c.get("paarkw") or [])):
@@ -384,9 +384,13 @@ def star(c, text):
 
 
 def pt(c):
-    if c.get("fd"):
-        return 2 + max(0, c.get("cnt", 0)), 2 + max(0, c.get("cnt", 0))
+    if c.get("fd"):  # verdeckt: 2/2 ohne Text, Ausrüstung, Marken und Boni zählen (Regel 708.2a, Version 535)
+        TX[""] = {"pt": "2/2", "text": "", "type": "Creature"}
+        return pt(dict(c, n="", t="Creature", m="", fd=False))
     s = (T(c).get("pt") or "").split(" // ")[0]
+    if c.get("dupl"):  # Duplicant (Version 535)
+        y_ = next((y for x in (LAST.get("v") or {"seats": []})["seats"] for y in x["ex"] if y.get("id") == c["dupl"] and "Creature" in (y.get("t") or "")), None)
+        s = front(T(y_), "pt") or s if y_ else s
     if (c.get("anim") or {}).get("pt"):
         s = c["anim"]["pt"]  # belebtes Artefakt (Cyberdrive Awakener, Version 253)
     if c.get("aurab") == "feige" and c.get("aurpt"):
@@ -597,6 +601,16 @@ def can_pay(cost, extra, sources):
     return fit(0, gen)
 
 
+def andere_wahl(sources, wahl):
+    """Quellen mit mehreren Manafähigkeiten: alle übrigen Zusammenstellungen (Urza's Power Plant mit Everything-Marke: {C}{C} oder eine Farbe)."""
+    ks = [k for k in wahl if wahl[k] and k < len(sources)][:8]
+    for w in itertools.product(*[[sources[k]] + wahl[k][:3] for k in ks]):
+        v = list(sources)
+        for k, q in zip(ks, w):
+            v[k] = q
+        yield v
+
+
 def plan_pay(bf, cost, extra, tn, skip=None):
     """Eigene Bezahlung: nur ungetappte Quellen, Kreaturen ohne Einsatzverzögerung."""
     src = []
@@ -658,7 +672,7 @@ def cards_by_id(v):
 
 STATE = {}
 # Mehrspieler (Version 87): jeder Computer-Platz hat seinen eigenen Prüf-Zustand; diese Schlüssel gehören dem Tester
-SHARED = {"my", "my_tn", "fights_done", "bot_should_die", "dead_warned"}
+SHARED = {"my", "my_tn", "fights_done", "bot_should_die", "dead_warned", "kampf_tn", "unz_vor"}
 BST = {}
 
 
@@ -1134,6 +1148,7 @@ def check_bot(before, after):
         # Bezahlung prüfen
         names = split_paid(paid, before, after, B)
         sources, bad, seen_tap = [], [], set()
+        wahl = {}
         for pn in names:
             mpo_ = re.fullmatch(r"(\d+) ([WUBRGC]) \(Pool\)", pn)
             if mpo_:  # Mana aus dem Manapool (Rituale, Version 258/274)
@@ -1166,7 +1181,9 @@ def check_bot(before, after):
                 bad.append(pn if cand else pn + " (nicht gefunden)")
                 continue
             n_, cols_ = max(ms, key=lambda o: (o[0], len(o[1])))
-            sources.append((extra_mana(n_, c, before["seats"][B]["bf"] + after["seats"][B]["bf"] + alle_kelche(before, after)) if n_ else 0, cols_))
+            feld_ = before["seats"][B]["bf"] + after["seats"][B]["bf"] + alle_kelche(before, after)
+            wahl[len(sources)] = [(extra_mana(a_, c, feld_), f_) for a_, f_ in ms if a_ and set(f_) - set(cols_)]  # Version 535: weniger Mana, aber in anderer Farbe
+            sources.append((extra_mana(n_, c, feld_) if n_ else 0, cols_))
             # Einsatzverzögerung der Manaquelle
             copies = [x for x in all_after.values() if x["seat"] == B and x["n"] == pn and x["zone"] == "bf"]
             if copies and all(is_creature(x) and x.get("etb") == tn and not kw(x, "Haste") and not lord_kw(x, "Haste", all_after.values()) for x in copies):
@@ -1303,7 +1320,7 @@ def check_bot(before, after):
                 note("regel", f"{nm} zahlt {mph_.group(1)} Leben für {name}, die Kosten {cost} erlauben das nicht.")
             for p_ in sy_[-int(mph_.group(2)):]:
                 cost = (cost[::-1].replace(p_[::-1], "", 1))[::-1]
-        if cost and not can_pay(cost, tax - less, sources):
+        if cost and not can_pay(cost, tax - less, sources) and not any(can_pay(cost, tax - less, v_) for v_ in andere_wahl(sources, wahl)):
             note("regel", f"{nm} wirkt {name} ({cost}{' + Steuer ' + str(tax) if tax else ''}) ohne ausreichendes Mana: bezahlt mit {paid or 'nichts'}.")
         # Zeitpunkt: nur im eigenen Zug in einer Hauptphase (außer Spontanzauber / Aufblitzen)
         if "Instant" not in typ and akw not in ("Madness", "Miracle") and not re.search(r"\bFlash\b", info.get("text", "")):  # Version 523: Madness und Miracle jederzeit (Regeln 702.35a, 702.94a)
@@ -1341,7 +1358,7 @@ def check_bot(before, after):
             real = -1 if re.search(r"gets [+]\d+/[+]\d+ for each", front(T(c), "text")) else pt(c)[0]  # Zählungen (Faeburrow Elder) prüft test_effekte.py
             if not T(c).get("pt") and not re.search(r"\b\d+/\d+\b", c["n"]) or c.get("tok") and "Shapeshifter" in c["t"]:
                 real = -1  # Version 533: Spielstein, dessen Werte in keiner Kartendatenbank stehen (Robot, Construct, Primo)
-            if c.get("zone") != "bf":
+            if c.get("zone") != "bf" or x["id"] not in all_after:
                 real = -1  # Version 534: nach dem Angriff gegangen (Chief Kyle), Marken sind dort schon weg
             if real >= 0 and x["p"] != real:
                 note("hinweis", f"{nm} meldet für {c['n']} Stärke {x['p']}, laut Karte {real}.")
@@ -1550,6 +1567,15 @@ def split_paid(paid, before, after, B):
         return []
     known = {c["n"] for s in (before, after) for c in s["seats"][B]["bf"] + s["seats"][B]["gy"]}
     parts, out, buf = paid.split(", "), [], ""
+    while parts:  # Version 535: immer den längsten passenden Namen („Jace, Multiverse Architect (Land)“ vor dem Spielstein „Jace“)
+        for k in range(len(parts), 0, -1):
+            m = re.fullmatch(r"(?:([0-9]+)× )?(.+)", ", ".join(parts[:k]))
+            if m and m.group(2) in known:
+                out += [m.group(2)] * int(m.group(1) or 1)
+                del parts[:k]
+                break
+        else:
+            break
     for p in parts:
         buf = p if not buf else buf + ", " + p
         m = re.match(r"(\d+)× (.+)", buf)
@@ -1572,7 +1598,7 @@ def check_turn_start(v):
     if s["n"]["hand"] - late > 7 and not s.get("nomax"):  # „no maximum hand size“ (Praetor's Counsel)
         note("regel", f"{s['name']} beendet den Zug mit {s['n']['hand']} Handkarten (Limit 7).")
     lib = STATE.get("bot_lib")
-    if s["n"]["lib"] == 0 and lib == 0:
+    if s["n"]["lib"] == 0 and lib == 0 and not any(l[2] == f"{s['name']} kann laut Kartentext gerade nicht verlieren (leere Bibliothek)." and l[1] >= v["turn"] - 1 for l in v["log"]):  # Version 535: Darksteel Angel
         note("regel", f"{s['name']} müsste aus leerer Bibliothek ziehen und damit verlieren (704.5b), spielt aber weiter.")
     STATE["bot_lib"] = None
     check_bot_board(v)
@@ -1593,6 +1619,9 @@ def my_fights(v):
         done.add(p["id"])
         for f in p["fights"]:
             a_, b_ = allc.get(f["a"]), allc.get(f["b"])
+            for x in (a_, b_):
+                if x and p.get("tn") is not None:
+                    STATE.setdefault("kampf_tn", {})[x["id"]] = p["tn"]
             if b_ and f.get("bp") is not None and pt(b_)[0] != f["bp"]:  # Version 145: Stärke beim Kampf (Tisch) gegen jetzt (z. B. Psychosis Crawler)
                 STATE.setdefault("bp_diff", []).append((b_["n"], f["bp"], pt(b_)[0]))
                 if os.environ.get("DUELLE_BP"):
@@ -1617,6 +1646,9 @@ def check_bot_dead(v):
     lst = STATE.get("bot_should_die") or []
     keep = []
     allc = cards_by_id(v)
+    unz_ = STATE.get("unz_vor") or set()  # Version 535: im Kampf durch eine Aura unzerstörbar, die im selben Schritt ging (Darksteel Mutation, Besitzer ausgeschieden)
+    STATE["unz_vor"] = {i_ for i_, c_ in allc.items() if c_["zone"] == "bf" and c_.get("aurab") and kw(c_, "Indestructible")}
+    lst = [q_ for q_ in lst if q_[0] not in unz_]
     moved = set()
     for b in GAME.get("bots") or [GAME["bot"]]:
         nm = v["seats"][b]["name"]
@@ -1627,7 +1659,10 @@ def check_bot_dead(v):
     shd = {l[2].split(" von ")[0] for l in v["log"][-60:] if "Eine Schildmarke wird entfernt" in l[2]}  # Schildmarke (Regel 122.1c)
     for cid, n in lst:
         c = allc.get(cid)
+        if c and (c.get("etb") is None or c["etb"] > STATE.get("kampf_tn", {}).get(cid, 10 ** 9)):
+            continue  # Version 535: im Kampf gestorben und später neu ins Spiel gekommen (Abaddon the Despoiler); verdeckt ist der Zeitpunkt nicht zu sehen
         if any(f"{n} erhält Indestructible bis Zugende".lower() in l[2].lower() or f"{n} – Indestructible bis Zugende" in l[2]
+               or l[2].endswith(": eine verdeckte Karte erhält Indestructible bis Zugende.") and any(f" deckt {n} auf (" in l_[2] and l_[1] == l[1] for l_ in v["log"][-250:])  # Version 535: danach aufgedeckt
                or "Indestructible bis Zugende" in l[2] and (n in l[2] or re.search(r" und \d+ weitere", l[2])) for l in v["log"][-250:]):  # Version 533: Sammelzeile
             continue  # im Kampf unzerstörbar gemacht (Regel 702.12b)
         if any(re.search(r" wählt (\w+) – \d+ Kreature?n? .*unzerstörbar bis Zugende", l[2]) and re.search(r" wählt (\w+) – ", l[2]).group(1) in n + ' ' + ((c or {}).get('t') or '') for l in v["log"][-250:]):

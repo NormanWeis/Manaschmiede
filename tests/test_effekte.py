@@ -640,6 +640,493 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 535: weitere Regelfälle nach dem Vorbild von Judge-Fragen (eigene Fassungen)
+with M.OT_LOCK:
+    TX535 = {
+        "Aboleth Spawn": ["Aboleth Spawn", "Creature — Fish Horror", "{2}{U}", "Flash\nWard {2}\nProbing Telepathy — Whenever a creature entering under an opponent's control causes a triggered ability of that creature to trigger, you may copy that ability. You may choose new targets for the copy.", "2/3"],
+        "Anoint with Affliction": ["Anoint with Affliction", "Instant", "{1}{B}", "Exile target creature if it has mana value 3 or less.\nCorrupted — Exile that creature instead if its controller has three or more poison counters.", ""],
+        "Armory Automaton": ["Armory Automaton", "Artifact Creature — Construct", "{3}", "Whenever this creature enters or attacks, you may attach any number of target Equipment to it. (Control of the Equipment doesn't change.)", "2/2"],
+        "Basilisk Collar": ["Basilisk Collar", "Artifact — Equipment", "{1}", "Equipped creature has deathtouch and lifelink. (Any amount of damage it deals to a creature is enough to destroy it. Damage dealt by this creature also causes you to gain that much life.)\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)", ""],
+        "Blood Artist": ["Blood Artist", "Creature — Vampire", "{1}{B}", "Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life.", "0/1"],
+        "Bloodbraid Elf": ["Bloodbraid Elf", "Creature — Elf Berserker", "{2}{R}{G}", "Haste (This creature can attack and {T} as soon as it comes under your control.)\nCascade (When you cast this spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)", "3/2"],
+        "Bonesplitter": ["Bonesplitter", "Artifact — Equipment", "{1}", "Equipped creature gets +2/+0.\nEquip {1}", ""],
+        "Damnation": ["Damnation", "Sorcery", "{2}{B}{B}", "Destroy all creatures. They can't be regenerated.", ""],
+        "Darksteel Mutation": ["Darksteel Mutation", "Enchantment — Aura", "{1}{W}", "Enchant creature\nEnchanted creature is an Insect artifact creature with base power and toughness 0/1 and has indestructible, and it loses all other abilities, card types, and creature types.", ""],
+        "Dauthi Voidwalker": ["Dauthi Voidwalker", "Creature — Dauthi Rogue", "{B}{B}", "Shadow (This creature can block or be blocked by only creatures with shadow.)\nIf a card would be put into an opponent's graveyard from anywhere, instead exile it with a void counter on it.\n{T}, Sacrifice this creature: Choose an exiled card an opponent owns with a void counter on it. You may play it this turn without paying its mana cost.", "3/2"],
+        "Day of Judgment": ["Day of Judgment", "Sorcery", "{2}{W}{W}", "Destroy all creatures.", ""],
+        "Drudge Skeletons": ["Drudge Skeletons", "Creature — Skeleton", "{1}{B}", "{B}: Regenerate this creature. (The next time this creature would be destroyed this turn, instead tap it, remove it from combat, and heal all damage on it.)", "1/1"],
+        "Duplicant": ["Duplicant", "Artifact Creature — Shapeshifter", "{6}", "Imprint — When this creature enters, you may exile target nontoken creature.\nAs long as a card exiled with this creature is a creature card, this creature has the power, toughness, and creature types of the last creature card exiled with it. It's still a Shapeshifter.", "2/4"],
+        "Glacial Chasm": ["Glacial Chasm", "Land", "", "Cumulative upkeep—Pay 2 life. (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\nWhen this land enters, sacrifice a land.\nCreatures you control can't attack.\nPrevent all damage that would be dealt to you.", ""],
+        "Glorious Anthem": ["Glorious Anthem", "Enchantment", "{1}{W}{W}", "Creatures you control get +1/+1.", ""],
+        "Lignify": ["Lignify", "Kindred Enchantment — Treefolk Aura", "{1}{G}", "Enchant creature\nEnchanted creature is a Treefolk with base power and toughness 0/4 and loses all abilities.", ""],
+        "Primordial Hydra": ["Primordial Hydra", "Creature — Hydra", "{X}{G}{G}", "This creature enters with X +1/+1 counters on it.\nAt the beginning of your upkeep, double the number of +1/+1 counters on this creature.\nThis creature has trample as long as it has ten or more +1/+1 counters on it.", "0/0"],
+        "Propaganda": ["Propaganda", "Enchantment", "{2}{U}", "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.", ""],
+        "Ragavan, Nimble Pilferer": ["Ragavan, Nimble Pilferer", "Legendary Creature — Monkey Pirate", "{R}", "Whenever Ragavan deals combat damage to a player, create a Treasure token and exile the top card of that player's library. Until end of turn, you may cast that card.\nDash {1}{R} (You may cast this spell for its dash cost. If you do, it gains haste, and it's returned from the battlefield to its owner's hand at the beginning of the next end step.)", "2/1"],
+        "Skrelv, Defector Mite": ["Skrelv, Defector Mite", "Legendary Artifact Creature — Phyrexian Mite", "{W}", "Toxic 1 (Players dealt combat damage by this creature also get a poison counter.)\nSkrelv can't block.\n{W/P}, {T}: Choose a color. Another target creature you control gains toxic 1 and hexproof from that color until end of turn. It can't be blocked by creatures of that color this turn. ({W/P} can be paid with either {W} or 2 life.)", "1/1"],
+        "Voracious Fell Beast": ["Voracious Fell Beast", "Creature — Drake Beast", "{4}{B}{B}", "Flying\nWhen this creature enters, each opponent sacrifices a creature of their choice. Create a Food token for each creature sacrificed this way. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")", "4/4"],
+        "Zimone, Infinite Analyst": ["Zimone, Infinite Analyst", "Legendary Creature — Human Wizard", "{1}{G}{U}", "The first spell you cast with {X} in its mana cost each turn costs {1} less to cast for each +1/+1 counter on Zimone.\nWhenever you cast your first spell with {X} in its mana cost each turn, put two +1/+1 counters on Zimone.", "0/4"],
+    }
+
+    def kr535(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug535(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch535(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr535(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt535(g, 1, name_, zone_) if name_ else None
+
+    def spiel535(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch535(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug535(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in535 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel535 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok535 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat535 = lambda L, *t: any(all(q in z for q in t) for z in L)
+
+    LOG535 = lambda g, l_: [x_[2] for x_ in g["log"][l_:]]
+    def BOT535(code, g, op, a):
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, g["seats"][1]["client"], op, a, g["seats"][1]["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    kd535 = lambda g, c: M.ot_kd_summe(M.ot_kd_liste(g, 1, c, "hand"))[0]
+
+
+    def K(g, k, name, zone="bf", **w):
+        t_ = TX535[name]
+        y = mk_(g, k, t_[0], t_[1], t_[2], t_[3], zone, t_[4])
+        y["etb"] = -5
+        y.update(w)
+        return y
+
+    def L(g, k, farben):
+        for f in farben:
+            n = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f]
+            mk_(g, k, n, "Basic Land — " + n, "", "", "bf")["etb"] = -5
+
+    def lauf(code, g, n=14, bis=("attack",)):
+        l = len(g["log"])
+        e = zug535(code, g, n, bis)
+        return [x[2] for x in g["log"][l:]], e
+
+    def da(g, y):
+        return next((f"{k}:{zz}" for k, s in enumerate(g["seats"]) for zz in s["z"] if y["id"] in s["z"][zz]), None)
+
+    def anl(g, a, c):
+        a["att"] = c["id"]
+
+    def farben9(g, c):
+        return {f for n, fs in M.ot_bot_mana(g, c) if n for f in fs}
+
+    def fall(t):
+        def d(f):
+            code, g, s, h, _ = tisch535()
+            ist, soll = f(code, g, s, h)
+            ck(ist == soll, "V535 Regelfall: " + t, (ist, soll, LOG535(g, max(0, len(g["log"]) - 8))))
+            return f
+        return d
+
+    def antw(code, g, **a):
+        lb, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, HUMAN, "answer", a, g["seats"][0]["uid"], None)
+        finally:
+            M.ot_bot_run = lb
+
+    def kampf9(code, g, h, atk, blocks=None):
+        BOT535(code, g, "attack", {"target": 0, "atk": [{"id": c["id"], "p": M.ot_bot_pt(g, c)[0]} for c in atk]})
+        p = [x for x in g["prompts"] if x["kind"] == "attack"][-1]
+        r = antw(code, g, pid=p["id"], blocks=blocks or {})
+        if p["state"] == "blocked":
+            BOT535(code, g, "combat", {"pid": p["id"]})
+        return r
+
+    def stirb(code, g, c, nach="gy"):
+        return BOT535(code, g, "move", {"id": c["id"], "to": nach})
+
+    WARP535 = "in die Bibliothek mischen, dann oberste Karte aufdecken; eine bleibende Karte kommt ins Spiel"
+
+    def HUM535(code, g, op, a):
+        lb, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, HUMAN, op, a, g["seats"][0]["uid"], None)
+        finally:
+            M.ot_bot_run = lb
+
+    def dritter(g):
+        import copy
+        x = copy.deepcopy(g["seats"][0])
+        x["name"], x["z"] = "Dritter", {k: [] for k in g["seats"][0]["z"]}
+        x["client"], x["uid"] = "c-dritter", 0
+        g["seats"].append(x)
+        return len(g["seats"]) - 1
+
+    @fall("Ausscheiden: geliehene Kreatur kehrt zum Besitzer zurück, eigene Karten bei anderen gehen mit")
+    def _(code, g, s, h):
+        k = dritter(g)
+        q = K(g, 0, "Propaganda")
+        a, b, c = kr535(g, 1, "Geliehen"), kr535(g, 0, "Verliehen"), kr535(g, 1, "Bleibt")
+        M.ot_ev_steal(g, 0, a, q)
+        M.ot_ev_steal(g, 1, b, q)
+        M.ot_leave(g, 0)
+        return (da(g, a), da(g, b), da(g, c), da(g, q)), ("1:bf", "0:ex", "1:bf", "0:ex")
+
+    @fall("Ausscheiden: unter eigener Kontrolle ins Spiel gebrachte fremde Karte geht ins Exil des Besitzers")
+    def _(code, g, s, h):
+        k = dritter(g)
+        a = kr535(g, 1, "Wiederbelebt", zone="gy")
+        s["z"]["gy"].remove(a["id"]); h["z"]["gy"].append(a["id"]); a["o"], a["own"] = 0, 1
+        M.ot_move(g, 0, a, "gy", "bf")
+        M.ot_leave(g, 0)
+        return da(g, a), "1:ex"
+
+    @fall("Cascade vergleicht den Manawert ohne Commander-Steuer und trifft nur Kleineres")
+    def _(code, g, s, h):
+        c = K(g, 1, "Bloodbraid Elf")
+        y = kr535(g, 1, "Gleich", m="{2}{R}{G}", zone="lib")
+        z = kr535(g, 1, "Kleiner", m="{1}{R}", zone="lib")
+        s["z"]["lib"].remove(y["id"]); s["z"]["lib"].append(y["id"])
+        c["casts"] = 2
+        M.ot_cascade(g, 1, c, 1)
+        return (da(g, y), da(g, z)), ("1:lib", "1:bf")
+
+    @fall("Commander-Steuer gilt auch für Dash, Dash zählt als Wirken aus der Kommandozone")
+    def _(code, g, s, h):
+        c = K(g, 1, "Ragavan, Nimble Pilferer", "cz", cmd=True, casts=1)
+        L(g, 1, "RR")
+        lauf(code, g)
+        a = da(g, c)
+        L(g, 1, "R")
+        g["turn"] += 2; g["tn"] += 2
+        for x in s["z"]["bf"]: g["cards"][x]["tap"] = False
+        lauf(code, g)
+        return (a, da(g, c), c["casts"]), ("1:cz", "1:bf", 2)
+
+    @fall("Chaos Warp gegen den Computer: Karte wird gemischt, die oberste bleibende Karte kommt ins Spiel")
+    def _(code, g, s, h):
+        a = kr535(g, 1, "Koloss", "9/9", m="{7}{G}{G}")
+        n = len(s["z"]["lib"])
+        HUM535(code, g, "target", {"id": a["id"], "act": "other", "src": "Chaos Warp", "note": WARP535})
+        p = [p for p in g["prompts"] if p["kind"] == "target"][-1]
+        BOT535(code, g, "answer", {"pid": p["id"]})
+        return (len(s["z"]["bf"]), len(s["z"]["lib"]), p["state"]), (1, n, "done")
+
+    @fall("Chaos Warp auf eine übernommene Karte: ihr Besitzer mischt und deckt auf")
+    def _(code, g, s, h):
+        a = kr535(g, 0, "Geklaut", "9/9", m="{7}{G}{G}")
+        M.ot_ev_steal(g, 1, a, K(g, 1, "Propaganda"))
+        n, m = len(h["z"]["lib"]), len(s["z"]["lib"])
+        HUM535(code, g, "target", {"id": a["id"], "act": "other", "src": "Chaos Warp", "note": WARP535})
+        p = [p for p in g["prompts"] if p["kind"] == "target"][-1]
+        BOT535(code, g, "answer", {"pid": p["id"]})
+        return (a["o"], len(h["z"]["lib"]), len(s["z"]["lib"]), len(h["z"]["bf"]), len(s["z"]["bf"])), (0, n, m, 1, 1)
+
+    @fall("Verdeckte Kreatur: Ausrüstung, Marken und Wirkungen bis Zugende zählen auf 2/2")
+    def _(code, g, s, h):
+        a = kr535(g, 1, "Geheimnis", "7/7")
+        a["fd"] = True
+        e = K(g, 1, "Bonesplitter")
+        anl(g, e, a)
+        r1 = M.ot_bot_pt(g, a)
+        a["cnt"] = -1
+        r2 = M.ot_bot_pt(g, a)
+        a["eot"] = {"p": 1, "t": 3}
+        r3 = M.ot_bot_pt(g, a)
+        K(g, 1, "Glorious Anthem")
+        return (r1, r2, r3, M.ot_bot_pt(g, a)), ((4, 2), (3, 1), (4, 4), (5, 5))
+
+    @fall("Verdeckte Kreatur mit zwei -1/-1-Marken stirbt")
+    def _(code, g, s, h):
+        a = kr535(g, 1, "Geheimnis", "7/7")
+        a["fd"], a["cnt"] = True, -2
+        M.ot_zustand(g)
+        return da(g, a), "1:gy"
+
+    @fall("Regeneration rettet vor Day of Judgment, nicht vor Damnation")
+    def _(code, g, s, h):
+        r = []
+        K(g, 1, "Damnation", "gy"), K(g, 1, "Day of Judgment", "gy")
+        for n in ("Day of Judgment", "Damnation"):
+            a = K(g, 1, "Drudge Skeletons")
+            L(g, 1, "B")
+            BOT535(code, g, "wipe", {"what": ["creature"], "src": n})
+            r.append((da(g, a), a["tap"]))
+            s["z"]["bf"][:] = []
+        return r[0] + r[1][:1], ("1:bf", True, "1:gy")
+
+    @fall("Goad und Propaganda: niemand muss die Steuer bezahlen")
+    def _(code, g, s, h):
+        K(g, 0, "Propaganda")
+        a = kr535(g, 1, "Gereizt", "1/1")
+        a["goad"] = [0]
+        st = M.ot_bot_next(g, 1)
+        return bool(st and st[0] == "attack" and st[1].get("atk")), False
+
+    @fall("Goad: greift einen anderen Gegner an, solange es einen gibt")
+    def _(code, g, s, h):
+        k = dritter(g)
+        a = kr535(g, 1, "Gereizt", "3/3")
+        a["goad"] = [0]
+        st = M.ot_bot_next(g, 1)
+        return (M.ot_goad_ok(g, 1, a, 0), M.ot_goad_ok(g, 1, a, k), (st or ("",))[0], (st or ("", {}))[1].get("target")), (False, True, "attack", k)
+
+    @fall("Toxic: fester Wert zusätzlich zum Kampfschaden, auch mit mehr Stärke")
+    def _(code, g, s, h):
+        a = K(g, 1, "Skrelv, Defector Mite")
+        a["cnt"] = 3
+        kampf9(code, g, h, [a])
+        return (h["life"], h["poison"]), (26, 1)
+
+    @fall("Infect und Toxic zusammen: Giftmarken addieren sich, kein Lebensverlust")
+    def _(code, g, s, h):
+        a = kr535(g, 1, "Seuche", "2/2", text="Infect\nToxic 1")
+        kampf9(code, g, h, [a])
+        return (h["life"], h["poison"]), (30, 3)
+
+    @fall("Corrupted: ab drei Giftmarken trifft Anoint with Affliction auch teure Kreaturen")
+    def _(code, g, s, h):
+        c = K(g, 1, "Anoint with Affliction", "hand")
+        a = kr535(g, 0, "Koloss", "8/8", m="{8}")
+        L(g, 1, "BB")
+        lauf(code, g)
+        r = da(g, a), da(g, c)
+        h["poison"] = 3
+        lauf(code, g)
+        for p in [p for p in g["prompts"] if p["kind"] == "target" and p["state"] == "open"]:
+            antw(code, g, pid=p["id"])
+        return r + (da(g, a),), ("0:bf", "1:hand", "0:ex")
+
+    @fall("Glacial Chasm verhindert Schaden, aber keinen Lebensverlust")
+    def _(code, g, s, h):
+        K(g, 0, "Glacial Chasm")
+        a = kr535(g, 1, "Angreifer", "5/5")
+        r = M.ot_schaden_umlenken(g, 0, 5) if hasattr(M, "ot_schaden_umlenken") else M.ot_umlenken(g, 0, 5, a)
+        M.ot_lose(h, 3)
+        return (r, h["life"]), (0, 27)
+
+    @fall("Glacial Chasm: eigene Kreaturen greifen nicht an")
+    def _(code, g, s, h):
+        K(g, 1, "Glacial Chasm")
+        kr535(g, 1, "Angreifer", "9/9")
+        st = M.ot_bot_next(g, 1)
+        return bool(st and st[0] == "attack"), False
+
+    @fall("Dauthi Voidwalker: gestorbene Kreatur des Gegners geht ins Exil, eigene nicht, Spielsteine hören auf")
+    def _(code, g, s, h):
+        K(g, 1, "Dauthi Voidwalker")
+        a, b = kr535(g, 0, "Fremd"), kr535(g, 1, "Eigen")
+        M.ot_move(g, 0, a, "bf", "gy"); M.ot_move(g, 1, b, "bf", "gy")
+        return (da(g, a), da(g, b)), ("0:ex", "1:gy")
+
+    @fall("Dauthi Voidwalker: gestorbene Kreatur im Exil löst Sterben nicht aus")
+    def _(code, g, s, h):
+        K(g, 1, "Dauthi Voidwalker"); K(g, 0, "Blood Artist")
+        a = kr535(g, 0, "Fremd")
+        l = s["life"]
+        M.ot_move(g, 0, a, "bf", "gy"); M.ot_ev_flush(g)
+        return s["life"], l
+
+    @fall("Shadow: nur Kreaturen mit Shadow blocken einander")
+    def _(code, g, s, h):
+        a, b = K(g, 1, "Dauthi Voidwalker"), kr535(g, 0, "Mauer", "0/5")
+        r = kampf9(code, g, h, [a], {a["id"]: b["id"]})
+        return bool((r or {}).get("error")), True
+
+    @fall("Duplicant übernimmt Stärke und Widerstandskraft der verbannten Kreatur")
+    def _(code, g, s, h):
+        a = kr535(g, 0, "Koloss", "8/7", t="Creature — Giant")
+        c = K(g, 1, "Duplicant", "hand")
+        L(g, 1, "WWUUBB")
+        v = M.ot_bot_pt(g, c)
+        lauf(code, g)
+        for p in [p for p in g["prompts"] if p["kind"] == "target" and p["state"] == "open"]:
+            antw(code, g, pid=p["id"])
+        r = v, da(g, a), da(g, c), M.ot_bot_pt(g, c)
+        M.ot_move(g, 0, a, "ex", "hand")
+        return r + (M.ot_bot_pt(g, c),), ((2, 4), "0:ex", "1:bf", (8, 7), (2, 4))
+
+    @fall("Ausrüstung gibt auch einer Kreatur ohne eigene Fähigkeiten Schlüsselwörter, wenn sie später angelegt wird")
+    def _(code, g, s, h):
+        c = kr535(g, 1, "Drache", "6/6", text="Flying")
+        a = K(g, 0, "Lignify")
+        anl(g, a, c); M.ot_aura_an(g, a)
+        e = K(g, 1, "Basilisk Collar"); anl(g, e, c)
+        return (M.ot_bot_has(g, c, "Flying"), M.ot_bot_has(g, c, "Deathtouch")), (False, True)
+
+    @fall("Commander-Schaden zählt je Commander, nicht zusammen")
+    def _(code, g, s, h):
+        h["life"] = 99
+        h["cdmg"] = {"a": 15, "b": 15}
+        M.ot_check_end(g, {})
+        r = g["status"]
+        h["cdmg"]["a"] = 21
+        M.ot_check_end(g, {})
+        return (r, g["status"], g["winner"]), ("play", "done", 1)
+
+    @fall("Verdeckte Kreatur hat Manawert 0, im Friedhof wieder den aufgedruckten")
+    def _(code, g, s, h):
+        a = kr535(g, 0, "Geheimnis", "7/7", m="{6}{G}", zone="hand")
+        a["fd"] = True
+        M.ot_move(g, 0, a, "hand", "bf")
+        a["fd"] = True
+        r = M.ot_mv(a)
+        M.ot_move(g, 0, a, "bf", "gy")
+        return (r, M.ot_mv(a)), (0, 7)
+
+    @fall("Verdeckte Kreatur: Typ- und Farbboni gelten nicht, allgemeine Schlüsselwörter schon")
+    def _(code, g, s, h):
+        a = kr535(g, 1, "Geheimnis", "7/7")
+        a["fd"] = True
+        mk_(g, 1, "Bärenfürst", "Enchantment", "{1}", "Bears you control get +1/+1.", "bf")
+        mk_(g, 1, "Grünkraft", "Enchantment", "{1}", "Green creatures you control get +1/+1.", "bf")
+        mk_(g, 1, "Flugfeld", "Enchantment", "{1}", "Creatures you control have flying.", "bf")
+        r = M.ot_bot_pt(g, a), M.ot_bot_has(g, a, "Flying")
+        a["fd"] = False
+        return r + (M.ot_bot_pt(g, a),), ((2, 2), True, (9, 9))
+
+    @fall("Ausscheiden: dauerhaft übernommene Kreatur geht an den vorigen Beherrscher, Ausrüstung bleibt beim Besitzer")
+    def _(code, g, s, h):
+        dritter(g)
+        a = kr535(g, 1, "Geliehen")
+        e = K(g, 1, "Bonesplitter"); anl(g, e, a)
+        M.ot_ev_steal(g, 0, a, K(g, 0, "Propaganda"), "eot")
+        M.ot_leave(g, 0)
+        return (da(g, a), da(g, e), a.get("back"), a["o"], M.ot_bot_pt(g, a)), ("1:bf", "1:bf", None, 1, (4, 2))
+
+    @fall("Goad und Propaganda: mit Mana für die Steuer greift die gereizte Kreatur an")
+    def _(code, g, s, h):
+        K(g, 0, "Propaganda")
+        a = kr535(g, 1, "Gereizt", "5/5")
+        a["goad"] = [0]
+        L(g, 1, "RR")
+        st = M.ot_bot_next(g, 1)
+        return (st[0], len(st[1].get("pay") or [])), ("attack", 2)
+
+
+    @fall("Armory Automaton nimmt nur Ausrüstung, keine Auren")
+    def _(code, g, s, h):
+        a = kr535(g, 1, "Träger", "3/3")
+        e, l = K(g, 1, "Bonesplitter"), K(g, 1, "Lignify")
+        anl(g, e, a); anl(g, l, a)
+        r = K(g, 1, "Armory Automaton", "hand")
+        M.ot_move(g, 1, r, "hand", "bf")
+        M.ot_ev_flush(g)
+        lauf(code, g, 2)
+        return (e["att"] == r["id"], l["att"] == a["id"]), (True, True)
+
+    @fall("Darksteel Mutation: Zimone senkt keine Kosten und bekommt keine Marken mehr")
+    def _(code, g, s, h):
+        z = K(g, 1, "Zimone, Infinite Analyst")
+        z["cnt"] = 3
+        x = K(g, 1, "Primordial Hydra", "hand")
+        vor = len(M.ot_kd_regeln(g, 1)), len(M.ot_ev_lines(g, z))
+        m = K(g, 0, "Darksteel Mutation")
+        anl(g, m, z)
+        if not z.get("aurab"):
+            M.ot_aura_an(g, m) if M.ot_aura_an.__code__.co_argcount == 2 else M.ot_aura_an(g, m, z)
+        nach = len(M.ot_kd_regeln(g, 1)), len(M.ot_ev_lines(g, z))
+        L(g, 1, "GGGGGGG")
+        lauf(code, g, 6)
+        return (vor, nach, z["cnt"], x["id"] in s["z"]["hand"]), ((1, 0), (0, 0), 3, False)
+
+    @fall("Zielwahl: die Bedrohung eines Gegners wird nur einmal gerechnet")
+    def _(code, g, s, h):
+        ys = [kr535(g, 0, f"Ziel {k}", f"{k}/{k}") for k in range(1, 30)]
+        n, alt = [0], M.ot_bot_threat
+        def zaehl(*a):
+            n[0] += 1
+            return alt(*a)
+        M.ot_bot_threat = zaehl
+        try:
+            y = max(ys, key=M.ot_bot_target_key(g, 1))
+        finally:
+            M.ot_bot_threat = alt
+        return (y["n"], n[0]), ("Ziel 29", 1)
+
+    @fall("Turn to Frog: bis Zugende keine Auslöser und keine Kostensenkung")
+    def _(code, g, s, h):
+        z = K(g, 1, "Zimone, Infinite Analyst")
+        z["cnt"] = 2
+        vor = len(M.ot_lines(g, z)) > 0
+        z["eot"] = {"noab": True}
+        nach = len(M.ot_lines(g, z)), len(M.ot_kd_regeln(g, 1))
+        z.pop("eot")
+        return (vor, nach, len(M.ot_lines(g, z)) > 0), (True, (0, 0), True)
+
+    @fall("Aboleth Spawn kopiert den Betreten-Auslöser: stirbt die Karte dadurch, wirkt das Original trotzdem")
+    def _(code, g, s, h):
+        dritter(g)
+        g["seats"][2]["bot"] = True
+        K(g, 2, "Aboleth Spawn")
+        kr535(g, 2, "Opfer", "2/2")
+        kr535(g, 0, "Menschling", "2/2")
+        r = K(g, 1, "Voracious Fell Beast", "hand")
+        M.ot_move(g, 1, r, "hand", "bf")
+        M.ot_ev_flush(g)
+        lauf(code, g, 6)
+        tx = [e[2] for e in g["log"]]
+        return (da(g, r), any("kopiert die Fähigkeit von Voracious Fell Beast" in x for x in tx),
+                sum(g["cards"][x]["n"] in ("Opfer", "Aboleth Spawn") for x in g["seats"][2]["z"]["bf"]) if r["id"] not in s["z"]["bf"] else 1), ("1:gy", True, 1)
+
+    @fall("Kampfwahl: gemerkte Zwischenwerte ändern die Entscheidung nicht und bleiben nicht liegen")
+    def _(code, g, s, h):
+        for k in range(8):
+            kr535(g, 0, f"Hum {k}", f"{k}/{k + 1}")
+            kr535(g, 1, f"Com {k}", f"{k}/{k + 1}")
+        a = M.ot_bot_fight_pick(g, 1, True)
+        M.OT_GEMERKT["g"] = object()
+        try:
+            b = M.ot_bot_fight_pick(g, 1, True)
+        finally:
+            M.OT_GEMERKT.clear()
+            M.OT_GEMERKT["g"] = None
+        M.ot_bot_fight_pick(g, 1, True)
+        return (a[0] is b[0], a[1] is b[1], a[2] == b[2], M.OT_GEMERKT), (True, True, True, {"g": None})
+
+
 # ---- Version 534: Regelfälle nach dem Vorbild von Judge-Fragen (eigene Fassungen; Anregung: RulesGuru, MTG Judge Textbook Wiki)
 with M.OT_LOCK:
     TX534 = {
