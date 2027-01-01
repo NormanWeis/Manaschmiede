@@ -27,6 +27,7 @@ Version 35: Handyansicht – das Endgerät wird erkannt; auf Mobiltelefonen komp
   einspaltige Formulare und Kacheln, kein seitliches Verrutschen; umschaltbar (automatisch / Handy / PC).
 Version 34: Commander-Vorschläge nur nach Farbe und/oder Thema; neuer Bereich „Neu hier?“ mit Einstieg für
   Magic- und Commander-Neulinge.
+Version 532: Fireball trifft jetzt mehrere Kreaturen und Spieler zugleich; der Computer-Gegner wählt die beste Aufteilung und bezahlt den Aufschlag für jedes weitere Ziel. Battlefield Thaumaturge und Hinata senken seine Kosten je Ziel, auch bei Zaubern mit Strive. Ulalek kopiert neben dem Eldrazi-Zauber auch dessen Auslöser beim Wirken.
 Version 531: Seiten und Daten werden komprimiert übertragen, und der Browser lädt die unveränderte Startseite nicht jedes Mal neu. Die englische Fassung steht nach einem Neustart sofort bereit. Administratoren finden im Balken „Aktualisierung“ ein Fehlerprotokoll mit inneren Fehlern des Servers und der Seite. Die Anmeldesperre nach Fehlversuchen lässt sich nicht mehr mit einer vorgetäuschten Adresse umgehen, und fremde Internetseiten können keine Aktionen im Namen angemeldeter Nutzer auslösen.
 Version 530: Partien am Online-Tisch, die 30 Minuten niemand offen hat, liegen nur noch in der Datenbank statt im Arbeitsspeicher und gehen beim Öffnen genau so weiter (auch die Aufzeichnung). Nach 24 Stunden ohne Aktion wird eine Partie beendet und gelöscht, ein fertiger oder nie gestarteter Tisch schon nach 3 Stunden. Das Aufräumen läuft jetzt auch nach einem Neustart, wenn niemand spielt; bisher blieben alte Partien dann in der Datenbank liegen.
 Version 529: Partien mit mehr als zwei Spielern: Scheidet jemand im eigenen Zug aus, beginnt der nächste Zug jetzt vollständig mit Enttappen und Ziehen, der Monarch wechselt, Flüche auf dem Ausgeschiedenen kommen in den Friedhof, und das Ausscheiden bricht nicht mehr mit einem Fehler ab. Ältere offene Fragen bleiben sichtbar, statt die Partie anzuhalten. Der Computer-Gegner zahlt den Aufschlag für Zauber auf geschützte Ziele (Icefall Regent, Kopala, Hinata), rechnet zielabhängige Senkungen nur ein, wenn jedes mögliche Ziel passt, führt Betreten-Auslöser vor dem Kampfschaden und vor dem Entfernen der Karte aus, und das Protokoll meldet bei langen Partien nicht mehr fälschlich „Auslöser ohne Wirkung“.
@@ -804,7 +805,7 @@ from urllib.parse import urlparse, parse_qs
 if getattr(re, "_MAXCACHE", 8000) < 8000:  # Version 297: Der Computer-Gegner benutzt rund 2000 Suchmuster; Python merkt sich sonst nur 512 und
     re._MAXCACHE = 8000                    # übersetzt sie ständig neu (das kostete drei Viertel seiner Rechenzeit)
 
-APP_VERSION = "531"
+APP_VERSION = "532"
 ENV = os.environ.get
 SERVER = ENV("CDB_SERVER", "") == "1"                 # Betrieb im Internet: Anmeldung Pflicht, Sicherheitssperren aktiv
 DATA_DIR = ENV("CDB_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
@@ -8568,7 +8569,7 @@ def lab_api(path, p, uid=0):
     return {"error": "Unbekannte Aktion."}
 
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 531)</title>
+PAGE = """<!doctype html><meta charset=utf-8><title>Manaschmiede (Version 532)</title>
 <link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#1a130e">
 <link rel=icon href=/icon-192.png><link rel=apple-touch-icon href=/icon-192.png><meta name=mobile-web-app-capable content=yes>
 <style>body{font:15px Calibri,Arial,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px}
@@ -9808,7 +9809,7 @@ let ME={server:false,admin:true,max_games:100};const MEP=J('/api/me').then(m=>{i
 const E=id=>document.getElementById(id);
 const P=(o,x,cls)=>{const e=$('p',x);if(cls)e.className=cls;o.append(e);return e};
 // Läuft eine andere Version als diese Seite? Dann einmal frisch laden.
-const PAGE_VERSION='531';
+const PAGE_VERSION='532';
 J('/api/version').then(v=>{if(v.version&&v.version!=PAGE_VERSION){
  try{if(sessionStorage.getItem('reloaded')!=v.version){sessionStorage.setItem('reloaded',v.version);location.reload()}}catch(e){location.reload()}}});
 // ---- Kartensymbol mit Bildvorschau (Maus darüber, am Handy antippen)
@@ -36454,8 +36455,15 @@ def ot_atk_trig(g, c):
 
 def ot_cost_less(g, j, c):
     """Kostensenkung für den Zauber c des Computers durch eigene Karten (Mizzix, Baral, Goblin Electromancer …; Regel 601.2f)."""
-    n, plus, ab = ot_kd_summe(ot_kd_liste(g, j, c, ot_kd_zone(g, j, c), bool(c.get("fd"))))
-    return -n - plus.count("{")  # Version 527: alle Senkungen und Aufschläge; negativ: der Zauber wird teurer
+    liste = ot_kd_liste(g, j, c, ot_kd_zone(g, j, c), bool(c.get("fd")))
+    n, plus, ab = ot_kd_summe(liste)
+    weniger = -n - plus.count("{")  # Version 527: alle Senkungen und Aufschläge; negativ: der Zauber wird teurer
+    auf = sum(e["d"] for e in liste if e["v"] > 0 and e.get("offen") == "for each target")  # Version 532: Hinata beim Gegner; bezahlt wird beim Wählen des Ziels
+    if auf:
+        auf *= ot_kd_ziele(g, c, "for each target")
+        if auf and ot_bot_pay(g, j, ot_front(c.get("m") or ""), auf - weniger, skip=c["id"]) is None:
+            return -99  # für den Aufschlag bliebe kein Mana, der Zauber hätte keine Wirkung
+    return weniger
 
 
 OT_AFFINITY = {"artifacts": "Artifact", "equipment": "Equipment", "plains": "Plains", "islands": "Island", "swamps": "Swamp",
@@ -80810,7 +80818,8 @@ def ot_kx_kand2(g, j, c, text, base, zn, kw, dazu, normal):
         if name in OT_SPR_KARTE and name not in OT_STRIVE_EIGEN or OT_STRIVE_ZIEL.get(name, "p") in ("p", "z", "r") and (g.get("phase") not in ("main1", None) or s.get("bot_atk") == tn):
             return
         for n in range(min(6, ot_strive_max(g, j, c)), 1, -1):
-            if dazu(kw, base + k["mana"] * (n - 1), 1.5 * (n - 1), {"strive": n}, mal=n):
+            rab_ = ot_kd_rabatt(g, j, c, OT_STRIVE_ZIEL.get(name, "p") not in ("e", "ae", "g"))  # Version 532: je Ziel billiger
+            if dazu(kw, ot_kx_minus(base + k["mana"] * (n - 1), rab_ * n), 1.5 * (n - 1), {"strive": n}, mal=n):
                 break
     elif kw == "Demonstrate" and spell and gegner:
         w = lambda i: (ot_fx_value(g, i, c, ot_alt_text(text)) or 0) if g["seats"][i].get("bot") else 4
@@ -81021,6 +81030,66 @@ def ot_sp_freudenfeuer(g, j, c):
     ot_tfe(g, j, c, f"This spell deals {x} damage to that player.", player=k, defp=k, evo=k)
     for y in list(ot_sp_kr(g, k)):
         ot_tfe(g, j, c, f"This spell deals {x} damage to that creature.", it=y)
+
+
+def ot_feuerball(g, j, c):
+    """Fireball: beste Aufteilung von X auf Kreaturen und Spieler; jedes Ziel nach dem ersten kostet {1} von X (Version 532).
+    -> (Wert, Schaden je Ziel, Kreaturen, Spieler, Aufschlag)"""
+    b, gegner = ot_x(c), ot_ko_gegner(g, j)
+    ys = ot_sp_ziele(g, j, lambda y: ot_kx_kr(y) and not ot_bot_has(g, y, "Indestructible") and not ot_prot_cols(g, y) & ot_card_cols(g, c))
+    ks = sorted(gegner, key=lambda k: (g["seats"][k]["life"], k))
+    best = (0, 0, [], [], 0)
+    rab_k, rab_s = ot_kd_rabatt(g, j, c), ot_kd_rabatt(g, j, c, False)
+    for nk in range(min(6, len(ys)) + 1):
+        for ns in range(len(ks) + 1):
+            n = nk + ns
+            if not n:
+                continue
+            auf = max(0, n - 1 - rab_k * nk - rab_s * ns + (rab_s if ns else rab_k))  # die Senkung für das erste Ziel steckt schon in den Kosten
+            d = (b - auf) // n
+            if d < 1:
+                continue
+            tot = [y for y in ys if 0 < ot_sp_rest(g, y) <= d][:nk]
+            if len(tot) < nk:
+                continue
+            wert = sum(ot_bot_card_threat(g, y) for y in tot) + sum(100 if g["seats"][k]["life"] <= d else d * 0.7 for k in ks[:ns])
+            if wert > best[0] + 0.01:
+                best = (wert, d, tot, ks[:ns], auf)
+    return best
+
+
+@ot_neu("Fireball", lohnt=lambda g, j, c: ot_feuerball(g, j, c)[0] >= 6 or ot_x(c) >= 6)
+def ot_sp_feuerball(g, j, c):
+    _, d, ys, ks, auf = ot_feuerball(g, j, c)
+    if not ys and not ks:
+        return
+    n = len(ys) + len(ks)
+    if n > 1:
+        ot_touch(g, f"{c['n']}: {g['seats'][j]['name']} bezahlt {{{auf}}} für {n} Ziele, X = {ot_x(c) - auf}, je {d} Schaden.", j)
+    for y in ys:
+        ot_tfe(g, j, c, f"This spell deals {d} damage to that creature.", it=y)
+    for k in ks:
+        ot_tfe(g, j, c, f"This spell deals {d} damage to that player.", player=k, defp=k, evo=k)
+
+
+@ot_tf("drulalek")
+def ot_tf_drulalek(g, j, c, ctx, a):
+    """Ulalek: Kopie des Eldrazi-Zaubers, dann Kopien seiner eigenen Auslöser beim Wirken („When you cast this spell, …“, Version 532)."""
+    y = ctx.get("it") or {}
+    y = g["cards"].get(y.get("id"))
+    if not y:
+        return ot_oo_ruhig(g, c)
+    ot_tfe(g, j, c, "copy that spell.", it=y, player=j, evo=j)
+    ev = {"k": "cast", "o": j, "c": y, "prev": [], "zone": y.get("wz") or "hand"}
+    for conds, eff in ot_ev_lines(g, y):
+        for cond in conds:
+            for kind, m, fn in ot_ev_rules(cond):
+                if kind != "cast" or m.re.groups < 2 or m.group(2) != "SELF":
+                    continue
+                cx = fn(g, j, y, m, ev)
+                if isinstance(cx, dict):
+                    ot_touch(g, f"{c['n']}: Der Auslöser von {y['n']} beim Wirken wird kopiert.", j)
+                    ot_ev_run(g, j, y, eff, {"player": j, "self": y, **cx})
 
 
 @ot_neu("Entreat the Dead", lohnt=lambda g, j, c: 0 < ot_x(c) <= len([y for y in ot_tfk(g, j, "gy", "Creature") if ot_mv(y) >= 3]))
@@ -82951,6 +83020,33 @@ def ot_kd_regeln(g, j):
     return out
 
 
+def ot_kd_ziele(g, c, bed):
+    """„for each target“ / „for each creature it targets“: So viele Ziele hat der Zauber auf jeden Fall (Version 532)."""
+    if bed not in ("for each target", "for each creature it targets"):
+        return 0
+    typ, txt = ot_front(c["t"]), ot_front(ot_botx(g, [c["n"]])[c["n"]].get("text") or "")
+    txt = re.sub(r"[(][^()]*[)]", "", "\n".join(z for z in txt.split("\n") if " to cast" not in z))
+    nur = bed != "for each target"
+    if "Aura" in typ:
+        m = re.search(r"(?m)^Enchant (\w+)", txt)
+        return 1 if m and (not nur or m.group(1) == "creature") else 0
+    if not otspell_type(typ) or re.search(r"(?i)\bchoose (?:one|two|up to|any)|•|\bwhen(?:ever)? |\bat the beginning", txt):
+        return 0
+    n = 0
+    for m in re.finditer(r"(?i)((?:up to|any number of) (?:\w+ )?|another |other )?\b(two |three )?(?:other )?(any target|target ([^.,;]+))", txt):
+        if m.group(1) and m.group(1).lower().startswith(("up", "any")):
+            continue
+        if nur and not (m.group(4) and re.match(r"(?i)(?:[a-z-]+ )*?creatures?\b(?! card| spell| or )", m.group(4)) and " or " not in m.group(4).split("creature")[0]):
+            continue
+        n += {"two ": 2, "three ": 3}.get((m.group(2) or "").lower(), 1)
+    return n
+
+
+def ot_kd_rabatt(g, j, c, kreatur=True):
+    """Um wie viel ein zusätzliches Ziel den Zauber c von Platz j billiger macht (Battlefield Thaumaturge, Hinata)."""
+    return sum(-e["d"] for e in ot_kd_liste(g, j, c, ot_kd_zone(g, j, c)) if e["v"] < 0 and e.get("ziel") and (kreatur or e["ziel"] == "for each target"))
+
+
 def ot_kd_wert(g, k, p, r, c, ctx):
     """Betrag einer Regel -> (allgemein, farbig, Text der offenen Bedingung, höchste Anzahl)."""
     nach, vor, mal, offen, hoch = r["nach"], r["vor"].rstrip(", "), 1, "", 1
@@ -83008,6 +83104,11 @@ def ot_kd_liste(g, j, c, zn, fd=False, regeln=None):
                 e["f"] = f
             if o_ and s.get("bot") and (v < 0 or p["id"] == c["id"]) and ot_zk_sicher(g, j, c, p, o_, v > 0):  # Version 529
                 o_ = ""
+            if s.get("bot") and v < 0 and o_ in ("for each target", "for each creature it targets"):  # Version 532: Battlefield Thaumaturge, Hinata
+                fest_ = ot_kd_ziele(g, c, o_)
+                if fest_:
+                    out.append(dict(e, d=e["d"] * fest_))
+                e["ziel"] = o_
             if o_:
                 e.update(offen=o_[:160], max=hoch)
             out.append(e)
@@ -83374,7 +83475,7 @@ for n_, a_, b_ in (("Võx, Child of the Collective", "the next artifact creature
                    ("Ugin's Mastery", "you may turn a face-down creatur", "cqugin"), ("Three Dog, Galaxy News DJ", "you may pay {2} and sacrifice an", "cqhund")):
     assert OT_EV_KARTE[n_][0] == a_, n_
     OT_EV_KARTE[n_] = (a_, f"Ausl {b_}.")
-OT_EV_KARTE["Ulalek, Fused Atrocity"] = (OT_EV_KARTE["Ulalek, Fused Atrocity"][0], "you may pay {C}{C}. If you do, copy that spell.")
+OT_EV_KARTE["Ulalek, Fused Atrocity"] = (OT_EV_KARTE["Ulalek, Fused Atrocity"][0], "you may pay {C}{C}. If you do, Ausl drulalek.")
 for n_, z_ in (("Portal Mage", "When this creature enters"), ("Misleading Signpost", "When this artifact enters"), ("Tuvok, Chief Tactical Officer", "When Tuvok enters")):
     OT_EV_KARTE.pop(n_, None)
     OT_ZEILEN[n_] = [(z_, f"{z_}, Ausl cqumlenk {OT_CQ_UM[n_]}.")]

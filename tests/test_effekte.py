@@ -640,6 +640,150 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 532: Fireball auf mehrere Ziele, Senkung je Ziel, Ulalek
+with M.OT_LOCK:
+    TX532 = {}
+    TX532["Ulalek, Fused Atrocity"] = ("Legendary Creature — Eldrazi", "{C/W}{C/U}{C/B}{C/R}{C/G}", "Devoid (This card has no color.)\nWhenever you cast an Eldrazi spell, you may pay {C}{C}. If you do, copy all spells you control, then copy all other activated and triggered abilities you control. You may choose new targets for the copies. (Mana abilities can't be copied.)", "3/3", 0)
+    TX532["Fireball"] = ("Sorcery", "{X}{R}", "This spell costs {1} more to cast for each target beyond the first.\nFireball deals X damage divided evenly, rounded down, among any number of targets.", "", 0)
+    TX532["Battlefield Thaumaturge"] = ("Creature — Human Wizard", "{1}{U}", "Each instant and sorcery spell you cast costs {1} less to cast for each creature it targets.\nHeroic — Whenever you cast a spell that targets this creature, this creature gains hexproof until end of turn.", "2/1", 0)
+    TX532["Hinata, Dawn-Crowned"] = ("Legendary Creature — Kirin Spirit", "{1}{U}{R}{W}", "Flying, trample\nSpells you cast cost {1} less to cast for each target.\nSpells your opponents cast cost {1} more to cast for each target.", "4/4", 0)
+    TX532["Aerial Formation"] = ("Instant", "{U}", "Strive — This spell costs {2}{U} more to cast for each target beyond the first.\nAny number of target creatures each get +1/+1 and gain flying until end of turn.", "", 0)
+    def echt532(g, k, name_, zone_="bf"):
+        t_ = TX532[name_]
+        y = mk_(g, k, name_, t_[0], t_[1], t_[2], zone_, t_[3])
+        if t_[4]:
+            g["botx"][name_]["loy"] = str(t_[4])
+        y["etb"] = -5
+        return y
+
+    def kr532(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug532(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch532(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr532(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt532(g, 1, name_, zone_) if name_ else None
+
+    def spiel532(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch532(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug532(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in532 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel532 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok532 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat532 = lambda L, *t: any(all(q in z for q in t) for z in L)
+
+    LOG532 = lambda g, l_: [x_[2] for x_ in g["log"][l_:]]
+    def BOT532(code, g, op, a):
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, g["seats"][1]["client"], op, a, g["seats"][1]["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    kd532 = lambda g, c: M.ot_kd_summe(M.ot_kd_liste(g, 1, c, "hand"))[0]
+
+    # Fireball: zwei kleine Kreaturen auf einmal
+    def gegner532(*pts):
+        def vor(g, s, h, y):
+            for n_, pt_ in enumerate(pts):
+                kr532(g, 0, f"Feind{n_}", pt_)
+        return vor
+    code, g, s, h, y, L, e = spiel532("Fireball", "RRRRRR", vor=gegner532("4/2", "4/2"))
+    ck(ziel532(L, "Feind0", "2 Schaden") == 1 and ziel532(L, "Feind1", "2 Schaden") == 1 and hat532(L, "bezahlt {1} für 2 Ziele", "X = 4, je 2 Schaden"), "V532 Fireball trifft zwei Kreaturen", L)
+    code, g, s, h, y, L, e = spiel532("Fireball", "RRRR", vor=lambda g, s, h, y: h.update(life=3))
+    ck(h["life"] <= 0, "V532 Fireball besiegt den Gegner", L)
+    code, g, s, h, y, L, e = spiel532("Fireball", "RRRRRRR", vor=lambda g, s, h, y: (gegner532("6/5")(g, s, h, y)))
+    ck(ziel532(L, "Feind0", "6 Schaden") == 1 and not hat532(L, "für 2 Ziele"), "V532 Fireball: ganzer Schaden auf die große Kreatur", L)
+    code, g, s, h, y, L, e = spiel532("Fireball", "RR", vor=gegner532("1/4"))
+    ck(y["id"] in s["z"]["hand"], "V532 Fireball wird für zu wenig Schaden nicht gewirkt", L)
+
+    # Senkung je Ziel
+    code, g, s, h, y = tisch532("Battlefield Thaumaturge", "bf")
+    def zauber532(n_, t_, typ_="Sorcery", m_="{3}{R}"):
+        return mk_(g, 1, n_, typ_, m_, t_, "hand")
+    ck(kd532(g, zauber532("Z1", "Destroy target creature.")) == -1, "V532 Thaumaturge: ein Ziel")
+    ck(kd532(g, zauber532("Z2", "Destroy two target creatures.")) == -2, "V532 Thaumaturge: zwei Ziele")
+    for n_, t_ in (("Z3", "Destroy up to two target creatures."), ("Z4", "Z4 deals 3 damage to any target."), ("Z5", "Destroy target creature or planeswalker."), ("Z6", "Destroy target artifact."),
+                   ("Z7", "Choose one —\n• Destroy target creature.\n• Draw two cards."), ("Z8", "Return target creature card from your graveyard to your hand."), ("Z9", "Counter target creature spell."),
+                   ("Z10", "Destroy target nonland permanent.")):
+        ck(kd532(g, zauber532(n_, t_)) == 0, f"V532 Thaumaturge senkt nicht ohne sicheres Kreaturenziel: {t_}", kd532(g, zauber532(n_ + "b", t_)))
+    ck(kd532(g, zauber532("Z11", "Draw a card.", "Creature — Bear")) == 0, "V532 Thaumaturge: nur Spontanzauber und Hexereien")
+    code, g, s, h, y = tisch532("Hinata, Dawn-Crowned", "bf")
+    ck(kd532(g, zauber532("Y1", "Y1 deals 3 damage to any target.")) == -1 and kd532(g, zauber532("Y2", "Destroy target artifact. Target player loses 2 life.")) == -2, "V532 Hinata: jedes Ziel zählt")
+    ck(kd532(g, zauber532("Y3", "Enchant creature\nEnchanted creature gets +2/+2.", "Enchantment — Aura")) == -1, "V532 Hinata: Aura hat ein Ziel")
+    ck(kd532(g, zauber532("Y4", "When this creature enters, destroy target artifact.", "Creature — Bear")) == 0, "V532 Hinata: Auslöser sind keine Ziele des Zaubers")
+    g["seats"][1]["bot"], b_ = False, g["seats"][1]["bot"]
+    ck([e_["offen"] for e_ in M.ot_kd_liste(g, 1, zauber532("Y5", "Destroy target artifact."), "hand")] == ["for each target"], "V532 Menschen wählen die Zahl der Ziele weiter selbst")
+    g["seats"][1]["bot"] = b_
+    # Strive mit Thaumaturge: {U} + {2}{U} für zwei Ziele, zweimal {1} weniger
+    code, g, s, h, y = tisch532("Aerial Formation", "hand", "UU", (("Bär A", "3/3", "{2}{G}"), ("Bär B", "3/3", "{2}{G}")))
+    echt532(g, 1, "Battlefield Thaumaturge")
+    ck(M.ot_kd_rabatt(g, 1, y) == 1, "V532 Rabatt je Ziel", M.ot_kd_liste(g, 1, y, "hand"))
+    k_ = M.ot_kx_kand(g, 1, y, M.ot_front(M.ot_botx(g, [y["n"]])[y["n"]]["text"]), "{U}", "hand", ["Strive"], ())
+    ck(any(x_[2].get("strive") == 2 and x_[1] == "{U}{U}" for x_ in k_), "V532 Strive für zwei Ziele wird bezahlbar", k_)
+
+    # Ulalek kopiert auch den Auslöser beim Wirken
+    for text_, soll_ in (("When you cast this spell, draw two cards.", 4), ("", 0)):
+        code, g, s, h, y = tisch532("Ulalek, Fused Atrocity", "bf")
+        for i_ in range(2):
+            mk_(g, 1, "Wastes", "Basic Land", "", "{T}: Add {C}.", "bf")["etb"] = -5
+        e_ = mk_(g, 1, "Testdrazi" + str(soll_), "Creature — Eldrazi", "{3}", text_, "hand", "4/4")
+        l_ = len(g["log"])
+        cast_(1, e_)
+        ck(tok532(g, "Eldrazi") == 1 and len(s["z"]["hand"]) == soll_, f"V532 Ulalek: Kopie und {soll_} gezogene Karten", (len(s["z"]["hand"]), LOG532(g, l_)))
+        ck(hat532(LOG532(g, l_), "beim Wirken wird kopiert") == bool(soll_), "V532 Ulalek: Meldung nur mit Auslöser", LOG532(g, l_))
+
+    # Hinata beim Gegner: der Aufschlag je Ziel muss übrig bleiben
+    for laender_, soll_ in (("RR", -99), ("RRR", 0)):
+        code, g, s, h, y = tisch532("Aerial Formation", "hand", laender_)
+        echt532(g, 0, "Hinata, Dawn-Crowned")
+        z_ = mk_(g, 1, "H1" + laender_, "Sorcery", "{1}{R}", "Destroy target creature.", "hand")
+        ck(M.ot_cost_less(g, 1, z_) == soll_, f"V532 Aufschlag durch Hinata mit {len(laender_)} Ländern", M.ot_kd_liste(g, 1, z_, "hand"))
+        z_ = mk_(g, 1, "H2" + laender_, "Sorcery", "{1}{R}", "Draw two cards.", "hand")
+        ck(M.ot_cost_less(g, 1, z_) == 0, "V532 kein Aufschlag ohne Ziel")
+
+
 # ---- Version 531: HTTP-Teil (Kompression, Kopfzeilen, fremde Aufrufe), Fehlerprotokoll, Gesundheitsabfrage
 import gzip
 import http.client

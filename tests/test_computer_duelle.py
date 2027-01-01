@@ -693,6 +693,7 @@ def check_bot(before, after):
                 continue
             if text.startswith((cn + ":", cn.split(" // ")[0] + " ist vorbereitet:", cn.split(" // ")[0] + ": ")) or text.startswith(f"{nm}: Bitte selbst ausführen – {cn}:") or f"(durch {cn})" in text \
                     or f" mit {cn}:" in text or f"Massenentfernung durch {cn}." in text or f"Massenentfernung durch {cn} (" in text or text == f"{cn} von {nm} wurde neutralisiert (Friedhof)." \
+                    or f" für {cn} nicht bezahlen, der Zauber bleibt ohne Wirkung" in text \
                     or f" {cn} wird neutralisiert (Regel 702.21a)." in text \
                     or text == f"{cn} von {nm} geht vom Stapel zurück auf die Hand (nicht aufgelöst)." or "Der Zug endet sofort. Der Stapel ist im Exil" in text \
                     or text.startswith((f"{nm}: {cn} neutralisiert ", f"{nm}: {cn} schickt ")) \
@@ -1130,6 +1131,8 @@ def check_bot(before, after):
                     elif akw == "Strive":
                         ms_ = re.search(r"(?m)^Strive — This spell costs ((?:\{[^}]+\})+) more", ftext)
                         info = dict(info, mana=base_ + (ms_.group(1) if ms_ else "") * max(1, z522_(r" zahlt Strive für (\d+) Ziele") - 1))
+                        kr_ = name not in ("Kiora's Dismissal", "Consign to Dust", "Call the Coppercoats")  # Version 532: Senkung je Ziel
+                        alt_less = z522_(r" zahlt Strive für (\d+) Ziele") * sum(1 for x_ in before["seats"][B]["bf"] if x_["n"] == "Hinata, Dawn-Crowned" or kr_ and x_["n"] == "Battlefield Thaumaturge")
                     elif akw in ("Squad", "Replicate", "Escalate"):
                         info = dict(info, mana=base_ + (k or "") * max(1, n522_))
                     elif akw in ("Offspring", "Entwine"):
@@ -1248,6 +1251,8 @@ def check_bot(before, after):
                 continue
             for ln in T(a).get("text", "").split("\n//\n")[0].split("\n"):
                 ml = re.match(r"([A-Z][a-z]+(?: and [a-z]+)?) spells you cast cost \{(\d+)\} less to cast( for each experience counter you have)?\.$", ln.strip())
+                m532_ = re.match(r"Spells you cast cost \{(\d+)\} less to cast\.$", ln.strip())  # Version 532: The Immortal Sun
+                less += int(m532_.group(1)) if m532_ else 0
                 colw = {"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}
                 if ml and any(k.capitalize() in typ or (k in colw and colw[k] in (info.get("mana") or ""))
                               or (k == "noncreature" and "Creature" not in typ)  # Lyse Hext (Version 115)
