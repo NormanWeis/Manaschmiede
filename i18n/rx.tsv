@@ -1,3 +1,6 @@
+^(.+?): eine Hoffnungsmarke weniger \((.+?) übrig\), (.+?) zieht (\d+) Karten\.$	$1: one hope counter fewer ($2 left), $3 draws $4 cards.
+^(.+?): Schildmarke entfernt, (.+?) zieht (\d+) Karten\.$	$1: shield counter removed, $2 draws $3 cards.
+^(.+?): Flutmarke, (.+?) zieht (\d+) Karten\.$	$1: flood counter, $2 draws $3 cards.
 ^(.+?): (.+?) bezahlt \{(\d+)\} für (\d+) Ziele, X = (\d+), je (\d+) Schaden\.$	$1: $2 pays {$3} for $4 targets, X = $5, $6 damage each.
 ^(.+?): Der Auslöser von (.+?) beim Wirken wird kopiert\.$	$1: the cast trigger of $2 is copied.
 ^(Server|Browser) · Version (\S+) · zuletzt (.+?) · (\d+) ×$	$1 · version $2 · last $3 · $4 ×

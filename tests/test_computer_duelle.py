@@ -16,6 +16,7 @@ import json, random, os, random, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ot_lib import start_server, P, G  # noqa: E402
+import bibliothek  # noqa: E402
 
 OUT = os.environ.get("DUELLE_LOG", "")
 N_GAMES = int(os.environ.get("DUELLE", "10" if os.environ.get("CDB_TEST_DB") else "3"))
@@ -111,7 +112,8 @@ def kw(c, word):
     if word == "Flying" and (c.get("eot") or {}).get("noflug"):
         return False  # Fear of Falling (Version 463)
     if c.get("aurab"):  # Curious Colossus (Version 497): hat alle Fähigkeiten verloren
-        return any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwc") or []))
+        return any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwc") or [])) or \
+            any(re.search(r"(?i)\b(?:has|and) " + word + r"\b", T(a_).get("text", "") or "") for a_ in attached(c))  # Darksteel Mutation verleiht Unzerstörbar
     if any(re.search(r"loses all (?:other )?abilities", T(a_).get("text", ""), re.I) for a_ in attached(c)) and word not in ("Indestructible",):
         return False  # Darksteel Mutation (Version 433)
     if any(k.lower() == word.lower() for k in (c.get("eot") or {}).get("kw", []) + (c.get("kwg") or []) + (c.get("kwc") or []) + (c.get("paarkw") or [])):
@@ -266,7 +268,7 @@ def geb_gilt(a, r, c, cards):
     for x in r["adj"]:
         w = {"tapped": bool(c.get("tap")), "untapped": not c.get("tap"), "token": bool(c.get("tok")), "nontoken": not c.get("tok"), "commander": bool(c.get("cmd")), "legendary": "Legendary" in t,
              "nonlegendary": "Legendary" not in t, "artifact": "Artifact" in t, "enchantment": "Enchantment" in t, "nonartifact": "Artifact" not in t, "nonland": "Land" not in t,
-             "colorless": not geb_farben(c)}.get(x, FARBW[x] in geb_farben(c) if x in FARBW else None)
+             "colorless": None if c.get("tok") and not geb_farben(c) and "Artifact" not in t else not geb_farben(c)}.get(x, FARBW[x] in geb_farben(c) if x in FARBW else None)
         if not w:
             return w
     if r["gew"]:
@@ -280,6 +282,24 @@ def geb_gilt(a, r, c, cards):
     return True
 
 
+def wirksam(a):
+    """Text einer Karte, so weit er gerade gilt: „6+ | …“ ab so vielen Charge-Marken, Klassen ab ihrer Stufe (Version 533)."""
+    t = T(a).get("text", "") or ""
+    if "+ | " not in t and ": Level " not in t:
+        return t
+    out, an, nc = [], True, a.get("nc") or {}
+    for z in t.split("\n"):
+        m = re.match(r"(\d+)\+ \| (.+)$", z)
+        if m:
+            an = nc.get("charge", 0) + (0 if "Creature" in a["t"] else max(0, a.get("cnt") or 0)) >= int(m.group(1))
+        k = re.match(r"(?:\{[^}]+\})+: Level (\d+)", z)
+        if k:
+            an = a.get("lvl", 1) >= int(k.group(1))
+        if an and not k:
+            out.append(m.group(2) if m else z)
+    return "\n".join(out)
+
+
 def lord_kw(c, word, cards):
     """„Artifact creatures you control have haste“ (Alibou, Version 295) – wie ot_bot_has auf dem Server; seit Version 440 alle Boni, im Zweifel zugunsten des Computers."""
     if (c.get("eot") or {}).get("noab") or c.get("fd"):
@@ -288,7 +308,7 @@ def lord_kw(c, word, cards):
         if a_.get("fd") or a_.get("zone") not in (None, "bf", "gy"):
             continue
         eigen = a_.get("seat") == c.get("seat")
-        for r in geb_regeln(T(a_).get("text", "") or ""):
+        for r in geb_regeln(wirksam(a_)):
             if word.lower() not in r["kw"] or r["wer"] == "du" and not eigen or r["wer"] == "gegner" and eigen or (a_.get("zone") == "gy") != bool(r["gy"]):
                 continue
             if geb_gilt(a_, r, c, cards) is not False:
@@ -307,7 +327,7 @@ def geb_pt(c):
         for a in s["bf"]:
             if a.get("fd"):
                 continue
-            for r in geb_regeln(T(a).get("text", "") or ""):
+            for r in geb_regeln(wirksam(a)):
                 if not (r["p"] or r["t"]) or r["wer"] == "du" and k != o or r["wer"] == "gegner" and k == o:
                     continue
                 w = geb_gilt(a, r, c, ())
@@ -356,6 +376,9 @@ def pt(c):
         s = c["anim"]["pt"]  # belebtes Artefakt (Cyberdrive Awakener, Version 253)
     if c.get("aurab") == "feige" and c.get("aurpt"):
         s = c["aurpt"]  # Curious Colossus (Version 497)
+    for a in attached(c):  # Version 533: Darksteel Mutation und ähnliche Auren setzen die Grundwerte
+        mg_ = re.search(r"Enchanted creature [^.\n]*?base power and toughness (\d+)/(\d+)", T(a).get("text", "") or "")
+        s = f"{mg_.group(1)}/{mg_.group(2)}" if mg_ else s
     if not s:
         mn = re.search(r"\b(\d+)/(\d+)\b", c["n"])  # Token wie „Zombie 2/2“
         s = mn.group(0) if mn else ""
@@ -581,6 +604,9 @@ FIND = []
 GAME = {}
 
 
+STATS = {"schritte": 0, "offen": 0}  # Version 533: geprüfte Schritte der Bibliothek, davon ohne genaue Zahl im Protokoll
+
+
 def note(kind, text, data=None):
     FIND.append({"game": GAME.get("nr"), "round": GAME.get("round"), "kind": kind, "text": text, "data": data})
     print(f"  [{kind}] Partie {GAME.get('nr')}, Runde {GAME.get('round')}: {text}" + (f"  {json.dumps(data, ensure_ascii=False)[:300]}" if data else ""))
@@ -626,6 +652,27 @@ def per_bot(fn):
     _swap_in(bots[0])
 
 
+def check_bibliothek(before, after, new_log):
+    """Jede Karte, die die Bibliothek des Computers verlässt oder dorthin zurückkehrt, muss im Protokoll stehen (Version 533)."""
+    B = GAME["bot"]
+    a, b = before["seats"][B], after["seats"][B]
+    if a["conceded"] or b["conceded"] or before["status"] != "play" or len(new_log) == len(after["log"]) >= 300:
+        return
+    zeilen = [l[2] for l in new_log]
+    lo, hi = bibliothek.summe(zeilen, b["name"], [s["name"] for s in after["seats"]])
+    ist = a["n"]["lib"] - b["n"]["lib"]
+    STATS["schritte"] += 1
+    STATS["offen"] += hi - lo > 100
+    if os.environ.get("DUELLE_BIB") and hi - lo > 100:
+        with open(os.environ["DUELLE_BIB"], "a", encoding="utf-8") as f:
+            f.write("".join(f"{b['name']}\t{z}\n" for z in zeilen if bibliothek.weg(z, b["name"], [s["name"] for s in after["seats"]]) == bibliothek.OFFEN))
+    if lo <= ist <= hi or b["n"]["lib"] == 0 and ist <= hi:  # leere Bibliothek: es kamen weniger Karten als angesagt
+        return
+    passend = [z for z in zeilen if bibliothek.weg(z, b["name"], [s["name"] for s in after["seats"]]) != (0, 0)]
+    note("regel" if ist == 0 and any(f"{b['name']} ist am Zug." in z and "zieht eine Karte" in z for z in zeilen) else "hinweis",
+         f"Bibliothek von {b['name']}: {ist} Karten weniger, laut Protokoll {lo if lo == hi else f'{lo} bis {hi}'}.", passend or zeilen[-6:])
+
+
 def check_bot(before, after):
     """Vergleicht zwei Ansichten und prüft, was der Computer dazwischen getan hat."""
     B = GAME["bot"]
@@ -654,6 +701,7 @@ def check_bot(before, after):
             STATE.setdefault("evc", set()).update(x["id"] for x in all_after.values() if x["seat"] == B and is_land(x) and x["n"] in mev.group(1))
     on_turn = before["seats"][before["active"]]["name"]  # wer gerade am Zug ist, aus dem Protokoll mitgelesen
     einpraegen_508(after["log"])
+    check_bibliothek(before, after, new_log)
     for li, (ver, turn, text, who) in enumerate(new_log):
         if re.match(r".+ beendet den Zug\. Runde", text):
             tn += 1
@@ -731,12 +779,6 @@ def check_bot(before, after):
                 note("regel", f"{nm} greift im Zug eines Gegners an.")
         if who == B and text == f"{nm}: Hauptphase 2.":
             STATE["bot_combat"] = None
-        mo = who != B and who in (GAME.get("bots") or []) and \
-            re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? aus der Bibliothek in den Friedhof( \(noch \d+\))?\.$", text)
-        if mo and on_turn != "Tester":  # Mehrspieler: ein anderer Computer fräst diesen Computer
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mo.group(1))
-        if text.endswith(f": {nm} mischt Hand und Friedhof in die Bibliothek."):
-            STATE["bot_lib"] = None  # Version 507: Echo of Eons, Timetwister – die Zahl der gezogenen Karten ist danach nicht mehr ablesbar
         mpw_ = re.match(r"(?:Possibility Storm|Knowledge Pool): (.+?)(?: von .+)? geht ins Exil|Spell Queller: (.+) von .+ geht vom Stapel ins Exil", text)
         if mpw_:  # Version 507: der Zauber wurde nie aufgelöst
             pend[:] = [x_ for x_ in pend if x_[0] != (mpw_.group(1) or mpw_.group(2))]
@@ -762,54 +804,7 @@ def check_bot(before, after):
             tx([mt.group(1)])
             if not TX[mt.group(1)].get("type") or mt.group(2) or TX[mt.group(1)]["type"] == "Token Creature":  # Gingerbrute, Tarmogoyf: Spielstein nach einer echten Karte
                 TX[mt.group(1)] = {"type": "Token Creature", "text": "\n".join((mt.group(2) or "").split(", ")), "pt": "", "col": col_}
-        md = re.match(r".+: " + re.escape(nm) + r" (?:zieht|legt) (\d+) Karten?(?: aus der Bibliothek in den Friedhof| und verliert \d+ Leben, Leben -?\d+| \(verzögerter Auslöser\)| \(je [^)]+\))?\.$", text) \
-            or re.match(r".+: \d+ Kampfschaden – " + re.escape(nm) + r" zieht (\d+) Karten?\.$", text)  # Hunter's Prowess (Version 159)
-        if md and on_turn == nm:  # Extra-Karten durch ausgeführte Auslöser (im Zug des Gegners zählt der Zug des Computers nicht)
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(md.group(1))
-        mk = re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten \d+ Karten der Bibliothek an, nimmt (\d+) auf die Hand", text)
-        mkg = re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten \d+ Karten der Bibliothek an, nimmt \d+ auf die Hand und legt (\d+) in den Friedhof", text)
-        if mkg and on_turn == nm:  # Rest in den Friedhof: fehlt ebenfalls in der Bibliothek
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mkg.group(1))
-        if mk and on_turn == nm:  # Teferi +1 u. Ä.: Karten aus der Bibliothek auf die Hand
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mk.group(1))
-        mzz = re.match(r".+: " + re.escape(nm) + r" zieht (\d+) Karten?, .+ zieht \d+(?: Karten?)?\.$", text)
-        if mzz and on_turn == nm:  # Unification III u. Ä.: beide ziehen
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mzz.group(1))
-        mff = re.match(r".+: " + re.escape(nm) + r" deckt die obersten (\d+) Karten auf: ", text)
-        if mff and on_turn == nm:  # Fact or Fiction: alle aufgedeckten Karten verlassen die Bibliothek (Hand oder Friedhof)
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mff.group(1))
-        if on_turn == nm and (re.match(r".+: " + re.escape(nm) + r" nimmt eine Karte auf die Hand und legt eine unter die Bibliothek\.$", text)
-                              or re.match(r".+: " + re.escape(nm) + r" schickt (?!\d+ Karten? aus dem Friedhof von )(?!.* aus dem Friedhof ins Exil\.$).+ ins Exil\.$", text)):  # Expressive Iteration: Hand und Exil
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
-        if text == f"{nm} zieht eine Karte (Cycling)." and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
-        if re.match(r".+: " + re.escape(nm) + r" (?:legt .+ aus der Bibliothek (?:getappt )?aufs Spielfeld|nimmt .+ aus der Bibliothek auf die Hand)\.$", text) \
-                and on_turn == nm:  # Ländersuche (Rampant Growth, Cultivate, Solemn Simulacrum)
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
-        if re.match(r".+: " + re.escape(nm) + r" (?:manifestiert|verhüllt) die oberste Karte der Bibliothek", text) and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Manifest/Cloak: oberste Karte verdeckt aufs Spielfeld
         # Version 200: weitere Meldungen, bei denen Karten die Bibliothek verlassen oder zurückkehren
-        mrv = re.match(r".+: " + re.escape(nm) + r" deckt (\d+) Karten? auf; ins Spiel: ", text)  # Genesis Wave, Genesis Ultimatum, Wakanda Forever!
-        if mrv and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mrv.group(1))
-        mex = re.match(r".+: " + re.escape(nm) + r" schickt die obersten (\d+) Karten ins Exil: ", text)  # Epic Experiment, Muse Vortex (Version 203)
-        if mex and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mex.group(1))
-        mmv = re.match(r".+: " + re.escape(nm) + r" nimmt \d+ Spontanzauber/Hexereie?n? auf die Hand und legt (\d+) Karten? unter die Bibliothek\.$", text)
-        if mmv and on_turn == nm:  # Muse Vortex: zurück unter die Bibliothek
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mmv.group(1))
-        mbk = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? von der Hand unter die Bibliothek\.$", text)  # Jace, Multiverse Architect
-        if mbk and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mbk.group(1))
-        if on_turn == nm and (re.match(r".+: Discover \d+ – " + re.escape(nm) + r" legt \d+ Karten? ins Exil und (?:wirkt|nimmt) ", text)  # Discover: gefundene Karte
-                              or re.match(r".+: " + re.escape(nm) + r" deckt .+ auf; .+ kommt ins Spiel und kehrt zum Endsegment", text)  # Aethermage's Touch
-                              or re.match(r".+: " + re.escape(nm) + r" wirft .+ ab \(Manawert \d+\) und zieht eine Karte\.$", text)):  # Fiery Encore
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
-        if re.match(r".+: Cascade – " + re.escape(nm) + r" legt \d+ Karten? ins Exil und wirkt (?!nichts davon)", text) and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Cascade: die gewirkte Karte fehlt in der Bibliothek (Regel 702.85a)
-        mje = re.match(r".+: jeder Spieler legt die obersten (\d+) Karten seiner Bibliothek ins Exil \(\d+ Karten\)\.$", text)
-        if mje and on_turn == nm:  # Jeleva (Version 252): auch der Computer legt N Karten ins Exil
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + min(int(mje.group(1)), STATE.get("bot_lib") or int(mje.group(1)))
         if re.match(r"Ethereal Valkyrie: " + re.escape(nm) + r" legt eine Handkarte verdeckt ins Exil", text):  # Version 520
             STATE["walk520"] = True
             STATE.setdefault("foretold", []).append(tn)
@@ -868,8 +863,6 @@ def check_bot(before, after):
         if mgr:  # Version 517: Galvanic Relay und andere, erst später oder länger spielbar
             t_ = mgr.group(1).split(", ")
             STATE.setdefault("imp", set()).update(t_ + [t_[i] + ", " + t_[i + 1] for i in range(len(t_) - 1)])
-            if on_turn == nm:
-                STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
         mfx = re.match(r"[^:]+: .+ schickt ([0-9]+) Karten? von der Bibliothek ins Exil, spielbar für " + re.escape(nm) + r"[.]$", text)
         if mfx:  # Version 518: fremde Karten, die der Computer spielen darf (Ixhel, Rogue Class, Dragon's Smile)
             STATE["imp_any"] = STATE.get("imp_any", 0) + int(mfx.group(1))
@@ -887,74 +880,14 @@ def check_bot(before, after):
             STATE.setdefault("anycol", set()).update(t_)
         mim = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? aus der Bibliothek ins Exil: (.+) \(spielbar bis", text)
         if mim:  # Karten aus dem Exil spielbar (impulse draw): fehlen in der Bibliothek, dürfen aus dem Exil gespielt werden
-            if on_turn == nm:
-                STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mim.group(1))
             parts = [x.strip() for x in mim.group(2).split(", ")]  # Namen mit Komma („Zetalpa, Primal Dawn“): auch Nachbarpaare zulassen
             STATE.setdefault("imp", set()).update(parts + [parts[i] + ", " + parts[i + 1] for i in range(len(parts) - 1)])
-        if re.match(r".+: " + re.escape(nm) + r" sieht sich die obersten drei Karten an, nimmt eine auf die Hand, legt eine oben und eine unter die Bibliothek\.$", text) \
-                and on_turn == nm:  # Telling Time: eine Karte auf die Hand
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
-        if re.match(r".+: " + re.escape(nm) + r" sucht (?:eine Karte|die Karte .+) aus der Bibliothek, nimmt sie auf die Hand und mischt\.$", text) \
-                and on_turn == nm:  # Tutor: eine Karte aus der Bibliothek auf die Hand
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
         mtb = re.match(re.escape(nm) + r" legt unter die Bibliothek \((\d+)\): (.+)\.$", text)
         if mtb and on_turn == nm:  # Terminus: eigene Kreaturen kommen unter die Bibliothek (der Commander in die Kommandozone)
             cmd_n = sum(1 for c in all_after.values() if c["seat"] == B and c["zone"] == "cz" and c["n"] in mtb.group(2))
             tok_n = sum(1 for pt_ in mtb.group(2).split(", ") if str((TX.get(pt_) or {}).get("type", "")).startswith("Token"))  # Spielsteine verschwinden
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) - (int(mtb.group(1)) - cmd_n - tok_n)
-        maw = re.match(r".+: " + re.escape(nm) + r" deckt \d+ Karten auf, bringt (\d+) Länder getappt ins Spiel", text)
-        if maw and on_turn == nm:  # Animist's Awakening: Länder aus der Bibliothek, der Rest kommt darunter zurück
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(maw.group(1))
-        mwf = re.match(r".+: " + re.escape(nm) + r" wirft die Hand ab(?: \(\d+ Karten?\))? und zieht (\d+) Karten?\.$", text)
-        if mwf and on_turn == nm:  # Windfall, Hand neu ziehen: gezogene Karten
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mwf.group(1))
         if re.match(r".+: Spontanzauber und Hexereien in " + re.escape(nm) + r"s Friedhof haben bis Zugende Flashback", text):
             STATE["fb_all"] = on_turn  # Past in Flames (Version 257): bis Zugende Flashback zu den Manakosten
-        mbs = re.match(r".+: " + re.escape(nm) + r" legt (\d+) Karten? von der Hand oben auf die Bibliothek\.$", text)
-        if mbs and on_turn == nm:  # Brainstorm: Karten zurück auf die Bibliothek
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) - int(mbs.group(1))
-        if re.match(r".+: " + re.escape(nm) + r" mischt .+ in die Bibliothek\.$", text) and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1  # White Sun's Zenith: die Karte selbst zurück in die Bibliothek
-        if re.match(r".+: " + re.escape(nm) + r" legt .+ aus dem Friedhof oben auf die Bibliothek\.$", text) and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1  # Footbottom Feast, Treason of Isengard, Noxious Revival (Version 180)
-        mfs = re.match(r".+: " + re.escape(nm) + r" zeigt (.+) vor, nimmt sie auf die Hand und mischt\.$", text)
-        if mfs and on_turn == nm and mfs.group(1) != "nichts":  # Firemind's Foresight (Version 180): Spontanzauber aus der Bibliothek
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + len(mfs.group(1).split(", "))
-        if re.match(r".+: " + re.escape(nm) + r" deckt .+ auf; .+ legt .+ in den Friedhof, der Rest kommt auf die Hand\.$", text) and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 3  # Murmurs from Beyond (Version 228): drei Karten
-        mko = re.match(r".+ konspiriert: " + re.escape(nm) + r" zieht (\d+) und wirft \d+ ab", text)
-        if mko and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mko.group(1))
-        mob = re.match(r".+: oberste Karte der Bibliothek von " + re.escape(nm) + r" ins Exil:", text)
-        if mob and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1
-        if re.match(r".+ konspiriert – " + re.escape(nm) + r" zieht eine Karte und wirft .+ ab", text) and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Connive (Version 237): eine Karte
-        mrg = re.match(r".+: " + re.escape(nm) + r" wirft (?!die Hand ab).+ ab und zieht (\d+) Karten?\.$", text)
-        if mrg and on_turn == nm:  # Daretti +2 (Version 237)
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(mrg.group(1))
-        if on_turn == nm and re.match(r"Enigma Sphinx kommt als 3\. Karte von oben in die Bibliothek", text):  # Version 441
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1
-        if re.match(r".+: " + re.escape(nm) + r" zeigt .+ und wirkt die Karte ohne Manakosten\.$", text) and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Yennett (Version 243): oberste Karte gewirkt
-        if re.match(r".+: " + re.escape(nm) + r" zeigt .+ und nimmt die Karte auf die Hand\.$", text) and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Herald's Horn, Twilight Prophet (Version 240)
-        if re.match(re.escape(nm) + r" beendet den Zug\. Runde \d+: " + re.escape(nm) + r" hat einen Zusatzzug \(Regel 500\.7\)\..*zieht eine Karte", text):
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 1  # Zusatzzug (Version 228): eine weitere Ziehung
-        msv = re.match(r".+: " + re.escape(nm) + r" überwacht \d+: (\d+) in den Friedhof", text)
-        if msv and on_turn == nm:  # Surveil: Karten in den Friedhof
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(msv.group(1))
-        if on_turn == nm and re.match(r"Steam Augury: " + re.escape(nm) + r" deckt die obersten (\d+) Karten auf", text):  # Version 311
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + int(re.search(r"obersten (\d+)", text).group(1))
-        mdk_ = on_turn == nm and re.match(r"(.+) von .+ → Bibliothek \(durch ", text)
-        if mdk_ and any(l_[2].startswith("Dack Fayden, Helping Hand: ") and f" erhält {mdk_.group(1)} (" in l_[2] for l_ in after["log"]):
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1  # Version 524: verschenkte Kreatur kehrt in die Bibliothek ihres Besitzers zurück
-        if on_turn == nm and text.startswith("Abstract Performance: offen liegen "):
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + 8
-        if on_turn == nm and re.match(r".+ von " + re.escape(nm) + r" wird aufgelöst und geht unter die Bibliothek\.$", text):  # Ever After (Version 309)
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1
-        if text.startswith("Memory: Alle mischen") and on_turn == nm:  # Version 402: Hand und Friedhof zurück in die Bibliothek
-            STATE["bot_lib"] = None
         akw = alt_note(new_log, li, B)
         mfe = re.match(re.escape(nm) + r" legt eine Karte verdeckt ins Exil(?: \(bezahlt mit (.+)\))?\.$", text)
         if mfe and akw == "Foretell":  # Regel 702.143a: im eigenen Zug {2} zahlen
@@ -967,10 +900,6 @@ def check_bot(before, after):
             STATE.setdefault("foretold", []).append(tn)  # Version 390
         if re.fullmatch(r"Spellbinding Soprano: .* kosten in diesem Zug [{]([0-9]+)[}] weniger[.]", text) and nm in text:
             STATE["sopran"] = (on_turn, tn, int(re.search(r"[{]([0-9]+)[}]", text).group(1)))
-        if re.match(r".+ wird in die Bibliothek von " + re.escape(nm) + r" gemischt[.]", text) and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1
-        if re.match(r".+: " + re.escape(nm) + r" holt .+ aus dem Friedhof auf die Bibliothek[.]", text) and on_turn == nm:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1
         mse_ = re.match(r".+: (.+) im Friedhof hat bis Zugende Escape ", text)
         if mse_:
             STATE.setdefault("escape", {})[mse_.group(1)] = on_turn
@@ -979,8 +908,6 @@ def check_bot(before, after):
         if mpr_ and who == B:
             tx([mpr_.group(1)])
             STATE["praeg"] = "".join(x for x in "WUBRG" if x in (TX.get(mpr_.group(1), {}).get("mana") or "").split(" // ")[0])
-        if who == B and "mit den obersten sechs Karten gemischt und wieder auf die Bibliothek" in text:
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) - 1  # Triumph of Saint Katherine: eine Karte kommt dazu
         mcy = re.match(re.escape(nm) + r": (.+) → Friedhof(?: \(bezahlt mit (.+)\))?\.$", text)
         if mcy and akw == "Cycling":  # Regel 702.29a
             tx([mcy.group(1)] + [x["n"] for v_ in (before, after) for x in v_["seats"][B]["bf"]])
@@ -1012,7 +939,6 @@ def check_bot(before, after):
         if mzn:
             name = mzn.group(1)
         if zone_ == "lib":  # Version 439: von oben auf der Bibliothek, nur mit einer Karte, die es erlaubt
-            STATE["bot_extra"] = STATE.get("bot_extra", 0) + (on_turn == nm)
             felder_ = [x["n"] for v_ in (before, after) for x in v_["seats"][B]["bf"] + v_["seats"][B]["gy"] + v_["seats"][B]["ex"] if not x.get("fd")]
             tx(list(set(felder_)))
             if not any("from the top of your library" in (TX.get(x, {}).get("text") or "") for x in felder_):
@@ -1375,12 +1301,14 @@ def check_bot(before, after):
             if c.get("etb") == ptn and (all_before.get(x["id"]) or c).get("etb") == ptn and not kw(c, "Haste") and not lord_kw(c, "Haste", all_after.values()) and not recast \
                     and not ("(Kopie von " in c["n"] and re.search(r"\bhaste\b", (tx([c["n"].split("(Kopie von ")[1][:-1]]) or TX.get(c["n"].split("(Kopie von ")[1][:-1]) or {}).get("text", ""), re.I)):  # nach dem Angriff gestorben und neu gewirkt
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl die Kreatur erst in diesem Zug ins Spiel kam.")
-            if kw(c, "Defender") and kw(all_before.get(x["id"]) or c, "Defender") and not any("Verteidiger von " + nm + " können in diesem Zug angreifen" in str(l[2]) for l in after["log"][-60:]) \
+            if kw(c, "Defender") and kw(all_before.get(x["id"]) or c, "Defender") and not any("Verteidiger von " + nm + " können in diesem Zug angreifen" in str(l[2]) for l in after["log"][-400:] if l[1] == after["turn"]) \
                     and not any(l[2].startswith((f"{c['n']}: {c['n']} erhält +3/+0", f"{c['n']}: {c['n']} erhält +1/+0")) and c["n"].startswith(("Nivix Cyclops", "Territorial Witchstalker")) for l in after["log"][-60:]):  # Version 461
                 note("regel", f"{nm} greift mit {c['n']} an, obwohl sie Verteidiger hat.")
             if not is_creature(c) and any(c['id'] == y['id'] for q in after["seats"] for y in q["bf"]):  # im selben Schritt abgeräumte Raumschiffe zeigen wieder ihre gedruckten Typen
                 note("regel", f"{nm} greift mit {c['n']} an, das keine Kreatur ist.")
             real = -1 if re.search(r"gets [+]\d+/[+]\d+ for each", front(T(c), "text")) else pt(c)[0]  # Zählungen (Faeburrow Elder) prüft test_effekte.py
+            if not T(c).get("pt") and not re.search(r"\b\d+/\d+\b", c["n"]) or c.get("tok") and "Shapeshifter" in c["t"]:
+                real = -1  # Version 533: Spielstein, dessen Werte in keiner Kartendatenbank stehen (Robot, Construct, Primo)
             if real >= 0 and x["p"] != real:
                 note("hinweis", f"{nm} meldet für {c['n']} Stärke {x['p']}, laut Karte {real}.")
     # Blocks des Computers gegen meine Angriffe
@@ -1597,34 +1525,12 @@ def check_turn_start(v):
     """Beim Wechsel Computer -> ich: Handkartenlimit, gezogene Karten, Enttappen."""
     B = GAME["bot"]
     s = v["seats"][B]
-    late = 0  # seit Zugende gezogene Karten (Auslöser in fremden Zügen, Version 318)
-    zur = 0  # im eigenen Zug aus dem Friedhof zurück in die Bibliothek gelegt (Barkform Harvester, Version 408)
-    for l in v["log"]:
-        if ": " + s["name"] + " ist am Zug." in l[2]:
-            zur = 0
-        zur += bool(re.search(r": " + re.escape(s["name"]) + r" holt .+ aus dem Friedhof unter die Bibliothek", l[2]))
-        zur += bool(re.search(r" kommt an die siebte Stelle der Bibliothek von " + re.escape(s["name"]) + r"[.]", l[2]))  # Version 449
-        mh_ = re.search(r": " + re.escape(s["name"]) + r" legt ([0-9]+) Handkarten? unter die Bibliothek[.]", l[2])
-        zur += int(mh_.group(1)) if mh_ else 0
-        if re.match(re.escape(s["name"]) + r" beendet den Zug\.", l[2]):
-            late = 0
-        md_ = re.search(r": " + re.escape(s["name"]) + r" zieht (\d+) Karte", l[2])
-        late += int(md_.group(1)) if md_ else 0
+    texte, alle = [l[2] for l in v["log"]], [x["name"] for x in v["seats"]]
+    ende = max([k for k, t_ in enumerate(texte) if t_.startswith(s["name"] + " beendet den Zug.")] or [0])
+    late = max(0, bibliothek.summe(texte[ende + 1:], s["name"], alle)[1])  # nach dem Zugende gezogen (Auslöser in fremden Zügen)
     if s["n"]["hand"] - late > 7 and not s.get("nomax"):  # „no maximum hand size“ (Praetor's Counsel)
         note("regel", f"{s['name']} beendet den Zug mit {s['n']['hand']} Handkarten (Limit 7).")
-    lib, extra = STATE.get("bot_lib"), STATE.pop("bot_extra", 0)
-    zug_ = [l[2] for l in v["log"]]
-    zug_ = zug_[max([k for k, t_ in enumerate(zug_) if ": " + s["name"] + " ist am Zug." in t_] or [0]):]
-    if any("überspringt das Ziehsegment (" in t_ and (t_.startswith(s["name"] + " ") or ": " + s["name"] + " ist am Zug." in t_) for t_ in zug_):
-        extra -= 1  # Version 510: „Skip your draw step“ (Necropotence, Psychic Possession)
-    s = dict(s, n=dict(s["n"], lib=s["n"]["lib"] + late - zur))
-    # Version 529: eigene Karte kehrt vom Spielfeld als n-te Karte zurück; die Zeile nennt den Besitzer nicht
-    tief_ = sum(bool(re.search(r" kommt als ([0-9]+[.]|fünfte) Karte von oben in die Bibliothek[.]$", t_)) for t_ in zug_)
-    if lib is not None and 0 < 1 + extra - (lib - s["n"]["lib"]) <= tief_:
-        lib = s["n"]["lib"] + 1 + extra
-    if lib is not None and lib - s["n"]["lib"] != 1 + extra and lib > 0 and not (v.get("status") == "done" and lib - s["n"]["lib"] == extra):  # Partie schon in der Versorgungsphase entschieden
-        note("regel" if lib - s["n"]["lib"] == 0 else "hinweis",
-             f"{s['name']} hat in seinem Zug {lib - s['n']['lib']} Karten aus der Bibliothek genommen (erwartet {1 + extra}).")
+    lib = STATE.get("bot_lib")
     if s["n"]["lib"] == 0 and lib == 0:
         note("regel", f"{s['name']} müsste aus leerer Bibliothek ziehen und damit verlieren (704.5b), spielt aber weiter.")
     STATE["bot_lib"] = None
@@ -1680,7 +1586,8 @@ def check_bot_dead(v):
     shd = {l[2].split(" von ")[0] for l in v["log"][-60:] if "Eine Schildmarke wird entfernt" in l[2]}  # Schildmarke (Regel 122.1c)
     for cid, n in lst:
         c = allc.get(cid)
-        if any(f"{n} erhält Indestructible bis Zugende".lower() in l[2].lower() or f"{n} – Indestructible bis Zugende" in l[2] for l in v["log"][-250:]):
+        if any(f"{n} erhält Indestructible bis Zugende".lower() in l[2].lower() or f"{n} – Indestructible bis Zugende" in l[2]
+               or "Indestructible bis Zugende" in l[2] and (n in l[2] or re.search(r" und \d+ weitere", l[2])) for l in v["log"][-250:]):  # Version 533: Sammelzeile
             continue  # im Kampf unzerstörbar gemacht (Regel 702.12b)
         if any(re.search(r" wählt (\w+) – \d+ Kreature?n? .*unzerstörbar bis Zugende", l[2]) and re.search(r" wählt (\w+) – ", l[2]).group(1) in n + ' ' + ((c or {}).get('t') or '') for l in v["log"][-250:]):
             continue  # And They Shall Know No Fear (Version 491)
@@ -1875,7 +1782,6 @@ def my_turn(v):
         return True
     def mark():  # Extra-Karten zählen ab hier für den nächsten Zug des Computers (nicht aus seinem ersten Zug übernehmen)
         STATE["bot_lib"] = None if v["seats"][GAME["bot"]]["conceded"] else v["seats"][GAME["bot"]]["n"]["lib"]
-        STATE["bot_extra"] = 0
     per_bot(mark)
     r = act("pass")
     if r.get("error"):
@@ -2035,7 +1941,7 @@ def main():
     bad = [f for f in FIND if f["kind"] in ("regel", "fehler")]
     won = sum(1 for r in results if r["winner"] == "Computer")
     print(f"Computer-Duelle: {len(results)} Partien, Computer gewinnt {won}; {len(bad)} Regelverstöße/Fehler, "
-          f"{len(FIND) - len(bad)} Hinweise")
+          f"{len(FIND) - len(bad)} Hinweise; Bibliothek in {STATS['schritte']} Schritten nachgezählt, {STATS['offen']} ohne genaue Zahl")
     sys.exit(1 if bad else 0)
 
 

@@ -640,6 +640,194 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 533: Kampfschaden nach Stärkeänderung im Angriff, Zählung der Bibliothek im Prüfer
+with M.OT_LOCK:
+    TX533 = {}
+    TX533["Commander Spock"] = ("Legendary Creature — Vulcan Officer", "{2}{G}{W}{U}", "Strange new worlds — Whenever Commander Spock enters or attacks, reveal the top card of your library. You may cast that card without paying its mana cost if that spell's mana value is equal to or less than the number of differently named lands you control. If it's a land card, you may put it onto the battlefield tapped. If that card is still on top of your library, draw a card.", "5/5", 0)
+    TX533["Cold-Blooded Crew"] = ("Creature — Lizard", "{4}{G}", "When this creature enters, put two +1/+1 counters on target creature.\nThis creature can't be blocked by creatures with power 2 or less.", "4/4", 0)
+    def echt533(g, k, name_, zone_="bf"):
+        t_ = TX533[name_]
+        y = mk_(g, k, name_, t_[0], t_[1], t_[2], zone_, t_[3])
+        if t_[4]:
+            g["botx"][name_]["loy"] = str(t_[4])
+        y["etb"] = -5
+        return y
+
+    def kr533(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug533(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch533(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr533(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt533(g, 1, name_, zone_) if name_ else None
+
+    def spiel533(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch533(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug533(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in533 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel533 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok533 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat533 = lambda L, *t: any(all(q in z for q in t) for z in L)
+
+    LOG533 = lambda g, l_: [x_[2] for x_ in g["log"][l_:]]
+    def BOT533(code, g, op, a):
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, g["seats"][1]["client"], op, a, g["seats"][1]["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    kd533 = lambda g, c: M.ot_kd_summe(M.ot_kd_liste(g, 1, c, "hand"))[0]
+
+    # Commander Spock deckt beim Angriff Cold-Blooded Crew auf: die zwei Marken zählen schon in diesem Kampf
+    code, g, s, h, y = tisch533("Commander Spock", "bf")
+    for n_ in ("Island", "Forest", "Plains", "Swamp", "Mountain"):
+        mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+    crew_ = echt533(g, 1, "Cold-Blooded Crew", "lib")
+    s["z"]["lib"].remove(crew_["id"])
+    s["z"]["lib"].append(crew_["id"])  # oberste Karte
+    l_ = len(g["log"])
+    BOT533(code, g, "attack", {"target": 0, "atk": [{"id": y["id"], "p": 5}]})
+    for _ in range(4):
+        st_ = M.ot_bot_next(g, 1)
+        if not st_ or st_[0] != "botfx":
+            break
+        BOT533(code, g, st_[0], st_[1])
+    p_ = [x for x in g["prompts"] if x["kind"] == "attack"][-1]
+    ck(y["cnt"] == 2 and p_["atk"][0]["p"] == 7 and p_["total"] == 7, "V533 Marken im Angriff erhöhen den Kampfschaden", (y["cnt"], p_["atk"], p_["total"], LOG533(g, l_)))
+    lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+    M.ot_act(code, HUMAN, "answer", {"pid": p_["id"], "blocks": {}}, g["seats"][0]["uid"], None)
+    M.ot_bot_run = lauf_
+    ck(h["life"] == 23, "V533 ungeblockter Angreifer trifft mit der neuen Stärke", (h["life"], LOG533(g, l_)))
+
+    # Wirkungen, die den Wert im Kampf selbst setzen, und Angreifer außerhalb des Kampfes bleiben unberührt
+    code, g, s, h, y = tisch533()
+    a_, b_ = kr533(g, 1, "Bär A", "3/3"), kr533(g, 1, "Bär B", "2/2")
+    BOT533(code, g, "attack", {"target": 0, "atk": [{"id": a_["id"], "p": 3}, {"id": b_["id"], "p": 2}]})
+    p_ = [x for x in g["prompts"] if x["kind"] == "attack"][-1]
+    vor_ = M.ot_atk_stand(g)
+    ck(len(vor_) == 2, "V533 beide Angreifer gemerkt", vor_)
+    a_["cnt"] = 2
+    M.ot_atk_nach(g, vor_)
+    ck([x["p"] for x in p_["atk"]] == [5, 2] and p_["total"] == 7, "V533 nur die geänderte Kreatur zählt neu", p_["atk"])
+    vor_ = M.ot_atk_stand(g)
+    a_["cnt"] = 5
+    p_["atk"][0]["p"] = 0
+    M.ot_atk_nach(g, vor_)
+    ck(p_["atk"][0]["p"] == 0, "V533 selbst gesetzter Kampfwert bleibt", p_["atk"])
+    vor_ = M.ot_atk_stand(g)
+    b_["cnt"] = -3
+    M.ot_atk_nach(g, vor_)
+    ck(p_["atk"][1]["p"] == 0, "V533 Stärke im Kampf wird nicht negativ", p_["atk"])
+    p_["state"] = "done"
+    ck(M.ot_atk_stand(g) == {}, "V533 verrechneter Kampf wird nicht mehr geändert")
+    M.ot_atk_nach(g, vor_)
+    g["seats"][1]["bot"], alt_ = False, g["seats"][1]["bot"]
+    p_["state"] = "open"
+    ck(M.ot_atk_stand(g) == {}, "V533 Menschen geben ihre Stärke weiter selbst an")
+    g["seats"][1]["bot"] = alt_
+
+    # Boni hinter „N+ |“ (Station) und Stufen einer Klasse
+    for n_, typ_, txt_, ab_, was_ in (("Borg Scout Sphere", "Artifact — Spacecraft", "Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft.)\n6+ | Artifact creatures you control have flying.", 6, "kw"),
+                                      ("Deep Space 9", "Artifact — Spacecraft", "Station (Tap another creature you control.)\n9+ | Creatures you control get +3/+3.", 9, "pt"),
+                                      ("Inspirit, Flagship Vessel", "Legendary Artifact — Spacecraft", "Station (Tap another creature you control.)\n8+ | Flying\nOther artifacts you control have hexproof and indestructible.", 8, "ind")):
+        code, g, s, h, y = tisch533()
+        k_ = kr533(g, 1, "Drohne", "2/2", t="Artifact Creature — Borg")
+        x_ = mk_(g, 1, n_, typ_, "{3}", txt_, "bf")
+        f_ = (lambda: M.ot_bot_has(g, k_, "Flying")) if was_ == "kw" else (lambda: M.ot_bot_pt(g, k_) == (5, 5)) if was_ == "pt" else (lambda: M.ot_bot_has(g, k_, "Indestructible"))
+        for l_, soll_ in ((0, False), (ab_ - 1, False), (ab_, True)):
+            x_["nc"] = {"charge": l_}
+            ck(bool(f_()) == soll_, f"V533 {n_} mit {l_} Charge-Marken: {soll_}")
+    code, g, s, h, y = tisch533()
+    k_ = kr533(g, 1, "Bär", "2/2")
+    x_ = mk_(g, 1, "Barbarian Class", "Enchantment — Class", "{R}", "(Gain the next level as a sorcery to add its ability.)\nIf you would roll one or more dice, instead roll that many dice plus one and ignore the lowest roll.\n{1}{R}: Level 2\nWhenever you roll one or more dice, target creature you control gets +2/+0 and gains menace until end of turn.\n{2}{R}: Level 3\nCreatures you control have haste.", "bf")
+    ck(not M.ot_bot_has(g, k_, "Haste"), "V533 Barbarian Class gibt auf Stufe 1 keine Eile")
+    x_["lvl"] = 3
+    ck(M.ot_bot_has(g, k_, "Haste"), "V533 Barbarian Class gibt auf Stufe 3 Eile")
+
+    code, g, s, h, y = tisch533()
+    fv_ = mk_(g, 1, "Fevered Visions", "Enchantment", "{1}{U}{R}", "At the beginning of each player's end step, that player draws a card. If the player is your opponent and has four or more cards in hand, this enchantment deals 2 damage to that player.", "bf")
+    mk_(g, 1, "Alhammarret's Archive", "Legendary Artifact", "{5}", "If you would gain life, you gain twice that much life instead.\nIf you would draw a card except the first one you draw in each of your draw steps, draw two cards instead.", "bf")
+    for i_ in range(6):
+        mk_(g, 1, f"Karte {i_}", "Sorcery", "{1}", "", "lib")
+    g["active"] = 0
+    l0_ = len(g["seats"][1]["z"]["lib"])
+    M.ot_tf_fiebervision(g, 1, fv_, {"player": 1}, "")
+    ck(len(g["seats"][1]["z"]["lib"]) == l0_ - 2 and any("Fevered Visions: " in l[2] and "zieht 2 Karten" in l[2] for l in g["log"]), "V533 Fevered Visions nennt die Zahl nach dem Ersatzeffekt")
+
+    # Zählung der Bibliothek im Prüfer der Testpartien
+    import bibliothek as BIB533
+    NAMEN533 = ["Tester", "Computer", "Computer 2", "Computer 3"]
+    for z_, n_, soll_ in (
+            ("Computer beendet den Zug. Runde 5: Computer 2 ist am Zug. Enttappt und zieht eine Karte.", "Computer 2", 1),
+            ("Computer beendet den Zug. Runde 5: Computer 2 ist am Zug. Enttappt und zieht eine Karte.", "Computer", 0),
+            ("Computer beendet den Zug. Runde 5: Computer 2 ist am Zug. Enttappt und überspringt das Ziehsegment (Necropotence).", "Computer 2", 0),
+            ("Unification: Computer 2 zieht 2 Karten, Computer zieht 2.", "Computer", 2),
+            ("Unification: Computer 2 zieht 2 Karten, Computer zieht 2.", "Computer 2", 2),
+            ("Claim Jumper: Computer sucht Plains, Plains aus der Bibliothek (auf die Hand).", "Computer", (1, 2)),
+            ("Windfall: Computer wirft die Hand ab und zieht 7 Karten.", "Computer", 7),
+            ("Cybernetica Datasmith: Computer 2 zieht eine Karte, Computer bekommt einen Roboter 4/4, der nicht blocken kann.", "Computer", 0),
+            ("Cybernetica Datasmith: Computer 2 zieht eine Karte, Computer bekommt einen Roboter 4/4, der nicht blocken kann.", "Computer 2", 1),
+            ("Curse of Chaos: Computer wirft Island ab und zieht eine Karte.", "Computer", 1),
+            ("Evolving Wilds: Computer legt Island aus der Bibliothek getappt aufs Spielfeld.", "Computer", 1),
+            ("Evolving Wilds: Computer mischt die Bibliothek.", "Computer", 0),
+            ("Cultivate: Computer 2 nimmt Forest aus der Bibliothek auf die Hand.", "Computer", 0),
+            ("Jace, Multiverse Architect: Computer legt 1 Karte von der Hand unter die Bibliothek.", "Computer", -1),
+            ("Jeleva, Nephalia's Scourge: jeder Spieler legt die obersten 4 Karten seiner Bibliothek ins Exil (16 Karten).", "Computer 3", 4),
+            ("The Borg Queen: Computer 3 assimiliert Sage of the Maze von Computer (mit einer +1/+1-Marke, Borg-Artefaktkreatur).", "Computer", 1),
+            ("The Borg Queen: Computer 3 assimiliert Sage of the Maze von Computer (mit einer +1/+1-Marke, Borg-Artefaktkreatur).", "Computer 3", 0),
+            ("Dream Eater: Computer überwacht 4: 2 in den Friedhof, 2 bleiben oben.", "Computer", 2),
+            ("Strategic Planning: Computer sieht sich die obersten 3 Karten der Bibliothek an, nimmt 1 auf die Hand und legt 2 in den Friedhof.", "Computer", 3),
+            ("Worf, Defiant Commander: oberste Karte der Bibliothek von Computer 2 ins Exil: Sol Ring.", "Computer 2", 1),
+            ("Worf, Defiant Commander: oberste Karte der Bibliothek von Computer 2 ins Exil: Sol Ring.", "Computer", 0),
+            ("Deny Reality: Cascade – Computer legt 3 Karten ins Exil und wirkt Worn Powerstone ohne Manakosten (Regel 702.85a).", "Computer", 1),
+            ("Computer greift Tester an: Bär (2). Zusammen 2 Schaden.", "Computer", 0),
+            ("Niemand kennt diese Karte: Computer tut etwas mit der Bibliothek.", "Computer", (-999, 999))):
+        soll_ = soll_ if isinstance(soll_, tuple) else (soll_, soll_)
+        ck(BIB533.weg(z_, n_, NAMEN533) == soll_, f"V533 Prüfer zählt richtig: {n_}: {z_[:70]}", BIB533.weg(z_, n_, NAMEN533))
+
+
 # ---- Version 532: Fireball auf mehrere Ziele, Senkung je Ziel, Ulalek
 with M.OT_LOCK:
     TX532 = {}
