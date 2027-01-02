@@ -640,6 +640,374 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 538: weitere Regelfälle nach dem Vorbild von Judge-Fragen (eigene Fassungen)
+with M.OT_LOCK:
+    TX538 = {
+        "Aboshan, Cephalid Emperor": ["Aboshan, Cephalid Emperor", "Legendary Creature — Octopus Noble", "{4}{U}{U}", "Tap an untapped Octopus you control: Tap target permanent.\n{U}{U}{U}: Tap all creatures without flying.", "3/3"],
+        "Allosaurus Rider": ["Allosaurus Rider", "Creature — Elf Warrior", "{5}{G}{G}", "You may exile two green cards from your hand rather than pay this spell's mana cost.\nAllosaurus Rider's power and toughness are each equal to 1 plus the number of lands you control.", "1+*/1+*"],
+        "Blood Artist": ["Blood Artist", "Creature — Vampire", "{1}{B}", "Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life.", "0/1"],
+        "Cave Tiger": ["Cave Tiger", "Creature — Cat", "{2}{G}", "Whenever this creature becomes blocked by a creature, this creature gets +1/+1 until end of turn.", "2/2"],
+        "Coiling Woodworm": ["Coiling Woodworm", "Creature — Insect Worm", "{2}{G}", "Coiling Woodworm's power is equal to the number of Forests on the battlefield.", "*/1"],
+        "Consuming Aberration": ["Consuming Aberration", "Creature — Horror", "{3}{U}{B}", "Consuming Aberration's power and toughness are each equal to the number of cards in your opponents' graveyards.\nWhenever you cast a spell, each opponent reveals cards from the top of their library until they reveal a land card, then puts those cards into their graveyard.", "*/*"],
+        "Crackling Drake": ["Crackling Drake", "Creature — Drake", "{U}{U}{R}{R}", "Flying\nCrackling Drake's power is equal to the total number of instant and sorcery cards you own in exile and in your graveyard.\nWhen this creature enters, draw a card.", "*/4"],
+        "Electrolyze": ["Electrolyze", "Instant", "{1}{U}{R}", "Electrolyze deals 2 damage divided as you choose among one or two targets.\nDraw a card.", ""],
+        "Flames of the Firebrand": ["Flames of the Firebrand", "Sorcery", "{2}{R}", "Flames of the Firebrand deals 3 damage divided as you choose among one, two, or three targets.", ""],
+        "Forked Bolt": ["Forked Bolt", "Sorcery", "{R}", "Forked Bolt deals 2 damage divided as you choose among one or two targets.", ""],
+        "Forked Lightning": ["Forked Lightning", "Sorcery", "{3}{R}", "Forked Lightning deals 4 damage divided as you choose among one, two, or three target creatures.", ""],
+        "Glorious Anthem": ["Glorious Anthem", "Enchantment", "{1}{W}{W}", "Creatures you control get +1/+1.", ""],
+        "Goblin Charbelcher": ["Goblin Charbelcher", "Artifact", "{4}", "{3}, {T}: Reveal cards from the top of your library until you reveal a land card. This artifact deals damage equal to the number of nonland cards revealed this way to any target. If the revealed land card was a Mountain, this artifact deals double that damage instead. Put the revealed cards on the bottom of your library in any order.", ""],
+        "Howling Mine": ["Howling Mine", "Artifact", "{2}", "At the beginning of each player's draw step, if this artifact is untapped, that player draws an additional card.", ""],
+        "Ichorclaw Myr": ["Ichorclaw Myr", "Artifact Creature — Phyrexian Myr", "{2}", "Infect (This creature deals damage to creatures in the form of -1/-1 counters and to players in the form of poison counters.)\nWhenever this creature becomes blocked, it gets +2/+2 until end of turn.", "1/1"],
+        "Kitchen Finks": ["Kitchen Finks", "Creature — Ouphe", "{1}{G/W}{G/W}", "When this creature enters, you gain 2 life.\nPersist (When this creature dies, if it had no -1/-1 counters on it, return it to the battlefield under its owner's control with a -1/-1 counter on it.)", "3/2"],
+        "Lhurgoyf": ["Lhurgoyf", "Creature — Lhurgoyf", "{2}{G}{G}", "Lhurgoyf's power is equal to the number of creature cards in all graveyards and its toughness is equal to that number plus 1.", "*/1+*"],
+        "Lord of Extinction": ["Lord of Extinction", "Creature — Elemental", "{3}{B}{G}", "Lord of Extinction's power and toughness are each equal to the number of cards in all graveyards.", "*/*"],
+        "Malignus": ["Malignus", "Creature — Elemental Spirit", "{3}{R}{R}", "Malignus's power and toughness are each equal to half the highest life total among your opponents, rounded up.\nDamage that would be dealt by this creature can't be prevented.", "*/*"],
+        "Militia's Pride": ["Militia's Pride", "Kindred Enchantment — Kithkin", "{1}{W}", "Whenever a nontoken creature you control attacks, you may pay {W}. If you do, create a 1/1 white Kithkin Soldier creature token that's tapped and attacking.", ""],
+        "Mortivore": ["Mortivore", "Creature — Lhurgoyf", "{2}{B}{B}", "Mortivore's power and toughness are each equal to the number of creature cards in all graveyards.\n{B}: Regenerate this creature. (The next time this creature would be destroyed this turn, instead tap it, remove it from combat, and heal all damage on it.)", "*/*"],
+        "Multani, Maro-Sorcerer": ["Multani, Maro-Sorcerer", "Legendary Creature — Elemental Sorcerer", "{4}{G}{G}", "Shroud (This creature can't be the target of spells or abilities.)\nMultani's power and toughness are each equal to the total number of cards in all players' hands.", "*/*"],
+        "Radha, Heir to Keld": ["Radha, Heir to Keld", "Legendary Creature — Elf Warrior", "{R}{G}", "Whenever Radha attacks, you may add {R}{R}.\n{T}: Add {G}.", "2/2"],
+        "Reckless One": ["Reckless One", "Creature — Goblin Avatar", "{3}{R}", "Haste\nReckless One's power and toughness are each equal to the number of Goblins on the battlefield.", "*/*"],
+        "Rubinia Soulsinger": ["Rubinia Soulsinger", "Legendary Creature — Faerie", "{2}{G}{W}{U}", "You may choose not to untap Rubinia Soulsinger during your untap step.\n{T}: Gain control of target creature for as long as you control Rubinia Soulsinger and Rubinia Soulsinger remains tapped.", "2/3"],
+        "Rust Tick": ["Rust Tick", "Artifact Creature — Insect", "{3}", "You may choose not to untap this creature during your untap step.\n{1}, {T}: Tap target artifact. It doesn't untap during its controller's untap step for as long as this creature remains tapped.", "1/3"],
+        "Serra Avatar": ["Serra Avatar", "Creature — Avatar", "{4}{W}{W}{W}", "Serra Avatar's power and toughness are each equal to your life total.\nWhen Serra Avatar is put into a graveyard from anywhere, shuffle it into its owner's library.", "*/*"],
+        "Territorial Maro": ["Territorial Maro", "Creature — Elemental", "{4}{G}", "Domain — Territorial Maro's power and toughness are each equal to twice the number of basic land types among lands you control.", "*/*"],
+        "Treetop Village": ["Treetop Village", "Land", "", "This land enters tapped.\n{T}: Add {G}.\n{1}{G}: This land becomes a 3/3 green Ape creature with trample until end of turn. It's still a land. (It can deal excess combat damage to the player or planeswalker it's attacking.)", ""],
+        "Uchuulon": ["Uchuulon", "Creature — Crab Ooze Horror", "{3}{B}", "Uchuulon's power is equal to the number of Crabs, Oozes, and/or Horrors you control.\nHorrific Symbiosis — At the beginning of your end step, exile up to one target creature card from an opponent's graveyard. If you do, create a token that's a copy of this creature.", "*/4"],
+        "Vedalken Shackles": ["Vedalken Shackles", "Artifact", "{3}", "You may choose not to untap this artifact during your untap step.\n{2}, {T}: Gain control of target creature with power less than or equal to the number of Islands you control for as long as this artifact remains tapped.", ""],
+    }
+
+    def kr538(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug538(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch538(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr538(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt538(g, 1, name_, zone_) if name_ else None
+
+    def spiel538(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch538(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug538(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in538 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel538 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok538 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat538 = lambda L, *t: any(all(q in z for q in t) for z in L)
+
+    LOG538 = lambda g, l_: [x_[2] for x_ in g["log"][l_:]]
+    def BOT538(code, g, op, a):
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, g["seats"][1]["client"], op, a, g["seats"][1]["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    kd538 = lambda g, c: M.ot_kd_summe(M.ot_kd_liste(g, 1, c, "hand"))[0]
+
+
+    def K(g, k, name, zone="bf", **w):
+        t_ = TX538[name]
+        y = mk_(g, k, t_[0], t_[1], t_[2], t_[3], zone, t_[4])
+        y["etb"] = -5
+        y.update(w)
+        return y
+
+    def L(g, k, farben):
+        for f in farben:
+            n = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f]
+            mk_(g, k, n, "Basic Land — " + n, "", "", "bf")["etb"] = -5
+
+    def lauf(code, g, n=14, bis=("attack",)):
+        l = len(g["log"])
+        e = zug538(code, g, n, bis)
+        return [x[2] for x in g["log"][l:]], e
+
+    def da(g, y):
+        return next((f"{k}:{zz}" for k, s in enumerate(g["seats"]) for zz in s["z"] if y["id"] in s["z"][zz]), None)
+
+    def anl(g, a, c):
+        a["att"] = c["id"]
+
+    def farben9(g, c):
+        return {f for n, fs in M.ot_bot_mana(g, c) if n for f in fs}
+
+    def fall(t):
+        def d(f):
+            code, g, s, h, _ = tisch538()
+            ist, soll = f(code, g, s, h)
+            ck(ist == soll, "V538 Regelfall: " + t, (ist, soll, LOG538(g, max(0, len(g["log"]) - 8))))
+            return f
+        return d
+
+    def antw(code, g, **a):
+        lb, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, HUMAN, "answer", a, g["seats"][0]["uid"], None)
+        finally:
+            M.ot_bot_run = lb
+
+    def kampf9(code, g, h, atk, blocks=None):
+        BOT538(code, g, "attack", {"target": 0, "atk": [{"id": c["id"], "p": M.ot_bot_pt(g, c)[0]} for c in atk]})
+        p = [x for x in g["prompts"] if x["kind"] == "attack"][-1]
+        r = antw(code, g, pid=p["id"], blocks=blocks or {})
+        if p["state"] == "blocked":
+            BOT538(code, g, "combat", {"pid": p["id"]})
+        return r
+
+    def stirb(code, g, c, nach="gy"):
+        return BOT538(code, g, "move", {"id": c["id"], "to": nach})
+
+    WARP538 = "in die Bibliothek mischen, dann oberste Karte aufdecken; eine bleibende Karte kommt ins Spiel"
+
+    def HUM538(code, g, op, a):
+        lb, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, HUMAN, op, a, g["seats"][0]["uid"], None)
+        finally:
+            M.ot_bot_run = lb
+
+    def dritter(g):
+        import copy
+        x = copy.deepcopy(g["seats"][0])
+        x["name"], x["z"] = "Dritter", {k: [] for k in g["seats"][0]["z"]}
+        x["client"], x["uid"] = "c-dritter", 0
+        g["seats"].append(x)
+        return len(g["seats"]) - 1
+
+    WARP538 = "in die Bibliothek mischen, dann oberste Karte aufdecken; eine bleibende Karte kommt ins Spiel"
+    TUCK538 = "in die Bibliothek mischen, dann zieht der Besitzer zwei Karten"
+    HAT538 = lambda g, c, w: bool(M.ot_bot_has(g, c, w))
+
+    def frosch538(g, c, p=1, t=1):
+        """Wie Turn to Frog: bis Zugende 1/1 ohne Fähigkeiten, danach ein Arbeitsschritt des Tisches."""
+        b = M.ot_bot_pt(g, dict(c, eot=None, cnt=0))
+        e = c.setdefault("eot", {"p": 0, "t": 0, "kw": []})
+        e["p"], e["t"], e["noab"] = e["p"] + p - b[0], e["t"] + t - b[1], True
+        M.ot_ev_flush(g)
+
+    KARTEN538 = ("Mortivore", "Lhurgoyf", "Consuming Aberration", "Lord of Extinction", "Crackling Drake", "Multani, Maro-Sorcerer", "Serra Avatar", "Malignus", "Reckless One", "Coiling Woodworm", "Territorial Maro", "Uchuulon", "Allosaurus Rider", "Cave Tiger", "Ichorclaw Myr")
+    KR538 = lambda y: "Creature" in y["t"]
+
+    KARTEN538 = ("Kiki-Jiki, Mirror Breaker",)
+
+    @fall("Gestohlener Kiki-Jiki-Spielstein: wer ihn erzeugt hat, kann ihn am Zugende nicht opfern (Regel 701.21a)")
+    def _(code, g, s, h):
+        a, b = kr538(g, 1, "Kopie", "3/3"), kr538(g, 1, "Kopie", "3/3")
+        for x in (a, b): x["tok"], x["exend"] = True, "sac"
+        s["z"]["bf"].remove(a["id"]); h["z"]["bf"].append(a["id"]); a["own"], a["o"] = 1, 0
+        g["active"] = 1
+        BOT538(code, g, "pass", {"force": True})
+        r = a["id"] in h["z"]["bf"], b["id"] in s["z"]["bf"]
+        M.ot_act(code, HUMAN, "pass", {"force": True}, h["uid"], None)
+        return r + (a["id"] in h["z"]["bf"],), (True, False, True)
+
+    @fall("Electrolyze teilt den Schaden auf zwei Kreaturen und zieht eine Karte")
+    def _(code, g, s, h):
+        a, b = kr538(g, 0, "Elf A", "2/1"), kr538(g, 0, "Elf B", "2/1")
+        k, n = K(g, 1, "Electrolyze", "hand"), len(s["z"]["lib"])
+        L(g, 1, "UR"); L(g, 1, "U")
+        lauf(code, g)
+        for p in [q for q in g["prompts"] if q["kind"] == "target" and q["state"] == "open"]: antw(code, g, pid=p["id"], act="do")
+        return (da(g, a), da(g, b), da(g, k), n - len(s["z"]["lib"])), ("0:gy", "0:gy", "1:gy", 1)
+
+    @fall("Howling Mine: getappt zieht niemand zusätzlich")
+    def _(code, g, s, h):
+        m = K(g, 1, "Howling Mine")
+        r = []
+        for t in (False, True):
+            m["tap"], n = t, len(h["z"]["lib"])
+            g["active"] = 1
+            BOT538(code, g, "pass", {"force": True})
+            m["tap"] = False
+            r.append(n - len(h["z"]["lib"]))
+            M.ot_act(code, HUMAN, "pass", {"force": True}, h["uid"], None)
+        return r, [2, 1]
+
+    @fall("Pact of Negation: in der nächsten Versorgungsphase zahlen oder verlieren")
+    def _(code, g, s, h):
+        r = []
+        for laender in ("UUUUU", ""):
+            for x in list(s["z"]["bf"]): s["z"]["bf"].remove(x)
+            L(g, 1, laender)
+            g["pakt"] = [{"j": 1, "kost": "{3}{U}{U}", "n": "Pact of Negation"}]
+            M.ot_pakt_zahlen(g, 1)
+            r.append((sum(g["cards"][x]["tap"] for x in s["z"]["bf"]), bool(s.get("altlose"))))
+        return r, [(5, False), (0, True)]
+
+    @fall("Goblin Charbelcher: Schaden je aufgedeckter Nichtland-Karte, bei einem Berg doppelt, ohne Länder die ganze Bibliothek")
+    def _(code, g, s, h):
+        b = K(g, 1, "Goblin Charbelcher")
+        r = []
+        for land in ("Forest", "Mountain", ""):
+            s["z"]["lib"].clear(); h["life"] = 40; b["tap"] = False
+            if land: mk_(g, 1, land, "Basic Land — " + land, "", "", "lib")
+            for i in range(5): kr538(g, 1, "N" + str(i), zone="lib")
+            M.ot_tfe(g, 1, b, "Sonder schellen.")
+            r.append((40 - h["life"], len(s["z"]["lib"])))
+        return r, [(5, 6), (10, 6), (5, 5)]
+
+    @fall("Goblin Charbelcher: der Computer aktiviert ihn")
+    def _(code, g, s, h):
+        b = K(g, 1, "Goblin Charbelcher"); L(g, 1, "RRR")
+        v = h["life"]
+        for i in range(5): kr538(g, 1, "N" + str(i), zone="lib")
+        lauf(code, g)
+        return (b["tap"], h["life"] < v), (True, True)
+
+    @fall("Vedalken Shackles: übernimmt nur Kreaturen bis zur Zahl der Inseln und gibt sie beim Enttappen zurück")
+    def _(code, g, s, h):
+        v = K(g, 1, "Vedalken Shackles"); L(g, 1, "UUU")
+        n = sum("Island" in g["cards"][x]["t"] for x in s["z"]["bf"])
+        a, b = kr538(g, 0, "Klein", str(n) + "/3"), kr538(g, 0, "Groß", str(n + 1) + "/9")
+        lauf(code, g)
+        r = da(g, a), da(g, b), v["tap"]
+        v["tap"] = False
+        M.ot_ev_flush(g)
+        return r + (da(g, a),), ("1:bf", "0:bf", True, "0:bf")
+
+    @fall("Militia's Pride: je angreifender Nichtspielstein-Kreatur {W} für einen angreifenden Soldaten, der selbst nichts auslöst")
+    def _(code, g, s, h):
+        K(g, 1, "Militia's Pride")
+        a = kr538(g, 1, "Ritter", "3/3"); a["etb"] = -1
+        L(g, 1, "WW")
+        for x in s["z"]["bf"]: g["cards"][x]["tap"] = False
+        g["active"], g["phase"] = 1, "combat"
+        BOT538(code, g, "attack", {"target": 0, "atk": [{"id": a["id"], "p": 3}]})
+        M.ot_ev_flush(g)
+        t = [g["cards"][x] for x in s["z"]["bf"] if "Kithkin" in g["cards"][x]["n"] + g["cards"][x]["t"] and g["cards"][x].get("tok")]
+        p = [q for q in g["prompts"] if q["kind"] == "attack"][-1]
+        return (len(t), all(x["tap"] for x in t), len(p["atk"])), (1, True, 2)
+
+    @fall("Righteous Cause, Fecundity und Blood Artist: Persist löst beim Sterben zweimal aus")
+    def _(code, g, s, h):
+        K(g, 1, "Blood Artist")
+        c, v = K(g, 1, "Kitchen Finks"), h["life"]
+        M.ot_move(g, 1, c, "bf", "gy"); M.ot_ev_flush(g)
+        r = da(g, c), c.get("cnt")
+        M.ot_move(g, 1, c, "bf", "gy"); M.ot_ev_flush(g)
+        return r + (da(g, c), v - h["life"]), ("1:bf", -1, "1:gy", 2)
+
+    @fall("Glorious Anthem gilt auch für ein belebtes Land, danach nicht mehr")
+    def _(code, g, s, h):
+        K(g, 1, "Glorious Anthem")
+        t = K(g, 1, "Treetop Village"); t["etb"] = -1
+        M.ot_tfe(g, 1, t, M.ot_akt_belebt("This land becomes a 3/3 green Ape creature with trample until end of turn. It's still a land."))
+        r = M.ot_bot_pt(g, t), HAT538(g, t, "Trample"), "Land" in t["t"]
+        g["active"] = 1
+        BOT538(code, g, "pass", {"force": True})
+        return r + ("Creature" in t["t"],), ((4, 4), True, True, False)
+
+    @fall("Aboshan: alle Kreaturen ohne Flugfähigkeit werden getappt")
+    def _(code, g, s, h):
+        a = K(g, 1, "Aboshan, Cephalid Emperor")
+        b, f = kr538(g, 0, "Bär"), kr538(g, 0, "Vogel", text="Flying")
+        M.ot_tfe(g, 1, a, "Tap all creatures without flying.")
+        return (b["tap"], f["tap"], a["tap"]), (True, False, True)
+
+    @fall("Supreme Verdict zerstört auch Kreaturen mit Schutz vor Weiß, unzerstörbare nicht")
+    def _(code, g, s, h):
+        a, b = kr538(g, 0, "Schutz", text="Protection from white"), kr538(g, 0, "Fest", text="Indestructible")
+        BOT538(code, g, "wipe", {"what": ["creature"], "src": "Supreme Verdict"})
+        for p in [q for q in g["prompts"] if q["kind"] == "wipe" and q["state"] == "open"]: antw(code, g, pid=p["id"], act="do")
+        return (da(g, a), da(g, b)), ("0:gy", "0:bf")
+
+    @fall("Radha: beim Angriff {R}{R}, sonst {G} zum Tappen")
+    def _(code, g, s, h):
+        r = K(g, 1, "Radha, Heir to Keld"); r["etb"] = -1
+        m = M.ot_bot_mana(g, r)
+        g["active"], g["phase"] = 1, "combat"
+        BOT538(code, g, "attack", {"target": 0, "atk": [{"id": r["id"], "p": 2}]})
+        M.ot_ev_flush(g)
+        return (m, s["pool"]["R"]), ([(1, "G")], 2)
+
+    @fall("Forked Bolt: je ein Schaden an zwei Kreaturen; Flames of the Firebrand: der Rest trifft den Spieler")
+    def _(code, g, s, h):
+        a, b = kr538(g, 0, "Elf A", "2/1"), kr538(g, 0, "Elf B", "2/1")
+        r = [(y["n"], x) for y, x in M.ot_geteilt(g, 1, K(g, 1, "Forked Bolt", "hand"))[1]]
+        w, sel, k, rest = M.ot_geteilt(g, 1, K(g, 1, "Flames of the Firebrand", "hand"))
+        return (sorted(r), len(sel), k, rest), ([("Elf A", 1), ("Elf B", 1)], 2, 0, 1)
+
+    @fall("Forked Lightning: nur Kreaturen, der ganze Schaden wird verteilt (Regel 601.2d)")
+    def _(code, g, s, h):
+        kr538(g, 0, "Bär", "2/2"); kr538(g, 0, "Riese", "8/8")
+        w, sel, k, rest = M.ot_geteilt(g, 1, K(g, 1, "Forked Lightning", "hand"))
+        return ([(y["n"], x) for y, x in sel], k), ([("Bär", 4)], None)
+
+    @fall("Rubinia Soulsinger: verlässt sie das Spielfeld, kehrt die Kreatur zurück")
+    def _(code, g, s, h):
+        r = K(g, 1, "Rubinia Soulsinger"); r["etb"] = -1
+        a = kr538(g, 0, "Riese", "6/6")
+        lauf(code, g)
+        w = da(g, a), r["tap"]
+        M.ot_move(g, 1, r, "bf", "gy"); M.ot_ev_flush(g)
+        return w + (da(g, a),), ("1:bf", True, "0:bf")
+
+    @fall("Vedalken Shackles bleibt im Enttappsegment getappt, solange sie eine Kreatur hält")
+    def _(code, g, s, h):
+        v = K(g, 1, "Vedalken Shackles"); L(g, 1, "UUUU")
+        a = kr538(g, 0, "Klein", "3/3")
+        lauf(code, g)
+        v["tap"] = True
+        g["active"] = 0
+        M.ot_act(code, HUMAN, "pass", {"force": True}, h["uid"], None)
+        r = v["tap"], da(g, a)
+        M.ot_move(g, 1, a, "bf", "gy"); M.ot_ev_flush(g)
+        return r + (bool(v.get("haelt")), M.ot_bleibt_getappt(g, v)), (True, "1:bf", False, False)
+
+    @fall("Rust Tick: das festgehaltene Artefakt enttappt nicht, nach dem Enttappen von Rust Tick wieder")
+    def _(code, g, s, h):
+        r = K(g, 1, "Rust Tick"); r["etb"] = -1
+        L(g, 1, "U")
+        a = kr538(g, 0, "Golem", "7/7", t="Artifact Creature — Golem")
+        M.ot_tfe(g, 1, r, "Sonder fessel.")
+        r["tap"] = True
+        g["active"] = 1
+        BOT538(code, g, "pass", {"force": True})
+        w = a["tap"]
+        r["tap"] = False
+        M.ot_ev_flush(g)
+        return (w, M.ot_bleibt_getappt(g, a)), (True, False)
+
+
 # ---- Version 537: weitere Regelfälle nach dem Vorbild von Judge-Fragen (eigene Fassungen)
 with M.OT_LOCK:
     TX537 = {

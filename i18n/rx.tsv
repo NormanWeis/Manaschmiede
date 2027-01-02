@@ -1,3 +1,11 @@
+^(.+?): Schaden aufgeteilt – (.+)\.$	$1: damage divided – $2.
+^Endsegment: (.+) liegt inzwischen bei (.+) und wird deshalb nicht geopfert\.$	End step: $1 is now controlled by $2 and therefore isn't sacrificed.
+^(.+?): ([0-9]+) Karten aufgedeckt, kein Land – ([0-9]+) Schaden\.$	$1: $2 cards revealed, no land – $3 damage.
+^(.+?): ([0-9]+) Karten aufgedeckt, (.+) – ([0-9]+) Schaden\.$	$1: $2 cards revealed, $3 – $4 damage.
+^(.+?): (.+?) übernimmt (.+) von (.+?), solange (.+) getappt bleibt\.$	$1: $2 gains control of $3 from $4 for as long as $5 remains tapped.
+^(.+?): (.+) von (.+?) wird getappt und enttappt nicht, solange (.+) getappt bleibt\.$	$1: $2 of $3 becomes tapped and doesn't untap for as long as $4 remains tapped.
+^(.+?) ist nicht mehr getappt: (.+) geht an (.+) zurück\.$	$1 is no longer tapped: $2 returns to $3.
+^(.+?) hält nicht mehr: (.+) geht an (.+) zurück\.$	$1 no longer holds: $2 returns to $3.
 ^(.+?) ist jetzt eine Kreatur und löst sich: Ausrüstung, die eine Kreatur ist, kann nichts ausrüsten \(Regel 301\.5c\)\.$	$1 is now a creature and becomes unattached: Equipment that's a creature can't equip anything (rule 301.5c).
 ^(.+?): (.+) von (.+?) hat Widerstandskraft 0 und stirbt \(Regel 704\.5f\)\.$	$1: $2 of $3 has toughness 0 and dies (rule 704.5f).
 ^Yixlid Jailer: (.+?) hat im Friedhof keine Fähigkeiten und kann so nicht gewirkt werden\.$	Yixlid Jailer: $1 has no abilities in the graveyard and can't be cast this way.
