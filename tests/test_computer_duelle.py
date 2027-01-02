@@ -312,7 +312,7 @@ def bedingt_eile(c):
 
 def serra(c):
     """Serra Ascendant: +5/+5 ab 30 Leben (Version 534)."""
-    return 5 * any(s["life"] >= 30 for s in LAST["v"]["seats"] if any(x["id"] == c["id"] for x in s["bf"])) if c["n"] in ("Serra Ascendant", "Serra Ascendant (Kopie)") else 0
+    return 5 * any(s["life"] >= 30 and not demut(LAST["v"]) for s in LAST["v"]["seats"] if any(x["id"] == c["id"] for x in s["bf"])) if c["n"] in ("Serra Ascendant", "Serra Ascendant (Kopie)") else 0
 
 
 def lord_kw(c, word, cards):
@@ -331,6 +331,11 @@ def lord_kw(c, word, cards):
     return False
 
 
+def demut(v):
+    """Liegt Humility offen im Spiel? Dann sind alle Kreaturen 1/1 ohne Fähigkeiten (Version 536)."""
+    return any(c["n"] == "Humility" and not c.get("fd") for x in (v or {"seats": []})["seats"] for c in x["bf"])
+
+
 def geb_pt(c):
     """Boni und Abzüge aller Karten auf dem Tisch für c: (p, t) oder None, wenn unklar."""
     v = LAST.get("v")
@@ -340,7 +345,7 @@ def geb_pt(c):
     bp = bt = 0
     for k, s in enumerate(v["seats"]):
         for a in s["bf"]:
-            if a.get("fd"):
+            if a.get("fd") or is_creature(a) and demut(v):
                 continue
             for r in geb_regeln(wirksam(a)):
                 if not (r["p"] or r["t"]) or r["wer"] == "du" and k != o or r["wer"] == "gegner" and k == o:
@@ -395,6 +400,8 @@ def pt(c):
         s = c["anim"]["pt"]  # belebtes Artefakt (Cyberdrive Awakener, Version 253)
     if c.get("aurab") == "feige" and c.get("aurpt"):
         s = c["aurpt"]  # Curious Colossus (Version 497)
+    if is_creature(c) and demut(LAST.get("v")):
+        s = "1/1"  # Version 536
     for a in attached(c):  # Version 533: Darksteel Mutation und ähnliche Auren setzen die Grundwerte
         mg_ = re.search(r"Enchanted creature [^.\n]*?base power and toughness (\d+)/(\d+)", T(a).get("text", "") or "")
         s = f"{mg_.group(1)}/{mg_.group(2)}" if mg_ else s
@@ -538,7 +545,8 @@ def mana_feld(c, bf, hand):
     if "{T}, Pay 1 life: Add one mana of any color" in t:
         return [(1, "WUBRGC" if "{T}: Add {C}" in t else "WUBRG")]  # Spire of Industry, Mana Confluence
     if "Add {C} for each Locus on the battlefield" in t:  # Cloudpost: auch Länder mit Everything-Marke sind Loci
-        return [(max(1, sum(1 for y in z if "Locus" in (y.get("t") or "") or y["id"] in STATE.get("evc", set()) and is_land(y))), "WUBRGC" if c["id"] in STATE.get("evc", set()) else "C")]
+        da_ = {y["n"] for v in [LAST.get("v")] if v for s in v["seats"] for y in s["bf"] if not y.get("fd")} | {y["n"] for y in z}  # Version 536: durch Yavimaya auch Wald: {G} statt {C}{C}
+        return [(max(1, sum(1 for y in z if "Locus" in (y.get("t") or "") or y["id"] in STATE.get("evc", set()) and is_land(y))), "WUBRGC" if c["id"] in STATE.get("evc", set()) else "C")]             + [(1, f_) for f_ in ["".join(LANDTYP_DAZU[n] for n in sorted(da_) if n in LANDTYP_DAZU)] if f_]
     if "{T}: Add one mana of any color among legendary creatures and planeswalkers you control" in t:
         f = {x for y in z if "Legendary" in (y.get("t") or "") and re.search("Creature|Planeswalker", y["t"]) for x in "WUBRG" if x in (y.get("m") or "").split(" // ")[0]}
         return [(1, "".join(sorted(f)))] if f else []
@@ -776,7 +784,8 @@ def check_bot(before, after):
         if mr and has_triggers(mr.group(1)) and not ("Daybound" in TX.get(mr.group(1), {}).get("text", "") and (after.get("zeit") == "nacht" or " enters" not in TX[mr.group(1)]["text"].split("//")[0])) and not (mr.group(1) == "Cyberdrive Awakener" and not any(  # ohne andere Artefakte nichts zu tun
                 "Artifact" in x["t"] and "Creature" not in x["t"] for x in list(bb.values()) + after["seats"][B]["bf"])) and not (mr.group(1) == "The Flesh Is Weak" and not any(  # Version 401: ohne eigene Kreatur nichts zu tun
                 is_creature(x) for x in bb.values() if x["id"] in {y["id"] for y in after["seats"][B]["bf"]})):
-            pend.append((mr.group(1), "Betreten"))
+            if not ((demut(before) or demut(after)) and "Creature" in front(TX.get(mr.group(1)), "type")):  # Version 536: unter Humility kein Betreten-Auslöser (Regel 613.1f)
+                pend.append((mr.group(1), "Betreten"))
         ms = who == B and re.match(re.escape(nm) + r" wirkt (?!den Commander)(.+?)(?: aus dem (?:Friedhof|Exil))?(?: \(bezahlt mit .+\))?\.$", text)
         if ms and re.search(r"Instant|Sorcery", front(TX.get(ms.group(1)) or (tx([ms.group(1)]) or TX[ms.group(1)]), "type")):
             pend.append((ms.group(1), "Zauber"))
@@ -1608,6 +1617,11 @@ def check_turn_start(v):
 
 
 # ------------------------------------------------------------------ meine Seite
+def todesb(v, c):
+    """Todesberührung im Kampf: Unter Humility zählt der Aufdruck nicht, auch wenn die Karte danach im Friedhof liegt (Version 536)."""
+    return kw(c, "Deathtouch") and not (demut(v) and c.get("zone") != "bf" and "Creature" in front(T(c), "type"))
+
+
 def my_fights(v):
     """Meine Kreaturen, die einen Zweikampf verloren haben, in den Friedhof (Commander in die Kommandozone)."""
     me, moved = v["me"], 0
@@ -1630,7 +1644,7 @@ def my_fights(v):
                 if not mine or not other or mine["seat"] != me or mine["zone"] != "bf":
                     continue
                 dmg = power if power is not None else pt(other)[0]
-                if dmg >= max(1, pt(mine)[1]) and pt(mine)[1] >= 0 or (dmg and kw(other, "Deathtouch")):
+                if dmg >= max(1, pt(mine)[1]) and pt(mine)[1] >= 0 or (dmg and todesb(v, other)):
                     act("move", id=mine["id"], to="cz" if mine["cmd"] else "gy")
                     moved += 1
             # tote Kreaturen des Computers: macht er selbst – prüfen wir später
@@ -1638,7 +1652,7 @@ def my_fights(v):
                 [(x["id"], x["n"]) for x, o, pw, tg in ((a_, b_, f.get("bp"), f.get("at")), (b_, a_, f["ap"], f.get("bt")))  # Widerstandskraft beim Kampf (Biomass Mutation, Version 315)
                  if x and o and x["seat"] in (GAME.get("bots") or [GAME["bot"]]) and "*" not in (T(x).get("pt") or "")  # „*/1+*“ hängt vom Spiel ab
                  and (((pw if pw is not None else pt(o)[0]) >= max(1, tg if tg is not None else pt(x)[1] if pt(x)[1] >= 0 else 999))
-                                                             or (kw(o, "Deathtouch") and (pw if pw is not None else pt(o)[0])))])
+                                                             or (todesb(v, o) and (pw if pw is not None else pt(o)[0])))])
     return moved
 
 

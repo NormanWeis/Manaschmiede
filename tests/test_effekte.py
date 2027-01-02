@@ -640,6 +640,453 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 536: weitere Regelfälle nach dem Vorbild von Judge-Fragen (eigene Fassungen)
+with M.OT_LOCK:
+    TX536 = {
+        "Bastion Protector": ["Bastion Protector", "Creature — Human Soldier", "{2}{W}", "Commander creatures you control get +2/+2 and have indestructible.", "3/3"],
+        "Clone": ["Clone", "Creature — Shapeshifter", "{3}{U}", "You may have this creature enter as a copy of any creature on the battlefield.", "0/0"],
+        "Coat of Arms": ["Coat of Arms", "Artifact", "{5}", "Each creature gets +1/+1 for each other creature on the battlefield that shares at least one creature type with it. (For example, if two Goblin Warriors and a Goblin Shaman are on the battlefield, each gets +2/+2.)", ""],
+        "Curiosity": ["Curiosity", "Enchantment — Aura", "{U}", "Enchant creature\nWhenever enchanted creature deals damage to an opponent, you may draw a card.", ""],
+        "Darksteel Plate": ["Darksteel Plate", "Artifact — Equipment", "{3}", "Indestructible\nEquipped creature has indestructible.\nEquip {2}", ""],
+        "Duplicant": ["Duplicant", "Artifact Creature — Shapeshifter", "{6}", "Imprint — When this creature enters, you may exile target nontoken creature.\nAs long as a card exiled with this creature is a creature card, this creature has the power, toughness, and creature types of the last creature card exiled with it. It's still a Shapeshifter.", "2/4"],
+        "Fireshrieker": ["Fireshrieker", "Artifact — Equipment", "{3}", "Equipped creature has double strike. (It deals both first-strike and regular combat damage.)\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)", ""],
+        "Flametongue Kavu": ["Flametongue Kavu", "Creature — Kavu", "{3}{R}", "When this creature enters, it deals 4 damage to target creature.", "4/2"],
+        "Glorious Anthem": ["Glorious Anthem", "Enchantment", "{1}{W}{W}", "Creatures you control get +1/+1.", ""],
+        "Humility": ["Humility", "Enchantment", "{2}{W}{W}", "All creatures lose all abilities and have base power and toughness 1/1.", ""],
+        "Hunted Phantasm": ["Hunted Phantasm", "Creature — Spirit", "{1}{U}{U}", "This creature can't be blocked.\nWhen this creature enters, target opponent creates five 1/1 red Goblin creature tokens.", "4/6"],
+        "Kitchen Finks": ["Kitchen Finks", "Creature — Ouphe", "{1}{G/W}{G/W}", "When this creature enters, you gain 2 life.\nPersist (When this creature dies, if it had no -1/-1 counters on it, return it to the battlefield under its owner's control with a -1/-1 counter on it.)", "3/2"],
+        "Murderous Redcap": ["Murderous Redcap", "Creature — Goblin Assassin", "{2}{B/R}{B/R}", "When this creature enters, it deals damage equal to its power to any target.\nPersist (When this creature dies, if it had no -1/-1 counters on it, return it to the battlefield under its owner's control with a -1/-1 counter on it.)", "2/2"],
+        "Platinum Emperion": ["Platinum Emperion", "Artifact Creature — Golem", "{8}", "Your life total can't change. (You can't gain or lose life. You can't pay any amount of life except 0.)", "8/8"],
+        "Polis Crusher": ["Polis Crusher", "Creature — Cyclops", "{2}{R}{G}", "Trample, protection from enchantments\n{4}{R}{G}: Monstrosity 3. (If this creature isn't monstrous, put three +1/+1 counters on it and it becomes monstrous.)\nWhenever this creature deals combat damage to a player, if this creature is monstrous, destroy target enchantment that player controls.", "4/4"],
+        "Steam Vents": ["Steam Vents", "Land — Island Mountain", "", "({T}: Add {U} or {R}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.", ""],
+        "Swiftfoot Boots": ["Swiftfoot Boots", "Artifact — Equipment", "{2}", "Equipped creature has hexproof and haste. (It can't be the target of spells or abilities your opponents control. It can attack and {T} no matter when it came under your control.)\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)", ""],
+        "Thalia, Guardian of Thraben": ["Thalia, Guardian of Thraben", "Legendary Creature — Human Soldier", "{1}{W}", "First strike\nNoncreature spells cost {1} more to cast.", "2/1"],
+        "Turn to Frog": ["Turn to Frog", "Instant", "{1}{U}", "Until end of turn, target creature loses all abilities and becomes a blue Frog with base power and toughness 1/1.", ""],
+    }
+
+    def kr536(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug536(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch536(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr536(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt536(g, 1, name_, zone_) if name_ else None
+
+    def spiel536(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch536(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug536(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in536 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel536 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok536 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat536 = lambda L, *t: any(all(q in z for q in t) for z in L)
+
+    LOG536 = lambda g, l_: [x_[2] for x_ in g["log"][l_:]]
+    def BOT536(code, g, op, a):
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, g["seats"][1]["client"], op, a, g["seats"][1]["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    kd536 = lambda g, c: M.ot_kd_summe(M.ot_kd_liste(g, 1, c, "hand"))[0]
+
+
+    def K(g, k, name, zone="bf", **w):
+        t_ = TX536[name]
+        y = mk_(g, k, t_[0], t_[1], t_[2], t_[3], zone, t_[4])
+        y["etb"] = -5
+        y.update(w)
+        return y
+
+    def L(g, k, farben):
+        for f in farben:
+            n = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f]
+            mk_(g, k, n, "Basic Land — " + n, "", "", "bf")["etb"] = -5
+
+    def lauf(code, g, n=14, bis=("attack",)):
+        l = len(g["log"])
+        e = zug536(code, g, n, bis)
+        return [x[2] for x in g["log"][l:]], e
+
+    def da(g, y):
+        return next((f"{k}:{zz}" for k, s in enumerate(g["seats"]) for zz in s["z"] if y["id"] in s["z"][zz]), None)
+
+    def anl(g, a, c):
+        a["att"] = c["id"]
+
+    def farben9(g, c):
+        return {f for n, fs in M.ot_bot_mana(g, c) if n for f in fs}
+
+    def fall(t):
+        def d(f):
+            code, g, s, h, _ = tisch536()
+            ist, soll = f(code, g, s, h)
+            ck(ist == soll, "V536 Regelfall: " + t, (ist, soll, LOG536(g, max(0, len(g["log"]) - 8))))
+            return f
+        return d
+
+    def antw(code, g, **a):
+        lb, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, HUMAN, "answer", a, g["seats"][0]["uid"], None)
+        finally:
+            M.ot_bot_run = lb
+
+    def kampf9(code, g, h, atk, blocks=None):
+        BOT536(code, g, "attack", {"target": 0, "atk": [{"id": c["id"], "p": M.ot_bot_pt(g, c)[0]} for c in atk]})
+        p = [x for x in g["prompts"] if x["kind"] == "attack"][-1]
+        r = antw(code, g, pid=p["id"], blocks=blocks or {})
+        if p["state"] == "blocked":
+            BOT536(code, g, "combat", {"pid": p["id"]})
+        return r
+
+    def stirb(code, g, c, nach="gy"):
+        return BOT536(code, g, "move", {"id": c["id"], "to": nach})
+
+    WARP536 = "in die Bibliothek mischen, dann oberste Karte aufdecken; eine bleibende Karte kommt ins Spiel"
+
+    def HUM536(code, g, op, a):
+        lb, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, HUMAN, op, a, g["seats"][0]["uid"], None)
+        finally:
+            M.ot_bot_run = lb
+
+    def dritter(g):
+        import copy
+        x = copy.deepcopy(g["seats"][0])
+        x["name"], x["z"] = "Dritter", {k: [] for k in g["seats"][0]["z"]}
+        x["client"], x["uid"] = "c-dritter", 0
+        g["seats"].append(x)
+        return len(g["seats"]) - 1
+
+    WARP536 = "in die Bibliothek mischen, dann oberste Karte aufdecken; eine bleibende Karte kommt ins Spiel"
+    TUCK536 = "in die Bibliothek mischen, dann zieht der Besitzer zwei Karten"
+    HAT536 = lambda g, c, w: bool(M.ot_bot_has(g, c, w))
+
+    def frosch536(g, c, p=1, t=1):
+        """Wie Turn to Frog: bis Zugende 1/1 ohne Fähigkeiten, danach ein Arbeitsschritt des Tisches."""
+        b = M.ot_bot_pt(g, dict(c, eot=None, cnt=0))
+        e = c.setdefault("eot", {"p": 0, "t": 0, "kw": []})
+        e["p"], e["t"], e["noab"] = e["p"] + p - b[0], e["t"] + t - b[1], True
+        M.ot_ev_flush(g)
+
+    @fall("Darksteel Plate verlässt das Spiel: Kreatur mit tödlichem Schaden wird zerstört")
+    def _(code, g, s, h):
+        a, p = kr536(g, 1, "Panzer", "3/3"), K(g, 1, "Darksteel Plate")
+        anl(g, p, a)
+        a["dmg"] = 4
+        M.ot_ev_flush(g)
+        vor = da(g, a)
+        p["att"] = None
+        M.ot_ev_flush(g)
+        return (vor, da(g, a)), ("1:bf", "1:gy")
+
+    @fall("Fällt ein allgemeiner Bonus weg, stirbt die schon verletzte Kreatur; unverletzte bleiben")
+    def _(code, g, s, h):
+        a, b, q = kr536(g, 1, "Wund"), kr536(g, 1, "Heil"), K(g, 1, "Glorious Anthem")
+        a["dmg"] = 2
+        M.ot_ev_flush(g)
+        vor = da(g, a)
+        M.ot_move(g, 1, q, "bf", "gy")
+        M.ot_ev_flush(g)
+        return (vor, da(g, a), da(g, b)), ("1:bf", "1:gy", "1:bf")
+
+    @fall("Auch die verletzte Kreatur eines Menschen stirbt, sobald die Unzerstörbarkeit endet; der Anführer geht in die Kommandozone")
+    def _(code, g, s, h):
+        a = kr536(g, 0, "Mensch", "2/2")
+        b = kr536(g, 0, "Anführer", "2/2"); b["cmd"] = True
+        for y in (a, b):
+            y["dmg"], y["eot"] = 3, {"p": 0, "t": 0, "kw": ["Indestructible"]}
+        M.ot_ev_flush(g)
+        vor = da(g, a), da(g, b)
+        for y in (a, b): y["eot"]["noind"] = True
+        M.ot_ev_flush(g)
+        return (vor, da(g, a), da(g, b)), (("0:bf", "0:bf"), "0:gy", "0:cz")
+
+    @fall("Zugende: Schaden und „unzerstörbar bis Zugende“ enden gleichzeitig, die Kreatur überlebt")
+    def _(code, g, s, h):
+        a = kr536(g, 1, "Glück", "2/2")
+        a["dmg"], a["eot"] = 5, {"p": 0, "t": 0, "kw": ["Indestructible"]}
+        BOT536(code, g, "pass", {"force": True})
+        return (da(g, a), a.get("dmg")), ("1:bf", None)
+
+    @fall("Regeneration im Kampf entfernt den Schaden, die Kreatur stirbt nicht hinterher")
+    def _(code, g, s, h):
+        a, b = kr536(g, 1, "Troll", "2/2"), kr536(g, 0, "Mauer", "4/4")
+        a["eot"] = {"p": 0, "t": 0, "kw": ["Regeneration"]}
+        kampf9(code, g, h, [a], {a["id"]: b["id"]})
+        M.ot_ev_flush(g)
+        return (da(g, a), a["tap"], a.get("dmg")), ("1:bf", True, None)
+
+    @fall("Duplicant hat auch die Kreaturentypen und bleibt Shapeshifter; im Friedhof wieder nur der aufgedruckte Typ")
+    def _(code, g, s, h):
+        d, x = K(g, 1, "Duplicant"), kr536(g, 0, "Elfe", "5/6", t="Creature — Elf Warrior")
+        h["z"]["bf"].remove(x["id"]); h["z"]["ex"].append(x["id"])
+        M.ot_dupl_merken(g, 1, "Duplicant", x)
+        a = set(d["t"].split("— ")[1].split()), M.ot_bot_pt(g, d)
+        frosch536(g, d)
+        b = d["t"].split("— ")[1]
+        d["eot"] = None
+        M.ot_ev_flush(g)
+        c = len(d["t"].split("— ")[1].split())
+        M.ot_move(g, 1, d, "bf", "gy")
+        return (a, b, c, d["t"].split("— ")[1]), (({"Shapeshifter", "Elf", "Warrior"}, (5, 6)), "Shapeshifter", 3, "Shapeshifter")
+
+    @fall("Duplicant: kehrt die verbannte Karte zurück, gelten wieder die eigenen Werte und Typen")
+    def _(code, g, s, h):
+        d, x = K(g, 1, "Duplicant"), kr536(g, 0, "Elfe", "5/6", t="Creature — Elf Warrior")
+        h["z"]["bf"].remove(x["id"]); h["z"]["ex"].append(x["id"])
+        M.ot_dupl_merken(g, 1, "Duplicant", x)
+        M.ot_move(g, 0, x, "ex", "hand")
+        M.ot_ev_flush(g)
+        return (d["t"].split("— ")[1], M.ot_bot_pt(g, d)), ("Shapeshifter", (2, 4))
+
+    @fall("Chaos Warp des Computers auf die Karte eines Menschen: „Ausführen“ mischt, deckt auf und bringt die Karte ins Spiel")
+    def _(code, g, s, h):
+        a = kr536(g, 0, "Koloss", "9/9", m="{7}{G}{G}")
+        n = len(h["z"]["lib"])
+        BOT536(code, g, "target", {"id": a["id"], "act": "other", "src": "Chaos Warp", "note": WARP536})
+        p = [p for p in g["prompts"] if p["kind"] == "target"][-1]
+        antw(code, g, pid=p["id"], act="do")
+        return (len(h["z"]["bf"]), len(h["z"]["lib"]), p["state"]), (1, n, "done")
+
+    @fall("Oblation auf die Karte eines Menschen: gemischt, zwei Karten gezogen")
+    def _(code, g, s, h):
+        a = kr536(g, 0, "Koloss", "9/9")
+        n, k = len(h["z"]["lib"]), len(h["z"]["hand"])
+        BOT536(code, g, "target", {"id": a["id"], "act": "other", "src": "Oblation", "note": TUCK536})
+        p = [p for p in g["prompts"] if p["kind"] == "target"][-1]
+        antw(code, g, pid=p["id"], act="do")
+        return (len(h["z"]["bf"]), len(h["z"]["lib"]), len(h["z"]["hand"])), (0, n - 1, k + 2)
+
+    @fall("Turn to Frog und Ausrüstung: vorher angelegt gilt nicht, danach angelegt gilt, wieder angelegt auch")
+    def _(code, g, s, h):
+        a = kr536(g, 1, "Ritter", "4/4")
+        x, y = K(g, 1, "Swiftfoot Boots"), K(g, 1, "Darksteel Plate")
+        anl(g, x, a)
+        frosch536(g, a)
+        r = [HAT536(g, a, "Hexproof")]
+        anl(g, y, a); M.ot_ev_flush(g)
+        r += [HAT536(g, a, "Indestructible"), HAT536(g, a, "Hexproof")]
+        x["att"] = None; M.ot_ev_flush(g)
+        anl(g, x, a); M.ot_ev_flush(g)
+        return r + [HAT536(g, a, "Hexproof")], [False, True, False, True]
+
+    @fall("Turn to Frog: ein danach gegebenes Schlüsselwort gilt, ein früheres nicht")
+    def _(code, g, s, h):
+        a = kr536(g, 1, "Ritter", "4/4")
+        a["eot"] = {"p": 0, "t": 0, "kw": ["Flying"]}
+        frosch536(g, a)
+        r = [HAT536(g, a, "Flying")]
+        a["eot"]["kw"].append("Trample")
+        return r + [HAT536(g, a, "Trample")], [False, True]
+
+    @fall("Turn to Frog ändert nur die Grundwerte: Titanic Growth ergibt 5/5")
+    def _(code, g, s, h):
+        a = kr536(g, 1, "Ritter", "3/3")
+        a["eot"] = {"p": 4, "t": 4, "kw": []}
+        frosch536(g, a)
+        return M.ot_bot_pt(g, a), (5, 5)
+
+    @fall("Detain nimmt keine Fähigkeiten: Flying und Hexproof bleiben, Block und aktivierte Fähigkeiten nicht")
+    def _(code, g, s, h):
+        a = kr536(g, 1, "Vogel", "2/2", text="Flying, hexproof" + chr(10) + "{T}: Draw a card.")
+        M.ot_haft_gilt(g, a)
+        M.ot_ev_flush(g)
+        return (HAT536(g, a, "Flying"), HAT536(g, a, "Hexproof"), M.ot_akt_gesperrt(g, 1, a), bool(M.ot_cant_block(g, a))), (True, True, True, True)
+
+    @fall("Humility: alle Kreaturen 1/1 ohne Fähigkeiten, Glorious Anthem und Marken zählen dazu, danach alles wie vorher")
+    def _(code, g, s, h):
+        a = kr536(g, 1, "Drache", "6/6", text="Flying")
+        b = kr536(g, 0, "Engel", "4/4", text="Flying"); b["cnt"] = 2
+        K(g, 1, "Glorious Anthem")
+        q = K(g, 0, "Humility")
+        M.ot_ev_flush(g)
+        r = [M.ot_bot_pt(g, a), M.ot_bot_pt(g, b), HAT536(g, a, "Flying")]
+        M.ot_move(g, 0, q, "bf", "gy"); M.ot_ev_flush(g)
+        return r + [M.ot_bot_pt(g, a), M.ot_bot_pt(g, b), HAT536(g, a, "Flying")], [(2, 2), (3, 3), False, (7, 7), (6, 6), True]
+
+    @fall("Humility: Betreten- und Sterben-Auslöser entfallen, später angelegte Ausrüstung wirkt")
+    def _(code, g, s, h):
+        K(g, 0, "Humility"); M.ot_ev_flush(g)
+        r = K(g, 1, "Kitchen Finks", "hand")
+        M.ot_move(g, 1, r, "hand", "bf"); M.ot_ev_flush(g); lauf(code, g)
+        x = K(g, 1, "Fireshrieker"); anl(g, x, r); M.ot_ev_flush(g)
+        a = s["life"], M.ot_bot_pt(g, r), HAT536(g, r, "Double strike")
+        M.ot_move(g, 1, r, "bf", "gy"); M.ot_ev_flush(g); lauf(code, g)
+        return (a, da(g, r)), ((30, (1, 1), True), "1:gy")
+
+    @fall("Doppelschlag durch Ausrüstung: vor dem Kampfschaden umgelegt, schlägt der neue Träger doppelt zu, der alte einfach")
+    def _(code, g, s, h):
+        a, b, f = kr536(g, 1, "Alt", "3/3"), kr536(g, 1, "Neu", "2/2"), K(g, 1, "Fireshrieker")
+        anl(g, f, a)
+        BOT536(code, g, "attack", {"target": 0, "atk": [{"id": c["id"], "p": M.ot_bot_pt(g, c)[0]} for c in (a, b)]})
+        p = [x for x in g["prompts"] if x["kind"] == "attack"][-1]
+        f["att"] = b["id"]
+        M.ot_ev_flush(g)
+        antw(code, g, pid=p["id"], blocks={})
+        if p["state"] == "blocked":
+            BOT536(code, g, "combat", {"pid": p["id"]})
+        return h["life"], 30 - 3 - 4
+
+    @fall("Platinum Emperion: Leben lässt sich nicht zahlen, Steam Vents kommt getappt")
+    def _(code, g, s, h):
+        K(g, 1, "Platinum Emperion")
+        M.ot_lebenfest(g)
+        x = K(g, 1, "Steam Vents", "hand")
+        return (M.ot_ev_kosten(g, 1, "pay 2 life", True), M.ot_land_tapped(g, 1, x)[0], s["life"]), (False, True, 30)
+
+    @fall("Klon von Polis Crusher: weder Marken noch Boni bis Zugende werden kopiert")
+    def _(code, g, s, h):
+        a = K(g, 0, "Polis Crusher"); a["cnt"] = 3; a["eot"] = {"p": 2, "t": 2, "kw": []}
+        c = K(g, 1, "Clone", "hand")
+        M.ot_move(g, 1, c, "hand", "bf"); M.ot_ev_flush(g)
+        return (c["n"], M.ot_bot_pt(g, c), c["tap"], HAT536(g, c, "Trample")), ("Polis Crusher", (4, 4), False, True)
+
+    @fall("Klon von Duplicant kopiert nur den aufgedruckten Typ und die aufgedruckten Werte")
+    def _(code, g, s, h):
+        d, x = K(g, 0, "Duplicant"), kr536(g, 0, "Elfe", "5/6", t="Creature — Elf Warrior")
+        h["z"]["bf"].remove(x["id"]); h["z"]["ex"].append(x["id"])
+        M.ot_dupl_merken(g, 0, "Duplicant", x)
+        c = K(g, 1, "Clone", "hand")
+        M.ot_move(g, 1, c, "hand", "bf")
+        return (c["n"], "Elf" in c["t"], M.ot_bot_pt(g, c)), ("Duplicant", False, (2, 4))
+
+    @fall("Legendenregel gilt je Spieler: zwei Spieler dürfen dieselbe Legende haben")
+    def _(code, g, s, h):
+        a, b = K(g, 0, "Thalia, Guardian of Thraben"), K(g, 1, "Thalia, Guardian of Thraben")
+        M.ot_ev_flush(g)
+        return (da(g, a), da(g, b)), ("0:bf", "1:bf")
+
+    @fall("Flametongue Kavu als einzige Kreatur trifft sich selbst")
+    def _(code, g, s, h):
+        r = K(g, 1, "Flametongue Kavu", "hand")
+        M.ot_move(g, 1, r, "hand", "bf"); M.ot_ev_flush(g); lauf(code, g)
+        return da(g, r), "1:gy"
+
+    @fall("Flametongue Kavu trifft lieber eine eigene Kreatur, die den Schaden übersteht")
+    def _(code, g, s, h):
+        a, r = kr536(g, 1, "Mauer", "0/7"), K(g, 1, "Flametongue Kavu", "hand")
+        M.ot_move(g, 1, r, "hand", "bf"); M.ot_ev_flush(g); lauf(code, g)
+        return (da(g, r), da(g, a), a.get("dmg")), ("1:bf", "1:bf", 4)
+
+    @fall("Flametongue Kavu bleibt auf der Hand, solange nur er selbst das Ziel wäre; mit gegnerischer Kreatur kommt er und trifft sie")
+    def _(code, g, s, h):
+        r = K(g, 1, "Flametongue Kavu", "hand")
+        L(g, 1, "RRRR")
+        lauf(code, g)
+        vor = da(g, r)
+        b = kr536(g, 0, "Ziel", "3/3")
+        for x in s["z"]["bf"]: g["cards"][x]["tap"] = False
+        g["phase"] = "main1"
+        l, _ = lauf(code, g)
+        return (vor, da(g, r), any("Ziel" in z and "Flametongue" in z for z in l)), ("1:hand", "1:bf", True)
+
+    @fall("Schadenswelle: Commander ist nur durch Bastion Protector unzerstörbar; stirbt dieser an derselben Welle, stirbt der Commander auch")
+    def _(code, g, s, h):
+        b = K(g, 1, "Bastion Protector")
+        a = kr536(g, 1, "Anführer", "4/4")
+        a["cmd"] = True
+        BOT536(code, g, "wipe", {"what": ["f6"], "dmg": True, "src": "Molten Disaster"})
+        M.ot_ev_flush(g)
+        return (da(g, b), da(g, a)), ("1:gy", "1:cz")
+
+    @fall("Schadenswelle ohne Flugfähigkeit: Überlebende behalten den Schaden, Flieger bleiben unberührt")
+    def _(code, g, s, h):
+        a, b = kr536(g, 1, "Brocken", "5/5"), kr536(g, 1, "Flieger", "5/5", text="Flying")
+        BOT536(code, g, "wipe", {"what": ["f3"], "dmg": True, "src": "Molten Disaster"})
+        vor = (da(g, a), a.get("dmg"), da(g, b), b.get("dmg") or 0)
+        BOT536(code, g, "wipe", {"what": ["f2"], "dmg": True, "src": "Molten Disaster"})
+        return vor + (da(g, a), da(g, b)), ("1:bf", 3, "1:bf", 0, "1:gy", "1:bf")
+
+    @fall("Turn to Frog gegen 120 gleiche, getappte Spielsteine: Die Planung bleibt schnell und trifft den einzigen echten Blocker")
+    def _(code, g, s, h):
+        import time as t_
+        for i in range(120): kr536(g, 0, "Scute", "1/1")["tap"] = True
+        gross = kr536(g, 0, "Mauer", "6/9")
+        for i in range(12): kr536(g, 1, "Bär" + str(i), "4/4")["etb"] = -1
+        g["active"], g["phase"] = 1, "main1"
+        r = K(g, 1, "Turn to Frog", "hand")
+        a = t_.time()
+        plan = M.ot_bot_fx_plan(g, 1, r, "base set 1 1 one noab.")
+        dauer = t_.time() - a
+        for f in plan or []: f()
+        return (dauer < 15, (bool((gross.get("eot") or {}).get("noab")) if plan else "kein Plan")), (True, True)
+
+    @fall("Hunted Phantasm: die fünf Goblins bekommt der Gegner")
+    def _(code, g, s, h):
+        r = K(g, 1, "Hunted Phantasm", "hand")
+        M.ot_move(g, 1, r, "hand", "bf"); M.ot_ev_flush(g); lauf(code, g)
+        return tuple(sum(1 for x in q["z"]["bf"] if "Goblin" in g["cards"][x]["t"]) for q in (h, s)), (5, 0)
+
+    @fall("Curiosity: Der Auslöser bleibt, auch wenn die verzauberte Kreatur im selben Kampf stirbt")
+    def _(code, g, s, h):
+        a, b, q = kr536(g, 1, "Spion", "2/2", text="Trample"), kr536(g, 0, "Wand", "2/1"), K(g, 1, "Curiosity")
+        anl(g, q, a)
+        n = len(s["z"]["hand"])
+        kampf9(code, g, h, [a], {a["id"]: b["id"]})
+        M.ot_ev_flush(g); lauf(code, g)
+        return (da(g, a), h["life"], len(s["z"]["hand"]) - n), ("1:gy", 29, 1)
+
+    @fall("Persist auf beiden Seiten: beide Kreaturen kehren mit -1/-1-Marke zurück")
+    def _(code, g, s, h):
+        a, b = K(g, 1, "Murderous Redcap"), K(g, 1, "Kitchen Finks")
+        M.ot_move(g, 1, a, "bf", "gy"); M.ot_move(g, 1, b, "bf", "gy")
+        M.ot_ev_flush(g); lauf(code, g)
+        return (da(g, a), a["cnt"], da(g, b), b["cnt"], s["life"]), ("1:bf", -1, "1:bf", -1, 32)
+
+    @fall("Coat of Arms zählt Kreaturentypen, die Duplicant übernommen hat")
+    def _(code, g, s, h):
+        d, x, e = K(g, 1, "Duplicant"), kr536(g, 0, "Elfe", "5/6", t="Creature — Elf Warrior"), kr536(g, 1, "Elf", "1/1", t="Creature — Elf")
+        K(g, 1, "Coat of Arms")
+        h["z"]["bf"].remove(x["id"]); h["z"]["ex"].append(x["id"])
+        vor = M.ot_bot_pt(g, e)
+        M.ot_dupl_merken(g, 1, "Duplicant", x)
+        return (vor, M.ot_bot_pt(g, e), M.ot_bot_pt(g, d)), ((1, 1), (2, 2), (6, 7))
+
+
 # ---- Version 535: weitere Regelfälle nach dem Vorbild von Judge-Fragen (eigene Fassungen)
 with M.OT_LOCK:
     TX535 = {

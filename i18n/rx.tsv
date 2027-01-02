@@ -1,3 +1,13 @@
+^(.+?): Kein Mitspieler hat ein mögliches Ziel, also trifft es (.+) von (.+?) – (\d+) Schaden \(Regel 603\.3d\)\.$	$1: no opponent has a legal target, so it hits $2 of $3 – $4 damage (rule 603.3d).
+^(.+?): Kein Mitspieler hat ein mögliches Ziel, also trifft es (.+) von (.+?) – zerstören \(Regel 603\.3d\)\.$	$1: no opponent has a legal target, so it hits $2 of $3 – destroy (rule 603.3d).
+^(.+?): Kein Mitspieler hat ein mögliches Ziel, also trifft es (.+) von (.+?) – ins Exil \(Regel 603\.3d\)\.$	$1: no opponent has a legal target, so it hits $2 of $3 – exile (rule 603.3d).
+^(.+?): Kein Mitspieler hat ein mögliches Ziel, also trifft es (.+) von (.+?) – auf die Hand zurück \(Regel 603\.3d\)\.$	$1: no opponent has a legal target, so it hits $2 of $3 – return to hand (rule 603.3d).
+^Verdeckte Karte von (.+?) hat (\d+) Schaden bei Widerstandskraft (\d+) und wird zerstört \(Regel 704\.5g\)\.$	Face-down card of $1 has $2 damage with toughness $3 and is destroyed (rule 704.5g).
+^(.+) von (.+?) hat (\d+) Schaden bei Widerstandskraft (\d+) und wird zerstört \(Regel 704\.5g\)\.$	$1 of $2 has $3 damage with toughness $4 and is destroyed (rule 704.5g).
+^Einmischen, oberste Karte aufdecken \(Chaos Warp\)$	Shuffle in, reveal the top card (Chaos Warp)
+^Einmischen, Besitzer zieht zwei Karten \(Oblation\)$	Shuffle in, owner draws two cards (Oblation)
+^in die Bibliothek mischen, dann oberste Karte aufdecken; eine bleibende Karte kommt ins Spiel$	shuffle into the library, then reveal the top card; a permanent enters the battlefield
+^in die Bibliothek mischen, dann zieht der Besitzer zwei Karten$	shuffle into the library, then the owner draws two cards
 ^(.+?) hat jetzt die Werte von (.+) \((\d+)/(\d+)\)\.$	$1 now has the values of $2 ($3/$4).
 ^Von (.+?) übernommene Karten kehren zurück: (.+)\.$	Cards taken over by $1 return: $2.
 ^(.+?) von (.+?) wird in die Bibliothek von (.+?) gemischt, aufgedeckt von (.+?): (.+?) \(kommt ins Spiel\)(?: \(durch (.+)\))?\.$	$1 of $2 is shuffled into $3's library, $4 reveals $5 (enters the battlefield).
