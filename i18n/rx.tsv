@@ -1,3 +1,6 @@
+^(.+?) ist jetzt eine Kreatur und löst sich: Ausrüstung, die eine Kreatur ist, kann nichts ausrüsten \(Regel 301\.5c\)\.$	$1 is now a creature and becomes unattached: Equipment that's a creature can't equip anything (rule 301.5c).
+^(.+?): (.+) von (.+?) hat Widerstandskraft 0 und stirbt \(Regel 704\.5f\)\.$	$1: $2 of $3 has toughness 0 and dies (rule 704.5f).
+^Yixlid Jailer: (.+?) hat im Friedhof keine Fähigkeiten und kann so nicht gewirkt werden\.$	Yixlid Jailer: $1 has no abilities in the graveyard and can't be cast this way.
 ^(.+?): Kein Mitspieler hat ein mögliches Ziel, also trifft es (.+) von (.+?) – (\d+) Schaden \(Regel 603\.3d\)\.$	$1: no opponent has a legal target, so it hits $2 of $3 – $4 damage (rule 603.3d).
 ^(.+?): Kein Mitspieler hat ein mögliches Ziel, also trifft es (.+) von (.+?) – zerstören \(Regel 603\.3d\)\.$	$1: no opponent has a legal target, so it hits $2 of $3 – destroy (rule 603.3d).
 ^(.+?): Kein Mitspieler hat ein mögliches Ziel, also trifft es (.+) von (.+?) – ins Exil \(Regel 603\.3d\)\.$	$1: no opponent has a legal target, so it hits $2 of $3 – exile (rule 603.3d).

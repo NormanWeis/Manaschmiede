@@ -640,6 +640,528 @@ B436 = [("Bär 436", "Creature — Bear", "2/2"), ("Wolf 436", "Creature — Wol
 zahl_ = lambda g, k, w: sum(w in g["cards"][i_]["n"] for i_ in g["seats"][k]["z"]["bf"])
 
 
+# ---- Version 537: weitere Regelfälle nach dem Vorbild von Judge-Fragen (eigene Fassungen)
+with M.OT_LOCK:
+    TX537 = {
+        "Abrupt Decay": ["Abrupt Decay", "Instant", "{B}{G}", "This spell can't be countered.\nDestroy target nonland permanent with mana value 3 or less.", ""],
+        "Allosaurus Rider": ["Allosaurus Rider", "Creature — Elf Warrior", "{5}{G}{G}", "You may exile two green cards from your hand rather than pay this spell's mana cost.\nAllosaurus Rider's power and toughness are each equal to 1 plus the number of lands you control.", "1+*/1+*"],
+        "Alms Collector": ["Alms Collector", "Creature — Cat Cleric", "{3}{W}", "Flash\nIf an opponent would draw two or more cards, instead you and that player each draw a card.", "3/4"],
+        "Anger": ["Anger", "Creature — Incarnation", "{3}{R}", "Haste\nAs long as this card is in your graveyard and you control a Mountain, creatures you control have haste.", "2/2"],
+        "Beastmaster Ascension": ["Beastmaster Ascension", "Enchantment", "{2}{G}", "Whenever a creature you control attacks, you may put a quest counter on this enchantment.\nAs long as this enchantment has seven or more quest counters on it, creatures you control get +5/+5.", ""],
+        "Blood Artist": ["Blood Artist", "Creature — Vampire", "{1}{B}", "Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life.", "0/1"],
+        "Bloodghast": ["Bloodghast", "Creature — Vampire Spirit", "{B}{B}", "This creature can't block.\nThis creature has haste as long as an opponent has 10 or less life.\nLandfall — Whenever a land you control enters, you may return this card from your graveyard to the battlefield.", "2/1"],
+        "Call of the Herd": ["Call of the Herd", "Sorcery", "{2}{G}", "Create a 3/3 green Elephant creature token.\nFlashback {3}{G} (You may cast this card from your graveyard for its flashback cost. Then exile it.)", ""],
+        "Cave Tiger": ["Cave Tiger", "Creature — Cat", "{2}{G}", "Whenever this creature becomes blocked by a creature, this creature gets +1/+1 until end of turn.", "2/2"],
+        "City of Brass": ["City of Brass", "Land", "", "Whenever this land becomes tapped, it deals 1 damage to you.\n{T}: Add one mana of any color.", ""],
+        "Clone": ["Clone", "Creature — Shapeshifter", "{3}{U}", "You may have this creature enter as a copy of any creature on the battlefield.", "0/0"],
+        "Cloudpost": ["Cloudpost", "Land — Locus", "", "This land enters tapped.\n{T}: Add {C} for each Locus on the battlefield.", ""],
+        "Coiling Woodworm": ["Coiling Woodworm", "Creature — Insect Worm", "{2}{G}", "Coiling Woodworm's power is equal to the number of Forests on the battlefield.", "*/1"],
+        "Colossal Clone Master": ["Colossal Clone Master", "Creature — Giant", "{5}{U}", "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\"", "0/0"],
+        "Consuming Aberration": ["Consuming Aberration", "Creature — Horror", "{3}{U}{B}", "Consuming Aberration's power and toughness are each equal to the number of cards in your opponents' graveyards.\nWhenever you cast a spell, each opponent reveals cards from the top of their library until they reveal a land card, then puts those cards into their graveyard.", "*/*"],
+        "Containment Priest": ["Containment Priest", "Creature — Human Cleric", "{1}{W}", "Flash\nIf a nontoken creature would enter and it wasn't cast, exile it instead.", "2/2"],
+        "Counterspell": ["Counterspell", "Instant", "{U}{U}", "Counter target spell.", ""],
+        "Crackling Drake": ["Crackling Drake", "Creature — Drake", "{U}{U}{R}{R}", "Flying\nCrackling Drake's power is equal to the total number of instant and sorcery cards you own in exile and in your graveyard.\nWhen this creature enters, draw a card.", "*/4"],
+        "Darksteel Colossus": ["Darksteel Colossus", "Artifact Creature — Golem", "{11}", "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)\nIndestructible (Damage and effects that say \"destroy\" don't destroy this creature.)\nIf Darksteel Colossus would be put into a graveyard from anywhere, reveal Darksteel Colossus and shuffle it into its owner's library instead.", "11/11"],
+        "Daxos, Blessed by the Sun": ["Daxos, Blessed by the Sun", "Legendary Enchantment Creature — Demigod", "{W}{W}", "Daxos's toughness is equal to your devotion to white. (Each {W} in the mana costs of permanents you control counts toward your devotion to white.)\nWhenever another creature you control enters or dies, you gain 1 life.", "2/*"],
+        "Faithless Looting": ["Faithless Looting", "Sorcery", "{R}", "Draw two cards, then discard two cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)", ""],
+        "Fire Servant": ["Fire Servant", "Creature — Elemental", "{3}{R}{R}", "If a red instant or sorcery spell you control would deal damage, it deals double that damage instead.", "4/3"],
+        "Glimmerpost": ["Glimmerpost", "Land — Locus", "", "When this land enters, you gain 1 life for each Locus on the battlefield.\n{T}: Add {C}.", ""],
+        "Glorious Anthem": ["Glorious Anthem", "Enchantment", "{1}{W}{W}", "Creatures you control get +1/+1.", ""],
+        "Humility": ["Humility", "Enchantment", "{2}{W}{W}", "All creatures lose all abilities and have base power and toughness 1/1.", ""],
+        "Ichorclaw Myr": ["Ichorclaw Myr", "Artifact Creature — Phyrexian Myr", "{2}", "Infect (This creature deals damage to creatures in the form of -1/-1 counters and to players in the form of poison counters.)\nWhenever this creature becomes blocked, it gets +2/+2 until end of turn.", "1/1"],
+        "Karn, Legacy Reforged": ["Karn, Legacy Reforged", "Legendary Artifact Creature — Golem", "{5}", "Karn's power and toughness are each equal to the greatest mana value among artifacts you control.\nAt the beginning of your upkeep, add {C} for each artifact you control. This mana can't be spent to cast nonartifact spells. Until end of turn, you don't lose this mana as steps and phases end.", "*/*"],
+        "Lhurgoyf": ["Lhurgoyf", "Creature — Lhurgoyf", "{2}{G}{G}", "Lhurgoyf's power is equal to the number of creature cards in all graveyards and its toughness is equal to that number plus 1.", "*/1+*"],
+        "Lightning Bolt": ["Lightning Bolt", "Instant", "{R}", "Lightning Bolt deals 3 damage to any target.", ""],
+        "Lightning Greaves": ["Lightning Greaves", "Artifact — Equipment", "{2}", "Equipped creature has haste and shroud. (It can't be the target of spells or abilities.)\nEquip {0}", ""],
+        "Lord of Extinction": ["Lord of Extinction", "Creature — Elemental", "{3}{B}{G}", "Lord of Extinction's power and toughness are each equal to the number of cards in all graveyards.", "*/*"],
+        "Malignus": ["Malignus", "Creature — Elemental Spirit", "{3}{R}{R}", "Malignus's power and toughness are each equal to half the highest life total among your opponents, rounded up.\nDamage that would be dealt by this creature can't be prevented.", "*/*"],
+        "March of the Machines": ["March of the Machines", "Enchantment", "{3}{U}", "Each noncreature artifact is an artifact creature with power and toughness each equal to its mana value. (Equipment that's a creature can't equip a creature.)", ""],
+        "Mechanized Warfare": ["Mechanized Warfare", "Enchantment", "{1}{R}{R}", "If a red or artifact source you control would deal damage to an opponent or a permanent an opponent controls, it deals that much damage plus 1 instead.", ""],
+        "Mortivore": ["Mortivore", "Creature — Lhurgoyf", "{2}{B}{B}", "Mortivore's power and toughness are each equal to the number of creature cards in all graveyards.\n{B}: Regenerate this creature. (The next time this creature would be destroyed this turn, instead tap it, remove it from combat, and heal all damage on it.)", "*/*"],
+        "Mox Amber": ["Mox Amber", "Legendary Artifact", "{0}", "{T}: Add one mana of any color among legendary creatures and planeswalkers you control.", ""],
+        "Multani, Maro-Sorcerer": ["Multani, Maro-Sorcerer", "Legendary Creature — Elemental Sorcerer", "{4}{G}{G}", "Shroud (This creature can't be the target of spells or abilities.)\nMultani's power and toughness are each equal to the total number of cards in all players' hands.", "*/*"],
+        "Oblivion Ring": ["Oblivion Ring", "Enchantment", "{2}{W}", "When this enchantment enters, exile another target nonland permanent.\nWhen this enchantment leaves the battlefield, return the exiled card to the battlefield under its owner's control.", ""],
+        "Opalescence": ["Opalescence", "Enchantment", "{2}{W}{W}", "Each other non-Aura enchantment is a creature in addition to its other types and has base power and base toughness each equal to its mana value.", ""],
+        "Pacifism": ["Pacifism", "Enchantment — Aura", "{1}{W}", "Enchant creature\nEnchanted creature can't attack or block.", ""],
+        "Pyromancer's Gauntlet": ["Pyromancer's Gauntlet", "Artifact", "{5}", "If a red instant or sorcery spell you control or a red planeswalker you control would deal damage to a permanent or player, it deals that much damage plus 2 to that permanent or player instead.", ""],
+        "Reassembling Skeleton": ["Reassembling Skeleton", "Creature — Skeleton Warrior", "{1}{B}", "{1}{B}: Return this card from your graveyard to the battlefield tapped.", "1/1"],
+        "Reckless One": ["Reckless One", "Creature — Goblin Avatar", "{3}{R}", "Haste\nReckless One's power and toughness are each equal to the number of Goblins on the battlefield.", "*/*"],
+        "Righteous Cause": ["Righteous Cause", "Enchantment", "{3}{W}{W}", "Whenever a creature attacks, you gain 1 life.", ""],
+        "Seat of the Synod": ["Seat of the Synod", "Artifact Land", "", "{T}: Add {U}.", ""],
+        "Serra Avatar": ["Serra Avatar", "Creature — Avatar", "{4}{W}{W}{W}", "Serra Avatar's power and toughness are each equal to your life total.\nWhen Serra Avatar is put into a graveyard from anywhere, shuffle it into its owner's library.", "*/*"],
+        "Sol Ring": ["Sol Ring", "Artifact", "{1}", "{T}: Add {C}{C}.", ""],
+        "Starfield of Nyx": ["Starfield of Nyx", "Enchantment", "{4}{W}", "At the beginning of your upkeep, you may return target enchantment card from your graveyard to the battlefield.\nAs long as you control five or more enchantments, each other non-Aura enchantment you control is a creature in addition to its other types and has base power and base toughness each equal to its mana value.", ""],
+        "Sulfuric Vapors": ["Sulfuric Vapors", "Enchantment", "{3}{R}", "If a red spell would deal damage to a permanent or player, it deals that much damage plus 1 to that permanent or player instead.", ""],
+        "Tarmogoyf": ["Tarmogoyf", "Creature — Lhurgoyf", "{1}{G}", "Tarmogoyf's power is equal to the number of card types among cards in all graveyards and its toughness is equal to that number plus 1.", "*/1+*"],
+        "Territorial Maro": ["Territorial Maro", "Creature — Elemental", "{4}{G}", "Domain — Territorial Maro's power and toughness are each equal to twice the number of basic land types among lands you control.", "*/*"],
+        "Uchuulon": ["Uchuulon", "Creature — Crab Ooze Horror", "{3}{B}", "Uchuulon's power is equal to the number of Crabs, Oozes, and/or Horrors you control.\nHorrific Symbiosis — At the beginning of your end step, exile up to one target creature card from an opponent's graveyard. If you do, create a token that's a copy of this creature.", "*/4"],
+        "Yavimaya Kavu": ["Yavimaya Kavu", "Creature — Kavu", "{2}{R}{G}", "Yavimaya Kavu's power is equal to the number of red creatures on the battlefield.\nYavimaya Kavu's toughness is equal to the number of green creatures on the battlefield.", "*/*"],
+        "Yixlid Jailer": ["Yixlid Jailer", "Creature — Zombie Wizard", "{1}{B}", "Cards in graveyards lose all abilities.", "2/1"],
+    }
+
+    def kr537(g, k, n, pt="2/2", m="{3}{G}", t="Creature — Bear", zone="bf", text=""):
+        x = mk_(g, k, n, t, m, text, zone, pt)
+        x["etb"] = -5
+        return x
+
+    def zug537(code, g, n=12, bis=()):
+        """Der Computer handelt wie am Tisch (Stapel, Reaktionen des Menschen: passen), bis er passen oder angreifen will."""
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            for _ in range(n):
+                off_ = next((p_ for p_ in g["prompts"] if p_["kind"] == "react" and p_["state"] == "open"), None)
+                if off_ and not off_["answers"].get("0"):
+                    M.ot_act(code, HUMAN, "reply", {"pid": off_["id"], "r": "pass"}, g["seats"][0]["uid"], None)
+                    continue
+                st_ = M.ot_bot_next(g, 1)
+                if not st_ or st_[0] in ("pass", "attack") or st_[0] in bis:
+                    return st_
+                r_ = M.ot_act(code, g["seats"][1]["client"], st_[0], st_[1], g["seats"][1]["uid"], None)
+                if isinstance(r_, dict) and r_.get("error"):
+                    return ("FEHLER", r_["error"], st_)
+        finally:
+            M.ot_bot_run = lauf_
+
+    def tisch537(name_="", zone_="hand", farben="", feld=()):
+        code, g = setup(["Forest"])
+        s, h = g["seats"][1], g["seats"][0]
+        g["active"], g["phase"], g["prompts"], g["stack"], g["tn"] = 1, "main1", [], [], 9
+        for q_ in (s, h):
+            for z_ in ("hand", "bf", "gy", "ex", "cz", "lib"):
+                q_["z"][z_][:] = []
+            q_["life"] = 30
+            q_["bot_todo"], q_["bot_todoq"] = None, []
+        s["landed"] = s["bot_land"] = 9
+        for i_ in range(14):
+            mk_(g, 1, f"Lib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+            mk_(g, 0, f"Hlib{i_}", "Creature — Bear", "{1}{G}", "", "lib", "2/2")
+        for f_ in farben:
+            n_ = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f_]
+            mk_(g, 1, n_, "Basic Land — " + n_, "", "", "bf")["etb"] = -5
+        for n_, pt_, m_ in feld:
+            kr537(g, 1, n_, pt_, m_)
+        return code, g, s, h, echt537(g, 1, name_, zone_) if name_ else None
+
+    def spiel537(name_, farben, zone_="hand", vor=None, n=12, feld=(), bis=()):
+        code, g, s, h, y = tisch537(name_, zone_, farben, feld)
+        if vor:
+            vor(g, s, h, y)
+        l_ = len(g["log"])
+        e_ = zug537(code, g, n, bis)
+        return code, g, s, h, y, [x_[2] for x_ in g["log"][l_:]], e_
+
+    in537 = lambda g, k, z, n: sum(1 for x in g["seats"][k]["z"][z] if g["cards"][x]["n"].startswith(n))
+
+    ziel537 = lambda L, *t: sum("zielt auf" in z and all(q in z for q in t) for z in L)
+    tok537 = lambda g, w: sum(1 for x in g["seats"][1]["z"]["bf"] if g["cards"][x]["tok"] and w in g["cards"][x]["t"])
+    hat537 = lambda L, *t: any(all(q in z for q in t) for z in L)
+
+    LOG537 = lambda g, l_: [x_[2] for x_ in g["log"][l_:]]
+    def BOT537(code, g, op, a):
+        lauf_, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, g["seats"][1]["client"], op, a, g["seats"][1]["uid"], None)
+        finally:
+            M.ot_bot_run = lauf_
+
+    kd537 = lambda g, c: M.ot_kd_summe(M.ot_kd_liste(g, 1, c, "hand"))[0]
+
+
+    def K(g, k, name, zone="bf", **w):
+        t_ = TX537[name]
+        y = mk_(g, k, t_[0], t_[1], t_[2], t_[3], zone, t_[4])
+        y["etb"] = -5
+        y.update(w)
+        return y
+
+    def L(g, k, farben):
+        for f in farben:
+            n = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}[f]
+            mk_(g, k, n, "Basic Land — " + n, "", "", "bf")["etb"] = -5
+
+    def lauf(code, g, n=14, bis=("attack",)):
+        l = len(g["log"])
+        e = zug537(code, g, n, bis)
+        return [x[2] for x in g["log"][l:]], e
+
+    def da(g, y):
+        return next((f"{k}:{zz}" for k, s in enumerate(g["seats"]) for zz in s["z"] if y["id"] in s["z"][zz]), None)
+
+    def anl(g, a, c):
+        a["att"] = c["id"]
+
+    def farben9(g, c):
+        return {f for n, fs in M.ot_bot_mana(g, c) if n for f in fs}
+
+    def fall(t):
+        def d(f):
+            code, g, s, h, _ = tisch537()
+            ist, soll = f(code, g, s, h)
+            ck(ist == soll, "V537 Regelfall: " + t, (ist, soll, LOG537(g, max(0, len(g["log"]) - 8))))
+            return f
+        return d
+
+    def antw(code, g, **a):
+        lb, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, HUMAN, "answer", a, g["seats"][0]["uid"], None)
+        finally:
+            M.ot_bot_run = lb
+
+    def kampf9(code, g, h, atk, blocks=None):
+        BOT537(code, g, "attack", {"target": 0, "atk": [{"id": c["id"], "p": M.ot_bot_pt(g, c)[0]} for c in atk]})
+        p = [x for x in g["prompts"] if x["kind"] == "attack"][-1]
+        r = antw(code, g, pid=p["id"], blocks=blocks or {})
+        if p["state"] == "blocked":
+            BOT537(code, g, "combat", {"pid": p["id"]})
+        return r
+
+    def stirb(code, g, c, nach="gy"):
+        return BOT537(code, g, "move", {"id": c["id"], "to": nach})
+
+    WARP537 = "in die Bibliothek mischen, dann oberste Karte aufdecken; eine bleibende Karte kommt ins Spiel"
+
+    def HUM537(code, g, op, a):
+        lb, M.ot_bot_run = M.ot_bot_run, lambda *a, **k: None
+        try:
+            return M.ot_act(code, HUMAN, op, a, g["seats"][0]["uid"], None)
+        finally:
+            M.ot_bot_run = lb
+
+    def dritter(g):
+        import copy
+        x = copy.deepcopy(g["seats"][0])
+        x["name"], x["z"] = "Dritter", {k: [] for k in g["seats"][0]["z"]}
+        x["client"], x["uid"] = "c-dritter", 0
+        g["seats"].append(x)
+        return len(g["seats"]) - 1
+
+    WARP537 = "in die Bibliothek mischen, dann oberste Karte aufdecken; eine bleibende Karte kommt ins Spiel"
+    TUCK537 = "in die Bibliothek mischen, dann zieht der Besitzer zwei Karten"
+    HAT537 = lambda g, c, w: bool(M.ot_bot_has(g, c, w))
+
+    def frosch537(g, c, p=1, t=1):
+        """Wie Turn to Frog: bis Zugende 1/1 ohne Fähigkeiten, danach ein Arbeitsschritt des Tisches."""
+        b = M.ot_bot_pt(g, dict(c, eot=None, cnt=0))
+        e = c.setdefault("eot", {"p": 0, "t": 0, "kw": []})
+        e["p"], e["t"], e["noab"] = e["p"] + p - b[0], e["t"] + t - b[1], True
+        M.ot_ev_flush(g)
+
+    KARTEN537 = ("Mortivore", "Lhurgoyf", "Consuming Aberration", "Lord of Extinction", "Crackling Drake", "Multani, Maro-Sorcerer", "Serra Avatar", "Malignus", "Reckless One", "Coiling Woodworm", "Territorial Maro", "Uchuulon", "Allosaurus Rider", "Cave Tiger", "Ichorclaw Myr")
+    KR537 = lambda y: "Creature" in y["t"]
+
+    @fall("Opalescence: andere Verzauberungen sind Kreaturen in Höhe ihres Manawerts, sie selbst und Auren nicht; danach wieder der alte Typ")
+    def _(code, g, s, h):
+        o, a, p = K(g, 1, "Opalescence"), K(g, 0, "Glorious Anthem"), K(g, 1, "Pacifism")
+        M.ot_ev_flush(g)
+        r = KR537(o), KR537(a), KR537(p), M.ot_bot_pt(g, a)
+        M.ot_move(g, 1, o, "bf", "gy")
+        M.ot_ev_flush(g)
+        return (r, a["t"], "belebt" in a), ((False, True, False, (4, 4)), "Enchantment", False)
+
+    @fall("Opalescence und danach Humility: alles 1/1, auch Humility selbst, und dabei bleibt es")
+    def _(code, g, s, h):
+        b, a, o, d = kr537(g, 0, "Riese", "6/6"), K(g, 0, "Glorious Anthem"), K(g, 1, "Opalescence", seq=900), K(g, 1, "Humility", seq=901)
+        out = []
+        for _ in range(3):
+            M.ot_ev_flush(g)
+            out.append(tuple(M.ot_bot_pt(g, y) for y in (b, a, d)))
+        return out, [((1, 1), (1, 1), (1, 1))] * 3
+
+    @fall("Humility und danach Opalescence: Verzauberungen haben ihren Manawert, andere Kreaturen bleiben 1/1")
+    def _(code, g, s, h):
+        b, d, o, a = kr537(g, 0, "Riese", "6/6"), K(g, 1, "Humility", seq=900), K(g, 1, "Opalescence", seq=901), K(g, 0, "Glorious Anthem", seq=902)
+        out = []
+        for _ in range(3):
+            M.ot_ev_flush(g)
+            out.append(tuple(M.ot_bot_pt(g, y) for y in (b, a, d)))
+        return out, [((1, 1), (3, 3), (4, 4))] * 3
+
+    @fall("Massenentfernung unter Opalescence trifft auch Verzauberungen; im Friedhof sind sie keine Kreaturenkarten")
+    def _(code, g, s, h):
+        o, a = K(g, 1, "Opalescence"), K(g, 1, "Glorious Anthem")
+        M.ot_ev_flush(g)
+        BOT537(code, g, "wipe", {"what": ["creature"], "src": "Wrath of God"})
+        M.ot_ev_flush(g)
+        return (da(g, o), da(g, a), a["t"]), ("1:bf", "1:gy", "Enchantment")
+
+    @fall("March of the Machines: Artefakte mit Manawert 0 sterben, auch Artefaktländer und Schätze")
+    def _(code, g, s, h):
+        a, b, c = K(g, 1, "Sol Ring"), K(g, 0, "Mox Amber"), K(g, 0, "Seat of the Synod")
+        n = len(h["z"]["bf"])
+        M.ot_make_token(g, 0, "Treasure", "Token Artifact — Treasure", "", "")
+        K(g, 1, "March of the Machines")
+        M.ot_ev_flush(g)
+        return (da(g, a), M.ot_bot_pt(g, a), da(g, b), da(g, c), len(h["z"]["bf"]), c["t"]), ("1:bf", (1, 1), "0:gy", "0:gy", n - 2, "Artifact Land")
+
+    @fall("March of the Machines: Ausrüstung löst sich und wird vom Computer nicht wieder angelegt")
+    def _(code, g, s, h):
+        a, e = kr537(g, 1, "Ritter", "3/3"), K(g, 1, "Lightning Greaves")
+        anl(g, e, a)
+        K(g, 1, "March of the Machines")
+        M.ot_ev_flush(g)
+        lauf(code, g)
+        return (e.get("att"), M.ot_bot_pt(g, e), da(g, a)), (None, (2, 2), "1:bf")
+
+    @fall("Starfield of Nyx belebt erst ab fünf Verzauberungen und nur die eigenen")
+    def _(code, g, s, h):
+        K(g, 1, "Starfield of Nyx")
+        a, b = [K(g, 1, "Glorious Anthem") for _ in range(3)], K(g, 0, "Glorious Anthem")
+        M.ot_ev_flush(g)
+        r = KR537(a[0])
+        x = K(g, 1, "Oblivion Ring")
+        M.ot_ev_flush(g)
+        r = r, KR537(a[0]), KR537(x), KR537(b)
+        M.ot_move(g, 1, x, "bf", "hand")
+        M.ot_ev_flush(g)
+        return r + (KR537(a[0]),), (False, True, True, False, False)
+
+    @fall("Opalescence: Questmarken machen die Verzauberung nicht größer")
+    def _(code, g, s, h):
+        K(g, 1, "Opalescence")
+        b = K(g, 1, "Beastmaster Ascension", cnt=4)
+        M.ot_ev_flush(g)
+        return M.ot_bot_pt(g, b), (3, 3)
+
+    @fall("Yixlid Jailer: der Computer nutzt Flashback nur ohne ihn")
+    def _(code, g, s, h):
+        c = K(g, 1, "Call of the Herd", "gy")
+        L(g, 1, "GGGGG")
+        j = K(g, 0, "Yixlid Jailer")
+        lauf(code, g)
+        r = da(g, c)
+        M.ot_move(g, 0, j, "bf", "hand")
+        for x in s["z"]["bf"]: g["cards"][x]["tap"] = False
+        lauf(code, g)
+        return (r, da(g, c)), ("1:gy", "1:ex")
+
+    @fall("Yixlid Jailer: auch ein Mensch kann Flashback nicht nutzen")
+    def _(code, g, s, h):
+        c = K(g, 0, "Call of the Herd", "gy")
+        K(g, 1, "Yixlid Jailer")
+        g["active"], g["phase"] = 0, "main1"
+        r = M.ot_act(code, HUMAN, "play", {"id": c["id"], "alt": "Flashback"}, h["uid"], None)
+        return ("Yixlid Jailer" in (r.get("error") or ""), M.ot_wahl(g, 0, c, "gy"), da(g, c)), (True, [], "0:gy")
+
+    @fall("Yixlid Jailer: Anger im Friedhof gibt keine Eile, ohne Jailer schon")
+    def _(code, g, s, h):
+        a = kr537(g, 1, "Bär")
+        K(g, 1, "Anger", "gy"); L(g, 1, "R")
+        r = HAT537(g, a, "Haste")
+        K(g, 0, "Yixlid Jailer")
+        return (r, HAT537(g, a, "Haste")), (True, False)
+
+    @fall("Yixlid Jailer: Bloodghast kehrt bei einem Land nicht zurück, Reassembling Skeleton bleibt liegen")
+    def _(code, g, s, h):
+        b, k = K(g, 1, "Bloodghast", "gy"), K(g, 1, "Reassembling Skeleton", "gy")
+        L(g, 1, "BB")
+        j = K(g, 0, "Yixlid Jailer")
+        x = mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "hand")
+        M.ot_move(g, 1, x, "hand", "bf"); M.ot_ev_flush(g)
+        lauf(code, g)
+        r = da(g, b), da(g, k)
+        M.ot_move(g, 0, j, "bf", "hand")
+        x = mk_(g, 1, "Forest", "Basic Land — Forest", "", "", "hand")
+        M.ot_move(g, 1, x, "hand", "bf"); M.ot_ev_flush(g)
+        return r + (da(g, b),), ("1:gy", "1:gy", "1:bf")
+
+    @fall("Containment Priest: auch die Karte eines Menschen geht aus Friedhof oder Bibliothek ins Exil, von der Hand nicht")
+    def _(code, g, s, h):
+        K(g, 1, "Containment Priest")
+        a, b, c = kr537(g, 0, "Toter", zone="gy"), kr537(g, 0, "Gesucht", zone="lib"), kr537(g, 0, "Hand", zone="hand")
+        for x in (a, b, c):
+            M.ot_act(code, HUMAN, "move", {"id": x["id"], "to": "bf"}, h["uid"], None)
+        return (da(g, a), da(g, b), da(g, c)), ("0:ex", "0:ex", "0:bf")
+
+    @fall("Alms Collector eines Menschen teilt auch das Kartenziehen des Computers, seiner das des Menschen")
+    def _(code, g, s, h):
+        k = K(g, 0, "Alms Collector")
+        a, b = len(s["z"]["lib"]), len(h["z"]["lib"])
+        M.ot_draw(g, 1, 3)
+        r = a - len(s["z"]["lib"]), b - len(h["z"]["lib"])
+        M.ot_move(g, 0, k, "bf", "gy"); K(g, 1, "Alms Collector")
+        a, b = len(s["z"]["lib"]), len(h["z"]["lib"])
+        M.ot_act(code, HUMAN, "draw", {"n": 2}, h["uid"], None)
+        return r + (a - len(s["z"]["lib"]), b - len(h["z"]["lib"])), (1, 1, 1, 1)
+
+    @fall("Cloudpost gibt je Locus im Spiel ein Mana, auch für fremde")
+    def _(code, g, s, h):
+        c = K(g, 1, "Cloudpost")
+        r = [M.ot_bot_mana(g, c)]
+        K(g, 0, "Glimmerpost"); K(g, 1, "Glimmerpost")
+        return r + [M.ot_bot_mana(g, c)], [[(1, "C")], [(3, "C")]]
+
+    @fall("Zwei Fire Servant: Lightning Bolt macht 12 Schaden")
+    def _(code, g, s, h):
+        K(g, 1, "Fire Servant"); K(g, 1, "Fire Servant")
+        v = h["life"]
+        M.ot_tfe(g, 1, K(g, 1, "Lightning Bolt", "gy"), "Lightning Bolt deals 3 damage to target opponent.")
+        return v - h["life"], 12
+
+    @fall("Darksteel Colossus wird geopfert: in die Bibliothek gemischt, nichts löst beim Sterben aus")
+    def _(code, g, s, h):
+        K(g, 1, "Blood Artist")
+        c, v = K(g, 1, "Darksteel Colossus"), h["life"]
+        M.ot_move(g, 1, c, "bf", "gy"); M.ot_ev_flush(g)
+        return (da(g, c), v - h["life"]), ("1:lib", 0)
+
+    @fall("Tarmogoyf: Kartentypen aller Friedhöfe plus Glorious Anthem")
+    def _(code, g, s, h):
+        for z in (h, s): z["z"]["gy"].clear()
+        t = K(g, 1, "Tarmogoyf"); K(g, 1, "Glorious Anthem")
+        K(g, 0, "Lightning Bolt", "gy"); K(g, 1, "Seat of the Synod", "gy")
+        return M.ot_bot_pt(g, t), (4, 5)
+
+    @fall("Clone übernimmt keine Marken und keine Wirkung bis Zugende")
+    def _(code, g, s, h):
+
+        a = kr537(g, 0, "Hydra", "3/3"); a["cnt"] = 5; a["eot"] = {"p": 2, "t": 2, "kw": ["Flying"]}
+        c = K(g, 1, "Clone", "hand")
+        M.ot_move(g, 1, c, "hand", "bf"); M.ot_ev_flush(g)
+        return (c["n"].split(" (")[0], M.ot_bot_pt(g, c), HAT537(g, c, "Flying")), ("Hydra", (3, 3), False)
+
+    @fall("City of Brass: das Tappen kostet den Computer ein Leben")
+    def _(code, g, s, h):
+        c = K(g, 1, "City of Brass")
+        M.ot_ev_flush(g)
+        v = s["life"]
+        BOT537(code, g, "tap", {"id": c["id"]})
+        M.ot_ev_flush(g)
+        return v - s["life"], 1
+
+    @fall("Righteous Cause zählt jeden angreifenden Angreifer einzeln")
+    def _(code, g, s, h):
+        K(g, 1, "Righteous Cause")
+        ks, v = [kr537(g, 1, "Bär" + str(i)) for i in range(3)], s["life"]
+        g["active"], g["phase"] = 1, "combat"
+        BOT537(code, g, "attack", {"target": 0, "atk": [{"id": c["id"], "p": 2} for c in ks]})
+        M.ot_ev_flush(g)
+        return s["life"] - v, 3
+
+    @fall("„*“ nach dem Kartentext: Friedhöfe, Hände, Leben, Hingabe, höchster Manawert")
+    def _(code, g, s, h):
+        for z in (h, s): z["z"]["gy"].clear(); z["z"]["hand"].clear()
+        for i in range(3): kr537(g, 0, "T" + str(i), zone="gy")
+        kr537(g, 1, "E", zone="gy"); K(g, 1, "Lightning Bolt", "gy"); K(g, 1, "Faithless Looting", "gy")
+        for i in range(4): kr537(g, 0, "H" + str(i), zone="hand")
+        kr537(g, 1, "H", zone="hand")
+        h["life"], s["life"] = 31, 22
+        w = {n: M.ot_bot_pt(g, K(g, 1, n)) for n in KARTEN537[:8]}
+        w["Karn"] = M.ot_bot_pt(g, K(g, 1, "Karn, Legacy Reforged"))
+        w["Daxos"] = M.ot_bot_pt(g, K(g, 1, "Daxos, Blessed by the Sun"))
+        return w, {"Mortivore": (4, 4), "Lhurgoyf": (4, 5), "Consuming Aberration": (3, 3), "Lord of Extinction": (6, 6), "Crackling Drake": (2, 4),
+                   "Multani, Maro-Sorcerer": (5, 5), "Serra Avatar": (22, 22), "Malignus": (16, 16), "Karn": (5, 5), "Daxos": (2, 5)}
+
+    @fall("„*“ auf dem Spielfeld: Typen, Farben, Marken, eigene und fremde Karten")
+    def _(code, g, s, h):
+        for k in (0, 1):
+            kr537(g, k, "Grün", m="{1}{G}", t="Creature — Goblin Shaman"); kr537(g, k, "Rot", m="{1}{R}", t="Creature — Goblin Warrior")
+        kr537(g, 0, "Rot2", m="{R}", t="Creature — Ooze")
+        L(g, 1, "GGU"); L(g, 0, "G")
+        r = [M.ot_bot_pt(g, y) for y in (K(g, 1, "Yavimaya Kavu"),)]
+        for n in KARTEN537[8:13]:
+            r.append(M.ot_bot_pt(g, K(g, 1, n)))
+        n = sum("Land" in g["cards"][x]["t"] for x in s["z"]["bf"])
+        ba = sum(any(b in g["cards"][x]["t"] for x in s["z"]["bf"]) for b in ("Plains", "Island", "Swamp", "Mountain", "Forest"))
+        wald = sum("Forest" in g["cards"][x]["t"] for q in (h, s) for x in q["z"]["bf"])
+        return r, [(4, 3), (5, 5), (wald, 1), (2 * ba, 2 * ba), (1, 4), (1 + n, 1 + n)]
+
+    @fall("Widerstandskraft „*“ fällt auf 0: Mortivore stirbt, sobald die Friedhöfe leer sind, und wird so nicht gewirkt")
+    def _(code, g, s, h):
+        for z in (h, s): z["z"]["gy"].clear()
+        t = kr537(g, 0, "Toter", zone="gy")
+        m = K(g, 1, "Mortivore")
+        M.ot_ev_flush(g)
+        r = da(g, m)
+        M.ot_move(g, 0, t, "gy", "ex"); M.ot_ev_flush(g)
+        r = r, da(g, m)
+        s["z"]["gy"].clear()
+        n = K(g, 1, "Mortivore", "hand"); L(g, 1, "BBBB")
+        lauf(code, g)
+        return r + (da(g, n),), ("1:bf", "1:gy", "1:hand")
+
+    @fall("Tarmogoyf mit Schaden stirbt, wenn die Friedhöfe schrumpfen")
+    def _(code, g, s, h):
+        for z in (h, s): z["z"]["gy"].clear()
+        b = K(g, 0, "Lightning Bolt", "gy"); K(g, 0, "Seat of the Synod", "gy")
+        t = K(g, 1, "Tarmogoyf"); t["dmg"] = 3
+        M.ot_ev_flush(g)
+        r = da(g, t)
+        M.ot_move(g, 0, b, "gy", "ex"); M.ot_ev_flush(g)
+        return (r, da(g, t)), ("1:bf", "1:gy")
+
+    @fall("Zuschläge auf Schaden: Pyromancer's Gauntlet, Mechanized Warfare und Sulfuric Vapors zählen zusammen, für Grün nichts davon")
+    def _(code, g, s, h):
+        K(g, 1, "Pyromancer's Gauntlet"); K(g, 1, "Mechanized Warfare"); K(g, 0, "Sulfuric Vapors")
+        b = K(g, 1, "Lightning Bolt", "gy"); e = kr537(g, 1, "Elf", m="{G}")
+        return (M.ot_ers_schaden(g, b, 3, 0, True, False), M.ot_ers_schaden(g, e, 3, 0, True, True)), (7, 3)
+
+    def blocken537(code, g, h, c, n=2):
+        bl = [kr537(g, 0, "Block" + str(i), "1/1") for i in range(n)]
+        c["etb"] = -1
+        g["active"], g["phase"] = 1, "combat"
+        BOT537(code, g, "attack", {"target": 0, "atk": [{"id": c["id"], "p": M.ot_bot_pt(g, c)[0]}]})
+        p = [x for x in g["prompts"] if x["kind"] == "attack"][-1]
+        M.ot_act(code, HUMAN, "answer", {"pid": p["id"], "act": "take", "blocks": {c["id"]: ",".join(x["id"] for x in bl)}}, h["uid"], None)
+        M.ot_ev_flush(g)
+        return bl
+
+    @fall("Cave Tiger bekommt je Blocker +1/+1, Ichorclaw Myr nur einmal +2/+2 (Regeln 509.3c, 509.3d)")
+    def _(code, g, s, h):
+        r = []
+        for n in ("Cave Tiger", "Ichorclaw Myr"):
+            c = K(g, 1, n)
+            blocken537(code, g, h, c)
+            r.append([re.search("mit zusammen ([0-9]+) Schaden", str(z)).group(1) for z in g["log"] if "Nach den Auslösern greifen" in str(z)][-1:])  # Stärke nach den Auslösern
+            s["z"]["bf"].remove(c["id"]); g["prompts"][:] = []
+        return r, [["4"], ["3"]]
+
+    @fall("Flanking trifft jeden Blocker, und auch der zweite Blocker löst „blockt“ aus")
+    def _(code, g, s, h):
+        c = kr537(g, 1, "Reiter", "3/3", text="Flanking")
+        blocken537(code, g, h, c)
+        n = sum("(Flanking, Regel 702.25a)" in str(z) for z in g["log"])
+        a = kr537(g, 0, "Angreifer", "5/5")
+        bl = [kr537(g, 1, "Wache" + str(i), "1/1", text="Whenever this creature blocks, you gain 1 life.") for i in range(2)]
+        v = s["life"]
+        M.ot_ev(g, "block", o=0, to=1, ids=[a["id"]], pairs={a["id"]: bl[0]["id"]}, bl=[a["id"]], pw=False, p_={}, alle={a["id"]: [b["id"] for b in bl]})
+        M.ot_ev_flush(g)
+        return (n, s["life"] - v), (2, 2)
+
+    @fall("Abrupt Decay kann nicht neutralisiert werden: der Computer hält seinen Gegenzauber zurück")
+    def _(code, g, s, h):
+        K(g, 1, "Sol Ring")
+        k = K(g, 1, "Counterspell", "hand"); L(g, 1, "UU"); L(g, 0, "BG")
+        x = K(g, 0, "Abrupt Decay", "hand")
+        g["react"], g["active"], g["phase"] = True, 0, "main1"
+        M.ot_act(code, HUMAN, "play", {"id": x["id"]}, h["uid"], None)
+        return (da(g, k), bool(M.ot_fest(g, x))), ("1:hand", True)
+
+    @fall("Kopie mit eigener Formel: Colossal Clone Master zählt verschieden benannte Länder, auch als Serra Avatar oder Bär (Regel 707.9d)")
+    def _(code, g, s, h):
+        L(g, 1, "GGU")
+        n = len({g["cards"][x]["n"] for x in s["z"]["bf"] if "Land" in g["cards"][x]["t"]})
+        r = []
+        for x in (K(g, 0, "Serra Avatar"), K(g, 0, "Allosaurus Rider"), K(g, 0, "Cave Tiger")):
+            c = K(g, 1, "Colossal Clone Master")
+            M.ot_ev_become(g, 1, c, x, 'except it has "This creature\'s power and toughness are each equal to the number of differently named lands you control."', False, "Test")
+            r.append(M.ot_bot_pt(g, c))
+        return r, [(n, n)] * 3
+
+    @fall("Ein vor dem Blocken verbannter Angreifer wird nicht mehr geblockt, der andere schon (Regel 506.4)")
+    def _(code, g, s, h):
+        a, b = kr537(g, 1, "Weg", "3/3"), kr537(g, 1, "Da", "2/2")
+        x, y = kr537(g, 0, "BlockA", "1/4"), kr537(g, 0, "BlockB", "1/4")
+        a["etb"] = b["etb"] = -1
+        g["active"], g["phase"], v = 1, "combat", h["life"]
+        BOT537(code, g, "attack", {"target": 0, "atk": [{"id": c["id"], "p": M.ot_bot_pt(g, c)[0]} for c in (a, b)]})
+        p = [q for q in g["prompts"] if q["kind"] == "attack"][-1]
+        M.ot_move(g, 1, a, "bf", "ex")
+        M.ot_act(code, HUMAN, "answer", {"pid": p["id"], "act": "take", "blocks": {a["id"]: x["id"], b["id"]: y["id"]}}, h["uid"], None)
+        z = [str(q) for q in g["log"] if "blockt" in str(q) and "Blocker:" in str(q)][-1]
+        return ("Weg" in z, "Da (Blocker: BlockB)" in z, v - h["life"]), (False, True, 0)
+
+
 # ---- Version 536: weitere Regelfälle nach dem Vorbild von Judge-Fragen (eigene Fassungen)
 with M.OT_LOCK:
     TX536 = {

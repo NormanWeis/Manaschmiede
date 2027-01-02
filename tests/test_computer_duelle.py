@@ -361,6 +361,56 @@ def geb_pt(c):
 LAST = {}
 
 
+GRUFT = {"all graveyards": lambda o, k: True, "your graveyard": lambda o, k: k == o, "your opponents' graveyards": lambda o, k: k != o}
+KTYPEN = ("Artifact", "Battle", "Creature", "Enchantment", "Instant", "Kindred", "Land", "Planeswalker", "Sorcery")
+
+
+def stern(c, text):
+    """„*“ nach dem Kartentext, unabhängig vom Programm gerechnet; None, wenn der Prüfer den Ausdruck nicht kennt (Version 537)."""
+    v, o = LAST.get("v"), c.get("o")
+    m = re.search(r"(?m)^[^.\n\"]*?(?:power and toughness are each|power is|toughness is) equal to (?:\d+ plus )?(.+?)(?: and its toughness is equal to that number plus 1)?\.(?: |$)", text)
+    if not v or o is None or not m or "toughness is equal to the" in text:
+        return None
+    x, n_ = m.group(1), len(v["seats"])
+    gy = lambda w: [y["t"].split(" // ")[0] for k in range(n_) if k == o or not v["seats"][k].get("conceded") for y in v["seats"][k]["gy"] if GRUFT[w](o, k)]
+    if x == "your life total":
+        return v["seats"][o]["life"]
+    if x == "the number of cards in your hand":
+        return v["seats"][o]["n"]["hand"]
+    a = re.fullmatch(r"the number of card types among cards in (.+)", x)
+    if a and a.group(1) in GRUFT:
+        return sum(any(w in t.split() for t in gy(a.group(1))) for w in KTYPEN)
+    a = re.fullmatch(r"the number of (?:(artifact|creature|enchantment|instant|land|sorcery|instant and sorcery) )?cards in (.+)", x)
+    if a and a.group(2) in GRUFT:
+        return sum(not a.group(1) or any(w.capitalize() in t.split() for w in a.group(1).split(" and ")) for t in gy(a.group(2)))
+    a = re.fullmatch(r"the number of (artifact|creature|enchantment|land)s (you control|your opponents control|on the battlefield)", x)
+    if a and not any(y.get("fd") for s in v["seats"] for y in s["bf"]):
+        return sum(a.group(1).capitalize() in y["t"].split(" // ")[0].split() for k, s in enumerate(v["seats"]) if not s.get("conceded") for y in s["bf"]
+                   if a.group(2) == "on the battlefield" or (k == o) == (a.group(2) == "you control"))
+    return None
+
+
+def belebt_typ(v, typ):
+    """Wird eine Karte dieses Typs am Tisch zur Kreatur (Opalescence, March of the Machines)? Unter Humility hat sie dann auch keinen Auslöser (Version 537)."""
+    da = {y["n"] for s in v["seats"] for y in s["bf"] if not y.get("fd")}
+    return "Opalescence" in da and "Enchantment" in typ and "Aura" not in typ or "March of the Machines" in da and "Artifact" in typ or "Starfield of Nyx" in da and "Enchantment" in typ
+
+
+def belebt_pt(c):
+    """Manawert als Grundwert unter Opalescence, Starfield of Nyx oder March of the Machines; None, wenn nichts davon gilt (Version 537)."""
+    v = LAST.get("v")
+    if not v or not is_creature(c) or c.get("fd") or c.get("anim") or not c.get("m") and not T(c).get("text"):
+        return None
+    druck_ = "Creature" in front(T(c), "type")  # Opalescence ändert auch Verzauberungen, die schon Kreaturen sind, March of the Machines nicht
+    alle = [(k, y) for k, s in enumerate(v["seats"]) for y in s["bf"] if not y.get("fd")]
+    for k, y in alle:
+        if y["id"] == c["id"]:
+            continue
+        if y["n"] == "Opalescence" and "Enchantment" in c["t"] or y["n"] == "March of the Machines" and "Artifact" in c["t"] and not druck_ or y["n"] == "Starfield of Nyx" and "Enchantment" in c["t"] and k == c.get("o"):
+            return mv((c.get("m") or "").split(" // ")[0])
+    return None
+
+
 def star(c, text):
     """„*“ wie auf der Karte beschrieben (… equal to the number of X you control / cards in hand / graveyard)."""
     v = LAST.get("v")
@@ -382,10 +432,10 @@ def star(c, text):
     if m:
         return sum(1 for x in s["gy"] if not m.group(1) or "Creature" in x["t"])
     if "number of card types among cards in your opponents' graveyards" in text:
-        return len({w for k, x in enumerate(v["seats"]) if k != c["o"] for y in x["gy"]
+        return len({w for k, x in enumerate(v["seats"]) if k != c["o"] and not x.get("conceded") for y in x["gy"]
                     for w in ("Artifact", "Battle", "Creature", "Enchantment", "Instant", "Kindred", "Land", "Planeswalker", "Sorcery")
                     if w in y["t"].split(" // ")[0]})
-    return 1
+    return stern(c, text)
 
 
 def pt(c):
@@ -400,7 +450,12 @@ def pt(c):
         s = c["anim"]["pt"]  # belebtes Artefakt (Cyberdrive Awakener, Version 253)
     if c.get("aurab") == "feige" and c.get("aurpt"):
         s = c["aurpt"]  # Curious Colossus (Version 497)
-    if is_creature(c) and demut(LAST.get("v")):
+    bl_ = belebt_pt(c)
+    if bl_ is not None:
+        s = f"{bl_}/{bl_}"
+        if demut(LAST.get("v")) or c.get("cnt"):
+            return (-1, -1)  # Zeitstempel und Sammelmarken prüft test_effekte.py
+    elif is_creature(c) and demut(LAST.get("v")):
         s = "1/1"  # Version 536
     for a in attached(c):  # Version 533: Darksteel Mutation und ähnliche Auren setzen die Grundwerte
         mg_ = re.search(r"Enchanted creature [^.\n]*?base power and toughness (\d+)/(\d+)", T(a).get("text", "") or "")
@@ -412,6 +467,8 @@ def pt(c):
     if not m:
         return (0, 0) if not is_creature(c) else (1, 1)
     k_ = star(c, T(c).get("text", "")) if "*" in s else 0
+    if k_ is None:
+        return (-1, -1)  # Ausdruck, den der Prüfer nicht nachrechnet (Version 537)
     p, t = (int(v) if "*" not in v else k_ + (int(v[:-2]) if v.endswith("+*") else 0) for v in m.groups())
     k = c.get("cnt", 0) if is_creature(c) else max(0, c.get("cnt", 0))  # -1/-1-Marken zählen mit (Regel 122.3, Version 155)
     bp = bt = 0
@@ -545,6 +602,8 @@ def mana_feld(c, bf, hand):
     if "{T}, Pay 1 life: Add one mana of any color" in t:
         return [(1, "WUBRGC" if "{T}: Add {C}" in t else "WUBRG")]  # Spire of Industry, Mana Confluence
     if "Add {C} for each Locus on the battlefield" in t:  # Cloudpost: auch Länder mit Everything-Marke sind Loci
+        ids_ = {y["id"] for y in z}
+        z = z + [y for v_ in [LAST.get("v")] if v_ for s in v_["seats"] if not s.get("conceded") for y in s["bf"] if not y.get("fd") and y["id"] not in ids_]  # Version 537: Loci aller Spieler
         da_ = {y["n"] for v in [LAST.get("v")] if v for s in v["seats"] for y in s["bf"] if not y.get("fd")} | {y["n"] for y in z}  # Version 536: durch Yavimaya auch Wald: {G} statt {C}{C}
         return [(max(1, sum(1 for y in z if "Locus" in (y.get("t") or "") or y["id"] in STATE.get("evc", set()) and is_land(y))), "WUBRGC" if c["id"] in STATE.get("evc", set()) else "C")]             + [(1, f_) for f_ in ["".join(LANDTYP_DAZU[n] for n in sorted(da_) if n in LANDTYP_DAZU)] if f_]
     if "{T}: Add one mana of any color among legendary creatures and planeswalkers you control" in t:
@@ -784,7 +843,7 @@ def check_bot(before, after):
         if mr and has_triggers(mr.group(1)) and not ("Daybound" in TX.get(mr.group(1), {}).get("text", "") and (after.get("zeit") == "nacht" or " enters" not in TX[mr.group(1)]["text"].split("//")[0])) and not (mr.group(1) == "Cyberdrive Awakener" and not any(  # ohne andere Artefakte nichts zu tun
                 "Artifact" in x["t"] and "Creature" not in x["t"] for x in list(bb.values()) + after["seats"][B]["bf"])) and not (mr.group(1) == "The Flesh Is Weak" and not any(  # Version 401: ohne eigene Kreatur nichts zu tun
                 is_creature(x) for x in bb.values() if x["id"] in {y["id"] for y in after["seats"][B]["bf"]})):
-            if not ((demut(before) or demut(after)) and "Creature" in front(TX.get(mr.group(1)), "type")):  # Version 536: unter Humility kein Betreten-Auslöser (Regel 613.1f)
+            if not ((demut(before) or demut(after)) and ("Creature" in front(TX.get(mr.group(1)), "type") or belebt_typ(after, front(TX.get(mr.group(1)), "type")))):  # Version 536: unter Humility kein Betreten-Auslöser (Regel 613.1f)
                 pend.append((mr.group(1), "Betreten"))
         ms = who == B and re.match(re.escape(nm) + r" wirkt (?!den Commander)(.+?)(?: aus dem (?:Friedhof|Exil))?(?: \(bezahlt mit .+\))?\.$", text)
         if ms and re.search(r"Instant|Sorcery", front(TX.get(ms.group(1)) or (tx([ms.group(1)]) or TX[ms.group(1)]), "type")):
